@@ -2,55 +2,56 @@
 #define HPS_COMMON_H
 
 /*
- * hps_common.h — High Performance & Security (HPS) portable C foundation.
- * Standards: C89/C90 through C23 and C++98 through C++23.
- * Properties: Zero heap allocation, zero domain coupling, embedded/POS safe.
+ * hps_common.h — High Performance & Security (HPS) C99 foundation.
+ * Standards: ISO C99+ (and C++11+ for host tooling/tests).
+ * Properties: Zero heap allocation, zero VLA, zero SDK/domain coupling.
  */
 
 #include <stddef.h>
 
-
+#if defined(__cplusplus)
+  /* C++ provides native bool, true, false */
+#elif !defined(__bool_true_false_are_defined) && !defined(bool)
+#  if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+     /* _Bool is a built-in C99 keyword (avoids missing/broken SDK <stdbool.h>) */
+#    define bool  _Bool
+#    define true  1
+#    define false 0
+#    define __bool_true_false_are_defined 1
+#  elif defined(_MSC_VER)
+#    include <stdbool.h>
+#  else
+     typedef unsigned char bool;
+#    define true  ((bool)1)
+#    define false ((bool)0)
+#    define __bool_true_false_are_defined 1
+#  endif
+#endif
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-
-#if defined(__cplusplus)
-    /* C++ built-in bool/true/false */
-#elif !defined(__bool_true_false_are_defined) && !defined(bool)
-#  if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-    /* _Bool در استاندارد C99 کلمه کلیدی داخلی کامپایلر است و به stdbool.h نیاز ندارد */
-#    define bool  _Bool
-#    define true  1
-#    define false 0
-#  else
-    /* حالت C89 خالص (بدون stdbool.h؛ سازگار با VX520 و ADS 1.2) */
-    typedef unsigned char bool;
-#    define true  ((bool)1)
-#    define false ((bool)0)
-#  endif
-#  define __bool_true_false_are_defined 1
-#endif
-
-/* ---- Portable static inline ------------------------------------------ */
-#ifndef HPS_INLINE
-#  if defined(__cplusplus)
-#    define HPS_INLINE inline
-#  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-#    define HPS_INLINE inline
+/* ---- Portable C99 static inline & restrict --------------------------- */
+#ifndef HPS_STATIC_INLINE
+#  if defined(__cplusplus) || (defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L))
+#    define HPS_STATIC_INLINE static inline
 #  elif defined(_MSC_VER)
-#    define HPS_INLINE __inline
-#  elif defined(__GNUC__) || defined(__clang__)
-#    define HPS_INLINE __inline__
+#    define HPS_STATIC_INLINE static __inline
 #  else
-#    define HPS_INLINE 
+#    define HPS_STATIC_INLINE static
 #  endif
 #endif
 
-
-#define HPS_STATIC_INLINE static HPS_INLINE
-
+#ifndef HPS_RESTRICT
+#  if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+#    define HPS_RESTRICT restrict
+#  elif defined(_MSC_VER)
+#    define HPS_RESTRICT __restrict
+#  else
+#    define HPS_RESTRICT
+#  endif
+#endif
 
 /* ---- Portable packed qualifiers (for binary persistence layouts) ----- */
 #if defined(__GNUC__) || defined(__clang__)
@@ -67,7 +68,7 @@ extern "C" {
 #  define HPS_PACKED_SUFFIX
 #endif
 
-/* ---- Compile-time assertions (C89..C23 & C++) ------------------------ */
+/* ---- Compile-time assertions (C99..C23 & C++) ------------------------ */
 #if defined(__cplusplus) && (__cplusplus >= 201103L)
 #  define HPS_STATIC_ASSERT(name_, cond_) static_assert((cond_), #name_)
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
@@ -77,9 +78,10 @@ extern "C" {
        typedef char hps_static_assert_##name_[(cond_) ? 1 : -1]
 #endif
 
+HPS_STATIC_ASSERT(hps_bool_is_1_byte, sizeof(bool) == 1u);
 
-    HPS_STATIC_ASSERT(hps_bool_is_1_byte, sizeof(bool) == 1u);
-
+/* Compile-time array element count */
+#define HPS_ARR_LEN(arr_) (sizeof(arr_) / sizeof((arr_)[0]))
 
 /* Hard sanity limits (override with -D if a project needs larger bounds) */
 #ifndef HPS_STR_MAX_CAP
@@ -117,6 +119,21 @@ typedef struct hps_bytes_view_s {
     const unsigned char *data;
     size_t               length;
 } hps_bytes_view_t;
+
+/* C99 view constructors */
+HPS_STATIC_INLINE hps_str_view_t hps_str_view_make(const char *data, size_t length) {
+    hps_str_view_t v = { data ? data : "", data ? length : 0u };
+    return v;
+}
+
+HPS_STATIC_INLINE hps_bytes_view_t hps_bytes_view_make(const unsigned char *data, size_t length) {
+    hps_bytes_view_t v = { data, data ? length : 0u };
+    return v;
+}
+
+#if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+#  define HPS_STR_VIEW_LIT(lit_) ((hps_str_view_t){ .data = (lit_), .length = sizeof(lit_) - 1u })
+#endif
 
 /* Volatile memory wipe (prevents dead-store elimination on sensitive data) */
 void hps_secure_zero(void *ptr, size_t len);

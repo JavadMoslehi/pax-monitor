@@ -2,16 +2,14 @@
 #define HPS_FIXED_STR_H
 
 /*
- * hps_fixed_str.h — Policy-enforced fixed-capacity owned strings.
+ * hps_fixed_str.h — Policy-enforced fixed-capacity owned strings (C99).
  *
  * Two layouts:
  *  1) Runtime:  HPS_STR_FIXED_DEFINE(name, cap, policy_fn)
  *     Layout:   { size_t length; char data[cap + 1]; }
- *     O(1) length, optimal alignment, ideal for in-memory structs/DTOs.
  *
  *  2) Storage:  HPS_STR_STORAGE_DEFINE(name, cap, policy_fn)
  *     Layout:   packed { char data[cap + 1]; }
- *     No size_t overhead, safe for binary file / flash / EEPROM records.
  */
 
 #include "hps_common.h"
@@ -22,20 +20,20 @@ extern "C" {
 #endif
 
 /* ---- Shared runtime core (compiled once in hps_containers.c) --------- */
-void         hps_str_rt_init(char *buf, size_t *len, size_t cap);
-void         hps_str_rt_wipe(char *buf, size_t *len, size_t cap);
+void         hps_str_rt_init(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap);
+void         hps_str_rt_wipe(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap);
 hps_status_t hps_str_rt_validate_range(const char *src, size_t src_len, size_t cap, hps_char_policy_fn policy);
 bool         hps_str_rt_is_valid(const char *buf, size_t len, size_t cap, hps_char_policy_fn policy);
-hps_status_t hps_str_rt_sync_length(char *buf, size_t *len, size_t cap, hps_char_policy_fn policy);
+hps_status_t hps_str_rt_sync_length(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap, hps_char_policy_fn policy);
 hps_status_t hps_str_rt_assign_n(char *buf, size_t *len, size_t cap, const char *src, size_t src_len, hps_char_policy_fn policy);
 hps_status_t hps_str_rt_assign(char *buf, size_t *len, size_t cap, const char *src, hps_char_policy_fn policy);
 hps_status_t hps_str_rt_assign_exact(char *buf, size_t *len, size_t cap, const char *src, hps_char_policy_fn policy);
 hps_status_t hps_str_rt_append_n(char *buf, size_t *len, size_t cap, const char *src, size_t src_len, hps_char_policy_fn policy);
 hps_status_t hps_str_rt_append(char *buf, size_t *len, size_t cap, const char *src, hps_char_policy_fn policy);
-hps_status_t hps_str_rt_push(char *buf, size_t *len, size_t cap, char ch, hps_char_policy_fn policy);
-hps_status_t hps_str_rt_pop(char *buf, size_t *len, char *out_ch);
-hps_status_t hps_str_rt_pad_left(char *buf, size_t *len, size_t cap, size_t target_len, char pad_ch, hps_char_policy_fn policy);
-hps_status_t hps_str_rt_pad_right(char *buf, size_t *len, size_t cap, size_t target_len, char pad_ch, hps_char_policy_fn policy);
+hps_status_t hps_str_rt_push(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap, char ch, hps_char_policy_fn policy);
+hps_status_t hps_str_rt_pop(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, char *HPS_RESTRICT out_ch);
+hps_status_t hps_str_rt_pad_left(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap, size_t target_len, char pad_ch, hps_char_policy_fn policy);
+hps_status_t hps_str_rt_pad_right(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap, size_t target_len, char pad_ch, hps_char_policy_fn policy);
 bool         hps_str_rt_equals_cstr(const char *buf, size_t len, const char *other);
 size_t       hps_str_rt_find_char(const char *buf, size_t len, char needle, size_t start_pos);
 
@@ -80,10 +78,7 @@ hps_status_t hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_
         return self ? self->data : ""; \
     } \
     HPS_STATIC_INLINE hps_str_view_t name_##_view(const name_##_t *self) { \
-        hps_str_view_t v; \
-        v.data   = self ? self->data : ""; \
-        v.length = self ? self->length : 0u; \
-        return v; \
+        return hps_str_view_make(self ? self->data : "", self ? self->length : 0u); \
     } \
     HPS_STATIC_INLINE bool name_##_is_valid(const name_##_t *self) { \
         return self ? hps_str_rt_is_valid(self->data, self->length, (size_t)(cap_), (policy_fn_)) : false; \
@@ -96,6 +91,9 @@ hps_status_t hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_
     } \
     HPS_STATIC_INLINE hps_status_t name_##_set_n(name_##_t *self, const char *src, size_t src_len) { \
         return self ? hps_str_rt_assign_n(self->data, &self->length, (size_t)(cap_), src, src_len, (policy_fn_)) : HPS_ERR_NULL_ARG; \
+    } \
+    HPS_STATIC_INLINE hps_status_t name_##_set_view(name_##_t *self, hps_str_view_t view) { \
+        return self ? hps_str_rt_assign_n(self->data, &self->length, (size_t)(cap_), view.data, view.length, (policy_fn_)) : HPS_ERR_NULL_ARG; \
     } \
     HPS_STATIC_INLINE hps_status_t name_##_set_exact(name_##_t *self, const char *src) { \
         return self ? hps_str_rt_assign_exact(self->data, &self->length, (size_t)(cap_), src, (policy_fn_)) : HPS_ERR_NULL_ARG; \

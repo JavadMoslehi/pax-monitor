@@ -2,13 +2,10 @@
 #define HPS_POLICY_H
 
 /*
- * hps_policy.h — Reusable, domain-agnostic character & element policies.
+ * hps_policy.h — Reusable, domain-agnostic character & element policies (C99).
  *
  * Character policy signature:  bool (*hps_char_policy_fn)(char ch)
  * Element policy signature:    bool (*hps_elem_policy_fn)(const void *elem)
- *
- * Policies are plain function pointers, so sharing one policy across dozens
- * of typed fields adds zero duplicated code to flash/ROM.
  */
 
 #include "hps_common.h"

@@ -41,7 +41,14 @@ typedef struct {
 } iso_field_def_t;
 
 #define ISO_DEF(num, maxl, ltype, lfmt, vfmt, pad) \
-    { (iso_u16_t)(num), (iso_u16_t)(maxl), (ltype), (lfmt), (vfmt), (pad) }
+    { \
+        .number   = (iso_u16_t)(num), \
+        .max_len  = (iso_u16_t)(maxl), \
+        .len_type = (ltype), \
+        .len_fmt  = (lfmt), \
+        .val_fmt  = (vfmt), \
+        .pad_mode = (pad) \
+    }
 
 typedef struct {
     iso_u8_t  digits[4];
@@ -86,33 +93,33 @@ bool iso8583_put_empty(iso8583_t *msg, iso_u16_t field);
 bool iso8583_remove_field(iso8583_t *msg, iso_u16_t field);
 
 bool      iso8583_has_field(const iso8583_t *msg, iso_u16_t field);
-iso_u16_t iso8583_get_str(const iso8583_t *msg, iso_u16_t field, char *out_str, size_t out_cap);
-iso_u16_t iso8583_get_bytes(const iso8583_t *msg, iso_u16_t field, iso_u8_t *out_buf, size_t out_cap);
+iso_u16_t iso8583_get_str(const iso8583_t *HPS_RESTRICT msg, iso_u16_t field, char *HPS_RESTRICT out_str, size_t out_cap);
+iso_u16_t iso8583_get_bytes(const iso8583_t *HPS_RESTRICT msg, iso_u16_t field, iso_u8_t *HPS_RESTRICT out_buf, size_t out_cap);
 
-bool iso8583_pack(const iso8583_t *msg,
+bool iso8583_pack(const iso8583_t *HPS_RESTRICT msg,
                   const iso_field_def_t defs[], size_t def_count,
-                  iso_u8_t *out_buf, size_t out_cap, size_t *out_len);
+                  iso_u8_t *HPS_RESTRICT out_buf, size_t out_cap, size_t *HPS_RESTRICT out_len);
 
-bool iso8583_unpack(iso8583_t *msg,
+bool iso8583_unpack(iso8583_t *HPS_RESTRICT msg,
                     const iso_field_def_t defs[], size_t def_count,
-                    const iso_u8_t *in_buf, size_t in_len);
+                    const iso_u8_t *HPS_RESTRICT in_buf, size_t in_len);
 
-bool iso8583_wire_pack(iso8583_t *msg,
+bool iso8583_wire_pack(iso8583_t *HPS_RESTRICT msg,
                        const iso_field_def_t defs[], size_t def_count,
                        bool include_2byte_len,
                        const iso_u8_t *tpdu5,
                        iso_mac_fn_t mac_fn, void *mac_ctx,
-                       iso_u8_t *out_buf, size_t out_cap, size_t *out_len);
+                       iso_u8_t *HPS_RESTRICT out_buf, size_t out_cap, size_t *HPS_RESTRICT out_len);
 
-bool iso8583_wire_unpack(iso8583_t *msg,
+bool iso8583_wire_unpack(iso8583_t *HPS_RESTRICT msg,
                          const iso_field_def_t defs[], size_t def_count,
                          bool has_2byte_len,
                          bool has_5byte_tpdu,
                          iso_u8_t out_tpdu5[5],
-                         const iso_u8_t *in_buf, size_t in_len);
+                         const iso_u8_t *HPS_RESTRICT in_buf, size_t in_len);
 
-size_t iso_bin_to_hex(const iso_u8_t *bin, size_t bin_len, char *hex_out, size_t hex_cap);
-size_t iso_hex_to_bin(const char *hex, size_t hex_len, iso_u8_t *bin_out, size_t bin_cap);
+size_t iso_bin_to_hex(const iso_u8_t *HPS_RESTRICT bin, size_t bin_len, char *HPS_RESTRICT hex_out, size_t hex_cap);
+size_t iso_hex_to_bin(const char *HPS_RESTRICT hex, size_t hex_len, iso_u8_t *HPS_RESTRICT bin_out, size_t bin_cap);
 
 #ifdef __cplusplus
 }

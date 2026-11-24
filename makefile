@@ -35,21 +35,13 @@ LOCINC    = -I. -I.\Inc -I$(SDKDIRECTORY)\include
 POSLIBDIR = $(SDKDIRECTORY)\postype\Sxx
 POSLIB    = s80api
 
-ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
-#GCC       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
-
-
-
-
-# کدهای قدیمی مانیتور + Bridge (وابسته به posapi.h و هدرهای قدیمی)
-GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
-
-
 COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(GCCDIR)\include -isystem $(GCCDIR)\arm-elf\include
-CORE_STD  = -std=c89#-std=c99
-GCC_CORE  = $(GCCBIN)\arm-elf-gcc $(CORE_STD) -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
 
-
+ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
+# Legacy PAX Monitor + Bridge (ISO C99 with GNU extensions for PAX SDK headers)
+GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
+# Portable core layers (hps / iso8583 / ecd): strict ISO C99, isolated from PAX SDK
+GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
 
 
 LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)
@@ -261,19 +253,6 @@ $(LOCOBJ)\TmsCommunicationParameters.o: ".\Src\TmsCommunicationParameters.c"
         $(GCC) ".\Src\TmsCommunicationParameters.c" -o "$(LOCOBJ)\TmsCommunicationParameters.o"
 
 
-#$(LOCOBJ)\hps_containers.o: ".\Src\hps\hps_containers.c"
-#	$(GCC) ".\Src\hps\hps_containers.c" -o "$(LOCOBJ)\hps_containers.o"
-#$(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"
-#	$(GCC) ".\Src\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\iso8583_engine.o"
-#$(LOCOBJ)\ecd_tlv.o: ".\Src\ecd\ecd_tlv.c"
-#	$(GCC) ".\Src\ecd\ecd_tlv.c" -o "$(LOCOBJ)\ecd_tlv.o"
-#$(LOCOBJ)\ecd_transaction_dto.o: ".\Src\ecd\ecd_transaction_dto.c"
-#	$(GCC) ".\Src\ecd\ecd_transaction_dto.c" -o "$(LOCOBJ)\ecd_transaction_dto.o"
-#$(LOCOBJ)\ecd_switch_codec.o: ".\Src\ecd\ecd_switch_codec.c"
-#	$(GCC) ".\Src\ecd\ecd_switch_codec.c" -o "$(LOCOBJ)\ecd_switch_codec.o"
-#$(LOCOBJ)\MonitorEcdBridge.o: ".\Src\MonitorEcdBridge.c"
-#	$(GCC) ".\Src\MonitorEcdBridge.c" -o "$(LOCOBJ)\MonitorEcdBridge.o"
-
 $(LOCOBJ)\hps_containers.o: ".\Src\hps\hps_containers.c"
 	$(GCC_CORE) ".\Src\hps\hps_containers.c" -o "$(LOCOBJ)\hps_containers.o"
 $(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"
@@ -286,7 +265,6 @@ $(LOCOBJ)\ecd_switch_codec.o: ".\Src\ecd\ecd_switch_codec.c"
 	$(GCC_CORE) ".\Src\ecd\ecd_switch_codec.c" -o "$(LOCOBJ)\ecd_switch_codec.o"
 $(LOCOBJ)\MonitorEcdBridge.o: ".\Src\MonitorEcdBridge.c"
 	$(GCC) ".\Src\MonitorEcdBridge.c" -o "$(LOCOBJ)\MonitorEcdBridge.o"
-
 
 clean:
 	del /q $(LOCOBJ)\*.o

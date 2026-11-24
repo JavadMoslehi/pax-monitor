@@ -2,16 +2,13 @@
 #define ISO8583_TYPES_H
 
 /*
- * iso8583_types.h — Portable fixed-width types for the ISO 8583 layer.
- * Deliberately avoids <stdint.h> so it never collides with legacy SDK
- * headers (such as PAX Monitor's CommonTypes.h) that manually typedef
- * int8_t/uint8_t/uint16_t/uint32_t.
+ * iso8583_types.h — Portable fixed-width types for the ISO 8583 layer (C99).
+ * Deliberately avoids <stdint.h> so it never collides with legacy SDK headers
+ * (such as PAX Monitor's CommonTypes.h) that manually typedef int8_t..uint32_t.
  */
 
 #include <stddef.h>
 #include "hps/hps_common.h"
-
-
 
 typedef unsigned char  iso_u8_t;
 typedef unsigned short iso_u16_t;

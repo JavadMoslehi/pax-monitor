@@ -2,19 +2,11 @@
 #define HPS_FIXED_VEC_H
 
 /*
- * hps_fixed_vec.h — Generic typed fixed-capacity containers (zero heap).
+ * hps_fixed_vec.h — Generic typed fixed-capacity containers (C99, zero heap).
  *
  * 1) HPS_VEC_FIXED_DEFINE(name, elem_type, cap, elem_policy_fn)
- *    Like C++26 std::inplace_vector<T, N> / boost::static_vector<T, N>.
- *    Layout: { size_t length; elem_type data[cap]; }
- *    Unifies (buffer + length) pairs like raw_de48 + raw_de48_len into one
- *    type-safe container with optional per-element policy validation.
- *
  * 2) HPS_ARRAY_FIXED_DEFINE(name, elem_type, count, elem_policy_fn)
- *    Like std::array<T, N> for exact-length values (PIN block, MAC, key).
- *
  * 3) HPS_SPAN_DEFINE(name, elem_type)
- *    Non-owning typed view { const elem_type *data; size_t length; }.
  */
 
 #include "hps_common.h"
@@ -25,20 +17,20 @@ extern "C" {
 #endif
 
 /* ---- Shared type-erased vector core (compiled once) ------------------ */
-void         hps_vec_init(void *data, size_t *len, size_t cap, size_t elem_sz);
-void         hps_vec_wipe(void *data, size_t *len, size_t cap, size_t elem_sz);
+void         hps_vec_init(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t cap, size_t elem_sz);
+void         hps_vec_wipe(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t cap, size_t elem_sz);
 hps_status_t hps_vec_validate(const void *src, size_t count, size_t elem_sz, hps_elem_policy_fn policy);
 hps_status_t hps_vec_assign(void *data, size_t *len, size_t cap, size_t elem_sz,
                             const void *src, size_t count, hps_elem_policy_fn policy);
 hps_status_t hps_vec_append(void *data, size_t *len, size_t cap, size_t elem_sz,
                             const void *src, size_t count, hps_elem_policy_fn policy);
-hps_status_t hps_vec_push(void *data, size_t *len, size_t cap, size_t elem_sz,
-                          const void *elem, hps_elem_policy_fn policy);
-hps_status_t hps_vec_pop(void *data, size_t *len, size_t elem_sz, void *out_elem);
-hps_status_t hps_vec_get_at(const void *data, size_t len, size_t elem_sz, size_t index, void *out_elem);
-hps_status_t hps_vec_set_at(void *data, size_t len, size_t elem_sz, size_t index,
-                            const void *elem, hps_elem_policy_fn policy);
-hps_status_t hps_vec_erase_at(void *data, size_t *len, size_t elem_sz, size_t index);
+hps_status_t hps_vec_push(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t cap, size_t elem_sz,
+                          const void *HPS_RESTRICT elem, hps_elem_policy_fn policy);
+hps_status_t hps_vec_pop(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t elem_sz, void *HPS_RESTRICT out_elem);
+hps_status_t hps_vec_get_at(const void *HPS_RESTRICT data, size_t len, size_t elem_sz, size_t index, void *HPS_RESTRICT out_elem);
+hps_status_t hps_vec_set_at(void *HPS_RESTRICT data, size_t len, size_t elem_sz, size_t index,
+                            const void *HPS_RESTRICT elem, hps_elem_policy_fn policy);
+hps_status_t hps_vec_erase_at(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t elem_sz, size_t index);
 bool         hps_vec_equals(const void *a, size_t len_a, const void *b, size_t len_b, size_t elem_sz);
 
 /* ---- Non-owning Typed Span Generator --------------------------------- */
@@ -75,10 +67,10 @@ bool         hps_vec_equals(const void *a, size_t len_a, const void *b, size_t l
         return (self && self->length == (size_t)(cap_)); \
     } \
     HPS_STATIC_INLINE elem_type_ *name_##_data(name_##_t *self) { \
-        return self ? self->data : (elem_type_ *)0; \
+        return self ? self->data : NULL; \
     } \
     HPS_STATIC_INLINE const elem_type_ *name_##_const_data(const name_##_t *self) { \
-        return self ? self->data : (const elem_type_ *)0; \
+        return self ? self->data : NULL; \
     } \
     HPS_STATIC_INLINE hps_status_t name_##_set(name_##_t *self, const elem_type_ *src, size_t count) { \
         return self ? hps_vec_assign(self->data, &self->length, (size_t)(cap_), sizeof(elem_type_), src, count, (policy_fn_)) : HPS_ERR_NULL_ARG; \

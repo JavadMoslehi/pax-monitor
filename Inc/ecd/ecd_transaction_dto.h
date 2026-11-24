@@ -13,7 +13,7 @@ bool ecd_char_track2(char ch);
 
 /*
  * Field length constants (single source of truth).
- * Enumerators are C89 integer constant expressions.
+ * Compile-time integer constants for fixed-capacity HPS fields (C99).
  */
 enum ecd_txn_dto_limits_e {
     /* Terminal & network */
@@ -223,7 +223,7 @@ typedef ecd_transaction_dto_t transaction_dto_t;
 void txndto_init(transaction_dto_t *dto, txn_op_type_t op);
 void txndto_clear_sensitive(transaction_dto_t *dto);
 void txndto_clear_keys(transaction_dto_t *dto);
-bool txndto_extract_pan_from_track2(const char *track2, char *out_pan, size_t out_cap);
+bool txndto_extract_pan_from_track2(const char *HPS_RESTRICT track2, char *HPS_RESTRICT out_pan, size_t out_cap);
 
 #ifdef __cplusplus
 }

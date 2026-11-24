@@ -779,10 +779,10 @@ int net_connect(void) {
 int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
 	NET_SOCKADDR saddr;
 	int ret;
+
 	if (!ip || ip[0] == '\0' || port == 0) {
 		return -1;
 	}
-
 	memset(&saddr, 0, sizeof(saddr));
 	if ((ret = SockAddrSet(&saddr, (char*)ip, (short)port)) != 0) {
 		return ret;
@@ -868,7 +868,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 	sendingBuffer[0] = ((char *)&iso8583Message.currentPosition)[1];
 	sendingBuffer[1] = ((char *)&iso8583Message.currentPosition)[0];
 
-	
+
 
 	if (terminalConfig_getSslStatus()) {
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
