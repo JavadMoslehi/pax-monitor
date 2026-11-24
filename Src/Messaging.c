@@ -1,0 +1,473 @@
+#include "../Inc/Messaging.h"
+
+int msg_GetErrorMessage2(int nErrorCode) {
+	switch (nErrorCode) {
+	case 0:
+	case -1:
+		return -1;
+	case 1:
+		return IDS_ERROR_TRANSACTION_CANCELED;
+	case 19:
+	case 40:
+	case 90:
+	case 34:
+	case 43:
+	case 63:
+		//return IDS_TRAN_ERR_UNSUCESSFULL_OPERATION;
+		return IDS_TRAN_ERR_UNKNOWN_ERR;
+	case 3:
+		return IDS_ERROR_MERCHANT_INVALID;
+	case 5:
+		return IDS_ERROR_CARD_OR_CENTER;
+	case 38:
+		return IDS_ERROR_CARD_BLOCKED;
+	case 12:
+		return IDS_ERROR_AMOUNT_INVALID;
+	case 23:
+	case 30:
+	case 58:
+	case 61:
+	case 65:
+	case 31:
+	case 62:
+		return IDS_TRAN_ERR_INVALID_TRANSACTION;
+	case 14:
+		return IDS_ERROR_CARDNUMBER_INVALID;
+	case 15:
+	case 39:
+	case 41:
+	case 42:
+	case 52:
+	case 53:
+	case 54:
+	case 56:
+	case 33:
+		return IDS_TRAN_ERR_INVALID_CARD;
+	case 55:
+		return IDS_TRAN_ERR_WRONG_PIN;
+	case 51:
+		return IDS_TRAN_ERR_NOT_ENOUGH_BALANCE;
+	case 48:
+		return IDS_TRAN_ERR_REPETITIVE_BILL;
+	case 44:
+		return IDS_TRAN_ERR_INAVALID_BILL_OR_PAY_ID;
+	case 13:
+		return IDS_PRINT_OUTOFLIMIT_AMOUNT;
+	case 75:
+		return IDS_TRAN_ERR_PIN_BLOCKED;
+	case 7:
+		return IDS_MANAGEMENT_ERROR_TERMINALID;
+	case 8:
+		return IDS_MANAGEMENT_ERROR_MERCHANTID;
+	case 9:
+		return IDS_MANAGEMENT_ERROR_SERIALNUMBER;
+	case 10:
+		return IDS_PRINT_WRONG_ORIGINAL_RRN;
+	case 64:
+		return IDS_MANAGEMENT_ERROR_NOT_SUPPORTED_TRANS;
+	case 2:
+		return IDS_PRINT_REPETITIVE_REFUND;
+	case 57:
+		return IDS_PRINT_WRONG_ORIGINAL_AMT;
+	case 11:
+		return IDS_PRINT_INVALID_CARD_ON_TERMINAL;
+	case 18:
+		return IDS_PRINT_EXPIRED_REFUND_TIME;
+	case 25:
+	case 72:
+		return IDS_ERROR_NOT_VALID_TERMID;
+	case 59:
+		return IDS_ERROR_OIL_EXCEEDED;
+	case 73:
+		return IDS_ERROR_NO_SHARE;
+	case 74:
+		return IDS_ERROR_OIL_CODE_INVALID;
+	case 80:
+		return IDS_TRAN_ERR_NOT_RESPNS_SW;
+	case 91:
+		return IDS_ERROR_ISSUER_NO_RESPONSE;
+	}
+	return IDS_TRAN_ERR_UNKNOWN_ERR;
+}
+int msg_GetErrorMessage_Fuel(int nErrorCode) {
+	switch (nErrorCode) {
+	case 0:
+	case -1:
+		return -1;
+	case 14:
+		return IDS_CARDNUM_ERROR;
+	case 59:
+		return IDS_INVALID_VOLUME_LITER;
+	case 71:
+		return IDS_SELLERNUM_ERROR;
+	case 72:
+		return IDS_SELLER_OR_TERMINAL_NUM_ERROR;
+	case 73:
+		return IDS_SHARE_NOT_ALLOCATED;
+	case 74:
+		return IDS_INVALID_FUEL_CODE;
+	case 75:
+		return IDS_DUPLICATE_REQ_NUM_ERROR;
+	case 76:
+		return IDS_DUPLICATE_REQ_NUM_ERROR;
+	case 78:
+		return IDS_INVALID_CONSUMER;
+	case 79:
+		return IDS_INVALID_SELLING_CODE;
+	case 80:
+		return IDS_CONSUMER_NOT_INCLUDED;
+	case 81:
+		return IDS_WEBSEVICE_ERROR;
+	case 84:
+		return IDS_WEBSEVICE_ERROR;
+	case 85:
+		return IDS_TERMINALNUM_NOT_FOR_SERVICE;
+	case 96:
+		return IDS_SELLINGCODE_OR_TERMINALCODE_NOT_DEFINED;
+	}
+	return IDS_TRAN_ERR_UNKNOWN_ERR;
+}
+void msg_GetErrorMessage(int nErrorCode, int* pMsg1, int* pMsg2, int* pMsg3) {
+	int nMessage1 = -1;
+	int nMessage2 = -1;
+	int nMessage3 = -1;
+	switch (nErrorCode) {
+	case 1:
+		nMessage1 = IDS_RESPONSE_CODE_CARD_ISSUER_CANCELED_TRANSACTION_1_1;
+		nMessage2 = IDS_RESPONSE_CODE_CARD_ISSUER_CANCELED_TRANSACTION_1_2;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_ISSUER_CANCELED_TRANSACTION_1_3;
+		break;
+	case 3:
+		nMessage2 = IDS_RESPONSE_CODE_STORE_CENTER_IS_NOT_VALID_3_1;
+		nMessage3 = IDS_RESPONSE_CODE_STORE_CENTER_IS_NOT_VALID_3_2;
+		break;
+	case 5:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_SKIPED_5_1;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_SKIPED_5_2;
+		break;
+	case 6:
+		nMessage2 = IDS_RESPONSE_CODE_ERROR;
+		break;
+	case 8:
+		nMessage1 = IDS_RESPONSE_CODE_ACCEPTED_BY_CARD_OWNER_ID_8_1;
+		nMessage2 = IDS_RESPONSE_CODE_ACCEPTED_BY_CARD_OWNER_ID_8_2;
+		nMessage3 = IDS_RESPONSE_CODE_ACCEPTED_BY_CARD_OWNER_ID_8_3;
+		break;
+	case 9:
+		nMessage2 = IDS_RESPONSE_CODE_REQUEST_IS_IN_PROCCESS_9_1;
+		nMessage3 = IDS_RESPONSE_CODE_REQUEST_IS_IN_PROCCESS_9_2;
+		break;
+	case 12:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_IS_NOT_VALID_12_;
+		break;
+	case 14:
+		nMessage2 = IDS_RESPONSE_CODE_INVALID_CARD_NUMBER_14_1;
+		nMessage3 = IDS_RESPONSE_CODE_INVALID_CARD_NUMBER_14_2;
+		break;
+	case 15:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_ISSUER_IS_NOT_VALID_15_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_ISSUER_IS_NOT_VALID_15_2;
+		break;
+	case 16:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_IS_ACCEPTABLE_16_1;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_IS_ACCEPTABLE_16_2;
+		break;
+	case 19:
+		nMessage2 = IDS_RESPONSE_CODE_SEND_TRANSACTION_FURTHER_19_1;
+		nMessage3 = IDS_RESPONSE_CODE_SEND_TRANSACTION_FURTHER_19_2;
+		break;
+	case 23:
+		nMessage2 = IDS_RESPONSE_CODE_SENDED_WAGE_IS_NOT_VALID_23_1;
+		nMessage3 = IDS_RESPONSE_CODE_SENDED_WAGE_IS_NOT_VALID_23_2;
+		break;
+	case 24:
+		nMessage1 = IDS_ERROR_24_1;
+		nMessage2 = IDS_ERROR_24_2;
+		nMessage3 = IDS_ERROR_24_3;
+		break;
+	case 26:
+		nMessage1 = IDS_ERROR_26_1;
+		nMessage2 = IDS_ERROR_26_2;
+		break;
+	case 27:
+		nMessage1 = IDS_ERROR_27_1;
+		nMessage2 = IDS_ERROR_27_2;
+		break;
+	case 28:
+		nMessage1 = IDS_ERROR_28_1;
+		nMessage2 = IDS_ERROR_28_2;
+		break;
+	case 29:
+		nMessage1 = IDS_ERROR_29_1;
+		nMessage2 = IDS_ERROR_29_2;
+		break;
+	case 30:
+		nMessage2 = IDS_RESPONSE_CODE_MESSAGE_TEMPLATE_IS_WRONG_30_1;
+		nMessage3 = IDS_RESPONSE_CODE_MESSAGE_TEMPLATE_IS_WRONG_30_2;
+		break;
+	case 31:
+		nMessage2 = IDS_RESPONSE_CODE_SWITCH_NOT_SUPPORT_MERCHANT_BANK_31_1;
+		nMessage3 = IDS_RESPONSE_CODE_SWITCH_NOT_SUPPORT_MERCHANT_BANK_31_2;
+		break;
+	case 33:
+	case 54:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_EXPIRED_33_;
+		break;
+	case 35:
+		nMessage1 = IDS_ERROR_35_1;
+		nMessage2 = IDS_ERROR_35_2;
+		nMessage3 = IDS_ERROR_35_3;
+		break;
+	case 34:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_SUSPECTED_TO_BE_COPIED_34_59_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_SUSPECTED_TO_BE_COPIED_34_59_2;
+		break;
+	case 59:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_SUSPECTED_TO_BE_COPIED_34_59_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_SUSPECTED_TO_BE_COPIED_34_59_2;
+		break;
+	case 60:
+		nMessage1 = IDS_ERROR_60_1;
+		nMessage2 = IDS_ERROR_60_2;
+		nMessage3 = IDS_ERROR_60_3;
+	case 36:
+	case 62:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_IS_LIMITED_36_62_;
+		break;
+	case 38:
+	case 75:
+		nMessage1 = IDS_RESPONSE_CODE_WRONG_PIN_ENTERD_MORE_38_75_1;
+		nMessage2 = IDS_RESPONSE_CODE_WRONG_PIN_ENTERD_MORE_38_75_2;
+		nMessage3 = IDS_RESPONSE_CODE_WRONG_PIN_ENTERD_MORE_38_75_3;
+		break;
+	case 39:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_HAS_NOT_CREADIT_ACCOUNT_39_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_HAS_NOT_CREADIT_ACCOUNT_39_2;
+		break;
+	case 40:
+		nMessage2 = IDS_RESPONSE_CODE_NOT_SUPPORTED_OPERATION_40_1;
+		nMessage3 = IDS_RESPONSE_CODE_NOT_SUPPORTED_OPERATION_40_2;
+		break;
+	case 41:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_LOSTED_41_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_LOSTED_41_2;
+		break;
+	case 42:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_HAS_NOT_COMMON_ACCOUNT_42_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_HAS_NOT_COMMON_ACCOUNT_42_2;
+		break;
+	case 43:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_THEFTED_43_;
+		break;
+	case 44:
+		nMessage1 = IDS_ERROR_44_1;
+		nMessage2 = IDS_ERROR_44_2;
+		nMessage3 = IDS_ERROR_44_3;
+		break;
+	case 45:
+		nMessage1 = IDS_ERROR_45_1;
+		nMessage2 = IDS_ERROR_45_2;
+		break;
+	case 46:
+		nMessage1 = IDS_ERROR_46_1;
+		nMessage2 = IDS_ERROR_46_2;
+		break;
+	case 47:
+		nMessage1 = IDS_ERROR_47_1;
+		nMessage2 = IDS_ERROR_46_2;
+		break;
+	case 48:
+		nMessage1 = IDS_ERROR_48_1;
+		nMessage2 = IDS_ERROR_48_2;
+		break;
+	case 49:
+		nMessage1 = IDS_ERROR_49_1;
+		nMessage2 = IDS_ERROR_49_2;
+		break;
+	case 50:
+		nMessage1 = IDS_ERROR_50_1;
+		nMessage2 = IDS_ERROR_50_2;
+		break;
+	case 51:
+		nMessage2 = IDS_RESPONSE_CODE_INSUFFICIENT_BALANCE_51_;
+		break;
+	case 52:
+		nMessage1 = IDS_RESPONSE_CODE_CARD_HAS_NOT_CURRENT_ACCOUNT_52_1;
+		nMessage2 = IDS_RESPONSE_CODE_CARD_HAS_NOT_CURRENT_ACCOUNT_52_2;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_HAS_NOT_CURRENT_ACCOUNT_52_3;
+		break;
+	case 53:
+		nMessage1 = IDS_RESPONSE_CODE_CARD_HAS_NOT_DEBT_ACCOUNT_53_1;
+		nMessage2 = IDS_RESPONSE_CODE_CARD_HAS_NOT_DEBT_ACCOUNT_53_2;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_HAS_NOT_DEBT_ACCOUNT_53_3;
+		break;
+	case 56:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_IS_NOT_VALID_56_1;
+		nMessage3 = IDS_RESPONSE_CODE_CARD_IS_NOT_VALID_56_2;
+		break;
+	case 57:
+		nMessage1 = IDS_RESPONSE_CODE_TRANSACTION_VALID_BY_OWNER_57_1;
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_VALID_BY_OWNER_57_2;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_VALID_BY_OWNER_57_3;
+		break;
+	case 58:
+		nMessage1 = IDS_RESPONSE_CODE_TRANSACTION_INVALID_BY_TERMINAL_58_1;
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_INVALID_BY_TERMINAL_58_2;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_INVALID_BY_TERMINAL_58_3;
+		break;
+	case 61:
+		nMessage2 = IDS_RESPONSE_CODE_AMOUNT_IS_GREATER_THAN_LIMIT_61_1;
+		nMessage3 = IDS_RESPONSE_CODE_AMOUNT_IS_GREATER_THAN_LIMIT_61_1;
+		break;
+	case 63:
+		nMessage2 = IDS_RESPONSE_CODE_FAULT_SECURITY_63_1;
+		nMessage3 = IDS_RESPONSE_CODE_FAULT_SECURITY_63_2;
+		break;
+	case 65:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_COUNT_IS_GREAT_65_1;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_COUNT_IS_GREAT_65_2;
+		break;
+	case 55:
+		nMessage2 = IDS_RESPONSE_CODE_INVALID_PIN;
+		break;
+	case 37:
+		nMessage2 = IDS_RESPONSE_CODE_INVALID_DESTINATION_CARD_37_1;
+		nMessage3 = IDS_RESPONSE_CODE_INVALID_DESTINATION_CARD_37_2;
+		break;
+	case 69:
+		nMessage1 = IDS_ERROR_69_1;
+		nMessage2 = IDS_ERROR_69_2;
+		break;
+	case 70:
+		nMessage1 = IDS_ERROR_70_1;
+		nMessage2 = IDS_ERROR_70_2;
+		break;
+	case 71:
+		nMessage1 = IDS_ERROR_71_1;
+		nMessage2 = IDS_ERROR_71_2;
+		break;
+	case 72:
+		nMessage1 = IDS_ERROR_72_1;
+		nMessage2 = IDS_ERROR_72_2;
+		break;
+	case 73:
+		nMessage1 = IDS_ERROR_73_1;
+		nMessage2 = IDS_ERROR_73_2;
+		break;
+	case 74:
+		nMessage2 = IDS_RESPONSE_CODE_SOUREC_AND_DESTINATION_IS_SAME_74_1;
+		nMessage3 = IDS_RESPONSE_CODE_SOUREC_AND_DESTINATION_IS_SAME_74_2;
+		break;
+	case 77:
+		nMessage2 = IDS_RESPONSE_CODE_INVALID_DATE_77_1;
+		nMessage3 = IDS_RESPONSE_CODE_INVALID_DATE_77_2;
+		break;
+	case 78:
+		nMessage2 = IDS_RESPONSE_CODE_CARD_IS_INACTIVE_78_;
+		break;
+	case 79:
+		nMessage2 = IDS_RESPONSE_CODE_JOINED_ACCOUNT_IS_INVALID_79_1;
+		nMessage3 = IDS_RESPONSE_CODE_JOINED_ACCOUNT_IS_INVALID_79_2;
+		break;
+	case 13:
+		nMessage1 = IDS_RESPONSE_CODE_REVERSAL_BALANCE_IS_INVALID_13_1;
+		nMessage2 = IDS_RESPONSE_CODE_REVERSAL_BALANCE_IS_INVALID_13_2;
+		nMessage3 = IDS_RESPONSE_CODE_REVERSAL_BALANCE_IS_INVALID_13_3;
+		break;
+	case 64:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_BALANCE_IS_INVALID_64_1;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_BALANCE_IS_INVALID_64_2;
+		break;
+	case 25:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_NOT_FOUND_25_;
+		break;
+	case 91:
+		nMessage1 = IDS_RESPONSE_CODE_INACTIVE_SWITCH_OR_ISSUER_91_1;
+		nMessage2 = IDS_RESPONSE_CODE_INACTIVE_SWITCH_OR_ISSUER_91_2;
+		nMessage3 = IDS_RESPONSE_CODE_INACTIVE_SWITCH_OR_ISSUER_91_3;
+		break;
+	case 92:
+		nMessage2 = IDS_RESPONSE_CODE_NOT_FOUND_ROUTE_TO_SEND_TRANSACTION_92_1;
+		nMessage3 = IDS_RESPONSE_CODE_NOT_FOUND_ROUTE_TO_SEND_TRANSACTION_92_2;
+		break;
+	case 93:
+	case 90:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_1;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2;
+		break;
+	case 94:
+		nMessage2 = IDS_RESPONSE_CODE_REPETITIVE_TRANSACTION_SEND_94_1;
+		nMessage3 = IDS_RESPONSE_CODE_REPETITIVE_TRANSACTION_SEND_94_2;
+		break;
+	case 96:
+		nMessage2 = IDS_RESPONSE_CODE_SYSTEM_FAULT_IN_TRANSACTION_96_;
+		break;
+	case 80:
+		nMessage2 = IDS_RESPONSE_CODE_TRANSACTION_INCOMPLETE_80_1;
+		nMessage3 = IDS_RESPONSE_CODE_TRANSACTION_INCOMPLETE_80_2;
+		break;
+	case 81:
+		nMessage1 = IDS_ERROR_81_1;
+		nMessage2 = IDS_ERROR_81_2;
+		nMessage3 = IDS_ERROR_81_3;
+		break;
+	case 82:
+		nMessage1 = IDS_ERROR_82_1;
+		nMessage2 = IDS_ERROR_82_2;
+		nMessage3 = IDS_ERROR_82_3;
+		break;
+	case 83:
+		nMessage1 = IDS_ERROR_83_1;
+		break;
+	case 84:
+		nMessage1 = IDS_RESPONSE_CODE_DESTINATION_BANK_IS_INACTIVE_84_1;
+		nMessage2 = IDS_RESPONSE_CODE_DESTINATION_BANK_IS_INACTIVE_84_2;
+		nMessage3 = IDS_RESPONSE_CODE_DESTINATION_BANK_IS_INACTIVE_84_3;
+		break;
+	case 97:
+		nMessage1 = IDS_RESPONSE_CODE_CHANGE_KEY_PROCESS_97_1;
+		nMessage2 = IDS_RESPONSE_CODE_CHANGE_KEY_PROCESS_97_2;
+		nMessage3 = IDS_RESPONSE_CODE_CHANGE_KEY_PROCESS_97_3;
+		break;
+	case 17:
+		nMessage2 = IDS_RESPONSE_CODE_CANCELED_BY_USER_17_1;
+		nMessage3 = IDS_RESPONSE_CODE_CANCELED_BY_USER_17_2;
+		break;
+	case 20:
+		nMessage2 = IDS_RESPONSE_CODE_RECIEVED_CODE_IS_INVALID_20_1;
+		nMessage3 = IDS_RESPONSE_CODE_RECIEVED_CODE_IS_INVALID_20_2;
+		break;
+	case 21:
+		nMessage2 = IDS_RESPONSE_CODE_NO_OPERATION_21_1;
+		nMessage3 = IDS_RESPONSE_CODE_NO_OPERATION_21_2;
+		break;
+	case 22:
+		nMessage2 = IDS_RESPONSE_CODE_MERCHANT_INTERNAL_ERRROR_22_;
+		break;
+	case 68:
+		nMessage2 = IDS_RESPONSE_CODE_RECIEVE_RESPONSE_WITH_TOO_DELAY_68_1;
+		nMessage3 = IDS_RESPONSE_CODE_RECIEVE_RESPONSE_WITH_TOO_DELAY_68_2;
+		break;
+
+	case 2:
+	case 4:
+	case 7:
+	case 67:
+	case -1:
+		break;
+	default:
+		nMessage2 = IDS_RESPONSE_CODE_ERROR;
+		break;
+	}
+	if (pMsg1) {
+		*pMsg1 = nMessage1;
+	}
+	if (pMsg2) {
+		*pMsg2 = nMessage2;
+	}
+	if (pMsg3) {
+		*pMsg3 = nMessage3;
+	}
+}
+
+

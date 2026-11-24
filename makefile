@@ -1,0 +1,251 @@
+#created by gcc template
+SDKDIRECTORY    = C:\PaxPayPro2014
+#================================================================================================================================
+path      =$(SDKDIRECTORY)\build\gcc410\bin
+#================================================================================================================================
+NAME      = PaxMonitor
+#================================================================================================================================
+#VERSION := $(shell cat Version.h grep '#define VERSION' cut '"' -f 2)   #this line is for reading version from Version.h file
+VERSION_APN     =   2.4
+VERSION_SEPARATOR_1 = .
+VERSION_GENERAL	=   P001
+VERSION_SEPARATOR_2 = .
+VERSION_SUB     =   013
+VERSION_SEPARATOR_3 = .
+VERSION_TYPE = "R"
+
+#DEBUG = true
+#ifeq ($(DEBUG) == true)
+#    VERSION_TYPE = "D"
+#else
+#    VERSION_TYPE = "R"
+#endif
+
+
+
+#================================================================================================================================
+VERSION     =$(VERSION_APN)$(VERSION_SEPARATOR_1)$(VERSION_GENERAL)$(VERSION_SEPARATOR_2)$(VERSION_SUB)$(VERSION_SEPARATOR_3)$(VERSION_TYPE)
+GCCDIR    = $(SDKDIRECTORY)\build\gcc410
+GCCBIN    = $(GCCDIR)\bin
+GCCLIB    = -L. -L$(GCCDIR)\lib
+LOCSRC    = 
+LOCOBJ    = .\obj_Sxx
+LOCINC    = -I. -I$(SDKDIRECTORY)\include
+POSLIBDIR = $(SDKDIRECTORY)\postype\Sxx
+POSLIB    = s80api
+
+ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
+GCC       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
+
+
+LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)
+OBJ       = $(LOCOBJ)\init.o \
+			$(LOCOBJ)\CppInit.o \
+            $(LOCOBJ)\AppMain.o \
+            $(LOCOBJ)\EventManagement.o \
+            $(LOCOBJ)\Bitmap.o \
+            $(LOCOBJ)\FontManagement.o \
+            $(LOCOBJ)\Comm.o \
+            $(LOCOBJ)\Common.o \
+            $(LOCOBJ)\Config.o \
+            $(LOCOBJ)\Customer.o \
+            $(LOCOBJ)\DES.o \
+            $(LOCOBJ)\Display.o \
+            $(LOCOBJ)\ECR.o \
+            $(LOCOBJ)\Iso8583Message.o \
+            $(LOCOBJ)\Iso8583bin.o \
+            $(LOCOBJ)\Keyboard.o \
+            $(LOCOBJ)\MagneticCardReader.o \
+            $(LOCOBJ)\Menu.o \
+            $(LOCOBJ)\Terminal.o \
+            $(LOCOBJ)\TerminalConfig.o \
+            $(LOCOBJ)\Messaging.o \
+            $(LOCOBJ)\net.o \
+            $(LOCOBJ)\Printer.o \
+            $(LOCOBJ)\Reciept.o \
+            $(LOCOBJ)\StringResource.o \
+            $(LOCOBJ)\ssl.o \
+            $(LOCOBJ)\FileManagement.o \
+            $(LOCOBJ)\Timer.o \
+            $(LOCOBJ)\tms.o \
+            $(LOCOBJ)\Transaction.o \
+            $(LOCOBJ)\UI.o \
+            $(LOCOBJ)\Utility.o \
+            $(LOCOBJ)\Wifi.o \
+            $(LOCOBJ)\wl.o \
+            $(LOCOBJ)\__head.o \
+            $(LOCOBJ)\Encoding.o \
+            $(LOCOBJ)\PiccReader.o \
+            $(LOCOBJ)\CommandApdu.o \
+            $(LOCOBJ)\HardwareSpecification.o \
+            $(LOCOBJ)\SimorqCard.o \
+            $(LOCOBJ)\simorqTejaratPED.o \
+            $(LOCOBJ)\DesfireEv1Card.o \
+            $(LOCOBJ)\Kahroba.o \
+            $(LOCOBJ)\Iso7816.o \
+            $(LOCOBJ)\Iso14443.o \
+            $(LOCOBJ)\Project.o \
+            $(LOCOBJ)\DateTime.o \
+            $(LOCOBJ)\Lcd.o \
+            $(LOCOBJ)\CommunicationPort.o \
+            $(LOCOBJ)\Coordinate.o \
+            $(LOCOBJ)\ResponseApdu.o \
+            $(LOCOBJ)\DataType.o \
+            $(LOCOBJ)\Tlv.o \
+            $(LOCOBJ)\Emv.o \
+            $(LOCOBJ)\Battery.o \
+            $(LOCOBJ)\TagCurrencyTypeAmount.o \
+            $(LOCOBJ)\RgbColor.o \
+            $(LOCOBJ)\Merchant.o \
+            $(LOCOBJ)\BusinessId.o \
+            $(LOCOBJ)\IntervalDateTime.o \
+            $(LOCOBJ)\Debug.o \
+            $(LOCOBJ)\TmsCommunicationParameters.o \
+            
+
+#  ADS-ROM version
+$(NAME).elf: $(OBJ) .\makefile
+    $(LINK) -o $(LOCOBJ)\$(NAME).elf $(OBJ) --start-group "C:\PaxPayPro2014\lib\libpaxarfa.a" "C:\PaxPayPro2014\lib\libssls80_Release.a" "C:\PaxPayPro2014\lib\libBarcodePrint(V03)_20160425.a"  -l$(POSLIB) -lc -lgcc --end-group
+	arm-elf-readelf -a $(LOCOBJ)\$(NAME).elf > $(LOCOBJ)\$(NAME).sys
+	arm-elf-objdump -D -S $(LOCOBJ)\$(NAME).elf > $(LOCOBJ)\$(NAME).dasm
+    elftobin $(LOCOBJ)\$(NAME).elf $(LOCOBJ)\$(NAME)($(VERSION)).bin PAX-S80-MAPP
+	
+# ASM file
+$(LOCOBJ)\init.o: "$(POSLIBDIR)\init_s80.s"
+        $(ASM) "$(POSLIBDIR)\init_s80.s" -o "$(LOCOBJ)\init.o"
+
+# init file
+$(LOCOBJ)\CppInit.o: "$(GCCDIR)\lib\CppInit.c"
+        $(GCC) "$(GCCDIR)\lib\CppInit.c" -o "$(LOCOBJ)\CppInit.o"
+		
+#  C files
+$(LOCOBJ)\AppMain.o: ".\Src\AppMain.c"
+        $(GCC) ".\Src\AppMain.c" -o "$(LOCOBJ)\AppMain.o"
+$(LOCOBJ)\EventManagement.o: ".\Src\EventManagement.c"
+        $(GCC) ".\Src\EventManagement.c" -o "$(LOCOBJ)\EventManagement.o"
+$(LOCOBJ)\Bitmap.o: ".\Src\Bitmap.c"
+        $(GCC) ".\Src\Bitmap.c" -o "$(LOCOBJ)\Bitmap.o"
+$(LOCOBJ)\FontManagement.o: ".\Src\FontManagement.c"
+        $(GCC) ".\Src\FontManagement.c" -o "$(LOCOBJ)\FontManagement.o"
+$(LOCOBJ)\Comm.o: ".\Src\Comm.c"
+        $(GCC) ".\Src\Comm.c" -o "$(LOCOBJ)\Comm.o"
+$(LOCOBJ)\Common.o: ".\Src\Common.c"
+        $(GCC) ".\Src\Common.c" -o "$(LOCOBJ)\Common.o"
+$(LOCOBJ)\Config.o: ".\Src\Config.c"
+        $(GCC) ".\Src\Config.c" -o "$(LOCOBJ)\Config.o"
+$(LOCOBJ)\Customer.o: ".\Src\Customer.c"
+        $(GCC) ".\Src\Customer.c" -o "$(LOCOBJ)\Customer.o"
+$(LOCOBJ)\DES.o: ".\Src\DES.c"
+        $(GCC) ".\Src\DES.c" -o "$(LOCOBJ)\DES.o"
+$(LOCOBJ)\Display.o: ".\Src\Display.c"
+        $(GCC) ".\Src\Display.c" -o "$(LOCOBJ)\Display.o"
+$(LOCOBJ)\ECR.o: ".\Src\ECR.c"
+        $(GCC) ".\Src\ECR.c" -o "$(LOCOBJ)\ECR.o"
+$(LOCOBJ)\Iso8583Message.o: ".\Src\Iso8583Message.c"
+        $(GCC) ".\Src\Iso8583Message.c" -o "$(LOCOBJ)\Iso8583Message.o"
+$(LOCOBJ)\Iso8583bin.o: ".\Src\Iso8583bin.c"
+        $(GCC) ".\Src\Iso8583bin.c" -o "$(LOCOBJ)\Iso8583bin.o"
+$(LOCOBJ)\Keyboard.o: ".\Src\Keyboard.c"
+        $(GCC) ".\Src\Keyboard.c" -o "$(LOCOBJ)\Keyboard.o"
+$(LOCOBJ)\MagneticCardReader.o: ".\Src\MagneticCardReader.c"
+        $(GCC) ".\Src\MagneticCardReader.c" -o "$(LOCOBJ)\MagneticCardReader.o"
+$(LOCOBJ)\Menu.o: ".\Src\Menu.c"
+        $(GCC) ".\Src\Menu.c" -o "$(LOCOBJ)\Menu.o"
+$(LOCOBJ)\Terminal.o: ".\Src\Terminal.c"
+        $(GCC) ".\Src\Terminal.c" -o "$(LOCOBJ)\Terminal.o"
+$(LOCOBJ)\TerminalConfig.o: ".\Src\TerminalConfig.c"
+        $(GCC) ".\Src\TerminalConfig.c" -o "$(LOCOBJ)\TerminalConfig.o"
+$(LOCOBJ)\Messaging.o: ".\Src\Messaging.c"
+        $(GCC) ".\Src\Messaging.c" -o "$(LOCOBJ)\Messaging.o"
+$(LOCOBJ)\net.o: ".\Src\net.c"
+        $(GCC) ".\Src\net.c" -o "$(LOCOBJ)\net.o"
+$(LOCOBJ)\Printer.o: ".\Src\Printer.c"
+        $(GCC) ".\Src\Printer.c" -o "$(LOCOBJ)\Printer.o"
+$(LOCOBJ)\Reciept.o: ".\Src\Reciept.c"
+        $(GCC) ".\Src\Reciept.c" -o "$(LOCOBJ)\Reciept.o"
+$(LOCOBJ)\StringResource.o: ".\Src\StringResource.c"
+        $(GCC) ".\Src\StringResource.c" -o "$(LOCOBJ)\StringResource.o"
+$(LOCOBJ)\ssl.o: ".\Src\ssl.c"
+        $(GCC) ".\Src\ssl.c" -o "$(LOCOBJ)\ssl.o"
+$(LOCOBJ)\FileManagement.o: ".\Src\FileManagement.c"
+        $(GCC) ".\Src\FileManagement.c" -o "$(LOCOBJ)\FileManagement.o"
+$(LOCOBJ)\Timer.o: ".\Src\Timer.c"
+        $(GCC) ".\Src\Timer.c" -o "$(LOCOBJ)\Timer.o"
+$(LOCOBJ)\tms.o: ".\Src\tms.c"
+        $(GCC) ".\Src\tms.c" -o "$(LOCOBJ)\tms.o"
+$(LOCOBJ)\Transaction.o: ".\Src\Transaction.c"
+        $(GCC) ".\Src\Transaction.c" -o "$(LOCOBJ)\Transaction.o"
+$(LOCOBJ)\UI.o: ".\Src\UI.c"
+        $(GCC) ".\Src\UI.c" -o "$(LOCOBJ)\UI.o"
+$(LOCOBJ)\Utility.o: ".\Src\Utility.c"
+        $(GCC) ".\Src\Utility.c" -o "$(LOCOBJ)\Utility.o"
+$(LOCOBJ)\Wifi.o: ".\Src\Wifi.c"
+        $(GCC) ".\Src\Wifi.c" -o "$(LOCOBJ)\Wifi.o"
+$(LOCOBJ)\wl.o: ".\Src\wl.c"
+        $(GCC) ".\Src\wl.c" -o "$(LOCOBJ)\wl.o"
+$(LOCOBJ)\__head.o: ".\Src\__head.c"
+        $(GCC) ".\Src\__head.c" -o "$(LOCOBJ)\__head.o"
+$(LOCOBJ)\Encoding.o: ".\Src\Encoding.c"
+        $(GCC) ".\Src\Encoding.c" -o "$(LOCOBJ)\Encoding.o"
+$(LOCOBJ)\PiccReader.o: ".\Src\PiccReader.c"
+        $(GCC) ".\Src\PiccReader.c" -o "$(LOCOBJ)\PiccReader.o"
+$(LOCOBJ)\CommandApdu.o: ".\Src\CommandApdu.c"
+        $(GCC) ".\Src\CommandApdu.c" -o "$(LOCOBJ)\CommandApdu.o"
+$(LOCOBJ)\HardwareSpecification.o: ".\Src\HardwareSpecification.c"
+        $(GCC) ".\Src\HardwareSpecification.c" -o "$(LOCOBJ)\HardwareSpecification.o"
+$(LOCOBJ)\SimorqCard.o: ".\Src\SimorqCard.c"
+        $(GCC) ".\Src\SimorqCard.c" -o "$(LOCOBJ)\SimorqCard.o"
+$(LOCOBJ)\simorqTejaratPED.o: ".\Src\simorqTejaratPED.c"
+        $(GCC) ".\Src\simorqTejaratPED.c" -o "$(LOCOBJ)\simorqTejaratPED.o"
+$(LOCOBJ)\DesfireEv1Card.o: ".\Src\DesfireEv1Card.c"
+        $(GCC) ".\Src\DesfireEv1Card.c" -o "$(LOCOBJ)\DesfireEv1Card.o"
+$(LOCOBJ)\Kahroba.o: ".\Src\Kahroba.c"
+        $(GCC) ".\Src\Kahroba.c" -o "$(LOCOBJ)\Kahroba.o"
+$(LOCOBJ)\Iso7816.o: ".\Src\Iso7816.c"
+        $(GCC) ".\Src\Iso7816.c" -o "$(LOCOBJ)\Iso7816.o"
+$(LOCOBJ)\Iso14443.o: ".\Src\Iso14443.c"
+        $(GCC) ".\Src\Iso14443.c" -o "$(LOCOBJ)\Iso14443.o"
+$(LOCOBJ)\Project.o: ".\Src\Project.c"
+        $(GCC) ".\Src\Project.c" -o "$(LOCOBJ)\Project.o"
+$(LOCOBJ)\DateTime.o: ".\Src\DateTime.c"
+        $(GCC) ".\Src\DateTime.c" -o "$(LOCOBJ)\DateTime.o"
+$(LOCOBJ)\Lcd.o: ".\Src\Lcd.c"
+        $(GCC) ".\Src\Lcd.c" -o "$(LOCOBJ)\Lcd.o"
+$(LOCOBJ)\CommunicationPort.o: ".\Src\CommunicationPort.c"
+        $(GCC) ".\Src\CommunicationPort.c" -o "$(LOCOBJ)\CommunicationPort.o"
+$(LOCOBJ)\Coordinate.o: ".\Src\Coordinate.c"
+        $(GCC) ".\Src\Coordinate.c" -o "$(LOCOBJ)\Coordinate.o"
+$(LOCOBJ)\ResponseApdu.o: ".\Src\ResponseApdu.c"
+        $(GCC) ".\Src\ResponseApdu.c" -o "$(LOCOBJ)\ResponseApdu.o"
+$(LOCOBJ)\DataType.o: ".\Src\DataType.c"
+        $(GCC) ".\Src\DataType.c" -o "$(LOCOBJ)\DataType.o"
+$(LOCOBJ)\Tlv.o: ".\Src\Tlv.c"
+        $(GCC) ".\Src\Tlv.c" -o "$(LOCOBJ)\Tlv.o"
+$(LOCOBJ)\Emv.o: ".\Src\Emv.c"
+        $(GCC) ".\Src\Emv.c" -o "$(LOCOBJ)\Emv.o"
+$(LOCOBJ)\Battery.o: ".\Src\Battery.c"
+        $(GCC) ".\Src\Battery.c" -o "$(LOCOBJ)\Battery.o"
+$(LOCOBJ)\TagCurrencyTypeAmount.o: ".\Src\TagCurrencyTypeAmount.c"
+        $(GCC) ".\Src\TagCurrencyTypeAmount.c" -o "$(LOCOBJ)\TagCurrencyTypeAmount.o"
+$(LOCOBJ)\RgbColor.o: ".\Src\RgbColor.c"
+        $(GCC) ".\Src\RgbColor.c" -o "$(LOCOBJ)\RgbColor.o"
+$(LOCOBJ)\Merchant.o: ".\Src\Merchant.c"
+        $(GCC) ".\Src\Merchant.c" -o "$(LOCOBJ)\Merchant.o"
+$(LOCOBJ)\BusinessId.o: ".\Src\BusinessId.c"
+        $(GCC) ".\Src\BusinessId.c" -o "$(LOCOBJ)\BusinessId.o"
+$(LOCOBJ)\IntervalDateTime.o: ".\Src\IntervalDateTime.c"
+        $(GCC) ".\Src\IntervalDateTime.c" -o "$(LOCOBJ)\IntervalDateTime.o"
+$(LOCOBJ)\Debug.o: ".\Src\Debug.c"
+        $(GCC) ".\Src\Debug.c" -o "$(LOCOBJ)\Debug.o"
+$(LOCOBJ)\TmsCommunicationParameters.o: ".\Src\TmsCommunicationParameters.c"
+        $(GCC) ".\Src\TmsCommunicationParameters.c" -o "$(LOCOBJ)\TmsCommunicationParameters.o"
+
+        
+		
+clean:
+	del /q $(LOCOBJ)\*.o
+	del /q $(LOCOBJ)\$(NAME).elf
+	del /q $(LOCOBJ)\$(NAME).dasm
+	del /q $(LOCOBJ)\$(NAME).map
+	del /q $(LOCOBJ)\$(NAME).sys
+	del /q $(LOCOBJ)\$(NAME)($(VERSION)).bin
