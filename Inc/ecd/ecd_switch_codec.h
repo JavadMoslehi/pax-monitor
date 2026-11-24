@@ -1,8 +1,8 @@
 #ifndef ECD_SWITCH_CODEC_H
 #define ECD_SWITCH_CODEC_H
 
-#include "ecd_iso8583_engine.h"
-#include "ecd_transaction_dto.h"
+#include "iso8583/iso8583_engine.h"
+#include "ecd/ecd_transaction_dto.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -13,9 +13,9 @@ extern const size_t          ECD_SWITCH_FIELD_DEFS_COUNT;
 
 bool ecd_switch_pack_wire(const transaction_dto_t *dto,
                           iso_mac_fn_t mac_fn, void *mac_ctx,
-                          ecd_u8_t *out_wire, size_t out_cap, size_t *out_len);
+                          iso_u8_t *out_wire, size_t out_cap, size_t *out_len);
 
-bool ecd_switch_unpack_wire(const ecd_u8_t *in_wire, size_t in_len,
+bool ecd_switch_unpack_wire(const iso_u8_t *in_wire, size_t in_len,
                             bool has_2byte_len,
                             transaction_dto_t *io_dto);
 

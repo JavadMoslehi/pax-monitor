@@ -1,102 +1,139 @@
-#ifndef TRANSACTION_DTO_H
-#define TRANSACTION_DTO_H
+#ifndef ECD_TRANSACTION_DTO_H
+#define ECD_TRANSACTION_DTO_H
 
-#include <stdbool.h>
-#include "ecd_core_types.h"
-#include "ecd_fixed_field.h"
+#include "hps/hps_containers.h"
+#include "iso8583/iso8583_types.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Domain-specific character policy for ISO Track 2 (digits, '=', 'D', 'd', ';', '?') */
+bool ecd_char_track2(char ch);
 
 /*
- * Field limits.
- *
- *   *_LEN       maximum number of characters stored in a text field
- *   *_BYTES     length of a raw binary value in bytes
- *   *_HEX_LEN   hex-text length of a binary value (2 * *_BYTES)
- *
- * A text field is declared with ECD_CSTR_FIXED_DEFINE(name, *_LEN),
- * binary data with ECD_ARRAY_FIXED_DEFINE(type, name, *_BYTES). At call sites use
- * sizeof(dto->field) for the size, so the declaration stays the single
- * source of truth.
- *
- * Enumerators are integer constant expressions, so they work in array
- * bounds in C89/C99 (unlike "static const int").
+ * Field length constants (single source of truth).
+ * Enumerators are C89 integer constant expressions.
  */
-enum txn_dto_limits_s {
-    /* terminal and merchant */
-    TXN_TERMINAL_ID_LEN = 8,                              /* DE41 */
-    TXN_MERCHANT_ID_LEN = 15,                             /* DE42 */
-    TXN_SERIAL_NUMBER_LEN = 23,
-    TXN_POS_CODE_LEN = 2,
-    TXN_NII_LEN = 3,                                      /* DE24 */
-    TXN_ENTRY_MODE_LEN = 3,                               /* DE22 */
-    TXN_CONN_TYPE_LEN = 3,
-    TXN_LANG_CODE_LEN = 3,
-    TXN_APP_INFO_LEN = 31,
-    TXN_DEVICE_INFO_LEN = 31,
-    TXN_TERMINAL_IP_LEN = 19,                             /* dotted IPv4 needs 15 */
+enum ecd_txn_dto_limits_e {
+    /* Terminal & network */
+    ECD_TERMINAL_ID_LEN     = 8,    /* DE41 */
+    ECD_MERCHANT_ID_LEN     = 15,   /* DE42 */
+    ECD_SERIAL_NUMBER_LEN   = 23,
+    ECD_POS_CODE_LEN        = 2,
+    ECD_NII_LEN             = 3,    /* DE24 */
+    ECD_ENTRY_MODE_LEN      = 3,    /* DE22 */
+    ECD_CONN_TYPE_LEN       = 3,
+    ECD_LANG_CODE_LEN       = 3,
+    ECD_APP_INFO_LEN        = 31,
+    ECD_DEVICE_INFO_LEN     = 31,
+    ECD_IP_ADDR_LEN         = 19,
 
-    /* trace and time */
-    TXN_STAN_DIGITS = 6,                                  /* DE11 */
-    TXN_STAN_MAX = 999999,
-    TXN_LOCAL_TIME_LEN = 6,                               /* DE12, hhmmss */
-    TXN_LOCAL_DATE_LEN = 4,                               /* DE13, MMDD */
-    TXN_ORIG_DATE_LEN = 8,                                /* yyyymmdd */
+    /* Trace & time */
+    ECD_STAN_DIGITS         = 6,    /* DE11 */
+    ECD_STAN_MAX            = 999999,
+    ECD_LOCAL_TIME_LEN      = 6,    /* DE12 hhmmss */
+    ECD_LOCAL_DATE_LEN      = 4,    /* DE13 MMDD */
+    ECD_ORIG_DATE_LEN       = 8,    /* YYYYMMDD */
 
-    /* card data (sensitive) */
-    TXN_PAN_LEN = 19,                                     /* DE2, up to 19 digits */
-    TXN_TRACK2_LEN = 39,                                  /* DE35, ISO maximum is 37 */
-    TXN_PIN_BLOCK_BYTES = 8,                              /* DE52, binary */
+    /* Card data (sensitive) */
+    ECD_PAN_LEN             = 19,   /* DE2 */
+    ECD_TRACK2_LEN          = 39,   /* DE35 */
+    ECD_PIN_BLOCK_BYTES     = 8,    /* DE52 binary */
 
-    /* amounts */
-    TXN_AMOUNT_LEN = 12,                                  /* DE4 */
-    TXN_BALANCE_LEN = 15,                                 /* avail_balance, ledger_balance */
+    /* Amounts */
+    ECD_AMOUNT_LEN          = 12,   /* DE4 */
+    ECD_BALANCE_LEN         = 15,
 
-    /* service data */
-    TXN_OPERATOR_CODE_LEN = 7,
-    TXN_MOBILE_NUMBER_LEN = 15,
-    TXN_BILL_ID_LEN = 18,
-    TXN_PAY_ID_LEN = 18,
-    TXN_SALE_ID_LEN = 31,
+    /* Service data */
+    ECD_OPERATOR_CODE_LEN   = 7,
+    ECD_MOBILE_NUMBER_LEN   = 15,
+    ECD_BILL_ID_LEN         = 18,
+    ECD_PAY_ID_LEN          = 18,
+    ECD_SALE_ID_LEN         = 31,
 
-    /* response */
-    TXN_RESPONSE_CODE_LEN = 3,                            /* DE39 is 2 chars, 1 spare */
-    TXN_RRN_LEN = 12,                                     /* DE37 */
-    TXN_AUTH_CODE_LEN = 6,                                /* DE38 */
+    /* Response */
+    ECD_RESPONSE_CODE_LEN   = 3,    /* DE39 */
+    ECD_RRN_LEN             = 12,   /* DE37 */
+    ECD_AUTH_CODE_LEN       = 6,    /* DE38 */
 
-    /* keys returned by the host (sensitive) */
-    TXN_KEY_BYTES = 16,
-    TXN_KEY_HEX_LEN = TXN_KEY_BYTES * 2,
-    TXN_KCV_BYTES = 8,
-    TXN_KCV_HEX_LEN = TXN_KCV_BYTES * 2,
+    /* Host keys (sensitive) */
+    ECD_KEY_BYTES           = 16,
+    ECD_KEY_HEX_LEN         = ECD_KEY_BYTES * 2,
+    ECD_KCV_BYTES           = 8,
+    ECD_KCV_HEX_LEN         = ECD_KCV_BYTES * 2,
 
-    /* terminal information returned by the host */
-    TXN_MERCHANT_NAME_LEN = 63,
-    TXN_MERCHANT_PHONE_LEN = 23,
-    TXN_POSTAL_CODE_LEN = 15,
-    TXN_SWITCH_IP_LEN = 19,
-    TXN_SWITCH_PORT_LEN = 7,                              /* 5 digits are enough */
+    /* Host terminal info */
+    ECD_MERCHANT_NAME_LEN   = 63,
+    ECD_MERCHANT_PHONE_LEN  = 23,
+    ECD_POSTAL_CODE_LEN     = 15,
+    ECD_SWITCH_PORT_LEN     = 7,
 
-    /* voucher */
-    TXN_VOUCHER_SERIAL_LEN = 23,
-    TXN_VOUCHER_PIN_LEN = 23,
+    /* Voucher */
+    ECD_VOUCHER_CODE_LEN    = 23,
 
-    /* raw binary DE48: not a string, no terminating NUL, length kept separately */
-    TXN_DE48_RAW_BYTES = 640
+    /* Unified raw DE48 byte vector */
+    ECD_DE48_RAW_CAP        = 640
 };
 
-/* Guards against a wrong macro or a constant shrunk below what the field needs. */
-ECD_STATIC_ASSERT(cstr_cap_adds_one,   ECD_CSTR_CAP(8) == 9);
-ECD_STATIC_ASSERT(terminal_id_is_8,    TXN_TERMINAL_ID_LEN == 8);
-ECD_STATIC_ASSERT(pan_fits_19_digits,  TXN_PAN_LEN >= 19);
-ECD_STATIC_ASSERT(track2_fits_37,      TXN_TRACK2_LEN >= 37);
-ECD_STATIC_ASSERT(amount_fits_12,      TXN_AMOUNT_LEN >= 12);
-ECD_STATIC_ASSERT(response_code_fits,  TXN_RESPONSE_CODE_LEN >= 2);
-ECD_STATIC_ASSERT(rrn_is_12,           TXN_RRN_LEN == 12);
-ECD_STATIC_ASSERT(auth_code_is_6,      TXN_AUTH_CODE_LEN == 6);
-ECD_STATIC_ASSERT(pin_block_is_8,      TXN_PIN_BLOCK_BYTES == 8);
-ECD_STATIC_ASSERT(ecd_u8_is_1_byte,    sizeof(ecd_u8_t) == 1);
-ECD_STATIC_ASSERT(ecd_u32_has_4_bytes, sizeof(ecd_u32_t) >= 4);
+/* Compile-time contract checks */
+HPS_STATIC_ASSERT(ecd_tid_is_8,         ECD_TERMINAL_ID_LEN == 8);
+HPS_STATIC_ASSERT(ecd_mid_is_15,        ECD_MERCHANT_ID_LEN == 15);
+HPS_STATIC_ASSERT(ecd_pan_fits_19,      ECD_PAN_LEN >= 19);
+HPS_STATIC_ASSERT(ecd_track2_fits_37,   ECD_TRACK2_LEN >= 37);
+HPS_STATIC_ASSERT(ecd_pin_block_is_8,   ECD_PIN_BLOCK_BYTES == 8);
+HPS_STATIC_ASSERT(ecd_key_hex_is_32,    ECD_KEY_HEX_LEN == 32);
 
-typedef enum ecd_transaction_op_type_e {
+/* ======================================================================
+ * Policy-Enforced HPS Field Types
+ * Each type validates its allowed alphabet/bounds automatically!
+ * ====================================================================== */
+HPS_STR_FIXED_DEFINE(ecd_terminal_id,     ECD_TERMINAL_ID_LEN,    hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_merchant_id,     ECD_MERCHANT_ID_LEN,    hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_serial_number,   ECD_SERIAL_NUMBER_LEN,  hps_char_identifier)
+HPS_STR_FIXED_DEFINE(ecd_pos_code,        ECD_POS_CODE_LEN,       hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_nii,             ECD_NII_LEN,            hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_entry_mode,      ECD_ENTRY_MODE_LEN,     hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_conn_type,       ECD_CONN_TYPE_LEN,      hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_lang_code,       ECD_LANG_CODE_LEN,      hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_app_info,        ECD_APP_INFO_LEN,       hps_char_printable)
+HPS_STR_FIXED_DEFINE(ecd_device_info,     ECD_DEVICE_INFO_LEN,    hps_char_printable)
+HPS_STR_FIXED_DEFINE(ecd_ip_addr,         ECD_IP_ADDR_LEN,        hps_char_ipv4)
+
+HPS_STR_FIXED_DEFINE(ecd_local_time,      ECD_LOCAL_TIME_LEN,     hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_local_date,      ECD_LOCAL_DATE_LEN,     hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_orig_date,       ECD_ORIG_DATE_LEN,      hps_char_digit)
+
+HPS_STR_FIXED_DEFINE(ecd_pan,             ECD_PAN_LEN,            hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_track2,          ECD_TRACK2_LEN,         ecd_char_track2)
+HPS_ARRAY_FIXED_DEFINE(ecd_pin_block,     iso_u8_t, ECD_PIN_BLOCK_BYTES, NULL)
+
+HPS_STR_FIXED_DEFINE(ecd_amount,          ECD_AMOUNT_LEN,         hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_balance,         ECD_BALANCE_LEN,        hps_char_digit)
+
+HPS_STR_FIXED_DEFINE(ecd_operator_code,   ECD_OPERATOR_CODE_LEN,  hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_mobile_number,   ECD_MOBILE_NUMBER_LEN,  hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_bill_id,         ECD_BILL_ID_LEN,        hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_pay_id,          ECD_PAY_ID_LEN,         hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_sale_id,         ECD_SALE_ID_LEN,        hps_char_printable)
+
+HPS_STR_FIXED_DEFINE(ecd_response_code,   ECD_RESPONSE_CODE_LEN,  hps_char_alnum)
+HPS_STR_FIXED_DEFINE(ecd_rrn,             ECD_RRN_LEN,            hps_char_alnum)
+HPS_STR_FIXED_DEFINE(ecd_auth_code,       ECD_AUTH_CODE_LEN,      hps_char_alnum)
+
+HPS_STR_FIXED_DEFINE(ecd_key_hex,         ECD_KEY_HEX_LEN,        hps_char_hex)
+HPS_STR_FIXED_DEFINE(ecd_kcv_hex,         ECD_KCV_HEX_LEN,        hps_char_hex)
+
+HPS_STR_FIXED_DEFINE(ecd_merchant_name,   ECD_MERCHANT_NAME_LEN,  hps_char_any)
+HPS_STR_FIXED_DEFINE(ecd_merchant_phone,  ECD_MERCHANT_PHONE_LEN, hps_char_phone)
+HPS_STR_FIXED_DEFINE(ecd_postal_code,     ECD_POSTAL_CODE_LEN,    hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_switch_port,     ECD_SWITCH_PORT_LEN,    hps_char_digit)
+HPS_STR_FIXED_DEFINE(ecd_voucher_code,    ECD_VOUCHER_CODE_LEN,   hps_char_alnum)
+
+/* Unified (data + length) container for raw DE48 bytes — no separate raw_de48_len! */
+HPS_VEC_FIXED_DEFINE(ecd_raw_de48,        char, ECD_DE48_RAW_CAP, NULL)
+
+typedef enum ecd_txn_op_type_e {
     TXN_OP_NONE = 0,
     TXN_OP_GET_TERMINAL_INFO,   /* 0800 / 990000 / Func 995 */
     TXN_OP_GET_TERMINAL_KEYS,   /* 0800 / 990000 / Func 996 */
@@ -106,74 +143,90 @@ typedef enum ecd_transaction_op_type_e {
     TXN_OP_PURCHASE_REVERSAL,   /* 0420 / 000000 / Func 400 */
     TXN_OP_TOPUP,               /* 0200 / 500000 / Func 284 */
     TXN_OP_TOPUP_CONFIRM,       /* 0220 / 500000 / Func 215 */
-    TXN_OP_TOPUP_REVERSAL,      /* 0420 / 500000 / Func 400 */
+    TXN_OP_TOPUP_REVERSAL,      /* 0420 / 000000 / Func 400 */
     TXN_OP_VOUCHER,             /* 0200 / 500000 / Func 282 */
     TXN_OP_VOUCHER_CONFIRM,     /* 0220 / 500000 / Func 215 */
     TXN_OP_VOUCHER_REVERSAL,    /* 0420 / 500000 / Func 400 */
     TXN_OP_BILL,                /* 0200 / 500000 / Func 280 */
     TXN_OP_BILL_CONFIRM,        /* 0220 / 500000 / Func 215 */
     TXN_OP_BILL_REVERSAL        /* 0420 / 500000 / Func 400 */
-} ecd_transaction_op_type_t;
-typedef ecd_transaction_op_type_t txn_op_type_t;
+} txn_op_type_t;
 
 typedef struct ecd_transaction_dto_s {
     txn_op_type_t op;
 
-    ECD_CSTR_FIXED_DEFINE(terminal_id, TXN_TERMINAL_ID_LEN);
-    ECD_CSTR_FIXED_DEFINE(merchant_id, TXN_MERCHANT_ID_LEN);
-    ECD_CSTR_FIXED_DEFINE(serial_number, TXN_SERIAL_NUMBER_LEN);
-    ECD_CSTR_FIXED_DEFINE(pos_code, TXN_POS_CODE_LEN);
-    ECD_CSTR_FIXED_DEFINE(nii, TXN_NII_LEN);
-    ECD_CSTR_FIXED_DEFINE(entry_mode, TXN_ENTRY_MODE_LEN);
-    ECD_CSTR_FIXED_DEFINE(conn_type, TXN_CONN_TYPE_LEN);
-    ECD_CSTR_FIXED_DEFINE(lang_code, TXN_LANG_CODE_LEN);
-    ECD_CSTR_FIXED_DEFINE(app_info, TXN_APP_INFO_LEN);
-    ECD_CSTR_FIXED_DEFINE(device_info, TXN_DEVICE_INFO_LEN);
-    ECD_CSTR_FIXED_DEFINE(terminal_ip, TXN_TERMINAL_IP_LEN);
+    /* Terminal & network metadata */
+    ecd_terminal_id_t    terminal_id;
+    ecd_merchant_id_t    merchant_id;
+    ecd_serial_number_t  serial_number;
+    ecd_pos_code_t       pos_code;
+    ecd_nii_t            nii;
+    ecd_entry_mode_t     entry_mode;
+    ecd_conn_type_t      conn_type;
+    ecd_lang_code_t      lang_code;
+    ecd_app_info_t       app_info;
+    ecd_device_info_t    device_info;
+    ecd_ip_addr_t        terminal_ip;
 
-    ecd_u32_t stan;
-    ECD_CSTR_FIXED_DEFINE(local_time, TXN_LOCAL_TIME_LEN);
-    ECD_CSTR_FIXED_DEFINE(local_date, TXN_LOCAL_DATE_LEN);
-    ECD_CSTR_FIXED_DEFINE(orig_date_yyyymmdd, TXN_ORIG_DATE_LEN);
+    /* Timing & trace */
+    iso_u32_t            stan;
+    ecd_local_time_t     local_time;
+    ecd_local_date_t     local_date;
+    ecd_orig_date_t      orig_date_yyyymmdd;
 
-    ECD_CSTR_FIXED_DEFINE(pan, TXN_PAN_LEN);
-    ECD_CSTR_FIXED_DEFINE(track2, TXN_TRACK2_LEN);
-    ECD_ARRAY_FIXED_DEFINE(ecd_u8_t, pin_block, TXN_PIN_BLOCK_BYTES);
-    bool      has_pin_block;
+    /* Card & security (sensitive) */
+    ecd_pan_t            pan;
+    ecd_track2_t         track2;
+    ecd_pin_block_t      pin_block;
+    bool                 has_pin_block;
 
-    ECD_CSTR_FIXED_DEFINE(amount, TXN_AMOUNT_LEN);
-    ECD_CSTR_FIXED_DEFINE(avail_balance, TXN_BALANCE_LEN);
-    ECD_CSTR_FIXED_DEFINE(ledger_balance, TXN_BALANCE_LEN);
+    /* Financial amounts */
+    ecd_amount_t         amount;
+    ecd_balance_t        avail_balance;
+    ecd_balance_t        ledger_balance;
 
-    ECD_CSTR_FIXED_DEFINE(operator_code, TXN_OPERATOR_CODE_LEN);
-    ECD_CSTR_FIXED_DEFINE(mobile_number, TXN_MOBILE_NUMBER_LEN);
-    ECD_CSTR_FIXED_DEFINE(bill_id, TXN_BILL_ID_LEN);
-    ECD_CSTR_FIXED_DEFINE(pay_id, TXN_PAY_ID_LEN);
-    ECD_CSTR_FIXED_DEFINE(sale_id, TXN_SALE_ID_LEN);
+    /* Service-specific request fields */
+    ecd_operator_code_t  operator_code;
+    ecd_mobile_number_t  mobile_number;
+    ecd_bill_id_t        bill_id;
+    ecd_pay_id_t         pay_id;
+    ecd_sale_id_t        sale_id;
 
-    ECD_CSTR_FIXED_DEFINE(response_code, TXN_RESPONSE_CODE_LEN);
-    ECD_CSTR_FIXED_DEFINE(rrn, TXN_RRN_LEN);
-    ECD_CSTR_FIXED_DEFINE(auth_code, TXN_AUTH_CODE_LEN);
+    /* Response fields from switch */
+    ecd_response_code_t  response_code;
+    ecd_rrn_t            rrn;
+    ecd_auth_code_t      auth_code;
 
-    ECD_CSTR_FIXED_DEFINE(out_mac_key_hex, TXN_KEY_HEX_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_mac_kcv_hex, TXN_KCV_HEX_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_pin_key_hex, TXN_KEY_HEX_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_pin_kcv_hex, TXN_KCV_HEX_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_data_key_hex, TXN_KEY_HEX_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_data_kcv_hex, TXN_KCV_HEX_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_merchant_name, TXN_MERCHANT_NAME_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_merchant_phone, TXN_MERCHANT_PHONE_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_postal_code, TXN_POSTAL_CODE_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_switch_ip, TXN_SWITCH_IP_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_switch_port, TXN_SWITCH_PORT_LEN);
+    /* Config / key download response (0810) */
+    ecd_key_hex_t        out_mac_key_hex;
+    ecd_kcv_hex_t        out_mac_kcv_hex;
+    ecd_key_hex_t        out_pin_key_hex;
+    ecd_kcv_hex_t        out_pin_kcv_hex;
+    ecd_key_hex_t        out_data_key_hex;
+    ecd_kcv_hex_t        out_data_kcv_hex;
+    ecd_merchant_name_t  out_merchant_name;
+    ecd_merchant_phone_t out_merchant_phone;
+    ecd_postal_code_t    out_postal_code;
+    ecd_ip_addr_t        out_switch_ip;
+    ecd_switch_port_t    out_switch_port;
 
-    ECD_CSTR_FIXED_DEFINE(out_voucher_serial, TXN_VOUCHER_SERIAL_LEN);
-    ECD_CSTR_FIXED_DEFINE(out_voucher_pin, TXN_VOUCHER_PIN_LEN);
+    /* Voucher response */
+    ecd_voucher_code_t   out_voucher_serial;
+    ecd_voucher_code_t   out_voucher_pin;
 
-    ECD_ARRAY_FIXED_DEFINE(char, raw_de48, TXN_DE48_RAW_BYTES);
-    ecd_u32_t raw_de48_len;     /* number of valid bytes in raw_de48 */
+    /* Unified raw DE48 container (data + length invariant) */
+    ecd_raw_de48_t       raw_de48;
 } ecd_transaction_dto_t;
 
 typedef ecd_transaction_dto_t transaction_dto_t;
 
-#endif /* TRANSACTION_DTO_H */
+void txndto_init(transaction_dto_t *dto, txn_op_type_t op);
+void txndto_clear_sensitive(transaction_dto_t *dto);
+void txndto_clear_keys(transaction_dto_t *dto);
+bool txndto_extract_pan_from_track2(const char *track2, char *out_pan, size_t out_cap);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* ECD_TRANSACTION_DTO_H */

@@ -1,12 +1,12 @@
-#include "../Inc/ecd_tlv.h"
-#include "../Inc/ecd_iso8583_engine.h"
+#include "ecd/ecd_tlv.h"
+#include "iso8583/iso8583_engine.h"
 #include <string.h>
 
 void ecd_tlv_init(ecd_tlv_list_t *list) {
     if (list) memset(list, 0, sizeof(*list));
 }
 
-bool ecd_tlv_add_str(ecd_tlv_list_t *list, ecd_u8_t tag, const char *val) {
+bool ecd_tlv_add_str(ecd_tlv_list_t *list, iso_u8_t tag, const char *val) {
     size_t vlen;
     ecd_tlv_item_t *it;
     if (!list || !val) return false;
@@ -16,7 +16,7 @@ bool ecd_tlv_add_str(ecd_tlv_list_t *list, ecd_u8_t tag, const char *val) {
 
     it = &list->items[list->count++];
     it->tag    = tag;
-    it->length = (ecd_u16_t)vlen;
+    it->length = (iso_u16_t)vlen;
     memcpy(it->value, val, vlen);
     it->value[vlen] = '\0';
     return true;
@@ -29,12 +29,12 @@ size_t ecd_tlv_serialize(const ecd_tlv_list_t *list, char *out_str, size_t out_c
 
     for (i = 0; i < list->count; ++i) {
         const ecd_tlv_item_t *it = &list->items[i];
-        ecd_u8_t hdr_bytes[2];
+        iso_u8_t hdr_bytes[2];
         char hdr_hex[5];
 
         if (pos + 4 + it->length + 1 > out_cap) return 0;
         hdr_bytes[0] = it->tag;
-        hdr_bytes[1] = (ecd_u8_t)(it->length & 0xFFU);
+        hdr_bytes[1] = (iso_u8_t)(it->length & 0xFFU);
         if (iso_bin_to_hex(hdr_bytes, 2, hdr_hex, sizeof(hdr_hex)) != 4) return 0;
 
         memcpy(&out_str[pos], hdr_hex, 4);
@@ -54,9 +54,9 @@ bool ecd_tlv_parse(const char *tlv_str, size_t tlv_len, ecd_tlv_list_t *out_list
     ecd_tlv_init(out_list);
 
     while (pos + 4 <= tlv_len) {
-        ecd_u8_t hdr[2];
-        ecd_u8_t tag;
-        ecd_u16_t vlen;
+        iso_u8_t hdr[2];
+        iso_u8_t tag;
+        iso_u16_t vlen;
         ecd_tlv_item_t *it;
 
         if (iso_hex_to_bin(&tlv_str[pos], 4, hdr, sizeof(hdr)) != 2) {
@@ -84,7 +84,7 @@ bool ecd_tlv_parse(const char *tlv_str, size_t tlv_len, ecd_tlv_list_t *out_list
     return (pos == tlv_len);
 }
 
-const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, ecd_u8_t tag) {
+const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, iso_u8_t tag) {
     size_t i;
     if (!list) return NULL;
     for (i = 0; i < list->count; ++i) {
