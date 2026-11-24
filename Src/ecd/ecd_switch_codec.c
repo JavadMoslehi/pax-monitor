@@ -1,7 +1,8 @@
 #include "ecd/ecd_switch_codec.h"
 #include "ecd/ecd_tlv.h"
 #include <string.h>
- 
+
+
 const iso_field_def_t ECD_SWITCH_FIELD_DEFS[] = {
     ISO_DEF(  2,  19, ISO_LEN_LLVAR,  ISO_FMT_BCD,    ISO_FMT_BCD,    ISO_PAD_RIGHT_F    ),
     ISO_DEF(  3,   6, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),

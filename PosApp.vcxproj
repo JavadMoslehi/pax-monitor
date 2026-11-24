@@ -22,7 +22,10 @@
     <CharacterSet>MultiByte</CharacterSet>
     <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='own|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='own|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseOfMfc>false</UseOfMfc>
+    <CharacterSet>MultiByte</CharacterSet>
     <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
@@ -54,9 +57,9 @@
     </Midl>
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;$(ProjectDir)\..\;$(ProjectDir)\..\Inc</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_S80_POS</PreprocessorDefinitions>
-      <IgnoreStandardIncludePath>true</IgnoreStandardIncludePath>
+      <AdditionalIncludeDirectories>$(ProjectDir)Inc;$(ProjectDir);C:\PaxPayPro2014\include;C:\PaxPayPro2014\build\gcc410\include;C:\PaxPayPro2014\build\gcc410\arm-elf\include;C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_S80_POS;_CONSOLE;WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <IgnoreStandardIncludePath>false</IgnoreStandardIncludePath>
       <MinimalRebuild>true</MinimalRebuild>
       <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -67,7 +70,7 @@
       <WarningLevel>Level3</WarningLevel>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
-      <CompileAs>Default</CompileAs>
+      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
     <ResourceCompile>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
@@ -102,254 +105,195 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='own|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;$(ProjectDir)\..\;$(ProjectDir)\..\Inc</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_S80_POS</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)Inc;$(ProjectDir);C:\PaxPayPro2014\include;C:\PaxPayPro2014\build\gcc410\include;C:\PaxPayPro2014\build\gcc410\arm-elf\include;C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_S80_POS;_CONSOLE;WIN32;_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <IgnoreStandardIncludePath>false</IgnoreStandardIncludePath>
+      <CompileAs>CompileAsC</CompileAs>
     </ClCompile>
+    <PreBuildEvent>
+      <Command>nmake clean &amp;&amp; nmake -f makefile</Command>
+    </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Src\BaseInfo.c" />
-    <ClCompile Include="Src\Battery.c" />
-    <ClCompile Include="Src\BusinessId.c" />
-    <ClCompile Include="Src\CommandApdu.c" />
-    <ClCompile Include="Src\AppMain.c" />
-    <ClCompile Include="Src\Bitmap.c" />
-    <ClCompile Include="Src\Coordinate.c" />
-    <ClCompile Include="Src\DataType.c" />
-    <ClCompile Include="Src\Debug.c" />
-    <ClCompile Include="Src\ecd_switch_codec.c" />
-    <ClCompile Include="Src\ecd_tlv.c" />
-    <ClCompile Include="Src\Emv.c" />
-    <ClCompile Include="Src\EventManagement.c" />
-    <ClCompile Include="Src\FontManagement.c" />
-    <ClCompile Include="Src\Comm.c" />
-    <ClCompile Include="Src\Common.c" />
-    <ClCompile Include="Src\Config.c" />
-    <ClCompile Include="Src\ContactLessCard.c" />
-    <ClCompile Include="Src\Customer.c" />
-    <ClCompile Include="Src\DateTime.c" />
-    <ClCompile Include="Src\DES.c" />
-    <ClCompile Include="Src\DesfireEv1Card.c" />
-    <ClCompile Include="Src\Display.c" />
-    <ClCompile Include="Src\ECR.c" />
-    <ClCompile Include="Src\IntervalDateTime.c" />
-    <ClCompile Include="Src\ecd_iso8583_engine.c" />
-    <ClCompile Include="Src\Kahroba.c" />
-    <ClCompile Include="Src\Encoding.c" />
-    <ClCompile Include="Src\IccReader.c" />
-    <ClCompile Include="Src\Iso8583Message.c" />
-    <ClCompile Include="Src\Iso14443.c" />
-    <ClCompile Include="Src\Iso7816.c" />
-    <ClCompile Include="Src\Iso8583bin.c" />
-    <ClCompile Include="Src\Keyboard.c" />
-    <ClCompile Include="Src\Lan.c" />
-    <ClCompile Include="Src\Lcd.c" />
-    <ClCompile Include="Src\MainModuleExports.c" />
-    <ClCompile Include="Src\MainModuleGetJumpTables.c" />
-    <ClCompile Include="Src\Merchant.c" />
-    <ClCompile Include="Src\Message.c" />
-    <ClCompile Include="Src\Ped.c" />
-    <ClCompile Include="Src\PPP.c" />
-    <ClCompile Include="Src\QRCodePrint.c" />
-    <ClCompile Include="Src\ResponseApdu.c" />
-    <ClCompile Include="Src\RgbColor.c" />
-    <ClCompile Include="Src\MagneticCardReader.c" />
-    <ClCompile Include="Src\Menu.c" />
-    <ClCompile Include="Src\CommunicationPort.c" />
-    <ClCompile Include="Src\Project.c" />
-    <ClCompile Include="Src\Serial.c" />
-    <ClCompile Include="Src\Shift.c" />
-    <ClCompile Include="Src\Smart.c" />
-    <ClCompile Include="Src\Ssa.c" />
-    <ClCompile Include="Src\TagCurrencyTypeAmount.c" />
-    <ClCompile Include="Src\Terminal.c" />
-    <ClCompile Include="Src\TerminalConfig.c" />
-    <ClCompile Include="Src\Messaging.c" />
-    <ClCompile Include="Src\net.c" />
-    <ClCompile Include="Src\PiccReader.c" />
-    <ClCompile Include="Src\Printer.c" />
-    <ClCompile Include="Src\Reciept.c" />
-    <ClCompile Include="Src\StringResource.c" />
-    <ClCompile Include="Src\SimorqCard.c" />
-    <ClCompile Include="Src\simorqTejaratPED.c" />
-    <ClCompile Include="Src\ssl.c" />
-    <ClCompile Include="Src\FileManagement.c" />
-    <ClCompile Include="Src\HardwareSpecification.c" />
-    <ClCompile Include="Src\Timer.c" />
-    <ClCompile Include="Src\Tlv.c" />
-    <ClCompile Include="Src\tms.c" />
-    <ClCompile Include="Src\TmsCommunicationParameters.c" />
-    <ClCompile Include="Src\Transaction.c" />
-    <ClCompile Include="Src\ecd_transaction_dto.c" />
-    <ClCompile Include="Src\UI.c" />
-    <ClCompile Include="Src\Utility.c" />
-    <ClCompile Include="Src\Wifi.c" />
+    <ClCompile Include="Src\AppMain.c" />
+    <ClCompile Include="Src\BaseInfo.c" />
+    <ClCompile Include="Src\Battery.c" />
+    <ClCompile Include="Src\Bitmap.c" />
+    <ClCompile Include="Src\BusinessId.c" />
+    <ClCompile Include="Src\Comm.c" />
+    <ClCompile Include="Src\CommandApdu.c" />
+    <ClCompile Include="Src\Common.c" />
+    <ClCompile Include="Src\CommunicationPort.c" />
+    <ClCompile Include="Src\Config.c" />
+    <ClCompile Include="Src\ContactLessCard.c" />
+    <ClCompile Include="Src\Coordinate.c" />
+    <ClCompile Include="Src\Customer.c" />
+    <ClCompile Include="Src\DES.c" />
+    <ClCompile Include="Src\DataType.c" />
+    <ClCompile Include="Src\DateTime.c" />
+    <ClCompile Include="Src\Debug.c" />
+    <ClCompile Include="Src\DesfireEv1Card.c" />
+    <ClCompile Include="Src\Display.c" />
+    <ClCompile Include="Src\ECR.c" />
+    <ClCompile Include="Src\Emv.c" />
+    <ClCompile Include="Src\Encoding.c" />
+    <ClCompile Include="Src\EventManagement.c" />
+    <ClCompile Include="Src\FileManagement.c" />
+    <ClCompile Include="Src\FontManagement.c" />
+    <ClCompile Include="Src\HardwareSpecification.c" />
+    <ClCompile Include="Src\IccReader.c" />
+    <ClCompile Include="Src\IntervalDateTime.c" />
+    <ClCompile Include="Src\Iso14443.c" />
+    <ClCompile Include="Src\Iso7816.c" />
+    <ClCompile Include="Src\Iso8583Message.c" />
+    <ClCompile Include="Src\Iso8583bin.c" />
+    <ClCompile Include="Src\Kahroba.c" />
+    <ClCompile Include="Src\Keyboard.c" />
+    <ClCompile Include="Src\Lan.c" />
+    <ClCompile Include="Src\Lcd.c" />
+    <ClCompile Include="Src\MagneticCardReader.c" />
+    <ClCompile Include="Src\MainModuleExports.c" />
+    <ClCompile Include="Src\MainModuleGetJumpTables.c" />
+    <ClCompile Include="Src\Menu.c" />
+    <ClCompile Include="Src\Merchant.c" />
+    <ClCompile Include="Src\Message.c" />
+    <ClCompile Include="Src\Messaging.c" />
+    <ClCompile Include="Src\PPP.c" />
+    <ClCompile Include="Src\Ped.c" />
+    <ClCompile Include="Src\PiccReader.c" />
+    <ClCompile Include="Src\Printer.c" />
+    <ClCompile Include="Src\Project.c" />
+    <ClCompile Include="Src\QRCodePrint.c" />
+    <ClCompile Include="Src\Reciept.c" />
+    <ClCompile Include="Src\ResponseApdu.c" />
+    <ClCompile Include="Src\RgbColor.c" />
+    <ClCompile Include="Src\Serial.c" />
+    <ClCompile Include="Src\Shift.c" />
+    <ClCompile Include="Src\SimorqCard.c" />
+    <ClCompile Include="Src\Smart.c" />
+    <ClCompile Include="Src\Ssa.c" />
+    <ClCompile Include="Src\StringResource.c" />
+    <ClCompile Include="Src\TagCurrencyTypeAmount.c" />
+    <ClCompile Include="Src\Terminal.c" />
+    <ClCompile Include="Src\TerminalConfig.c" />
+    <ClCompile Include="Src\Timer.c" />
+    <ClCompile Include="Src\Tlv.c" />
+    <ClCompile Include="Src\TmsCommunicationParameters.c" />
+    <ClCompile Include="Src\Transaction.c" />
+    <ClCompile Include="Src\UI.c" />
+    <ClCompile Include="Src\Utility.c" />
+    <ClCompile Include="Src\Wifi.c" />
+    <ClCompile Include="Src\__head.c" />
+    <ClCompile Include="Src\ecd\ecd_switch_codec.c" />
+    <ClCompile Include="Src\ecd\ecd_tlv.c" />
+    <ClCompile Include="Src\ecd\ecd_transaction_dto.c" />
+    <ClCompile Include="Src\hps\hps_containers.c" />
+    <ClCompile Include="Src\iso8583\iso8583_engine.c" />
+    <ClCompile Include="Src\net.c" />
+    <ClCompile Include="Src\simorqTejaratPED.c" />
+    <ClCompile Include="Src\ssl.c" />
+    <ClCompile Include="Src\tms.c" />
     <ClCompile Include="Src\wl.c" />
-    <ClCompile Include="Src\__head.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Inc\arabic_farsi_api_pars.h" />
-    <ClInclude Include="Inc\BarcodePrint.h" />
-    <ClInclude Include="Inc\BaseInfo.h" />
-    <ClInclude Include="Inc\Battery.h" />
-    <ClInclude Include="Inc\BmpToLogo.h" />
-    <ClInclude Include="Inc\BusinessId.h" />
-    <ClInclude Include="Inc\CommandApdu.h" />
-    <ClInclude Include="Inc\arabic_farsi_api.h" />
-    <ClInclude Include="Inc\Bitmap.h" />
-    <ClInclude Include="Inc\Coordinate.h" />
-    <ClInclude Include="Inc\DataType.h" />
-    <ClInclude Include="Inc\Debug.h" />
-    <ClInclude Include="Inc\ecd_core_types.h" />
-    <ClInclude Include="Inc\ecd_switch_codec.h" />
-    <ClInclude Include="Inc\ecd_tlv.h" />
-    <ClInclude Include="Inc\Emv.h" />
-    <ClInclude Include="Inc\EventManagement.h" />
-    <ClInclude Include="Inc\FontManagement.h" />
-    <ClInclude Include="Inc\Comm.h" />
-    <ClInclude Include="Inc\Common.h" />
-    <ClInclude Include="Inc\CommonTypes.h" />
-    <ClInclude Include="Inc\Config.h" />
-    <ClInclude Include="Inc\ContactLessCard.h" />
-    <ClInclude Include="Inc\crtdefs.h" />
-    <ClInclude Include="Inc\Customer.h" />
-    <ClInclude Include="Inc\DateTime.h" />
-    <ClInclude Include="Inc\DES.h" />
-    <ClInclude Include="Inc\DesfireEv1Card.h" />
-    <ClInclude Include="Inc\Display.h" />
-    <ClInclude Include="Inc\ECR.h" />
-    <ClInclude Include="Inc\IntervalDateTime.h" />
-    <ClInclude Include="Inc\ecd_iso8583_engine.h" />
-    <ClInclude Include="Inc\Kahroba.h" />
-    <ClInclude Include="Inc\Encoding.h" />
-    <ClInclude Include="Inc\IccReader.h" />
-    <ClInclude Include="Inc\images.h" />
-    <ClInclude Include="Inc\Iso8583Message.h" />
-    <ClInclude Include="Inc\Iso14443.h" />
-    <ClInclude Include="Inc\Iso7816.h" />
-    <ClInclude Include="Inc\Iso8583bin.h" />
-    <ClInclude Include="Inc\Keyboard.h" />
-    <ClInclude Include="Inc\lan.h" />
-    <ClInclude Include="Inc\Lcd.h" />
-    <ClInclude Include="Inc\MainModuleExports.h" />
-    <ClInclude Include="Inc\MainModuleUserExports.h" />
-    <ClInclude Include="Inc\Merchant.h" />
-    <ClInclude Include="Inc\Message.h" />
-    <ClInclude Include="Inc\ppp.h" />
-    <ClInclude Include="Inc\QRCodePrint.h" />
-    <ClInclude Include="Inc\ResponseApdu.h" />
-    <ClInclude Include="Inc\RgbColor.h" />
-    <ClInclude Include="Inc\Logo.h" />
-    <ClInclude Include="Inc\MagneticCardReader.h" />
-    <ClInclude Include="Inc\Menu.h" />
-    <ClInclude Include="Inc\CommunicationPort.h" />
-    <ClInclude Include="Inc\Project.h" />
-    <ClInclude Include="Inc\Serial.h" />
-    <ClInclude Include="Inc\Shift.h" />
-    <ClInclude Include="Inc\Smart.h" />
-    <ClInclude Include="Inc\Ssa.h" />
-    <ClInclude Include="Inc\sslapi.h" />
-    <ClInclude Include="Inc\TagCurrencyTypeAmount.h" />
-    <ClInclude Include="Inc\Terminal.h" />
-    <ClInclude Include="Inc\TerminalConfig.h" />
-    <ClInclude Include="Inc\Messaging.h" />
-    <ClInclude Include="Inc\net.h" />
-    <ClInclude Include="Inc\Ped.h" />
-    <ClInclude Include="Inc\PiccReader.h" />
-    <ClInclude Include="Inc\Printer.h" />
-    <ClInclude Include="Inc\Reciept.h" />
-    <ClInclude Include="Inc\pthread.h" />
-    <ClInclude Include="Inc\StringResource.h" />
-    <ClInclude Include="Inc\SimorqCard.h" />
-    <ClInclude Include="Inc\simorqTejaratPED.h" />
-    <ClInclude Include="Inc\ssl.h" />
-    <ClInclude Include="Inc\FileManagement.h" />
-    <ClInclude Include="Inc\HardwareSpecification.h" />
-    <ClInclude Include="Inc\time.h" />
-    <ClInclude Include="Inc\Timer.h" />
-    <ClInclude Include="Inc\Tlv.h" />
-    <ClInclude Include="Inc\tms.h" />
-    <ClInclude Include="Inc\TmsCommunicationParameters.h" />
-    <ClInclude Include="Inc\Transaction.h" />
-    <ClInclude Include="Inc\ecd_transaction_dto.h" />
-    <ClInclude Include="Inc\UI.h" />
-    <ClInclude Include="Inc\Utility.h" />
-    <ClInclude Include="Inc\Version.h" />
-    <ClInclude Include="Inc\Wifi.h" />
-    <ClInclude Include="Inc\wl.h" />
+    <ClInclude Include="Inc\BarcodePrint.h" />
+    <ClInclude Include="Inc\BaseInfo.h" />
+    <ClInclude Include="Inc\Battery.h" />
+    <ClInclude Include="Inc\Bitmap.h" />
+    <ClInclude Include="Inc\BmpToLogo.h" />
+    <ClInclude Include="Inc\BusinessId.h" />
+    <ClInclude Include="Inc\Comm.h" />
+    <ClInclude Include="Inc\CommandApdu.h" />
+    <ClInclude Include="Inc\Common.h" />
+    <ClInclude Include="Inc\CommonTypes.h" />
+    <ClInclude Include="Inc\CommunicationPort.h" />
+    <ClInclude Include="Inc\Config.h" />
+    <ClInclude Include="Inc\ContactLessCard.h" />
+    <ClInclude Include="Inc\Coordinate.h" />
+    <ClInclude Include="Inc\Customer.h" />
+    <ClInclude Include="Inc\DES.h" />
+    <ClInclude Include="Inc\DataType.h" />
+    <ClInclude Include="Inc\DateTime.h" />
+    <ClInclude Include="Inc\Debug.h" />
+    <ClInclude Include="Inc\DesfireEv1Card.h" />
+    <ClInclude Include="Inc\Display.h" />
+    <ClInclude Include="Inc\ECR.h" />
+    <ClInclude Include="Inc\Emv.h" />
+    <ClInclude Include="Inc\Encoding.h" />
+    <ClInclude Include="Inc\EventManagement.h" />
+    <ClInclude Include="Inc\FileManagement.h" />
+    <ClInclude Include="Inc\FontManagement.h" />
+    <ClInclude Include="Inc\HardwareSpecification.h" />
+    <ClInclude Include="Inc\IccReader.h" />
+    <ClInclude Include="Inc\IntervalDateTime.h" />
+    <ClInclude Include="Inc\Iso14443.h" />
+    <ClInclude Include="Inc\Iso7816.h" />
+    <ClInclude Include="Inc\Iso8583Message.h" />
+    <ClInclude Include="Inc\Iso8583bin.h" />
+    <ClInclude Include="Inc\Kahroba.h" />
+    <ClInclude Include="Inc\Keyboard.h" />
+    <ClInclude Include="Inc\Lcd.h" />
+    <ClInclude Include="Inc\Logo.h" />
+    <ClInclude Include="Inc\MagneticCardReader.h" />
+    <ClInclude Include="Inc\MainModuleExports.h" />
+    <ClInclude Include="Inc\MainModuleUserExports.h" />
+    <ClInclude Include="Inc\Menu.h" />
+    <ClInclude Include="Inc\Merchant.h" />
+    <ClInclude Include="Inc\Message.h" />
+    <ClInclude Include="Inc\Messaging.h" />
+    <ClInclude Include="Inc\Ped.h" />
+    <ClInclude Include="Inc\PiccReader.h" />
+    <ClInclude Include="Inc\Printer.h" />
+    <ClInclude Include="Inc\Project.h" />
+    <ClInclude Include="Inc\QRCodePrint.h" />
+    <ClInclude Include="Inc\Reciept.h" />
+    <ClInclude Include="Inc\ResponseApdu.h" />
+    <ClInclude Include="Inc\RgbColor.h" />
+    <ClInclude Include="Inc\Serial.h" />
+    <ClInclude Include="Inc\Shift.h" />
+    <ClInclude Include="Inc\SimorqCard.h" />
+    <ClInclude Include="Inc\Smart.h" />
+    <ClInclude Include="Inc\Ssa.h" />
+    <ClInclude Include="Inc\StringResource.h" />
+    <ClInclude Include="Inc\TagCurrencyTypeAmount.h" />
+    <ClInclude Include="Inc\Terminal.h" />
+    <ClInclude Include="Inc\TerminalConfig.h" />
+    <ClInclude Include="Inc\Timer.h" />
+    <ClInclude Include="Inc\Tlv.h" />
+    <ClInclude Include="Inc\TmsCommunicationParameters.h" />
+    <ClInclude Include="Inc\Transaction.h" />
+    <ClInclude Include="Inc\UI.h" />
+    <ClInclude Include="Inc\Utility.h" />
+    <ClInclude Include="Inc\Version.h" />
+    <ClInclude Include="Inc\Wifi.h" />
+    <ClInclude Include="Inc\arabic_farsi_api.h" />
+    <ClInclude Include="Inc\arabic_farsi_api_pars.h" />
+    <ClInclude Include="Inc\crtdefs.h" />
+    <ClInclude Include="Inc\ecd\ecd_switch_codec.h" />
+    <ClInclude Include="Inc\ecd\ecd_tlv.h" />
+    <ClInclude Include="Inc\ecd\ecd_transaction_dto.h" />
+    <ClInclude Include="Inc\hps\hps_common.h" />
+    <ClInclude Include="Inc\hps\hps_containers.h" />
+    <ClInclude Include="Inc\hps\hps_fixed_str.h" />
+    <ClInclude Include="Inc\hps\hps_fixed_vec.h" />
+    <ClInclude Include="Inc\hps\hps_policy.h" />
+    <ClInclude Include="Inc\images.h" />
+    <ClInclude Include="Inc\iso8583\iso8583_engine.h" />
+    <ClInclude Include="Inc\iso8583\iso8583_types.h" />
+    <ClInclude Include="Inc\lan.h" />
+    <ClInclude Include="Inc\net.h" />
+    <ClInclude Include="Inc\ppp.h" />
+    <ClInclude Include="Inc\pthread.h" />
+    <ClInclude Include="Inc\simorqTejaratPED.h" />
+    <ClInclude Include="Inc\ssl.h" />
+    <ClInclude Include="Inc\sslapi.h" />
+    <ClInclude Include="Inc\time.h" />
+    <ClInclude Include="Inc\tms.h" />
+    <ClInclude Include="Inc\wl.h" />
     <ClInclude Include="Inc\zoombmp.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Debug\vc143.idb" />
-    <None Include="Debug\vc143.pdb" />
     <None Include="makefile" />
-  </ItemGroup>
-  <ItemGroup>
-    <Object Include="Debug\AppMain.obj" />
-    <Object Include="Debug\Battery.obj" />
-    <Object Include="Debug\Bitmap.obj" />
-    <Object Include="Debug\BusinessId.obj" />
-    <Object Include="Debug\Comm.obj" />
-    <Object Include="Debug\CommandApdu.obj" />
-    <Object Include="Debug\Common.obj" />
-    <Object Include="Debug\CommunicationPort.obj" />
-    <Object Include="Debug\Config.obj" />
-    <Object Include="Debug\ContactLessCard.obj" />
-    <Object Include="Debug\Coordinate.obj" />
-    <Object Include="Debug\Customer.obj" />
-    <Object Include="Debug\DataType.obj" />
-    <Object Include="Debug\DateTime.obj" />
-    <Object Include="Debug\Debug.obj" />
-    <Object Include="Debug\DES.obj" />
-    <Object Include="Debug\DesfireEv1Card.obj" />
-    <Object Include="Debug\Display.obj" />
-    <Object Include="Debug\ECR.obj" />
-    <Object Include="Debug\Emv.obj" />
-    <Object Include="Debug\Encoding.obj" />
-    <Object Include="Debug\EventManagement.obj" />
-    <Object Include="Debug\FileManagement.obj" />
-    <Object Include="Debug\FontManagement.obj" />
-    <Object Include="Debug\HardwareSpecification.obj" />
-    <Object Include="Debug\IccReader.obj" />
-    <Object Include="Debug\IntervalDateTime.obj" />
-    <Object Include="Debug\Iso14443.obj" />
-    <Object Include="Debug\Iso7816.obj" />
-    <Object Include="Debug\Iso8583bin.obj" />
-    <Object Include="Debug\Iso8583Message.obj" />
-    <Object Include="Debug\Kahroba.obj" />
-    <Object Include="Debug\Keyboard.obj" />
-    <Object Include="Debug\Lcd.obj" />
-    <Object Include="Debug\MagneticCardReader.obj" />
-    <Object Include="Debug\Menu.obj" />
-    <Object Include="Debug\Merchant.obj" />
-    <Object Include="Debug\Messaging.obj" />
-    <Object Include="Debug\net.obj" />
-    <Object Include="Debug\PiccReader.obj" />
-    <Object Include="Debug\Printer.obj" />
-    <Object Include="Debug\Project.obj" />
-    <Object Include="Debug\Reciept.obj" />
-    <Object Include="Debug\ResponseApdu.obj" />
-    <Object Include="Debug\RgbColor.obj" />
-    <Object Include="Debug\SimorqCard.obj" />
-    <Object Include="Debug\simorqTejaratPED.obj" />
-    <Object Include="Debug\ssl.obj" />
-    <Object Include="Debug\StringResource.obj" />
-    <Object Include="Debug\TagCurrencyTypeAmount.obj" />
-    <Object Include="Debug\Terminal.obj" />
-    <Object Include="Debug\TerminalConfig.obj" />
-    <Object Include="Debug\Timer.obj" />
-    <Object Include="Debug\Tlv.obj" />
-    <Object Include="Debug\tms.obj" />
-    <Object Include="Debug\Transaction.obj" />
-    <Object Include="Debug\UI.obj" />
-    <Object Include="Debug\Utility.obj" />
-    <Object Include="Debug\Wifi.obj" />
-    <Object Include="Debug\wl.obj" />
-    <Object Include="Debug\__head.obj" />
-  </ItemGroup>
-  <ItemGroup>
-    <Text Include="Debug\PosApp.Build.CppClean.log" />
-    <Text Include="Debug\PosApp.log" />
-    <Text Include="Debug\PosApp.vcxproj.FileListAbsolute.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

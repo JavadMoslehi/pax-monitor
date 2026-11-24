@@ -50,7 +50,6 @@ static const iso_field_def_t *find_def(const iso_field_def_t defs[], size_t coun
     }
     return NULL;
 }
-
 static void bm_set_bit(iso_bitmap_t *bm, iso_u16_t field, bool val) {
     iso_u8_t *target;
     iso_u16_t bit_idx;
@@ -72,7 +71,6 @@ static void bm_set_bit(iso_bitmap_t *bm, iso_u16_t field, bool val) {
         if (i == 0) b &= 0x7FU;
         if (b != 0) { sec_used = true; break; }
     }
-
     if (sec_used) {
         bm->primary[0] |= 0x80U;
         bm->count = 2;
@@ -135,9 +133,8 @@ void iso8583_set_bitmap_format(iso8583_t *msg, iso_fmt_t fmt) {
 }
 
 bool iso8583_put_bytes(iso8583_t *msg, iso_u16_t field, const iso_u8_t *data, iso_u16_t len) {
-    iso_u16_t i;
-    iso_field_t *slot = NULL;
     iso_u8_t *copy = NULL;
+    iso_field_t* slot = NULL;
 
     if (!msg || field < 2 || field > ISO8583_MAX_FIELD_NUM) return false;
     if (len > 0 && !data) return false;
@@ -148,11 +145,13 @@ bool iso8583_put_bytes(iso8583_t *msg, iso_u16_t field, const iso_u8_t *data, is
         memcpy(copy, data, len);
         copy[len] = '\0';
     }
-
-    for (i = 0; i < msg->count; ++i) {
-        if (msg->fields[i].number == field) {
-            slot = &msg->fields[i];
-            break;
+    {
+        iso_u16_t i;
+        for (i = 0; i < msg->count; ++i) {
+            if (msg->fields[i].number == field) {
+                slot = &msg->fields[i];
+                break;
+            }
         }
     }
     if (!slot) {
@@ -181,60 +180,68 @@ bool iso8583_put_empty(iso8583_t *msg, iso_u16_t field) {
 }
 
 bool iso8583_remove_field(iso8583_t *msg, iso_u16_t field) {
-    iso_u16_t i;
     if (!msg || field < 2 || field > ISO8583_MAX_FIELD_NUM) return false;
     bm_set_bit(&msg->bitmap, field, false);
-    for (i = 0; i < msg->count; ++i) {
-        if (msg->fields[i].number == field) {
-            if (i + 1 < msg->count) {
-                memmove(&msg->fields[i], &msg->fields[i + 1],
+    {
+        iso_u16_t i;
+        for (i = 0; i < msg->count; ++i) {
+            if (msg->fields[i].number == field) {
+                if (i + 1 < msg->count) {
+                    memmove(&msg->fields[i], &msg->fields[i + 1],
                         (msg->count - i - 1) * sizeof(iso_field_t));
+                }
+                msg->count--;
+                return true;
             }
-            msg->count--;
-            return true;
         }
     }
     return true;
 }
 
 bool iso8583_has_field(const iso8583_t *msg, iso_u16_t field) {
-    iso_u16_t i;
     if (!msg) return false;
-    for (i = 0; i < msg->count; ++i) {
-        if (msg->fields[i].number == field) return true;
+    {
+        iso_u16_t i;
+        for (i = 0; i < msg->count; ++i) {
+            if (msg->fields[i].number == field) return true;
+        }
     }
     return false;
 }
 
 iso_u16_t iso8583_get_bytes(const iso8583_t *msg, iso_u16_t field, iso_u8_t *out_buf, size_t out_cap) {
-    iso_u16_t i;
     if (!msg || !out_buf || out_cap == 0) return 0;
-    for (i = 0; i < msg->count; ++i) {
-        if (msg->fields[i].number == field) {
-            iso_u16_t n = msg->fields[i].length;
-            if (n > out_cap) n = (iso_u16_t)out_cap;
-            if (n > 0 && msg->fields[i].data) {
-                memcpy(out_buf, msg->fields[i].data, n);
+    {
+        iso_u16_t i;
+        for (i = 0; i < msg->count; ++i) {
+            if (msg->fields[i].number == field) {
+                iso_u16_t n = msg->fields[i].length;
+                if (n > out_cap) n = (iso_u16_t)out_cap;
+                if (n > 0 && msg->fields[i].data) {
+                    memcpy(out_buf, msg->fields[i].data, n);
+                }
+                return n;
             }
-            return n;
         }
     }
     return 0;
 }
 
 iso_u16_t iso8583_get_str(const iso8583_t *msg, iso_u16_t field, char *out_str, size_t out_cap) {
-    iso_u16_t i;
     if (!msg || !out_str || out_cap == 0) return 0;
     out_str[0] = '\0';
-    for (i = 0; i < msg->count; ++i) {
-        if (msg->fields[i].number == field) {
-            iso_u16_t n = msg->fields[i].length;
-            if (n >= out_cap) n = (iso_u16_t)(out_cap - 1);
-            if (n > 0 && msg->fields[i].data) {
-                memcpy(out_str, msg->fields[i].data, n);
+    {
+        iso_u16_t i;
+        for (i = 0; i < msg->count; ++i) {
+            if (msg->fields[i].number == field) {
+                iso_u16_t n = msg->fields[i].length;
+                if (n >= out_cap) n = (iso_u16_t)(out_cap - 1);
+                if (n > 0 && msg->fields[i].data) {
+                    memcpy(out_str, msg->fields[i].data, n);
+                }
+                out_str[n] = '\0';
+                return n;
             }
-            out_str[n] = '\0';
-            return n;
         }
     }
     return 0;
@@ -301,9 +308,13 @@ static bool pack_single_field(const iso_field_def_t *def, const iso_field_t *fld
 
     if (def->len_type == ISO_LEN_FIXED) {
         wire_len = def->max_len;
-        if (raw_len > wire_len) return false;
+        if (raw_len > wire_len) {
+            return false;
+        }
     } else {
-        if (raw_len > def->max_len) return false;
+        if (raw_len > def->max_len) {
+            return false;
+        }
     }
 
     if (!pack_len_hdr(wire_len, def->len_type, def->len_fmt, out, cap, pos)) {
@@ -326,13 +337,18 @@ static bool pack_single_field(const iso_field_def_t *def, const iso_field_t *fld
             if ((nibbles % 2) != 0 && def->pad_mode == ISO_PAD_LEFT_ZERO) {
                 pad_left++;
             }
-        } else if ((nibbles % 2) != 0) {
-            if (def->pad_mode == ISO_PAD_LEFT_ZERO) {
+        }
+        else if ((nibbles % 2) != 0) {
+            switch (def->pad_mode) {
+            case ISO_PAD_LEFT_ZERO:
                 pad_left = 1;
-            } else if (def->pad_mode == ISO_PAD_RIGHT_F) {
+                break;
+            case ISO_PAD_RIGHT_F:
                 pad_nib = 0x0FU;
-            } else {
+                break;
+            default:
                 pad_nib = 0x00U;
+                break;
             }
         }
 
@@ -343,19 +359,27 @@ static bool pack_single_field(const iso_field_def_t *def, const iso_field_t *fld
                 nib = 0x00U;
             } else if ((ni - pad_left) < raw_len) {
                 nib = char_to_nibble(fld->data[ni - pad_left]);
-                if (nib == 0xFFU) return false;
+                if (nib == 0xFFU) {
+                    return false;
+                }
             } else {
                 nib = pad_nib;
             }
 
-            if ((ni % 2) == 0) out[*pos + (ni / 2)] |= (iso_u8_t)(nib << 4);
-            else               out[*pos + (ni / 2)] |= nib;
+            if ((ni % 2) == 0) {
+                out[*pos + (ni / 2)] |= (iso_u8_t)(nib << 4);
+            }
+            else {
+                out[*pos + (ni / 2)] |= nib;
+            }
         }
         *pos += bytes;
         return true;
     }
 
-    if (*pos + wire_len > cap) return false;
+    if (*pos + wire_len > cap) {
+        return false;
+    }
     if (raw_len > 0 && fld->data) {
         memcpy(&out[*pos], fld->data, raw_len);
     }
@@ -367,59 +391,86 @@ static bool pack_single_field(const iso_field_def_t *def, const iso_field_t *fld
     return true;
 }
 
-bool iso8583_pack(const iso8583_t *msg,
-                  const iso_field_def_t defs[], size_t def_count,
-                  iso_u8_t *out_buf, size_t out_cap, size_t *out_len) {
+bool iso8583_pack(const iso8583_t* msg,
+    const iso_field_def_t defs[], 
+    size_t def_count,
+    iso_u8_t* out_buf,
+    size_t out_cap, 
+    size_t* out_len) {
     size_t pos = 0;
-    iso_u16_t fnum;
+    if (!msg || !defs || !out_buf || !out_len) {
+        return false;
+    }
 
-    if (!msg || !defs || !out_buf || !out_len) return false;
-
-    if (msg->mti.format == ISO_FMT_ASCII) {
-        if (pos + 4 > out_cap) return false;
+    switch (msg->mti.format) {
+    case ISO_FMT_ASCII:
+        if (pos + 4 > out_cap) {
+            return false;
+        }
         memcpy(&out_buf[pos], msg->mti.digits, 4);
         pos += 4;
-    } else {
-        if (pos + 2 > out_cap) return false;
-        out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[0] - '0') << 4) | (msg->mti.digits[1] - '0'));
-        out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[2] - '0') << 4) | (msg->mti.digits[3] - '0'));
+        break;
+    default:
+        if (pos + 2 > out_cap) {
+            return false;
+        }
+        out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[0] - '0') << 4) 
+            | (msg->mti.digits[1] - '0' << 0));
+        out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[2] - '0') << 4)
+            | (msg->mti.digits[3] - '0' << 0));
+        break;
     }
 
     {
         size_t bm_bytes = (size_t)msg->bitmap.count * 8;
-        if (msg->bitmap.format == ISO_FMT_BINARY) {
-            if (pos + bm_bytes > out_cap) return false;
+        switch (msg->bitmap.format) {
+        case ISO_FMT_BINARY: {
+            if (pos + bm_bytes > out_cap) {
+                return false;
+            }
             memcpy(&out_buf[pos], msg->bitmap.primary, bm_bytes);
             pos += bm_bytes;
-        } else {
-            char hex_tmp[33];
+        } break;
+        default: {
+            char hex_tmp[33] = { 0 };
             size_t hlen = iso_bin_to_hex(msg->bitmap.primary, bm_bytes, hex_tmp, sizeof(hex_tmp));
-            if (hlen == 0 || pos + hlen > out_cap) return false;
+            if (hlen == 0 || pos + hlen > out_cap) {
+                return false;
+            }
             memcpy(&out_buf[pos], hex_tmp, hlen);
             pos += hlen;
+        } break;
         }
     }
-
-    for (fnum = 2; fnum <= ISO8583_MAX_FIELD_NUM; ++fnum) {
-        iso_u16_t i;
-        const iso_field_t *fld = NULL;
-        const iso_field_def_t *def;
-
-        if (!bm_test_bit(&msg->bitmap, fnum)) continue;
-
-        for (i = 0; i < msg->count; ++i) {
-            if (msg->fields[i].number == fnum) {
-                fld = &msg->fields[i];
-                break;
+    
+    {
+        iso_u16_t fnum = 0;
+        for (fnum = 2; fnum <= ISO8583_MAX_FIELD_NUM; ++fnum) {
+            const iso_field_t* fld = NULL;
+            if (!bm_test_bit(&msg->bitmap, fnum)) {
+                continue;
             }
-        }
-        if (!fld) return false;
-
-        def = find_def(defs, def_count, fnum);
-        if (!def) return false;
-
-        if (!pack_single_field(def, fld, out_buf, out_cap, &pos)) {
-            return false;
+            {
+                iso_u16_t i = 0;
+                for (i = 0; i < msg->count; ++i) {
+                    if (msg->fields[i].number == fnum) {
+                        fld = &msg->fields[i];
+                        break;
+                    }
+                }
+            }
+            if (!fld) {
+                return false;
+            }
+            {
+                const iso_field_def_t* def = find_def(defs, def_count, fnum);
+                if (!def) {
+                    return false;
+                }
+                if (!pack_single_field(def, fld, out_buf, out_cap, &pos)) {
+                    return false;
+                }
+            }
         }
     }
 
@@ -527,29 +578,33 @@ static bool unpack_single_field(iso8583_t *msg, const iso_field_def_t *def,
     return iso8583_put_bytes(msg, def->number, in + lused, flen);
 }
 
-bool iso8583_unpack(iso8583_t *msg,
-                    const iso_field_def_t defs[], size_t def_count,
-                    const iso_u8_t *in_buf, size_t in_len) {
+bool iso8583_unpack(iso8583_t* msg,
+    const iso_field_def_t defs[], size_t def_count,
+    const iso_u8_t* in_buf, size_t in_len) {
     size_t pos = 0;
-    iso_u16_t fnum;
 
     if (!msg || !defs || !in_buf) return false;
     iso8583_clear(msg);
 
-    if (msg->mti.format == ISO_FMT_ASCII) {
+    switch (msg->mti.format) {
+    case ISO_FMT_ASCII:
         if (in_len < 4) return false;
         memcpy(msg->mti.digits, in_buf, 4);
         pos = 4;
-    } else {
+        break;
+    default:
         if (in_len < 2) return false;
         msg->mti.digits[0] = (iso_u8_t)('0' + ((in_buf[0] >> 4) & 0x0FU));
-        msg->mti.digits[1] = (iso_u8_t)('0' + (in_buf[0] & 0x0FU));
+        msg->mti.digits[1] = (iso_u8_t)('0' + ((in_buf[0] >> 0) & 0x0FU));
         msg->mti.digits[2] = (iso_u8_t)('0' + ((in_buf[1] >> 4) & 0x0FU));
-        msg->mti.digits[3] = (iso_u8_t)('0' + (in_buf[1] & 0x0FU));
+        msg->mti.digits[3] = (iso_u8_t)('0' + ((in_buf[1] >> 0) & 0x0FU));
         pos = 2;
+        break;
     }
 
-    if (msg->bitmap.format == ISO_FMT_BINARY) {
+
+    switch (msg->bitmap.format) {
+    case ISO_FMT_BINARY:
         if (pos + 8 > in_len) return false;
         memcpy(msg->bitmap.primary, &in_buf[pos], 8);
         pos += 8;
@@ -560,34 +615,38 @@ bool iso8583_unpack(iso8583_t *msg,
             pos += 8;
             msg->bitmap.count = 2;
         }
-    } else {
+        break;
+    default:
         if (pos + 16 > in_len) return false;
-        if (iso_hex_to_bin((const char *)&in_buf[pos], 16, msg->bitmap.primary, 8) != 8) return false;
+        if (iso_hex_to_bin((const char*)&in_buf[pos], 16, msg->bitmap.primary, 8) != 8) return false;
         pos += 16;
         msg->bitmap.count = 1;
         if (msg->bitmap.primary[0] & 0x80U) {
             if (pos + 16 > in_len) return false;
-            if (iso_hex_to_bin((const char *)&in_buf[pos], 16, msg->bitmap.secondary, 8) != 8) return false;
+            if (iso_hex_to_bin((const char*)&in_buf[pos], 16, msg->bitmap.secondary, 8) != 8) return false;
             pos += 16;
             msg->bitmap.count = 2;
         }
+        break;
     }
+    {
+        iso_u16_t fnum = 0;
+        for (fnum = 2; fnum <= ISO8583_MAX_FIELD_NUM; ++fnum) {
+            const iso_field_def_t* def;
+            size_t used = 0;
 
-    for (fnum = 2; fnum <= ISO8583_MAX_FIELD_NUM; ++fnum) {
-        const iso_field_def_t *def;
-        size_t used = 0;
+            if (!bm_test_bit(&msg->bitmap, fnum)) continue;
 
-        if (!bm_test_bit(&msg->bitmap, fnum)) continue;
+            def = find_def(defs, def_count, fnum);
+            if (!def) return false;
 
-        def = find_def(defs, def_count, fnum);
-        if (!def) return false;
-
-        if (!unpack_single_field(msg, def, &in_buf[pos], in_len - pos, &used)) {
-            return false;
+            if (!unpack_single_field(msg, def, &in_buf[pos], in_len - pos, &used)) {
+                return false;
+            }
+            pos += used;
         }
-        pos += used;
-    }
 
+    }
     return true;
 }
 
@@ -597,23 +656,23 @@ bool iso8583_wire_pack(iso8583_t *msg,
                        const iso_u8_t *tpdu5,
                        iso_mac_fn_t mac_fn, void *mac_ctx,
                        iso_u8_t *out_buf, size_t out_cap, size_t *out_len) {
-    size_t hdr_offset = 0;
     size_t iso_start = 0;
-    size_t iso_len = 0;
     iso_u16_t mac_field = 0;
 
     if (!msg || !defs || !out_buf || !out_len) return false;
-
-    if (include_2byte_len) hdr_offset += 2;
-    if (tpdu5) {
-        if (hdr_offset + 5 > out_cap) return false;
-        memcpy(&out_buf[hdr_offset], tpdu5, 5);
-        hdr_offset += 5;
+    {
+        size_t hdr_offset = 0;
+        if (include_2byte_len) hdr_offset += 2;
+        if (tpdu5) {
+            if (hdr_offset + 5 > out_cap) return false;
+            memcpy(&out_buf[hdr_offset], tpdu5, 5);
+            hdr_offset += 5;
+        }
+        iso_start = hdr_offset;
     }
-    iso_start = hdr_offset;
 
     if (mac_fn) {
-        iso_u8_t zero8[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        iso_u8_t zero8[8] = { 0 };
         mac_field = (msg->bitmap.count > 1) ? 128 : 64;
         if (!iso8583_put_bytes(msg, mac_field, zero8, 8)) return false;
         if (msg->bitmap.count > 1 && mac_field == 64) {
@@ -622,26 +681,28 @@ bool iso8583_wire_pack(iso8583_t *msg,
             if (!iso8583_put_bytes(msg, mac_field, zero8, 8)) return false;
         }
     }
-
-    if (!iso8583_pack(msg, defs, def_count, &out_buf[iso_start], out_cap - iso_start, &iso_len)) {
-        return false;
-    }
-
-    if (mac_fn && iso_len >= 8) {
-        iso_u8_t mac[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-        if (!mac_fn(&out_buf[iso_start], iso_len - 8, mac, mac_ctx)) return false;
-        memcpy(&out_buf[iso_start + iso_len - 8], mac, 8);
-        iso8583_put_bytes(msg, mac_field, mac, 8);
-    }
-
     {
-        size_t payload_len = (tpdu5 ? 5 : 0) + iso_len;
-        if (include_2byte_len) {
-            out_buf[0] = (iso_u8_t)((payload_len >> 8) & 0xFFU);
-            out_buf[1] = (iso_u8_t)(payload_len & 0xFFU);
-            *out_len = payload_len + 2;
-        } else {
-            *out_len = payload_len;
+        size_t iso_len = 0;
+        if (!iso8583_pack(msg, defs, def_count, &out_buf[iso_start], out_cap - iso_start, &iso_len)) {
+            return false;
+        }
+        if (mac_fn && iso_len >= 8) {
+            iso_u8_t mac[8] = { 0 };
+            if (!mac_fn(&out_buf[iso_start], iso_len - 8, mac, mac_ctx)) return false;
+            memcpy(&out_buf[iso_start + iso_len - 8], mac, 8);
+            iso8583_put_bytes(msg, mac_field, mac, 8);
+        }
+
+        {
+            size_t payload_len = (tpdu5 ? 5 : 0) + iso_len;
+            if (include_2byte_len) {
+                out_buf[0] = (iso_u8_t)((payload_len >> 8) & 0xFFU);
+                out_buf[1] = (iso_u8_t)(payload_len & 0xFFU);
+                *out_len = payload_len + 2;
+            }
+            else {
+                *out_len = payload_len;
+            }
         }
     }
     return true;
