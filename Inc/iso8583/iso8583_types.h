@@ -9,8 +9,9 @@
  */
 
 #include <stddef.h>
-#include <stdbool.h>
 #include "hps/hps_common.h"
+
+
 
 typedef unsigned char  iso_u8_t;
 typedef unsigned short iso_u16_t;

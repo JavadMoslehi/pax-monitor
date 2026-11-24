@@ -8,26 +8,49 @@
  */
 
 #include <stddef.h>
-#include <stdbool.h>
+
+
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* ---- Portable static inline ------------------------------------------ */
-#ifndef HPS_STATIC_INLINE
-#  if defined(__cplusplus)
-#    define HPS_STATIC_INLINE static inline
-#  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-#    define HPS_STATIC_INLINE static inline
-#  elif defined(_MSC_VER)
-#    define HPS_STATIC_INLINE static __inline
-#  elif defined(__GNUC__) || defined(__clang__)
-#    define HPS_STATIC_INLINE static __inline__
+
+#if defined(__cplusplus)
+    /* C++ built-in bool/true/false */
+#elif !defined(__bool_true_false_are_defined) && !defined(bool)
+#  if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+    /* _Bool در استاندارد C99 کلمه کلیدی داخلی کامپایلر است و به stdbool.h نیاز ندارد */
+#    define bool  _Bool
+#    define true  1
+#    define false 0
 #  else
-#    define HPS_STATIC_INLINE static
+    /* حالت C89 خالص (بدون stdbool.h؛ سازگار با VX520 و ADS 1.2) */
+    typedef unsigned char bool;
+#    define true  ((bool)1)
+#    define false ((bool)0)
+#  endif
+#  define __bool_true_false_are_defined 1
+#endif
+
+/* ---- Portable static inline ------------------------------------------ */
+#ifndef HPS_INLINE
+#  if defined(__cplusplus)
+#    define HPS_INLINE inline
+#  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+#    define HPS_INLINE inline
+#  elif defined(_MSC_VER)
+#    define HPS_INLINE __inline
+#  elif defined(__GNUC__) || defined(__clang__)
+#    define HPS_INLINE __inline__
+#  else
+#    define HPS_INLINE 
 #  endif
 #endif
+
+
+#define HPS_STATIC_INLINE static HPS_INLINE
+
 
 /* ---- Portable packed qualifiers (for binary persistence layouts) ----- */
 #if defined(__GNUC__) || defined(__clang__)
@@ -53,6 +76,10 @@ extern "C" {
 #  define HPS_STATIC_ASSERT(name_, cond_) \
        typedef char hps_static_assert_##name_[(cond_) ? 1 : -1]
 #endif
+
+
+    HPS_STATIC_ASSERT(hps_bool_is_1_byte, sizeof(bool) == 1u);
+
 
 /* Hard sanity limits (override with -D if a project needs larger bounds) */
 #ifndef HPS_STR_MAX_CAP
