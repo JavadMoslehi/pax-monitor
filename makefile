@@ -30,7 +30,8 @@ GCCBIN    = $(GCCDIR)\bin
 GCCLIB    = -L. -L$(GCCDIR)\lib
 LOCSRC    = 
 LOCOBJ    = .\obj_Sxx
-LOCINC    = -I. -I$(SDKDIRECTORY)\include
+#LOCINC    = -I. -I$(SDKDIRECTORY)\include
+LOCINC    = -I. -I.\Inc -I$(SDKDIRECTORY)\include
 POSLIBDIR = $(SDKDIRECTORY)\postype\Sxx
 POSLIB    = s80api
 
@@ -104,7 +105,8 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\ecd_iso8583_engine.o \
             $(LOCOBJ)\ecd_tlv.o \
             $(LOCOBJ)\ecd_transaction_dto.o \
-            $(LOCOBJ)\ecd_switch_codec.o
+            $(LOCOBJ)\ecd_switch_codec.o \
+            $(LOCOBJ)\hps_containers.o 
             
 
 #  ADS-ROM version
@@ -252,7 +254,12 @@ $(LOCOBJ)\ecd_transaction_dto.o: ".\Src\ecd_transaction_dto.c"
 	$(GCC) ".\Src\ecd_transaction_dto.c" -o "$(LOCOBJ)\ecd_transaction_dto.o"
 $(LOCOBJ)\ecd_switch_codec.o: ".\Src\ecd_switch_codec.c"
 	$(GCC) ".\Src\ecd_switch_codec.c" -o "$(LOCOBJ)\ecd_switch_codec.o"
-		
+
+
+$(LOCOBJ)\hps_containers.o: ".\Src\hps\hps_containers.c"
+	$(GCC) ".\Src\hps\hps_containers.c" -o "$(LOCOBJ)\hps_containers.o"
+
+
 clean:
 	del /q $(LOCOBJ)\*.o
 	del /q $(LOCOBJ)\$(NAME).elf
