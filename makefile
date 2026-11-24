@@ -101,6 +101,10 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\IntervalDateTime.o \
             $(LOCOBJ)\Debug.o \
             $(LOCOBJ)\TmsCommunicationParameters.o \
+            $(LOCOBJ)\ecd_iso8583_engine.o \
+            $(LOCOBJ)\ecd_tlv.o \
+            $(LOCOBJ)\ecd_transaction_dto.o \
+            $(LOCOBJ)\ecd_switch_codec.o
             
 
 #  ADS-ROM version
@@ -240,7 +244,14 @@ $(LOCOBJ)\Debug.o: ".\Src\Debug.c"
 $(LOCOBJ)\TmsCommunicationParameters.o: ".\Src\TmsCommunicationParameters.c"
         $(GCC) ".\Src\TmsCommunicationParameters.c" -o "$(LOCOBJ)\TmsCommunicationParameters.o"
 
-        
+$(LOCOBJ)\ecd_iso8583_engine.o: ".\Src\ecd_iso8583_engine.c"
+	$(GCC) ".\Src\ecd_iso8583_engine.c" -o "$(LOCOBJ)\ecd_iso8583_engine.o"
+$(LOCOBJ)\ecd_tlv.o: ".\Src\ecd_tlv.c"
+	$(GCC) ".\Src\ecd_tlv.c" -o "$(LOCOBJ)\ecd_tlv.o"
+$(LOCOBJ)\ecd_transaction_dto.o: ".\Src\ecd_transaction_dto.c"
+	$(GCC) ".\Src\ecd_transaction_dto.c" -o "$(LOCOBJ)\ecd_transaction_dto.o"
+$(LOCOBJ)\ecd_switch_codec.o: ".\Src\ecd_switch_codec.c"
+	$(GCC) ".\Src\ecd_switch_codec.c" -o "$(LOCOBJ)\ecd_switch_codec.o"
 		
 clean:
 	del /q $(LOCOBJ)\*.o

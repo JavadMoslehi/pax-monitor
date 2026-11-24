@@ -1,4 +1,4 @@
-#include "../Inc/iso8583_engine.h"
+#include "../Inc/ecd_iso8583_engine.h"
 #include <string.h>
 
 static ecd_u8_t *alloc_internal(iso8583_t *msg, ecd_u16_t size) {
@@ -574,16 +574,16 @@ bool iso8583_unpack(iso8583_t *msg,
     }
 
     for (fnum = 2; fnum <= ISO8583_MAX_FIELD_NUM; ++fnum) {
-        const iso_field_def_t *def;
         size_t used = 0;
-
         if (!bm_test_bit(&msg->bitmap, fnum)) continue;
-
-        def = find_def(defs, def_count, fnum);
-        if (!def) return false;
-
-        if (!unpack_single_field(msg, def, &in_buf[pos], in_len - pos, &used)) {
-            return false;
+        {
+            const iso_field_def_t* def = find_def(defs, def_count, fnum);
+            if (!def) {
+                return false;
+            }
+            if (!unpack_single_field(msg, def, &in_buf[pos], in_len - pos, &used)) {
+                return false;
+            }
         }
         pos += used;
     }
@@ -613,7 +613,7 @@ bool iso8583_wire_pack(iso8583_t *msg,
     iso_start = hdr_offset;
 
     if (mac_fn) {
-        ecd_u8_t zero8[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        ecd_u8_t zero8[8] = { 0 };
         mac_field = (msg->bitmap.count > 1) ? 128 : 64;
         if (!iso8583_put_bytes(msg, mac_field, zero8, 8)) return false;
         if (msg->bitmap.count > 1 && mac_field == 64) {
@@ -628,7 +628,7 @@ bool iso8583_wire_pack(iso8583_t *msg,
     }
 
     if (mac_fn && iso_len >= 8) {
-        ecd_u8_t mac[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+        ecd_u8_t mac[8] = { 0 };
         if (!mac_fn(&out_buf[iso_start], iso_len - 8, mac, mac_ctx)) return false;
         memcpy(&out_buf[iso_start + iso_len - 8], mac, 8);
         iso8583_put_bytes(msg, mac_field, mac, 8);

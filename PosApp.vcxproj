@@ -110,6 +110,8 @@
     <ClCompile Include="Src\Coordinate.c" />
     <ClCompile Include="Src\DataType.c" />
     <ClCompile Include="Src\Debug.c" />
+    <ClCompile Include="Src\ecd_switch_codec.c" />
+    <ClCompile Include="Src\ecd_tlv.c" />
     <ClCompile Include="Src\Emv.c" />
     <ClCompile Include="Src\EventManagement.c" />
     <ClCompile Include="Src\FontManagement.c" />
@@ -124,6 +126,7 @@
     <ClCompile Include="Src\Display.c" />
     <ClCompile Include="Src\ECR.c" />
     <ClCompile Include="Src\IntervalDateTime.c" />
+    <ClCompile Include="Src\ecd_iso8583_engine.c" />
     <ClCompile Include="Src\Kahroba.c" />
     <ClCompile Include="Src\Encoding.c" />
     <ClCompile Include="Src\IccReader.c" />
@@ -170,6 +173,7 @@
     <ClCompile Include="Src\tms.c" />
     <ClCompile Include="Src\TmsCommunicationParameters.c" />
     <ClCompile Include="Src\Transaction.c" />
+    <ClCompile Include="Src\ecd_transaction_dto.c" />
     <ClCompile Include="Src\UI.c" />
     <ClCompile Include="Src\Utility.c" />
     <ClCompile Include="Src\Wifi.c" />
@@ -189,6 +193,9 @@
     <ClInclude Include="Inc\Coordinate.h" />
     <ClInclude Include="Inc\DataType.h" />
     <ClInclude Include="Inc\Debug.h" />
+    <ClInclude Include="Inc\ecd_core_types.h" />
+    <ClInclude Include="Inc\ecd_switch_codec.h" />
+    <ClInclude Include="Inc\ecd_tlv.h" />
     <ClInclude Include="Inc\Emv.h" />
     <ClInclude Include="Inc\EventManagement.h" />
     <ClInclude Include="Inc\FontManagement.h" />
@@ -205,6 +212,7 @@
     <ClInclude Include="Inc\Display.h" />
     <ClInclude Include="Inc\ECR.h" />
     <ClInclude Include="Inc\IntervalDateTime.h" />
+    <ClInclude Include="Inc\ecd_iso8583_engine.h" />
     <ClInclude Include="Inc\Kahroba.h" />
     <ClInclude Include="Inc\Encoding.h" />
     <ClInclude Include="Inc\IccReader.h" />
@@ -256,6 +264,7 @@
     <ClInclude Include="Inc\tms.h" />
     <ClInclude Include="Inc\TmsCommunicationParameters.h" />
     <ClInclude Include="Inc\Transaction.h" />
+    <ClInclude Include="Inc\ecd_transaction_dto.h" />
     <ClInclude Include="Inc\UI.h" />
     <ClInclude Include="Inc\Utility.h" />
     <ClInclude Include="Inc\Version.h" />

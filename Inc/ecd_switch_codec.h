@@ -1,8 +1,8 @@
 #ifndef ECD_SWITCH_CODEC_H
 #define ECD_SWITCH_CODEC_H
 
-#include "iso8583_engine.h"
-#include "transaction_dto.h"
+#include "ecd_iso8583_engine.h"
+#include "ecd_transaction_dto.h"
 
 #ifdef __cplusplus
 extern "C" {

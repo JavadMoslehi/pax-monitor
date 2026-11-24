@@ -1,4 +1,4 @@
-#include "../Inc/transaction_dto.h"
+#include "../Inc/ecd_transaction_dto.h"
 #include <string.h>
 
 void txndto_init(transaction_dto_t *dto, txn_op_type_t op) {
