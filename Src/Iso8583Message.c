@@ -1,4 +1,5 @@
 #include "../Inc/Iso8583Message.h"
+#include "MonitorEcdBridge.h"
 
 // mehran's addition comes right here
 #define _TEMP_BUFF_SIZE			1024
@@ -4417,6 +4418,7 @@ void prtS(const char* s) {
 	DEBUG(s);
 }
 int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* transaction) {//
+	return monitor_ecd_packMessage(iso8583Message, transaction);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 	communicationPort_usb_string_send("Entrance to: ", "iso8583Message_packMessage()", ", ");
 #endif
@@ -5942,6 +5944,7 @@ static int resMac(const byte *res, int len) {
 }
 //#define _Debug_PRT_RES_
 int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction* transaction) {
+	return monitor_ecd_unpackMessage(res, len, transaction);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 	communicationPort_usb_string_send("Entrance to: ", "iso8583Message_unpackMessage()", ", ");
 #endif
@@ -6471,6 +6474,7 @@ lblKO:
 	return -1;
 }
 bool isThisRecievingTransactionForThisSendingTransaction() {
+	return monitor_ecd_isMatchingResponse();
 	return (
 		(thisSendingTransactionUniqueData.traceNumber == thisRecievingTransactionUniqueData.traceNumber)
 		//&&

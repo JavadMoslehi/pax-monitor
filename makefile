@@ -106,7 +106,8 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\iso8583_engine.o \
             $(LOCOBJ)\ecd_tlv.o \
             $(LOCOBJ)\ecd_transaction_dto.o \
-            $(LOCOBJ)\ecd_switch_codec.o
+            $(LOCOBJ)\ecd_switch_codec.o \
+            $(LOCOBJ)\MonitorEcdBridge.o
             
 
 #  ADS-ROM version
@@ -257,6 +258,8 @@ $(LOCOBJ)\ecd_transaction_dto.o: ".\Src\ecd\ecd_transaction_dto.c"
 	$(GCC) ".\Src\ecd\ecd_transaction_dto.c" -o "$(LOCOBJ)\ecd_transaction_dto.o"
 $(LOCOBJ)\ecd_switch_codec.o: ".\Src\ecd\ecd_switch_codec.c"
 	$(GCC) ".\Src\ecd\ecd_switch_codec.c" -o "$(LOCOBJ)\ecd_switch_codec.o"
+$(LOCOBJ)\MonitorEcdBridge.o: ".\Src\MonitorEcdBridge.c"
+	$(GCC) ".\Src\MonitorEcdBridge.c" -o "$(LOCOBJ)\MonitorEcdBridge.o"
 
 clean:
 	del /q $(LOCOBJ)\*.o

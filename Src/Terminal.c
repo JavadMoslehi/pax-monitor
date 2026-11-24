@@ -1,6 +1,7 @@
 #include "../Inc/Terminal.h"
 //===============================================================================================================================================
 #include "../Inc/Encoding.h"
+#include "MonitorEcdBridge.h"
 //===============================================================================================================================================
 void merchant_Format(void) {
 	//   baseinfo_WaitForInformation();
@@ -7014,8 +7015,8 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 }
 void managementCenter_initialize() {
 	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-	strcpy(m_managementCenter.transactionIp, "185.79.60.4");
-	strcpy(m_managementCenter.transactionPort, "11112");
+	strcpy(m_managementCenter.transactionIp, SERVER_IP_CSTR);
+	strcpy(m_managementCenter.transactionPort, SERVER_PORT_CSTR);
 	
 	
 	strcpy(m_managementCenter.transactionTelephone, "81094000");//danger
@@ -7055,446 +7056,64 @@ bool terminal_minimumAmountForPrint_change(unsigned char updateStatus) {
 
 }
 int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
-	bool firstBusinessId = terminal_hasBusinessId();
-	//bool firstBusinessId = false;
-	//if (!terminal_hasBusinessId()) {
-	//	firstBusinessId = true;
-	//}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "updatingMode: %hhd", updatingMode);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "bDoPrint: %s", string_boolalpha(bDoPrint));
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "firstBusinessId: %s", string_boolalpha(firstBusinessId));
-	bool bRead = false;
-	Transaction transaction = { 0 };
-	bool bUpdated = false;
-	bool bRes = false;
-	//bool ret = true;
-	int32_t ret = true;
+	Transaction trInfo;
+	Transaction trKeys;
+	(void)updatingMode;
+	(void)bDoPrint;
 
-	//char szMerchantID[16] = { 0 };
-	//char szTerminalID[9] = { 0 };
-	bool hasChangedMerchantId = false;
-	bool hasChangedTerminalId = false;
-	uint8_t retVal = 0;
+	memset(&trInfo, 0, sizeof(trInfo));
+	memset(&trKeys, 0, sizeof(trKeys));
 
 	m_ForceDisconnect = true;
-
-	if (!terminal_loadManagement()) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		managementCenter_initialize();
-		terminal_saveManagement();
-	}
-	//------------------------------------------------------------------------------------------------------------------
-	transaction.cIsoMsgType = isoManagement;
-	//------------------------------------------------------------------------------------------------------------------
-		
-	//transaction.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
-	
-	//------------------------------------------------------------------------------------------------------------------
-	transaction.actionCode = -1;
-	//------------------------------------------------------------------------------------------------------------------
-	switch (updatingMode) {
-	case TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID:
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		transaction.processCode = 999998;
-		break;
-	case TERMINAL_CONFIG_GET_CONFIG_SHARING:
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		transaction.processCode = 999995;
-		break;
-	case TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID:
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		transaction.processCode = 999994;
-		break;
-	case TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID:
-	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		transaction.processCode = 999999;
-		break;
-	}
-	//==================================================================================================================
-	strcpy(transaction.track2, "6273531111111111=11111111111111111111");
-	//==================================================================================================================
-	strcpy(transaction.encryptedPin1, "0000");
-	//==================================================================================================================
-	terminal_getDateTime(&transaction.gregorianDateTime);
-	dateTime_convertDateFromGregorianToPersian(&transaction.solarDateTime, &transaction.gregorianDateTime);
-	//==================================================================================================================
+	managementCenter_initialize();
 	_netConnect2Management = 1;
-	//==================================================================================================================
+
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2);
-	//==================================================================================================================
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 	if (!net_preconnect(false)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 		_netConnect2Management = 0;
-		{
-			DateTime dt = { 0 };
-			terminal_getDateTime(&dt);
-			sprintf(m_managementCenter.monthDayHourMinuteStringOfLastConnection,
-				"%02d%02d%02d%02d",
-				dateTime_getMonth(&dt),
-				dateTime_getDay(&dt),
-				dateTime_getHours(&dt),
-				dateTime_getMinutes(&dt));
-		}
-		terminal_saveManagement();		
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			showMessageBox(IDS_MENU2_CAN_NOT_CONNECT, 0, MB_WARRNING, TOP, NULL);
-			timer_start(&menuTimer);
-			while (!(keyboard_getKey())) {
-				if (timer_isTimedOut(&menuTimer)) {
-					ret = false;
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-					return ret;
-				}
-				timer_createDelay(100);
-				continue;
-			}
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			ret = false;
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-			return ret;
-		}
-		else if (terminalConfig_getConnectionType() != CONNECTION_TYPE_WIFI) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
-		}
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		ret = false;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-		return ret;
+		return false;
 	}
-	//=============================================================================================================================
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-	if (!net_connect()) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_MENU2_CAN_NOT_CONNECT);
-		}
-		m_ForceDisconnect = true;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		ret = false;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-		return ret;
-	}
-	else {
-		//=======================================================================================================================================
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		//=======================================================================================================================================
-		net_send(&transaction);
-		//=======================================================================================================================================
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		//=======================================================================================================================================
-		switch (transaction.actionCode) {
-		case 0:
-		{
-			//---------------------------------------------------------------------------------------------------------------------
-			switch (updatingMode) {
-			case TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID:
-			{
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s",string_boolalpha(m_managementCenter.updateStatus));
-				m_managementCenter.updateStatus = false;
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-				bRes = merchant_doManagement(&bUpdated, false);
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "bRes: %s",string_boolalpha(bRes));
-				if (!bRes) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					net_disconnect();
-					_netConnect2Management = 0;
-					net_postDisconnect();
-					m_ForceDisconnect = true;
-					ret = false;
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-					return ret;
-				}
-			}
-			break;
-			case TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID:
-			{
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "hasChangedTerminalId: %s", string_boolalpha(hasChangedTerminalId));
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "hasChangedMerchantId: %s", string_boolalpha(hasChangedMerchantId));
-				bool hasUpdateTerminal = merchant_doManagement_checkTerminalChange(&hasChangedMerchantId, &hasChangedTerminalId);
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "hasChangedTerminalId: %s", string_boolalpha(hasChangedTerminalId));
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "hasChangedMerchantId: %s", string_boolalpha(hasChangedMerchantId));
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "hasUpdateTerminal: %s", string_boolalpha(hasUpdateTerminal));				
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-				m_managementCenter.updateStatus = false;
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-				if (hasUpdateTerminal ) {//v4.0.1
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					if (hasChangedMerchantId || hasChangedTerminalId) {
-						debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						//if (!uiShowDialog(DIALOG_CANCEL_OK, 3, IDS_ASK_TERMINAL_UPDATED, IDS_ASK_CHANGEMERCHANT_1, IDS_ASK_CHANGEMERCHANT_2)) {
-						//	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						//	net_disconnect();
-						//	_netConnect2Management = 0;
-						//	net_postDisconnect();
-						//	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						//	return false;
-						//}
-										
-						
-						//bool result1 = uiShowDialog(DIALOG_CANCEL_OK, 3, IDS_ASK_TERMINAL_UPDATED, IDS_ASK_CHANGEMERCHANT_1, IDS_ASK_CHANGEMERCHANT_2);
-						bool result1;
-						if (!firstBusinessId) {
-							//result1 = uiShowDialog(DIALOG_CANCEL_OK, 3, IDS_ASK_TERMINAL_UPDATED, IDS_ASK_CHANGEMERCHANT_1, IDS_ASK_CHANGEMERCHANT_2);
-							result1 = uiShowDialog(DIALOG_SHOW_NO_SLEEP, 3, IDS_ASK_TERMINAL_UPDATED, IDS_ASK_CHANGEMERCHANT_1, IDS_ASK_CHANGEMERCHANT_2);
-						}
-						if (firstBusinessId) {
-							firstBusinessId = false;
-							debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						} else if (!result1) {
-							debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-							net_disconnect();
-							_netConnect2Management = 0;
-							net_postDisconnect();
-							debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-							ret = false;
-							debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-							return ret;
-						}
 
+	/* Step 1: 0800 Get Terminal Info (Func 995, MAC with TestKey 1C1C...1C) */
+	trInfo.cIsoMsgType = isoManagement;
+	trInfo.processCode = ECD_MGMT_PROC_GET_INFO;
+	trInfo.actionCode  = -1;
+	trInfo.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
+	terminal_getDateTime(&trInfo.gregorianDateTime);
+	dateTime_convertDateFromGregorianToPersian(&trInfo.solarDateTime, &trInfo.gregorianDateTime);
 
-						debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						terminal_showTransactionsAll(true);
-						debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						ret = 0x02; //successful + delete files 
-						bUpdated = true; //successful + delete files
-					}
-				}
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				bRes = merchant_doManagement(&bUpdated, true);
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				if (!bRes) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
-					m_ForceDisconnect = true;
-					return false;
-				}
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			break;
-			case TERMINAL_CONFIG_GET_CONFIG_SHARING:
-			{
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				bRes = terminal_getSharingConfig();
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			break;
-			case TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID:
-			{
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				bRes = terminal_connectToGetMultiMerchantConfig();
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				if (bRes) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					int i;
-					for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-						//-----------------------------------------------------------------------------------------------------------------------
-						encoding_iranSystem_separateLaChasban(terminalConfig_getSubMerchantName(i));
-						//-----------------------------------------------------------------------------------------------------------------------
-						encoding_iranSystem_separateLaChasban(terminalConfig_getSubMerchantAddress(i));
-					}
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				}
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			break;
-			}
-			//---------------------------------------------------------------------------------------------------------------------
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			//---------------------------------------------------------------------------------------------------------------------
-			if (bRes) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				encoding_iranSystem_separateLaChasban(terminalConfig_getMainMerchantName());
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				encoding_iranSystem_separateLaChasban(terminalConfig_getMainMerchantAddress());
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//-----------------------------------------------------------------------------------------------------------------
-				if (updatingMode == TERMINAL_CONFIG_GET_CONFIG_SHARING) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					project_sharing_saveFile();
-				}
-				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				}
-				//-----------------------------------------------------------------------------------------------------------------
-			}
-			else {
-				if (updatingMode == TERMINAL_CONFIG_GET_CONFIG_SHARING) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					project_sharing_loadFile();
-				}
-				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					terminalconfig_loadFile();
-				}
-			}
-			//---------------------------------------------------------------------------------------------------------------------
-			if (updatingMode == TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP/*DIALOG_SHOW_ANY_KEY*/, 2, IDS_TRANSACTION_SUCCESSFULL, (bUpdated != 0x00) ? IDS_DISP_MERCHANT_UPDATED : IDS_DISP_MERCHANT_NO_UPDATE);
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			else if (updatingMode == TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID) {
-				if (bUpdated == 0x01) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP/*DIALOG_SHOW_ANY_KEY*/, 2, IDS_TRANSACTION_SUCCESSFULL, IDS_DISP_MERCHANT_ERROR_UPDATE);
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				}
-				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP/*DIALOG_SHOW_ANY_KEY*/, 2, IDS_TRANSACTION_SUCCESSFULL, IDS_DISP_MERCHANT_UPDATED);
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				}
-			}
-			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP/*DIALOG_SHOW_ANY_KEY*/, 1, IDS_TRANSACTION_SUCCESSFULL);
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			//---------------------------------------------------------------------------------------------------------------------
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		}
-		break;
-		//=======================================================================================================================================
-		case 7:
-		case 8:
-		case 9:
-		case 64:
-		{
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			ui_ShowTransactionError2(&transaction, 0);
-			ret = false;
-		}
-		break;
-		case 96:
-		{
-			if (updatingMode == TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID) {
-				//---------------------------------------------------------------------------------------------------------------------
-				m_managementCenter.updateStatus = false;
-				bRes = merchant_doManagement(&bUpdated, false);
-				if (!bRes) {
-					showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
-					net_disconnect();
-					_netConnect2Management = 0;
-					net_postDisconnect();
-					m_ForceDisconnect = true;
-					ret = false;
-					debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-					return ret;
-				}
-				//---------------------------------------------------------------------------------------------------------------------
-				if (bRes) {
-					encoding_iranSystem_separateLaChasban(terminalConfig_getMainMerchantName());
-					encoding_iranSystem_separateLaChasban(terminalConfig_getMainMerchantAddress());
-				}
-				else {
-					terminalconfig_loadFile();
-				}
-				//---------------------------------------------------------------------------------------------------------------------
-				if (updatingMode == TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID) {
-					if (bUpdated == 0x01) {
-						uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_SUCCESSFULL, IDS_DISP_MERCHANT_ERROR_UPDATE);
-					}
-					else {
-						uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_SUCCESSFULL, IDS_DISP_MERCHANT_UPDATED);
-					}
-				}
-			}
-		}
-		break;
-		//============================================================================================
-		default:
-		{
-			if (transaction.communicationError) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				ui_ShowCommunicationError(transaction.communicationError, 0);
-				ret = false;
-			}
-			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				ui_ShowTransactionError2(&transaction, 0);
-				ret = false;
-			}
-		}
-		break;
-		//============================================================================================
-		}// end of switch
-
+	if (!net_connect() || !net_send(&trInfo) || trInfo.actionCode != 0) {
 		net_disconnect();
+		_netConnect2Management = 0;
+		net_postDisconnect();
+		showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		return false;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	net_disconnect();
+
+	/* Step 2: 0800 Get Terminal Keys (Func 996, MAC with TestKey 1C1C...1C, 3DES decrypt tags 45/46/47) */
+	trKeys.cIsoMsgType = isoManagement;
+	trKeys.processCode = ECD_MGMT_PROC_GET_KEYS;
+	trKeys.actionCode  = -1;
+	trKeys.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
+	strncpy(trKeys.terminalId, trInfo.terminalId, sizeof(trKeys.terminalId) - 1);
+	terminal_getDateTime(&trKeys.gregorianDateTime);
+	dateTime_convertDateFromGregorianToPersian(&trKeys.solarDateTime, &trKeys.gregorianDateTime);
+
+	if (!net_connect() || !net_send(&trKeys) || trKeys.actionCode != 0) {
+		net_disconnect();
+		_netConnect2Management = 0;
+		net_postDisconnect();
+		showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		return false;
+	}
+
+	net_disconnect();
 	_netConnect2Management = 0;
 	net_postDisconnect();
-	
-	{
-		DateTime dt = { 0 };
-		terminal_getDateTime(&dt);
-		sprintf(m_managementCenter.monthDayHourMinuteStringOfLastConnection,
-			"%02d%02d%02d%02d",
-			dateTime_getMonth(&dt),
-			dateTime_getDay(&dt),
-			dateTime_getHours(&dt),
-			dateTime_getMinutes(&dt));
-	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.monthDayHourMinuteStringOfLastConnection: %s", m_managementCenter.monthDayHourMinuteStringOfLastConnection);
-	merchant_doManagement_Adv_MinAmt(updatingMode);
-	terminal_minimumAmountForPrint_change(updatingMode);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-	terminal_saveManagement();
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-	if (m_AutoChangeConnection == true && terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		terminalConfig_setConnectionType(CONNECTION_TYPE_WIFI);
-		RouteSetDefault(WIFI_ROUTE_NUM);
-		terminalConfig_saveFile();
-		m_AutoChangeConnection = false;
-	}
-	else if (m_AutoChangeConnection == true && terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
-		RouteSetDefault(GPRS_ROUTE_NUM);
-		terminalConfig_saveFile();
-		m_AutoChangeConnection = false;
-	}
-	m_ForceDisconnect = true;
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
-	return ret;
-}
-
-bool terminal_loadManagement(void) {
-	FileManagement* fileManagement = (FileManagement*)NULL;
-	bool bRead = false;
-	fileManagement = fileManagement_openFile(FILE_NAME_OF_MANAGEMENT_CENTER);
-	if (fileManagement != NULL) {
-		if (fileManagement_readFromFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter)) == sizeof(m_managementCenter)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s read successfully", FILE_NAME_OF_MANAGEMENT_CENTER);
-			bRead = true;
-		}
-		fileManagement_closeFile(fileManagement);
-	}
-
-	if (bRead == false) {
-		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
-	}
-	return bRead;
-}
-
-void terminal_saveManagement(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-	FileManagement* fileManagement = (FileManagement*)NULL;
-
-	fileManagement_deleteFileByName(FILE_NAME_OF_MANAGEMENT_CENTER);
-	if ((fileManagement = fileManagement_createFile(FILE_NAME_OF_MANAGEMENT_CENTER)) != NULL) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		fileManagement_writeInFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter));
-		fileManagement_closeFile(fileManagement);
-	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	terminalConfig_saveFile();
+	showMessageBox(IDS_TRANSACTION_SUCCESSFULL, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
+	return true;
 }
 void merchant_ResetAppAll(void) {
 	transaction_setOkLastTransaction();

@@ -147,7 +147,7 @@ void Hexstring_to_Hex(char* hexString, char* hex) {
 	}
 
 
-	//FIXING áÇ
+	//FIXING ï¿½ï¿½
 	il = strlen(p);
 	if (il > 40) {  //24
 		il = 40; //24
@@ -181,42 +181,69 @@ char* common_SubString(char *destinationString, const char *sourceString, int be
 }
 
 void common_EncryptPin(Transaction* pTranInfo) {
-	if (pTranInfo->messageTypeId != 400) {
-		char szF[16 + 1] = { 0 };
-		char szTemp[16 + 1] = { 0 };
-		char szCardNumber[19 + 1] = { 0 };
-		char szPanToXor[16 + 1] = { 0 };
-		unsigned char bPan;
-		unsigned char bPin;
-		int i;
-		memset(szF, 'F', 16);
+	char szF[16 + 1] = { 0 };
+	char szTemp[16 + 1] = { 0 };
+	char szCardNumber[19 + 1] = { 0 };
+	char szPanToXor[16 + 1] = { 0 };
+	char *sep = NULL;
+	unsigned char bPan;
+	unsigned char bPin;
+	int i;
+	int pinLen;
+	int keyLen;
 
-		szF[16 - (strlen(pTranInfo->encryptedPin1) + 2)] = '\0';
+	if (!pTranInfo) return;
+	if (pTranInfo->cIsoMsgType == isoManagement ||
+		pTranInfo->cIsoMsgType == isoVerify ||
+		pTranInfo->cIsoMsgType == isoReversal ||
+		pTranInfo->cIsoMsgType == isoVerifyCharge ||
+		pTranInfo->cIsoMsgType == isoReversalCharge ||
+		pTranInfo->cIsoMsgType == isoEmvVerify ||
+		pTranInfo->cIsoMsgType == isoEmvReversal) {
+		return;
+	}
 
-		sprintf(szTemp, "%2.2d%s%s", strlen(pTranInfo->encryptedPin1), pTranInfo->encryptedPin1, szF);
+	pinLen = (int)strlen(pTranInfo->encryptedPin1);
+	if (pinLen == 0 || pinLen >= 16) return;
 
-		strcpy(pTranInfo->encryptedPin1, szTemp);
+	sep = strchr(pTranInfo->track2, '=');
+	if (!sep) sep = strchr(pTranInfo->track2, 'D');
+	if (!sep) return;
 
+	memset(szF, 'F', 16);
+	szF[16 - (pinLen + 2)] = '\0';
+	sprintf(szTemp, "%02d%s%s", pinLen, pTranInfo->encryptedPin1, szF);
+	strcpy(pTranInfo->encryptedPin1, szTemp);
 
+	if ((sep - pTranInfo->track2) > 19 || (sep - pTranInfo->track2) < 13) return;
+	strncpy(szCardNumber, pTranInfo->track2, (size_t)(sep - pTranInfo->track2));
+	szCardNumber[sep - pTranInfo->track2] = '\0';
 
-		//strncpy(szCardNumber, pTranInfo->track2, strchr(pTranInfo->track2, '=') - pTranInfo->track2);
-		strncpy(szCardNumber, pTranInfo->track2, 
-			(pTranInfo->cIsoMsgType == isoEmvFinancial)
-			?
-			strchr(pTranInfo->track2, 'D') - pTranInfo->track2
-			:
-			strchr(pTranInfo->track2, '=') - pTranInfo->track2);
+	strcpy(szPanToXor, "0000");
+	strncat(szPanToXor, szCardNumber + strlen(szCardNumber) - 13, 12);
 
-		strcpy(szPanToXor, "0000");
-		strncat(szPanToXor, szCardNumber + strlen(szCardNumber) - 13, 12);
-		for (i = 0; i < 16; i += 2) {
-			bPin = (common_HexToInt(pTranInfo->encryptedPin1[i]) << 4) | (common_HexToInt(pTranInfo->encryptedPin1[i + 1]) & 0x0F);
-			bPan = (common_HexToInt(szPanToXor[i]) << 4) | (common_HexToInt(szPanToXor[i + 1]) & 0x0F);
-			bPin ^= bPan;
-			pTranInfo->encryptedPin1[i + 0] = common_IntToHex(bPin >> 4);
-			pTranInfo->encryptedPin1[i + 1] = common_IntToHex(bPin & 0x0F);
-		}
-		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)terminalConfig.transactionSetting.pinBlockKey);
+	for (i = 0; i < 16; i += 2) {
+		bPin = (unsigned char)((common_HexToInt(pTranInfo->encryptedPin1[i]) << 4) |
+		                       (common_HexToInt(pTranInfo->encryptedPin1[i + 1]) & 0x0F));
+		bPan = (unsigned char)((common_HexToInt(szPanToXor[i]) << 4) |
+		                       (common_HexToInt(szPanToXor[i + 1]) & 0x0F));
+		bPin ^= bPan;
+		pTranInfo->encryptedPin1[i]     = common_IntToHex(bPin >> 4);
+		pTranInfo->encryptedPin1[i + 1] = common_IntToHex(bPin & 0x0F);
+	}
+
+	keyLen = (int)strlen(terminalConfig.transactionSetting.pinBlockKey);
+	if (keyLen > 16) {
+		char k1[16 + 1] = { 0 };
+		char k2[16 + 1] = { 0 };
+		strncpy(k1, terminalConfig.transactionSetting.pinBlockKey, 16);
+		strncpy(k2, terminalConfig.transactionSetting.pinBlockKey + 16, 16);
+		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k1);
+		des_Decrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k2);
+		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k1);
+	} else {
+		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1,
+		             (unsigned char *)terminalConfig.transactionSetting.pinBlockKey);
 	}
 }
 char common_IntToHex(int num) {
