@@ -274,10 +274,29 @@
 
 	
 //==============================================================================================================================================
-void debug_sendToPort(bool debugLevel, char* thisFile, char* thisFunction, long thisLine, char* title, char* description, ...);
+#if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+#  define DEBUG_FUNC_NAME __func__
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(__STRICT_ANSI__)
+#  define DEBUG_FUNC_NAME __func__
+#elif defined(_MSC_VER)
+#  define DEBUG_FUNC_NAME __FUNCTION__
+#else
+#  define DEBUG_FUNC_NAME ""
+#endif
 
-//==============================================================================================================================================
+typedef void (*debug_log_fn_t)(bool enabled, const char* fmt, ...);
 
+void           debug_log_v(bool enabled, const char* file, const char* func, long line,
+                           const char* title, const char* fmt, va_list args);
+debug_log_fn_t debug_log_at(const char* file, const char* func, long line);
 
+/* Legacy-compatible entry point (const-correct: silences 300+ compiler warnings) */
+void debug_sendToPort(bool debugLevel, const char* thisFile, const char* thisFunction,
+                      long thisLine, const char* title, const char* description, ...);
 
-#endif // !_DEBUG_H
+/* Pure C89 short logger (no C99 variadic macros needed):
+ *   LOG_DBG(DEBUG_LEVEL_ON_NET_VALUE, "ret=%d", ret);
+ */
+#define LOG_DBG debug_log_at(__FILE__, DEBUG_FUNC_NAME, __LINE__)
+
+#endif /* !_DEBUG_H */

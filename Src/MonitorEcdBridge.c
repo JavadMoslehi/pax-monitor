@@ -256,7 +256,7 @@ int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr
     }
 
     tr->actionCode = !ecd_response_code_is_empty(&dto.response_code)
-                     ? atoi(ecd_response_code_cstr(&dto.response_code)) : -1;
+                     ? atoi((char *)ecd_response_code_cstr(&dto.response_code)) : -1;
 
     if (!ecd_rrn_is_empty(&dto.rrn)) {
         strncpy(tr->referenceNumber, ecd_rrn_cstr(&dto.rrn), sizeof(tr->referenceNumber) - 1);

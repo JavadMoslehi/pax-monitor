@@ -36,6 +36,16 @@ int net_LanCheck(void);
 int net_ECR_pcposReset(void);
 int net_ECR_pcposResetLan(void);
 
+typedef enum {
+	NET_PROTO_TCP = 0,
+	NET_PROTO_SSL = 1
+} NetTransportProto;
+
+int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf);
+int net_connectEndpoint(const char* ip, unsigned short port, NetTransportProto proto,
+                        bool bindLanIf, bool initSsl);
+int net_recvFramedTcp(int sock, unsigned char* buf, int maxBuf);
+
 extern int _netSock;
 extern int _netConnect2Management;
 #endif

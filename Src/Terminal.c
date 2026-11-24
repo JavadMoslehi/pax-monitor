@@ -7115,6 +7115,37 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 	showMessageBox(IDS_TRANSACTION_SUCCESSFULL, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
 }
+
+bool terminal_loadManagement(void) {
+	FileManagement* fileManagement = (FileManagement*)NULL;
+	bool bRead = false;
+	fileManagement = fileManagement_openFile(FILE_NAME_OF_MANAGEMENT_CENTER);
+	if (fileManagement != NULL) {
+		if (fileManagement_readFromFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter)) == sizeof(m_managementCenter)) {
+			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s read successfully", FILE_NAME_OF_MANAGEMENT_CENTER);
+			bRead = true;
+		}
+		fileManagement_closeFile(fileManagement);
+	}
+
+	if (bRead == false) {
+		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
+	}
+	return bRead;
+}
+
+void terminal_saveManagement(void) {
+	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	FileManagement* fileManagement = (FileManagement*)NULL;
+
+	fileManagement_deleteFileByName(FILE_NAME_OF_MANAGEMENT_CENTER);
+	if ((fileManagement = fileManagement_createFile(FILE_NAME_OF_MANAGEMENT_CENTER)) != NULL) {
+		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		fileManagement_writeInFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter));
+		fileManagement_closeFile(fileManagement);
+	}
+	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+}
 void merchant_ResetAppAll(void) {
 	transaction_setOkLastTransaction();
 	m_ForceDisconnect = true;

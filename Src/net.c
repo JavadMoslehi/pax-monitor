@@ -757,36 +757,11 @@ int net_connect(void) {
 		//return (ucRet == 0);
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-		int ret;
 		const char* dstIp = _netConnect2Management ? m_managementCenter.transactionIp : terminalConfig.netSetting.lan.hostIP;
 		unsigned short dstPort = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transactionPort) : terminalConfig.netSetting.lan.hostPort;
-		if (terminalConfig_getSslStatus()) {
-			if (_netConnect2Management) {
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
-				ssl_Init();
-			}
-			if (0 > (ret = ssl_Connect((char*)dstIp, (short)dstPort))) {
-				return false;
-			}
-		}
-		else {
-			NET_SOCKADDR saddr;
-			if (0 != (ret = SockAddrSet(&saddr, (char*)dstIp, (short)dstPort))) {
-				return false;
-			}
-			if (0 > (_netSock = NetSocket(NET_AF_INET, NET_SOCK_STREAM, 0))) {
-				return false;
-			}
-			if (0 > (ret = Netioctl(_netSock, CMD_IF_SET, 0))) {
-				NetCloseSocket(_netSock);
-				_netSock = -1;
-				return false;
-			}
-			if (0 > (ret = NetConnect(_netSock, &saddr, sizeof(NET_SOCKADDR)))) {
-				NetCloseSocket(_netSock);
-				_netSock = -1;
-				return false;
-			}
+		NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
+		if (net_connectEndpoint(dstIp, dstPort, proto, true, _netConnect2Management != 0) != 0) {
+			return false;
 		}
 	}
 	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 23", NULL);
@@ -801,17 +776,63 @@ int net_connect(void) {
 
 
 
-static int net_recv_framed_tcp(int sock, unsigned char* buf, int max_buf) {
+int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
+	NET_SOCKADDR saddr;
+	int ret;
+
+	if (!ip || ip[0] == '\0' || port == 0) {
+		return -1;
+	}
+	memset(&saddr, 0, sizeof(saddr));
+	if ((ret = SockAddrSet(&saddr, (char*)ip, (short)port)) != 0) {
+		return ret;
+	}
+	if ((_netSock = NetSocket(NET_AF_INET, NET_SOCK_STREAM, 0)) < 0) {
+		return _netSock;
+	}
+	if (bindLanIf) {
+		if ((ret = Netioctl(_netSock, CMD_IF_SET, 0)) < 0) {
+			NetCloseSocket(_netSock);
+			_netSock = -1;
+			return ret;
+		}
+	}
+	ret = NetConnect(_netSock, &saddr, sizeof(saddr));
+	if (ret != 0) {
+		if (!bindLanIf && (ret == NET_ERR_ISCONN || ret == -16)) {
+			return 0;
+		}
+		NetCloseSocket(_netSock);
+		_netSock = -1;
+		return ret;
+	}
+	return 0;
+}
+
+int net_connectEndpoint(const char* ip, unsigned short port, NetTransportProto proto,
+                        bool bindLanIf, bool initSsl) {
+	if (proto == NET_PROTO_SSL) {
+		if (initSsl) {
+			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
+			ssl_Init();
+		}
+		return (ssl_Connect((char*)ip, (short)port) < 0) ? -1 : 0;
+	}
+	return net_connectTcp(ip, port, bindLanIf);
+}
+
+int net_recvFramedTcp(int sock, unsigned char* buf, int maxBuf) {
 	int got = 0;
 	int r;
 	int expected;
+
 	while (got < 2) {
 		r = NetRecv(sock, (char*)(buf + got), 2 - got, 0);
 		if (r <= 0) return (r < 0) ? r : -1;
 		got += r;
 	}
 	expected = (((int)buf[0]) << 8) | (int)buf[1];
-	if (expected <= 0 || (expected + 2) > max_buf) return -1;
+	if (expected <= 0 || (expected + 2) > maxBuf) return -1;
 	while (got < (expected + 2)) {
 		r = NetRecv(sock, (char*)(buf + got), (expected + 2) - got, 0);
 		if (r <= 0) return (r < 0) ? r : -1;
@@ -960,7 +981,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 
 		if (flag_ShowTitle)
 			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_RECEIVING_DATA1, IDS_COM_RECEIVING_DATA2);
-		if (0 > (ret = net_recv_framed_tcp(_netSock, recievingBuffer, sizeof(recievingBuffer)))) {
+		if (0 > (ret = net_recvFramedTcp(_netSock, recievingBuffer, sizeof(recievingBuffer)))) {
 			pti->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
 			communicationPort_usb_string_send("eth_send() 12", "", "");
@@ -1381,17 +1402,10 @@ int net_SerialReceiveData(BYTE* o_pbyData, DWORD* o_pdwDataLen, DWORD i_dwMaxDat
 		BYTE byRet, bySerialPort;
 		DWORD i = 0;
 
-		switch (terminalConfig.uECRPort)
-		{
-		case COM1:
-			bySerialPort = 0;
-			break;
-		case COM2:
-			bySerialPort = 1;
-			break;
-		case COM_USB:
-			bySerialPort = 11;
-			break;
+		switch (terminalConfig.uECRPort){
+		case COM1:bySerialPort = 0;break;
+		case COM2:bySerialPort = 1;break;
+		case COM_USB:bySerialPort = 11;break;
 		}
 
 		while (i < i_dwMaxDataLen) {
@@ -1407,7 +1421,10 @@ int net_SerialReceiveData(BYTE* o_pbyData, DWORD* o_pdwDataLen, DWORD i_dwMaxDat
 	}//end of SERIAL
 
 
-	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_PAND || terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_SAMAN || terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_KICCC || terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
+	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_PAND 
+		|| terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_SAMAN
+		|| terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_KICCC
+		|| terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		BYTE byRet, bySerialPort;
 		DWORD i = 0;
 

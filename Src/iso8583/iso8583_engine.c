@@ -414,10 +414,10 @@ bool iso8583_pack(const iso8583_t* msg,
         if (pos + 2 > out_cap) {
             return false;
         }
-        out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[0] - '0') << 4) 
-            | (msg->mti.digits[1] - '0' << 0));
+        out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[0] - '0') << 4)
+            | (msg->mti.digits[1] - '0'));
         out_buf[pos++] = (iso_u8_t)(((msg->mti.digits[2] - '0') << 4)
-            | (msg->mti.digits[3] - '0' << 0));
+            | (msg->mti.digits[3] - '0'));
         break;
     }
 
