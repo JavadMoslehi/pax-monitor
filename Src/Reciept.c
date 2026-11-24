@@ -356,10 +356,10 @@ void reciept_paper_printKishLoverSecondMarketAmount( Transaction* thisTransactio
 
 	//=============================================================================================================
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("deductedAmount: ", deductedAmount, "");
-	communicationPort_usb_string_send("usedCredit: ", usedCredit, "");
-	communicationPort_usb_string_send("remainingCredit: ", remainingCredit, "");
-	communicationPort_usb_string_send("totalAmount: ", totalAmount, "");
+	LOG_DBG(LOG_MOD_RECEIPT, "deductedAmount: %s", (const char*)(deductedAmount));
+	LOG_DBG(LOG_MOD_RECEIPT, "usedCredit: %s", (const char*)(usedCredit));
+	LOG_DBG(LOG_MOD_RECEIPT, "remainingCredit: %s", (const char*)(remainingCredit));
+	LOG_DBG(LOG_MOD_RECEIPT, "totalAmount: %s", (const char*)(totalAmount));
 #endif
 	//=============================================================================================================
 
@@ -661,7 +661,7 @@ void strPadWithSpace(char* io_lpszText, WORD i_wLen) {
 }
 void printform_PrintHeader(const char* szTerminalID) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrintHeader()", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintHeader()");
 #endif
 	char buffer[256] = { 0 };
 	char tmp1[100] = { 0 };
@@ -1256,23 +1256,23 @@ void printform_PrintVolum(int nFieldName, char* amount, int bRev) {
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
 }
 bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) {
-	debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction->cIsoMsgType: %hhd, nPrintNumber: %d", transaction->cIsoMsgType, nPrintNumber);
+	LOG_DBG(LOG_MOD_PRINTER, "transaction->cIsoMsgType: %hhd, nPrintNumber: %d", transaction->cIsoMsgType, nPrintNumber);
 	bool bRes = false;
 	if (transaction->cIsoMsgType != isoSalewID) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		transaction->testStatus = false;
 	}
 
 	switch (transaction->cIsoMsgType) {
 	case isoBalanceInquiry:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		reciept_paper_printAccountBalance(transaction);
 		break;
 		//case isoBalanceInquiry:
 	case isoOilBalance:
 	case isoOilEstelam:
 	case isoTermeCardInquiry:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_PrintBalance(transaction);
 		break;
 	case isoSale:
@@ -1285,46 +1285,46 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
 		if (transaction->actionCode == 0 && !transaction->communicationError) {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			bRes = printform_PrintPurchase_successful(transaction, nPrintNumber);
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			bRes = printform_PrintPurchase(transaction, nPrintNumber);
 		}
 		break;
 
 	case isoFuelFinancial:
 	case isoFuelVerify:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_printFuel(transaction, nPrintNumber);
 		break;
 
 	case isoIsacoInquiry:
 	case isoIsacoFinancial:
 	case isoIsacoVerify:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_printIsacoPurchase(transaction, nPrintNumber);
 		break;
 
 	case isoParmissSale:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_PrintPurchaseParmiss(transaction, nPrintNumber);
 		break;
 
 	case isoNormalCharge:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = reciept_paper_printNormalCharge(transaction, nPrintNumber);
 		break;
 
 	case isoDirectCharge:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = reciept_paper_printDirectCharge(transaction, nPrintNumber);
 		break;
 
 	case isoBillPayment:
 	case isoBillPaymentInq:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_PrintBillpayment(transaction, nPrintNumber);
 
 		//		if (bRes && terminalConfig_getBillRecieptStatus() && (transaction_isSuccessful(transaction)/*transaction->actionCode == 0*/)) {
@@ -1364,20 +1364,20 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 
 	case isoReversal:
 		//case isoReversalCharge:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_PrintReversal(transaction);
 		break;
 
 	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = false;
 		break;
 	}
 	if (pv_IsPrintingRemnent(transaction) && transaction->bSecondaryPrint == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		merchant_SaveSecondaryReceipt(transaction);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, "bRes: %hhd", bRes);
+	LOG_DBG(LOG_MOD_PRINTER, "bRes: %hhd", bRes);
 	return bRes;
 }
 bool printform_PrintPurchaseParmiss( Transaction* pTranInfo, int nPrintNumber) {
@@ -2013,7 +2013,7 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 	char buffer[64];
 	char result[256] = { 0 };
 	if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 
 		char buf[64] = { 0 };
 		strcpy(buf, (char*)projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].uName);
@@ -2023,11 +2023,11 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 	else {
 		if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
 			strcpy(buffer, stringsResource_getStringContent(IDS_MENU_OIL_SALE));
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 		}
 		else if (pTranInfo->cIsoMsgType == isoTermeCardFinancial) {
 			strcpy(buffer, stringsResource_getStringContent(IDS_PURCHASE_TERME));
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 		}
 		else {
 			//if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE) {
@@ -2043,7 +2043,7 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 				&&
 				(projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE)) {
 				strcpy(buffer, stringsResource_getStringContent(IDS_MENU2_CUSTOMER_PAYMENT_SERVICE));
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			else if (
 				(project_subsidy_getStatus() == PROJECT_IS_ACTIVE)
@@ -2076,7 +2076,7 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 	if (pTranInfo->testStatus == false) {
 		if(nPrintNumber!=-2){
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("printform_PrintPurchase() 17", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintPurchase() 17");
 #endif
 		strcat(buffer, " - ");
 		strcat(buffer, stringsResource_getStringContent(nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? IDS_CUSTOMER_RECEIPT : IDS_STORE_RECEIPT));
@@ -2096,7 +2096,7 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 }
 //This is test function for shortenning recipt in 4 main operations(purchase, balance, billpayment, charge)
 bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber) {
-	debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, "pTranInfo->cIsoMsgType: %hhd, nPrintNumber: % d", pTranInfo->cIsoMsgType, nPrintNumber);
+	LOG_DBG(LOG_MOD_PRINTER, "pTranInfo->cIsoMsgType: %hhd, nPrintNumber: % d", pTranInfo->cIsoMsgType, nPrintNumber);
 		//=============================================================================================================================
 	char buffer[64];
 	//int nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
@@ -2106,7 +2106,7 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 	//=============================================================================================================================
 	if (nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER || nPrintNumber == RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		//if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING) {
 		printform_PrintHeader(pTranInfo->terminalId);
 		//}
@@ -2114,25 +2114,25 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 	//=============================================================================================================================
 	if (nPrintNumber == RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED) {
 		nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		goto skipCust;
 	}
 	else if (nPrintNumber == RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING) {
 		bNoAsk = true;
 		nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 	}
 	
 	//=============================================================================================================================
 	for (; nPrintNumber < 2; nPrintNumber++) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		//=========================================================================================================================
 		if (pv_IsPrintingHeader(pTranInfo)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			if (nPrintNumber == 1) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintHeader(pTranInfo->terminalId);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 //			if (_CharityIndex > 0 && _CharityParentIndex > 0) {
 //			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
@@ -2222,19 +2222,19 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 //			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 //			}
             reciept_paper_printTerminalIdAndDateTime(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			if (strlen(pTranInfo->posId) != 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintField(IDS_POS_ID, pTranInfo->posId);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			//reciept_paper_printTerminalId(pTranInfo);			
 
 
 			//reciept_paper_printMerchantId(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			reciept_paper_printCardNumber(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 
 			//=====================================================================================================================
 			if (pTranInfo->testStatus) {
@@ -2248,18 +2248,18 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 
 						strcpy(szData, pTranInfo->saleId + 15);
 						printer_PrintLine(szData, 'l');
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					else {
 						printform_PrintField(IDS_PRINT_SALEID_NUMBER, pTranInfo->saleId);
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 				}
 			
 			}
 			else {
 				if (projectOfPurchaseWithId.status == ALGORITHM_TYPE_IS_EXIST && projectOfPurchaseWithId.type == 2) {
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				else {
 					if (pTranInfo->cIsoMsgType == isoSalewID || ((_discountIndex > 0) && terminalConfig.sharings[_discountIndex - 1].ubWSaleID)) {
@@ -2271,22 +2271,22 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 
 							strcpy(szData, pTranInfo->saleId + 15);
 							printer_PrintLine(szData, 'l');
-							debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);						
+							LOG_MARK(LOG_MOD_PRINTER);						
 						}
 						else {
 							printform_PrintField(IDS_PRINT_SALEID_NUMBER, pTranInfo->saleId);
-							debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_PRINTER);
 						}
 					}
 				}
 			}
 			//=====================================================================================================================
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			reciept_paper_printRrnAndTraceNumber(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
 			if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				int oilType = 0;
 				char szText[128] = { 0 };
 				char szTemp[20] = { 0 };
@@ -2351,13 +2351,13 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 		//=========================================================================================================================
 		if (pv_IsPrintingRemnent(pTranInfo)) {
 			//=====================================================================================================================
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			reciept_printTransTypeAndOwnerAndResult(pTranInfo, nPrintNumber);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
 			if (_discountIndex > 0 && _nOriginalAmount > 0) {
 				int amtDis = _nOriginalAmount - atoi(pTranInfo->amount);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				if (amtDis > 0) {
 					char sAmtDis[12 + 1] = { 0 };
 					sprintf(sAmtDis, "%012d", _nOriginalAmount);
@@ -2366,13 +2366,13 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 					sprintf(sAmtDis, "%012d", amtDis);
 
 					printform_PrintAmount(IDS_PRINT_DISCOUNT_AMT, sAmtDis, 0);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 			}
 			if ((nPrintNumber == RECIEPT_PAPER_IS_FOR_MERCHANT)
 				&&
 				(((_discountIndex > 0) && (_nMerchantAmt > 0)) && (!project_jahadKala_isActive()))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				char amount[12 + 1];
 				if (_nMerchantAmt > 0) {
 					char amountDiscount[12 + 1];
@@ -2380,11 +2380,11 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 					if (atoi(pTranInfo->amount) == _nOriginalAmount) {
 						sprintf(amountDiscount, "%012d", _nOriginalAmount);
 						printform_PrintAmount(IDS_PRINT_WHOLE_AMOUNT, amountDiscount, 0);
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					sprintf(amountDiscount, "%012d", _nMerchantAmt);
 					printform_PrintAmount(IDS_PRINT_SHARE_AMOUNT, amountDiscount, 0);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				sprintf(amount, "%012d", atoi(pTranInfo->amount) - _nMerchantAmt);
 				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, amount, 1);
@@ -2393,12 +2393,12 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 				char amt[12 + 1];
 				common_AddAmounts(pTranInfo->amount, pTranInfo->balance, amt);
 				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, amt, 1);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			else {
 				if (pTranInfo->cIsoMsgType == isoSubsidy && (project_subsidy_getStatus() == PROJECT_IS_ACTIVE)) {
 					reciept_paper_printSubsidyAmount(pTranInfo);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				else if ((pTranInfo->cIsoMsgType == isoKishLoverFirstMarketFinancial) && (project_kishLoverFirstMarket_isActive() == true)) {
 					printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
@@ -2408,17 +2408,17 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 				}
 				else {
 					printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 			}
 			//=====================================================================================================================
 			if (transaction_isKahroba(pTranInfo) && pTranInfo->cIsoMsgType == isoEmvFinancial) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintField(IDS_KAHROBA_APPLICATION_LABEL, pTranInfo->kahroba.applicationLable);
 				printform_PrintField(IDS_KAHROBA_APPLICATION_ID, pTranInfo->kahroba.applicationId);
 				printform_PrintField(IDS_KAHROBA_CRYPTOGRAM, pTranInfo->kahroba.applicationCryptogram);
 				reciept_paper_printPinRequirement(pTranInfo);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			//=====================================================================================================================
 			if (pTranInfo->testStatus) {
@@ -2447,26 +2447,26 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 			}
 			//=====================================================================================================================
 			if (nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				if (terminalConfig.receiptSignStatus == 1) {
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 					int i = 0;
 					strcpy(buffer, stringsResource_getStringContent(IDS_MENU2_RECEIPT_SIGN));
 					printer_PrintLine(buffer, 'C');
 					if (terminalConfig.ReceiptSignLines == 4) {
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 						printer_feedPaper();
 						printer_feedPaper();
 					}
 					else if (terminalConfig.ReceiptSignLines == 8) {
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 						printer_feedPaper();
 						printer_feedPaper();
 						printer_feedPaper();
 						printer_feedPaper();
 					}
 					else if (terminalConfig.ReceiptSignLines == 12) {
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 						printer_feedPaper();
 						printer_feedPaper();
 						printer_feedPaper();
@@ -2481,9 +2481,9 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 			//=====================================================================================================================
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			printform_PrintResponseCode(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			return true;
 			//return printform_printForce(false,false);
 		}
@@ -2491,40 +2491,40 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 		printform_printForce(false, false);
 		//=========================================================================================================================
 		if (nPrintNumber == RECIEPT_PAPER_IS_FOR_MERCHANT) {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			return true;
 		}
 		else {
 		skipCust:
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			if (terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED || bNoAsk) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				return true;
 			}
 			if (terminalConfig_getMerchantRecieptStatus()) {
 				timer_setTimeOut(&menuTimer, 5 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			if (uiShowDialog(terminalConfig_getMerchantRecieptStatus() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
 				pTranInfo->nPrintType = PRINT_TYPE_FULL;
 				timer_setTimeOut(&menuTimer, 15 SECONDS);
 				ret = false;
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			else {
 				//sendtrans:
 				timer_setTimeOut(&menuTimer, 15 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				return true;
 			}
 		}
 		//=========================================================================================================================
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_PRINTER);
 	return ret;
 }
 bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, "pTranInfo->cIsoMsgType: %hhd, nPrintNumber: %d", pTranInfo->cIsoMsgType, nPrintNumber);
+		LOG_DBG(LOG_MOD_PRINTER, "pTranInfo->cIsoMsgType: %hhd, nPrintNumber: %d", pTranInfo->cIsoMsgType, nPrintNumber);
 			//=============================================================================================================================
 	char buffer[64];
 	//int nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
@@ -2534,7 +2534,7 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 	//=============================================================================================================================
 	if (nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER || nPrintNumber == RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		//if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING) {
 			printform_PrintHeader(pTranInfo->terminalId);
 		//}
@@ -2542,27 +2542,27 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 	//=============================================================================================================================
 	if (nPrintNumber == RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED) {
 		nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		goto skipCust;
 	}
 	else if (nPrintNumber == RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING) {
 		bNoAsk = true;
 		nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 	}
 
 	//=============================================================================================================================
 	for (; nPrintNumber < 2; nPrintNumber++) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_PRINTER);
 		//=========================================================================================================================
 		if (pv_IsPrintingHeader(pTranInfo)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			if (nPrintNumber == 1) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintHeader(pTranInfo->terminalId);
 			}
 			if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				char buf[64] = { 0 };
 				strcpy(buf, (char*)projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].uName);
 				fontManagement_arabic_convertStringToPaxPS(buf, -1, 1);
@@ -2571,11 +2571,11 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 			else {
 				if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
 					strcpy(buffer, stringsResource_getStringContent(IDS_MENU_OIL_SALE));
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				else if (pTranInfo->cIsoMsgType == isoTermeCardFinancial) {
 					strcpy(buffer, stringsResource_getStringContent(IDS_PURCHASE_TERME));
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				else {
 					//if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE) {
@@ -2591,7 +2591,7 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 						&&
 						(projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE)) {
 						strcpy(buffer, stringsResource_getStringContent(IDS_MENU2_CUSTOMER_PAYMENT_SERVICE));
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					else if (
 						(project_subsidy_getStatus() == PROJECT_IS_ACTIVE)
@@ -2619,18 +2619,18 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 				}
 			}
 			if (pTranInfo->testStatus == false) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				strcat(buffer, " - ");
 				strcat(buffer, stringsResource_getStringContent(nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? IDS_CUSTOMER_RECEIPT : IDS_STORE_RECEIPT));
 			}
 			switch (terminalConfig_getPaperRecieptHighLightStatus()) {
 			case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON:
 				printer_PrintLineRev(buffer);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				break;
 			case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF:
 				printer_PrintLine(buffer, 'c');
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				break;
 			}
 
@@ -2657,9 +2657,9 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 
 
 			//reciept_paper_printMerchantId(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			reciept_paper_printCardNumber(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
 			if (pTranInfo->testStatus) {
 				if (pTranInfo->cIsoMsgType == isoSalewID) {
@@ -2672,18 +2672,18 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 
 						strcpy(szData, pTranInfo->saleId + 15);
 						printer_PrintLine(szData, 'l');
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					else {
 						printform_PrintField(IDS_PRINT_SALEID_NUMBER, pTranInfo->saleId);
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 				}
 
 			}
 			else {
 				if (projectOfPurchaseWithId.status == ALGORITHM_TYPE_IS_EXIST && projectOfPurchaseWithId.type == 2) {
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				else {
 					if (pTranInfo->cIsoMsgType == isoSalewID || ((_discountIndex > 0) && terminalConfig.sharings[_discountIndex - 1].ubWSaleID)) {
@@ -2695,22 +2695,22 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 
 							strcpy(szData, pTranInfo->saleId + 15);
 							printer_PrintLine(szData, 'l');
-							debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_PRINTER);
 						}
 						else {
 							printform_PrintField(IDS_PRINT_SALEID_NUMBER, pTranInfo->saleId);
-							debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_PRINTER);
 						}
 					}
 				}
 			}
 			//=====================================================================================================================
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			reciept_paper_printRrnAndTraceNumber(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
 			if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				int oilType = 0;
 				char szText[128] = { 0 };
 				char szTemp[20] = { 0 };
@@ -2778,11 +2778,11 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 		}
 		//=========================================================================================================================
 		if (pv_IsPrintingRemnent(pTranInfo)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
 			if (_discountIndex > 0 && _nOriginalAmount > 0) {
 				int amtDis = _nOriginalAmount - atoi(pTranInfo->amount);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				if (amtDis > 0) {
 					char sAmtDis[12 + 1] = { 0 };
 					sprintf(sAmtDis, "%012d", _nOriginalAmount);
@@ -2791,14 +2791,14 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 					sprintf(sAmtDis, "%012d", amtDis);
 
 					printform_PrintAmount(IDS_PRINT_DISCOUNT_AMT, sAmtDis, 0);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 			}
 			//=====================================================================================================================
 			if ((nPrintNumber == RECIEPT_PAPER_IS_FOR_MERCHANT)
 				&&
 				(((_discountIndex > 0) && (_nMerchantAmt > 0)) && (!project_jahadKala_isActive()))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				char amount[12 + 1];
 				if (_nMerchantAmt > 0) {
 					char amountDiscount[12 + 1];
@@ -2806,11 +2806,11 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 					if (atoi(pTranInfo->amount) == _nOriginalAmount) {
 						sprintf(amountDiscount, "%012d", _nOriginalAmount);
 						printform_PrintAmount(IDS_PRINT_WHOLE_AMOUNT, amountDiscount, 0);
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					sprintf(amountDiscount, "%012d", _nMerchantAmt);
 					printform_PrintAmount(IDS_PRINT_SHARE_AMOUNT, amountDiscount, 0);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				sprintf(amount, "%012d", atoi(pTranInfo->amount) - _nMerchantAmt);
 				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, amount, 1);
@@ -2819,12 +2819,12 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 				char amt[12 + 1];
 				common_AddAmounts(pTranInfo->amount, pTranInfo->balance, amt);
 				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, amt, 1);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			else {
 				if (pTranInfo->cIsoMsgType == isoSubsidy && (project_subsidy_getStatus() == PROJECT_IS_ACTIVE)) {
 					reciept_paper_printSubsidyAmount(pTranInfo);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 				else if ((pTranInfo->cIsoMsgType == isoKishLoverFirstMarketFinancial) && (project_kishLoverFirstMarket_isActive() == true)) {
 					printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
@@ -2834,17 +2834,17 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 				}
 				else {
 					printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 				}
 			}
 			//=====================================================================================================================
 			if (transaction_isKahroba(pTranInfo) && pTranInfo->cIsoMsgType == isoEmvFinancial) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintField(IDS_KAHROBA_APPLICATION_LABEL, pTranInfo->kahroba.applicationLable);
 				printform_PrintField(IDS_KAHROBA_APPLICATION_ID, pTranInfo->kahroba.applicationId);
 				printform_PrintField(IDS_KAHROBA_CRYPTOGRAM, pTranInfo->kahroba.applicationCryptogram);
 				reciept_paper_printPinRequirement(pTranInfo);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			//=====================================================================================================================
 			printform_PrintResponseCode(pTranInfo);
@@ -2875,26 +2875,26 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 			}
 			//=====================================================================================================================
 			if (nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				if (terminalConfig.receiptSignStatus == 1) {
-					debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_PRINTER);
 					int i = 0;
 					strcpy(buffer, stringsResource_getStringContent(IDS_MENU2_RECEIPT_SIGN));
 					printer_PrintLine(buffer, 'C');
 					if (terminalConfig.ReceiptSignLines == 4) {
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 						printer_feedPaper();
 						printer_feedPaper();
 					}
 					else if (terminalConfig.ReceiptSignLines == 8) {
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 						printer_feedPaper();
 						printer_feedPaper();
 						printer_feedPaper();
 						printer_feedPaper();
 					}
 					else if (terminalConfig.ReceiptSignLines == 12) {
-						debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_PRINTER);
 						printer_feedPaper();
 						printer_feedPaper();
 						printer_feedPaper();
@@ -2909,9 +2909,9 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 			//=====================================================================================================================
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			printform_PrintResponseCode(pTranInfo);
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			return true;
 			//return printform_printForce(false,false);
 		}
@@ -2919,36 +2919,36 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 		printform_printForce(false, false);
 		//=========================================================================================================================
 		if (nPrintNumber == RECIEPT_PAPER_IS_FOR_MERCHANT) {
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			return true;
 		}
 		else {
 		skipCust:
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_PRINTER);
 			if (terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED || bNoAsk) {
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				return true;
 			}
 			if (terminalConfig_getMerchantRecieptStatus()) {
 				timer_setTimeOut(&menuTimer, 5 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			if (uiShowDialog(terminalConfig_getMerchantRecieptStatus() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
 				pTranInfo->nPrintType = PRINT_TYPE_FULL;
 				timer_setTimeOut(&menuTimer, 15 SECONDS);
 				ret = false;
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			else {
 				//sendtrans:
 				timer_setTimeOut(&menuTimer, 15 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_PRINTER);
 				return true;
 			}
 		}
 		//=========================================================================================================================
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_PRINTER);
 	return ret;
 }
 bool printForm_bakery_printHeader() {
@@ -3351,8 +3351,8 @@ void reciept_billPaymentType(char* billID, char* outputBillType) {
 }
 bool printform_PrintBillpayment(Transaction* transaction, char bStore) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrintBillpayment() 1", "", ""); 
-	communicationPort_usb_int_sendAsDecimal("printform_PrintBillpayment() 2, bStore: ", bStore, "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 1"); 
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 2, bStore: %d", (int)(bStore));
 #endif
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT);
 	
@@ -3361,7 +3361,7 @@ bool printform_PrintBillpayment(Transaction* transaction, char bStore) {
 	printform_PrintHeader(transaction->terminalId);
 	if (pv_IsPrintingHeader(transaction)) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("printform_PrintBillpayment() 4", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 4");
 #endif
 		reciept_billPaymentType(transaction->billId, billType);
 		strcpy(buffer, billType);
@@ -3370,20 +3370,20 @@ bool printform_PrintBillpayment(Transaction* transaction, char bStore) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("printform_PrintBillpayment() 5", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 5");
 #endif
 			strcat(buffer, stringsResource_getStringContent(IDS_CUSTOMER_RECEIPT));
 			break;
 		case RECIEPT_PAPER_FOR_AGAIN:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("printform_PrintBillpayment() 6", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 6");
 #endif
 			strcat(buffer, stringsResource_getStringContent(IDS_PRINT_SECONDARY_RECEIPT));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("printform_PrintBillpayment() 7", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 7");
 #endif
 			strcat(buffer, stringsResource_getStringContent(IDS_STORE_RECEIPT));
 			break;
@@ -3423,7 +3423,7 @@ bool printform_PrintBillpayment(Transaction* transaction, char bStore) {
 	}
 	if (pv_IsPrintingRemnent(transaction)) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("printform_PrintBillpayment() 8", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 8");
 #endif
 		printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, transaction->amount, 1);
 
@@ -3437,7 +3437,7 @@ bool printform_PrintBillpayment(Transaction* transaction, char bStore) {
 		return printform_printForce(pv_IsPrintingRemnent(transaction), false);
 	}
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrintBillpayment() 9", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 9");
 #endif
 	//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 	//reciept_paper_printTitleAndResponseCode(transaction, bStore);
@@ -3529,7 +3529,7 @@ bool reciept_paper_printNormalCharge(Transaction* transaction, int nPrintNumber)
 
 bool reciept_paper_printDirectCharge(Transaction* transaction, int nPrintNumber) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("reciept_paper_printDirectCharge() 1", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 1");
 #endif
 
 	char buffer[64] = { 0 };
@@ -3554,12 +3554,12 @@ bool reciept_paper_printDirectCharge(Transaction* transaction, int nPrintNumber)
 		reciept_paper_printDateTime(transaction);
 		////printform_PrintResponseCode(transaction);
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_paper_printDirectCharge() 2", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 2");
 #endif
 	}
 	if (pv_IsPrintingRemnent(transaction)) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_paper_printDirectCharge() 3", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 3");
 #endif
 		memset(mobileNumber, 0, sizeof(mobileNumber));
 		memcpy(mobileNumber, transaction->saleId, 11);
@@ -3596,16 +3596,16 @@ bool reciept_paper_printDirectCharge(Transaction* transaction, int nPrintNumber)
 	
 	printform_PrintResponseCode(transaction);
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("reciept_paper_printDirectCharge() 4", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 4");
 #endif
 	return printform_printForce(false, false);
 }
 //This is test  function for get balance
 bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("reciept_paper_printAccountBalance() 1", "", "");
-	communicationPort_usb_int_sendAsDecimal("reciept_paper_printAccountBalance() 2, transaction->cIsoMsgType: ", pTranInfo->cIsoMsgType, "");
-	communicationPort_usb_int_sendAsDecimal("reciept_paper_printAccountBalance() 3, transaction->actionCode: ", pTranInfo->actionCode, "");
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 1");
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 2, transaction->cIsoMsgType: %d", (int)(pTranInfo->cIsoMsgType));
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 3, transaction->actionCode: %d", (int)(pTranInfo->actionCode));
 #endif
 
 
@@ -3613,7 +3613,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 	//----------------------------------------------------------------------------------------------------------------
 	if (pv_IsPrintingHeader(pTranInfo)) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_paper_printAccountBalance() 3", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 3");
 #endif
 		printform_PrintHeader(pTranInfo->terminalId);
 
@@ -3653,7 +3653,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 		
 		if (pTranInfo->cIsoMsgType != isoBalanceInquiry) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 4", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 4");
 #endif
 			reciept_paper_printTerminalId(pTranInfo);
 			if (strlen(pTranInfo->posId) != 0) {
@@ -3662,7 +3662,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 		}
 		else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 5", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 5");
 #endif
 			fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 			reciept_paper_printTerminalIdAndDateTime(pTranInfo);
@@ -3682,13 +3682,13 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 
 		if (pTranInfo->cIsoMsgType != isoBalanceInquiry) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 6", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 6");
 #endif
 			reciept_paper_printDateTime(pTranInfo);
 		}
 		else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 7", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 7");
 #endif
 		}
 		
@@ -3698,32 +3698,32 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 	//----------------------------------------------------------------------------------------------------------------
 	if (pv_IsPrintingRemnent(pTranInfo)) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_paper_printAccountBalance() 8", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 8");
 #endif
 		switch (pTranInfo->cIsoMsgType) {
 		case isoBalanceInquiry:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 9", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 9");
 #endif
 			//printform_PrintAmount(IDS_PRINT_BALANCE, pTranInfo->balance, 2);
 			reciept_paper_printAmountOfBalanceInquiryWithField63(pTranInfo);
 			break;
 		case isoTermeCardInquiry:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 10", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 10");
 #endif
 			printform_PrintAmount(IDS_PRINT_BALANCE, pTranInfo->balance, 2);
 			break;
 		case isoOilBalance:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 11", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 11");
 #endif
 			printform_PrintVolum(IDS_PRINT_BALANCE_VOLUM, pTranInfo->balance, 2);
 			break;
 		case isoOilEstelam:
 		{
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 12", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 12");
 #endif
 			int oilType = 0;
 			char szText[128] = { 0 };
@@ -3780,7 +3780,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 		switch (pTranInfo->cIsoMsgType) {
 		case isoBalanceInquiry:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 13", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 13");
 #endif
 			
 
@@ -3792,7 +3792,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 			break;
 		default:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 14", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 14");
 #endif
 			printform_PrintResponseCode(pTranInfo);
 			break;
@@ -3805,7 +3805,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 		case isoTermeCardInquiry:
 			printer_PrintLine(stringsResource_getStringContent(IDS_PRINT_BALANCE_WAGE), 'C');
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 15", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 15");
 #endif
 			break;
 		}//=========================================================================================================================
@@ -3818,7 +3818,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 		switch (pTranInfo->cIsoMsgType) {
 		case isoBalanceInquiry:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 16", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 16");
 #endif
 			fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 			reciept_paper_printTitleAndResponseCode(pTranInfo, RECIEPT_PAPER_IS_FOR_CUSTOMER);
@@ -3827,7 +3827,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 			break;
 		default:
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printAccountBalance() 17", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 17");
 #endif
 			printform_PrintResponseCode(pTranInfo);
 			break;
@@ -3879,7 +3879,7 @@ void setOilBalanceTitle(char* buffer) {
 }
 
 bool printform_PrintBalance(Transaction* pTranInfo) {
-	debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, "printform_PrintBalance() 1, ", "pTranInfo->cIsoMsgType: %hhd", pTranInfo->cIsoMsgType);
+	LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 1, pTranInfo->cIsoMsgType: %hhd", pTranInfo->cIsoMsgType);
 
 	printform_PrintHeader(pTranInfo->terminalId);
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
@@ -3887,22 +3887,22 @@ bool printform_PrintBalance(Transaction* pTranInfo) {
 	char tmp[32];
 	//----------------------------------------------------------------------------------------------------------------
 	if (pv_IsPrintingHeader(pTranInfo)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, "printform_PrintBalance() 2", NULL);
+		LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 2");
 		switch (pTranInfo->cIsoMsgType) {
 		case isoOilBalance:
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, "printform_PrintBalance() 3", NULL);
+			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 3");
 			setOilBalanceTitle(buffer);
 			break;
 		case isoOilEstelam:
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, "printform_PrintBalance() 4", NULL);
+			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 4");
 			strcpy(buffer, stringsResource_getStringContent(IDS_MENU_CUSTOMER_OIL_ESTELAM));
 			break;
 		case isoTermeCardInquiry:
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, "printform_PrintBalance() 5", NULL);
+			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 5");
 			strcpy(buffer, stringsResource_getStringContent(IDS_BALANCE_TERME));
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_PRINTER_VALUE, __FILE__, __func__, __LINE__, "printform_PrintBalance() 6", NULL);
+			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 6");
 			strcpy(buffer, stringsResource_getStringContent(IDS_MENU_CUSTOMER_BALANCE));
 			break;
 		}
@@ -4278,12 +4278,12 @@ void printform_PrintSerialandVersion() {
 	//=============================================================================================================================
 }
 bool printform_PrintTransactionFailed(Transaction* transaction) {
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
 	switch (transaction->cIsoMsgType) {
 	case isoDirectCharge:
 	{
 		if (transaction->actionCode == 91) {
-			debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_RECEIPT);
 			printform_Print72Hours(transaction);
 		}
 	}
@@ -4294,32 +4294,32 @@ bool printform_PrintTransactionFailed(Transaction* transaction) {
 	case isoFuelVerify:
 	{
 		//case isoTermeCardFinancial:
-		debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_RECEIPT);
 	}
 		break;
 	default:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_RECEIPT);
 		if (transaction_shouldItBeReversed(transaction)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_RECEIPT);
 			printform_Print72Hours(transaction);
 		}
 	}
 	break;
 	}
 
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
 	switch (transaction->cIsoMsgType) {
 	case isoIsacoInquiry:
 	case isoIsacoFinancial:
 	case isoIsacoVerify:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_RECEIPT);
 		printer_printSpecialServicesLogo();
 	}
 		break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
 
 	if (transaction->testStatus) {
 		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
@@ -4346,9 +4346,9 @@ bool printform_PrintTransactionFailed(Transaction* transaction) {
 		printer_PrintLine("  ", 'L');
 		printer_arabic_setReverseModePrinting(0, 0);
     }
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
     printform_printBrandFooter();
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
 	return printform_printForce(false, false);
 }
 int reciept_titleAndResponseCode_getStringOfUnsuccessfullTransaction(char* outputString, int outputStringTotalLength, Transaction* inputTransaction, int nPrintNumber) {
@@ -4517,8 +4517,8 @@ int reciept_titleAndResponseCode_getStringOfSuccessfullTransaction(char* outputS
 }
 void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrintNumber) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_int_sendAsDecimal("reciept_paper_printTitleAndResponseCode() 1: nPrintNumber: ", nPrintNumber, "");
-	communicationPort_usb_int_sendAsDecimal("reciept_paper_printTitleAndResponseCode() 2: transaction->cIsoMsgType: ", transaction->cIsoMsgType, "");
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode() 1: nPrintNumber: %d", (int)(nPrintNumber));
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode() 2: transaction->cIsoMsgType: %d", (int)(transaction->cIsoMsgType));
 #endif
 
 	char unSucceful[128] = { 0 };
@@ -4527,7 +4527,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 	//Changed CommunicationError & ActionCode check orders
 	if (transaction->communicationError) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 3", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 3");
 #endif
 		//=========================================================================================================================
 		reciept_titleAndResponseCode_getStringOfUnsuccessfullTransaction(value, ARRAY_LENGTH(value), transaction, nPrintNumber);
@@ -4542,15 +4542,15 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 		case isoDirectCharge:
 		{
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 4", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 4");
 #endif
 			if (transaction->communicationError) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-				communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 5", "", "");
+				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 5");
 #endif
 				if (transaction->communicationError == COMM_ERR_RECEIVETIMEOUT || transaction->communicationError == COMM_ERR_RECEIVEERROR) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-					communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 6", "", "");
+					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 6");
 #endif
 					char buffer[256] = { 0 };
 					//sprintf(buffer, "***%s***", stringsResource_getStringContent(IDS_TRAN_ERR_UNSUCESSFULL_OPERATION));
@@ -4558,13 +4558,13 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 					
 					if (transaction->cIsoMsgType == isoDirectCharge || transaction->cIsoMsgType == isoBillPayment) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-						communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 7", "", "");
+						LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 7");
 #endif
 						;
 					}
 					else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-						communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 8", "", "");
+						LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 8");
 #endif
 						memset(buffer, 0, sizeof(buffer));
 						strcpy(buffer, "\x2e\xa2\xfe\x8e\x91\xf5\xa4\xea\x20\xf1\xac\x91\x9f\x20\xa7\x91\xf5\x97\x20\x88\x88\x86\x81\x20\xf6\xea\xf3\x97\x20\xf9\xa4\x91\xf5\xaa\x20\x91\x93\x20\x91\xea\xaf\xf3\x20\xfd\xa4\xfe\xf0\xfe\x95\x20\x96\xfa\x9b\x20\x96\xa4\xf8\xac\xf7\xfe\x90\x20\xa4\xfe\xe8\xa4\xa2\x20\xa2\xaa\x20\xa2\xfb\x90\xf8\xa1\x20\x96\xa2\xf8\xe4\x20\x91\xf5\xaa\x20\x92\x91\xa8\x9f\x20\xf9\x93\x20\x96\xe4\x91\xa8\x20\x82\x87\xe9\xa4\xe0\x20\xa4\xf8\xee\xa3\xf5\x20\xe6\xf3\x93\xf5\x20\x91\xf5\xaa\x20\x92\x91\xa8\x9f\x20\xa5\x90\x20\xf9\x9b\xf8\xa4\xa8\xee\x20\x96\xa4\xf8\xac\xa4\xa2");
@@ -4574,7 +4574,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 				}
 				else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-					communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 9", "", "");
+					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 9");
 #endif
 					//sprintf(buffer, "***%s***", stringsResource_getStringContent(IDS_TRAN_ERR_UNSUCESSFULL_CONNECTIN));
 					//printer_PrintLine(buffer, 'c');
@@ -4582,7 +4582,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 			}
 			else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-				communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 10", "", "");
+				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 10");
 #endif
 				printform_PrintResponseCode(transaction);
 			}
@@ -4592,7 +4592,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 		default:
 		{
 #ifdef DEBUG_LEVEL_ON_PRINTER
-			communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 11", "", "");
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 11");
 #endif
 			{
 				int nMessage[3];
@@ -4602,18 +4602,18 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 					nMessage[i] = -1;
 				}
 #ifdef DEBUG_LEVEL_ON_PRINTER
-				communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 12", "", "");
-				communicationPort_usb_int_sendAsDecimal("reciept_paper_printTitleAndResponseCode(): 3 10, transaction->communicationError ", transaction->communicationError, "");
+				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 12");
+				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 3 10, transaction->communicationError %d", (int)(transaction->communicationError));
 #endif
 				//-----------------------------------------------------------------------------------------------------------------
 				if ((transaction->cIsoMsgType == isoSale) && (transaction->communicationError == COMM_ERR_RECEIVETIMEOUT || transaction->communicationError == COMM_ERR_RECEIVEERROR)) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-					communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 13", "", "");
+					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 13");
 #endif
 				}
 				else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-					communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 14", "", "");
+					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 14");
 #endif
 					com_GetErrorMessage(transaction->communicationError, &nMessage[0], &nMessage[1], &nMessage[2]);
 
@@ -4642,7 +4642,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 	}
 	else if (transaction->actionCode == 0) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 15", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 15");
 #endif
 		
 		reciept_titleAndResponseCode_getStringOfSuccessfullTransaction(value, ARRAY_LENGTH(value), transaction, nPrintNumber);
@@ -4704,7 +4704,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 16", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 16");
 #endif
 		//=========================================================================================================================
 		reciept_titleAndResponseCode_getStringOfUnsuccessfullTransaction(value, ARRAY_LENGTH(value), transaction, nPrintNumber);
@@ -4756,7 +4756,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 		{
 			if (transaction->cIsoMsgType == isoBillPaymentInq && transaction->actionCode == 48) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-				communicationPort_usb_string_send("reciept_paper_printTitleAndResponseCode(): 18", "", "");
+				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 18");
 #endif
 				string_copy(value, ARRAY_LENGTH(value), "*");
 				string_concatenate(value, ARRAY_LENGTH(value), stringsResource_getStringContent(IDS_BILLPAYMNT_RECEIPT));
@@ -4780,7 +4780,7 @@ void printform_PrintResponseCode(Transaction* transaction) {
 	//Changed CommunicationError & ActionCode check orders
 	if (transaction->communicationError) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("printform_PrintResponseCode() 1", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 1");
 #endif
 
 		int nMessage[3];
@@ -4811,7 +4811,7 @@ void printform_PrintResponseCode(Transaction* transaction) {
 	}
 	else if (transaction->actionCode == 0) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("printform_PrintResponseCode() 2", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 2");
 #endif
 		char value[32] = { 0 };
 		sprintf(value, "***%s***", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL));
@@ -4870,7 +4870,7 @@ void printform_PrintResponseCode(Transaction* transaction) {
 	}
 	else{
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("printform_PrintResponseCode() 3", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 3");
 #endif
 		char buffer[64] = { 0 };
 		int nMessage = -1;
@@ -4928,7 +4928,7 @@ void printform_PrintResponseCode(Transaction* transaction) {
 }
 
 bool printform_PrintReceiptHeader(Transaction* lpTran) {
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
 
 	lpTran->nPrintType = PRINT_TYPE_HEADER;	
 	return reciept_paper_printTransaction(lpTran, RECIEPT_PAPER_IS_FOR_CUSTOMER);
@@ -6227,8 +6227,8 @@ void printform_PrintTransColReference( Transaction* pTranInfo) {
 	printer_PrintLine(buffer, 'C');
 }
 void printform_PrintMerchantsReport(bool bUpdated, char* i_Merchant, char* i_TermId) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "i_Merchant: %s", i_Merchant);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "i_TermId: %s", i_TermId);
+	LOG_DBG(LOG_MOD_TERM_CHG, "i_Merchant: %s", i_Merchant);
+	LOG_DBG(LOG_MOD_TERM_CHG, "i_TermId: %s", i_TermId);
 
 	char bBuff[256];
 	char tmp1[100] = { 0 };
@@ -6247,20 +6247,20 @@ void printform_PrintMerchantsReport(bool bUpdated, char* i_Merchant, char* i_Ter
 	fontManagement_arabic_convertStringToPaxPS(tmp1, -1, 0);
 
 	if ((strlen(tmp2) + strlen(tmp1)) < 30) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERM_CHG);
 		sprintf(bBuff, "%s-%s", tmp2, tmp1);
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERM_CHG);
 		sprintf(bBuff, "%s", tmp2);
 	}
 	printer_PrintLine(bBuff, 'C');
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId())) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERM_CHG);
 
 		if ((strlen(tmp2) + strlen(tmp1)) >= 30) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 			strcpy(bBuff, terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId()));
 			fontManagement_arabic_convertStringToPaxPS(bBuff, -1, 0);
 			printform_PrintField(IDS_PRINT_MERCHANT_PHONE, bBuff);
@@ -6272,58 +6272,58 @@ void printform_PrintMerchantsReport(bool bUpdated, char* i_Merchant, char* i_Ter
 		printer_arabic_setReverseModePrinting(1, 1);
 		printform_PrintLineResource(IDS_MENU2_CHANGE_MERCHANT, 'C');
 		printer_arabic_setReverseModePrinting(0, 0);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERM_CHG);
 		break;
 	case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF:
 		//printer_arabic_setReverseModePrinting(1, 1);
 		printform_PrintLineResource(IDS_MENU2_CHANGE_MERCHANT, 'C');
 		//printer_arabic_setReverseModePrinting(0, 0);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERM_CHG);
 		break;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (bUpdated) {
 		if (strlen(i_Merchant) == 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 
 		}
 		else {
 			if (strlen(i_Merchant) <= 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TERM_CHG);
 
 				strcpy(i_Merchant, "----------------");
 			}
 			strcpy(bBuff, i_Merchant);
 			fontManagement_arabic_convertStringToPaxPS(bBuff, -1, 0);
 			printform_PrintField(IDS_OLD_MERCHANT_ID, bBuff);
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
 		if (strlen(i_TermId) == 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 
 		}
 		else {
 			if (strlen(i_TermId) <= 0) {
 				strcpy(i_TermId, "----------------");
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TERM_CHG);
 
 			}
 			strcpy(bBuff, i_TermId);
 			fontManagement_arabic_convertStringToPaxPS(bBuff, -1, 0);
 			printform_PrintField(IDS_OLD_TERMINAL_ID, bBuff);
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	printform_PrintField(IDS_MERCHANT_ID, terminalConfig_getMainMerchantId());
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig_getMainMerchantId(): %s", terminalConfig_getMainMerchantId());
+	LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getMainMerchantId(): %s", terminalConfig_getMainMerchantId());
 	//-----------------------------------------------------------------------------------------------------------------------------
 	printform_PrintField(IDS_TERMINAL_ID, terminalConfig_getMainTerminalId());
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__,NULL, "terminalConfig_getMainTerminalId(): %s", terminalConfig_getMainTerminalId());
+	LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getMainTerminalId(): %s", terminalConfig_getMainTerminalId());
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (strlen(terminalConfig_getPosId()) != 0) {
 		printform_PrintField(IDS_POS_ID, terminalConfig_getPosId());
@@ -6419,7 +6419,7 @@ bool printform_PrintBonus(Transaction* pTranInfo) {
 		reciept_paper_printCardNumber(pTranInfo);
 		reciept_paper_printRrnAndTraceNumber(pTranInfo);
 		reciept_paper_printDateTime(pTranInfo);
-		debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_RECEIPT);
 	}
 	if (pv_IsPrintingRemnent(pTranInfo)) {
 		char value[32] = { 0 };
@@ -6428,10 +6428,10 @@ bool printform_PrintBonus(Transaction* pTranInfo) {
 		//TODO: Added by Moslehi
 		printform_PrintAmount(IDS_PRINT_BONUS_AMOUNT, pTranInfo->balance, 0);//printform_PrintAmount(IDS_PRINT_BONUS_AMOUNT, pTranInfo->Balance, 1);
 		printform_printBrandFooter();
-		debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_RECEIPT);
 		return printform_printForce(false, false);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_RECEIPT);
 	return printform_printForce(false, false);
 }
 void pv_PrintDateTimeShift(const Shift* pti, int bStart) {
@@ -6573,9 +6573,9 @@ void printform_PrePrint_Failed_parmiss( Transaction* pTranInfo) {
 }
 void printform_PrePrint_Failed(Transaction* pTranInfo, int nShift) { //Check for printing without amount bug
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrePrint_Failed() 1", "", "");
-	communicationPort_usb_int_sendAsDecimal("printform_PrePrint_Failed() 2, pTranInfo->cIsoMsgType", pTranInfo->cIsoMsgType, "");
-	communicationPort_usb_int_sendAsDecimal("printform_PrePrint_Failed() 3, nShift: ", nShift, "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 1");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 2, pTranInfo->cIsoMsgType%d", (int)(pTranInfo->cIsoMsgType));
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 3, nShift: %d", (int)(nShift));
 #endif
 
 	char szTemp[64] = { 0 };
@@ -6808,7 +6808,7 @@ void printform_PrePrint_Failed(Transaction* pTranInfo, int nShift) { //Check for
 void printform_PrePrint_Failed_Charge(Transaction* pTranInfo) {
 
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrePrint_Failed_Charge() 1", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed_Charge() 1");
 #endif
 	char buffer[64] = { 0 };
 
@@ -6816,11 +6816,11 @@ void printform_PrePrint_Failed_Charge(Transaction* pTranInfo) {
 		return;
 
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrePrint_Failed_Charge() 2", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed_Charge() 2");
 #endif
 	reciept_paper_printTitleOfChargeType(pTranInfo, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("printform_PrePrint_Failed_Charge() 3", "", "");
+	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed_Charge() 3");
 #endif
 
 	switch (pTranInfo->cIsoMsgType)	{
@@ -7088,14 +7088,14 @@ void printform_QR_LastInquiry(char *_TerminalID, DateTime *_sDate, char *_Pan, c
 void printform_QrRecords(QrRecords inputQrRecords, char *_InvoiceNumber) {
 
 #ifdef DEBUG_LEVEL_ON_PRINTER
-	communicationPort_usb_string_send("Entrance to printform_QrRecords() ", "", "");
-	communicationPort_usb_string_send("inputQrRecords.terminalId: ", inputQrRecords.terminalId, "");
-	communicationPort_usb_string_send("inputQrRecords.amount: ", inputQrRecords.amount, "");
-	communicationPort_usb_string_send("inputQrRecords.traceNumber: ", inputQrRecords.traceNumber, "");
-	communicationPort_usb_string_send("inputQrRecords.referenceNumber: ", inputQrRecords.referenceNumber, "");
-	communicationPort_usb_string_send("inputQrRecords.pan: ", inputQrRecords.pan, "");
-	communicationPort_usb_string_send("inputQrRecords.dateTime: ", inputQrRecords.dateTime, "");
-	communicationPort_usb_string_send("inputQrRecords.paymentType: ", inputQrRecords.paymentType, "");
+	LOG_DBG(LOG_MOD_RECEIPT, "Entrance to printform_QrRecords() ");
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.terminalId: %s", (const char*)(inputQrRecords.terminalId));
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.amount: %s", (const char*)(inputQrRecords.amount));
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.traceNumber: %s", (const char*)(inputQrRecords.traceNumber));
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.referenceNumber: %s", (const char*)(inputQrRecords.referenceNumber));
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.pan: %s", (const char*)(inputQrRecords.pan));
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.dateTime: %s", (const char*)(inputQrRecords.dateTime));
+	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.paymentType: %s", (const char*)(inputQrRecords.paymentType));
 #endif 
 
 	int ret = 0;
@@ -7801,7 +7801,7 @@ void reciept_demo_showTransaction_2(Transaction* transaction) {
 	case true:
 	{
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_demo_showTransaction 1", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_demo_showTransaction 1");
 #endif
 		//-----------------------------------------------------------------------------------------------------------------------------
 		screen_clear();
@@ -7915,7 +7915,7 @@ void reciept_demo_showTransaction_2(Transaction* transaction) {
 	case false:
 	{
 #ifdef DEBUG_LEVEL_ON_PRINTER
-		communicationPort_usb_string_send("reciept_demo_showTransaction 2", "", "");
+		LOG_DBG(LOG_MOD_RECEIPT, "reciept_demo_showTransaction 2");
 #endif
 
 		//-----------------------------------------------------------------------------------------------------------------------------
@@ -8077,7 +8077,7 @@ void getTransTypeToPrint(Transaction* pTranInfo,char* output) {
 
 void reciept_demo_showTransaction(Transaction* transaction) {
 
-	debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_DEMO_RCPT);
 	int nYes;
 	int nNo;
 	int nSpace;
@@ -8458,8 +8458,8 @@ void reciept_demo_showTransaction(Transaction* transaction) {
 				//strcat(sTmp, tmpValue);
 
 				screen_showStringOnCenter(line, stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT));
-				communicationPort_usb_int_sendAsDecimal("Context_Size: ", screen_arabicFont_getStringWidth((unsigned char*)stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT)), "");
-				communicationPort_usb_int_sendAsDecimal("nWidth: ", nWidth, "");
+				LOG_DBG(LOG_MOD_RECEIPT, "Context_Size: %d", (int)(screen_arabicFont_getStringWidth((unsigned char*)stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT))));
+				LOG_DBG(LOG_MOD_RECEIPT, "nWidth: %d", (int)(nWidth));
 				
 				line++;
 			}
@@ -8471,7 +8471,7 @@ void reciept_demo_showTransaction(Transaction* transaction) {
 	}
 	break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_DEMO_RCPT);
 
 }
 

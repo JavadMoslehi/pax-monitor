@@ -463,12 +463,12 @@ int32_t tlv_parseUnsingedCharArrayAsTlvs(Tlv outputTlv[], int32_t* outputTlvLeng
 
 
 
-void tlv_debug(bool debugLevel, uint8_t* thisFile, uint8_t* thisFunction, long thisLine, Tlv* thisTlv) {
+void tlv_debug(bool debugLevel, const char* thisFile, const char* thisFunction, long thisLine, Tlv* thisTlv) {
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, "------------------------------------------------", NULL);
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, NULL, "{tag: %04X}", thisTlv->tag);
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, NULL, "{length: %04X}", thisTlv->length);
 	//debug_uint8Array_sendToPort(debugLevel, thisFunction, thisFile, thisLine, "{value: ", thisTlv->value, thisTlv->length, "}");	
-	communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{value: ", thisTlv->value, thisTlv->length, "},");
+	if (debugLevel) debug_log_hex(LOG_LVL_DBG, thisFile, thisFunction, thisLine, "value", thisTlv->value, (size_t)thisTlv->length);
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, NULL, "{numberOfChild: %04X}", thisTlv->numberOfChild);
 	int32_t i;
 	for (i = 0; i < thisTlv->numberOfChild; i++) {
@@ -478,7 +478,7 @@ void tlv_debug(bool debugLevel, uint8_t* thisFile, uint8_t* thisFunction, long t
 	}
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, "------------------------------------------------", NULL);
 }
-void tlvArray_debug(bool debugLevel, uint8_t* thisFile, uint8_t* thisFunction, long thisLine, Tlv tlv[], int32_t tlvLength) {
+void tlvArray_debug(bool debugLevel, const char* thisFile, const char* thisFunction, long thisLine, Tlv tlv[], int32_t tlvLength) {
 	if (tlv && tlvLength > 0) {
 		int32_t i;
 		for (i = 0; i < tlvLength; i++) {

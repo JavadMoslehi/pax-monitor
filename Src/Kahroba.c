@@ -164,11 +164,11 @@ int kahroba_transmit(Transaction* transaction) {
 				break;
 			}
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction->field56: %s", transaction->field56);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.field55: %s", transaction->field55);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.amount: %s", transaction->amount);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.track2: %s", transaction->track2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "customer_magneticCard_track2: %s", customer_magneticCard_track2);
+		LOG_DBG(LOG_MOD_CARD, "transaction->field56: %s", transaction->field56);
+		LOG_DBG(LOG_MOD_CARD, "transaction.field55: %s", transaction->field55);
+		LOG_DBG(LOG_MOD_CARD, "transaction.amount: %s", transaction->amount);
+		LOG_DBG(LOG_MOD_CARD, "transaction.track2: %s", transaction->track2);
+		LOG_DBG(LOG_MOD_CARD, "customer_magneticCard_track2: %s", customer_magneticCard_track2);
 		//---------------------------------------------------------------------------------------------------------------------
 		BeepF(4, 200);
 		//---------------------------------------------------------------------------------------------------------------------
@@ -176,7 +176,7 @@ int kahroba_transmit(Transaction* transaction) {
 	break;
 	default:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "kahroba_getData() result: %d", result);
+		LOG_DBG(LOG_MOD_CARD, "kahroba_getData() result: %d", result);
 		//display error
 		tlvArray_delete(tlvsListForField55, tlvsListForField55Length);
 		displayBeepNotOk();
@@ -277,12 +277,12 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		case 0:
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "deletingObjects 1", NULL);
+			LOG_DBG(LOG_MOD_CARD, "deletingObjects 1");
 			goto deletingObjects;
 		}
 		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
+		LOG_DBG(LOG_MOD_CARD, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
 		if (iso14443_isOkResponseApdu(responseApdu)) {
 			tlvArray_reset(outputTlvArray, OUTPUT_TLV_ARRAY_MAXIMUM_LENGTH);
 			unsigned short tagsList[] = { EMV_TAG_APPLICATION_IDENTIFIER };
@@ -305,12 +305,12 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		case 0:
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "deletingObjects 2", NULL);
+			LOG_DBG(LOG_MOD_CARD, "deletingObjects 2");
 			goto deletingObjects;
 		}
 		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
+		LOG_DBG(LOG_MOD_CARD, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
 
 		if (iso14443_isOkResponseApdu(responseApdu)) {
 			//--------------------------------------------------------------------------------------------------------------------
@@ -347,12 +347,12 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		case 0:
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "deletingObjects 3", NULL);
+			LOG_DBG(LOG_MOD_CARD, "deletingObjects 3");
 			goto deletingObjects;
 		}
 		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
+		LOG_DBG(LOG_MOD_CARD, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
 		if (iso14443_isOkResponseApdu(responseApdu)) {
 			//--------------------------------------------------------------------------------------------------------------------
 			tlvArray_getValueFromUnsignedCharArrayAsTlv(outputTlvs, outputTlvsLength, outputArray, outputArrayLength);
@@ -378,22 +378,22 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		tlv_getValue(foundTlv, afl, &aflLength);
 		tlv_debug(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, foundTlv);
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{AFL: ", afl, aflLength, "},");
+		LOG_HEX(LOG_MOD_CARD, "{AFL: ", afl, aflLength);
 #endif
 		//=======================================================================================================================================
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "reading record number: %hhd", afl[1]);
+		LOG_DBG(LOG_MOD_CARD, "reading record number: %hhd", afl[1]);
 		emv_readRecord_getCommandApdu(commandApdu, afl[1]);
 		switch (transmittingResult = iso14443_transmit(commandApdu, responseApdu)) {
 		case 0:
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "deletingObjects 4", NULL);
+			LOG_DBG(LOG_MOD_CARD, "deletingObjects 4");
 
 			goto deletingObjects;
 		}
 		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
+		LOG_DBG(LOG_MOD_CARD, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
 		if (iso14443_isOkResponseApdu(responseApdu)) {
 			//--------------------------------------------------------------------------------------------------------------------
 			tlvArray_getValueFromUnsignedCharArrayAsTlv(outputTlvs, outputTlvsLength, outputArray, outputArrayLength);
@@ -416,23 +416,23 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		unsigned short cdol1Length = 0;
 		tlv_getValue(foundTlv, cdol1, &cdol1Length);
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{cdol1: ", cdol1, cdol1Length, "},");
+		LOG_HEX(LOG_MOD_CARD, "{cdol1: ", cdol1, cdol1Length);
 #endif
 		//=======================================================================================================================================
 		//transaction_kahroba_setPinRequirement(transaction, true);
 		//=======================================================================================================================================
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "reading record number: %hhd", afl[2]);
+		LOG_DBG(LOG_MOD_CARD, "reading record number: %hhd", afl[2]);
 		emv_readRecord_getCommandApdu(commandApdu, afl[2]);
 		switch (transmittingResult = iso14443_transmit(commandApdu, responseApdu)) {
 		case 0:
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "deletingObjects 5", NULL);
+			LOG_DBG(LOG_MOD_CARD, "deletingObjects 5");
 			goto deletingObjects;
 		}
 		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
+		LOG_DBG(LOG_MOD_CARD, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
 		if (iso14443_isOkResponseApdu(responseApdu)) {
 			//--------------------------------------------------------------------------------------------------------------------
 			tlvArray_getValueFromUnsignedCharArrayAsTlv(outputTlvs, outputTlvsLength, outputArray, outputArrayLength);
@@ -455,14 +455,14 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		case 0:
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "deletingObjects 6", NULL);
+			LOG_DBG(LOG_MOD_CARD, "deletingObjects 6");
 
 			goto deletingObjects;
 		}
 
 		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
+		LOG_DBG(LOG_MOD_CARD, "description: %s", iso14443_getDescriptionOfResponseApdu(responseApdu, description));
 		if (iso14443_isOkResponseApdu(responseApdu)) {
 			//--------------------------------------------------------------------------------------------------------------------
 			tlvArray_getValueFromUnsignedCharArrayAsTlv(outputTlvs, outputTlvsLength, outputArray, outputArrayLength);
@@ -498,20 +498,20 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 			return -3;
 		}
 		//=======================================================================================================================================
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction->applicationCryptogram: ", transaction->kahroba.applicationCryptogram);
+		LOG_DBG(LOG_MOD_CARD, "transaction->applicationCryptogram: ", transaction->kahroba.applicationCryptogram);
 		(string_convertStringAsDecimalBaseToUnsignedLongLong(transaction->amount) > 2000000) ?
 			transaction_kahroba_setPinRequirement(transaction, true)
 			:
 			transaction_kahroba_setPinRequirement(transaction, false)
 			;
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction_kahroba_getPinRequirement(transaction): %s", string_boolalpha(transaction_kahroba_getPinRequirement(transaction)));
+		LOG_DBG(LOG_MOD_CARD, "transaction_kahroba_getPinRequirement(transaction): %s", string_boolalpha(transaction_kahroba_getPinRequirement(transaction)));
 		kahroba_setData(outputTlvs, outputTlvsLength, transaction);
 		//=======================================================================================================================================
 		goto deletingObjects;
 		//=======================================================================================================================================
 	}
 deletingObjects:
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "in deletingObjects, transmittingResult: %d", transmittingResult);
+	LOG_DBG(LOG_MOD_CARD, "in deletingObjects, transmittingResult: %d", transmittingResult);
 	tlvArray_delete(outputTlvArray, OUTPUT_TLV_ARRAY_MAXIMUM_LENGTH);
 	tlv_delete(foundTlv);
 	unsignedCharArray_delete(outputArray);

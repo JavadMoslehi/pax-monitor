@@ -9,7 +9,7 @@ int _netTempDial = 0;
 //======================================================================================================
 //main function
 int mdm_dial_1() {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "mdm_dial() 1");
 	unsigned char ucRet = 0x0a;
 
 	char szTel[32] = { 0 };
@@ -19,29 +19,29 @@ int mdm_dial_1() {
 	memset(&para, 0, sizeof(para));
 	if (_netConnect2Management) {
 		if (*m_managementCenter.transactionTelephone) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 2", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 2");
 			sprintf(szTel, "%s%s.", m_managementCenter.managementCode, m_managementCenter.transactionTelephone);
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 3", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 3");
 			return false;
 		}
 	}
 	else {
 		if (*(terminalConfig.netSetting.hdlc.telephoneNumber1) && *(terminalConfig.netSetting.hdlc.telephoneNumber2)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 4", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 4");
 			sprintf(szTel, "%s;%s.", terminalConfig.netSetting.hdlc.telephoneNumber1, terminalConfig.netSetting.hdlc.telephoneNumber2);
 		}
 		else if (*(terminalConfig.netSetting.hdlc.telephoneNumber1)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 5", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 5");
 			sprintf(szTel, "%s.", terminalConfig.netSetting.hdlc.telephoneNumber1);
 		}
 		else if (*(terminalConfig.netSetting.hdlc.telephoneNumber2)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 6", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 6");
 			sprintf(szTel, "%s.", terminalConfig.netSetting.hdlc.telephoneNumber2);
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 7", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 7");
 			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
 			return false;
 		}
@@ -60,22 +60,22 @@ int mdm_dial_1() {
 	}
 	while (ucRet == 0x0a) {		
 		ucRet = ModemDial(&para, (unsigned char*)szTel, 0);
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 8, ", "ucRet: %hhd", ucRet);
+		LOG_DBG(LOG_MOD_NET, "mdm_dial() 8, ucRet: %hhd", ucRet);
 		if (ucRet == 0 || ucRet == 0x0a) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 9", NULL);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 9");
 			timer_createDelay(100);
 			ucRet = ModemCheck();
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 9, ", "ModemDial: %hhx", ucRet);
+			LOG_DBG(LOG_MOD_NET, "mdm_dial() 9, ModemDial: %hhx", ucRet);
 			//return (ucRet == 0 || ucRet == 0x0a);
 			if (ucRet == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 10", NULL);
+				LOG_DBG(LOG_MOD_NET, "mdm_dial() 10");
 				return true;
 			}
 		}
 	}
 
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 14, ", "ucRet: %hhx", ucRet);
+	LOG_DBG(LOG_MOD_NET, "mdm_dial() 14, ucRet: %hhx", ucRet);
 	return false;
 }
 
@@ -128,15 +128,15 @@ int mdm_dial_2() {
 
 	//return TRUE ;
 	ucRet = ModemDial(&para, (unsigned char*)szTel, 0);
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 1,", "ucRet: %hhx", ucRet);
+	LOG_DBG(LOG_MOD_NET, "mdm_dial() 1,ucRet: %hhx", ucRet);
 
 	if (ucRet == 0 || ucRet == 0x0a) {
 		timer_createDelay(100);
 		ucRet = ModemCheck();
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 2,", "ucRet: %hhx", ucRet);
+		LOG_DBG(LOG_MOD_NET, "mdm_dial() 2,ucRet: %hhx", ucRet);
 		return (ucRet == 0 || ucRet == 0x0a);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_dial() 3,", NULL);
+	LOG_DBG(LOG_MOD_NET, "mdm_dial() 3,");
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
 	return false;
 }
@@ -194,7 +194,7 @@ int mdm_dial_3() {
 	if (ucRet == 0 || ucRet == 0x0a) {
 		timer_createDelay(100);
 		ucRet = ModemCheck();
-		communicationPort_usb_character_sendAsHexaDecimal("ModemDial", ucRet, "");
+		LOG_DBG(LOG_MOD_NET, "ModemDial%02X", (unsigned int)(unsigned char)(ucRet));
 		return (ucRet == 0 || ucRet == 0x0a);
 	}
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
@@ -250,18 +250,18 @@ int mdm_dial() {
 		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2);
 	}
 	ucRet = ModemDial(&para, (unsigned char*)szTel, mode);
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "ModemDial() ", "ucRet: %hhx", ucRet);
+	LOG_DBG(LOG_MOD_NET, "ModemDial() ucRet: %hhx", ucRet);
 
 
 
 	if (ucRet == 0 || ucRet == 0x0a) {
 		timer_createDelay(100);
 		ucRet = ModemCheck();
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "ModemCheck() ", "ucRet: %hhx", ucRet);
+		LOG_DBG(LOG_MOD_NET, "ModemCheck() ucRet: %hhx", ucRet);
 		return (ucRet == 0 || ucRet == 0x0a);
 
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, NULL, "ucRet: %hhx", ucRet);
+	LOG_DBG(LOG_MOD_NET, "ucRet: %hhx", ucRet);
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
 	return false;
 }
@@ -302,7 +302,7 @@ int mdm_recv(unsigned char* buffer, unsigned short* pBuffLen) {
 }
 
 void mdm_hangup(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "mdm_hangup() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "mdm_hangup() 1");
 	OnHook();
 }
 //====================================================================================================================
@@ -409,7 +409,7 @@ int net_Refresh() {
 
 //this is main function
 int net_preconnect_1(bool bChangeConnection) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_preconnect() 1");
 
 	int bres = true;
 	int TryCount = 3;
@@ -428,103 +428,103 @@ int net_preconnect_1(bool bChangeConnection) {
 		//case DEVICE_MODEL_S90_COLOR:
 		//case DEVICE_MODEL_S58_MONO:
 		//case DEVICE_MODEL_S58_COLOR:
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 2", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 2");
 		break;
 	}
 		if (bChangeConnection == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 3", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 3");
 		TryCount = 1;
 	}
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS && g_simCard == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 4", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 4");
 		return false;
 	}
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 5", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 5");
 		mdm_hangup();
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 6", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 6");
 		return mdm_dial();
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 7", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 7");
 		long state;
 		if (0 != EthGet(0, 0, 0, 0, &state)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 8", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 8");
 			bres = false;
 			return false;
 			//goto end;
 		}
 		if (state & 0x1) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 9", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 9");
 			;
 		}
 		else {
 			//DEBUG("Eth Link Failed.");
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 10", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 10");
 			bres = false;
 			//goto end;
 			return false;
 		}
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 11", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 11");
 		int fRet = -1;
 		RouteSetDefault(WIFI_ROUTE_NUM);//danger
 		fRet = wifi_isEstablishedNetwork();
 		if (fRet <= 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 12", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 12");
 			if (wifi_initializeWifi(false, false) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 13", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 13");
 				return true;
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 14", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 14");
 				int ret = -1;
 				ret = cust_ChangeAutoConnectionType(false, TryCount);
 				if (ret != 1) {
-					debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 15", NULL);
+					LOG_DBG(LOG_MOD_NET, "net_preconnect() 15");
 					return false;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 16", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 16");
 				return true;
 			}
 		}
 		else {
 			//bres = false;
 			//goto end;danger
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 17", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 17");
 			return true;
 		}
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
 		int ret = -1;
 		RouteSetDefault(GPRS_ROUTE_NUM);//danger
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 18", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 18");
 		if (terminalConfig_getAutoChangeConnectionTypeStatus() == true) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 19", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 19");
 			while ((ret = WlPppCheck()) == 1) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 20", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 20");
 				timer_createDelay(100);
 			}
 
 			if (ret == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 21", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 21");
 				return true;
 			}
 			else {
 				int ret = -1;
 				ret = cust_ChangeAutoConnectionType(false, TryCount);
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 22", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 22");
 				if (ret == -1) {
-					debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 23", NULL);
+					LOG_DBG(LOG_MOD_NET, "net_preconnect() 23");
 					return  false;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 24", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 24");
 				return true;
 			}
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 25", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 25");
 			return true;
 		}
 	}
@@ -532,27 +532,27 @@ int net_preconnect_1(bool bChangeConnection) {
 	//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CONNTYPE_UNKHOWN);
 	//	return false;
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 26", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 26");
 		return true;
 	}
 	//danger
 
 //end:
 	if (bres == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 27", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 27");
 		bres = mdm_dial();
 		if (bres) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 28", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 28");
 			_netTempDial = true;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 29, ", "bres: %d", bres);
+	LOG_DBG(LOG_MOD_NET, "net_preconnect() 29, bres: %d", bres);
 	return bres;
 }
 
 
 int net_preconnect(bool bChangeConnection) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_preconnect() 1");
 	int bres = true;
 	int TryCount = 3;
 	switch (deviceModel) {
@@ -567,101 +567,101 @@ int net_preconnect(bool bChangeConnection) {
 		//case DEVICE_MODEL_S90_COLOR:
 		//case DEVICE_MODEL_S58_MONO:
 		//case DEVICE_MODEL_S58_COLOR:
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 2", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 2");
 		break;
 	}
 	if (bChangeConnection == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 3", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 3");
 		TryCount = 1;
 	}
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS && g_simCard == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 4", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 4");
 		return false;
 	}
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 5", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 5");
 		mdm_hangup();
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 6", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 6");
 		return mdm_dial();
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 7", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 7");
 		long state;
 		if (0 != EthGet(0, 0, 0, 0, &state)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 8", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 8");
 			bres = false;
 			return false;
 			//goto end;
 		}
 		if (state & 0x1) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 9", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 9");
 			;
 		}
 		else {
 			//DEBUG("Eth Link Failed.");
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 10", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 10");
 			bres = false;
 			//goto end;
 			return false;
 		}
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 11", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 11");
 		int fRet = -1;
 		RouteSetDefault(WIFI_ROUTE_NUM);//danger
 		fRet = wifi_isEstablishedNetwork();
 		if (fRet <= 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 12", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 12");
 			if (wifi_initializeWifi(false, false) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 13", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 13");
 				return true;
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 14", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 14");
 				int ret = -1;
 				ret = cust_ChangeAutoConnectionType(false, TryCount);
 				if (ret != 1) {
-					debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 15", NULL);
+					LOG_DBG(LOG_MOD_NET, "net_preconnect() 15");
 					return false;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 16", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 16");
 				return true;
 			}
 		}
 		else {
 			//bres = false;
 			//goto end;danger
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 17", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 17");
 			return true;
 		}
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
 		int ret = RouteSetDefault(GPRS_ROUTE_NUM);//danger
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 18, ", "ret: %d", ret);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 18, ret: %d", ret);
 		if (terminalConfig_getAutoChangeConnectionTypeStatus() == true) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 19", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 19");
 			while ((ret = WlPppCheck()) == 1) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 20", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 20");
 				timer_createDelay(100);
 			}
 
 			if (ret == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 21", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 21");
 				return true;
 			}
 			else {
 				ret = cust_ChangeAutoConnectionType(false, TryCount);
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 22", "ret: %d", ret);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 22ret: %d", ret);
 				if (ret == -1) {
-					debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 23", NULL);
+					LOG_DBG(LOG_MOD_NET, "net_preconnect() 23");
 					return  false;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 24", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_preconnect() 24");
 				return true;
 			}
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 25", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 25");
 			return true;
 		}
 	}
@@ -669,57 +669,57 @@ int net_preconnect(bool bChangeConnection) {
 	//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CONNTYPE_UNKHOWN);
 	//	return false;
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 26", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 26");
 		return true;
 	}
 	//danger
 
 //end:
 	if (bres == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 27", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_preconnect() 27");
 		bres = mdm_dial();
 		if (bres) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 28", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_preconnect() 28");
 			_netTempDial = true;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_preconnect() 29, ", "bres: %d", bres);
+	LOG_DBG(LOG_MOD_NET, "net_preconnect() 29, bres: %d", bres);
 	return bres;
 }
 
 //main function
 int net_connect(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_connect() 1");
 	//----------------------------------------------------------------------------------------------------------------
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS && g_simCard == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 2", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_connect() 2");
 		return false;
 	}
 	//----------------------------------------------------------------------------------------------------------------
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS
 		||
 		terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 3", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_connect() 3");
 		return (0 == wl_Connect());
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || _netTempDial) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 4", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_connect() 4");
 		unsigned char ucRet;
 		int tries = 0;
 		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2);
 		
 		while (tries++ < 600) {
 			ucRet = ModemCheck();
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 5, ", "ucRet: %hhx", ucRet);
+			LOG_DBG(LOG_MOD_NET, "net_connect() 5, ucRet: %hhx", ucRet);
 			if (ucRet == 0x0a) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 6", NULL);
+				LOG_DBG(LOG_MOD_NET, "net_connect() 6");
 				timer_createDelay(100);
 				continue;
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 7", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_connect() 7");
 			break;
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 8, ", "ucRet: %hhx", ucRet);
+		LOG_DBG(LOG_MOD_NET, "net_connect() 8, ucRet: %hhx", ucRet);
 		return (ucRet == 0);
 
 
@@ -764,7 +764,7 @@ int net_connect(void) {
 			return false;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 23", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_connect() 23");
 	/*else
 	{
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CONNTYPE_UNKHOWN);
@@ -781,17 +781,22 @@ int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
 	int ret;
 
 	if (!ip || ip[0] == '\0' || port == 0) {
+		LOG_ERR(LOG_MOD_NET, "TCP invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
 		return -1;
 	}
+	LOG_INFO(LOG_MOD_NET, "TCP connecting to %s:%u (bindLan=%d)", ip, (unsigned int)port, bindLanIf ? 1 : 0);
 	memset(&saddr, 0, sizeof(saddr));
 	if ((ret = SockAddrSet(&saddr, (char*)ip, (short)port)) != 0) {
+		LOG_ERR(LOG_MOD_NET, "SockAddrSet failed: ret=%d", ret);
 		return ret;
 	}
 	if ((_netSock = NetSocket(NET_AF_INET, NET_SOCK_STREAM, 0)) < 0) {
+		LOG_ERR(LOG_MOD_NET, "NetSocket failed: ret=%d", _netSock);
 		return _netSock;
 	}
 	if (bindLanIf) {
 		if ((ret = Netioctl(_netSock, CMD_IF_SET, 0)) < 0) {
+			LOG_ERR(LOG_MOD_NET, "Netioctl(CMD_IF_SET) failed: ret=%d", ret);
 			NetCloseSocket(_netSock);
 			_netSock = -1;
 			return ret;
@@ -800,23 +805,30 @@ int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
 	ret = NetConnect(_netSock, &saddr, sizeof(saddr));
 	if (ret != 0) {
 		if (!bindLanIf && (ret == NET_ERR_ISCONN || ret == -16)) {
+			LOG_INFO(LOG_MOD_NET, "TCP already connected (ret=%d, sock=%d)", ret, _netSock);
 			return 0;
 		}
+		LOG_ERR(LOG_MOD_NET, "NetConnect(%s:%u) failed: ret=%d", ip, (unsigned int)port, ret);
 		NetCloseSocket(_netSock);
 		_netSock = -1;
 		return ret;
 	}
+	LOG_INFO(LOG_MOD_NET, "TCP connected OK (sock=%d)", _netSock);
 	return 0;
 }
 
 int net_connectEndpoint(const char* ip, unsigned short port, NetTransportProto proto,
                         bool bindLanIf, bool initSsl) {
+	LOG_INFO(LOG_MOD_NET, "Endpoint %s:%u proto=%s", ip ? ip : "", (unsigned int)port,
+	         (proto == NET_PROTO_SSL) ? "SSL" : "TCP");
 	if (proto == NET_PROTO_SSL) {
 		if (initSsl) {
 			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
 			ssl_Init();
 		}
-		return (ssl_Connect((char*)ip, (short)port) < 0) ? -1 : 0;
+		int sret = ssl_Connect((char*)ip, (short)port);
+		if (sret < 0) LOG_ERR(LOG_MOD_SSL, "ssl_Connect failed: ret=%d", sret);
+		return (sret < 0) ? -1 : 0;
 	}
 	return net_connectTcp(ip, port, bindLanIf);
 }
@@ -828,16 +840,26 @@ int net_recvFramedTcp(int sock, unsigned char* buf, int maxBuf) {
 
 	while (got < 2) {
 		r = NetRecv(sock, (char*)(buf + got), 2 - got, 0);
-		if (r <= 0) return (r < 0) ? r : -1;
+		if (r <= 0) {
+			LOG_ERR(LOG_MOD_NET, "TCP recv len header failed: r=%d got=%d", r, got);
+			return (r < 0) ? r : -1;
+		}
 		got += r;
 	}
 	expected = (((int)buf[0]) << 8) | (int)buf[1];
-	if (expected <= 0 || (expected + 2) > maxBuf) return -1;
+	if (expected <= 0 || (expected + 2) > maxBuf) {
+		LOG_ERR(LOG_MOD_NET, "TCP invalid frame length: expected=%d max=%d", expected, maxBuf);
+		return -1;
+	}
 	while (got < (expected + 2)) {
 		r = NetRecv(sock, (char*)(buf + got), (expected + 2) - got, 0);
-		if (r <= 0) return (r < 0) ? r : -1;
+		if (r <= 0) {
+			LOG_ERR(LOG_MOD_NET, "TCP recv body failed: r=%d got=%d/%d", r, got, expected + 2);
+			return (r < 0) ? r : -1;
+		}
 		got += r;
 	}
+	LOG_INFO(LOG_MOD_NET, "TCP recv framed OK: %d bytes (payload=%d)", got, expected);
 	return got;
 }
 
@@ -848,16 +870,16 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 	int ret;
 	//==============================================================================================
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-	communicationPort_usb_string_send("eth_send() 1", "", "");
+	LOG_DBG(LOG_MOD_NET, "eth_send() 1");
 #endif
 	iso8583Message_initialize(&iso8583Message, sendingBuffer + 2, sizeof(sendingBuffer) - 2);
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-	communicationPort_usb_string_send("eth_send() 2", "", "");
+	LOG_DBG(LOG_MOD_NET, "eth_send() 2");
 #endif
 	//==============================================================================================
 	if ((ret = iso8583Message_packMessage(&iso8583Message, pti)) < 0) {
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 3", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 3");
 #endif
 		return false;
 	}
@@ -872,7 +894,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 
 	if (terminalConfig_getSslStatus()) {
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 4", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 4");
 #endif
 		//==================================================>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 		if (flag_ShowTitle) {
@@ -894,12 +916,12 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 				break;
 			}
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-			communicationPort_usb_string_send("eth_send() 5", "", "");
+			LOG_DBG(LOG_MOD_NET, "eth_send() 5");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 6", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 6");
 #endif
 		pti->communicationError = COMM_ERR_RECEIVEERROR;
 		switch (pti->cIsoMsgType) {
@@ -920,12 +942,12 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 		}
 		
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 7", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 7");
 #endif
 		if (0 > (ret = ssl_Recv((char*)recievingBuffer, sizeof(recievingBuffer)))) {
 			pti->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-			communicationPort_usb_string_send("eth_send() 8", "", "");
+			LOG_DBG(LOG_MOD_NET, "eth_send() 8");
 #endif
 			return false;
 		}
@@ -933,7 +955,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 	else {
 
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 9", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 9");
 #endif
 		if (flag_ShowTitle) {
 			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_SEND_DATA1, IDS_COM_SEND_DATA2);
@@ -942,7 +964,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 		if (0 > NetSend(_netSock, (char*)sendingBuffer, iso8583Message.currentPosition + 2, 0)) {
 
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-			communicationPort_usb_string_send("eth_send() 10", "", "");
+			LOG_DBG(LOG_MOD_NET, "eth_send() 10");
 #endif
 			pti->communicationError = COMM_ERR_SENDINGFAILED;
 			switch (pti->cIsoMsgType) {
@@ -959,7 +981,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 				break;
 			}
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-			communicationPort_usb_string_send("eth_send() 11", "", "");
+			LOG_DBG(LOG_MOD_NET, "eth_send() 11");
 #endif
 			return false;
 		}
@@ -984,7 +1006,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 		if (0 > (ret = net_recvFramedTcp(_netSock, recievingBuffer, sizeof(recievingBuffer)))) {
 			pti->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-			communicationPort_usb_string_send("eth_send() 12", "", "");
+			LOG_DBG(LOG_MOD_NET, "eth_send() 12");
 #endif
 			return false;
 		}
@@ -992,7 +1014,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 
 	pti->communicationError = 0;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-	communicationPort_usb_string_send("eth_send() 13", "", "");
+	LOG_DBG(LOG_MOD_NET, "eth_send() 13");
 #endif
 	iso8583Message_reset(&iso8583Message);
 	((char*)&iso8583Message.currentPosition)[1] = recievingBuffer[0];
@@ -1002,7 +1024,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 	if (iso8583Message.currentPosition > 1000) {
 		pti->communicationError = COMM_ERR_NOTIMPLEMENTED;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 14", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 14");
 #endif
 		return false;
 	}
@@ -1012,12 +1034,12 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 	if ((ret = iso8583Message_unpackMessage(iso8583Message.data, iso8583Message.currentPosition, pti)) < 0) {
 		pti->communicationError = COMM_ERR_BADFORMAT;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-		communicationPort_usb_string_send("eth_send() 15", "", "");
+		LOG_DBG(LOG_MOD_NET, "eth_send() 15");
 #endif
 		return false;
 	}
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
-	communicationPort_usb_string_send("eth_send() 16", "", "");
+	LOG_DBG(LOG_MOD_NET, "eth_send() 16");
 #endif
 
 	return true;
@@ -1232,18 +1254,18 @@ int net_send_inBackground(Transaction* pti) {
 }
 
 void net_disconnect(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_disconnect() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_disconnect() 1");
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || _netTempDial) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_disconnect() 2", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_disconnect() 2");
 		//TODO: Added by Moslehi for close
 		OnHook();
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_disconnect() 3", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_disconnect() 3");
 		wl_Disconnect();
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_disconnect() 4", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_disconnect() 4");
 		wl_Disconnect();
 		/*if (terminalConfig.sslStatus || _netConnect2Management) {
 			DEBUG("here1");
@@ -1253,23 +1275,23 @@ void net_disconnect(void) {
 			_netSock = -1;
 		}*/
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_disconnect() 5", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_disconnect() 5");
 }
 
 void net_postDisconnect(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_postDisconnect() 1", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 1");
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || _netTempDial) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_postDisconnect() 2", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 2");
 		unsigned char ucRet;
 		if (0 != (ucRet = ModemReset())) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_postDisconnect() 3", NULL);
+			LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 3");
 			//DEBUGDWORD(ucRet);
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_postDisconnect() 4", NULL);
+		LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 4");
 		mdm_hangup();
 		_netTempDial = 0;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_postDisconnect() 5", NULL);
+	LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 5");
 }
 void net_postDisconnect_new(void) {
 	unsigned char ucRet;

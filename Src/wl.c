@@ -14,28 +14,32 @@ int wl_Init(const char* sSIMPIN) {
 	WlPppLogout();
 	WlSelSim(0);
 
-
-	communicationPort_usb_string_send("apn: ", terminalConfig.netSetting.gprs.apn, "");
-	if (ret = WlInit((unsigned char*)sSIMPIN)) {
+	LOG_INFO(LOG_MOD_GPRS, "WlInit start (apn='%s')", terminalConfig.netSetting.gprs.apn);
+	ret = WlInit((unsigned char*)sSIMPIN);
+	LOG_INFO(LOG_MOD_GPRS, "WlInit ret=%d", ret);
+	if (ret != 0) {
 		display_gif_stop(0);
-		if (ret == -212) {	// already inited
+		if (ret == -212) { /* already initialized */
 			ret = 0;
 		}
 		else if (ret == -209) {
+			LOG_ERR(LOG_MOD_GPRS, "No SIM card detected (ret=-209) -> g_simCard=false");
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_ERROR_NO_SIMCARD_1, IDS_ERROR_NO_SIMCARD_2, IDS_ERROR_NO_SIMCARD_3);
 			g_simCard = false;
 			return -1;
 		}
 		else {
+			LOG_ERR(LOG_MOD_GPRS, "WlInit failed: ret=%d", ret);
 			return -1;
 		}
 	}
-	communicationPort_usb_string_send("apn: ", terminalConfig.netSetting.gprs.apn, "");
-	if (ret = WlPppLogin((unsigned char*)terminalConfig.netSetting.gprs.apn, 0, 0, 0x01, -1, 10000)) {
-
-		if (ret == -13) {// timeout: no error
+	ret = WlPppLogin((unsigned char*)terminalConfig.netSetting.gprs.apn, 0, 0, 0x01, -1, 10000);
+	LOG_INFO(LOG_MOD_GPRS, "WlPppLogin(apn='%s') ret=%d", terminalConfig.netSetting.gprs.apn, ret);
+	if (ret != 0) {
+		if (ret == -13) { /* timeout: continue async */
 			return 0;
 		}
+		LOG_ERR(LOG_MOD_GPRS, "WlPppLogin failed: ret=%d", ret);
 		return -1;
 	}
 	return 0;
@@ -100,14 +104,14 @@ int wl_Connect(void) {
 	switch (terminalConfig_getConnectionType()) {
 	case CONNECTION_TYPE_WIFI:
 		RouteSetDefault(WIFI_ROUTE_NUM);
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_GPRS);
 		break;
 	case CONNECTION_TYPE_GPRS:
 		RouteSetDefault(GPRS_ROUTE_NUM);
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_GPRS);
 		break;
 	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_GPRS);
 		break;
 	}
 	//==================================================================================================
@@ -120,19 +124,19 @@ int wl_Connect(void) {
 			goto error;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_GPRS);
 	display_gif_stop(gifNo);
 	return 0;
 
 error:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_GPRS);
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI || terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
 			showMessageBox(IDS_MENU2_CAN_NOT_CONNECT, 0, MB_ERROR, TOP, NULL);
 			{
 				char ch;
 				Timer ts;
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_GPRS);
 				timer_setTimerNumber(&ts, 0);
 				timer_setTimeOut(&ts, 10 SECONDS);
 				timer_start(&ts);
@@ -145,7 +149,7 @@ error:
 				timer_start(&ts);
 			}
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_GPRS);
 		display_gif_stop(gifNo);
 		return -1;
 	}

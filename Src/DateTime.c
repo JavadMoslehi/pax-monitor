@@ -697,10 +697,10 @@ int dateTime_getDayofYear(int Month, int day) {
 	return days;
 }
 
-void dateTime_debug(bool debugLevel, char* file, char* function, long line, char* title, DateTime* thisDateTime) {
+void dateTime_debug(bool debugLevel, const char* file, const char* function, long line, const char* title, const DateTime* thisDateTime) {
 	char dateTimeString[14 + 1] = { 0 };
 	//dateTime_toString(thisDateTime, dateTimeString, ARRAY_LENGTH(dateTimeString));
-	dateTime_toStringInFormatYyyyMmDdHhMmSs(thisDateTime, dateTimeString, sizeof dateTimeString);
+	dateTime_toStringInFormatYyyyMmDdHhMmSs((DateTime*)thisDateTime, dateTimeString, sizeof dateTimeString);
 	debug_sendToPort(debugLevel, file, function, line, title, "%s", dateTimeString);
 }
 

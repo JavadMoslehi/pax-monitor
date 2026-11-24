@@ -882,7 +882,7 @@ bool cust_GetPinForKahroba(Transaction* thisTransaction, bool bSec, char* amt) {
 	switch (terminalConfig.reserved[15]) {
 	case SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE:
 		if (!strlen(customer_magneticCard_track2)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CARD);
 			//magneticCardReader_reset();
 			//ui_ShowSwipeMagnet();
 			//if (!magneticCardReader_read(customer_magneticCard_track2)) {
@@ -894,11 +894,11 @@ bool cust_GetPinForKahroba(Transaction* thisTransaction, bool bSec, char* amt) {
 
 			//ui_showApproximateSmartCardOrMobile();
 			if (customer_tapKahrobaOrSwipeMagneticCard(thisTransaction, customer_magneticCard_track2) != 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CARD);
 				return false;
 			}
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "pinRequirement: %s", string_boolalpha(transaction_kahroba_getPinRequirement(thisTransaction)));
+		LOG_DBG(LOG_MOD_CARD, "pinRequirement: %s", string_boolalpha(transaction_kahroba_getPinRequirement(thisTransaction)));
 		switch (transaction_isKahroba(thisTransaction)) {
 		case true:
 			transaction_kahroba_getPinRequirement(thisTransaction)
@@ -906,11 +906,11 @@ bool cust_GetPinForKahroba(Transaction* thisTransaction, bool bSec, char* amt) {
 				(ret = ui_GetPin(customer_magneticCard_plainedTextPin1, bSec, amt))
 				:
 				NULL;
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %s", string_boolalpha(ret));
+			LOG_DBG(LOG_MOD_CARD, "ret: %s", string_boolalpha(ret));
 			break;
 		case false:
 			ret = ui_GetPin(customer_magneticCard_plainedTextPin1, bSec, amt);
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %s", string_boolalpha(ret));
+			LOG_DBG(LOG_MOD_CARD, "ret: %s", string_boolalpha(ret));
 			break;
 		}
 
@@ -1648,7 +1648,7 @@ CustomerResult cust_GasPurchase(int oil_Type) {
 		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
 		transaction_setIsoMessageType(&transaction, isoGasAmount);
 		if ((ret = cust_OilInquiry(&transaction)) == CUSTOMER_OK) {
-			debug_sendToPort(true, __FILE__, __func__, __LINE__,  "after second 0110 message, ", "transaction.amount: %s", transaction.amount);
+			LOG_DBG(LOG_MOD_APP, "after second 0110 message, transaction.amount: %s", transaction.amount);
 			char* p = transaction.amount;
 			while (*p == '\0') p++;
 			char OilAmount[12 + 1] = { 0 };
@@ -2227,13 +2227,13 @@ void QR_LastInquiry_F48_Parse_And_Print(char *_F48, char Inquiry_Last_10Last, ch
 	while (keyPressedByUser != KEYCANCEL) {
 	First:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE//DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].terminalId: ", qrRecords[i].terminalId, "");
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].amount: ", qrRecords[i].amount, "");
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].traceNumber: ", qrRecords[i].traceNumber, "");
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].referenceNumber: ", qrRecords[i].referenceNumber, "");
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].pan: ", qrRecords[i].pan, "");
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].dateTime: ", qrRecords[i].dateTime, "");
-		communicationPort_usb_stringArray_sendElement("qrRecords[", i, "].paymentType: ", qrRecords[i].paymentType, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].terminalId: %s", (int)(i), (const char*)(qrRecords[i].terminalId));
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].amount: %s", (int)(i), (const char*)(qrRecords[i].amount));
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].traceNumber: %s", (int)(i), (const char*)(qrRecords[i].traceNumber));
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].referenceNumber: %s", (int)(i), (const char*)(qrRecords[i].referenceNumber));
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].pan: %s", (int)(i), (const char*)(qrRecords[i].pan));
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].dateTime: %s", (int)(i), (const char*)(qrRecords[i].dateTime));
+		LOG_DBG(LOG_MOD_CUSTOMER, "qrRecords[%d].paymentType: %s", (int)(i), (const char*)(qrRecords[i].paymentType));
 #endif
 		//-----------------------------------------------------------------------------------------------------------------
 		switch (screen_isColor()) {
@@ -2438,7 +2438,7 @@ void customer_fuelStation_inquiry10LastTranaction_parseFieldF48(char *inputField
 	while (keyPressedByUser != KEYCANCEL) {
 	First:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-		communicationPort_usb_int_sendAsDecimal("i: ", i, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "i: %d", (int)(i));
 		transaction_fuelStationRecord_debug(&fuelStationRecords[i]);
 #endif
 		//-----------------------------------------------------------------------------------------------------
@@ -2631,8 +2631,8 @@ CustomerResult customer_turning_printCurrentTurnForCustomer() {
 	return CUSTOMER_OK;
 }
 CustomerResult customer_purchase(bool bWID, bool bPcPos) {
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "bWID: %s", string_boolalpha(bWID));
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "bPcPos: %s", string_boolalpha(bPcPos));
+	LOG_DBG(LOG_MOD_CUSTOMER, "bWID: %s", string_boolalpha(bWID));
+	LOG_DBG(LOG_MOD_CUSTOMER, "bPcPos: %s", string_boolalpha(bPcPos));
 
 	CustomerResult ret = CUSTOMER_OK;
 	Transaction transaction = { 0 };
@@ -2691,8 +2691,8 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.terminalId: %s", transaction.terminalId);
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.merchantId: %s", transaction.merchantId);
+	LOG_DBG(LOG_MOD_CUSTOMER, "transaction.terminalId: %s", transaction.terminalId);
+	LOG_DBG(LOG_MOD_CUSTOMER, "transaction.merchantId: %s", transaction.merchantId);
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (cust_CheckTransLimit(&transaction) == false) {
 		ret = CUSTOMER_NOK;
@@ -2962,21 +2962,21 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 
 
 	bool customerResult = customer_checkTransactionResult(&transaction);
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "customerResult: %s", string_boolalpha(customerResult));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customerResult: %s", string_boolalpha(customerResult));
 	if (!transaction_isSuccessful(&transaction)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		if (terminal_checkIsThereAnyTransactionForSending()) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			int i = 0;
 			for (i = 0; i < 1; i++) {
 				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
 				if (transaction_correctionOfFinancial_send(&transaction, false, true)) {
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					transaction_setOkLastTransaction();
 					showMessageBox(IDS_MERCHANT_REVERSAL_SUCCESS1, 0, MB_SUCCESSFULL, TOP, NULL);
 				}
 				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
 					//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
 					timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
@@ -2985,61 +2985,61 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 			}
 		}
 		ret = CUSTOMER_FAIL;
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 	}
 	else if (terminalConfig.reserved[17] == 0x01) {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		if (atoi(transaction.balance) > 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_BONUS_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				printform_PrintBonus(&transaction);
 			}
 		}
 	}
 	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (customerResult == true) {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		return ret;
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		goto cleanup;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_CUSTOMER);
 	//-----------------------------------------------------------------------------------------------------------------------------
 cleanup:
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "in to cleanup", NULL);
+	LOG_DBG(LOG_MOD_CUSTOMER, "in to cleanup");
 	if ((transaction_isKahroba(&transaction)) && (ret == CUSTOMER_NOK)) {
 		transaction_setOkLastTransaction();
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+		LOG_DBG(LOG_MOD_CUSTOMER, "ret: %d", ret);
 		net_disconnect();
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+		LOG_DBG(LOG_MOD_CUSTOMER, "ret: %d", ret);
 		return ret;
 	}
 	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
 	}
 	net_disconnect();
 	//printform_PrePrint_Failed(&transaction, 0);
 	if (printform_PrintReceiptHeader(&transaction) == true) {
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		printform_PrintTransactionFailed(&transaction);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+	LOG_DBG(LOG_MOD_CUSTOMER, "ret: %d", ret);
 	return ret;
 }
 
 
 CustomerResult customer_kishLoverFirstMarket_inquiry(Transaction* thisTransaction) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_kishLoverFirstMarket_inquiry() 1", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverFirstMarket_inquiry() 1");
 #endif
 
 
@@ -3051,23 +3051,23 @@ FirstLine:
 
 	if (!bConnect) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 2", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 2");
 #endif
 		m_ForceDisconnect = true;
 		thisTransaction->communicationError = COMM_ERR_NOSERVER;
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 3", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 3");
 #endif
 		//net_send(pti);
 		if (!net_send(thisTransaction)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 4", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 4");
 #endif
 			if (thisTransaction->communicationError == COMM_ERR_SENDINGFAILED && Counter == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 5", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 5");
 #endif
 				bConnect = false;
 				Counter++;
@@ -3077,7 +3077,7 @@ FirstLine:
 			}
 			if (thisTransaction->communicationError == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 6", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 6");
 #endif				
 				thisTransaction->communicationError = COMM_ERR_BADFORMAT;
 			}
@@ -3087,41 +3087,41 @@ FirstLine:
 	}
 	if (transaction_isSuccessful(thisTransaction)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 7", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 7");
 #endif
 		thisTransaction->actionCode = -1;
 		return CUSTOMER_OK;
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 8", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 8");
 #endif
 		if (thisTransaction->communicationError) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 9", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 9");
 #endif
 			ui_ShowCommunicationError(thisTransaction->communicationError, false);
 		}
 		else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 10", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 10");
 #endif
 			if (thisTransaction->actionCode == 48) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 11", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 11");
 #endif
 				customer_checkTransactionResult(thisTransaction);
 			}
 			else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 12", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 12");
 #endif
 				ui_ShowTransactionError2(thisTransaction, false);
 			}
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 13", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 13");
 #endif
 	return CUSTOMER_NOK;
 }
@@ -3349,7 +3349,7 @@ CustomerResult customer_kishLoverFirstMarket_registerCard(bool bWID, bool bPcPos
 
 	Operator operatorNumber= ui_GetMobileNo(phoneNumber);
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	communicationPort_usb_int_sendAsDecimal("operatorNumber: ", operatorNumber, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "operatorNumber: %d", (int)(operatorNumber));
 #endif
 
 	switch (operatorNumber ) {
@@ -3851,7 +3851,7 @@ cleanup:
 }
 CustomerResult customer_kishLoverSecondMarket_inquiry(Transaction* thisTransaction) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 1", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 1");
 #endif
 	
 
@@ -3863,23 +3863,23 @@ FirstLine:
 
 	if (!bConnect) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 2", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 2");
 #endif
 		m_ForceDisconnect = true;
 		thisTransaction->communicationError = COMM_ERR_NOSERVER;
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 3", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 3");
 #endif
 		//net_send(pti);
 		if (!net_send(thisTransaction)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 4", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 4");
 #endif
 			if (thisTransaction->communicationError == COMM_ERR_SENDINGFAILED && Counter == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 5", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 5");
 #endif
 				bConnect = false;
 				Counter++;
@@ -3889,7 +3889,7 @@ FirstLine:
 			}
 			if (thisTransaction->communicationError == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 6", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 6");
 #endif				
 				thisTransaction->communicationError = COMM_ERR_BADFORMAT;
 			}
@@ -3899,41 +3899,41 @@ FirstLine:
 	}
 	if (transaction_isSuccessful(thisTransaction)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 7", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 7");
 #endif
 		thisTransaction->actionCode = -1;
 		return CUSTOMER_OK;
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 8", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 8");
 #endif
 		if (thisTransaction->communicationError) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 9", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 9");
 #endif
 			ui_ShowCommunicationError(thisTransaction->communicationError, false);
 		}
 		else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 10", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 10");
 #endif
 			if (thisTransaction->actionCode == 48) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 11", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 11");
 #endif
 				customer_checkTransactionResult(thisTransaction);
 			}
 			else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 12", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 12");
 #endif
 				ui_ShowTransactionError2(thisTransaction, false);
 			}
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_kishLoverSecondMarket_inquiry() 13", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 13");
 #endif
 	return CUSTOMER_NOK;
 }
@@ -3950,7 +3950,7 @@ int customer_kishLoverSecondMarket_confirmFromUser_1(Transaction* thisTransactio
 	char userCredit[12 + 1] = { 0 };
 	customer_kishLoverSecondMarket_getRemainedCredit(userCredit, thisTransaction);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("userCredit: ", userCredit, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "userCredit: %s", (const char*)(userCredit));
 #endif
 	if (strcmp(userCredit, "0") == 0) {
 		return 1;
@@ -3967,7 +3967,7 @@ int customer_kishLoverSecondMarket_confirmFromUser(Transaction*  thisTransaction
 	char userCredit[12 + 1] = { 0 };
 	customer_kishLoverSecondMarket_getRemainedCredit(userCredit, thisTransaction);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("userCredit: ", userCredit, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "userCredit: %s", (const char*)(userCredit));
 #endif
 	if (strcmp(userCredit, "0") == 0) {
 			strcat(thisTransaction->field48, "|1");
@@ -3982,7 +3982,7 @@ int customer_kishLoverSecondMarket_confirmFromUser(Transaction*  thisTransaction
 		strcat(thisTransaction->field48, "|");
 		strcat(thisTransaction->field48, stringOfUserResponse);
 	#ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("after confimation by user, thisTransaction->field48: ", thisTransaction->field48, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "after confimation by user, thisTransaction->field48: %s", (const char*)(thisTransaction->field48));
 	#endif
 
 		switch (ui_ConfirmAmount(amount)) {
@@ -3997,7 +3997,7 @@ int customer_kishLoverSecondMarket_confirmFromUser(Transaction*  thisTransaction
 }
 CustomerResult customer_kishLoverSecondMarket_purchase(bool bWID, bool bPcPos) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_kishLoverSecondMarket_purchase() 1", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_purchase() 1");
 #endif
 	CustomerResult ret = CUSTOMER_OK;
 	Transaction transaction;
@@ -4435,13 +4435,13 @@ CustomerResult customer_subsidy_purchase(bool bWID, bool bPcPos) {
 		for (i = 0; i < outputSubsidyDataArrayLength; i++) {
 			char output[100 + 1] = { 0 };
 			tagCurrencyTypeAmount_getTag(&outputSubsidyDataArray[i], output);
-			communicationPort_usb_string_send("tag: ", output, "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "tag: %s", (const char*)(output));
 			tagCurrencyTypeAmount_getType(&outputSubsidyDataArray[i], output);
-			communicationPort_usb_string_send("currency: ", output, "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "currency: %s", (const char*)(output));
 			tagCurrencyTypeAmount_getCurrency(&outputSubsidyDataArray[i], output);
-			communicationPort_usb_string_send("type: ", output, "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "type: %s", (const char*)(output));
 			tagCurrencyTypeAmount_getAmount(&outputSubsidyDataArray[i], output);
-			communicationPort_usb_string_send("amount: ", output, "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "amount: %s", (const char*)(output));
 		}
 	}
 	break;
@@ -4808,8 +4808,8 @@ CustomerResult customer_termeCard_getBalance(void) {
 	//cust_GenerateAndSetRRNForTransaction(&transaction);
 
 	transaction_send(&transaction, bConnect);
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.amount: %s", transaction.amount);
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction.balance: %s", transaction.balance);
+	LOG_DBG(LOG_MOD_CUSTOMER, "transaction.amount: %s", transaction.amount);
+	LOG_DBG(LOG_MOD_CUSTOMER, "transaction.balance: %s", transaction.balance);
 
 
 	customer_checkTransactionResult(&transaction);
@@ -5782,12 +5782,12 @@ cleanup:
 CustomerResult customer_jahadKala_purchase(bool bWID, bool bPcPos) {//Tashim and multimerchant
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER	
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 1", "", "");
-	communicationPort_usb_int_sendAsDecimal("customer_jahadKala_purchase() 2, bWID: ", bWID, "");
-	communicationPort_usb_int_sendAsDecimal("customer_jahadKala_purchase() 3, bPcPos: ", bPcPos, "");
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 4, track2: ", customer_magneticCard_track2, "");
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 5, terminalId: ", project_jahadKala_getTerminalId(customer_magneticCard_track2), "");
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 6, merchantId: ", project_jahadKala_getMerchantId(customer_magneticCard_track2), "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 1");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 2, bWID: %d", (int)(bWID));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 3, bPcPos: %d", (int)(bPcPos));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 4, track2: %s", (const char*)(customer_magneticCard_track2));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 5, terminalId: %s", (const char*)(project_jahadKala_getTerminalId(customer_magneticCard_track2)));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 6, merchantId: %s", (const char*)(project_jahadKala_getMerchantId(customer_magneticCard_track2)));
 #endif
 
 	unsigned char CustomerRecieptStatus = 0;
@@ -5826,8 +5826,8 @@ CustomerResult customer_jahadKala_purchase(bool bWID, bool bPcPos) {//Tashim and
 	strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
 	strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 7, transaction.terminalId: ", transaction.terminalId, "");
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 8, transaction.merchantId: ", transaction.merchantId, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 7, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 8, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 #endif
 	//----------------------------------------------------------------------------------------------------
 
@@ -5987,8 +5987,8 @@ CustomerResult customer_jahadKala_purchase(bool bWID, bool bPcPos) {//Tashim and
 	strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
 	strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 9, transaction.terminalId: ", transaction.terminalId, "");
-	communicationPort_usb_string_send("customer_jahadKala_purchase() 10, transaction.merchantId: ", transaction.merchantId, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 9, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 10, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 #endif
 
 
@@ -6116,7 +6116,7 @@ CustomerResult customer_jahadKala_purchase(bool bWID, bool bPcPos) {//Tashim and
 	customer_checkTransactionResult(&transaction);
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("----------------------------------------------", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "----------------------------------------------");
 #endif
 
 	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
@@ -6420,7 +6420,7 @@ CustomerResult customer_normalCharge(Operator type, unsigned long amount) {
 	char sTemp[12 + 1];
 	int bConnect = false;
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 1", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 1");
 #endif
 
 	if (!cust_CheckPrinterPaper()) {
@@ -6432,15 +6432,15 @@ CustomerResult customer_normalCharge(Operator type, unsigned long amount) {
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 2, transaction.terminalId: ", transaction.terminalId, "");
-	communicationPort_usb_string_send("customer_normalCharge() 2, transaction.merchantId: ", transaction.merchantId, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 2, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 2, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 #endif
 	if (!cust_CheckTransLimit(&transaction)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 3", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 3");
 #endif
 
 	if ((nNumber = ui_GetNumberofCharges()) == 0) {
@@ -6448,19 +6448,19 @@ CustomerResult customer_normalCharge(Operator type, unsigned long amount) {
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_int_sendAsDecimal("customer_normalCharge() 4, nNumber: ", nNumber, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 4, nNumber: %d", (int)(nNumber));
 #endif
 
 	sprintf(sTemp, "%012d", nNumber * amount);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 5, sTemp: ", sTemp, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 5, sTemp: %s", (const char*)(sTemp));
 #endif
 	if (!cust_GetPin(false, sTemp)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 6", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 6");
 #endif
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
 		bConnect = net_connect();
@@ -6474,33 +6474,33 @@ CustomerResult customer_normalCharge(Operator type, unsigned long amount) {
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 7", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 7");
 #endif
 	
 	//printform_PrePrint(&transaction);
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_normalCharge() 8", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 8");
 #endif
 	for (i = 0; i < nNumber; i++) {
 		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_normalCharge() 9", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 9");
 #endif
 		customer_initializeTransaction(&transaction, isoNormalCharge);
 		//cust_GenerateAndSetRRNForTransaction(&transaction);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_normalCharge() 10", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 10");
 #endif
 		transaction.OperatorType = type;
 		transaction.ServiceType = SERVICE_TYPE_CHARGE;
 		sprintf(transaction.amount, "%012d", amount);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_normalCharge() 11, transaction.amount: ", transaction.amount, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 11, transaction.amount: %s", (const char*)(transaction.amount));
 #endif
 		sprintf(transaction.balance, "%012d", amount);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_normalCharge() 12, tran_info.balance: ", transaction.balance, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 12, tran_info.balance: %s", (const char*)(transaction.balance));
 #endif
 		if (!transaction_send(&transaction, bConnect)) {
 			//goto cleanup;
@@ -6546,8 +6546,8 @@ cleanup:
 }
 CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_MobileNo, Operator o_OperatorType) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 1", "", "");
-	communicationPort_usb_string_send("customer_directCharge() ", i_Amount, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 1");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() %s", (const char*)(i_Amount));
 #endif
 
 	unsigned long amount = 0;
@@ -6564,27 +6564,27 @@ CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_Mob
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 2", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 2");
 #endif
 	if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x02)) {
 		ret = false;
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 3, transaction.terminalId: ", transaction.terminalId, "");
-	communicationPort_usb_string_send("customer_directCharge() 4, transaction.merchantId: ", transaction.merchantId, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 3, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 4, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 #endif
 	if (!cust_CheckTransLimit(&transaction)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 5", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 5");
 #endif
 
 	common_ConvertString2Amount(i_Amount, &amount);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 6", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 6");
 #endif
 
 	sprintf(sTemp, "%012d", amount);
@@ -6593,7 +6593,7 @@ CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_Mob
 		goto cleanup;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 7", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 7");
 #endif
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
 		bConnect = net_connect();
@@ -6607,7 +6607,7 @@ CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_Mob
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 8", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 8");
 #endif
 	//printform_PrePrint(&transaction);
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
@@ -6623,35 +6623,35 @@ CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_Mob
 	if (!transaction_send(&transaction, bConnect)) {
 		//goto cleanup;
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_directCharge() 9", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 9");
 #endif
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 10", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 10");
 #endif
 
 	bool customerResult = customer_checkTransactionResult(&transaction);
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 11", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 11");
 #endif
 	transaction_setOkLastTransaction();
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 12", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 12");
 #endif
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (customerResult == true) {
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_directCharge() 13", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 13");
 #endif
 		return ret;
 	}
 	else {
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_directCharge() 14", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 14");
 #endif
 		goto cleanup;
 	}
@@ -6659,23 +6659,23 @@ CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_Mob
 cleanup:
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 15", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 15");
 #endif
 	net_disconnect();
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 16", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 16");
 #endif
 	printform_PrePrint_Failed_Charge(&transaction);
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_directCharge() 17", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 17");
 #endif
 	return ret;
 }
 CustomerResult customer_bill_inquiry(Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_bill_inquiry() 1", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 1");
 #endif
 
 	int bConnect = false;
@@ -6686,23 +6686,23 @@ FirstLine:
 
 	if (!bConnect) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_bill_inquiry() 2", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 2");
 #endif
 		m_ForceDisconnect = true;
 		pti->communicationError = COMM_ERR_NOSERVER;
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_bill_inquiry() 3", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 3");
 #endif
 		//net_send(pti);
 		if (!net_send(pti)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_bill_inquiry() 4", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 4");
 #endif
 			if (pti->communicationError == COMM_ERR_SENDINGFAILED && Counter == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_bill_inquiry() 5", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 5");
 #endif
 				bConnect = false;
 				Counter++;
@@ -6712,7 +6712,7 @@ FirstLine:
 			}
 			if (pti->communicationError == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_bill_inquiry() 6", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 6");
 #endif				
 				pti->communicationError = COMM_ERR_BADFORMAT;
 			}
@@ -6722,41 +6722,41 @@ FirstLine:
 	}
 	if (transaction_isSuccessful(pti)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_bill_inquiry() 7", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 7");
 #endif
 		pti->actionCode = -1;
 		return CUSTOMER_OK;
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_bill_inquiry() 8", "", "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 8");
 #endif
 		if (pti->communicationError) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_bill_inquiry() 9", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 9");
 #endif
 			ui_ShowCommunicationError(pti->communicationError, false);
 		}
 		else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("customer_bill_inquiry() 10", "", "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 10");
 #endif
 			if (pti->actionCode == 48) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_bill_inquiry() 11", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 11");
 #endif
 				customer_checkTransactionResult(pti);
 			}
 			else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("customer_bill_inquiry() 12", "", "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 12");
 #endif
 				ui_ShowTransactionError2(pti, false);
 			}
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_bill_inquiry() 13", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 13");
 #endif
 	return CUSTOMER_NOK;
 }
@@ -7826,7 +7826,7 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 	unsigned char* cardLogicalChannel = NULL;
 	unsigned char* detailedError = NULL;
 	if (thisDevice.hasContactlessReader && ((result = iso14443_openPiccReader()) == 0)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		piccReader = true;
 	}
 	Timer timer;
@@ -7835,12 +7835,12 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 	while (MagSwiped() != 0) {// no swipe?
 		if (keyboard_isPressedCancleKey()) {// if cancel is pressed just return
 			result = -1;
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
+			LOG_DBG(LOG_MOD_TXN, "result: %d", result);
 			return result;
 		}
 		if (timer_isTimedOut(&timer)) {// if timeout's been reached return BUGGY
 			result = -2;
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
+			LOG_DBG(LOG_MOD_TXN, "result: %d", result);
 			return result;
 		}
 		if (piccReader && (result = iso14443_detectPicc(mode, cardType, serialNumber, cardLogicalChannel, detailedError)) == 0) {
@@ -7851,8 +7851,8 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 					iso14443_closePiccReader();
 					piccReader = false;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "piccReader: %s", string_boolalpha(piccReader));
+				LOG_DBG(LOG_MOD_TXN, "result: %d", result);
+				LOG_DBG(LOG_MOD_TXN, "piccReader: %s", string_boolalpha(piccReader));
 				//break;
 				return result;
 			}
@@ -7862,12 +7862,12 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 	if (uRet == 0) {// ERROR reading card
 		//any error handling
 		result = -4;
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
+		LOG_DBG(LOG_MOD_TXN, "result: %d", result);
 		return result;
 	}
 	result = (uRet & 0x02) ? 0 : -3; // if Track2 data has been read successfully
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "outputTrack2: %s", outputTrack2);
+	LOG_DBG(LOG_MOD_TXN, "result: %d", result);
+	LOG_DBG(LOG_MOD_TXN, "outputTrack2: %s", outputTrack2);
 	return result;
 }
 
@@ -7897,7 +7897,7 @@ CustomerResult customer_contactLessTransaction() {
 		break;
 	}
 	//----------------------------------------------------------------------------------------------------	
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 1", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 1");
 	//----------------------------------------------------------------------------------------------------
 	//At first sending reversal
 	//----------------------------------------------------------------------------------------------------
@@ -7946,16 +7946,16 @@ CustomerResult customer_contactLessTransaction() {
 
 
 	if (customer_tapKahrobaOrSwipeMagneticCard(&transaction, customer_magneticCard_track2) == 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 5, ", "customer_magneticCard_track2: %s", customer_magneticCard_track2);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 5, customer_magneticCard_track2: %s", customer_magneticCard_track2);
 		if (transaction_isKahroba(&transaction)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 6, ", NULL);
+			LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 6, ");
 			transaction.kahroba.pinRequirement = true;
 			status = true;
 		}
 	}
 	if (!status) {
 		screen_clear();
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 7", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 7");
 		//ret = CUSTOMER_NOK;
 		//goto cleanup;
 		return (ret = CUSTOMER_NOK);
@@ -7972,12 +7972,12 @@ CustomerResult customer_contactLessTransaction() {
 
 
 	if (!cust_GetPin(false, transaction.amount)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 8", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 8");
 		//ret = CUSTOMER_NOK;
 		//goto cleanup;
 		return (ret = CUSTOMER_NOK);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 9", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 9");
 	////----------------------------------------------------------------------------------------------------	
 	//switch (terminalConfig_getCustomerRecieptStatus()) {
 	//case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
@@ -7992,28 +7992,28 @@ CustomerResult customer_contactLessTransaction() {
 	//}
 	//----------------------------------------------------------------------------------------------------	
 	if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 10", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 10");
 
 		//ret = false;
 		//goto cleanup;
 		return (ret = CUSTOMER_NOK);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "customer_contactLessTransaction() 11", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 11");
 
 	//----------------------------------------------------------------------------------------------------
 	if (cust_CheckTransLimit(&transaction) == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 12", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 12");
 
 		//ret = CUSTOMER_NOK;
 		//goto cleanup;
 		return (ret = CUSTOMER_NOK);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 13", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 13");
 	//----------------------------------------------------------------------------------------------------
 	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS
 		||
 		terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 14", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 14");
 
 		bConnect = net_connect();
 
@@ -8026,48 +8026,48 @@ CustomerResult customer_contactLessTransaction() {
 			}
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 15", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 15");
 	//----------------------------------------------------------------------------------------------------
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
 	customer_initializeTransaction(&transaction, isoEmvFinancial);
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 16", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 16");
 	if (!terminalConfig_printHasCondition(&transaction)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 17", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 17");
 		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 18", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 18");
 	//----------------------------------------------------------------------------------------------------
 	transaction_send(&transaction, bConnect);
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 19", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 19");
 	bool customerResult = customer_checkTransactionResult(&transaction);
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 20", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 20");
 	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 21", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 21");
 		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 22", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 22");
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (customerResult) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 23", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 23");
 		return ret;
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 24", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 24");
 		goto cleanup;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 25", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 25");
 cleanup:
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 26", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 26");
 	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "customer_contactLessTransaction() 27", NULL);
+		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 27");
 		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 28", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 28");
 	net_disconnect();
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 29", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 29");
 	printform_PrePrint_Failed(&transaction, 0);
-	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "customer_contactLessTransaction() 30", NULL);
+	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 30");
 
 	//if (printform_PrintReceiptHeader(&transaction) == true) {
 	//	printform_PrintTransactionFailed(&transaction);
@@ -8128,13 +8128,13 @@ bool reciept_showSecondTransaction(Transaction* transaction, int nPrintNumber) {
 
 
 
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_CUSTOMER);
 	switch (transaction->cIsoMsgType) {
 	case isoBillPayment:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		if ((terminalConfig_getBillRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_BILL_IS_ON)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			//if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
 			return reciept_paper_printTransaction(transaction, nPrintNumber);
 			//}
@@ -8144,15 +8144,15 @@ bool reciept_showSecondTransaction(Transaction* transaction, int nPrintNumber) {
 	case isoDirectCharge:
 	case isoNormalCharge:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		return true;
 	}
 	break;
 	default:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		if (terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ON) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			//if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
 			return reciept_paper_printTransaction(transaction, nPrintNumber);
 			//}
@@ -8160,7 +8160,7 @@ bool reciept_showSecondTransaction(Transaction* transaction, int nPrintNumber) {
 	}
 	break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_CUSTOMER);
 	return true;
 }
 
@@ -8243,7 +8243,7 @@ void reciept_printAfterTimeout(Transaction* transaction) {
 }
 
 bool customer_checkTransactionResult(Transaction* transaction) {
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "transaction->cIsoMsgType: %d", transaction->cIsoMsgType);
+	LOG_DBG(LOG_MOD_CUSTOMER, "transaction->cIsoMsgType: %d", transaction->cIsoMsgType);
 	//=============================================================================================================================
 	bool bRevVer;
 	bool transactionTruthStatus = false;
@@ -8355,7 +8355,7 @@ continue0220Transaction:
 	switch (transaction_isSuccessful(transaction)) {
 	case true:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "transaction is successful", NULL);
+		LOG_DBG(LOG_MOD_CUSTOMER, "transaction is successful");
 		//-------------------------------------------------------------------------------------------------------------------------
 
 		//if (transactionTruthStatus == true || (lpTran->cIsoMsgType == isoIsacoVerify&&lpTran->actionCode == 0)) {
@@ -8394,7 +8394,7 @@ continue0220Transaction:
 		case isoOilBalance:
 		case isoOilEstelam:
 		case isoTermeCardInquiry:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 			//---------------------------------------------------------------------------------------------------------------------
 		default:
@@ -8414,12 +8414,12 @@ continue0220Transaction:
 					switch (terminalConfig_getCustomerRecieptStatus()) {
 					case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
 					{
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						//-----------------------------------------------------------------------------------------------------
 						if (transaction->cIsoMsgType != isoEmvFinancial) {
 							reciept_demo_showTransaction(transaction);
 						}
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						//-----------------------------------------------------------------------------------------------------
 						//for (timer_start(&menuTimer); (timer_isTimedOut(&menuTimer) == false); NULL) {
 						//	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
@@ -8560,51 +8560,51 @@ continue0220Transaction:
 							if (transaction->cIsoMsgType == isoEmvFinancial) {
 								keyPressedByUser = KBD_ENTER;
 							} else if(!(keyPressedByUser = keyboard_getKey())) {
-								debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "waiting to enter key", NULL);
+								LOG_DBG(LOG_MOD_CUSTOMER, "waiting to enter key");
 								timer_createDelay(100);
 								continue;
 							}
 
 
 							if (terminalConfig_printHasCondition(transaction) && (keyPressedByUser == KBD_ENTER)) {
-								debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_CUSTOMER);
 								switch (printer_isExsitPaper()) {
 								case true:
-									debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+									LOG_MARK(LOG_MOD_CUSTOMER);
 									//====================================================================
 									uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
 									reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 									//=========================================================================================
 									transaction_sendConfirmationAfterReciept(transaction);
-									debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+									LOG_MARK(LOG_MOD_CUSTOMER);
 									//=========================================================================================
 									if (!transaction->testStatus) {
-										debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+										LOG_MARK(LOG_MOD_CUSTOMER);
 										reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 									}
 									//=========================================================================================
-									debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "terminal_checkIsThereAnyTransactionForSending(): %s", string_boolalpha(terminal_checkIsThereAnyTransactionForSending()));
+									LOG_DBG(LOG_MOD_CUSTOMER, "terminal_checkIsThereAnyTransactionForSending(): %s", string_boolalpha(terminal_checkIsThereAnyTransactionForSending()));
 									//=========================================================================================
 									return true;
 									break;
 								case false:
-									debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+									LOG_MARK(LOG_MOD_CUSTOMER);
 									uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
 									if (printer_isExsitPaper() == true) {
 										//=====================================================================================
 										uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
-										debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+										LOG_MARK(LOG_MOD_CUSTOMER);
 										//====================================================================
 										reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 										//=====================================================================================
 										transaction_sendConfirmationAfterReciept(transaction);
 										//=====================================================================================										
 										if (!transaction->testStatus) {
-											debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+											LOG_MARK(LOG_MOD_CUSTOMER);
 											reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 										}
 										//=====================================================================================
-										debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+										LOG_MARK(LOG_MOD_CUSTOMER);
 										return true;
 									}
 									break;
@@ -8618,43 +8618,43 @@ continue0220Transaction:
 							switch (transaction->cIsoMsgType) {
 							case isoNormalCharge:
 							case isoBillPayment:
-								debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_CUSTOMER);
 								reciept_printAfterTimeout(transaction);
 								break;
 							default:
-								debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_CUSTOMER);
 								break;
 							}
 						}
 						//=========================================================================================================
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						//=========================================================================================================
 						transaction_sendConfirmationAfterReciept(transaction);
 						//=========================================================================================================
 						screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLUE));
 						//=========================================================================================================
 						prePrintFlag = false; //fixed: print without amount
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 
 						return true;
 					}
 					break;
 					case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
 					{
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						showMessageBox(IDS_TRANSACTION_SUCCESSFULL, 0, MB_SUCCESSFULL, TOP, NULL);
 						switch (printer_isExsitPaper()) {
 						case true:
 						{
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							//=========================================================================================
 							uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
 							//=========================================================================================
 							reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							//=========================================================================================
 							transaction_sendConfirmationAfterReciept(transaction);
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							//=========================================================================================
 							if (!transaction->testStatus) {
 								reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
@@ -8665,11 +8665,11 @@ continue0220Transaction:
 						break;
 						case false:
 						{
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							//=====================================================================================================
 							uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
 							if (printer_isExsitPaper() == true) {
-								debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_CUSTOMER);
 								//=====================================================================================
 								uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
 								//=====================================================================================
@@ -8681,7 +8681,7 @@ continue0220Transaction:
 									reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 								}
 								//=====================================================================================
-								debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_CUSTOMER);
 								return true;
 							}
 						}
@@ -8702,7 +8702,7 @@ continue0220Transaction:
 				case false:
 				{
 					showMessageBox(IDS_TRANSACTION_SUCCESSFULL, 0, MB_SUCCESSFULL, TOP, NULL);
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 				}
 				break;
 				}
@@ -8714,23 +8714,23 @@ continue0220Transaction:
 		switch (ui_ShowBalance(transaction)) {
 		case true:
 		{
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			////lpTran->nPrintType = PRINT_TYPE_FULL;
 			switch (terminalConfig_getCustomerRecieptStatus()) {
 			case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
 			{
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 				//-----------------------------------------------------------------------------------------------------------------
 				if (transaction->cIsoMsgType == isoIsacoVerify) {
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					return true;
 				}
 				//-----------------------------------------------------------------------------------------------------------------
 				transaction_sendConfirmationAfterReciept(transaction);
 				//-----------------------------------------------------------------------------------------------------------------
 				if (terminalConfig_getMerchantRecieptStatus() && transaction_isFinancialType(transaction)) {
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 				}
 				//-----------------------------------------------------------------------------------------------------------------
@@ -8741,12 +8741,12 @@ continue0220Transaction:
 			break;
 			case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
 			{
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				if (printer_isExsitPaper() == false) {
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
 					if (printer_isExsitPaper() == true) {
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						//=========================================================================================================
 						uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
 						//=========================================================================================================
@@ -8757,14 +8757,14 @@ continue0220Transaction:
 						switch (terminalConfig_getMerchantRecieptStatus()) {
 						case SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ON:
 							reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							break;
 						}
 						return true;
 					}
 				}
 				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
 					reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 					//=============================================================================================================
@@ -8774,13 +8774,13 @@ continue0220Transaction:
 					case true:
 						switch (terminalConfig_getMerchantRecieptStatus()) {
 						case SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ON:
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 							break;
 						}
 						break;
 					case false:
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						break;
 					}
 					return true;
@@ -8792,7 +8792,7 @@ continue0220Transaction:
 		break;
 		case false:
 		{
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 		}
 		break;
 		}
@@ -8802,7 +8802,7 @@ continue0220Transaction:
 	//=============================================================================================================================
 	case false:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "transaction is not successful", NULL);
+		LOG_DBG(LOG_MOD_CUSTOMER, "transaction is not successful");
 		bool bPrint = false;
 		bool customerResponse = false;
 		displayBeepNotOk();
@@ -8813,7 +8813,7 @@ continue0220Transaction:
 		case isoIsacoFinancial:
 		case isoIsacoVerify:
 			transaction_saveIsacoTransaction(transaction);
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
@@ -8824,16 +8824,16 @@ continue0220Transaction:
 			case isoFuelStationInquiryTheLast10Transactions:
 			case isoFuelVerify:
 				bPrint = false;
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				break;
 			default:
 				bPrint = true;
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				break;
 			}
 			break;
 		case false:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			if (transaction->cIsoMsgType != isoOilSale
 				&&
 				transaction->cIsoMsgType != isoGasSale
@@ -8845,7 +8845,7 @@ continue0220Transaction:
 				&&
 				transaction->cIsoMsgType != isoFuelVerify
 				) {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				transaction_setOkLastTransaction();
 			}
 			break;
@@ -8855,19 +8855,19 @@ continue0220Transaction:
 			switch (transaction->cIsoMsgType) {
 			case isoFuelStationInquiryTheLast10Transactions:
 			case isoFuelVerify:
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				//customerResponse = ui_ShowCommunicationError(transaction->communicationError, false);
 				customerResponse = ui_showCommunicationErrorWithTimeout(transaction->communicationError, false, 2 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				bPrint = bPrint || customerResponse;				
 				return true;
 			break;
 
 			default:
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				//customerResponse = ui_ShowCommunicationError(transaction->communicationError, true);
 				customerResponse = ui_showCommunicationErrorWithTimeout(transaction->communicationError, true, 2 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				//bPrint = bPrint || customerResponse;
 				bPrint = true;
 				//if (customerResponse == false) {
@@ -8880,18 +8880,18 @@ continue0220Transaction:
 			switch (transaction->cIsoMsgType) {
 			case isoFuelStationInquiryTheLast10Transactions:
 			case isoFuelVerify:
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				//ui_ShowTransactionError2(transaction, false);
 				ui_showTransactionErrorWithTimeout(transaction, false, 2 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				bPrint = false;
 				return true;
 			break;
 			default:
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				//customerResponse = ui_ShowTransactionError2(transaction, true);
 				customerResponse = ui_showTransactionErrorWithTimeout(transaction, true, 2 SECONDS);
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				//bPrint = bPrint || customerResponse;
 				bPrint = true;
 				//if (customerResponse == false) {
@@ -8907,17 +8907,17 @@ continue0220Transaction:
 		//-------------------------------------------------------------------------------------------------------------------------
 		switch (transaction->cIsoMsgType) {
 		case isoQRGenerate:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			if (bPrint) {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 				printform_PrePrint_Failed_QR(transaction);
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 			}
 			break;
 
 		default:
 			if (bPrint) {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_CUSTOMER);
 
 				//if (printer_isExsitPaper() == false) {
 				//	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
@@ -8958,14 +8958,14 @@ continue0220Transaction:
 					switch (transaction->cIsoMsgType) {
 					case isoFuelStationInquiryTheLast10Transactions:
 					case isoFuelVerify:
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						return true;
 						break;
 					default:
 						uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						if (printform_PrintReceiptHeader(transaction) == true) {
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							printform_PrintTransactionFailed(transaction);
 						}
 						break;
@@ -8973,17 +8973,17 @@ continue0220Transaction:
 					break;
 				case false:
 					
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_CUSTOMER);
 					if (printer_isExsitPaper()) {
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
-						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_CUSTOMER);
 						if (printform_PrintReceiptHeader(transaction)) {
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 							printform_PrintTransactionFailed(transaction);
-							debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_CUSTOMER);
 						}
 					}
 					break;
@@ -8995,13 +8995,13 @@ continue0220Transaction:
 	}
 	break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_CUSTOMER);
 	return true;
 }
 //This is main function
 CustomerResult cust_Tashim_1(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_doSharing() 1", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 1");
 #endif
 	CustomerResult ret = CUSTOMER_OK;
     Transaction tran_info;
@@ -9132,10 +9132,10 @@ cleanup:
 
 CustomerResult customer_doSharing(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_doSharing() 1", "", "");
-	communicationPort_usb_string_send("customer_doSharing() 2, track2: ", customer_magneticCard_track2, "");
-	communicationPort_usb_string_send("customer_doSharing() 3, terminalId: ", project_jahadKala_getTerminalId(customer_magneticCard_track2), "");
-	communicationPort_usb_string_send("customer_doSharing() 4, merchantId: ", project_jahadKala_getMerchantId(customer_magneticCard_track2), "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 1");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 2, track2: %s", (const char*)(customer_magneticCard_track2));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 3, terminalId: %s", (const char*)(project_jahadKala_getTerminalId(customer_magneticCard_track2)));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 4, merchantId: %s", (const char*)(project_jahadKala_getMerchantId(customer_magneticCard_track2)));
 #endif
 	CustomerResult ret = CUSTOMER_OK;
 	Transaction transaction = {0};
@@ -9176,8 +9176,8 @@ CustomerResult customer_doSharing(void) {
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_doSharing() 5, transaction.terminalId: ", transaction.terminalId, "");
-	communicationPort_usb_string_send("customer_doSharing() 6, transaction.merchantId: ", transaction.merchantId, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 5, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 6, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 #endif
 	//----------------------------------------------------------------------------------------------------------------
 	if (!cust_CheckTransLimit(&transaction)) {
@@ -9202,8 +9202,8 @@ CustomerResult customer_doSharing(void) {
 		strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
 		strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("customer_doSharing() 4, transaction.terminalId: ", transaction.terminalId, "");
-		communicationPort_usb_string_send("customer_doSharing() 5, transaction.merchantId: ", transaction.merchantId, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 4, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 5, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 #endif
 	}
 	//----------------------------------------------------------------------------------------------------------------
@@ -10278,9 +10278,9 @@ bool checkConnection() {
 }
 CustomerResult testUnit_purchase(bool bWID, bool bPcPos) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER	
-	communicationPort_usb_string_send("testUnit_purchase() 1", "", "");
-	communicationPort_usb_int_sendAsDecimal("testUnit_purchase() 2, bWID: ", bWID, "");
-	communicationPort_usb_int_sendAsDecimal("testUnit_purchase() 3, bPcPos: ", bPcPos, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 1");
+	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 2, bWID: %d", (int)(bWID));
+	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 3, bPcPos: %d", (int)(bPcPos));
 #endif
 
 	CustomerResult ret = CUSTOMER_OK;
@@ -10316,8 +10316,8 @@ CustomerResult testUnit_purchase(bool bWID, bool bPcPos) {
 	//----------------------------------------------------------------------------------------------------------------
 #ifdef DEBUG_LEVEL_ON_CUSTOMER	
 
-	communicationPort_usb_string_send("testUnit_purchase() 4, transaction.terminalId: ", transaction.terminalId, "");
-	communicationPort_usb_string_send("testUnit_purchase() 5, transaction.merchantId: ", transaction.merchantId, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 4, transaction.terminalId: %s", (const char*)(transaction.terminalId));
+	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 5, transaction.merchantId: %s", (const char*)(transaction.merchantId));
 
 #endif
 	if (!checkConnection()) {

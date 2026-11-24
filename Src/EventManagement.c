@@ -23,8 +23,8 @@ void displayStringOnLcd(char* inputString, int xCoordinate, int yCoordinate) {
 }
 void displayToUserThisVersionIsDebug() {
 #ifndef RELEASE
-	communicationPort_usb_open();
-	communicationPort_usb_string_send("Com USB has been opened", "", ",");
+	LOG_INIT();
+	LOG_DBG(LOG_MOD_APP, "Com USB has been opened,");
 	screen_clear();
 	//-----------------------------------------------------------------------------------------------------------------------------
 	screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_YELLOW_GREEN));
@@ -87,7 +87,7 @@ void eventManagement_manageAllEvents() {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 		char i;
 		for (i = 0; i < ARRAY_LENGTH(terminalInformation); i++) {
-			communicationPort_usb_integerArray_sendElementAsDecimal("terminalInformation[", i, "]: ", terminalInformation[i], ", ");
+			LOG_DBG(LOG_MOD_APP, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminalInformation[i]));
 		}
 #endif
 		//=========================================================================================================================
@@ -476,12 +476,11 @@ int eventManagement_detectHasTimersBeenTimedout(char* outputString, char* inputS
 			break;
 		}
 		//============================================================================================================================================
-		(SysSleep(NULL) > 0)
-			?
-			debug_sendToPort(DEBUG_LEVEL_ON_BATTERY_VALUE, __FILE__, __func__, __LINE__, "System was in sleep mode and successfully waked up", NULL)
-			:
-			debug_sendToPort(DEBUG_LEVEL_ON_BATTERY_VALUE, __FILE__, __func__, __LINE__, "System can't go to in sleep mode", NULL)
-			;
+		if (SysSleep(NULL) > 0) {
+			LOG_DBG(LOG_MOD_BATTERY, "System was in sleep mode and successfully waked up");
+		} else {
+			LOG_DBG(LOG_MOD_BATTERY, "System can't go to in sleep mode");
+		}
 		//============================================================================================================================================
 		magneticCardReader_open();
 		m_ForceDisconnect = true;
@@ -607,7 +606,7 @@ int eventManagement_detectkeyPressed(char* outputString, char* inputString) {
 }
 //main function
 int eventManagement_detectTimeToGettingSharing_1(char* outputString, char* inputString) {
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_EVENT);
 
 	DateTime dateTime = { 0 };
 	char dateTimeStringInFormatMMDDHHMM[8 + 1] = { 0 };
@@ -668,14 +667,14 @@ int eventManagement_detectTimeToGettingSharing_1(char* outputString, char* input
 }
 //2.314 version for p001 changes
 int eventManagement_detectTimeToGettingSharing(char* outputString, char* inputString) {
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_EVENT);
 	//Added by Moslehi on 1402/11/06 friday=========================================================================================================================
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.configurationServer.todayTryCount: %d", terminalConfig.configurationServer.todayTryCount);
+	LOG_DBG(LOG_MOD_EVENT, "terminalConfig.configurationServer.todayTryCount: %d", terminalConfig.configurationServer.todayTryCount);
 	switch (terminal_hasBusinessId()) {
 	case false:
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_EVENT);
 		menu_terminalConfig_changeBusinessId();
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_EVENT);
 		break;
 	case true:
 		break;
@@ -737,7 +736,7 @@ int eventManagement_detectTimeToGettingSharing(char* outputString, char* inputSt
 	return 0;
 }
 int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* outputString, char* inputString) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__,NULL, "terminalConfig.configUpdateDateTime: %s",terminalConfig.configUpdateDateTime);
+	LOG_DBG(LOG_MOD_TMS, "terminalConfig.configUpdateDateTime: %s", terminalConfig.configUpdateDateTime);
 	if (m_managementCenter.updateStatus) {
 	
 		DateTime currentDateTime = { 0 };
@@ -754,15 +753,15 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* ou
 #ifndef _CFG_TST
 		if ((*terminalConfig.configUpdateDateTime == '\0') || (strcmp(dateTime, terminalConfig.configUpdateDateTime) >= 0)) {
 			bool bRes = terminal_connectToTms();
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "bRes: %s", string_boolalpha(bRes));
+			LOG_DBG(LOG_MOD_TMS, "bRes: %s", string_boolalpha(bRes));
 			if (!bRes) {
 				char mDay[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
 				if ((dateTime_getYear(&currentDateTime) % 4) == 0) {
-					debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_TMS);
 					mDay[1] = 29;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TMS);
 				dateTime_setHours(&currentDateTime, dateTime_getHours(&currentDateTime) + 4);//currentDateTime.hour += 4;
 				dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, &terminalConfig.configUpdateDateTime);
 
@@ -834,7 +833,7 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter(char* outp
 	return tms_connect(false);
 }
 int eventManagement_detectTimeConnectToConfigurationServer_1(char* outputString, char* inputString) {
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_EVENT);
 	//--------------------------------------------------------------------------------------------------------------------
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
@@ -885,7 +884,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_1(char* outputString,
 	return result ? 0 : -1;
 }
 int eventManagement_detectTimeConnectToConfigurationServer_2(char* outputString, char* inputString) {
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_EVENT);
 	//--------------------------------------------------------------------------------------------------------------------
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
@@ -952,21 +951,21 @@ int eventManagement_detectTimeConnectToConfigurationServer_33333333(char* output
 	//--------------------------------------------------------------------------------------------------------------------
 	switch (terminal_hasBusinessId()) {
 	case false:
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_EVENT);
 		menu_terminalConfig_changeBusinessId();
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_EVENT);
 		break;
 	case true:
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_EVENT);
 		//--------------------------------------------------------------------------------------------------------------------
 		bool firstTimeStatus = terminalConfig_configurationServer_isTheFirstTime();
-		debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
+		LOG_DBG(LOG_MOD_TMS, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
 		//--------------------------------------------------------------------------------------------------------------------
 		if (firstTimeStatus
 			||
 			(result = terminalConfig_configurationServer_isItTimeToConnect(&currentDateTime, firstTimeStatus)) == true) {
 			int ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+			LOG_DBG(LOG_MOD_TMS, "ret: %d", ret);
 			terminalConfig_saveFile();
 			terminal_saveManagement();
 			//--------------------------------------------------------------------------------------------------------------------
@@ -1018,22 +1017,29 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 	//dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//--------------------------------------------------------------------------------------------------------------------
 	switch (terminal_hasBusinessId()) {
-	case false:
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "-------------------------------------------------------------", NULL);
-		menu_terminalConfig_changeBusinessId();
-		terminalConfig_configurationServer_setNextDateTimeToSchedule();
-		terminalConfig_configurationServer_setNeedToConnectToday(false);
-		terminalConfig_saveFile();
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "-------------------------------------------------------------", NULL);
+	case false: {
+		static bool s_autoConfigTried = false;
+		if (!s_autoConfigTried) {
+			s_autoConfigTried = true;
+			LOG_INFO(LOG_MOD_APP, "No TID/MID yet -> running one-shot initial 0800 config");
+			menu_terminalConfig_changeBusinessId();
+			terminalConfig_configurationServer_setNextDateTimeToSchedule();
+			terminalConfig_configurationServer_setNeedToConnectToday(false);
+			terminalConfig_saveFile();
+			if (!terminal_hasBusinessId()) {
+				LOG_WARN(LOG_MOD_APP, "Initial config failed; loop paused so you can configure WiFi/GPRS/LAN from menu");
+			}
+		}
 		break;
+	}
 	case true:
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "-------------------------------------------------------------", NULL);
+		LOG_DBG(LOG_MOD_EVENT, "-------------------------------------------------------------");
 		//--------------------------------------------------------------------------------------------------------------------
 		bool firstTimeStatus = terminalConfig_configurationServer_isTheFirstTime();
 		if (string_hasContent(inputString)) {
 			firstTimeStatus = (strcmp(inputString, "{firstTimeStatus: true}") == 0);
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
+		LOG_DBG(LOG_MOD_EVENT, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
 		//--------------------------------------------------------------------------------------------------------------------
 		DateTime currentDateTime = { 0 };
 		terminal_getDateTime(&currentDateTime);
@@ -1042,7 +1048,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 		dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 		if ((result = terminalConfig_configurationServer_isItTimeToConnect(&currentDateTime, firstTimeStatus)) == true) {
 			int ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-			debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+			LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
 			terminalConfig_saveFile();
 			terminal_saveManagement();
 			//--------------------------------------------------------------------------------------------------------------------
@@ -1052,7 +1058,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 			if (terminalConfig_getSubLengthBusinessId() > 0) {
 				ManagementCenter m = m_managementCenter;//V2.3.61
 				ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-				debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+				LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
 				m_managementCenter = m;//V2.3.61
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminalConfig_saveFile();//V2.3.61
@@ -1060,7 +1066,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 			if (terminalConfig.menuStatus[8] == MENU_STATUS_SHARING_ACTIVE) {
 				ManagementCenter m = m_managementCenter;//V2.3.61
 				ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-				debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+				LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
 				m_managementCenter = m;
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminalConfig_saveFile();
@@ -1086,7 +1092,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 			ret ? Reboot() : NULL;
 			//=====================================================================================================================
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "-------------------------------------------------------------", NULL);
+		LOG_DBG(LOG_MOD_EVENT, "-------------------------------------------------------------");
 		break;
 	}
 
@@ -1098,11 +1104,11 @@ int eventManagement_detectTimeToDownloadApplication(char* outputString, char* in
 	bool resultOfConnectingToTms = false;
 	if (m_managementCenter.updateStatus) {
 		resultOfConnectingToTms = terminal_connectToTmsAndDownloadingAndInstalling();
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "resultOfConnectingToTms: %s", string_boolalpha(resultOfConnectingToTms));
+		LOG_DBG(LOG_MOD_EVENT, "resultOfConnectingToTms: %s", string_boolalpha(resultOfConnectingToTms));
 		terminal_saveManagement();
 		terminalConfig_saveFile();
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "resultOfConnectingToTms: %s", string_boolalpha(resultOfConnectingToTms));
+	LOG_DBG(LOG_MOD_EVENT, "resultOfConnectingToTms: %s", string_boolalpha(resultOfConnectingToTms));
 	return 0;
 
 	
@@ -1403,7 +1409,7 @@ int onSleepWifi(void) {
 
 	WifiClose();
 	iRet = WifiOpen();
-	debug_sendToPort(DEBUG_LEVEL_ON_WIFI_VALUE, __FILE__, __func__, __LINE__, "onSleepWifi() 1, ", "iRet: %d", iRet);
+	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 1, iRet: %d", iRet);
 
 
 
@@ -1429,7 +1435,7 @@ int onSleepWifi(void) {
 	}
 
 	iRet = WifiConnect(&aps, &WifiParam);
-	debug_sendToPort(DEBUG_LEVEL_ON_WIFI_VALUE, __FILE__, __func__, __LINE__, "onSleepWifi() 2, ", "iRet: %d", iRet);
+	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 2, iRet: %d", iRet);
 	if (iRet != SUCCESSFULL) {
 		showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
 		WifiClose();

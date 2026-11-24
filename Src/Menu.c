@@ -332,7 +332,7 @@ void menu_showCustomerMenuAfterGettingCardTrack2(char* inputMagneticCardTrack2) 
 	_netConnect2Management = 0;//danger
 	strcpy(customer_magneticCard_track2, inputMagneticCardTrack2);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("customer_magneticCard_track2: ", customer_magneticCard_track2, "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "customer_magneticCard_track2: %s", (const char*)(customer_magneticCard_track2));
 #endif
 	menu_customer_showMenu();
 	magneticCardReader_readWithoutWaitting(NULL);
@@ -366,7 +366,7 @@ MenuFunction menu_showCustomerMenuBeforeGettingCardTrack2() {
 //=================================================================================================================================
 MenuFunction menu_customer_doNormalSharing1(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("menu_customer_doNormalSharing1()", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing1()");
 #endif
 	_discountIndex = 1;
 	_nOriginalAmount = 0;
@@ -377,7 +377,7 @@ MenuFunction menu_customer_doNormalSharing1(void) {
 }
 MenuFunction menu_customer_doNormalSharing2(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("menu_customer_doNormalSharing2()", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing2()");
 #endif
 	_discountIndex = 2;
 	_nOriginalAmount = 0;
@@ -388,7 +388,7 @@ MenuFunction menu_customer_doNormalSharing2(void) {
 }
 MenuFunction menu_customer_doNormalSharing3(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("menu_customer_doNormalSharing3()", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing3()");
 #endif
 	_discountIndex = 3;
 	_nOriginalAmount = 0;
@@ -399,7 +399,7 @@ MenuFunction menu_customer_doNormalSharing3(void) {
 }
 MenuFunction menu_customer_doNormalSharing4(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("menu_customer_doNormalSharing4()", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing4()");
 #endif
 	_discountIndex = 4;
 	_nOriginalAmount = 0;
@@ -410,7 +410,7 @@ MenuFunction menu_customer_doNormalSharing4(void) {
 }
 MenuFunction menu_customer_doNormalSharing5(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("menu_customer_doNormalSharing5()", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing5()");
 #endif
 	_discountIndex = 5;
 	_nOriginalAmount = 0;
@@ -653,9 +653,9 @@ MenuFunction menu_customer_showMenu(void) {
 		ui_showTerminalHasNoConfig();
 		switch (terminal_hasBusinessId()) {
 		case false:
-			debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_EVENT);
 			menu_terminalConfig_changeBusinessId();
-			debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_EVENT);
 			break;
 		case true:
 			break;
@@ -1354,7 +1354,7 @@ MenuFunction menu_test(void) {
 	bool bRes=true;
 	if (terminal_checkIsThereAnyTransactionForSending()) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("menu_terminalConfig_changeBusinessId() 1-3", "", "");
+		LOG_DBG(LOG_MOD_TERM_CHG, "menu_terminalConfig_changeBusinessId() 1-3");
 #endif
 		int i;
 		bRes = false;
@@ -1437,12 +1437,12 @@ MenuFunction menu_customer_purchaseNormal(void) {
 MenuFunction menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
 	MenuFunction menuFunction = MF_EXIT_ALL;
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() customer_magneticCard_track2: ", customer_magneticCard_track2, "");
-	communicationPort_usb_int_sendAsDecimal("menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[0].uName): ", strlen(terminalConfig.sharings[0].uName), "");
-	communicationPort_usb_int_sendAsDecimal("menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[1].uName): ", strlen(terminalConfig.sharings[1].uName), "");
-	communicationPort_usb_int_sendAsDecimal("menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[2].uName): ", strlen(terminalConfig.sharings[2].uName), "");
-	communicationPort_usb_int_sendAsDecimal("menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[3].uName): ", strlen(terminalConfig.sharings[3].uName), "");
-	communicationPort_usb_int_sendAsDecimal("menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[4].uName): ", strlen(terminalConfig.sharings[4].uName), "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() customer_magneticCard_track2: %s", (const char*)(customer_magneticCard_track2));
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[0].uName): %d", (int)(strlen(terminalConfig.sharings[0].uName)));
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[1].uName): %d", (int)(strlen(terminalConfig.sharings[1].uName)));
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[2].uName): %d", (int)(strlen(terminalConfig.sharings[2].uName)));
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[3].uName): %d", (int)(strlen(terminalConfig.sharings[3].uName)));
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[4].uName): %d", (int)(strlen(terminalConfig.sharings[4].uName)));
 #endif
 
 	if (strlen(customer_magneticCard_track2) == 0) {
@@ -1450,89 +1450,89 @@ MenuFunction menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
 		ui_ShowSwipeMagnet();
 		if (!magneticCardReader_read(customer_magneticCard_track2)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 1", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 1");
 #endif
 			return menuFunction;
 		}
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-	communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 2", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 2");
 #endif
 	if (project_jahadKala_isThisCardTrack2(customer_magneticCard_track2) == false) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-		communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 3", "", "");
+		LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 3");
 #endif
 		if (strlen(terminalConfig.sharings[0].uName) != 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 4", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 4");
 #endif
 			menuFunction = menu_customer_doNormalSharing1();
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 5", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 5");
 #endif
 			return menuFunction;
 		}
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-		communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 6", "", "");
+		LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 6");
 #endif
 		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_0)) == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 7", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 7");
 #endif
 			if (strlen(terminalConfig.sharings[1].uName) != 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 8", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 8");
 #endif
 				menuFunction = menu_customer_doNormalSharing2();
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 9", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 9");
 #endif
 				return menuFunction;
 			}
 		}
 		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1)) == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 10", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 10");
 #endif
 			if (strlen(terminalConfig.sharings[2].uName) != 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 11", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 11");
 #endif
 				menuFunction = menu_customer_doNormalSharing3();
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 12", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 12");
 #endif
 				return menuFunction;
 			}
 		}
 		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2)) == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 13", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 13");
 #endif
 			if (strlen(terminalConfig.sharings[3].uName) != 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 14", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 14");
 #endif
 				menuFunction = menu_customer_doNormalSharing4();
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 15", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 15");
 #endif
 				return menuFunction  ;
 			}
 		}
 		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_3)) == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 16", "", "");
+			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 16");
 #endif
 			if (strlen(terminalConfig.sharings[4].uName) != 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 17", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 17");
 #endif
 				menuFunction = menu_customer_doNormalSharing5();
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 18", "", "");
+				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 18");
 #endif
 				return menuFunction;
 			}
@@ -1540,7 +1540,7 @@ MenuFunction menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
 	}
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-	communicationPort_usb_string_send("menu_customer_jahadKala_sharingWithMultiBusinessId() 19", "", "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 19");
 #endif
 	return menuFunction;
 }
@@ -2655,7 +2655,7 @@ MenuFunction menu_ShowCustomer_DirectCharge_Type(char * i_Amount) {
 	memset(g_DirectChargeAmount, 0, sizeof(g_DirectChargeAmount));
 	strncpy(g_DirectChargeAmount, i_Amount, strlen(i_Amount) + 1);
 	strcat(g_DirectChargeMobileNo, "n");
-	communicationPort_usb_int_sendAsDecimal("g_TopUptype", g_TopUptype, "");
+	LOG_DBG(LOG_MOD_TERM_CHG, "g_TopUptype%d", (int)(g_TopUptype));
 	switch (customer_directCharge(g_TopUptype, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:
 		return MF_EXIT_ALL;
@@ -2893,7 +2893,7 @@ MenuFunction menu_transaction_getReportByNumber(void) {
 }
 
 MenuFunction menu_transaction_getReportByDateTime(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	//terminal_showTransactionbyDate();
 	MenuFunction res = MF_EXIT;
 	Menu* reportsByDateTimeMenu;
@@ -2902,7 +2902,7 @@ MenuFunction menu_transaction_getReportByDateTime(void) {
 
 
 	if (!ui_getMerchantIdAndTerminalIdFromUser(reportTerminalID, reportMerchantID, 0x00)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return res;
 	}
 
@@ -2915,22 +2915,22 @@ MenuFunction menu_transaction_getReportByDateTime(void) {
 		char eTime[5 + 1] = { 0 };
 
 	GettingDateTime:
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		//============================================================================================================
 		if (!ui_GetShamsiDate(&reportStartDate, IDS_NULL, IDS_MERCHANT_REPORTSARTDATE)) {
 			return res;
 		}
 		if (!ui_GetShamsiTime(&reportStartTime, IDS_NULL, IDS_MERCHANT_REPORTSARTTIME)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERMINAL);
 			return res;
 		}
 		//============================================================================================================
 		if (!ui_GetShamsiDate(&reportEndDate, IDS_NULL, IDS_MERCHANT_REPORTENDDATE)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERMINAL);
 			return res;
 		}
 		if (!ui_GetShamsiTime(&reportEndTime, IDS_NULL, IDS_MERCHANT_REPORTENDTIME)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERMINAL);
 			return res;
 		}
 		//============================================================================================================
@@ -2941,7 +2941,7 @@ MenuFunction menu_transaction_getReportByDateTime(void) {
 			dateTime_convertDateToString(&reportEndDate, eDate);
 
 			if (strcmp(sDate, eDate) > 0) {//check for date
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TERMINAL);
 				uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_UI_WRONG_TIMEPERIOD, IDS_PPP_ERR_HOST_UNREACHABLE2);
 				goto GettingDateTime;
 			}
@@ -2954,7 +2954,7 @@ MenuFunction menu_transaction_getReportByDateTime(void) {
 			dateTime_convertTimeToString(&reportEndTime, eTime);
 
 			if ((strcmp(sDate, eDate) == 0) && (strcmp(sTime, eTime) > 0)) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TERMINAL);
 				uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_UI_WRONG_TIMEPERIOD, IDS_PPP_ERR_HOST_UNREACHABLE2);
 				goto GettingDateTime;
 			}
@@ -3339,7 +3339,7 @@ MenuFunction menu2_Get_Multi_Merchant(void) {
 	return MF_EXIT;
 }
 int menu_terminalConfig_changeBusinessId(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERM_CHG);
 	
 	bool bRes = true;
 	//bool res_ResetShift = false;
@@ -3373,24 +3373,24 @@ int menu_terminalConfig_changeBusinessId(void) {
 	//================================================================================================
 	strcpy(szTerminalID, terminalConfig_getMainTerminalId());
 	strcpy(szMerchantID, terminalConfig_getMainMerchantId());
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "szMerchantID: %s", szMerchantID);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "szMerchantID: %s", szTerminalID);
+	LOG_DBG(LOG_MOD_TERM_CHG, "szMerchantID: %s", szMerchantID);
+	LOG_DBG(LOG_MOD_TERM_CHG, "szMerchantID: %s", szTerminalID);
 	//================================================================================================
 	if (connectionType == CONNECTION_TYPE_HDLC) {
 		int counter = 1;
 		int ret = false;
 		do {			
 			ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, true);
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+			LOG_DBG(LOG_MOD_TERM_CHG, "ret: %d", ret);
 			if (ret == true) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TERM_CHG);
 				break;
 			}
 			counter++;
 
 		} while (counter < 1);
 		if (ret == false) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 			_netConnect2Management = 0;
 			screen_clear();
 			return MF_EXIT;
@@ -3398,9 +3398,9 @@ int menu_terminalConfig_changeBusinessId(void) {
 	}
 	else {
 				ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, true);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+		LOG_DBG(LOG_MOD_TERM_CHG, "ret: %d", ret);
 		if (!ret) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERM_CHG);
 			_netConnect2Management = 0;//danger
 			screen_clear();
 			return MF_EXIT;
@@ -3413,10 +3413,10 @@ int menu_terminalConfig_changeBusinessId(void) {
 	}
 	//=============================================================================================================================
 	if (ret == 0x02) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERM_CHG);
 		bUpdated = true;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "bUpdated: %d", bUpdated);
+	LOG_DBG(LOG_MOD_TERM_CHG, "bUpdated: %d", bUpdated);
 	//=============================================================================================================================
 	newConnectionType = terminalConfig_getConnectionType();
 	terminalConfig_setConnectionType(connectionType);
@@ -3483,18 +3483,18 @@ int menu_terminalConfig_changeBusinessId(void) {
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		memset(outputString, 0, sizeof(outputString));
 		terminalConfig_toStringMainBusinessId(outputString);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig_getMainTerminalId(): %s", outputString);
+		LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getMainTerminalId(): %s", outputString);
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		memset(outputString, 0, sizeof(outputString));
 		terminalConfig_toStringChargeBusinessId(outputString);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig_getChargeTerminalId(): %s", outputString);
+		LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getChargeTerminalId(): %s", outputString);
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if (terminalConfig_getSubLengthBusinessId() > 0) {
 			int i;
 			for (i = 0; i < terminalConfig_getTotalSubLengthBusinessId(); i++) {
 				memset(outputString, 0, sizeof(outputString));
 				terminalConfig_toStringSubBusinessId(outputString, i);
-				debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, "businessId.sub[%d]: %s", i, outputString);
+				LOG_DBG(LOG_MOD_TERM_CHG, "businessId.sub[%d]: %s", i, outputString);
 			}
 		}
 		//-------------------------------------------------------------------------------------------------------------------------------------------
@@ -4986,7 +4986,7 @@ MenuFunction menu_changeSystemDateTime(void) {
 	//if (ui_setSystemDateTime()) {
 	//	terminalConfig_saveFile();
 	//}
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "test", NULL);
+	LOG_DBG(LOG_MOD_EVENT, "test");
 	eventManagement_detectTimeConnectToConfigurationServer(NULL, "{firstTimeStatus: true}");
 	return MF_EXIT;
 }

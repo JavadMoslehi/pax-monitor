@@ -371,12 +371,12 @@ bool project_noorInstitute_parse() {
 	//=========================================================================
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("algorithmTypeForNoorInstitute.status: ", projectOfNoorInstitute.status, "");
-	communicationPort_usb_int_sendAsDecimal("algorithmTypeForNoorInstitute.type: ", projectOfNoorInstitute.type, "");
-	communicationPort_usb_int_sendAsDecimal("algorithmTypeForNoorInstitute.numberOfBins: ", projectOfNoorInstitute.numberOfBins, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmTypeForNoorInstitute.status: %d", (int)(projectOfNoorInstitute.status));
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmTypeForNoorInstitute.type: %d", (int)(projectOfNoorInstitute.type));
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmTypeForNoorInstitute.numberOfBins: %d", (int)(projectOfNoorInstitute.numberOfBins));
 	int k = 0;
 	for (k = 0; k < (projectOfNoorInstitute.numberOfBins); k++) {
-		communicationPort_usb_stringArray_sendElement("algorithmTypeForNoorInstitute.data[", k, "]: ", projectOfNoorInstitute.data[k], "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "algorithmTypeForNoorInstitute.data[%d]: %s", (int)(k), (const char*)(projectOfNoorInstitute.data[k]));
 	}
 #endif 
 
@@ -445,9 +445,9 @@ bool project_fuel_parse() {
 	//=========================================================================
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("projectOfFuel.status: ", projectOfFuel.status, ", ");
-	communicationPort_usb_int_sendAsDecimal("projectOfFuel.type: ", projectOfFuel.type, ", ");
-	communicationPort_usb_string_send("projectOfFuel.nozzleNumber: ", projectOfFuel.nozzleNumber, ", ");
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfFuel.status: %d, ", (int)(projectOfFuel.status));
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfFuel.type: %d, ", (int)(projectOfFuel.type));
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfFuel.nozzleNumber: %s, ", (const char*)(projectOfFuel.nozzleNumber));
 #endif
 
 	//=========================================================================
@@ -516,10 +516,10 @@ bool project_bakery_parse() {
 	//=========================================================================
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("projectOfBakery.status: ", projectOfBakery.status, ", ");
-	communicationPort_usb_int_sendAsDecimal("projectOfBakery.type: ", projectOfBakery.type, ", ");
-	communicationPort_usb_int_sendAsDecimal("projectOfBakery.turnStatus: ", projectOfBakery.turnStatus, ", ");
-	communicationPort_usb_int_sendAsDecimal("projectOfBakery.currentTurn: ", projectOfBakery.currentTurn, ", ");
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfBakery.status: %d, ", (int)(projectOfBakery.status));
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfBakery.type: %d, ", (int)(projectOfBakery.type));
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfBakery.turnStatus: %d, ", (int)(projectOfBakery.turnStatus));
+	LOG_DBG(LOG_MOD_CUSTOMER, "projectOfBakery.currentTurn: %d, ", (int)(projectOfBakery.currentTurn));
 #endif 
 
 	//=========================================================================
@@ -709,8 +709,8 @@ bool project_purchaseWithConstantLengthId_parse() {
 	//=========================================================================================================
 	
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_string_send("algorithmType: ", algorithmType, "");
-	communicationPort_usb_string_send("algorithmData: ", algorithmData, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmType: %s", (const char*)(algorithmType));
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmData: %s", (const char*)(algorithmData));
 #endif
 	//=========================================================================================================
 	int algorithmTypeValue = atoi(algorithmType);
@@ -759,7 +759,7 @@ bool project_termeCard_loadFile() {
 bool project_termeCard_parse() {
 
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	communicationPort_usb_string_send("Entrance to project_termeCard_parse()", "", "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "Entrance to project_termeCard_parse()");
 #endif
 
 	char algorithmType[10] = { 0 };
@@ -781,8 +781,8 @@ bool project_termeCard_parse() {
 	//=========================================================================================================
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_string_send("algorithmType: ", algorithmType, "");
-	communicationPort_usb_string_send("algorithmData: ", algorithmData, "");
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmType: %s", (const char*)(algorithmType));
+	LOG_DBG(LOG_MOD_CUSTOMER, "algorithmData: %s", (const char*)(algorithmData));
 #endif
 	//=========================================================================================================
 	int algorithmTypeValue = atoi(algorithmType);
@@ -1029,7 +1029,7 @@ bool project_jahadKala_isThisCardTrack2(const char* inputTrack2) {
 			for (i = 0; i < project_jahadKala_getCountOfCardPan(); i++) {
 				if (strncmp(inputTrack2, project_jahadKala_getCardPanByIndex(i), strlen(project_jahadKala_getCardPanByIndex(i))) == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER 
-					communicationPort_usb_string_send("project_jahadKala_isThisCardTrack2() cardPan found", "", "");
+					LOG_DBG(LOG_MOD_CUSTOMER, "project_jahadKala_isThisCardTrack2() cardPan found");
 #endif
 					return true;
 				}
@@ -1048,7 +1048,7 @@ const char* project_jahadKala_getTerminalId(const char* const inputTrack2) {
 		for ( i = 0; i < project_jahadKala_getCountOfCardPan(); i++) {
 			if (strncmp(inputTrack2, projectOfJahadKala.cardPan[i], strlen(projectOfJahadKala.cardPan[i])) == 0) {
 #ifdef  DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_stringArray_sendElement("project_jahadKala_getTerminalId(), terminalConfig_getSubTerminalId(", i, "): ", terminalConfig_getSubTerminalId(i), "");
+				LOG_DBG(LOG_MOD_CUSTOMER, "project_jahadKala_getTerminalId(), terminalConfig_getSubTerminalId(%d): %s", (int)(i), (const char*)(terminalConfig_getSubTerminalId(i)));
 #endif
 				return (const char* const)terminalConfig_getSubTerminalId(i);
 			}
@@ -1102,8 +1102,8 @@ bool project_jahadKala_parse() {
 		strcpy(algorithmData, terminalConfig.additionalData + strlen(algorithmType) + strlen("|"));
 		//=============================================================================================
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("algorithmType: ", algorithmType, "");
-		communicationPort_usb_string_send("algorithmData: ", algorithmData, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "algorithmType: %s", (const char*)(algorithmType));
+		LOG_DBG(LOG_MOD_CUSTOMER, "algorithmData: %s", (const char*)(algorithmData));
 #endif	
 	}
 	//=============================================================================================
@@ -1113,7 +1113,7 @@ bool project_jahadKala_parse() {
 		memset(outputString, 0, sizeof(outputString));
 		jahadKala_setCountOfCardPan(&projectOfJahadKala, string_splittedCountsByString(algorithmData, "|"));
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_int_sendAsDecimal("projectOfJahadKala.countOfCardPan: ", jahadKala_getCountOfCardPan(&projectOfJahadKala), "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "projectOfJahadKala.countOfCardPan: %d", (int)(jahadKala_getCountOfCardPan(&projectOfJahadKala)));
 #endif	
 		int i = 0;
 		for (i = 0; i < jahadKala_getCountOfCardPan(&projectOfJahadKala); i++){
@@ -1125,7 +1125,7 @@ bool project_jahadKala_parse() {
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		for (i = 0; i < jahadKala_getCountOfCardPan(&projectOfJahadKala); i++) {
-			communicationPort_usb_stringArray_sendElement("projectOfJahadKala.cardBin[", i, "]: ", jahadKala_getCardPan(&projectOfJahadKala, i), "");
+			LOG_DBG(LOG_MOD_CUSTOMER, "projectOfJahadKala.cardBin[%d]: %s", (int)(i), (const char*)(jahadKala_getCardPan(&projectOfJahadKala, i)));
 		}
 #endif
 	}
@@ -1209,7 +1209,7 @@ bool project_kishLoverFirstMarket_parse() {
 	if (atoi(algorithmType) != 0) {
 		kishLoverFirstMarket_setStatus(&kishLoverFirstMarket, true);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("algorithmType: ", algorithmType, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "algorithmType: %s", (const char*)(algorithmType));
 #endif
 
 	}
@@ -1293,7 +1293,7 @@ bool project_kishLoverSecondMarket_parse() {
 	if (atoi(algorithmType) != 0) {
 		kishLoverSecondMarket_setStatus(&kishLoverSecondMarket, true);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("algorithmType: ", algorithmType, "");
+		LOG_DBG(LOG_MOD_CUSTOMER, "algorithmType: %s", (const char*)(algorithmType));
 #endif
 	}
 	else {

@@ -100,7 +100,7 @@ bool dateTime_isSolarYearLeapOrNot(int inputSolarYear);
 int dateTime_getLeftDaysToEndOfSolarYear(DateTime *solarDateTime);
 int dateTime_getSpentDaysFromStartOfSolarYear(DateTime *solarDateTime);
 void dateTime_copyTimeFromGregorianToPersian(const DateTime *gregorianDateTime, DateTime *persianDateTime);
-void dateTime_debug(bool debugLevel, char* file, char* function, long line, char* title, DateTime* thisDateTime);
+void dateTime_debug(bool debugLevel, const char* file, const char* function, long line, const char* title, const DateTime* thisDateTime);
 void dateTime_convertDateFromGregorianToPersian(DateTime *outputPersianDateTime, const DateTime *inputGregorianDateTime);
 void dateTime_convertDateFromPersianToGregorian(DateTime* outputGregorianDateTime,const DateTime* inputPersianDateTime);
 int dateTime_compare(DateTime* dateTime1Address, DateTime* dateTime2Address);

@@ -5,11 +5,11 @@ FileManagement* fileManagement_createFile(char* fileName) {
 	strcpy(fileManagement->fileName, fileName);
 	fileManagement->fileHandle = open(fileName, O_RDWR | O_CREATE);
 	if (fileManagement->fileHandle >= 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s created successfully", fileName);
+		LOG_DBG(LOG_MOD_FILE, "file %s created successfully", fileName);
 		return fileManagement;		
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s did not create successfully", fileName);
+		LOG_DBG(LOG_MOD_FILE, "file %s did not create successfully", fileName);
 		free(fileManagement);
 		return NULL;
 	}
@@ -19,23 +19,23 @@ FileManagement* fileManagement_openFile(char* fileName) {
 	strcpy(fileManagement->fileName, fileName);
 	fileManagement->fileHandle = open(fileName, O_RDWR);
 	if (fileManagement->fileHandle >= 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s opened successfully", fileName);
+		LOG_DBG(LOG_MOD_FILE, "file %s opened successfully", fileName);
 
 		return fileManagement;
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s did not open successfully", fileName);
+		LOG_DBG(LOG_MOD_FILE, "file %s did not open successfully", fileName);
 		free(fileManagement);
 		return NULL;
 	}
 }
 
 void fileManagement_closeFile(FileManagement* thisFileManagement) {
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	if (thisFileManagement) {
 		close(thisFileManagement->fileHandle);
 		free(thisFileManagement);
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s closed successfully", thisFileManagement->fileName);
+		LOG_DBG(LOG_MOD_FILE, "file %s closed successfully", thisFileManagement->fileName);
 	}
 }
 long fileManagement_getOffset(DirectionOfMoveInFile directionOfMoveInFile, long numberOfBytes) {
@@ -201,23 +201,23 @@ bool fileManagement_saveTransactionObjectWithoutPassword(FileManagement* fileMan
 	bool bRes;
 	Transaction transaction = { 0 };
 	char szPin[16 + 1] = { 0 };
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	strcpy(szPin, inputTransaction->encryptedPin1);
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	memset(inputTransaction->encryptedPin1, 0, sizeof(inputTransaction->encryptedPin1));
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	strcpy(inputTransaction->encryptedPin1, "xxxxxxxxxxxxxxxx");
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	memcpy(&transaction, inputTransaction, sizeof(Transaction));
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	//========================================================================================================
 	bRes = write(fileManagement->fileHandle, (unsigned char *)&transaction, sizeof(transaction));
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "transaction wrote successfullty in ", "%s", fileManagement->fileName);
+	LOG_DBG(LOG_MOD_FILE, "transaction wrote successfullty in %s", fileManagement->fileName);
 	//========================================================================================================
 	memset(inputTransaction->encryptedPin1, 0, sizeof(inputTransaction->encryptedPin1));
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	strcpy(inputTransaction->encryptedPin1, szPin);
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	//========================================================================================================
 	
 	return bRes;

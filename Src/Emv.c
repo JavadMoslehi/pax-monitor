@@ -34,7 +34,7 @@ void emv_getProcessingOption_getTlvs(Tlv outputTlvsOfPdol[], int* outputTlvsOfPd
 void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform) {
 	int i;
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-	communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{ pdol: ", inputArray, inputArrayLength, " },");
+	LOG_HEX(LOG_MOD_CARD, "{ pdol: ", inputArray, inputArrayLength);
 #endif
 	//================================================================================================================
 #define TLV_ARRAY_LENGTH_MAXIMUM	20
@@ -94,14 +94,14 @@ void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsi
 			dataLength += temporaryLength;
 		}
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{ data: ", data, dataLength, " },");
+		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, dataLength);
 #endif
 		//------------------------------------------------------------------------------------------------------------
 		memmove(data + unsignedLongLong_getNumberOfByteOfValue(dataLength), data, dataLength);
 		memmove(data, &dataLength, unsignedLongLong_getNumberOfByteOfValue(dataLength));
 		dataLength += unsignedLongLong_getNumberOfByteOfValue(dataLength);
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{ data: ", data, dataLength, " },");
+		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, dataLength);
 #endif
 		//------------------------------------------------------------------------------------------------------------
 		memmove(data + unsignedLongLong_getNumberOfByteOfValue(EMV_TAG_COMMAND_TEMPLATE), data, dataLength);
@@ -121,7 +121,7 @@ void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsi
 		}
 		dataLength += unsignedLongLong_getNumberOfByteOfValue(EMV_TAG_COMMAND_TEMPLATE);//This is for tag extended
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{ data: ", data, dataLength, " },");
+		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, dataLength);
 #endif
 		//------------------------------------------------------------------------------------------------------------
 	}

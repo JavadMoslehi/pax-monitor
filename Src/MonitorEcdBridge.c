@@ -1,4 +1,5 @@
 #include "MonitorEcdBridge.h"
+#include "Debug.h"
 #include "TerminalConfig.h"
 #include "DES.h"
 #include "HardwareSpecification.h"
@@ -218,9 +219,14 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
     ecd_operator_code_set(&dto.operator_code, map_operator_code(tr->OperatorType));
 
     if (!ecd_switch_pack_wire(&dto, monitor_ecd_mac_cb, &op, wire_buf, sizeof(wire_buf), &wire_len)) {
+        LOG_ERR(LOG_MOD_ECD, "ecd_switch_pack_wire failed (op=%d, sn='%s')", (int)op, ecd_serial_number_cstr(&dto.serial_number));
         txndto_clear_sensitive(&dto);
         return -1;
     }
+    LOG_INFO(LOG_MOD_ECD, "PACK op=%d stan=%u tid='%s' sn='%s' wire=%uB",
+             (int)op, (unsigned int)dto.stan, ecd_terminal_id_cstr(&dto.terminal_id),
+             ecd_serial_number_cstr(&dto.serial_number), (unsigned int)wire_len);
+    LOG_HEX(LOG_MOD_ECD, "TX ECD", wire_buf, wire_len);
 
     /* net.c / wl.c prepend the 2-byte length themselves, so copy payload starting at wire_buf + 2 */
     if (wire_len <= 2 || (wire_len - 2) > msg->numberOfBytesInData) {
@@ -251,9 +257,14 @@ int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr
     op = map_monitor_op(tr);
     txndto_init(&dto, op);
 
+    LOG_HEX(LOG_MOD_ECD, "RX ECD", res, (size_t)len);
     if (!ecd_switch_unpack_wire(res, (size_t)len, false, &dto)) {
+        LOG_ERR(LOG_MOD_ECD, "ecd_switch_unpack_wire failed (op=%d, len=%d)", (int)op, len);
         return -1;
     }
+    LOG_INFO(LOG_MOD_ECD, "UNPACK op=%d rc='%s' tid='%s' mid='%s' rrn='%s'",
+             (int)op, ecd_response_code_cstr(&dto.response_code), ecd_terminal_id_cstr(&dto.terminal_id),
+             ecd_merchant_id_cstr(&dto.merchant_id), ecd_rrn_cstr(&dto.rrn));
 
     tr->actionCode = !ecd_response_code_is_empty(&dto.response_code)
                      ? atoi((char *)ecd_response_code_cstr(&dto.response_code)) : -1;

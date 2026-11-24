@@ -239,11 +239,11 @@ int32_t tms_download() {
 	int32_t result;
 	TmsCommunicationParameters tmsCommunicationParameters;
 	if (0 != (result = tmsCommunicationParameters_setDefaultConfig(&tmsCommunicationParameters, tmsCommunicationParameters_getConnectionType()))) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
+		LOG_DBG(LOG_MOD_TMS, "result: %d", result);
 		return result;
 	}
 	result = RemoteLoadApp(&tmsCommunicationParameters); // start to download
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "result of downloading: %d", result);
+	LOG_DBG(LOG_MOD_TMS, "result of downloading: %d", result);
 	tmsCommunicationParameters_freeDefaultConfigMemory(&tmsCommunicationParameters);
 	return result;
 }
@@ -254,11 +254,11 @@ int tms_remoteDownload() {
 	TmsCommunicationParameters sCommPara;
 	memset(&sCommPara, 0, sizeof(TmsCommunicationParameters));
 	if (0 != (result = tmsCommunicationParameters_setDefaultConfig(&sCommPara, byConnectionType))) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
+		LOG_DBG(LOG_MOD_TMS, "result: %d", result);
 		return result;
 	}
 	result = RemoteLoadApp(&sCommPara); // start to download
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %d", result);
+	LOG_DBG(LOG_MOD_TMS, "result: %d", result);
 	tmsCommunicationParameters_freeDefaultConfigMemory(&sCommPara);
 	return result;
 }
@@ -266,7 +266,7 @@ int tms_remoteDownload() {
 int tms_connect(bool testStatus) {
 	//--------------------------------------------------------------------------------------------------------------------
 	if (!terminal_hasBusinessId()) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "terminal has no business id", NULL);
+		LOG_DBG(LOG_MOD_TMS, "terminal has no business id");
 		testStatus ? ui_showTerminalHasNoConfig() : NULL;
 		return -1;
 	}

@@ -1047,10 +1047,10 @@ void iso8583_debug(Iso8583Message *iso8583Message) {
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 	int i;
 	for (i = 0; i < iso8583Message->currentPosition; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("iso8583Message->data[", i, "]: ", iso8583Message->data[i], ",");
+		LOG_DBG(LOG_MOD_ISO, "iso8583Message->data[%d]: 0x%02X,", (int)(i), (unsigned int)(unsigned char)(iso8583Message->data[i]));
 	}
-	communicationPort_usb_int_sendAsDecimal("iso8583Message->numberOfBytesInData: ", iso8583Message->numberOfBytesInData, ", ");
-	communicationPort_usb_int_sendAsDecimal("iso8583Message->currentPosition: ", iso8583Message->currentPosition, ", ");
+	LOG_DBG(LOG_MOD_ISO, "iso8583Message->numberOfBytesInData: %d, ", (int)(iso8583Message->numberOfBytesInData));
+	LOG_DBG(LOG_MOD_ISO, "iso8583Message->currentPosition: %d, ", (int)(iso8583Message->currentPosition));
 #endif
 }
 static int reqTpdu(Iso8583Message* thisIso8583Message) {
@@ -1148,7 +1148,7 @@ static int reqTpdu(Iso8583Message* thisIso8583Message) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 5; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Tpdu[", i, "]: ", tpdu[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Tpdu[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tpdu[i]));
 	}
 #endif
 	
@@ -1172,7 +1172,7 @@ static int reqMsgTypId(Iso8583Message* iso8583Message) {
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("Request msgTypId: ", dftPmf[m_trn - 1]._isoReqMsgId, ",");
+	LOG_DBG(LOG_MOD_ISO, "Request msgTypId: %s,", (const char*)(dftPmf[m_trn - 1]._isoReqMsgId));
 #endif 
 
 	ret = iso8583Message_append(iso8583Message, msgTypId, _LEN_MSG_TYPE);
@@ -1185,7 +1185,7 @@ static int reqMsgTypId(Iso8583Message* iso8583Message) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_MSG_TYPE; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request MessageTypeId[", i, "]: ", msgTypId[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request MessageTypeId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(msgTypId[i]));
 	}
 #endif 
 
@@ -1264,7 +1264,7 @@ static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transact
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_MSG_BMP; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request BitMap[", i, "]: ", bmp[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request BitMap[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(bmp[i]));
 	}
 #endif 
 
@@ -1303,7 +1303,7 @@ static int reqPan(Iso8583Message* req, const Transaction* transaction) {
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("Request Pan: ", szBuffer, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Request Pan: %s, ", (const char*)(szBuffer));
 #endif 
 	return 0;
 lblKO:
@@ -1466,7 +1466,7 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 3; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request ProcessCode[", i, "]: ", prcCde[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request ProcessCode[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(prcCde[i]));
 	}
 #endif 
 	return 0;
@@ -1492,7 +1492,7 @@ static int reqAmount(Iso8583Message* req, char* amtReq) {
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("Rquest Amount: ", amtTmp, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Rquest Amount: %s, ", (const char*)(amtTmp));
 #endif 
 
     return 0;
@@ -1536,7 +1536,7 @@ static int reqCurrentDateTime(Iso8583Message *req, const Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_DATETIME; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request DateTime[", i, "]: ", date[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request DateTime[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(date[i]));
 	}
 #endif 
 
@@ -1582,7 +1582,7 @@ static int reqSequenceNumber(Iso8583Message *req, unsigned long traceNumber) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 3; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request TraceNumber[", i, "]: ", seqNum[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request TraceNumber[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(seqNum[i]));
 	}
 #endif 
 
@@ -1621,7 +1621,7 @@ static int reqCurrentTime(Iso8583Message *req, const Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_DATETIME; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Time[", i, "]: ", time[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Time[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(time[i]));
 	}
 #endif
 
@@ -1660,7 +1660,7 @@ static int reqCurrentDate(Iso8583Message *req, const Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_DATETIME; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Date[", i, "]: ", date[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Date[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(date[i]));
 	}
 #endif 
 
@@ -1692,7 +1692,7 @@ static int reqExpiryDate(Iso8583Message* req, const Transaction* transaction) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_EXP_DATE / 2; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Expire Date[", i, "]: ", expDat[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Expire Date[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(expDat[i]));
 	}
 #endif
 	return 0;
@@ -1769,7 +1769,7 @@ static int reqEntryMode(Iso8583Message* req, const Transaction* transaction) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_ENT_MODE / 2; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Pos Entry Mode[", i, "]: ", posEntMod[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Pos Entry Mode[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(posEntMod[i]));
 	}
 #endif
 
@@ -1874,7 +1874,7 @@ static int reqNii(Iso8583Message *req) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_NII / 2; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Nni[", i, "]: ", nii[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Nni[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(nii[i]));
 	}
 #endif
 	return 0;
@@ -1904,7 +1904,7 @@ static int reqConditionCode(Iso8583Message *req, Transaction* thisTransaction) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 1; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request ConditionCode[", i, "]: ", cndCode[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request ConditionCode[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(cndCode[i]));
 	}
 #endif
 
@@ -1924,7 +1924,7 @@ static int reqTrack2(Iso8583Message* req, const Transaction* transaction) {
 
 	VERIFY(req);
 
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 1, ", "transaction->track2: %s", transaction->track2);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 1, transaction->track2: %s", transaction->track2);
 
 
 
@@ -1937,11 +1937,11 @@ static int reqTrack2(Iso8583Message* req, const Transaction* transaction) {
 	else {
 		strcpy(trk2, transaction->track2);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 2, ", "trk2: %s", trk2);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 2, trk2: %s", trk2);
 	lenAsc = strlen(trk2);
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 3, ", "lenAsc: %d", lenAsc);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 3, lenAsc: %d", lenAsc);
 	fmtPad(trk2, lenAsc + lenAsc % 2, '0');
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 4, ", "trk2: %s", trk2);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 4, trk2: %s", trk2);
 
 	switch (transaction->cIsoMsgType) {
 	case isoEmvFinancial:
@@ -1954,12 +1954,12 @@ static int reqTrack2(Iso8583Message* req, const Transaction* transaction) {
 		*ptr = 'D';
 		break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 5, ", "trk2: %s", trk2);
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 6, ", "lenAsc / 2 + lenAsc % 2: %d", lenAsc / 2 + lenAsc % 2);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 5, trk2: %s", trk2);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 6, lenAsc / 2 + lenAsc % 2: %d", lenAsc / 2 + lenAsc % 2);
 	memset(trk2bin, 0, _LEN_TRACK2);
 	lenTrk2bin = hex2bin(trk2bin, trk2, lenAsc / 2 + lenAsc % 2);
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 7, ", "trk2bin: %s", trk2bin);
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, "reqTrack2() 7, ", "lenTrk2bin: %d", lenTrk2bin);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 7, trk2bin: %s", trk2bin);
+	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 7, lenTrk2bin: %d", lenTrk2bin);
 	CHECK(lenTrk2bin > 0, lblKO);
 
 
@@ -1973,7 +1973,7 @@ static int reqTrack2(Iso8583Message* req, const Transaction* transaction) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_TRACK2; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Track2[", i, "]: ", trk2bin[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Track2[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(trk2bin[i]));
 	}
 #endif 
 	return 0;
@@ -2002,7 +2002,7 @@ static int reqRetRefNum(Iso8583Message *req, const char *sRRN) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_RRN; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request rrn[", i, "]: ", rrn[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request rrn[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(rrn[i]));
 	}
 #endif 
 
@@ -2031,7 +2031,7 @@ static int reqAutIdRes(Iso8583Message *req, const char *sAuthRefNo) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_AUTHID_RES; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request authIdRes[", i, "]: ", autIdRes[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request authIdRes[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(autIdRes[i]));
 	}
 #endif 
 
@@ -2057,7 +2057,7 @@ static int reqResCde(Iso8583Message *req) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_RESCDE; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request authIdRes[", i, "]: ", resCde[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request authIdRes[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(resCde[i]));
 	}
 #endif 
 
@@ -2140,7 +2140,7 @@ static int reqTerminalID(Iso8583Message *req, char *termID) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_TERMINALID; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request TerminalId[", i, "]: ", terminalID[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request TerminalId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(terminalID[i]));
 	}
 #endif
 	return 0;
@@ -2201,7 +2201,7 @@ static int reqMerchantID(Iso8583Message *req, char *reqMerchantID) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_MERCHANTID; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request MerchantId[", i, "]: ", merchantID[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request MerchantId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(merchantID[i]));
 	}
 #endif 
 
@@ -2251,11 +2251,11 @@ static int reqField44(Iso8583Message* req, Transaction* thisTransaction) {
 	//debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, "reqField44() ", "field44: %s", field44);
 
 	ret = iso8583Message_append(req, (unsigned char*)field44, _LEN_FIELD44);
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+	LOG_DBG(LOG_MOD_ISO, "ret: %d", ret);
 	CHECK(ret >= 0, lblKO);
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("Rquest reqField44: ", reqField44, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Rquest reqField44: %s, ", (const char*)(reqField44));
 #endif
 	return 0;
 lblKO:
@@ -2285,7 +2285,7 @@ static int reqPinBlk(Iso8583Message *req, const char *sPIN) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_PINBLK; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request PinBlock[", i, "]: ", pinBlk[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request PinBlock[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(pinBlk[i]));
 	}
 #endif 
 
@@ -2362,7 +2362,7 @@ static int reqInvoiceNumber(Iso8583Message* iso8583Message, const Transaction* t
 		fmtPad((char*)invNum, -_LEN_INVNUM, 0x30);
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-		communicationPort_usb_string_send("invNum: ", invNum, ",");
+		LOG_DBG(LOG_MOD_ISO, "invNum: %s,", (const char*)(invNum));
 #endif
 
 		ret = num2bcd(len, _LEN_INVNUM, _LEN_LLLVAR);
@@ -2413,10 +2413,10 @@ static int reqInvoiceNumber(Iso8583Message* iso8583Message, const Transaction* t
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 	}
 	for (i = 0; i < _LEN_INVNUM; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Invoice Number[", i, "]: ", invNum[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Invoice Number[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(invNum[i]));
 	}
 #endif
 	return 0;
@@ -2522,11 +2522,11 @@ static int reqPriData46(Iso8583Message* req, int amt, const char* szSaleID, char
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request len[", i, "]: ", len[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request len[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 	}
 
 	for (i = 0; i < 128; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field46[", i, "]: ", tmp[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Field46[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tmp[i]));
 	}
 #endif
 
@@ -2916,12 +2916,12 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", lenAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(lenAd[i]));
 	}
 	for (i = 0; i < sizeof(dAd); i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field48[", i, "]: ", dAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Field48[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(dAd[i]));
 	}
-	communicationPort_usb_string_send("Request Field48: ", bAd.data, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Request Field48: %s, ", (const char*)(bAd.data));
 #endif
 	return 0;
 	//=====================================================================================================================
@@ -3383,12 +3383,12 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", lenAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(lenAd[i]));
 	}
 	for (i = 0; i < sizeof(dAd); i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field48[", i, "]: ", dAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Field48[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(dAd[i]));
 	}
-	communicationPort_usb_string_send("Request Field48: ", bAd.data, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Request Field48: %s, ", (const char*)(bAd.data));
 #endif
 	return 0;
 	//=====================================================================================================================
@@ -3417,10 +3417,10 @@ static int reqPriData54(Iso8583Message * req) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 	}
 	for (i = 0; i < 12; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field54[", i, "]: ", tmp[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Field54[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tmp[i]));
 	}
 #endif 
 
@@ -3463,10 +3463,10 @@ static int reqPriData55(Iso8583Message* req, Transaction* transaction) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 	}
 	for (i = 0; i < temporaryArrayLength; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field55[", i, "]: ", temporaryArray[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Field55[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(temporaryArray[i]));
 	}
 #endif
 	return 0;
@@ -3489,14 +3489,14 @@ static int reqPriData56(Iso8583Message* req, Transaction* transaction) {
 	//ret = iso8583Message_append(req, (unsigned char*)field56, strlen(field56));
 
 	ret = iso8583Message_append(req, (unsigned char*)"                             ", strlen("                             "));
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+	LOG_DBG(LOG_MOD_ISO, "ret: %d", ret);
 
 	CHECK(ret >= 0, lblKO);
 
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("Rquest filed56: ", filed56, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Rquest filed56: %s, ", (const char*)(filed56));
 #endif
 	return 0;
 lblKO:
@@ -3583,10 +3583,10 @@ static int reqPriData60(Iso8583Message* req, Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 		int i;
 		for (i = 0; i < _LEN_LLLVAR; i++) {
-			communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+			LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 		}
 		for (i = 0; i < 63; i++) {
-			communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field60[", i, "]: ", tmp[i], ", ");
+			LOG_DBG(LOG_MOD_ISO, "Request Field60[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tmp[i]));
 		}
 #endif 
 
@@ -3616,10 +3616,10 @@ static int reqPriData60(Iso8583Message* req, Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 		int i;
 		for (i = 0; i < _LEN_LLLVAR; i++) {
-			communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+			LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 		}
 		for (i = 0; i < 127; i++) {
-			communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field60[", i, "]: ", tmp[i], ", ");
+			LOG_DBG(LOG_MOD_ISO, "Request Field60[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tmp[i]));
 		}
 #endif 
 
@@ -3656,11 +3656,11 @@ static int reqPriData61(Iso8583Message* req, const Transaction* pti) {
 
 
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
-		communicationPort_usb_string_send("pti->saleId: ", pti->saleId, "");
-		communicationPort_usb_string_send("terminalConfig_getMainTerminalId(): ", terminalConfig_getMainTerminalId(), "");
-		communicationPort_usb_string_send("pti->terminalId: ", pti->terminalId, "");
-		communicationPort_usb_string_send("szMob: ", szMob, "");
-		communicationPort_usb_string_send("field61: ", field61, "");
+		LOG_DBG(LOG_MOD_ISO, "pti->saleId: %s", (const char*)(pti->saleId));
+		LOG_DBG(LOG_MOD_ISO, "terminalConfig_getMainTerminalId(): %s", (const char*)(terminalConfig_getMainTerminalId()));
+		LOG_DBG(LOG_MOD_ISO, "pti->terminalId: %s", (const char*)(pti->terminalId));
+		LOG_DBG(LOG_MOD_ISO, "szMob: %s", (const char*)(szMob));
+		LOG_DBG(LOG_MOD_ISO, "field61: %s", (const char*)(field61));
 #endif		
 	}
 	break;
@@ -3682,7 +3682,7 @@ static int reqPriData61(Iso8583Message* req, const Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 		int i;
 		for (i = 0; i < _LEN_LLVAR; i++) {
-			communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+			LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 		}
 #endif
 		return 0;
@@ -3714,7 +3714,7 @@ static int reqPriData61(Iso8583Message* req, const Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", len[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(len[i]));
 	}
 #endif 
 
@@ -4010,7 +4010,7 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 		case isoSubsidy:
 			if ((project_subsidy_getStatus() == PROJECT_IS_ACTIVE) && (project_subsidy_getSeparatedMenuStatus() == true)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				communicationPort_usb_string_send("Entrance to Requested 63", "", "");
+				LOG_DBG(LOG_MOD_ISO, "Entrance to Requested 63");
 #endif
 
 				strcpy(tmp, "KH274000273");
@@ -4231,10 +4231,10 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Length[", i, "]: ", lenAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Length[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(lenAd[i]));
 	}
 	for (i = 0; i < sizeof(dAd); i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Request Field63[", i, "]: ", dAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Request Field63[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(dAd[i]));
 	}
 #endif
 	return 0;
@@ -4390,7 +4390,7 @@ static int reqMac(Iso8583Message* iso8583Message) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int j;
 	for (j = 0; j < sizeof(macData); j++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("macData[", j, "]: ", macData[j], ",");
+		LOG_DBG(LOG_MOD_ISO, "macData[%d]: 0x%02X,", (int)(j), (unsigned int)(unsigned char)(macData[j]));
 	}	
 #endif 
 	return 0;
@@ -4420,7 +4420,7 @@ void prtS(const char* s) {
 int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* transaction) {//
 	return monitor_ecd_packMessage(iso8583Message, transaction);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
-	communicationPort_usb_string_send("Entrance to: ", "iso8583Message_packMessage()", ", ");
+	LOG_DBG(LOG_MOD_ISO, "Entrance to: iso8583Message_packMessage(), ");
 #endif
 
 	int ret;
@@ -4874,15 +4874,15 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 		bin2hex(slencnv + 4, (unsigned char *)slen, 2);
 		slencnv[8] = '\n';
 		slencnv[9] = '\0';
-		communicationPort_usb_string_send("slencnv: ", slencnv, ",");
+		LOG_DBG(LOG_MOD_ISO, "slencnv: %s,", (const char*)(slencnv));
 
 		bin2hex(buff + strlen("Data:"), iso8583Message->data, iso8583Message->currentPosition);
-		communicationPort_usb_string_send("buff: ", buff, ",");
+		LOG_DBG(LOG_MOD_ISO, "buff: %s,", (const char*)(buff));
 
 		//=================================================================================================================
 		//iso8583_debug(iso8583Message);
 		//=================================================================================================================
-		communicationPort_usb_string_send("sending message to network--------------->>>>>>>>>>>>>>>", "", "");
+		LOG_DBG(LOG_MOD_ISO, "sending message to network--------------->>>>>>>>>>>>>>>");
 	}
 #endif
 
@@ -4932,7 +4932,7 @@ static int resMsgTypId(const byte *res) {
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("Response msgTypeId: ", msgType, ",");
+	LOG_DBG(LOG_MOD_ISO, "Response msgTypeId: %s,", (const char*)(msgType));
 #endif 
 
 
@@ -4940,7 +4940,7 @@ static int resMsgTypId(const byte *res) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 2 * _LEN_MSG_TYPE; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response MessageTypeId[", i, "]: ", msgType[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response MessageTypeId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(msgType[i]));
 	}
 #endif
 
@@ -4967,7 +4967,7 @@ static int resBmp(const byte *res, byte *bmp) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_MSG_BMP; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response BitMap[", i, "]: ", bmp[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response BitMap[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(bmp[i]));
 	}
 #endif
 
@@ -5008,7 +5008,7 @@ static int resPan(const byte *res, char* _track2Data, int _IsoMsgType) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_PAN; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Pan[", i, "]: ", res_Pan[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response Pan[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(res_Pan[i]));
 	}
 #endif 
 
@@ -5073,7 +5073,7 @@ static int resPrcCde(const byte *res, int nPrcCde) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int j;
 	for (j = 0; j< _LEN_PRCCDE; j++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response ProcessCode[", j, "]: ", prcCde[j], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response ProcessCode[%d]: 0x%02X, ", (int)(j), (unsigned int)(unsigned char)(prcCde[j]));
 	}
 #endif 
 
@@ -5104,7 +5104,7 @@ static int resAmount(const byte *res, char* pAmt) {
 	//for (i = 0; i < _LEN_AMT; i++) {
 	//	communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Amount[", i, "]: ", amt[i], ", ");
 	//}
-	communicationPort_usb_string_send("Response Amount: ", pAmt, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Response Amount: %s, ", (const char*)(pAmt));
 	//amountValue = atoi(pAmt);
 	//communicationPort_usb_int_sendAsDecimal("Amount: ", amountValue, ", ");
 #endif 
@@ -5165,7 +5165,7 @@ static int resSequenceNumber(const byte *res, unsigned long traceNumber) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_SEQ_NUM; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response TraceNumber[", i, "]: ", seqNum[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response TraceNumber[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(seqNum[i]));
 	}
 #endif 
 
@@ -5263,7 +5263,7 @@ static int resCurrentTime(const byte *res,  Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 6; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Time[", i, "]: ", time[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response Time[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(time[i]));
 	}
 #endif 
 
@@ -5363,7 +5363,7 @@ static int resCurrentDate(const byte *res, Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 4; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Date[", i, "]: ", date[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response Date[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(date[i]));
 	}
 #endif 
 	return size;
@@ -5428,7 +5428,7 @@ static int resRetRefNum(const byte *res, char* sRefrenceNum) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_RRN; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Rrn[", i, "]: ", rrn[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response Rrn[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(rrn[i]));
 	}
 #endif 
 
@@ -5456,7 +5456,7 @@ static int resAutIdRes(const byte *res, char* sAutIdRes) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_AUTHID_RES; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response AuthIdRes[", i, "]: ", autIdRes[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response AuthIdRes[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(autIdRes[i]));
 	}
 #endif
 	return _LEN_AUTHID_RES;
@@ -5474,7 +5474,7 @@ static int resResCde(const byte *res, int* pResCode) {
 	
 
 	*pResCode = ret;
-	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__, __func__, __LINE__, NULL, "resCde: %s, ret: %d, *pResCode: %d", resCde, ret, *pResCode);
+	LOG_DBG(LOG_MOD_ISO, "resCde: %s, ret: %d, *pResCode: %d", resCde, ret, *pResCode);
 
 
 
@@ -5541,7 +5541,7 @@ static int resTerminalID(const byte *res, char * termId) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_TERMINALID; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response TerminalId[", i, "]: ", terminalID[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response TerminalId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(terminalID[i]));
 	}
 #endif 
 
@@ -5602,7 +5602,7 @@ static int resMerchantID(const byte *res, char * merchantId) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_MERCHANTID; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response MerchatnId[", i, "]: ", merchantID[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response MerchatnId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(merchantID[i]));
 	}
 #endif
 	return _LEN_MERCHANTID;
@@ -5630,7 +5630,7 @@ static int resPriData48(const byte *res, char *_F48) {
 	//for (i = 0; i < 1024; i++) {
 	//	communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Field 48[", i, "]: ", _F48[i], ", ");
 	//}
-	communicationPort_usb_string_send("_F48: ", _F48, ", ");
+	LOG_DBG(LOG_MOD_ISO, "_F48: %s, ", (const char*)(_F48));
 
 #endif 
 
@@ -5828,8 +5828,8 @@ static int resPriData62(const byte *res, Transaction* pti) {
 		DEBUG(pti->balance);
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-		communicationPort_usb_longLong_sendAsDecimal("len: ", len, ", ");
-		communicationPort_usb_string_send("pti->balance: ", pti->balance, ", ");
+		LOG_DBG(LOG_MOD_ISO, "len: %lld, ", (long long)(len));
+		LOG_DBG(LOG_MOD_ISO, "pti->balance: %s, ", (const char*)(pti->balance));
 #endif
 
 
@@ -5846,9 +5846,9 @@ static int resPriData62(const byte *res, Transaction* pti) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_LLLVAR; i++) {
-		communicationPort_usb_characterArray_sendElementAsHexaDecimal("Response Field48[", i, "]: ", lenAd[i], ", ");
+		LOG_DBG(LOG_MOD_ISO, "Response Field48[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(lenAd[i]));
 	}
-	communicationPort_usb_longLong_sendAsDecimal("Response Amount: ", len, ", ");
+	LOG_DBG(LOG_MOD_ISO, "Response Amount: %lld, ", (long long)(len));
 #endif
 	return len + _LEN_LLLVAR - 1;
 lblKO:
@@ -5875,8 +5875,8 @@ static int resPriData63_1(const byte* res) {
 	//mapPut(traF63, res, len + _LEN_LLLVAR - 1);
 	//printBuffer(res,len + lenLLLVAR -1,"63");
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	communicationPort_usb_string_send("_F63: ", _F63, "");
-	communicationPort_usb_string_send("res: ", res, "");
+	LOG_DBG(LOG_MOD_ISO, "_F63: %s", (const char*)(_F63));
+	LOG_DBG(LOG_MOD_ISO, "res: %s", (const char*)(res));
 #endif
 	return len + 2;
 lblKO:
@@ -5898,24 +5898,24 @@ static int resPriData63(const byte* res, char* field63OfTransaction) {
 	CHECK(ret >= 0, lblKO);
 
 
-	communicationPort_usb_int_sendAsDecimal("res", res, "");
-	communicationPort_usb_int_sendAsDecimal("len: ", ret, "");
+	LOG_DBG(LOG_MOD_ISO, "res%d", (int)(res));
+	LOG_DBG(LOG_MOD_ISO, "len: %d", (int)(ret));
 
 	//====================This is unused, what is its usage========================
 	memcpy(_F63, res, len + 2);
-	communicationPort_usb_string_send("_F63", _F63, "");
+	LOG_DBG(LOG_MOD_ISO, "_F63%s", (const char*)(_F63));
 	//memcpy(_F63, res + 2, len);
 	//====================This is unused, what is its usage========================
 	
 	ret = bin2hex(temp, res + 2, len);
-	communicationPort_usb_string_send("temp: ", _F63, "");
+	LOG_DBG(LOG_MOD_ISO, "temp: %s", (const char*)(_F63));
 	CHECK(ret >= 0, lblKO);
 	strcpy(field63OfTransaction, temp);
 	//BUGGY: if needed to save field 63 do it here
 	//mapPut(traF63, res, len + _LEN_LLLVAR - 1);
 	//printBuffer(res,len + lenLLLVAR -1,"63");
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	communicationPort_usb_string_send("temp: ", temp, "");
+	LOG_DBG(LOG_MOD_ISO, "temp: %s", (const char*)(temp));
 	//communicationPort_usb_string_send("field63OfTransaction: ", field63OfTransaction, "");
 #endif
 
@@ -5946,7 +5946,7 @@ static int resMac(const byte *res, int len) {
 int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction* transaction) {
 	return monitor_ecd_unpackMessage(res, len, transaction);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
-	communicationPort_usb_string_send("Entrance to: ", "iso8583Message_unpackMessage()", ", ");
+	LOG_DBG(LOG_MOD_ISO, "Entrance to: iso8583Message_unpackMessage(), ");
 #endif
 	int ret;
 	int pos = 0;
@@ -5984,7 +5984,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 	{
-		communicationPort_usb_string_send("recieving message to network<<<<<<<<<<<<<<<---------------", "", "");
+		LOG_DBG(LOG_MOD_ISO, "recieving message to network<<<<<<<<<<<<<<<---------------");
 
 		char buff[2048] = "\nData:";
 		char slen[2];
@@ -5995,9 +5995,9 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 		bin2hex(slencnv + 5, (byte *)slen, 2);
 		slencnv[9] = '\n';
 		slencnv[10] = '\0';
-		communicationPort_usb_string_send("slencnv: ", slencnv, ", ");
+		LOG_DBG(LOG_MOD_ISO, "slencnv: %s, ", (const char*)(slencnv));
 		bin2hex(buff + 6, res, len);
-		communicationPort_usb_string_send("buff: ", buff, ", ");
+		LOG_DBG(LOG_MOD_ISO, "buff: %s, ", (const char*)(buff));
 	}
 #endif
 
@@ -6272,7 +6272,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				case isoKishLoverSecondMarketFinancial:
 					ret = resPriData48(res, transaction->field48);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
-					communicationPort_usb_string_send("field 48 response: ", transaction->field48, "");
+					LOG_DBG(LOG_MOD_ISO, "field 48 response: %s", (const char*)(transaction->field48));
 #endif
 					break;
 

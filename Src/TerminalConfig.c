@@ -175,38 +175,38 @@ const char* terminalConfig_getMerchantId(const char* terminalId) {
 	return (char*)NULL;
 }
 const char* terminalConfig_getAllTransactionsFileName(const char* terminalId) {
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalId: %s", terminalId);
+	LOG_DBG(LOG_MOD_FILE, "terminalId: %s", terminalId);
 	if (
 		(strcmp(terminalId, terminalConfig_getMainTerminalId()) == 0)
 		||
 		(strcmp(terminalId, terminalConfig_getChargeTerminalId()) == 0)
 		) {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "%s", terminalConfig_getMainAllTransactionsFileName());
+		LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getMainAllTransactionsFileName());
 		return terminalConfig_getMainAllTransactionsFileName();
 	}
 	int i;
 	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
 
 		if (strcmp(terminalConfig_getSubTerminalId(i), terminalId) == 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "%s", terminalConfig_getSubAllTransactionsFileName(i));
+			LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getSubAllTransactionsFileName(i));
 			return terminalConfig_getSubAllTransactionsFileName(i);
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	return (char*)NULL;
 }
 const char* terminalConfig_getMerchantShiftsFileName(const char* szTerminalID) {
 	if (strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0
 		||
 		strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "%s", terminalConfig_getMainShiftFileName());
+		LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getMainShiftFileName());
 		return terminalConfig_getMainShiftFileName();
 	}
 
 	int i;
 	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
 		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "%s", terminalConfig_getSubShiftFileName(i));
+			LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getSubShiftFileName(i));
 			return terminalConfig_getSubShiftFileName(i);
 		}
 	}
@@ -354,7 +354,7 @@ bool terminalconfig_loadFile(void) {
 		fileName[0] = 'M';
 		strcpy(fileName + 1, szSN + (len - 11));
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, "fileName: %s", fileName);
+	LOG_DBG(LOG_MOD_CONFIG, "fileName: %s", fileName);
 	if (fs = fileManagement_openFile(fileName)) {
 		if (fileManagement_readFromFile(fs, &terminalConfig, sizeof(terminalConfig)) == sizeof(terminalConfig)) {
 			bRet = true;
@@ -423,7 +423,7 @@ bool terminalConfig_initialize() {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 	char i;
 	for (i = 0; i < sizeof(terminalInformation); i++) {
-		communicationPort_usb_integerArray_sendElementAsDecimal("terminalInformation[", i, "]: ", terminalInformation[i], ", ");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminalInformation[i]));
 	}
 #endif
 	//=========================================================================================================================
@@ -523,14 +523,14 @@ bool terminalConfig_initialize() {
 }
 int terminalConfig_loadConfig() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-	communicationPort_usb_string_send("terminalConfig_loadConfig() 1", "", "");
+	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 1");
 #endif
 	char minimumAmountToPrint[12 + 1] = { 0 };
 
 	memset(&terminalConfig, 0, sizeof(terminalConfig));
 	if (!terminalconfig_loadFile()) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-		communicationPort_usb_string_send("terminalConfig_loadConfig() 2", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
 #endif
 		sprintf(minimumAmountToPrint, "%d", MINIMUM_AMOUNT_TO_PRINT);
 
@@ -638,7 +638,7 @@ int terminalConfig_loadConfig() {
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 		{
-			communicationPort_usb_string_send("terminalConfig_loadConfig() 2", "", "");
+			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
 			terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
 			terminalConfig_setSslStatus(false);
 			menu_apn_setApn();
@@ -646,7 +646,7 @@ int terminalConfig_loadConfig() {
 				menu_apn_setApnForIranKish();
 			}
 			//terminal_changeConnectionAPN();
-			communicationPort_usb_string_send("terminalConfig_loadConfig() 2.1", "", "");
+			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2.1");
 		}
 		break;
 		}
@@ -656,13 +656,13 @@ int terminalConfig_loadConfig() {
 
 		//terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID , true);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-		communicationPort_usb_string_send("terminalConfig_loadConfig() 3", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 3");
 #endif
 
 		//if (*terminalConfig.businessId.main.merchant.id == '\0') {
 		if (terminalConfig_getMainMerchantId()== NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-			communicationPort_usb_string_send("terminalConfig_loadConfig() 4", "", "");
+			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 4");
 #endif
 			terminalConfig.supportSetting.staticPassword = 1356;
 			terminalConfig.merchantPassword = 0;
@@ -701,17 +701,17 @@ int terminalConfig_loadConfig() {
 				//terminalConfig.menuStatus[8] = 0;
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-				communicationPort_usb_string_send("terminalConfig_loadConfig() 5", "", "");
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 5");
 #endif
 			}
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-		communicationPort_usb_string_send("terminalConfig_loadConfig() 6", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 6");
 #endif
 	}
 	else {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-		communicationPort_usb_string_send("terminalConfig_loadConfig() 7", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 7");
 #endif
 		terminal_loadManagement();
 	}
@@ -735,7 +735,7 @@ int terminalConfig_loadConfig() {
 		terminalConfig.netSetting.lan.hostPort = SERVER_PORT_U16;
 	}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-	communicationPort_usb_string_send("terminalConfig_loadConfig() 8", "", "");
+	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 8");
 #endif
 	//===========================================================================================================================================
 	return 0;
@@ -800,7 +800,7 @@ void terminalConfig_deleteAllProjects() {
 //=================================================================================================================================
 void terminalConfig_loadAllShifts() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-	communicationPort_usb_string_send("terminalConfig_loadAllShifts() 1", "", "");
+	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 1");
 #endif
 	int i;
 	{
@@ -808,7 +808,7 @@ void terminalConfig_loadAllShifts() {
 
 		for (i = 0; i < terminalConfig_getTotalSubLengthBusinessId(); i++) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-			communicationPort_usb_string_send("terminalConfig_loadAllShifts() 2", "", "");
+			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 2");
 #endif
 			memset(&subShift[i], 0, sizeof(subShift[i]));
 		}
@@ -816,15 +816,15 @@ void terminalConfig_loadAllShifts() {
 	{
 		Shift* pShift;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-		communicationPort_usb_string_send("terminalConfig_loadAllShifts() 3", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 3");
 #endif
 		pShift = terminalConfig_getMerchantCurrentShift(terminalConfig_getMainTerminalId());
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-		communicationPort_usb_string_send("terminalConfig_loadAllShifts() 4", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 4");
 #endif
 		if (pShift && (fexist((char*)terminalConfig_getMerchantShiftsFileName(terminalConfig_getMainTerminalId())) != -1)) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-			communicationPort_usb_string_send("terminalConfig_loadAllShifts() 5", "", "");
+			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 5");
 #endif
 			merchant_LoadCurrentShift_v2(terminalConfig_getMainTerminalId());
 		}
@@ -832,11 +832,11 @@ void terminalConfig_loadAllShifts() {
 		for (i = 0; i < terminalConfig_getSubLengthBusinessId()/*terminalConfig_getTotalSubLengthBusinessId()*/; i++) {
 			pShift = terminalConfig_getMerchantCurrentShift(terminalConfig_getSubTerminalId(i));
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-			communicationPort_usb_string_send("terminalConfig_loadAllShifts() 6", "", "");
+			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 6");
 #endif
 			if (pShift && (fexist((char*)terminalConfig_getMerchantShiftsFileName(terminalConfig_getSubTerminalId(i))) != -1)) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
-				communicationPort_usb_string_send("terminalConfig_loadAllShifts() 7", "", "");
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 7");
 #endif
 				merchant_LoadCurrentShift_v2(terminalConfig_getSubTerminalId(i));
 			}
@@ -1315,15 +1315,15 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 	int i = 0;
 	for (i = 0; i < (1 /*Main*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT); i++) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_int_sendAsDecimal("i: ", i, "");
+		LOG_DBG(LOG_MOD_CONFIG, "i: %d", (int)(i));
 #endif
 		switch (i) {
 		case 0:
 		{
 			if (terminalConfig_getMainTerminalId()) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_string_send("terminalConfig_getMainTerminalId(): ", terminalConfig_getMainTerminalId(), "");
-				communicationPort_usb_string_send("terminalConfig_getMainMerchantId(): ", terminalConfig_getMainMerchantId(), "");
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainTerminalId(): %s", (const char*)(terminalConfig_getMainTerminalId()));
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainMerchantId(): %s", (const char*)(terminalConfig_getMainMerchantId()));
 #endif
 				businessId_setTerminalId(&outputBusinessId[i], terminalConfig_getMainTerminalId());
 				businessId_setMerchantId(&outputBusinessId[i], terminalConfig_getMainMerchantId());
@@ -1332,8 +1332,8 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 				businessId_setMerchantPhoneNumber(&outputBusinessId[i], terminalConfig_getMainMerchantPhoneNumber());
 				businessId_setMerchantPostalCode(&outputBusinessId[i], terminalConfig_getMainMerchantPostalCode());
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_stringArray_sendElement("businessId_getTerminalId(", i, "): ", businessId_getTerminalId(&outputBusinessId[i]), "");
-				communicationPort_usb_stringArray_sendElement("businessId_getMerchantId(", i, "): ", businessId_getMerchantId(&outputBusinessId[i]), "");
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(businessId_getTerminalId(&outputBusinessId[i])));
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(businessId_getMerchantId(&outputBusinessId[i])));
 #endif
 			}
 			else {
@@ -1345,8 +1345,8 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 		{
 			if (terminalConfig_getSubTerminalId(i - 1)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_stringArray_sendElement("terminalConfig_getSubTerminalId(", i - 1, "): ", terminalConfig_getSubTerminalId(i - 1), "");
-				communicationPort_usb_stringArray_sendElement("terminalConfig_getSubMerchantId(", i - 1, "): ", terminalConfig_getSubMerchantId(i - 1), "");
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubTerminalId(%d): %s", (int)(i - 1), (const char*)(terminalConfig_getSubTerminalId(i - 1)));
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubMerchantId(%d): %s", (int)(i - 1), (const char*)(terminalConfig_getSubMerchantId(i - 1)));
 #endif
 				businessId_setTerminalId(&outputBusinessId[i], terminalConfig_getSubTerminalId(i - 1));
 				businessId_setMerchantId(&outputBusinessId[i], terminalConfig_getSubMerchantId(i - 1));
@@ -1355,8 +1355,8 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 				businessId_setMerchantPhoneNumber(&outputBusinessId[i], terminalConfig_getSubMerchantPhoneNumber(i - 1));
 				businessId_setMerchantPostalCode(&outputBusinessId[i], terminalConfig_getSubMerchantPostalCode(i - 1));
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				communicationPort_usb_stringArray_sendElement("businessId_getTerminalId(", i, "): ", businessId_getTerminalId(&outputBusinessId[i]), "");
-				communicationPort_usb_stringArray_sendElement("businessId_getMerchantId(", i, "): ", businessId_getMerchantId(&outputBusinessId[i]), "");
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(businessId_getTerminalId(&outputBusinessId[i])));
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(businessId_getMerchantId(&outputBusinessId[i])));
 #endif
 			}
 			else {
@@ -1367,7 +1367,7 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 		}
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("-------------------------------------------------------------------", "", "");
+		LOG_DBG(LOG_MOD_CONFIG, "-------------------------------------------------------------------");
 #endif
 		if (finishedBusinessIdStatus == true) {
 			break;
@@ -1619,20 +1619,20 @@ bool terminalConfig_printHasCondition(Transaction* transaction) {
 		terminalConfig_getMinimumAmountForPrint(minimumAmount);
 		if (transactionAmount >= string_convertStringAsDecimalBaseToUnsignedLongLong(minimumAmount)) {
 			result = true;
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 	}
 	break;
 	case isoEmvFinancial:
 		result = true;
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		break;
 	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %s", string_boolalpha(result));
+	LOG_DBG(LOG_MOD_CUSTOMER, "result: %s", string_boolalpha(result));
 	return result;
 }
 
@@ -1710,7 +1710,7 @@ bool terminalConfig_configurationServer_isTheFirstTime() {
 	DateTime dateTime2 = {0};
 	memset(&dateTime2, 0, sizeof(DateTime));
 	bool result =(memcmp(&dateTime1, &dateTime2, sizeof(DateTime)) == 0);
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__,NULL, "result: %s", string_boolalpha(result));
+	LOG_DBG(LOG_MOD_TMS, "result: %s", string_boolalpha(result));
 	return result;
 }
 DateTime* const terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
@@ -1768,57 +1768,57 @@ DateTime* const terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumbe
 	if (0 <= second && second < 60) {
 		second = (second % 60) + 0;
 		minute += 0;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (60 <= second && second <= 99) {
 		second = (second % 60);
 		minute += 1;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	//===============================================================================================================================
 	if (0 <= minute && minute < 60) {
 		minute = (minute % 60);
 		hour += 0;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (60 <= minute && minute <= 99) {
 		minute = (minute % 60);
 		hour += 1;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	//===============================================================================================================================
 	if (0 <= hour && hour <= 23) {
 		hour = (hour % 24);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (24 <= hour && hour <= 47) {
 		hour = (hour % 24);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (48 <= hour && hour <= 71) {
 		hour = (hour % 24);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (72 <= hour && hour <= 95) {
 		hour = (hour % 24);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (96 <= hour && hour <= 99) {
 		hour = (hour % 24);
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	//===============================================================================================================================
 	if (0 <= hour && hour < 8) {
 		hour += 8;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (8 <= hour && hour < 16) {
 		// do nothing
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	else if (16 <= hour && hour < 24) {
 		hour -= 8;
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	//===============================================================================================================================
 	dateTime_setHours(thisLocalDateTime, hour);
@@ -1897,32 +1897,32 @@ bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateT
 	//return result;
 
 	bool result = false;
-	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
+	LOG_DBG(LOG_MOD_EVENT, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
 	if (firstTimeStatus) {
 		result = true;
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %s", string_boolalpha(result));
+		LOG_DBG(LOG_MOD_EVENT, "result: %s", string_boolalpha(result));
 	}
 	else {
 		uint8_t currentDateTimeString[14 + 1] = { 0 };
 		dateTime_toStringInFormatYyyyMmDdHhMmSs(currentDateTime, currentDateTimeString, ARRAY_LENGTH(currentDateTimeString));
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "currentDateTimeString: %s", currentDateTimeString);
+		LOG_DBG(LOG_MOD_EVENT, "currentDateTimeString: %s", currentDateTimeString);
 		uint8_t lastDateTimeString[14 + 1] = { 0 };
 		dateTime_toStringInFormatYyyyMmDdHhMmSs(terminalConfig_configurationServer_getLastConnectionDateTime(), lastDateTimeString, ARRAY_LENGTH(lastDateTimeString));
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "lastDateTimeString: %s", lastDateTimeString);
+		LOG_DBG(LOG_MOD_EVENT, "lastDateTimeString: %s", lastDateTimeString);
 
 		bool timeResult = (strcmp(currentDateTimeString + 4 + 2, lastDateTimeString + 4 + 2) > 0);
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "timeResult: %s", string_boolalpha(timeResult));
+		LOG_DBG(LOG_MOD_EVENT, "timeResult: %s", string_boolalpha(timeResult));
 
 		//check day
 		if (strncmp(currentDateTimeString + 4 + 2, lastDateTimeString + 4 + 2, 2) > 0) {
 			terminalConfig_configurationServer_setNeedToConnectToday(true);
-			debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_EVENT);
 		}
 		bool needToConnectTodayResult = terminalConfig_configurationServer_getNeedToConnectToday();
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "needToConnectTodayResult: %s", string_boolalpha(needToConnectTodayResult));
+		LOG_DBG(LOG_MOD_EVENT, "needToConnectTodayResult: %s", string_boolalpha(needToConnectTodayResult));
 		result = timeResult && needToConnectTodayResult;
 		//result = timeResult;
-		debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %s", string_boolalpha(result));
+		LOG_DBG(LOG_MOD_EVENT, "result: %s", string_boolalpha(result));
 	}
 	return result;
 }

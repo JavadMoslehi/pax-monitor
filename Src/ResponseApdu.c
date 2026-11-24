@@ -166,7 +166,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //		case 0xC4:case 0xC5:case 0xC6:case 0xC7:
 //		case 0xC8:case 0xC9:case 0xCA:case 0xCB:
 //		case 0xCC:case 0xCD:case 0xCE:case 0xCF:
-//			strcpy(outputString, "The counter has reached the value ‘x’ (0 = x = 15) (command dependent).");
+//			strcpy(outputString, "The counter has reached the value ï¿½xï¿½ (0 = x = 15) (command dependent).");
 //			break;
 //		case 0xF1:
 //			strcpy(outputString, "More data expected.");
@@ -298,7 +298,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "Permission Denied");
 //			break;
 //		case 0xF1:
-//			strcpy(outputString, "Permission Denied – Missing Privilege");
+//			strcpy(outputString, "Permission Denied ï¿½ Missing Privilege");
 //			break;
 //		}
 //		break;
@@ -364,7 +364,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "Incorrect P3 length.");
 //			break;
 //		default:
-//			strcpy(outputString, "Bad length value in Le; ‘xx’ is the correct exact Le");
+//			strcpy(outputString, "Bad length value in Le; ï¿½xxï¿½ is the correct exact Le");
 //			break;
 //		}
 //		break;
@@ -394,10 +394,10 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //	case 0x6F:
 //		switch (thisResponseApdu->SWB) {
 //		case 0x00:
-//			strcpy(outputString, "Command aborted – more exact diagnosis not possible (e.g., operating system error).");
+//			strcpy(outputString, "Command aborted ï¿½ more exact diagnosis not possible (e.g., operating system error).");
 //			break;
 //		case 0xFF:
-//			strcpy(outputString, "Card dead (overuse, …)");
+//			strcpy(outputString, "Card dead (overuse, ï¿½)");
 //			break;
 //		default:
 //			strcpy(outputString, "No precise diagnosis (procedure byte), (ISO 7816-3)");
@@ -519,7 +519,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //		case 0x0D:
 //		case 0x0E:
 //		case 0x0F:
-//			strcpy(outputString, "I	Writing to EEPROM successful after ‘x’ attempts.");
+//			strcpy(outputString, "I	Writing to EEPROM successful after ï¿½xï¿½ attempts.");
 //			break;
 //		case 0x10:
 //			strcpy(outputString, "E	Insufficient memory. No more storage available.");
@@ -607,16 +607,16 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "Base key");
 //			break;
 //		case 0x85:
-//			strcpy(outputString, "Limit exceeded – C-MAC key");
+//			strcpy(outputString, "Limit exceeded ï¿½ C-MAC key");
 //			break;
 //		case 0x86:
-//			strcpy(outputString, "SM error – Limit exceeded – R-MAC key");
+//			strcpy(outputString, "SM error ï¿½ Limit exceeded ï¿½ R-MAC key");
 //			break;
 //		case 0x87:
-//			strcpy(outputString, "Limit exceeded – sequence counter");
+//			strcpy(outputString, "Limit exceeded ï¿½ sequence counter");
 //			break;
 //		case 0x88:
-//			strcpy(outputString, "Limit exceeded – R-MAC length");
+//			strcpy(outputString, "Limit exceeded ï¿½ R-MAC length");
 //			break;
 //		case 0x89:
 //			strcpy(outputString, "Service not available");
@@ -656,7 +656,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "PIN not succesfully verified, 1 PIN try left");
 //			break;
 //		case 0x85:
-//			strcpy(outputString, "Wrong status – Cardholder lock");
+//			strcpy(outputString, "Wrong status ï¿½ Cardholder lock");
 //			break;
 //		case 0x86:
 //			strcpy(outputString, "Missing privilege");
@@ -665,7 +665,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "PIN is not installed");
 //			break;
 //		case 0x88:
-//			strcpy(outputString, "Wrong status – R-MAC state");
+//			strcpy(outputString, "Wrong status ï¿½ R-MAC state");
 //			break;
 //		}
 //		break;
@@ -679,10 +679,10 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "PIN not succesfully verified, 2 PIN try left");
 //			break;
 //		case 0x71:
-//			strcpy(outputString, "Wrong parameter value – Double agent AID");
+//			strcpy(outputString, "Wrong parameter value ï¿½ Double agent AID");
 //			break;
 //		case 0x72:
-//			strcpy(outputString, "Wrong parameter value – Double agent Type");
+//			strcpy(outputString, "Wrong parameter value ï¿½ Double agent Type");
 //			break;
 //		}
 //		break;
@@ -840,7 +840,7 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //			strcpy(outputString, "PIN not succesfully verified, PIN blocked and Unblock Try Counter is 3");
 //			break;
 //		default:
-//			strcpy(outputString, "Command successfully executed; ‘xx’ bytes of data are available and can be requested using GET RESPONSE.");
+//			strcpy(outputString, "Command successfully executed; ï¿½xxï¿½ bytes of data are available and can be requested using GET RESPONSE.");
 //			break;
 //		}
 //		break;
@@ -927,7 +927,7 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 		case 0xC4:case 0xC5:case 0xC6:case 0xC7:
 		case 0xC8:case 0xC9:case 0xCA:case 0xCB:
 		case 0xCC:case 0xCD:case 0xCE:case 0xCF:
-			p = "The counter has reached the value ‘x’ (0 = x = 15) (command dependent).";break;
+			p = "The counter has reached the value ï¿½xï¿½ (0 = x = 15) (command dependent).";break;
 		case 0xF1:p = "More data expected.";break;
 		case 0xF2:p = "More data expected and proactive command pending.";break;
 		}
@@ -991,7 +991,7 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 		case 0x96:p = "Data must be updated again"; break;
 		case 0xE1:p = "POL1 of the currently Enabled Profile prevents this action."; break;
 		case 0xF0:p = "Permission Denied"; break;
-		case 0xF1:p = "Permission Denied – Missing Privilege"; break;
+		case 0xF1:p = "Permission Denied ï¿½ Missing Privilege"; break;
 		}
 		break;
 		//=====================================================================================================
@@ -1023,7 +1023,7 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 	case 0x6C:
 		switch (thisResponseApdu->SWB) {
 		case 0x00:p = "Incorrect P3 length."; break;
-		default:p = "Bad length value in Le; ‘xx’ is the correct exact Le"; break;
+		default:p = "Bad length value in Le; ï¿½xxï¿½ is the correct exact Le"; break;
 		}
 		break;
 		//=====================================================================================================
@@ -1043,9 +1043,9 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 		//=====================================================================================================
 	case 0x6F:
 		switch (thisResponseApdu->SWB) {
-		case 0x00:p = "Command aborted – more exact diagnosis not possible (e.g., operating system error)."; break;
+		case 0x00:p = "Command aborted ï¿½ more exact diagnosis not possible (e.g., operating system error)."; break;
 			break;
-		case 0xFF:p = "Card dead (overuse, …)"; break;
+		case 0xFF:p = "Card dead (overuse, ï¿½)"; break;
 			break;
 		default:p = "No precise diagnosis (procedure byte), (ISO 7816-3)"; break;
 			break;
@@ -1094,7 +1094,7 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 	case 0x92:
 		switch (thisResponseApdu->SWB) {
 		case 0x01:case 0x02:case 0x03:case 0x04:case 0x05:case 0x06:case 0x07:case 0x08:case 0x09:case 0x0A:case 0x0B:
-		case 0x0C:case 0x0D:case 0x0E:case 0x0F:p = "I	Writing to EEPROM successful after ‘x’ attempts."; break;
+		case 0x0C:case 0x0D:case 0x0E:case 0x0F:p = "I	Writing to EEPROM successful after ï¿½xï¿½ attempts."; break;
 		case 0x10:p = "E	Insufficient memory. No more storage available."; break;
 		case 0x40:p = "E	Writing to EEPROM not successful."; break;
 		}
@@ -1140,10 +1140,10 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 		case 0x02:p = "Main keys are blocked"; break;
 		case 0x04:p = "PIN not succesfully verified, 3 or more PIN tries left"; break;
 		case 0x84:p = "Base key"; break;
-		case 0x85:p = "Limit exceeded – C-MAC key"; break;
-		case 0x86:p = "SM error – Limit exceeded – R-MAC key"; break;
-		case 0x87:p = "Limit exceeded – sequence counter"; break;
-		case 0x88:p = "Limit exceeded – R-MAC length"; break;
+		case 0x85:p = "Limit exceeded ï¿½ C-MAC key"; break;
+		case 0x86:p = "SM error ï¿½ Limit exceeded ï¿½ R-MAC key"; break;
+		case 0x87:p = "Limit exceeded ï¿½ sequence counter"; break;
+		case 0x88:p = "Limit exceeded ï¿½ R-MAC length"; break;
 		case 0x89:p = "Service not available"; break;
 		}
 		break;
@@ -1163,10 +1163,10 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 		switch (thisResponseApdu->SWB) {
 		case 0x00:p = "1 PIN try left"; break;
 		case 0x04:p = "PIN not succesfully verified, 1 PIN try left"; break;
-		case 0x85:p = "Wrong status – Cardholder lock"; break;
+		case 0x85:p = "Wrong status ï¿½ Cardholder lock"; break;
 		case 0x86:p = "Missing privilege"; break;
 		case 0x87:p = "PIN is not installed"; break;
-		case 0x88:p = "Wrong status – R-MAC state"; break;
+		case 0x88:p = "Wrong status ï¿½ R-MAC state"; break;
 		}
 		break;
 		//=====================================================================================================
@@ -1174,8 +1174,8 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 		switch (thisResponseApdu->SWB) {
 		case 0x00:p = "2 PIN try left"; break;
 		case 0x04:p = "PIN not succesfully verified, 2 PIN try left"; break;
-		case 0x71:p = "Wrong parameter value – Double agent AID"; break;
-		case 0x72:p = "Wrong parameter value – Double agent Type"; break;
+		case 0x71:p = "Wrong parameter value ï¿½ Double agent AID"; break;
+		case 0x72:p = "Wrong parameter value ï¿½ Double agent Type"; break;
 		}
 		break;
 		//=====================================================================================================
@@ -1240,7 +1240,7 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 			break;
 		case 0x04:p = "PIN not succesfully verified, PIN blocked and Unblock Try Counter is 3"; break;
 			break;
-		default:p = "Command successfully executed; ‘xx’ bytes of data are available and can be requested using GET RESPONSE."; break;
+		default:p = "Command successfully executed; ï¿½xxï¿½ bytes of data are available and can be requested using GET RESPONSE."; break;
 
 		}
 		break;
@@ -1265,34 +1265,34 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 //This is main function
 void responseApdu_debug1(ResponseApdu* thisResponseApdu) {
 #ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
-	communicationPort_usb_string_send("Pos<-------------------Card", "", ", ");
+	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 	{
 		if (thisResponseApdu->LenOut != 0) {
-			communicationPort_usb_short_sendAsHexaDecimal("lengthOfOutputData: ", thisResponseApdu->LenOut, ", ");
+			LOG_DBG(LOG_MOD_CARD, "lengthOfOutputData: %04X, ", (unsigned int)(unsigned short)(thisResponseApdu->LenOut));
 			int i;
 			for (i = 0; i < thisResponseApdu->LenOut; i++) {
-				communicationPort_usb_characterArray_sendElementAsHexaDecimal("dataOut[", i, "]: ", thisResponseApdu->DataOut[i], ", ");
+				LOG_DBG(LOG_MOD_CARD, "dataOut[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(thisResponseApdu->DataOut[i]));
 			}
 
 		}
-		communicationPort_usb_character_sendAsHexaDecimal("sw1: ", thisResponseApdu->SWA, ", ");
-		communicationPort_usb_character_sendAsHexaDecimal("sw2: ", thisResponseApdu->SWB, ", ");
+		LOG_DBG(LOG_MOD_CARD, "sw1: %02X, ", (unsigned int)(unsigned char)(thisResponseApdu->SWA));
+		LOG_DBG(LOG_MOD_CARD, "sw2: %02X, ", (unsigned int)(unsigned char)(thisResponseApdu->SWB));
 	}
-	communicationPort_usb_string_send("Pos<-------------------Card", "", ", ");
+	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 #endif
 }
 void responseApdu_debug(ResponseApdu* thisResponseApdu) {
 #ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
-	communicationPort_usb_string_send("Pos<-------------------Card", "", ", ");
+	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 	{
 		if (thisResponseApdu->LenOut != 0) {
-			communicationPort_usb_short_sendAsHexaDecimal("{thisResponseApdu->lengthOfRecievingData: ", thisResponseApdu->LenOut, "}, ");
-			communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{thisResponseApdu->recievingData: ", thisResponseApdu->DataOut, thisResponseApdu->LenOut, "},");
+			LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->lengthOfRecievingData: %04X}, ", (unsigned int)(unsigned short)(thisResponseApdu->LenOut));
+			LOG_HEX(LOG_MOD_CARD, "{thisResponseApdu->recievingData: ", thisResponseApdu->DataOut, thisResponseApdu->LenOut);
 		}
-		communicationPort_usb_character_sendAsHexaDecimal("{thisResponseApdu->status word 1: ", thisResponseApdu->SWA, "}, ");
-		communicationPort_usb_character_sendAsHexaDecimal("{thisResponseApdu->status word 2: ", thisResponseApdu->SWB, "}, ");
+		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 1: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWA));
+		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 2: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWB));
 	}
-	communicationPort_usb_string_send("Pos<-------------------Card", "", ", ");
+	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 #endif
 }
 

@@ -2794,17 +2794,17 @@ void ui_ShowVerifyNotDone(void) {
 }
 bool ui_GetShamsiDate(DateTime* dtGreg, int szline1, int szline2) {
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	DateTime dtShamsi;
 	char dateS[10+1] = { 0 };
 	int ln = (screen_isColor() == true) ? 3 : 2;
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	screen_clear();
 	showMessageBox(IDS_MENU2_MERCHANT_REPORTS, szline1, NULL, UNKHOWN, NULL);
 	screen_showStringOnCenter(ln - 1, stringsResource_getStringContent(szline2));
 	if (ui_GetDate(dateS, ln, Report_TIME, NULL)) {		
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		dateTime_convertStringShamsiToMiladi(dateS, &dtShamsi);
 		memcpy(dtGreg, &dtShamsi, sizeof(dtShamsi));
 		return true;
@@ -2813,7 +2813,7 @@ bool ui_GetShamsiDate(DateTime* dtGreg, int szline1, int szline2) {
 	return false;
 }
 bool ui_GetShamsiTime(DateTime* dtGreg, int szline1, int szline2) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 
 	DateTime dtTime = { 0 };
 	char dateS[5 + 1] = { 0 };
@@ -4792,7 +4792,7 @@ void ui_ShowTransactionUnSuccessfull() {
 }
 
 bool ui_ShowBalance(const Transaction* transaction) {
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 1", NULL);
+	LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 1");
 	bool result = false;
 	switch (transaction->cIsoMsgType) {
 	case isoBalanceInquiry:
@@ -4801,49 +4801,49 @@ bool ui_ShowBalance(const Transaction* transaction) {
 	case isoGasAmount:
 	case isoTermeCardInquiry:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 2", NULL);
+		LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 2");
 		char buffer[64] = { 0 };
 		char buff2[64] = { 0 };
 		//-----------------------------------------------------------------------------------------------------------------------------
 		screen_clear();
 		//----------------------------------------------title----------------------------------------------------------------------
 		if (transaction->cIsoMsgType == isoOilBalance) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 3", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 3");
 			showMessageBox(IDS_SHOW_BALANCE_VOLUM, 0, NULL, UNKHOWN, NULL);
 		}
 		else if (transaction->cIsoMsgType == isoOilEstelam) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 4", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 4");
 			//showMessageBox(IDS_MENU_CUSTOMER_OIL_ESTELAM, 0, NULL, UNKHOWN, NULL);
 			showMessageBox(IDS_MENU_CUSTOMER_ESTELAM, 0, NULL, UNKHOWN, NULL);
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 5", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 5");
 			showMessageBox(IDS_SHOW_BALANCE_RIAL, 0, NULL, UNKHOWN, NULL);
 		}
 		//-----------------------------------------------------------------------------------------------------------------------------
 		switch (screen_isColor()) {
 		case true:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 6", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 6");
 			bmp_DrawBgImage(0, 0, "Question.jpg");
 			break;
 		case false:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 7", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 7");
 			screen_arabicFont_setReverseMode(1, 1);
 			screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_CAUTION));
 			dmgShowImage(Question_Image, 0, 0, 0, 0);
 			screen_arabicFont_setReverseMode(0, 0);
 			if (transaction->cIsoMsgType == isoOilBalance) {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 8", NULL);
+				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 8");
 				screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_SHOW_BALANCE_VOLUM));
 			}
 			else if (transaction->cIsoMsgType == isoOilEstelam) {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 9", NULL);
+				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 9");
 				char szText[] = "\xeb\xea\xf8\xf5\x20\xa2\xfe\xa4\xa1";
 				fontManagement_arabic_convertStringToPaxPS(szText, strlen(szText), 1);
 				screen_showStringOnCenter(1, szText);
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 10", NULL);
+				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 10");
 				screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_SHOW_BALANCE_RIAL));
 			}
 			break;
@@ -4856,17 +4856,17 @@ bool ui_ShowBalance(const Transaction* transaction) {
 		strcpy(buffer, *p ? p : "0");
 
 		if (transaction->cIsoMsgType == isoBalanceInquiry || transaction->cIsoMsgType == isoTermeCardInquiry) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 11", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 11");
 			common_ThousandsGroup(buffer, buff2);
 		}
 		else if (transaction->cIsoMsgType == isoOilBalance) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 12", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 12");
 			strcpy(buff2, buffer);
 		}
 
 
 		if (transaction->cIsoMsgType == isoOilEstelam) {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 13", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 13");
 			int oilType = 0;
 			char szText[128] = { 0 };
 			char szTemp[20] = { 0 };
@@ -4874,7 +4874,7 @@ bool ui_ShowBalance(const Transaction* transaction) {
 			if (Tran_Gas_Info->nGasSaleType != 0) {//Gas 
 				oilType = GetNameOilTran(Tran_Gas_Info->oilType);
 				if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_SILADR) { //cylinder
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 14", NULL);
+					LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 14");
 					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, stringsResource_getStringContent(ID_SILANDR));
@@ -4885,14 +4885,14 @@ bool ui_ShowBalance(const Transaction* transaction) {
 					strcat(szText, stringsResource_getStringContent(ID_GAS_KILOGRAMI));
 				}
 				else if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_BULK) {//Bulk
-					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 15", NULL);
+					LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 15");
 					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, stringsResource_getStringContent(ID_KILOGRAM));
 				}
 			}
 			else {//Oil
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 16", NULL);
+				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 16");
 				oilType = GetNameOilTran(Tran_Oil_Info->oilType);
 				strcpy(szText, Tran_Oil_Info->nOil);
 				strcat(szText, "\x20");
@@ -4902,16 +4902,16 @@ bool ui_ShowBalance(const Transaction* transaction) {
 			strcat(szText, stringsResource_getStringContent(oilType));
 
 			if (Tran_Gas_Info->oilType == OILTYPE_FAMLIQGAS && Tran_Gas_Info->nGasSaleType == 1) {//too large for one line
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 17", NULL);
+				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 17");
 				screen_showStringOnCenter(1, szText); //not suitable for  DEVICE_MODEL_S90_MONO DEVICE_MODEL_S80_MONO and DEVICE_MODEL_OTHERS
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 18", NULL);
+				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 18");
 				screen_showStringOnCenter(2, szText);
 			}
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 19", NULL);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 19");
 			screen_showStringOnCenter(2, buff2);
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
@@ -4924,7 +4924,7 @@ bool ui_ShowBalance(const Transaction* transaction) {
 		break;
 	}
 	//this function must be return true based on management politics, that is why result has no usage	
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "ui_ShowBalance() 20, ", "result: %hhd", result);
+	LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 20, result: %hhd", result);
 	return result;// (result = true);
 }
 
@@ -7452,21 +7452,21 @@ int ui_GetIdofShiftUser(int txt ,char * o_Data) {
 
 bool ui_isFinishedGetBusinessIdByUser(char* outputTerminalId, char* outputMerchantId, char bPass) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_int_sendAsDecimal("ui_isFinishedGetBusinessIdByUser() 1, bPass: ", bPass, "");
+	LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 1, bPass: %d", (int)(bPass));
 #endif
 	switch (bPass) {
 	case 0x00:
 		if ((terminalConfig_getSubLengthBusinessId() > 0)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 2", "", "");
+			LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 2");
 #endif
 		}
 		else {
 			strcpy(outputTerminalId, terminalConfig_getMainTerminalId());
 			strcpy(outputMerchantId, terminalConfig_getMainMerchantId());
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 3, outputTerminalId: ", outputTerminalId, "");
-			communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 4, outputMerchantId: ", outputMerchantId, "");
+			LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 3, outputTerminalId: %s", (const char*)(outputTerminalId));
+			LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 4, outputMerchantId: %s", (const char*)(outputMerchantId));
 #endif
 			return true;
 		}
@@ -7475,16 +7475,16 @@ bool ui_isFinishedGetBusinessIdByUser(char* outputTerminalId, char* outputMercha
 		strcpy(outputTerminalId, terminalConfig_getMainTerminalId());
 		strcpy(outputMerchantId, terminalConfig_getMainMerchantId());
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 5, outputTerminalId: ", outputTerminalId, "");
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 6, outputMerchantId: ", outputMerchantId, "");
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 5, outputTerminalId: %s", (const char*)(outputTerminalId));
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 6, outputMerchantId: %s", (const char*)(outputMerchantId));
 #endif
 		return true;
 	case 0x02:
 		strcpy(outputTerminalId, terminalConfig_getChargeTerminalId());
 		strcpy(outputMerchantId, terminalConfig_getChargeMerchantId());
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 7, outputTerminalId: ", outputTerminalId, "");
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 8, outputMerchantId: ", outputMerchantId, "");
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 7, outputTerminalId: %s", (const char*)(outputTerminalId));
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 8, outputMerchantId: %s", (const char*)(outputMerchantId));
 #endif
 		return true;
 	case 0x03:
@@ -7493,16 +7493,16 @@ bool ui_isFinishedGetBusinessIdByUser(char* outputTerminalId, char* outputMercha
 		strcpy(outputTerminalId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
 		strcpy(outputMerchantId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 9, outputTerminalId: ", outputTerminalId, "");
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 10, outputMerchantId: ", outputMerchantId, "");
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 9, outputTerminalId: %s", (const char*)(outputTerminalId));
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 10, outputMerchantId: %s", (const char*)(outputMerchantId));
 #endif
 		return true;
 	default:
 		strcpy(outputTerminalId, terminalConfig_getMainTerminalId());
 		strcpy(outputMerchantId, terminalConfig_getMainMerchantId());
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 11, outputTerminalId: ", outputTerminalId, "");
-		communicationPort_usb_string_send("ui_isFinishedGetBusinessIdByUser() 12, outputMerchantId: ", outputMerchantId, "");
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 11, outputTerminalId: %s", (const char*)(outputTerminalId));
+		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 12, outputMerchantId: %s", (const char*)(outputMerchantId));
 #endif
 		return true;
 	}
@@ -7512,7 +7512,7 @@ bool ui_isFinishedGetBusinessIdByUser(char* outputTerminalId, char* outputMercha
 bool ui_getMerchantIdAndTerminalIdFromUser(char* outputTerminalId, char* outputMerchantId, char bPass) {
 	//BusinessId* outputBusinessId;
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("ui_getMerchantIdAndTerminalIdFromUser() 1", "", "");
+	LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 1");
 #endif
 	int i;
 	//-------------------------------------------------------------------------------------------------------------------------------------------
@@ -7535,10 +7535,10 @@ bool ui_getMerchantIdAndTerminalIdFromUser(char* outputTerminalId, char* outputM
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	terminalConfig_getCurrentMainAndSubBusinessId(businessId, &businessIdLength);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_int_sendAsDecimal("ui_getMerchantIdAndTerminalIdFromUser() 13, businessIdLength: ", businessIdLength, "");
+	LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 13, businessIdLength: %d", (int)(businessIdLength));
 	for (i = 0; i < businessIdLength; i++) {
-		communicationPort_usb_stringArray_sendElement("ui_getMerchantIdAndTerminalIdFromUser() 14, terminalId[", i, "]: ", businessId_getTerminalId(&businessId[i]), "");
-		communicationPort_usb_stringArray_sendElement("ui_getMerchantIdAndTerminalIdFromUser() 15, merchantId[", i, "]: ", businessId_getMerchantId(&businessId[i]), "");
+		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 14, terminalId[%d]: %s", (int)(i), (const char*)(businessId_getTerminalId(&businessId[i])));
+		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 15, merchantId[%d]: %s", (int)(i), (const char*)(businessId_getMerchantId(&businessId[i])));
 	}
 #endif
 	//-------------------------------------------------------------------------------------------------------------------------------------------
@@ -7572,7 +7572,7 @@ bool ui_getMerchantIdAndTerminalIdFromUser(char* outputTerminalId, char* outputM
 	menuFunction = ui_ShowMenu(businessIdMenu);
 	if (menuFunction == MF_EXIT_ALL) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_int_sendAsDecimal("ui_getMerchantIdAndTerminalIdFromUser() 17, businessIdMenu->subMenuSelectedIndex: ", businessIdMenu->subMenuSelectedIndex, "");
+		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 17, businessIdMenu->subMenuSelectedIndex: %d", (int)(businessIdMenu->subMenuSelectedIndex));
 #endif
 
 		strcpy(outputTerminalId, businessId_getTerminalId(&businessId[businessIdMenu->subMenuSelectedIndex - 1]));
@@ -7580,8 +7580,8 @@ bool ui_getMerchantIdAndTerminalIdFromUser(char* outputTerminalId, char* outputM
 
 		//*outputBusinessId = businessId[businessIdMenu->subMenuSelectedIndex - 1];
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("ui_getMerchantIdAndTerminalIdFromUser() 18, outputTerminalId: ", outputTerminalId, "");
-		communicationPort_usb_string_send("ui_getMerchantIdAndTerminalIdFromUser() 19, outputMerchantId: ", outputMerchantId, "");
+		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 18, outputTerminalId: %s", (const char*)(outputTerminalId));
+		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 19, outputMerchantId: %s", (const char*)(outputMerchantId));
 #endif
 	}
 	return menuFunction;
@@ -8036,7 +8036,7 @@ bool ui_showBatteryPercentage() {
 	showMessageBox(IDS_BATTERY_PERCENTAGE, 0, NULL, UNKHOWN, NULL);
 
 	batteryLevel = battery_getLevel();
-	debug_sendToPort(DEBUG_LEVEL_ON_BATTERY_VALUE, __FILE__, __func__, __LINE__, "ui_showBatteryPercentage() ", "batteryLevel: %d", batteryLevel);
+	LOG_DBG(LOG_MOD_BATTERY, "ui_showBatteryPercentage() batteryLevel: %d", batteryLevel);
 	switch (batteryLevel) {
 	case BATTERY_LEVEL_IS_LOW_BATTERY_AND_NEED_TO_RECHARGING:
 	{
@@ -8112,7 +8112,7 @@ bool ui_setSystemDateTime1() {
 	if (!ui_GetDate(date, line, SYSTEM_TIME,NULL)) {
 		return false;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "DATE: %s", date);
+	LOG_DBG(LOG_MOD_TERM_CHG, "DATE: %s", date);
 
 
 	screen_clear();
@@ -8122,52 +8122,52 @@ bool ui_setSystemDateTime1() {
 	if (!ui_GetTime(time, line, " ", SYSTEM_TIME)) {
 		return false;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "TIME: %s", time);
+	LOG_DBG(LOG_MOD_TERM_CHG, "TIME: %s", time);
 
 
 	sprintf(dateTime, "%s%s", date, time);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "DATE_TIME: %s", dateTime);
+	LOG_DBG(LOG_MOD_TERM_CHG, "DATE_TIME: %s", dateTime);
 
 
 	memset(t, 0, 5);
 	strncpy(t, dateTime + 0, 4);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "t_year: %s", t);
+	LOG_DBG(LOG_MOD_TERM_CHG, "t_year: %s", t);
 	dateTime_setYear(&dt, atoi(t));
 
 	memset(t, 0, 5);
 	strncpy(t, dateTime + 5, 2);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "t_Month: %s", t);
+	LOG_DBG(LOG_MOD_TERM_CHG, "t_Month: %s", t);
 	dateTime_setMonth(&dt, atoi(t));
 
 	strncpy(t, dateTime + 8, 2);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "t_Day: %s", t);
+	LOG_DBG(LOG_MOD_TERM_CHG, "t_Day: %s", t);
 	dateTime_setDay(&dt, atoi(t));
 
 	strncpy(t, dateTime + 10, 2);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "t_Hours: %s", t);
+	LOG_DBG(LOG_MOD_TERM_CHG, "t_Hours: %s", t);
 	dateTime_setHours(&dt, atoi(t));
 
 	strncpy(t, dateTime + 13, 2);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "t_Minutes: %s", t);
+	LOG_DBG(LOG_MOD_TERM_CHG, "t_Minutes: %s", t);
 	dateTime_setMinutes(&dt, atoi(t));
 
 	strncpy(t, dateTime + 16, 2);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, "t_Second: %s", t);
+	LOG_DBG(LOG_MOD_TERM_CHG, "t_Second: %s", t);
 	dateTime_setSecond(&dt, atoi(t));
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " dt.day: %d", dt.day);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " dt.month: %d", dt.month);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " dt.year: %d", dt.year);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " dt.hour: %d", dt.hour);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " dt.minutes: %d", dt.minutes);
+	LOG_DBG(LOG_MOD_TERM_CHG, " dt.day: %d", dt.day);
+	LOG_DBG(LOG_MOD_TERM_CHG, " dt.month: %d", dt.month);
+	LOG_DBG(LOG_MOD_TERM_CHG, " dt.year: %d", dt.year);
+	LOG_DBG(LOG_MOD_TERM_CHG, " dt.hour: %d", dt.hour);
+	LOG_DBG(LOG_MOD_TERM_CHG, " dt.minutes: %d", dt.minutes);
 
 	dateTime_convertDateFromPersianToGregorian(&dt, &gregorian);
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " gregorian.day: %d", gregorian.day);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " gregorian.month: %d", gregorian.month);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " gregorian.year: %d", gregorian.year);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " gregorian.hour: %d", gregorian.hour);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __LINE__, NULL, " gregorian.minutes: %d", gregorian.minutes);
+	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.day: %d", gregorian.day);
+	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.month: %d", gregorian.month);
+	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.year: %d", gregorian.year);
+	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.hour: %d", gregorian.hour);
+	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.minutes: %d", gregorian.minutes);
 	terminal_setDateTime(&gregorian);
 	return true;
 }
@@ -8248,18 +8248,7 @@ bool ui_setSystemDateTime() {
 		dateTime_setSecond(&dt, atoi(t));
 	}
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE,
-		__FILE__,
-		__func__,
-		__LINE__,
-		NULL, 
-		"DT: %04d/%02d%/%02d  , %02d:%02d:%02d ",
-		dt.year,
-		dt.month,
-		dt.day,
-		dt.hour,
-		dt.minutes,
-		dt.seconds);
+	LOG_DBG(LOG_MOD_TERM_CHG, "DT: %04d/%02d%/%02d  , %02d:%02d:%02d ", dt.year, dt.month, dt.day, dt.hour, dt.minutes, dt.seconds);
 
 	if (timeType == 0) {
 		//shamsi
@@ -8272,18 +8261,7 @@ bool ui_setSystemDateTime() {
 	}
 	
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE,
-		__FILE__,
-		__func__,
-		__LINE__,
-		NULL, 
-		"Gregorian: %04d/%02d%/%02d  , %02d:%02d:%02d ",
-		gregorian.year,
-		gregorian.month,
-		gregorian.day,
-		gregorian.hour,
-		gregorian.minutes,
-		gregorian.seconds);
+	LOG_DBG(LOG_MOD_TERM_CHG, "Gregorian: %04d/%02d%/%02d  , %02d:%02d:%02d ", gregorian.year, gregorian.month, gregorian.day, gregorian.hour, gregorian.minutes, gregorian.seconds);
 
 
 	terminal_setDateTime(&gregorian);

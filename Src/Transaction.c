@@ -157,13 +157,13 @@ void transaction_fuelStationRecord_debug(FuelStationRecord *fuelStationRecord) {
 	if (fuelStationRecord == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("fuelStationRecord->terminalId: ", fuelStationRecord->terminalId, "");
-	communicationPort_usb_string_send("fuelStationRecord->amount: ", fuelStationRecord->amount, "");
-	communicationPort_usb_string_send("fuelStationRecord->traceNumber: ", fuelStationRecord->traceNumber, "");
-	communicationPort_usb_string_send("fuelStationRecord->referenceNumber: ", fuelStationRecord->referenceNumber, "");
-	communicationPort_usb_string_send("fuelStationRecord->pan: ", fuelStationRecord->pan, "");
-	communicationPort_usb_string_send("fuelStationRecord->dateTime: ", fuelStationRecord->dateTime, "");
-	communicationPort_usb_string_send("fuelStationRecord->paymentType: ", fuelStationRecord->paymentType, "");
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->terminalId: %s", (const char*)(fuelStationRecord->terminalId));
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->amount: %s", (const char*)(fuelStationRecord->amount));
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->traceNumber: %s", (const char*)(fuelStationRecord->traceNumber));
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->referenceNumber: %s", (const char*)(fuelStationRecord->referenceNumber));
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->pan: %s", (const char*)(fuelStationRecord->pan));
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->dateTime: %s", (const char*)(fuelStationRecord->dateTime));
+	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->paymentType: %s", (const char*)(fuelStationRecord->paymentType));
 #endif
 }
 //================================================================================================================================
@@ -172,7 +172,7 @@ static void transaction_debugIsoMessageType(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_int_sendAsDecimal("transaction->cIsoMsgType: ", thisTransaction->cIsoMsgType, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->cIsoMsgType: %d", (int)(thisTransaction->cIsoMsgType));
 #endif
 }
 static void transaction_debugMessageTypeId(Transaction* thisTransaction) {
@@ -180,7 +180,7 @@ static void transaction_debugMessageTypeId(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_int_sendAsDecimal("transaction->messageTypeId: ", thisTransaction->messageTypeId, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->messageTypeId: %d", (int)(thisTransaction->messageTypeId));
 #endif
 }
 static void transaction_debugProcessCode(Transaction* thisTransaction) {
@@ -188,7 +188,7 @@ static void transaction_debugProcessCode(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_int_sendAsDecimal("transaction->processCode: ", thisTransaction->processCode, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->processCode: %d", (int)(thisTransaction->processCode));
 #endif
 }
 static void transaction_debugTrack2(Transaction* thisTransaction) {
@@ -196,7 +196,7 @@ static void transaction_debugTrack2(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->track2: ", thisTransaction->track2, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->track2: %s", (const char*)(thisTransaction->track2));
 #endif
 }
 static void transaction_debugEncryptedPin1(Transaction* thisTransaction) {
@@ -204,7 +204,7 @@ static void transaction_debugEncryptedPin1(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->encryptedPin1: ", thisTransaction->encryptedPin1, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->encryptedPin1: %s", (const char*)(thisTransaction->encryptedPin1));
 #endif
 }
 static void transaction_debugMerchantId(Transaction* thisTransaction) {
@@ -212,7 +212,7 @@ static void transaction_debugMerchantId(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->merchantId: ", thisTransaction->merchantId, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->merchantId: %s", (const char*)(thisTransaction->merchantId));
 #endif
 }
 static void transaction_debugTerminalId(Transaction* thisTransaction) {
@@ -220,7 +220,7 @@ static void transaction_debugTerminalId(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->terminalId: ", thisTransaction->terminalId, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->terminalId: %s", (const char*)(thisTransaction->terminalId));
 #endif
 }
 static void transaction_debugAmount(Transaction* thisTransaction) {
@@ -228,7 +228,7 @@ static void transaction_debugAmount(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->amount: ", thisTransaction->amount, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->amount: %s", (const char*)(thisTransaction->amount));
 #endif
 }
 static void transaction_debugReferenceNumber(Transaction* thisTransaction) {
@@ -236,7 +236,7 @@ static void transaction_debugReferenceNumber(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->referenceNumber: ", thisTransaction->referenceNumber, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->referenceNumber: %s", (const char*)(thisTransaction->referenceNumber));
 #endif
 }
 static void transaction_debugTraceNumber(Transaction* thisTransaction) {
@@ -244,7 +244,7 @@ static void transaction_debugTraceNumber(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_int_sendAsDecimal("transaction->traceNumber: ", thisTransaction->traceNumber, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->traceNumber: %d", (int)(thisTransaction->traceNumber));
 #endif
 }
 static void transaction_debugSolarDateTime(Transaction* thisTransaction) {
@@ -261,7 +261,7 @@ static void transaction_debugSolarDateTime(Transaction* thisTransaction) {
 		thisTransaction->solarDateTime.hour,
 		thisTransaction->solarDateTime.minutes,
 		thisTransaction->solarDateTime.seconds);
-	communicationPort_usb_string_send("transaction->solarDateTime: ", dateTime, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->solarDateTime: %s", (const char*)(dateTime));
 #endif
 }
 static void transaction_debugGregorianDateTime(Transaction* thisTransaction) {
@@ -279,7 +279,7 @@ static void transaction_debugGregorianDateTime(Transaction* thisTransaction) {
 		thisTransaction->gregorianDateTime.hour,
 		thisTransaction->gregorianDateTime.minutes,
 		thisTransaction->gregorianDateTime.seconds);
-	communicationPort_usb_string_send("transaction->gregorianDateTime: ", dateTime, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->gregorianDateTime: %s", (const char*)(dateTime));
 #endif
 }
 static void transaction_debugActionCode(Transaction* thisTransaction) {
@@ -287,7 +287,7 @@ static void transaction_debugActionCode(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_int_sendAsDecimal("transaction->actionCode: ", thisTransaction->actionCode, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->actionCode: %d", (int)(thisTransaction->actionCode));
 #endif
 }
 static void transaction_debugCommunicationError(Transaction* thisTransaction) {
@@ -295,7 +295,7 @@ static void transaction_debugCommunicationError(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_int_sendAsDecimal("transaction->communicationError: ", thisTransaction->communicationError, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->communicationError: %d", (int)(thisTransaction->communicationError));
 #endif
 }
 static void transaction_debugField46(Transaction* thisTransaction) {
@@ -303,7 +303,7 @@ static void transaction_debugField46(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->field46: ", thisTransaction->field46, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->field46: %s", (const char*)(thisTransaction->field46));
 #endif
 }
 static void transaction_debugField48(Transaction* thisTransaction) {
@@ -311,7 +311,7 @@ static void transaction_debugField48(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->field48: ", thisTransaction->field48, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->field48: %s", (const char*)(thisTransaction->field48));
 #endif
 }
 static void transaction_debugField55(Transaction* thisTransaction) {
@@ -319,7 +319,7 @@ static void transaction_debugField55(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
 		return;
 	}
-	communicationPort_usb_string_send("transaction->field55: ", thisTransaction->field55, "");
+	LOG_DBG(LOG_MOD_TXN, "transaction->field55: %s", (const char*)(thisTransaction->field55));
 #endif
 }
 
@@ -439,16 +439,16 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 
 	case isoKishLoverSecondMarketReversal:
 	case isoKishLoverSecondMarketVerify:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		return true;
 
 	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		break;
 	}
 
 	fileManagement_deleteFileByName(FILE_NAME_OF_LAST_TRANSACTION);
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 	screen_icon_set(SCREEN_ICON_LOCK, SCREEN_ICON_DISABLE);//danger
 
 
@@ -467,11 +467,11 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		break;
 
 	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		return true;
 	}
 
@@ -480,27 +480,27 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 	{
 		FileManagement* fileManagement = NULL;
 		fileManagement = fileManagement_openFile(FILE_NAME_OF_LAST_TRANSACTION);
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		if (fileManagement == NULL) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			fileManagement = fileManagement_createFile(FILE_NAME_OF_LAST_TRANSACTION);
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 		}
 		if (fileManagement) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			if (fileManagement_saveTransactionObjectWithoutPassword(fileManagement, thisTransaction)) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TXN);
 				fileManagement_closeFile(fileManagement);
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TXN);
 				bRes = true;
 			}
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			bRes = false;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, "bRes: %s", string_boolalpha(bRes));
+	LOG_DBG(LOG_MOD_TXN, "bRes: %s", string_boolalpha(bRes));
 	return bRes;
 }
 bool transaction_saveIsacoTransaction(Transaction* transaction) {
@@ -555,45 +555,45 @@ void transaction_setOkLastTransaction(void) {
 int transaction_send(Transaction* transaction, int isEstablishedNetwork) {
 	int bRes = true;
 	int Counter = 0;
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 
 	//v2.2.30-PF990624
 	//common_EncryptPin(pTranInfo);
 	if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		common_EncryptPin(transaction);
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		if (strlen(customer_magneticCard_cipheredTextPin1) > 0) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			strcpy(transaction->encryptedPin1, customer_magneticCard_cipheredTextPin1);
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			common_EncryptPin(transaction);
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 	//=============================================================================================================================
 	transaction_debug(transaction);
 	//=============================================================================================================================
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 	//=============================================================================================================================
 FirstLine:
 	if (isEstablishedNetwork == false) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		m_ForceDisconnect = true;
 		isEstablishedNetwork = net_connect();
 
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 	//common_EncryptPin(pTranInfo);
 	if (isEstablishedNetwork == true) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 
 		if (net_send(transaction)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, "11", NULL);
+			LOG_DBG(LOG_MOD_TXN, "11");
 			bRes = true;
 			switch (transaction->cIsoMsgType) {
 			case isoSale:
@@ -617,18 +617,18 @@ FirstLine:
 
 			case isoKishLoverFirstMarketFinancial:
 			case isoKishLoverSecondMarketFinancial:
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, "12", NULL);
+				LOG_DBG(LOG_MOD_TXN, "12");
 				break;
 
 			default:
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, "13", NULL);
+				LOG_DBG(LOG_MOD_TXN, "13");
 				net_disconnect();
 				break;
 			}
 		}
 		else {
 			if (transaction->communicationError == COMM_ERR_SENDINGFAILED && Counter == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TXN);
 				isEstablishedNetwork = false;
 				Counter++;
 				m_ForceDisconnect = true;
@@ -636,9 +636,9 @@ FirstLine:
 				goto FirstLine;
 			}
 			if (transaction->communicationError == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_TXN);
 				if (transaction->actionCode < 0) {//danger
-					debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_TXN);
 					transaction->communicationError = COMM_ERR_BADFORMAT;
 				}
 			}
@@ -647,45 +647,45 @@ FirstLine:
 		}
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		transaction->communicationError = COMM_ERR_NOSERVER;
 	}
 	//---------------------------------------------------------------------------------------------------------
 	if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		strcpy(transaction->terminalId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
 		strcpy(transaction->merchantId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 	}
 	//---------------------------------------------------------------------------------------------------------
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 	transaction_saveInLastTransactionFile(transaction);
 	//---------------------------------------------------------------------------------------------------------
 	switch (transaction->cIsoMsgType) {
 	case isoIsacoFinancial:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		transaction_saveIsacoTransaction(transaction);
 		break;
 
 	case isoFuelFinancial:
 		switch (merchant_detectIsDuplicateFuelTransactionByTrraceNumber(transaction)) {
 		case true:
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			terminal_updateAllFuelTransaction(transaction);
 			break;
 		case false:
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			terminal_saveAllFuelTransaction(transaction);
 			break;
 		}
 		break;
 	case isoFuelVerify:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		transaction->cIsoMsgType = isoFuelFinancial;
 		terminal_updateAllFuelTransaction(transaction);
 		transaction->cIsoMsgType = isoFuelVerify;
 		break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, "24, ", "bRes: %hhd", bRes);
+	LOG_DBG(LOG_MOD_TXN, "24, bRes: %hhd", bRes);
 	return bRes;
 }
 
@@ -701,14 +701,14 @@ bool transaction_hasCommunicationError(Transaction* thisTransaction) {
 }
 bool transaction_isSuccessful(Transaction* thisTransaction) {
 	//=========================================================================================================
-	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, "thisTransaction->cIsoMsgType: %hhd", thisTransaction->cIsoMsgType);
+	LOG_DBG(LOG_MOD_CUSTOMER, "thisTransaction->cIsoMsgType: %hhd", thisTransaction->cIsoMsgType);
 
 	switch (transaction_hasCommunicationError(thisTransaction)) {
 	case true:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		return false;
 	case false:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		break;
 	}
 	//=========================================================================================================
@@ -728,12 +728,12 @@ bool transaction_isSuccessful(Transaction* thisTransaction) {
 	//case isoVerifyCharge:
 	//case isoReversalCharge:
 	//case isoIsacoVerify:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		reversedStatus = true;
 		break;
 
 	default:
-		debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TXN);
 		reversedStatus = false;
 		break;
 	}
@@ -747,10 +747,10 @@ bool transaction_isSuccessful(Transaction* thisTransaction) {
 		case 91:
 		//case 5:
 		case -1:
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			return false;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			return true;
 		}
 	}
@@ -759,16 +759,16 @@ bool transaction_isSuccessful(Transaction* thisTransaction) {
 	{
 		switch (thisTransaction->actionCode) {
 		case 0:
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			return true;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TXN);
 			return false;
 		}
 	}
 	break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TRANSACTION_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TXN);
 	return false;
 }
 Transaction* transaction_getDateTime(Transaction* thisTransaction) {
@@ -1571,10 +1571,10 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 		case isoNormalCharge:
 		case isoKishLoverFirstMarketFinancial:
 		case isoKishLoverSecondMarketFinancial:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 		}
 	}
@@ -1591,11 +1591,11 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 		case isoKishLoverFirstMarketFinancial:
 		case isoKishLoverSecondMarketFinancial:
 		case isoNormalCharge:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			terminal_confirmationOfFinancial_send(transaction);
 			break;
 		default:
-			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 		}
 	}

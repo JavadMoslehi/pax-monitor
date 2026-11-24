@@ -78,9 +78,9 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
 		
-		communicationPort_usb_int_sendAsDecimal("dataLength: ", dataLength, ", ");
+		LOG_DBG(LOG_MOD_CARD, "dataLength: %d, ", (int)(dataLength));
 		for (i = 0; i < dataLength; i++) {
-			communicationPort_usb_characterArray_sendElementAsHexaDecimal("applicationEnvironmentData[", i, "]: ", data[i], ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationEnvironmentData[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(data[i]));
 		}
 #endif 
 
@@ -98,7 +98,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_character_sendAsHexaDecimal("versionNumber: ", applicationEnvironmentData.versionNumber, ", ");
+			LOG_DBG(LOG_MOD_CARD, "versionNumber: %02X, ", (unsigned int)(unsigned char)(applicationEnvironmentData.versionNumber));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -116,7 +116,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_character_sendAsHexaDecimal("networkId: ", applicationEnvironmentData.networkId, ", ");
+			LOG_DBG(LOG_MOD_CARD, "networkId: %02X, ", (unsigned int)(unsigned char)(applicationEnvironmentData.networkId));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -133,7 +133,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_character_sendAsHexaDecimal("applicationSerialNumber: ", applicationEnvironmentData.applicationSerialNumber, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationSerialNumber: %02X, ", (unsigned int)(unsigned char)(applicationEnvironmentData.applicationSerialNumber));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -151,7 +151,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
 			//communicationPort_usb_character_sendAsHexaDecimal("applicationStatus: ", applicationStatus, ", ");
-			communicationPort_usb_int_sendAsDecimal("applicationStatus: ", applicationEnvironmentData.applicationStatus, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationStatus: %d, ", (int)(applicationEnvironmentData.applicationStatus));
 #endif
 
 			currentBitPosition += numberOfBits;
@@ -169,7 +169,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
 			//communicationPort_usb_character_sendAsHexaDecimal("applicationDepositedAmount: ", applicationDepositedAmount, ", ");
-			communicationPort_usb_int_sendAsDecimal("applicationDepositedAmount: ", applicationEnvironmentData.applicationDepositedAmount, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationDepositedAmount: %d, ", (int)(applicationEnvironmentData.applicationDepositedAmount));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -187,7 +187,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 				*/
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-				communicationPort_usb_int_sendAsDecimal("year: ", applicationEnvironmentData.applicationEndValidityDate.year, ", ");
+				LOG_DBG(LOG_MOD_CARD, "year: %d, ", (int)(applicationEnvironmentData.applicationEndValidityDate.year));
 #endif 
 
 				currentBitPosition += numberOfBits;
@@ -204,7 +204,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-				communicationPort_usb_int_sendAsDecimal("month: ", applicationEnvironmentData.applicationEndValidityDate.month, ", ");
+				LOG_DBG(LOG_MOD_CARD, "month: %d, ", (int)(applicationEnvironmentData.applicationEndValidityDate.month));
 #endif 
 
 				currentBitPosition += numberOfBits;
@@ -220,7 +220,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 				*/
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-				communicationPort_usb_int_sendAsDecimal("day: ", applicationEnvironmentData.applicationEndValidityDate.day, ", ");
+				LOG_DBG(LOG_MOD_CARD, "day: %d, ", (int)(applicationEnvironmentData.applicationEndValidityDate.day));
 #endif 
 
 				currentBitPosition += numberOfBits;
@@ -238,7 +238,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_int_sendAsDecimal("applicationCurrencyCode: ", applicationEnvironmentData.applicationCurrencyCode, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationCurrencyCode: %d, ", (int)(applicationEnvironmentData.applicationCurrencyCode));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -255,7 +255,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_int_sendAsDecimal("keyTableVersion: ", applicationEnvironmentData.keyTableVersion, ", ");
+			LOG_DBG(LOG_MOD_CARD, "keyTableVersion: %d, ", (int)(applicationEnvironmentData.keyTableVersion));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -271,7 +271,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 			*/
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_int_sendAsDecimal("applicationRecycleCounter: ", applicationEnvironmentData.applicationRecycleCounter, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationRecycleCounter: %d, ", (int)(applicationEnvironmentData.applicationRecycleCounter));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -288,7 +288,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_character_sendAsHexaDecimal("personalizationFlag: ", applicationEnvironmentData.personalizationFlag, ", ");
+			LOG_DBG(LOG_MOD_CARD, "personalizationFlag: %02X, ", (unsigned int)(unsigned char)(applicationEnvironmentData.personalizationFlag));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -326,7 +326,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
 			//communicationPort_usb_character_sendAsHexaDecimal("applicationProductsIndex: ", applicationProductsIndex, ", ");
-			communicationPort_usb_int_sendAsDecimal("applicationProductsIndex: ", applicationEnvironmentData.applicationProductsIndex, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationProductsIndex: %d, ", (int)(applicationEnvironmentData.applicationProductsIndex));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -345,7 +345,7 @@ ApplicationEnvironmentData simorqCard_readApplicationEnvironmentFile() {
 
 
 #ifdef DEBUG_LEVEL_ON_SIMORQ_EPURSE
-			communicationPort_usb_int_sendAsDecimal("applicationLabelLanguageCode: ", applicationEnvironmentData.applicationLabelLanguageCode, ", ");
+			LOG_DBG(LOG_MOD_CARD, "applicationLabelLanguageCode: %d, ", (int)(applicationEnvironmentData.applicationLabelLanguageCode));
 #endif 
 
 			currentBitPosition += numberOfBits;
@@ -409,7 +409,7 @@ unsigned char simorqCard_start() {
 		}
 		else {
 			for (i = 0; i < applicationKeySettingLength; i++) {
-				communicationPort_usb_characterArray_sendElementAsHexaDecimal("applicationKeySetting[", i, "]: ", applicationKeySetting[i], ",");
+				LOG_DBG(LOG_MOD_CARD, "applicationKeySetting[%d]: 0x%02X,", (int)(i), (unsigned int)(unsigned char)(applicationKeySetting[i]));
 			}
 		}
 	}
@@ -421,7 +421,7 @@ unsigned char simorqCard_start() {
 		}
 		else {
 			for (i = 0; i < simorqCardUidLength; i++) {
-				communicationPort_usb_characterArray_sendElementAsHexaDecimal("simorqCardUid[", i, "]: ", simorqCardUid[i], ",");
+				LOG_DBG(LOG_MOD_CARD, "simorqCardUid[%d]: 0x%02X,", (int)(i), (unsigned int)(unsigned char)(simorqCardUid[i]));
 			}
 
 		}
@@ -442,7 +442,7 @@ unsigned char simorqCard_start() {
 		}
 		else {
 			for (i = 0; i < applicationKeySettingLength; i++) {
-				communicationPort_usb_characterArray_sendElementAsHexaDecimal("applicationKeySetting[", i, "]: ", applicationKeySetting[i], ",");
+				LOG_DBG(LOG_MOD_CARD, "applicationKeySetting[%d]: 0x%02X,", (int)(i), (unsigned int)(unsigned char)(applicationKeySetting[i]));
 			}
 		}
 	}

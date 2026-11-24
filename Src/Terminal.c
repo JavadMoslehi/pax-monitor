@@ -213,60 +213,60 @@ bool terminal_isExistTransactionInFileNameByReferenceNumber(Transaction* inputTr
 	FileManagement* fileManagement = (FileManagement*)NULL;
 	Transaction transaction;
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 1 ", "", "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 1 ");
 #endif
 
 
 	if (!(fileManagement = fileManagement_openFile((char*)terminalConfig_getAllTransactionsFileName(terminalId)))) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 2 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 2 ");
 #endif
 		return false;
 	}
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 3 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 3 ");
 #endif
 		fileManagement_closeFile(fileManagement);
 		return false;
 	}
 	while (pv_merchant_ReceiveTransaction2(fileManagement, &transaction, 0, 0)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 4 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 4 ");
 #endif
 		if (strcmp(transaction.referenceNumber, inputTransaction->referenceNumber) == 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 5 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 5 ");
 #endif
 			fileManagement_closeFile(fileManagement);
 			return true;
 		}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 6 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 6 ");
 #endif
 		if (!fileManagement_seekInFile(fileManagement, 0 - ((int)sizeof(transaction)), FILE_SEEK_FROM_CURRENT)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 7 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 7 ");
 #endif
 			break;
 		}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 8 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 8 ");
 #endif
 		transaction_reset(&transaction);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 9 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 9 ");
 #endif
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("terminal_isExistTransactionInFileNameByReferenceNumber() 10 ", "", "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 10 ");
 #endif
 	fileManagement_closeFile(fileManagement);
 	return false;
 }
 bool merchant_detectIsDuplicateTransactionByReferenceNumber(Transaction* inputTransaction) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("merchant_detectIsDuplicateTransactionByReferenceNumber() 1 ", "", "");
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 1 ");
 #endif
 	int i;
 
@@ -276,26 +276,26 @@ bool merchant_detectIsDuplicateTransactionByReferenceNumber(Transaction* inputTr
 		switch (i) {
 		case 0:
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("merchant_detectIsDuplicateTransactionByReferenceNumber() 2 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 2 ");
 #endif
 			p = terminalConfig_getMainTerminalId();
 			break;
 		default:
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("merchant_detectIsDuplicateTransactionByReferenceNumber() 3 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 3 ");
 #endif
 			p = terminalConfig_getSubTerminalId(i - 1);
 			break;
 		}
 		if (terminal_isExistTransactionInFileNameByReferenceNumber(inputTransaction, p) == true) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("merchant_detectIsDuplicateTransactionByReferenceNumber() 4 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 4 ");
 #endif
 			return true;
 		}
 
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		communicationPort_usb_string_send("----------------------------------------------------------", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
 #endif
 	}
 	return false;
@@ -535,7 +535,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 	bool bRes = false;
 	char szAmt[12 + 1];
 	const char* fileName = terminalConfig_getAllTransactionsFileName(transaction->terminalId);
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "fileName: %s", fileName);
+	LOG_DBG(LOG_MOD_FILE, "fileName: %s", fileName);
 	//=========================================================================================================
 	switch (transaction->cIsoMsgType) {
 	case isoFuelFinancial:
@@ -543,10 +543,10 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 	}
 	//=========================================================================================================	
 	if (merchant_detectIsDuplicateTransactionByReferenceNumber(transaction) == true) {
-		debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_FILE);
 		return true;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_FILE);
 	//=========================================================================================================
 	if (transaction->cIsoMsgType == isoIsacoVerify) {
 		transaction->cIsoMsgType = isoIsacoFinancial;
@@ -586,7 +586,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 
 		break;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "savingStatus: %s",string_boolalpha(savingStatus));
+	LOG_DBG(LOG_MOD_FILE, "savingStatus: %s", string_boolalpha(savingStatus));
 
 	if (savingStatus) {
 		if (
@@ -596,11 +596,11 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 
 			memcpy(szAmt, transaction->amount, sizeof(transaction->amount));
 			sprintf(transaction->amount, "%012d", atoi(szAmt) - _nMerchantAmt);
-			debug_sendToPort(DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_FILE);
 		}
 		if (transaction_writeAtTheEndOfFile(transaction, fileName) > 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("merchant_SaveAllTransaction() 9", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 9");
 #endif
 			if (terminalConfig_getShiftStatus()) {
 				merchant_AddTrans2Shift(transaction);
@@ -616,7 +616,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 		//}
 		else {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("merchant_SaveAllTransaction() 10", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 10");
 #endif
 			bRes = false;
 		}
@@ -631,7 +631,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 				||
 				transaction->cIsoMsgType == isoFuelFinancial)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-			communicationPort_usb_string_send("merchant_SaveAllTransaction() 11", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 11");
 #endif
 			memcpy(transaction->amount, szAmt, sizeof(szAmt));
 		}
@@ -651,7 +651,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 		mustBeChangedFromIsoFuelVerifyToIsoFuel = false;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-	communicationPort_usb_string_send("merchant_SaveAllTransaction() 12", "", "");
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 12");
 #endif
 	return bRes;
 }
@@ -878,7 +878,7 @@ void merchant_ChangeManagerPassword(void) {
 	}
 }
 void terminal_showTransactionsbyNumber(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	FileManagement* fileManagement = (FileManagement*)NULL;
 
 	int nCounter[5];
@@ -897,40 +897,40 @@ void terminal_showTransactionsbyNumber(void) {
 
 
 	if (!ui_getMerchantIdAndTerminalIdFromUser(szTerminalID, szMerchantID, 0x00)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	nNumber = ui_GetNumberofReport(true);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 
 	tran_info.bSecondaryPrint = false;
 	if (nNumber <= 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
 
 
 	if (nNumber > MAX_FILE_COUNT) { // BUGGY: check later
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		nNumber = MAX_FILE_COUNT;
 	}
 
 	screen_clear();
 	if (0 >= (bSummary = terminal_shifts_showTransactionSummary(nNumber, 0, 0, 0, 0, 0, szTerminalID))) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
 
 	fileManagement = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!fileManagement) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		fileManagement_closeFile(fileManagement);
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 		goto Cleanup;
@@ -959,7 +959,7 @@ void terminal_showTransactionsbyNumber(void) {
 	memset(volumeTotal, 0, sizeof(volumeTotal));
 	memset(weighTotal_C, 0, sizeof(weighTotal_C));
 	memset(weighTotal_B, 0, sizeof(weighTotal_B));
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 
 	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
 	while ((ret = pv_merchant_ReceiveTransaction2(fileManagement, &tran_info, 0, 0)) > 0) {
@@ -1049,7 +1049,7 @@ void terminal_showTransactionsbyNumber(void) {
 
 	}
 	if (bCheck) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		char sTmp[32];
 
 		printer_PrintLineRev(stringsResource_getStringContent(IDS_MERCHANT_DATETIME_TOTALREPORT));
@@ -1098,23 +1098,23 @@ void terminal_showTransactionsbyNumber(void) {
 
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
 		//printform_printForce(true,true);
 	}
 
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 
 
 Cleanup:
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	fileManagement_closeFile(fileManagement);
 	PrnInit();
 	return;
 }
 void terminal_showTransactionTotally_CurrentDate(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	FileManagement* fileManagement;
 	int nCounter[5];
 	char amttotal[32] = { 0 };
@@ -1141,7 +1141,7 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 	nNumber = MAX_FILE_COUNT;
 
 	if (!ui_getMerchantIdAndTerminalIdFromUser(szTerminalID, szMerchantID, 0x00)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
 
@@ -1155,19 +1155,19 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 
 	screen_clear();
 	if (0 >= (bSummary = terminal_shifts_showTransactionSummary(0, &shamsiDate, &shamsiDate, &startTime, &endTime, 0, szTerminalID))) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
 
 	fileManagement = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!fileManagement) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		fileManagement_closeFile(fileManagement);
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 		goto Cleanup;
@@ -1288,7 +1288,7 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 		}
 	}
 	if (bCheck) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		char sTmp[32];
 
 		sprintf(sTmp, "%u", nCounter[0]);
@@ -1332,20 +1332,20 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 		printform_printForce(false, false);
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
 		//printform_printForce(true,true);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 Cleanup:
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	fileManagement_closeFile(fileManagement);
 	PrnInit();
 	return;
 }
 void terminal_showTransactionTotally(void) { //in Date Time report
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	FileManagement* pFs;
 	int nCounter[5];
 	char amttotal[32] = { 0 };
@@ -2085,32 +2085,32 @@ void terminal_showTransactionLast(void) {
 	Transaction transaction = { 0 };
 	char terminalId[8 + 1];
 	char merchantId[15 + 1];
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 
 
 	if (!ui_getMerchantIdAndTerminalIdFromUser(terminalId, merchantId, 0x00)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalId: %s", terminalId);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, "merchantId: %s", merchantId);
+	LOG_DBG(LOG_MOD_TERMINAL, "terminalId: %s", terminalId);
+	LOG_DBG(LOG_MOD_TERMINAL, "merchantId: %s", merchantId);
 
 
 	if (terminal_getLastTransactionFromFileByTerminalId(&transaction, terminalId)) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 
 		transaction_debug(&transaction);
 		if (merchant_ShowLastTransactionSummary(&transaction)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_TERMINAL);
 			reciept_paper_printTransactionAgain(&transaction);
 		}
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 
 	return;
 }
@@ -2323,7 +2323,7 @@ Cleanup:
 	return;
 }
 void terminal_showDateTimeTransaction(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	FileManagement* pFs;
 	int nCounter[5];
 	char amttotal[32];
@@ -2604,7 +2604,7 @@ bool terminal_showAllFuelTransactionsAndGetOne(Transaction *outputTransaction) {
 	transactionsCount = fileSize / sizeof(Transaction);
 	transactionCounter = transactionsCount;
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	communicationPort_usb_int_sendAsDecimal("transaction_getTransactionFromFile 0, transactionsCount: ", transactionsCount, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "transaction_getTransactionFromFile 0, transactionsCount: %d", (int)(transactionsCount));
 #endif
 
 	////This block is for reading all file objects
@@ -4685,7 +4685,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 	return ret;
 }
 void merchant_ShowTransactionColumn(unsigned char bByRef) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, "bByRef: %d", bByRef);
+	LOG_DBG(LOG_MOD_TERMINAL, "bByRef: %d", bByRef);
 	FileManagement* pFs;
 	int nCounter[5];
 	char amttotal[32];
@@ -5486,7 +5486,7 @@ Reset:
 #include "../Inc/tms.h"
 //main function
 bool terminal_connectToTms(void) {	
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "Go to Tms", NULL);
+	LOG_DBG(LOG_MOD_TMS, "Go to Tms");
 	int nRet;
 	while (true) {
 		if ((nRet = tms_remoteDownload()) == 0) {
@@ -5502,48 +5502,48 @@ bool terminal_connectToTms(void) {
 	return (0 == nRet);
 }
 bool terminal_connectToTmsAndDownloadingAndInstalling(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
 	int32_t result = false;
 	//uint8_t tryNumber = 3;
 	uint8_t tryNumber = (terminalConfig_configurationServer_getTodayTryCount() > 0) ? terminalConfig_configurationServer_getTodayTryCount() : 0;
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tryNumber: %hhu", tryNumber);
+	LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 	//while (tryNumber--/*true*/) {
 	while (tryNumber--/*true*/) {
 		result = tms_download();
-		debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tms_download() result: %d", result);
+		LOG_DBG(LOG_MOD_TMS, "tms_download() result: %d", result);
 		switch (result) {
 		case TMS_RESULT_DOWNLOAD_SUCCESS:
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
 			m_managementCenter.updateStatus = false;
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
 			terminal_saveManagement();
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_TMS_OPERATION_SUCCEEDED);
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tryNumber: %hhu", tryNumber);
+			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 			Reboot();
 			break;
 
 		case TMS_RESULT_USER_CANCELED:
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "Canceled by user for continuting, ", "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tryNumber: %hhu", tryNumber);
+			LOG_DBG(LOG_MOD_TMS, "Canceled by user for continuting, m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 			tryNumber = 0;
-			debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tryNumber: %hhu", tryNumber);
+			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 			terminalConfig_configurationServer_setTodayTryCount(0);
 			terminalConfig_saveFile();
 			break;
 
 		default:
 			if (!uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_TMS_OPERATION_FAILED, IDS_TRYAGAIN)) {
-				debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tryNumber: %hhu", tryNumber);
+				LOG_MARK(LOG_MOD_TMS);
+				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 				tryNumber = 0;
-				debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tryNumber: %hhu", tryNumber);
+				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 				return result;
 			}
 			break;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "tms_download() result: %d", result);
-	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+	LOG_DBG(LOG_MOD_TMS, "tms_download() result: %d", result);
+	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
 	return result;
 }
 void merchant_ChangeReceiptSignLines(int ids) {
@@ -5892,7 +5892,7 @@ char* pv_readParam4(char* inputString, int index, char* outputString, char* sepa
 
 	for (i = 0; i < index; i++) {
 		if ((p2 = strstr(p1, separatorString)) == NULL) {
-			communicationPort_usb_string_send("Separator not found", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "Separator not found");
 			return NULL;
 		}
 		p1 = p2 + strlen(separatorString);
@@ -5972,9 +5972,9 @@ bool terminal_parseAdditionalData() {
 	}
 	//=============================================================================================================================
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING	
-	communicationPort_usb_string_send("terminal_parseAdditionalData() terminalConfig.additionalData: ", terminalConfig.additionalData, "");
-	communicationPort_usb_string_send("terminal_parseAdditionalData() algorithmType: ", algorithmType, "");
-	communicationPort_usb_string_send("terminal_parseAdditionalData() algorithmData: ", algorithmData, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_parseAdditionalData() terminalConfig.additionalData: %s", (const char*)(terminalConfig.additionalData));
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_parseAdditionalData() algorithmType: %s", (const char*)(algorithmType));
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_parseAdditionalData() algorithmData: %s", (const char*)(algorithmData));
 #endif
 	//=============================================================================================================================
 	terminalConfig_deleteAllProjects();
@@ -6029,7 +6029,7 @@ bool terminal_parseAdditionalData() {
 //=========================================================================================================================
 
 void terminal_eraseAllServicesAndTransactions(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	transaction_setOkLastTransaction();
 	memset(&terminalConfig.reserved, 0, sizeof(terminalConfig.reserved));
 
@@ -6207,7 +6207,7 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("merchant_doManagement_Adv_MinAmt() 1, updateStatus: ", updateStatus, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 1, updateStatus: %d", (int)(updateStatus));
 #endif
 	char* p;
 	char* buffer;
@@ -6219,7 +6219,7 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 	buffer = m_managementCenter.response;
 	//DEBUG(buffer);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 2, m_managementCenter.response: ", m_managementCenter.response, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 2, m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
 #endif
 
 	if (0 == (p = pv_readParam(buffer, 0, tmp))) {
@@ -6227,18 +6227,18 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 	}
 	nCmd[0] = atoi(p);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 3, p: ", p, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 3, p: %s", (const char*)(p));
 #endif
 	if (0 == (p = pv_readParam(buffer, 1, tmp))) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 4, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 4, p: %s", (const char*)(p));
 #endif
 		nCmd[1] = 99;
 	}
 	else {
 		nCmd[1] = atoi(p);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 5, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 5, p: %s", (const char*)(p));
 #endif
 	}
 
@@ -6252,7 +6252,7 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 		if (nCmd[i] == 11) { //temp
 			if (0 == (p = pv_readParam(buffer, 34, tmp))) {  //34
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-				communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 6, p: ", p, "");
+				LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 6, p: %s", (const char*)(p));
 #endif
 				return false;
 			}
@@ -6266,9 +6266,9 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 			}
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 7, p: ", p, "");
-			communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 8, m_managementCenter.advertisingText: ", m_managementCenter.advertisingText, "");
-			communicationPort_usb_string_send("merchant_doManagement_Adv_MinAmt() 8, terminalConfig.advertisingText: ", terminalConfig.advertisingText, "");
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 7, p: %s", (const char*)(p));
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, m_managementCenter.advertisingText: %s", (const char*)(m_managementCenter.advertisingText));
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, terminalConfig.advertisingText: %s", (const char*)(terminalConfig.advertisingText));
 #endif
 		}
 	}
@@ -6294,8 +6294,8 @@ void asciiToHex(const char* input, char* hexstring) {
 
 
 bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {//terminal_getBusinessIdFromManagement
-	debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "pbMerchantChanged: %s", string_boolalpha(*pbMerchantChanged));
-	debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "pbForceUpdateTermId: %s", string_boolalpha(pbForceUpdateTermId));
+	LOG_DBG(LOG_MOD_MGMT, "pbMerchantChanged: %s", string_boolalpha(*pbMerchantChanged));
+	LOG_DBG(LOG_MOD_MGMT, "pbForceUpdateTermId: %s", string_boolalpha(pbForceUpdateTermId));
 	char* p;
 	char buffer[512];
 	char tmp[256];
@@ -6313,43 +6313,43 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 	if (*pbMerchantChanged) {
 		changed = true; //not currently used
 		*pbMerchantChanged = false;
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 	}
 	//*pbMerchantChanged = 0x00; 
 	strcpy(buffer, m_managementCenter.response);
 	//==================================================================================================================
 	if ((p = pv_readParam(buffer, 0, tmp)) == 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		return false;
 	}
 	//==================================================================================================================
 	nCmd[0] = atoi(p);
 	//==================================================================================================================
 	if ((p = pv_readParam(buffer, 1, tmp)) == 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		nCmd[1] = 99;
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		nCmd[1] = atoi(p);
 	}
 	//==================================================================================================================
 	if (nCmd[0] == nCmd[1]) {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		nCmd[1] = 99;
 	}
 	//==================================================================================================================
 	if ((p = pv_readParam(buffer, 2, tmp)) == 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		return false;
 	}
 	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		strcpy(szDateTime, tmp);
 	}
 	//==================================================================================================================
 	if ((p = pv_readParam(buffer, 3, tmp)) == 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_MGMT);
 		return false;
 	}
 	else {
@@ -6377,7 +6377,7 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 	}
 	//==================================================================================================================
 	index = 4;
-	debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+	LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 	//==================================================================================================================
 	for (i = 0; i < 2; i++) {
 		//==============================================================================================================
@@ -6388,7 +6388,7 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 			char* posId;
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (((cMerchants = atoi(p)) > 1)) {
@@ -6399,147 +6399,147 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 
 			cMerchants = atoi(p);
 			terminalConfig_setSubLengthBusinessId(cMerchants - 1);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "cMerchants: %d", cMerchants);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig_getSubLengthBusinessId(): %d", terminalConfig_getSubLengthBusinessId());
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "cMerchants: %d", cMerchants);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig_getSubLengthBusinessId(): %d", terminalConfig_getSubLengthBusinessId());
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			if (strcmp(terminalConfig_getMainMerchantId(), p) != 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				changed = true;
 			}
 			if (pbForceUpdateTermId) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				if (changed) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminal_eraseAllServicesAndTransactions();
 					*pbMerchantChanged = true;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				changed = false;
 				terminalConfig_setMainMerchantId(p);
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.main.merchant.id: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.id: %s", p);
 #ifdef _CFG_TST
 			strcpy(terminalConfig.merchant1Id, "000000000000");
 #endif
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			posId = pv_readParam2(p, mainTerminalId);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_MGMT);
 			if (posId) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				if (strcmp(terminalConfig_getPosId(), posId) != 0) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig_setPosId(posId);
 				}
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig_resetPosId();
 			}
 			if (strcmp(terminalConfig_getMainTerminalId(), mainTerminalId) != 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				changed = true;
 			}
 			if (pbForceUpdateTermId) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				if (changed) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminal_eraseAllServicesAndTransactions();
 					*pbMerchantChanged = true;
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				changed = false;
 				terminalConfig_setMainTerminalId(mainTerminalId);
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.main.terminalId: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.terminalId: %s", p);
 
 #ifdef _CFG_TST
 			strcpy(terminalConfig.terminal1Id, "00000000");
 #endif
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {			
 			terminalConfig_resetMainMerchantName();
 			terminalConfig_setMainMerchantName(p);
 			//}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.main.merchant.name: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.name: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			if (pbForceUpdateTermId) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig_resetMainMerchantAddress();
 				terminalConfig_setMainMerchantAddress(p);
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.main.merchant.address: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.address: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {
 			terminalConfig_resetMainMerchantPhoneNumber();
 			terminalConfig_setMainMerchantPhoneNumber(p);
 			//}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.main.merchant.phoneNumber: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.phoneNumber: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			if (pbForceUpdateTermId) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig_resetMainMerchantPostalCode();
 				terminalConfig_setMainMerchantPostalCode(p);
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.main.merchant.postalCode: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.postalCode: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {
 			terminalConfig_setChargeMerchantId(p);
 			//}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.charge.merchant.id: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.charge.merchant.id: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {
 			terminalConfig_setChargeTerminalId(p);
 			//}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.businessId.charge.terminalId: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.charge.terminalId: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				strcpy(terminalConfig.netSetting.gprs.hostIP, p);
 #ifdef _CFG_TST
 				//strcpy(terminalConfig.gprs.hostIP, "212.80.31.132");
@@ -6549,17 +6549,17 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 
 
 
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.gprs.hostIp: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.gprs.hostIp: %s", p);
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
 				strcpy(terminalConfig.netSetting.wifi.localIP, p);
 				//terminalConfig.sslStatus = 0x01;
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.netSetting.wifi.localIP: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.wifi.localIP: %s", p);
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				strcpy(terminalConfig.netSetting.lan.hostIP, p);
 #ifdef _CFG_TST
 				strcpy(terminalConfig.netSetting.lan.hostIP, "212.80.31.132");
@@ -6568,82 +6568,82 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				//strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
 				//terminalConfig.sslStatus = 0x01;
 
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.netSetting.lan.hostIP: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.hostIP: %s", p);
 			}
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig.netSetting.gprs.hostPort = (unsigned short)atoi(p);
 #ifdef _CFG_TST
 				//terminalConfig.gprs.hostPort = 8020;
 #endif
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 
 
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig.netSetting.wifi.localPort = (unsigned short)atoi(p);
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig.netSetting.lan.hostPort = (unsigned short)atoi(p);
 #ifdef _CFG_TST
 				terminalConfig.netSetting.lan.hostPort = 8020;
 #endif
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			}
 			//----------------------------------------------------------------------------------------------------------
 			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, p);
 #ifdef _CFG_TST
 			strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, "81094000");
 #endif
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			strcpy(terminalConfig.netSetting.hdlc.telephoneNumber2, p);
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			//----------------------------------------------------------------------------------------------------------
 			//change for updating managment
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else {
 				char tmpVer[256] = { 0 };
 				p = pv_readParam2(p, tmpVer);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "app apn: %s, switch apn: %s", VERSION_APN, tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "app apn: %s, switch apn: %s", VERSION_APN, tmpVer);
 				if (strcmp(VERSION_APN, tmpVer) != 0) {// Version
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					m_managementCenter.updateStatus = true;
 					*terminalConfig.configUpdateDateTime = '\0';// Update immediately
 					terminalConfig_configurationServer_setTodayTryCount(3);
 					DateTime dt = { 0 };
 					terminalConfig_tmsServer_setLastConnectingDateTime(&dt);
 					terminalConfig_tmsServer_setTodayTryCount(3);
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "Need to be update", NULL);
+					LOG_DBG(LOG_MOD_MGMT, "Need to be update");
 				}
 				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					m_managementCenter.updateStatus = false;
 					*terminalConfig.configUpdateDateTime = '\0';
 					//strncpy(terminalConfig.configUpdateDateTime, szDateTime + 2, sizeof(terminalConfig.configUpdateDateTime) - 1);
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "No need to be update", NULL);
+					LOG_DBG(LOG_MOD_MGMT, "No need to be update");
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.configUpdateDateTime: %s", terminalConfig.configUpdateDateTime);
+				LOG_DBG(LOG_MOD_MGMT, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.configUpdateDateTime: %s", terminalConfig.configUpdateDateTime);
 				//----------------------------------------------------------------------------------------------------------
 				//change for nikookari managment
 				memset(projectOfCharity, 0, sizeof(ProjectOfCharity) * 5);
@@ -6655,100 +6655,100 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 
 					for (nIdx = 0; nIdx < nCharities; nIdx++) {
 						int nIdx2;
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_MGMT);
 						if (!p) {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						p = pv_readParam2(p, tmpVer);
 						hex2bin(projectOfCharity[nIdx].uName, tmpVer, strlen(tmpVer) / 2);
 						//DEBUG((char *)charity[nIdx].uName);
 						if (!p) {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						p = pv_readParam2(p, tmpVer);
 						projectOfCharity[nIdx].cCharity = atoi(tmpVer);
 						for (nIdx2 = 0; nIdx2 < projectOfCharity[nIdx].cCharity; nIdx2++) {
 							if (!p) {
-								debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_MGMT);
 								return false;
 							}
 							p = pv_readParam2(p, tmpVer);
 							hex2bin(projectOfCharity[nIdx].c[nIdx2].uName, tmpVer, strlen(tmpVer) / 2);
 							if (!p) {
-								debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_MGMT);
 								return false;
 							}
 							p = pv_readParam2(p, tmpVer);
 							strcpy(projectOfCharity[nIdx].c[nIdx2].szTerminalID, tmpVer);
 							if (!p) {
-								debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_MGMT);
 								return false;
 							}
 							p = pv_readParam2(p, tmpVer);
 							strcpy(projectOfCharity[nIdx].c[nIdx2].szMerchantID, tmpVer);
 							if (!p) {
-								debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+								LOG_MARK(LOG_MOD_MGMT);
 								return false;
 							}
 							p = pv_readParam2(p, tmpVer);
 							strcpy(projectOfCharity[nIdx].c[nIdx2].szDefAmount, tmpVer);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 						}
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						LOG_MARK(LOG_MOD_MGMT);
 					}
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				project_charity_saveFile();
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 			}
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			if (p) {
 				char tmpVer[128] = { 0 };
 				p = pv_readParam2(p, tmpVer);
 				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.saleAndBalance, tmpVer, strlen(tmpVer) / 2);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.tpdu.saleAndBalance: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.saleAndBalance: %s", tmpVer);
 			}
 			if (p) {
 				char tmpVer[128] = { 0 };
 				p = pv_readParam2(p, tmpVer);
 				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.vas, tmpVer, strlen(tmpVer) / 2);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.tpdu.vas: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.vas: %s", tmpVer);
 			}
 			if (p) {
 				char tmpVer[64] = { 0 };
 				p = pv_readParam2(p, tmpVer);
 				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.billPayment, tmpVer, strlen(tmpVer) / 2);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.tpdu.billPayment: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.billPayment: %s", tmpVer);
 			}
 #ifdef _CFG_TST
 			memcpy(terminalConfig.tpduForSaleAndBalance, "\x60\x00\x19\x00\x01", 5);
 #endif
 			//----------------------------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			if (p) {
 				char tmpVer[64] = { 0 };
 				p = pv_readParam2(p, tmpVer);
 				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.charge, tmpVer, strlen(tmpVer) / 2);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.tpdu.charge: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.charge: %s", tmpVer);
 			}
 			if (p) {
 				char tmpVer[64] = { 0 };
 				p = pv_readParam2(p, tmpVer);
 				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.topup, tmpVer, strlen(tmpVer) / 2);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.tpdu.topup: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.topup: %s", tmpVer);
 			}
 			//---------------------------------------------------------------------------------------
 #ifdef _CFG_TST
@@ -6756,74 +6756,74 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 #endif
 			//---------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				int lc = 0;
 				while (lc < (int)strlen(tmp)) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.menuStatus[lc] = ((tmp[lc] == '1') ? 1 : 0);
 					lc++;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-					communicationPort_usb_characterArray_sendElementAsCharacter("MenuPrivilege[", lc, "]:", tmp[lc], ", ");
+					LOG_DBG(LOG_MOD_TERMINAL, "MenuPrivilege[%d]:%c, ", (int)(lc), (char)(tmp[lc]));
 					//communicationPort_usb_integerArray_sendElementAsDecimal("MenuPrivilege[", lc, "]:", tmp[lc], ", ");
 #endif
 				}
 				if (tmp[0] == '2') {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.reserved[17] = 0x01;//anaam
 				}
 				else if (tmp[0] == '3') {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.reserved[17] = 0x02;//Up50
 				}
 				else if (tmp[0] == '4') {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.reserved[17] = 0x03;//market fixamount
 				}
 				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.reserved[17] = 0x00;
 				}
 				if (tmp[4] == '2') {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.reserved[10] = 0x01;
 				}
 				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.reserved[10] = 0x00;
 				}
 			}
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "menuStatus: %s", p);
+			LOG_DBG(LOG_MOD_MGMT, "menuStatus: %s", p);
 			//----------------------------------------------------------------------------------------------------------
 			if (nCmd[0] != 11) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				else if (deviceModel == DEVICE_MODEL_S80_COLOR || deviceModel == DEVICE_MODEL_S80_MONO || deviceModel == DEVICE_MODEL_S58_COLOR || deviceModel == DEVICE_MODEL_S58_MONO) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					if (pbForceUpdateTermId) {
 						switch (atoi(p)) {
 						case 0://0 from Switch means GPRS
 							//terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);//for these device if gprs connection set, ti will be crashed
 							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 1://1 from Switch means HDLC
 							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 2://2 from Switch means LAN
 							terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						default:
 							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						}
 					}
@@ -6833,157 +6833,157 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 						switch (atoi(p)) {
 						case 0://0 from Switch means GPRS
 							terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 1://1 from Switch means HDLC
 							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 2://2 from Switch means LAN
 							terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						default:
 							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						}
 					}
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "connectionType from switch: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "connectionType from switch: %s", p);
 				//------------------------------------------------------------------------------------
 				if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				else {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig_setSslStatus((strcmp(p, "0") != 0));
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "sslStatus: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "sslStatus: %s", p);
 				//------------------------------------------------------------------------------------
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				else {
 					bool bDHCP = (strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0);
 					if (strcmp(p, "0") != 0) {
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "p: %s", p);
+						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+						LOG_DBG(LOG_MOD_MGMT, "p: %s", p);
 						if (!bDHCP) {
 							strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
 							DhcpStart();
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 						}
 						index += 3;
 					}
 					else {
 						if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						else {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							strcpy(terminalConfig.netSetting.lan.localIP, p);
 						}
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.netSetting.lan.localIP: %s", p);
+						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+						LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.localIP: %s", p);
 						//----------------------------------------------------------------------------
 						if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						else {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							strcpy(terminalConfig.netSetting.lan.broadcastIpAddress, p);
 						}
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.netSetting.lan.broadcastIpAddress: %s", p);
+						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+						LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.broadcastIpAddress: %s", p);
 						//----------------------------------------------------------------------------
 						if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						else {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							strcpy(terminalConfig.netSetting.lan.subNetworkMask, p);
 						}
 
 						if (bDHCP) {
-							debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+							LOG_MARK(LOG_MOD_MGMT);
 							DhcpStop();
 						}
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-						debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.netSetting.lan.subNetworkMask: %s", p);
+						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+						LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.subNetworkMask: %s", p);
 					}
 				}
 				//------------------------------------------------------------------------------------
 				if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				strcpy(m_managementCenter.advertisingText, p);
 				strcpy(terminalConfig.advertisingText, p);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "m_managementCenter.advertisingText: %s", m_managementCenter.advertisingText);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.advertisingText: %s", terminalConfig.advertisingText);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "p: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "m_managementCenter.advertisingText: %s", m_managementCenter.advertisingText);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.advertisingText: %s", terminalConfig.advertisingText);
+				LOG_DBG(LOG_MOD_MGMT, "p: %s", p);
 			}
 			//----------------------------------------------------------------------------------------
 			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else {
 				strcpy(terminalConfig.additionalData, p);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.additionalData: %s", terminalConfig.additionalData);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.additionalData: %s", terminalConfig.additionalData);
 				if (terminal_parseAdditionalData() == false) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "index: %d", index);
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "terminalConfig.additionalData: %s", p);
+				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.additionalData: %s", p);
 			}
 			//----------------------------------------------------------------------------------------------------------
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_MGMT);
 			terminal_saveManagement();
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_MGMT);
 			//----------------------------------------------------------------------------------------------------------			
 		}
 		//============================================================================================
 		else if (nCmd[i] == 12) {
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-				debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+				LOG_MARK(LOG_MOD_MGMT);
 				index += 2;
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				strcpy(m_managementCenter.tmsTelephone, p);
 
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				strcpy(m_managementCenter.tmsIp, p);
 
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				m_managementCenter.tmsPort = atoi(p);
 
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				strcpy(m_managementCenter.tmsUsername, p);
 
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				strcpy(m_managementCenter.tmsPassword, p);
@@ -6994,13 +6994,13 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				||
 				terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				strcpy(m_managementCenter.tmsIp, p);
 
 				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
-					debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				m_managementCenter.tmsPort = atoi(p);
@@ -7008,13 +7008,13 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 			}
 		}
 		else if (nCmd[i] == 13) {
-			debug_sendToPort(DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_MGMT);
 		}
 	}
 	return true;
 }
 void managementCenter_initialize() {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERM_CHG);
 	strcpy(m_managementCenter.transactionIp, SERVER_IP_CSTR);
 	strcpy(m_managementCenter.transactionPort, SERVER_PORT_CSTR);
 	
@@ -7068,8 +7068,13 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 	managementCenter_initialize();
 	_netConnect2Management = 1;
 
+	LOG_INFO(LOG_MOD_TERM_CHG, "0800 Config start: connType=%d ssl=%d sim=%d dst=%s:%s",
+	         (int)terminalConfig_getConnectionType(), terminalConfig_getSslStatus() ? 1 : 0,
+	         g_simCard ? 1 : 0, m_managementCenter.transactionIp, m_managementCenter.transactionPort);
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2);
 	if (!net_preconnect(false)) {
+		LOG_ERR(LOG_MOD_TERM_CHG, "0800 Config aborted: net_preconnect() failed (connType=%d, g_simCard=%d)",
+		        (int)terminalConfig_getConnectionType(), g_simCard ? 1 : 0);
 		_netConnect2Management = 0;
 		return false;
 	}
@@ -7082,13 +7087,17 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 	terminal_getDateTime(&trInfo.gregorianDateTime);
 	dateTime_convertDateFromGregorianToPersian(&trInfo.solarDateTime, &trInfo.gregorianDateTime);
 
+	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 (0800/995 Info) stan=%d", trInfo.traceNumber);
 	if (!net_connect() || !net_send(&trInfo) || trInfo.actionCode != 0) {
+		LOG_ERR(LOG_MOD_TERM_CHG, "Step 1 (0800/995) failed: actionCode=%d commErr=%d",
+		        trInfo.actionCode, (int)trInfo.communicationError);
 		net_disconnect();
 		_netConnect2Management = 0;
 		net_postDisconnect();
 		showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		return false;
 	}
+	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 OK: TID='%s' MID='%s'", trInfo.terminalId, trInfo.merchantId);
 	net_disconnect();
 
 	/* Step 2: 0800 Get Terminal Keys (Func 996, MAC with TestKey 1C1C...1C, 3DES decrypt tags 45/46/47) */
@@ -7100,13 +7109,17 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 	terminal_getDateTime(&trKeys.gregorianDateTime);
 	dateTime_convertDateFromGregorianToPersian(&trKeys.solarDateTime, &trKeys.gregorianDateTime);
 
+	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 (0800/996 Keys) stan=%d tid='%s'", trKeys.traceNumber, trKeys.terminalId);
 	if (!net_connect() || !net_send(&trKeys) || trKeys.actionCode != 0) {
+		LOG_ERR(LOG_MOD_TERM_CHG, "Step 2 (0800/996) failed: actionCode=%d commErr=%d",
+		        trKeys.actionCode, (int)trKeys.communicationError);
 		net_disconnect();
 		_netConnect2Management = 0;
 		net_postDisconnect();
 		showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		return false;
 	}
+	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 OK: Working keys saved!");
 
 	net_disconnect();
 	_netConnect2Management = 0;
@@ -7122,7 +7135,7 @@ bool terminal_loadManagement(void) {
 	fileManagement = fileManagement_openFile(FILE_NAME_OF_MANAGEMENT_CENTER);
 	if (fileManagement != NULL) {
 		if (fileManagement_readFromFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter)) == sizeof(m_managementCenter)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, "file %s read successfully", FILE_NAME_OF_MANAGEMENT_CENTER);
+			LOG_DBG(LOG_MOD_CONFIG, "file %s read successfully", FILE_NAME_OF_MANAGEMENT_CENTER);
 			bRead = true;
 		}
 		fileManagement_closeFile(fileManagement);
@@ -7135,16 +7148,16 @@ bool terminal_loadManagement(void) {
 }
 
 void terminal_saveManagement(void) {
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 	FileManagement* fileManagement = (FileManagement*)NULL;
 
 	fileManagement_deleteFileByName(FILE_NAME_OF_MANAGEMENT_CENTER);
 	if ((fileManagement = fileManagement_createFile(FILE_NAME_OF_MANAGEMENT_CENTER)) != NULL) {
-		debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_TERMINAL);
 		fileManagement_writeInFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter));
 		fileManagement_closeFile(fileManagement);
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_TERMINAL);
 }
 void merchant_ResetAppAll(void) {
 	transaction_setOkLastTransaction();
@@ -7363,7 +7376,7 @@ bool terminal_getSharingConfig(void) {
 
 	buffer = m_managementCenter.response;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_string_send("terminal_getSharingConfig() 1, m_managementCenter.response: ", m_managementCenter.response, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_getSharingConfig() 1, m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
 #endif
 
 
@@ -7488,19 +7501,19 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 	int index;
 	int cMerchant;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 1 m_managementCenter.response: ", m_managementCenter.response, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 1 m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
 #endif
 	buffer = m_managementCenter.response;
 
 	if (0 == (p = pv_readParam(buffer, 0, tmp))) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 2", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 2");
 #endif
 		return false;
 	}
 	cMerchant = atoi(p);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("terminal_connectToGetMultiMerchantConfig() 3 cMerchant: ", cMerchant, "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 3 cMerchant: %d", (int)(cMerchant));
 #endif
 
 	
@@ -7512,129 +7525,129 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 	//===========================================================================================================================================
 	if (cMerchant > terminalConfig_getTotalSubLengthBusinessId()) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 4 ", "cMerchant > terminalConfig_getTotalSubLengthBusinessId()", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4 cMerchant > terminalConfig_getTotalSubLengthBusinessId()");
 #endif
 		return false;
 	}
 	//===========================================================================================================================================
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("terminal_connectToGetMultiMerchantConfig() 4-1, terminalConfig_getSubLengthBusinessId():", terminalConfig_getSubLengthBusinessId(), "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4-1, terminalConfig_getSubLengthBusinessId():%d", (int)(terminalConfig_getSubLengthBusinessId()));
 #endif
 	//===========================================================================================================================================
 	
 	int i;
 	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_int_sendAsDecimal("terminal_connectToGetMultiMerchantConfig() 5, in for loop, i: ", i, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 5, in for loop, i: %d", (int)(i));
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 6 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 6 ");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 7, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 7, p: %s", (const char*)(p));
 #endif
 		terminalConfig_setSubMerchantId(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 8 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 8 ");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 9 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 9 ");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 10, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 10, p: %s", (const char*)(p));
 #endif
 		terminalConfig_setSubTerminalId(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 11 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 11 ");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 12 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 12 ");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 13, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 13, p: %s", (const char*)(p));
 #endif
 		terminalConfig_resetSubMerchantName(i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 14 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 14 ");
 #endif
 		char merchantName[BUSINESS_ID_MAXIMUM_MERCHANT_NAME_LENGTH + 1] = { 0 };
 		hex2bin(merchantName, p, strlen(p) / 2);
 		terminalConfig_setSubMerchantName(merchantName, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 15 ", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 15 ");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 16 ", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 16 ");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 17, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 17, p: %s", (const char*)(p));
 #endif
 		terminalConfig_resetSubMerchantAddress(i);
 		char merchantAddress[BUSINESS_ID_MAXIMUM_MERCHANT_ADDRESS_LENGTH + 1] = { 0 };
 		hex2bin(merchantAddress, p, strlen(p) / 2);
 		terminalConfig_setSubMerchantAddress(merchantAddress, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 18", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 18");
 #endif
 		//--------------------------------------------------------------------------------
 		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 19", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 19");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 20, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 20, p: %s", (const char*)(p));
 #endif
 		terminalConfig_setSubMerchantPhoneNumber(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 21", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 21");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-			communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 22", "", "");
+			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 22");
 #endif
 			return false;
 		}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 23, p: ", p, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 23, p: %s", (const char*)(p));
 #endif
 		terminalConfig_setSubMerchantPostalCode(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 24", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 24");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-		communicationPort_usb_string_send("----------------------------------------------------------", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
 #endif
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	communicationPort_usb_int_sendAsDecimal("terminal_connectToGetMultiMerchantConfig() 25, terminalConfig_getSubLengthBusinessId(): ", terminalConfig_getSubLengthBusinessId(), "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 25, terminalConfig_getSubLengthBusinessId(): %d", (int)(terminalConfig_getSubLengthBusinessId()));
 	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
 		char string[1024] = { 0 };
 		terminalConfig_toStringSubBusinessId(string, i);
-		communicationPort_usb_stringArray_sendElement("terminal_connectToGetMultiMerchantConfig() 26, subBusinessId[", i, "]: ", string, "");
-		communicationPort_usb_string_send("----------------------------------------------------------", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 26, subBusinessId[%d]: %s", (int)(i), (const char*)(string));
+		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
 	}
-	communicationPort_usb_string_send("terminal_connectToGetMultiMerchantConfig() 27", "", "");
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 27");
 #endif
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	return true;
@@ -7716,13 +7729,13 @@ int pv_merchant_ReceiveShift_OneShift(FileManagement* fs, Shift* shift, char * i
 			return 0;
 		}
 		nsizeFS = fileManagement_readFromFile(fs, shift, nLenghtTran);
-		communicationPort_usb_int_sendAsDecimal("shift_size", sizeof(shift), "");
-		communicationPort_usb_int_sendAsDecimal("shift_num", shift->shiftNumber, "");
-		communicationPort_usb_int_sendAsDecimal("shiftID", shiftID, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_size%d", (int)(sizeof(shift)));
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_num%d", (int)(shift->shiftNumber));
+		LOG_DBG(LOG_MOD_TERMINAL, "shiftID%d", (int)(shiftID));
 		if (nsizeFS == nLenghtTran) {
 			bRet = 1;
 			if (shiftID == (int)shift->shiftNumber) {
-				communicationPort_usb_int_sendAsDecimal("here", "", "");
+				LOG_DBG(LOG_MOD_TERMINAL, "here%d", (int)(""));
 				bRet = 2;
 			}
 		}
@@ -7772,14 +7785,14 @@ void merchant_ShowShiftsbyDate(void) {
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getMerchantShiftsFileName(szTerminalID));
 	if (!pFs) {
-		communicationPort_usb_string_send("shift_by_num_1", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_1");
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
 		return;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		communicationPort_usb_string_send("shift_by_num_2", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_2");
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
 		return;
 	}
@@ -7827,7 +7840,7 @@ void merchant_ShowShiftsbyDate(void) {
 		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MERCHANT_REPORTSUCCSESS1, IDS_MERCHANT_REPORTSUCCSESS2);
 	}
 	else {
-		communicationPort_usb_string_send("shift_by_num_3", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_3");
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
 		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
 		//printform_printForce(true,true);
@@ -7865,23 +7878,23 @@ void merchant_ShowShiftsbyNumber(int flag, const char* szTerminal, const char* s
 		strcpy(szTerminalID, szTerminal);
 		strcpy(szMerchantID, szMerchant);
 
-		communicationPort_usb_int_sendAsDecimal("shiftNumber_1", terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shiftNumber_1%d", (int)(terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber));
 
 		sprintf(buffer, "%d", terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber);
 
-		communicationPort_usb_string_send("shiftNumber_2", buffer, "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shiftNumber_2%s", (const char*)(buffer));
 	}
 	merchant_LoadCurrentShift_v2(szTerminalID);
 	fileManagement = fileManagement_openFile((char*)terminalConfig_getMerchantShiftsFileName(szTerminalID));
 	if (!fileManagement) {
-		communicationPort_usb_string_send("shift_by_num_4", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_4");
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
 		return;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(fileManagement);
-		communicationPort_usb_string_send("shift_by_num_5", "", "");
+		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_5");
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
 		return;
 	}
@@ -8401,7 +8414,7 @@ bool merchant_AddNewShift(const char* szTerminalID) {
 	return true;
 }
 void merchant_AddTrans2Shift(const Transaction* pTrans) {
-	communicationPort_usb_string_send("merchant_AddTrans2Shift", "", "");
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_AddTrans2Shift");
 	switch (pTrans->cIsoMsgType) {
 	case isoSale:
 	case isoSubsidy:
@@ -8597,7 +8610,7 @@ int merchant_ChangePass(int flag_Type) {
 //-------------------------------------------------------------------------------------------------------------
 bool terminal_checkIsThereAnyTransactionForSending(void) {
 	bool bRet = (fexist(FILE_NAME_OF_LAST_TRANSACTION) != -1);
-	debug_sendToPort(DEBUG_LEVEL_ON_TERMINAL_VALUE, __FILE__, __func__, __LINE__, NULL, "bRet: %s", string_boolalpha(bRet));
+	LOG_DBG(LOG_MOD_TERMINAL, "bRet: %s", string_boolalpha(bRet));
 	return bRet;
 }
 //This function must be analyzed for sending reversal(confirmation or correction)
@@ -8760,12 +8773,12 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 			case isoKishLoverFirstMarketFinancial:
 			case isoKishLoverSecondMarketFinancial:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				communicationPort_usb_int_sendAsDecimal("terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: ", transaction.cIsoMsgType, "");
+				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
 #endif
 				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
 				if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					communicationPort_usb_string_send("terminal_sendTheRemainingTransaction() in if", "", "");
+					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 					transaction_setOkLastTransaction();
 					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
@@ -8774,7 +8787,7 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 					uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
 					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					communicationPort_usb_string_send("terminal_sendTheRemainingTransaction() in else", "", "");
+					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
 					if (transaction.gregorianDateTime.day != currentDateTime.day) {
 					
@@ -8918,12 +8931,12 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				case isoKishLoverSecondMarketFinancial:
 				{
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					communicationPort_usb_int_sendAsDecimal("terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: ", transaction.cIsoMsgType, "");
+					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
 #endif
 					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
 					if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-						communicationPort_usb_string_send("terminal_sendTheRemainingTransaction() in if", "", "");
+						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 						transaction_setOkLastTransaction();
 						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
@@ -8932,7 +8945,7 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 						uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
 						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-						communicationPort_usb_string_send("terminal_sendTheRemainingTransaction() in else", "", "");
+						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
 						if (transaction.gregorianDateTime.day != currentDateTime.day) {
 
@@ -8996,12 +9009,12 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				case isoKishLoverFirstMarketFinancial:
 				case isoKishLoverSecondMarketFinancial:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					communicationPort_usb_int_sendAsDecimal("terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: ", transaction.cIsoMsgType, "");
+					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
 #endif
 					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
 					if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-						communicationPort_usb_string_send("terminal_sendTheRemainingTransaction() in if", "", "");
+						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 						transaction_setOkLastTransaction();
 						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
@@ -9010,7 +9023,7 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 						uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
 						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-						communicationPort_usb_string_send("terminal_sendTheRemainingTransaction() in else", "", "");
+						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
 						if (transaction.gregorianDateTime.day != currentDateTime.day) {
 
@@ -9053,7 +9066,7 @@ void terminal_confirmationOfFinancial_send(Transaction* inputFinancialTransactio
 	case isoKishLoverSecondMarketFinancial:
 	case isoEmvFinancial:
 	{
-		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_CUSTOMER);
 		unsigned char i = 0;
 		bool result = false;
 		ui_ShowDoingVerify();
@@ -9174,7 +9187,7 @@ int terminal_piccDetector() {
 		timer_start(&timer);
 		while (!timer_isTimedOut(&timer)) {
 			result = iso14443_detectPicc(mode, NULL, NULL, NULL, NULL);
-			communicationPort_usb_character_sendAsHexaDecimal("piccReader: ", result, "");
+			LOG_DBG(LOG_MOD_TERMINAL, "piccReader: %02X", (unsigned int)(unsigned char)(result));
 			if (result == PICC_RESPONSE_SUCCESSFULLY_DETECTED) {
 				screen_clear();
 				Beep();

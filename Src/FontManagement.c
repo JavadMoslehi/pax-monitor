@@ -142,8 +142,8 @@ unsigned char fontManagement_arabic_selectPrinterFont(unsigned int fontFileHandl
 //=============================================================================================================
 char fontManagement_arabic_getDisplay(int index) {
 #ifdef DEBUG_LEVEL_ON_SCREEN
-	communicationPort_usb_int_sendAsDecimal("fontManagement_arabic_getDisplay() 1, index: ", index, "");
-	communicationPort_usb_int_sendAsDecimal("fontManagement_arabic_getDisplay() 2, terminalConfig.reserved[11]: ", terminalConfig.reserved[11], "");
+	LOG_DBG(LOG_MOD_UI, "fontManagement_arabic_getDisplay() 1, index: %d", (int)(index));
+	LOG_DBG(LOG_MOD_UI, "fontManagement_arabic_getDisplay() 2, terminalConfig.reserved[11]: %d", (int)(terminalConfig.reserved[11]));
 #endif 
 	char result;
 	switch (deviceModel) {
@@ -169,7 +169,7 @@ char fontManagement_arabic_getDisplay(int index) {
 		break;
 	}
 #ifdef DEBUG_LEVEL_ON_SCREEN
-	communicationPort_usb_int_sendAsDecimal("fontManagement_arabic_getDisplay() 3, result: ", result, "");
+	LOG_DBG(LOG_MOD_UI, "fontManagement_arabic_getDisplay() 3, result: %d", (int)(result));
 #endif
 	return result;
 }

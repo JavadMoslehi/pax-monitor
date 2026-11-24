@@ -143,16 +143,16 @@ CommandApdu* commandApdu_createCase1(CommandApdu* thisCommandApdu, unsigned char
 //====================================================================================================================
 void commandApdu_debug(CommandApdu* thisCommandApdu) {
 #ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
-	communicationPort_usb_string_send("Pos------------------->Card", "", ", ");
+	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
 	{
-		communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->Command, ARRAY_LENGTH(thisCommandApdu->Command), "},");
+		LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->Command, ARRAY_LENGTH(thisCommandApdu->Command));
 		if (thisCommandApdu->Lc != NULL) {
-			communicationPort_usb_short_sendAsHexaDecimal("{thisCommandApdu->lengthOfSendingData: ", thisCommandApdu->Lc, "},");
-			communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{thisCommandApdu->sendingData: ", thisCommandApdu->DataIn, thisCommandApdu->Lc, "},");
+			LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfSendingData: %04X},", (unsigned int)(unsigned short)(thisCommandApdu->Lc));
+			LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->sendingData: ", thisCommandApdu->DataIn, thisCommandApdu->Lc);
 		}
-		communicationPort_usb_short_sendAsHexaDecimal("{thisCommandApdu->lengthOfExpectedData: ", thisCommandApdu->Le, "}, ");
+		LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfExpectedData: %04X}, ", (unsigned int)(unsigned short)(thisCommandApdu->Le));
 	}
-	communicationPort_usb_string_send("Pos------------------->Card", "", ", ");
+	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
 #endif
 }
 //====================================================================================================================

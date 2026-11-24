@@ -114,8 +114,8 @@ void ssl_Init() {
 	SslSetSysOps(&sslSystemOperationSet); 
 }
 int ssl_Connect(char* szAddr, short nPort) {
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, "szAddr: %s", szAddr);
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, "nPort: %hd", nPort);
+	LOG_DBG(LOG_MOD_SSL, "szAddr: %s", szAddr);
+	LOG_DBG(LOG_MOD_SSL, "nPort: %hd", nPort);
 
 	int ret;
 	char kBuff[2048];
@@ -124,44 +124,44 @@ int ssl_Connect(char* szAddr, short nPort) {
 	//DEBUG("ssl connect");
 
 	if (handleOfSslSocket < 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_SSL);
 		ssl_Init();
 		if (0 > (handleOfSslSocket = SslCreate())) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_SSL);
 
 			ret = handleOfSslSocket;
 			goto err;
 		}
 		if (0 >= (ret = SslDecodePem(_k_2, strlen(_k_2), (char*)kBuff, 2048))) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_SSL);
 			goto err;
 		}
 		certificate[0].size = ret;
 		certificate[0].ptr = kBuff;
 		if (ret = SslCertsSet(handleOfSslSocket, certificate, 1, 0, 0, 0, 0)) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_SSL);
 			goto err;
 		}
 	}
 	if (0 > (ret = SslConnect(handleOfSslSocket, szAddr, nPort, 0, 0))) {
 		if (ret == -ERR_SSL_CONNECTED) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_SSL);
 			ret = 0;
 		}
 		else {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+			LOG_MARK(LOG_MOD_SSL);
 			goto err;
 		}
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	LOG_MARK(LOG_MOD_SSL);
 	return 0;
 err:
 	if (handleOfSslSocket >= 0) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+		LOG_MARK(LOG_MOD_SSL);
 		SslClose(handleOfSslSocket);
 		handleOfSslSocket = -1;
 	}
-	debug_sendToPort(DEBUG_LEVEL_ON_NET_SSL_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %d", ret);
+	LOG_DBG(LOG_MOD_SSL, "ret: %d", ret);
 	return ret;
 }
 /////////////////////////////PAx Functions/////////////////
