@@ -3517,8 +3517,8 @@ MenuFunction menu2_Connect2ManagementCode(void) {
 	if (terminal_loadManagement() == false) {
 		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
 
-		strcpy(m_managementCenter.transactionIp, "185.79.60.4");
-		strcpy(m_managementCenter.transactionPort, "11112");
+		strcpy(m_managementCenter.transactionIp, SERVER_IP_CSTR);
+		strcpy(m_managementCenter.transactionPort, SERVER_PORT_CSTR);
 
 
 		strcpy(m_managementCenter.transactionTelephone, "81094000");//danger

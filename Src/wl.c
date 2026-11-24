@@ -71,7 +71,7 @@ bool wl_Check(void) {
 void wl_Disconnect(void) {
 
 
-	if (terminalConfig_getSslStatus() || _netConnect2Management) {
+	if (terminalConfig_getSslStatus()) {
 		//set timeout for ssl connect speed
 		if (m_ForceDisconnect) {
 			ssl_disconnect();
@@ -112,30 +112,21 @@ int wl_Connect(void) {
 		break;
 	}
 	//==================================================================================================
-	if (_netConnect2Management) { /*BUGGY*/
-		if (0 > (ret = ssl_Connect(m_managementCenter.transactionIp, (short)atoi(m_managementCenter.transactionPort)))) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	{
+		const char* dstIp = _netConnect2Management ? m_managementCenter.transactionIp : terminalConfig.netSetting.gprs.hostIP;
+		unsigned short dstPort = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transactionPort) : terminalConfig.netSetting.gprs.hostPort;
+		if (terminalConfig_getSslStatus()) {
+			if (0 > (ret = ssl_Connect((char*)dstIp, (short)dstPort))) {
+				display_gif_stop(gifNo);
+				goto error;
+			}
 			display_gif_stop(gifNo);
-			goto error;
+			return 0;
 		}
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		display_gif_stop(gifNo);
-		return 0;
-	}
-	//==================================================================================================
-	if (terminalConfig_getSslStatus()) {
-		if (0 > (ret = ssl_Connect(terminalConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostPort))) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			display_gif_stop(gifNo);
-			goto error;
-		}
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-	}
-	else {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		struct net_sockaddr saddr;
-		memset(&saddr, 0, sizeof(struct net_sockaddr));
-		if (ret = SockAddrSet(&saddr, terminalConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostPort)) {
+		else {
+			struct net_sockaddr saddr;
+			memset(&saddr, 0, sizeof(struct net_sockaddr));
+			if (ret = SockAddrSet(&saddr, (char*)dstIp, (short)dstPort)) {
 			debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 			display_gif_stop(gifNo);
 			goto error;
@@ -157,6 +148,7 @@ int wl_Connect(void) {
 				display_gif_stop(gifNo);
 				goto error;
 			}
+		}
 		}
 	}
 	debug_sendToPort(DEBUG_LEVEL_ON_NET_WIRELESS_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
@@ -210,7 +202,7 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 	sendingBuffer[1] = ((char *)&iso8583Message.currentPosition)[0];
 	
 
-	if ((terminalConfig_getSslStatus() == true) || (_netConnect2Management == true)) {
+	if (terminalConfig_getSslStatus() == true) {
 	
 		//----------------------------------------------------------
 		if (flag_ShowTitle) {
@@ -303,7 +295,31 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 		}
 
 		//if (0 > NetRecv(_netSock, (char*)bBuffRes, 512, 0)) {
-		if (NetRecv(_netSock, (char *)recievingBuffer, 1024, 0) < 0) {
+		{
+			int got = 0, r = 0, expected = 0;
+			while (got < 2) {
+				r = NetRecv(_netSock, (char *)(recievingBuffer + got), 2 - got, 0);
+				if (r <= 0) { ret = (r < 0) ? r : -1; break; }
+				got += r;
+			}
+			if (got == 2) {
+				expected = (((int)recievingBuffer[0]) << 8) | (int)recievingBuffer[1];
+				if (expected <= 0 || (expected + 2) > (int)sizeof(recievingBuffer)) {
+					ret = -1;
+				} else {
+					while (got < (expected + 2)) {
+						r = NetRecv(_netSock, (char *)(recievingBuffer + got), (expected + 2) - got, 0);
+						if (r <= 0) { ret = (r < 0) ? r : -1; break; }
+						got += r;
+					}
+				}
+			}
+			if (ret < 0 || got < 2 || got < (expected + 2)) {
+				transaction->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
+				return false;
+			}
+		}
+		if (0) {
 			transaction->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 			return false;
 		}

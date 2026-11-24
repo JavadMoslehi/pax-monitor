@@ -621,7 +621,7 @@ int terminalConfig_loadConfig() {
 		case DEVICE_MODEL_S80_COLOR_GPRS:
 		{
 			terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
-			terminalConfig_setSslStatus(true);
+			terminalConfig_setSslStatus(false);
 			terminalConfig.netSetting.hdlc.baudrate = 0;
 			//DEBUGDWORD(terminalConfig.hdlc.baudrate);
 			strcpy(m_managementCenter.managementCode, "0");
@@ -640,7 +640,7 @@ int terminalConfig_loadConfig() {
 		{
 			communicationPort_usb_string_send("terminalConfig_loadConfig() 2", "", "");
 			terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
-			terminalConfig_setSslStatus(true);
+			terminalConfig_setSslStatus(false);
 			menu_apn_setApn();
 			if (*terminalConfig.netSetting.gprs.apn == '\0') {
 				menu_apn_setApnForIranKish();
@@ -651,7 +651,7 @@ int terminalConfig_loadConfig() {
 		break;
 		}
 		strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
-		terminalConfig_setSslStatus(true);
+		terminalConfig_setSslStatus(false);
 		//=========================================================================================================================
 
 		//terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID , true);
@@ -674,7 +674,7 @@ int terminalConfig_loadConfig() {
 			terminalConfig_setAutoChangeConnectionTypeStatus(false);
 			terminalConfig_setShiftPrintingStatus(false);
 			strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
-			terminalConfig_setSslStatus(true);
+			terminalConfig_setSslStatus(false);
 			terminalConfig.pcPosStatus = false;
 			terminalConfig_setMerchantRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
 			terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
@@ -684,6 +684,10 @@ int terminalConfig_loadConfig() {
 			//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 			terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC;
 			strcpy(terminalConfig.netSetting.gprs.apn, "KICCC");
+			strcpy(terminalConfig.netSetting.gprs.hostIP, SERVER_IP_CSTR);
+			terminalConfig.netSetting.gprs.hostPort = SERVER_PORT_U16;
+			strcpy(terminalConfig.netSetting.lan.hostIP, SERVER_IP_CSTR);
+			terminalConfig.netSetting.lan.hostPort = SERVER_PORT_U16;
 			terminalConfig_saveFile();
 		}
 		else {
@@ -712,8 +716,24 @@ int terminalConfig_loadConfig() {
 		terminal_loadManagement();
 	}
 	//===========================================================================================================================================
-	terminalConfig_setPinBlockKey("02107A04C8468083");
-	terminalConfig_setMacKey("DB4DA9AC3DBDA94808D869C803DB59C2");
+	terminalConfig_setTestKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	if (strlen(terminalConfig.transactionSetting.pinBlockKey) == 0) {
+		terminalConfig_setPinBlockKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	}
+	if (strlen(terminalConfig.transactionSetting.macKey) == 0) {
+		terminalConfig_setMacKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	}
+	if (strlen(terminalConfig.transactionSetting.dataKey) == 0) {
+		terminalConfig_setDataKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	}
+	if (strlen(terminalConfig.netSetting.gprs.hostIP) == 0) {
+		strcpy(terminalConfig.netSetting.gprs.hostIP, SERVER_IP_CSTR);
+		terminalConfig.netSetting.gprs.hostPort = SERVER_PORT_U16;
+	}
+	if (strlen(terminalConfig.netSetting.lan.hostIP) == 0) {
+		strcpy(terminalConfig.netSetting.lan.hostIP, SERVER_IP_CSTR);
+		terminalConfig.netSetting.lan.hostPort = SERVER_PORT_U16;
+	}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	communicationPort_usb_string_send("terminalConfig_loadConfig() 8", "", "");
 #endif
@@ -941,6 +961,30 @@ int terminalConfig_getMacKey(char* outputMacKey, int outputMacKeyTotalLength) {
 		return -2;
 	}
 	string_copy(outputMacKey, outputMacKeyTotalLength, terminalConfig.transactionSetting.macKey);
+	return 0;
+}
+int terminalConfig_setDataKey(char* inputDataKey) {
+	if (inputDataKey == NULL) return -1;
+	strncpy(terminalConfig.transactionSetting.dataKey, inputDataKey, 32);
+	terminalConfig.transactionSetting.dataKey[32] = '\0';
+	return 0;
+}
+int terminalConfig_getDataKey(char* outputDataKey, int outputDataKeyTotalLength) {
+	if (outputDataKey == NULL) return -1;
+	if (string_length(terminalConfig.transactionSetting.dataKey) > outputDataKeyTotalLength - 1) return -2;
+	string_copy(outputDataKey, outputDataKeyTotalLength, terminalConfig.transactionSetting.dataKey);
+	return 0;
+}
+int terminalConfig_setTestKey(char* inputTestKey) {
+	if (inputTestKey == NULL) return -1;
+	strncpy(terminalConfig.transactionSetting.testKey, inputTestKey, 32);
+	terminalConfig.transactionSetting.testKey[32] = '\0';
+	return 0;
+}
+int terminalConfig_getTestKey(char* outputTestKey, int outputTestKeyTotalLength) {
+	if (outputTestKey == NULL) return -1;
+	if (string_length(terminalConfig.transactionSetting.testKey) > outputTestKeyTotalLength - 1) return -2;
+	string_copy(outputTestKey, outputTestKeyTotalLength, terminalConfig.transactionSetting.testKey);
 	return 0;
 }
 void terminalConfig_setDefaultBackGroundColor(unsigned int defaultBackGroundColor) {

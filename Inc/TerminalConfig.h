@@ -37,6 +37,7 @@
 //=========================================================================================================================
 #define SERVER_IP_CSTR "185.14.163.42"
 #define SERVER_PORT_CSTR "60332"
+#define SERVER_PORT_U16 60332
 
 
 
@@ -60,8 +61,10 @@
 //=========================================================================================================================
 typedef struct {
 	int currentTraceNumber;
-	char pinBlockKey[16 + 1];
+	char pinBlockKey[32 + 1];
 	char macKey[32 + 1];
+	char dataKey[32 + 1];
+	char testKey[32 + 1];
 	struct {
 		char saleAndBalance[5];
 		char billPayment[5];
@@ -384,7 +387,13 @@ void terminalConfig_setDefaultForeGroundColor(unsigned int defaultForeGroundColo
 unsigned int terminalConfig_getDefaultBackGroundColor();
 unsigned int terminalConfig_getDefaultForeGroundColor();
 int terminalConfig_setPinBlockKey(char* inputPinBlockKey);
+int terminalConfig_getPinBlockKey(char* outputPinBlockKey, int outputPinBlockKeyTotalLength);
 int terminalConfig_setMacKey(char* inputMacKey);
+int terminalConfig_getMacKey(char* outputMacKey, int outputMacKeyTotalLength);
+int terminalConfig_setDataKey(char* inputDataKey);
+int terminalConfig_getDataKey(char* outputDataKey, int outputDataKeyTotalLength);
+int terminalConfig_setTestKey(char* inputTestKey);
+int terminalConfig_getTestKey(char* outputTestKey, int outputTestKeyTotalLength);
 //===============================================================================================================================================
 void terminalConfig_resumeCurrentPcPosStatus();
 //===============================================================================================================================================

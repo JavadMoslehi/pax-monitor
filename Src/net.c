@@ -308,29 +308,18 @@ void mdm_hangup(void) {
 //====================================================================================================================
 int net_init(void) {
 	switch (terminalConfig_getConnectionType()) {
-	case CONNECTION_TYPE_GPRS:
-	{
-		int ret = -1;
-		ret = wl_Init("");
-		return ret;
+	case CONNECTION_TYPE_GPRS: {
+		return wl_Init("");		
 		//return  (0 == wl_Init(""));
-	}
-	//break;
-	case CONNECTION_TYPE_WIFI:
-	{
-		int ret = -1;
-		ret = wifi_initializeWifi(true, false);
-		return  ret;
+	} break;
+	case CONNECTION_TYPE_WIFI:{
+		return wifi_initializeWifi(true, false);
 	}
 	break;
-	case CONNECTION_TYPE_HDLC:
-	{
+	case CONNECTION_TYPE_HDLC:{
 		return true;
-	}
-	//break;
-
-	case CONNECTION_TYPE_LAN:
-	{
+	} break;
+	case CONNECTION_TYPE_LAN:{
 		int ret;
 		bool bDhcp = (strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0);
 		if (bDhcp) {
@@ -340,7 +329,9 @@ int net_init(void) {
 		}
 		else {
 			DhcpStop();
-			if ((ret = EthSet(terminalConfig.netSetting.lan.localIP, terminalConfig.netSetting.lan.subNetworkMask, terminalConfig.netSetting.lan.broadcastIpAddress, 0)) != 0) {
+			if ((ret = EthSet(terminalConfig.netSetting.lan.localIP,
+				terminalConfig.netSetting.lan.subNetworkMask, 
+				terminalConfig.netSetting.lan.broadcastIpAddress, 0)) != 0) {
 				return false;
 			}
 		}
@@ -766,48 +757,34 @@ int net_connect(void) {
 		//return (ucRet == 0);
 	}
 	else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-		debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 9", NULL);
 		int ret;
-		if (_netConnect2Management) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 10", NULL);
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 11", NULL);
-			ssl_Init();
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 12", NULL);
-			if (0 > (ret = ssl_Connect(m_managementCenter.transactionIp, (short)atoi(m_managementCenter.transactionPort)))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 13", NULL);
-				return false;
+		const char* dstIp = _netConnect2Management ? m_managementCenter.transactionIp : terminalConfig.netSetting.lan.hostIP;
+		unsigned short dstPort = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transactionPort) : terminalConfig.netSetting.lan.hostPort;
+		if (terminalConfig_getSslStatus()) {
+			if (_netConnect2Management) {
+				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
+				ssl_Init();
 			}
-		}
-		else if (terminalConfig_getSslStatus()) {
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 14", NULL);
-			if (0 > (ret = ssl_Connect(terminalConfig.netSetting.lan.hostIP, terminalConfig.netSetting.lan.hostPort))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 15", NULL);
+			if (0 > (ret = ssl_Connect((char*)dstIp, (short)dstPort))) {
 				return false;
 			}
 		}
 		else {
 			NET_SOCKADDR saddr;
-			debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 16", NULL);
-			if (0 != (ret = SockAddrSet(&saddr, terminalConfig.netSetting.lan.hostIP, terminalConfig.netSetting.lan.hostPort))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 17", NULL);
+			if (0 != (ret = SockAddrSet(&saddr, (char*)dstIp, (short)dstPort))) {
 				return false;
 			}
 			if (0 > (_netSock = NetSocket(NET_AF_INET, NET_SOCK_STREAM, 0))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 18", NULL);
 				return false;
 			}
 			if (0 > (ret = Netioctl(_netSock, CMD_IF_SET, 0))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 19", NULL);
 				NetCloseSocket(_netSock);
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 20", NULL);
+				_netSock = -1;
 				return false;
 			}
-			 
 			if (0 > (ret = NetConnect(_netSock, &saddr, sizeof(NET_SOCKADDR)))) {
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 21", NULL);
 				NetCloseSocket(_netSock);
-				debug_sendToPort(DEBUG_LEVEL_ON_NET_VALUE, __FILE__, __func__, __LINE__, "net_connect() 22", NULL);
+				_netSock = -1;
 				return false;
 			}
 		}
@@ -824,6 +801,25 @@ int net_connect(void) {
 
 
 
+static int net_recv_framed_tcp(int sock, unsigned char* buf, int max_buf) {
+	int got = 0;
+	int r;
+	int expected;
+	while (got < 2) {
+		r = NetRecv(sock, (char*)(buf + got), 2 - got, 0);
+		if (r <= 0) return (r < 0) ? r : -1;
+		got += r;
+	}
+	expected = (((int)buf[0]) << 8) | (int)buf[1];
+	if (expected <= 0 || (expected + 2) > max_buf) return -1;
+	while (got < (expected + 2)) {
+		r = NetRecv(sock, (char*)(buf + got), (expected + 2) - got, 0);
+		if (r <= 0) return (r < 0) ? r : -1;
+		got += r;
+	}
+	return got;
+}
+
 int eth_send(Transaction* pti, int flag_ShowTitle) {
 	Iso8583Message iso8583Message;
 	unsigned char sendingBuffer[1024];
@@ -833,7 +829,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
 	communicationPort_usb_string_send("eth_send() 1", "", "");
 #endif
-	iso8583Message_initialize(&iso8583Message, sendingBuffer + 2, 510);
+	iso8583Message_initialize(&iso8583Message, sendingBuffer + 2, sizeof(sendingBuffer) - 2);
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
 	communicationPort_usb_string_send("eth_send() 2", "", "");
 #endif
@@ -853,7 +849,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 
 
 
-	if (terminalConfig_getSslStatus() || _netConnect2Management) {
+	if (terminalConfig_getSslStatus()) {
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
 		communicationPort_usb_string_send("eth_send() 4", "", "");
 #endif
@@ -964,7 +960,7 @@ int eth_send(Transaction* pti, int flag_ShowTitle) {
 
 		if (flag_ShowTitle)
 			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_RECEIVING_DATA1, IDS_COM_RECEIVING_DATA2);
-		if (0 > NetRecv(_netSock, (char *)recievingBuffer, 512, 0)) {
+		if (0 > (ret = net_recv_framed_tcp(_netSock, recievingBuffer, sizeof(recievingBuffer)))) {
 			pti->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 #ifdef DEBUG_LEVEL_ON_NET_ETHENET
 			communicationPort_usb_string_send("eth_send() 12", "", "");
