@@ -1982,8 +1982,7 @@ bool menu_CheckManagerDynamicPassword(int nField) {
 #ifndef RELEASE
 	char debugPassword[] = "54321";
 #endif
-	char enteredPasswordByUser[5 + 1];
-	memset(enteredPasswordByUser, 0, sizeof(enteredPasswordByUser));
+
 
 	char dynamicPassword[5 + 1] = { 0 };
 	char developUnitPass[5 + 1] = { 0 };
@@ -1991,12 +1990,18 @@ bool menu_CheckManagerDynamicPassword(int nField) {
 	char develpmentUnitPass[5 + 1] = { 0 };
 	char testingUnitPassword[5 + 1] = { 0 };
 	memset(g_testUnitPassword, 0, sizeof(testUnitPassword));
-
+	char enteredPasswordByUser[5 + 1] = { 0 };
 	getDynamicPassword(dynamicPassword);
 	getDevelopePassword(develpmentUnitPass);
 	getTestingUnitPassword(testingUnitPassword);
-
-
+	
+	LOG_INFO(LOG_MOD_TERM_CHG, 
+		"dyn='%s' "
+		"dev='%s' "
+		"test='%s'",
+		dynamicPassword, 
+		develpmentUnitPass,
+		testingUnitPassword);
 
 	if (nField == -1) {
 		nField = IDS_MENU2_SUPPORTER;
@@ -2006,7 +2011,7 @@ bool menu_CheckManagerDynamicPassword(int nField) {
 
 	//Akharin bar ramz eshtebah zade nashode
 	if (terminalConfig.supportSetting.dynamicPassword.hasBeenEnteredWrongByUser == false) {
-
+		
 		if (ui_GetManagerPinForDynamicPassword(enteredPasswordByUser, nField)) {
 			//Password has been entered by User
 #ifndef RELEASE
