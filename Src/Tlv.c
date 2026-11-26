@@ -468,7 +468,7 @@ void tlv_debug(bool debugLevel, const char* thisFile, const char* thisFunction, 
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, NULL, "{tag: %04X}", thisTlv->tag);
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, NULL, "{length: %04X}", thisTlv->length);
 	//debug_uint8Array_sendToPort(debugLevel, thisFunction, thisFile, thisLine, "{value: ", thisTlv->value, thisTlv->length, "}");	
-	if (debugLevel) debug_log_hex(LOG_LVL_DBG, thisFile, thisFunction, thisLine, "value", thisTlv->value, (size_t)thisTlv->length);
+	if (debugLevel) debug_log_hex(LOG_LVL_DBG, LOG_MOD_TLV, thisFile, thisFunction, thisLine, "value", thisTlv->value, (size_t)thisTlv->length);
 	debug_sendToPort(debugLevel, thisFile, thisFunction, thisLine, NULL, "{numberOfChild: %04X}", thisTlv->numberOfChild);
 	int32_t i;
 	for (i = 0; i < thisTlv->numberOfChild; i++) {

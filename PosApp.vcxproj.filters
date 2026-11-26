@@ -254,6 +254,9 @@
     <ClCompile Include="Src\hps\hps_containers.c">
       <Filter>Source Files\hps</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\hps_log.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
     <ClCompile Include="Src\iso8583\iso8583_engine.c">
       <Filter>Source Files\iso8583</Filter>
     </ClCompile>
@@ -518,6 +521,9 @@
       <Filter>Header Files\hps</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\hps_policy.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_log.h">
       <Filter>Header Files\hps</Filter>
     </ClInclude>
     <ClInclude Include="Inc\images.h">

@@ -1,26 +1,19 @@
 
 #include "../Inc/Menu.h"
+#include "../Inc/hps/hps_containers.h"
 
-
-
-
-
-
-
-char  g_DirectChargeMobileNo[12 + 1] = {0};
-char  g_DirectChargeAmount[12 + 1] = {0};
+hps_cstr_define(g_DirectChargeMobileNo, 12);
+hps_cstr_define(g_DirectChargeAmount, 12);
 Operator g_OperatorType;
 int  g_Oil_Type = 0;
-char g_testUnitPassword[5 + 1];
-const char testUnitPassword[5 + 1] = "0852";
+hps_cstr_define(g_testUnitPassword, 5);
+hps_cstr_define_from_ex(const, testUnitPassword, 5, "0852");
 TopupType g_TopUptype;
 
-
-
 bool ui_changeMinimumAmountForPrint(void) {
-	char szAmount[12 + 1] = { 0 };
-	char pAmount[12 + 1] = { 0 };
-	char input[12 + 1] = { 0 };
+	hps_cstr_define(szAmount, 12);
+	hps_cstr_define(pAmount, 12);
+	hps_cstr_define(input, 12);
 	int nL = 0;
 
     
@@ -1774,8 +1767,8 @@ MenuFunction menu_TerminalShowInfo(void) {
 	return MF_EXIT;
 }
 bool menu_CheckTerminalPassword(int nField) {
-	char szPassword[5] = { 0 };
-	memset(szPassword, 0, sizeof(szPassword));
+	hps_cstr_define(szPassword, 4);
+	bool ok = false;
 
 	if (nField == -1) {
 		nField = IDS_MENU_TERMINAL;
@@ -1783,14 +1776,13 @@ bool menu_CheckTerminalPassword(int nField) {
 
 	if (ui_GetTerminalPin(szPassword, nField)) {
 		if (atol(szPassword) == terminalConfig.merchantPassword) {
-			return true;
+			ok = true;
 		} else {
 			ui_ShowInvalidPin();
 		}
-	} else {
-		return false;
 	}
-	return false;
+	hps_cstr_wipe(szPassword);
+	return ok;
 }
 bool getTerminalPassword() {
 	return menu_CheckTerminalPassword(IDS_MENU_TERMINAL);
@@ -1881,28 +1873,26 @@ char* getDynamicPassword(char *supportPassword) {
 
 
 bool menu_CheckManagerStaticPassword(char* nField) {
-	char enteredPassword[4 + 1];
-	memset(enteredPassword, 0, sizeof(enteredPassword));
+	hps_cstr_define(enteredPassword, 4);
+	bool ok = false;
 
 	if (atoi(nField) == -1) {
 		sprintf(nField, "%d", IDS_MENU2_SUPPORTER);
 	}
 	if (ui_GetManagerPin(enteredPassword, atoi(nField))) {
-		if (strcmp(enteredPassword, "1356") == 0) {	//if (atol(enteredPassword) == 1356) {
-			return true;
+		if (strcmp(enteredPassword, "1356") == 0) {
+			ok = true;
 		}
-		if (strcmp(enteredPassword, testUnitPassword) == 0) {	
+		else if (strcmp(enteredPassword, testUnitPassword) == 0) {
 			strcpy(nField, enteredPassword);
-			return true;
+			ok = true;
 		}
 		else {
 			ui_ShowInvalidPin();
 		}
 	}
-	else {
-		return false;
-	}
-	return false;
+	hps_cstr_wipe(enteredPassword);
+	return ok;
 }
 void resetSupportDynamicPassword() {
 	terminalConfig.supportSetting.dynamicPassword.hasBeenEnteredWrongByUser = false;
@@ -1980,17 +1970,13 @@ void getTestingUnitPassword(char* testingUnitPassword) {
 
 bool menu_CheckManagerDynamicPassword(int nField) {
 #ifndef RELEASE
-	char debugPassword[] = "54321";
+	hps_cstr_define_from(debugPassword, 5, "54321");
 #endif
-
-
-	char dynamicPassword[5 + 1] = { 0 };
-	char developUnitPass[5 + 1] = { 0 };
-	char testUnitPass[5 + 1] = { 0 };
-	char develpmentUnitPass[5 + 1] = { 0 };
-	char testingUnitPassword[5 + 1] = { 0 };
-	memset(g_testUnitPassword, 0, sizeof(testUnitPassword));
-	char enteredPasswordByUser[5 + 1] = { 0 };
+	hps_cstr_define(dynamicPassword, 5);
+	hps_cstr_define(develpmentUnitPass, 5);
+	hps_cstr_define(testingUnitPassword, 5);
+	hps_cstr_define(enteredPasswordByUser, 5);
+	hps_cstr_wipe(g_testUnitPassword);
 	getDynamicPassword(dynamicPassword);
 	getDevelopePassword(develpmentUnitPass);
 	getTestingUnitPassword(testingUnitPassword);
@@ -2109,10 +2095,10 @@ bool menu_CheckManagerDynamicPassword(int nField) {
 		if (terminalConfig.supportSetting.dynamicPassword.wrongTimesByUser == 3) {
 
 			DateTime currentGregorianDateTime;
-			char stringOfCurrentGregorianDateTimeString[20 + 1];
+			hps_cstr_define(stringOfCurrentGregorianDateTimeString, 20);
 
 			DateTime currentPersianDateTime;
-			char stringOfCurrentPersianDateTimeString[20 + 1];
+			hps_cstr_define(stringOfCurrentPersianDateTimeString, 20);
 
 			char stringOfEndingLockDateTime[20 + 1];
 
@@ -2349,40 +2335,34 @@ bool getManagerPassword() {
 }
 
 bool menu_CheckManagerPrivatePassword(void) {
-	char szPassword[5] = { 0 };
-
-	memset(szPassword, 0, sizeof(szPassword));
+	hps_cstr_define(szPassword, 4);
+	bool ok = false;
 
 	if (ui_GetPrivatePin(szPassword)) {
 		if (atol(szPassword) == 3201) {
-			return true;
+			ok = true;
 		}
 		else {
 			uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MENU_MERCHANT_PASSWORD_FAILD);
-			return false;
 		}
 	}
-	else {
-		return false;
-	}
+	hps_cstr_wipe(szPassword);
+	return ok;
 }
 bool menu_checkManagerSecretPassword(void) {
-	char secretPassword[4+1] = { 0 };
-
-	memset(secretPassword, 0, sizeof(secretPassword));
+	hps_cstr_define(secretPassword, 4);
+	bool ok = false;
 
 	if (ui_GetPrivatePin(secretPassword)) {
 		if (strcmp(secretPassword, "1367") == 0) {
-			return true;
+			ok = true;
 		}
 		else {
 			uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MENU_MERCHANT_PASSWORD_FAILD);
-			return false;
 		}
 	}
-	else {
-		return false;
-	}
+	hps_cstr_wipe(secretPassword);
+	return ok;
 }
 //==================================================================================================
 MenuFunction menu2_InjectKey() {
@@ -3353,8 +3333,8 @@ int menu_terminalConfig_changeBusinessId(void) {
 
 	//bool ret = false;
 	int ret = false;
-	char szMerchantID[BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH + 1] = { 0 };
-	char szTerminalID[BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH + 1] = { 0 };
+	hps_cstr_define(szMerchantID, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
+	hps_cstr_define(szTerminalID, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
 	bool bUpdated = false;
 	//=============================================================================================================================
 	connectionType = terminalConfig_getConnectionType();

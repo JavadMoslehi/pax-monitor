@@ -156,66 +156,66 @@ typedef struct ecd_transaction_dto_s {
     txn_op_type_t op;
 
     /* Terminal & network metadata */
-    ecd_terminal_id_t    terminal_id;
-    ecd_merchant_id_t    merchant_id;
-    ecd_serial_number_t  serial_number;
-    ecd_pos_code_t       pos_code;
-    ecd_nii_t            nii;
-    ecd_entry_mode_t     entry_mode;
-    ecd_conn_type_t      conn_type;
-    ecd_lang_code_t      lang_code;
-    ecd_app_info_t       app_info;
-    ecd_device_info_t    device_info;
-    ecd_ip_addr_t        terminal_ip;
+    ecd_terminal_id      terminal_id;
+    ecd_merchant_id      merchant_id;
+    ecd_serial_number    serial_number;
+    ecd_pos_code         pos_code;
+    ecd_nii              nii;
+    ecd_entry_mode       entry_mode;
+    ecd_conn_type        conn_type;
+    ecd_lang_code        lang_code;
+    ecd_app_info         app_info;
+    ecd_device_info      device_info;
+    ecd_ip_addr          terminal_ip;
 
     /* Timing & trace */
     iso_u32_t            stan;
-    ecd_local_time_t     local_time;
-    ecd_local_date_t     local_date;
-    ecd_orig_date_t      orig_date_yyyymmdd;
+    ecd_local_time       local_time;
+    ecd_local_date       local_date;
+    ecd_orig_date        orig_date_yyyymmdd;
 
     /* Card & security (sensitive) */
-    ecd_pan_t            pan;
-    ecd_track2_t         track2;
-    ecd_pin_block_t      pin_block;
+    ecd_pan              pan;
+    ecd_track2           track2;
+    ecd_pin_block        pin_block;
     bool                 has_pin_block;
 
     /* Financial amounts */
-    ecd_amount_t         amount;
-    ecd_balance_t        avail_balance;
-    ecd_balance_t        ledger_balance;
+    ecd_amount           amount;
+    ecd_balance          avail_balance;
+    ecd_balance          ledger_balance;
 
     /* Service-specific request fields */
-    ecd_operator_code_t  operator_code;
-    ecd_mobile_number_t  mobile_number;
-    ecd_bill_id_t        bill_id;
-    ecd_pay_id_t         pay_id;
-    ecd_sale_id_t        sale_id;
+    ecd_operator_code    operator_code;
+    ecd_mobile_number    mobile_number;
+    ecd_bill_id          bill_id;
+    ecd_pay_id           pay_id;
+    ecd_sale_id          sale_id;
 
     /* Response fields from switch */
-    ecd_response_code_t  response_code;
-    ecd_rrn_t            rrn;
-    ecd_auth_code_t      auth_code;
+    ecd_response_code    response_code;
+    ecd_rrn              rrn;
+    ecd_auth_code        auth_code;
 
     /* Config / key download response (0810) */
-    ecd_key_hex_t        out_mac_key_hex;
-    ecd_kcv_hex_t        out_mac_kcv_hex;
-    ecd_key_hex_t        out_pin_key_hex;
-    ecd_kcv_hex_t        out_pin_kcv_hex;
-    ecd_key_hex_t        out_data_key_hex;
-    ecd_kcv_hex_t        out_data_kcv_hex;
-    ecd_merchant_name_t  out_merchant_name;
-    ecd_merchant_phone_t out_merchant_phone;
-    ecd_postal_code_t    out_postal_code;
-    ecd_ip_addr_t        out_switch_ip;
-    ecd_switch_port_t    out_switch_port;
+    ecd_key_hex          out_mac_key_hex;
+    ecd_kcv_hex          out_mac_kcv_hex;
+    ecd_key_hex          out_pin_key_hex;
+    ecd_kcv_hex          out_pin_kcv_hex;
+    ecd_key_hex          out_data_key_hex;
+    ecd_kcv_hex          out_data_kcv_hex;
+    ecd_merchant_name    out_merchant_name;
+    ecd_merchant_phone   out_merchant_phone;
+    ecd_postal_code      out_postal_code;
+    ecd_ip_addr          out_switch_ip;
+    ecd_switch_port      out_switch_port;
 
     /* Voucher response */
-    ecd_voucher_code_t   out_voucher_serial;
-    ecd_voucher_code_t   out_voucher_pin;
+    ecd_voucher_code     out_voucher_serial;
+    ecd_voucher_code     out_voucher_pin;
 
     /* Unified raw DE48 container (data + length invariant) */
-    ecd_raw_de48_t       raw_de48;
+    ecd_raw_de48         raw_de48;
 } ecd_transaction_dto_t;
 
 typedef ecd_transaction_dto_t transaction_dto_t;

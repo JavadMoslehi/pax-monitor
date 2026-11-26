@@ -250,9 +250,12 @@ void bmp_DrawLogo() {
 		if (i_ImageIndex == 9) {
 			i_ImageIndex = 0;
 		}
-		fRet = bmp_DrawBgImage(0, 16, img_Idel[i_ImageIndex]);
-		if (fRet != 0) {
-			bmp_DrawBgImage(0, 16, img_IdelDefault);
+		{
+			int idleTopY = screen_getRowHeight(); /* 36 on D210 color -> cleanly below row 0 clock/date */
+			fRet = bmp_DrawBgImage(0, idleTopY, img_Idel[i_ImageIndex]);
+			if (fRet != 0) {
+				bmp_DrawBgImage(0, idleTopY, img_IdelDefault);
+			}
 		}
 
 		bmp_DrawBgImage((nWidth * 2) - 30, (nHeight * 2) + 12, "images_3.jpg");
