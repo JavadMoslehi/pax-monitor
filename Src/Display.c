@@ -5,6 +5,7 @@
 #include "../Inc/FontManagement.h"
 #include <arabic_farsi_api.h>
 #include "../Inc/Utility.h"
+#include "../Inc/Menu.h"
 
 /*
 #define IS_NUMBER(x)  (x>='0' && x<='9')
@@ -135,121 +136,76 @@ void displayShowTextTitle(const char* szText) {
 	screen_arabicFont_setReverseMode(0, 1);
 }
 void displayShowMenu(Menu* menu) {
-	char currentIndexMenuWhichDisplayedByLcd;
+	int currentIndexMenuWhichDisplayedByLcd;
 	int iMax;
+	char titleBuf[64] = { 0 };
+	bool isRtl = lang_is_rtl(lang_get());
 
+	if (!menu) return;
 
-
-
-
-	displayShowMenuTitle(menu->title);
+	displayShowMenuTitle(menu_getRenderedTitle(menu, titleBuf, sizeof(titleBuf)));
 
 	if (menu->subMenuSelectedIndex > menu->subMenuTopIndex + (screen_getMaximumMenuItemsWhichCanBeShowed() - 1)) {
 		menu->subMenuTopIndex = menu->subMenuSelectedIndex - (screen_getMaximumMenuItemsWhichCanBeShowed() - 1);
 	}
-
 	if (menu->subMenuSelectedIndex < menu->subMenuTopIndex) {
 		menu->subMenuTopIndex = menu->subMenuSelectedIndex;
 	}
-	//=============================================================================================================================
-	iMax =
-		((menu->subMenuLength - menu->subMenuTopIndex > (screen_getMaximumMenuItemsWhichCanBeShowed() - 1))
-		?
-		(screen_getMaximumMenuItemsWhichCanBeShowed())
-		:
-		(menu->subMenuLength - menu->subMenuTopIndex + 1));
-	//=============================================================================================================================
+
+	iMax = ((menu->subMenuLength - menu->subMenuTopIndex > (screen_getMaximumMenuItemsWhichCanBeShowed() - 1))
+		? screen_getMaximumMenuItemsWhichCanBeShowed()
+		: (menu->subMenuLength - menu->subMenuTopIndex + 1));
+
+	screen_arabicFont_setAlign(isRtl ? AR_ALIGN_RIGHT : AR_ALIGN_LEFT);
+
 	for (currentIndexMenuWhichDisplayedByLcd = 0; currentIndexMenuWhichDisplayedByLcd < iMax; currentIndexMenuWhichDisplayedByLcd++) {
 		char szTempMenu[256 + 1] = { 0 };
-		
-//		if (
-//			//(deviceModel == DEVICE_MODEL_S80_MONO || deviceModel == DEVICE_MODEL_S58_MONO)
-//			//&&
-//			(string_compare(menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1]->title,
-//				"\xf9\xfe\x91\xa8\x20\xa4\x91\x93\x97\xe4\x90\x20\xa5\x90\x20\xf9\xa2\x91\xea\x97\xa8\x90") == 0)
-//			) {
-//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-//			communicationPort_usb_string_send("in if 1", "", "");
-//#endif
-//
-// 		   		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT));
-//			displayFormatMenu(
-//				szTempMenu,
-//				menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd,
-//				menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1]->title,
-//				(menu->subMenuTopIndex + iMax <= menu->subMenuLength) && (currentIndexMenuWhichDisplayedByLcd == (screen_getMaximumMenuItemsWhichCanBeShowed() - 1)),
-//				(menu->subMenuTopIndex > 1) && (currentIndexMenuWhichDisplayedByLcd == 0)
-//			);
-//		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-//		}
-//		else if (
-//			//(deviceModel == DEVICE_MODEL_S80_MONO || deviceModel == DEVICE_MODEL_S58_MONO)
-//			//&&
-//			(string_compare(menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1]->title,
-//				"\x90\xa8\x97\xea\x91\xa2\xf9\x20\x90\xa5\x20\x90\xe4\x97\x93\x91\xa4\x20\xa8\x91\xfe\xf9") == 0)
-//			) {
-//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-//			communicationPort_usb_string_send("in if 2", "", "");
-//#endif
-//
-//		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT));
-//			displayFormatMenu(
-//				szTempMenu,
-//				menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd,
-//				menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1]->title,
-//				(menu->subMenuTopIndex + iMax <= menu->subMenuLength) && (currentIndexMenuWhichDisplayedByLcd == (screen_getMaximumMenuItemsWhichCanBeShowed() - 1)),
-//				(menu->subMenuTopIndex > 1) && (currentIndexMenuWhichDisplayedByLcd == 0)
-//			);
-//		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-//		}
-//		else {
-//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-//			communicationPort_usb_string_send("in if 3", "", "");
-//#endif
-//			displayFormatMenu(
-//				szTempMenu,
-//				menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd,
-//				menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1]->title,
-//				(menu->subMenuTopIndex + iMax <= menu->subMenuLength) && (currentIndexMenuWhichDisplayedByLcd == (screen_getMaximumMenuItemsWhichCanBeShowed() - 1)),
-//				(menu->subMenuTopIndex > 1) && (currentIndexMenuWhichDisplayedByLcd == 0)
-//			);
-//		}
+		char itemTitle[64] = { 0 };
+		Menu* item = menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1];
+
+		menu_getRenderedTitle(item, itemTitle, sizeof(itemTitle));
 		displayFormatMenu(
 			szTempMenu,
 			menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd,
-			menu->subMenu[menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd - 1]->title,
+			itemTitle,
 			(menu->subMenuTopIndex + iMax <= menu->subMenuLength) && (currentIndexMenuWhichDisplayedByLcd == (screen_getMaximumMenuItemsWhichCanBeShowed() - 1)),
 			(menu->subMenuTopIndex > 1) && (currentIndexMenuWhichDisplayedByLcd == 0)
 		);
-		
 
 		if (menu->subMenuTopIndex + currentIndexMenuWhichDisplayedByLcd == menu->subMenuSelectedIndex) {
 			displayShowTextHightlight(currentIndexMenuWhichDisplayedByLcd + 1, 0, szTempMenu);
-		} else {
+		}
+		else {
 			displayShowText(currentIndexMenuWhichDisplayedByLcd + 1, 0, szTempMenu);
 		}
 	}
 
 	for (++iMax; iMax <= screen_getMaximumMenuItemsWhichCanBeShowed(); iMax++) {
-		displayShowText(iMax, 0, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
+		displayShowText(iMax, 0, "                    ");
 	}
+	screen_arabicFont_setAlign(AR_ALIGN_RIGHT);
 }
+
 void displayFormatMenu(char* result, int MenuNumber, char* szMenuTitle, bool bLastItem, bool bFirstItem) {
-	char szTemp[256];
-	
-	
-	char menuTitle[28 + 1];
-	memset(menuTitle,0,sizeof(menuTitle));
-	memcpy(menuTitle, szMenuTitle, sizeof(menuTitle));
-	sprintf(szTemp, " %d-%s", MenuNumber, menuTitle);
-	
-	
-	//sprintf(szTemp, " %d-%s", MenuNumber, szMenuTitle);
+	char szTemp[256] = { 0 };
+	char menuTitle[64] = { 0 };
+	bool isRtl = lang_is_rtl(lang_get());
+
+	if (!result) return;
+	if (szMenuTitle) {
+		strncpy(menuTitle, szMenuTitle, sizeof(menuTitle) - 1u);
+		menuTitle[sizeof(menuTitle) - 1u] = '\0';
+	}
+
+	if (isRtl) {
+		sprintf(szTemp, " %d-%s", MenuNumber, menuTitle);
+	}
+	else {
+		sprintf(szTemp, " %d. %s", MenuNumber, menuTitle);
+	}
+
 	if (bLastItem || bFirstItem) {
-		int nWidth = 0, nTemp = 0, nStrWidth = 0, nSpaceWidth = 0, nStarWidth = 0;
-		////const char* pLastItem = "\x3c\x3c";
-		const char* pFirstItem = "\x3e\x3e";
-		//const char* p = bLastItem ? pLastItem : pFirstItem;
+		int nWidth = 0, nTemp = 0, nStrWidth = 0, nSpaceWidth = 0;
 		switch (screen_isColor()) {
 		case true:
 			nWidth = 300;
@@ -258,25 +214,20 @@ void displayFormatMenu(char* result, int MenuNumber, char* szMenuTitle, bool bLa
 			ScrGetLcdSize(&nWidth, &nTemp);
 			break;
 		}
-
-		nStrWidth = screen_arabicFont_getStringWidth((unsigned char *)szTemp);
-		nSpaceWidth = screen_arabicFont_getStringWidth((unsigned char *)" ");
-		//nStarWidth = screen_arabicFont_getStringWidth((unsigned char *)p);
-		
-		while (nStrWidth + nSpaceWidth + nStarWidth < nWidth) {
+		nStrWidth   = screen_arabicFont_getStringWidth((unsigned char*)szTemp);
+		nSpaceWidth = screen_arabicFont_getStringWidth((unsigned char*)" ");
+		while (nSpaceWidth > 0 && (nStrWidth + nSpaceWidth < nWidth) && (strlen(szTemp) + 2u < sizeof(szTemp))) {
 			strcat(szTemp, " ");
 			nStrWidth += nSpaceWidth;
 		}
-		//strcat(szTemp, p);
 	}
 	strcpy(result, szTemp);
 }
+
 void displayShowMenuTitle(const char* szMenuTitle) {
-	char szTemp[32] = " ";
-	strcat(szTemp, szMenuTitle);
+	char szTemp[64] = " ";
+	if (szMenuTitle) {
+		strncat(szTemp, szMenuTitle, sizeof(szTemp) - 2u);
+	}
 	screen_showStringOnCenter(0, szTemp);
 }
-
-
-
-

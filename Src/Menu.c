@@ -10,6 +10,86 @@ hps_cstr_define(g_testUnitPassword, 5);
 hps_cstr_define_from_ex(const, testUnitPassword, 5, "0852");
 TopupType g_TopUptype;
 
+/* ==========================================================================
+ * Zero-Heap Static Memory Pool for Menu Tree Nodes (replaces malloc/free)
+ * ========================================================================== */
+#define MENU_POOL_CAPACITY  128u
+HPS_MEMPOOL_DEFINE(menu_pool, Menu, MENU_POOL_CAPACITY)
+
+static Menu* menu_allocNode(MenuFunction(*subMenuFunction)(void),
+                            bool(*subMenuEntrancePermitToFunction)(void)) {
+	Menu* menu = menu_pool_alloc();
+	if (!menu) {
+		hps_mempool_stats st = menu_pool_stats();
+		LOG_ERR(LOG_MOD_UI, "menu_pool exhausted! used=%u/%u peak=%u",
+		        (unsigned int)st.used, (unsigned int)st.capacity, (unsigned int)st.peak_used);
+		return NULL;
+	}
+	menu->subMenuSelectedIndex = 1;
+	menu->subMenuTopIndex = 1;
+	menu->subMenuLength = 0;
+	menu->hasI18nTitle = false;
+	menu->subMenuFunction = subMenuFunction;
+	menu->subMenuEntrancePermitToFunction = subMenuEntrancePermitToFunction;
+	return menu;
+}
+
+static Menu* menu_attachSubNode(Menu* pMenu, Menu* child) {
+	if (!pMenu || !child) {
+		if (child) menu_destroyMenu(child);
+		return NULL;
+	}
+	if (pMenu->subMenuLength >= MENU_MAXIMUM_NUMBER_OF_SUB_MENU) {
+		LOG_WARN(LOG_MOD_UI, "menu subMenu full (%d/%d)", pMenu->subMenuLength, MENU_MAXIMUM_NUMBER_OF_SUB_MENU);
+		menu_destroyMenu(child);
+		return NULL;
+	}
+	pMenu->subMenu[pMenu->subMenuLength++] = child;
+	return child;
+}
+
+const char* menu_getRenderedTitle(const Menu* menu, char* outBuf, unsigned int outCap) {
+	if (!menu || !outBuf || outCap == 0u) {
+		return "";
+	}
+	if (menu->hasI18nTitle) {
+		const char* utf8 = lang_resolve(&menu->i18nTitle);
+		fontManagement_utf8ToPaxPS(utf8, outBuf, outCap);
+		return outBuf;
+	}
+	strncpy(outBuf, menu->title, outCap - 1u);
+	outBuf[outCap - 1u] = '\0';
+	return outBuf;
+}
+
+static MenuFunction menu_setLangPersian(void) {
+	lang_set(LANG_FA);
+	terminalConfig.reserved[21] = (char)LANG_FA;
+	terminalConfig_saveFile();
+	LOG_INFO(LOG_MOD_CONFIG, "Language switched to Persian (fa)");
+	return MF_EXIT;
+}
+
+static MenuFunction menu_setLangEnglish(void) {
+	lang_set(LANG_EN);
+	terminalConfig.reserved[21] = (char)LANG_EN;
+	terminalConfig_saveFile();
+	LOG_INFO(LOG_MOD_CONFIG, "Language switched to English (en)");
+	return MF_EXIT;
+}
+
+MenuFunction menu_changeLanguage(void) {
+	MenuFunction res = MF_EXIT;
+	Menu* langMenu = menu_createI18n(I18N_FA_EN("تغییر زبان", "Language"), NULL, NULL);
+	if (!langMenu) return MF_EXIT;
+	langMenu->subMenuSelectedIndex = (lang_get() == LANG_EN) ? 2 : 1;
+	menu_addSubText(langMenu, "فارسی",   menu_setLangPersian, NULL);
+	menu_addSubText(langMenu, "English", menu_setLangEnglish, NULL);
+	res = ui_ShowMenu(langMenu);
+	menu_destroyMenu(langMenu);
+	return res;
+}
+
 bool ui_changeMinimumAmountForPrint(void) {
 	hps_cstr_define(szAmount, 12);
 	hps_cstr_define(pAmount, 12);
@@ -178,143 +258,98 @@ void menu_MainMenu() {
 	screen_clear();
 	(screen_isColor()) ? menu_displayMainMenuForColorDevices() : menu_displayMainMenuForMonoDevices();
 }
-Menu* menu_createMenu(int title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* menu;
-	int line = 0;
-
-	if (menu = (Menu*)malloc(sizeof(Menu))) {
-		menu->subMenuSelectedIndex = 1;
-		menu->subMenuTopIndex = 1;
-		menu->subMenuLength = 0;
-		line = 5;
-
-		//pMenu->subMenu = NULL;
-		if ((-line) <= title && title <= (-1)) {
-			strcpy(menu->title, (char*)terminalConfig.sharings[-1 - title].uName);
-			fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
-
-		}
-		else if ((-(line * 2)) <= title && title <= (-(line + 1))) {
-			strcpy(menu->title, (char*)projectOfCharity[-(line + 1) - title].uName);
-			fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
-
-		}
-		else if ((-(line * 7)) <= title && title <= (-((line * 2) + 1))) {
-			int index = 0;
-			int j = 0;
-
-			index = -((line * 2) + 1) - title;
-			if (index >= line) {
-				j = index % line;
-			}
-			strcpy(menu->title, (char*)projectOfCharity[j].c[index].uName);
-
-
-			fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
-
-		}
-		else if ((-120) <= title && title <= (-100)) {//Market
-			if (g_Gas) {
-				char menu_Title[100] = { 0 };
-				unsigned char _Iransys[256] = { 0 };
-
-				memset(menu_Title, 0, sizeof(menu_Title));
-				strcpy(menu_Title, g_GasMovazeObj.items[-100 - title - 1].name);
-
-				convertUtf8ToIranSystemEncoding((unsigned char*)menu_Title, _Iransys);
-
-				strncpy(menu->title, (char*)_Iransys, 24);
-				fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 0);
-			}
-			else if (g_Silandr) {
-				char menu_Title[25] = { 0 };
-
-				memset(menu_Title, 0, sizeof(menu_Title));
-
-				sprintf(menu_Title, "%s \xee\xfe\xf3\xf8\xf0\xa4\xf5\xfc", g_GasSilandrObj.items[-100 - title - 1].kg);
-
-				strcpy(menu->title, menu_Title);
-				fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 0);
-			}
-			else {
-				char amount_market[12 + 1] = { 0 };
-				char szDisplayNumber[32] = { 0 };
-
-				memset(amount_market, 0, sizeof(amount_market));
-				memset(szDisplayNumber, 0, sizeof(szDisplayNumber));
-
-				memcpy(amount_market, projectOfFixedAmounts.amount[-100 - title - 1], strlen(projectOfFixedAmounts.amount[-100 - title - 1]));
-				common_ThousandsGroup(amount_market, szDisplayNumber);
-
-				strcpy(menu->title, szDisplayNumber);
-				strcat(menu->title, "\xa4\xfe\x91\xf1\x20");
-				fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 0);
-			}
-		}
-		else {
-			strcpy(menu->title, stringsResource_getStringContent((StringResourceId)title));
-		}
-		menu->subMenuFunction = subMenuFunction;
-		menu->subMenuEntrancePermitToFunction = subMenuEntrancePermitToFunction;
+Menu* menu_createI18n(I18nText title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+	if (!menu) return NULL;
+	menu->i18nTitle = title;
+	menu->hasI18nTitle = true;
+	fontManagement_utf8ToPaxPS(lang_resolve(&menu->i18nTitle), menu->title, sizeof(menu->title));
+	return menu;
+}
+Menu* menu_addSubI18n(Menu* pMenu, I18nText title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+	return menu_attachSubNode(pMenu, menu_createI18n(title, Method, subMenuEntrancePermitToFunction));
+}
+Menu* menu_createText(const char* utf8Title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+	if (!menu) return NULL;
+	menu->hasI18nTitle = false;
+	if (utf8Title) {
+		fontManagement_utf8ToPaxPS(utf8Title, menu->title, sizeof(menu->title));
 	}
 	return menu;
 }
+Menu* menu_addSubText(Menu* pMenu, const char* utf8Title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+	return menu_attachSubNode(pMenu, menu_createText(utf8Title, Method, subMenuEntrancePermitToFunction));
+}
+Menu* menu_createMenu(int title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+	int line = 5;
+	if (!menu) return NULL;
+
+	if ((-line) <= title && title <= (-1)) {
+		strncpy(menu->title, (char*)terminalConfig.sharings[-1 - title].uName, MENU_TITLE_LENGTH);
+		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
+	}
+	else if ((-(line * 2)) <= title && title <= (-(line + 1))) {
+		strncpy(menu->title, (char*)projectOfCharity[-(line + 1) - title].uName, MENU_TITLE_LENGTH);
+		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
+	}
+	else if ((-(line * 7)) <= title && title <= (-((line * 2) + 1))) {
+		int index = -((line * 2) + 1) - title;
+		int j = (index >= line) ? (index % line) : 0;
+		strncpy(menu->title, (char*)projectOfCharity[j].c[index].uName, MENU_TITLE_LENGTH);
+		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
+	}
+	else if ((-120) <= title && title <= (-100)) {
+		if (g_Gas) {
+			fontManagement_utf8ToPaxPS(g_GasMovazeObj.items[-100 - title - 1].name, menu->title, sizeof(menu->title));
+		}
+		else if (g_Silandr) {
+			char tmpUtf8[48] = { 0 };
+			sprintf(tmpUtf8, "%s کیلوگرم", g_GasSilandrObj.items[-100 - title - 1].kg);
+			fontManagement_utf8ToPaxPS(tmpUtf8, menu->title, sizeof(menu->title));
+		}
+		else {
+			char amount_market[12 + 1] = { 0 };
+			char szDisplayNumber[32] = { 0 };
+			char tmpUtf8[48] = { 0 };
+			memcpy(amount_market, projectOfFixedAmounts.amount[-100 - title - 1], strlen(projectOfFixedAmounts.amount[-100 - title - 1]));
+			common_ThousandsGroup(amount_market, szDisplayNumber);
+			sprintf(tmpUtf8, "%s ریال", szDisplayNumber);
+			fontManagement_utf8ToPaxPS(tmpUtf8, menu->title, sizeof(menu->title));
+		}
+	}
+	else {
+		strncpy(menu->title, stringsResource_getStringContent((StringResourceId)title), MENU_TITLE_LENGTH);
+	}
+	menu->title[MENU_TITLE_LENGTH] = '\0';
+	return menu;
+}
 void menu_destroySubMenu(Menu* menu) {
-	free(menu);
+	menu_pool_free(menu);
 }
 void menu_destroyMenu(Menu* pMenu) {
-    int i;
-	for (i = 0; i < pMenu->subMenuLength; i++) {
+	if (!pMenu) return;
+	for (int i = 0; i < pMenu->subMenuLength; i++) {
 		menu_destroyMenu(pMenu->subMenu[i]);
-    }
-    free(pMenu);
+	}
+	menu_pool_free(pMenu);
 }
 Menu* menu_createSubMenu(Menu* pMenu, int title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* pNewSubMenu;
-	if (title == IDS_MENU2_MERCHANT || title == IDS_MENU2_MANAGER) {
-		;
-	}
-	if (pMenu->subMenuLength >= MENU_MAXIMUM_NUMBER_OF_SUB_MENU) {
-		return NULL;
-	}
-	if (!(pNewSubMenu = menu_createMenu(title, Method, subMenuEntrancePermitToFunction))) {
-		return NULL;
-	}
-	pMenu->subMenu[pMenu->subMenuLength++] = pNewSubMenu;
-    return pNewSubMenu;
+	return menu_attachSubNode(pMenu, menu_createMenu(title, Method, subMenuEntrancePermitToFunction));
 }
-
 Menu* menu_createMenuByMoslehi(char* title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* menu;
-	bool* result;
-	int line = 0;
-
-	if (menu = (Menu*)malloc(sizeof(Menu))) {
-		menu->subMenuSelectedIndex = 1;
-		menu->subMenuTopIndex = 1;
-		menu->subMenuLength = 0;
-		line = 5;
-
+	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+	if (!menu) return NULL;
+	if (title) {
 		fontManagement_arabic_convertStringToPaxPS(title, -1, true);
-		strcpy(menu->title, title);
-		menu->subMenuFunction = subMenuFunction;
-		menu->subMenuEntrancePermitToFunction = subMenuEntrancePermitToFunction;
+		strncpy(menu->title, title, MENU_TITLE_LENGTH);
+		menu->title[MENU_TITLE_LENGTH] = '\0';
 	}
 	return menu;
 }
 Menu* menu_createSubMenuByMoslehi(Menu* pMenu, char* title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* pNewSubMenu;
-	if (title == (char*) IDS_MENU2_MERCHANT || title == (char*) IDS_MENU2_MANAGER) {
-		;
-	}
-	if (pMenu->subMenuLength >= MENU_MAXIMUM_NUMBER_OF_SUB_MENU) {
-		return NULL;
-	}
-	if (!(pNewSubMenu = menu_createMenuByMoslehi(title, Method, subMenuEntrancePermitToFunction))) {
-		return NULL;
-	}
-	pMenu->subMenu[pMenu->subMenuLength++] = pNewSubMenu;
-	return pNewSubMenu;
+	return menu_attachSubNode(pMenu, menu_createMenuByMoslehi(title, Method, subMenuEntrancePermitToFunction));
 }
 //==================================================================================================
 void menu_showCustomerMenuAfterGettingCardTrack2(char* inputMagneticCardTrack2) {
@@ -3771,219 +3806,99 @@ MenuFunction menu_merchant(void) {
 	MenuFunction res = MF_EXIT;
 	Menu* merchantMenu;
 	screen_clear();
-	merchantMenu = menu_createMenu(IDS_MENU2_MERCHANT, NULL, NULL);
-	{
-		//=================================================================================================================
-		{
-			menu_createSubMenu(merchantMenu, IDS_MENU2_MERCHANT_REPORTS, menu_transaction_showReportsMenu, NULL);
-		}
-		//=================================================================================================================
-		{
-			Menu* recieptSettingMenu = menu_createSubMenu(merchantMenu, IDS_MENU2_RECEIPT_SETTING, NULL, NULL);
-			{
-			
-				
-				menu_createSubMenu(recieptSettingMenu, IDS_MENU2_CUSTOMER_RECEIPT_STATUS, menu_reciept_changeCustomerRecieptStatus, NULL);
-				menu_createSubMenu(recieptSettingMenu, IDS_MENU2_RECEIPT_SETTING_R2, menu_reciept_changeMerchantRecieptStatus, NULL);
-				menu_createSubMenu(recieptSettingMenu, IDS_MENU2_BILL_MERCH_RECEIPT, menu_reciept_changeBillReceiptStatus, NULL);
-				menu_createSubMenu(recieptSettingMenu, IDS_MENU2_PAPER_RECEIPT_HIGHLIGHT, menu_reciept_changeRecieptPaperHighLight, NULL);
-			}
-		}
-		//=================================================================================================================
-		{
-			Menu* shiftManagementMenu = menu_createSubMenu(merchantMenu, IDS_MENU2_MERCHANT_SHIFT, NULL, NULL);
-			{
-				StringResourceId stringResourceId = -1;
-				switch (screen_isColor()) {
-				case true:
-					stringResourceId = IDS_MENU_PRINT_CURRENTSHIFT;
-					break;
-				case false:
-					stringResourceId = IDS_MENU_PRINT_CURRENTSHIFT_S910;
-					break;
-				}
-	            menu_createSubMenu(shiftManagementMenu, IDS_SHIFT_STATUS, menu_shift_ShiftStatus, NULL);
-				menu_createSubMenu(shiftManagementMenu, stringResourceId, menu_shift_currentShiftNumberPrintStatus, NULL);
-				menu_createSubMenu(shiftManagementMenu, IDS_MENU2_CHANGE_SHIFT, menu_shift_changeShift, NULL);
-				menu_createSubMenu(shiftManagementMenu, IDS_MENU2_RESET_SHIFT, menu_shift_resetCurrentShift, NULL);
-				menu_createSubMenu(shiftManagementMenu, IDS_MENU2_RESET_ALL_SHIFTS, menu_shift_deleteAllShifts, NULL);
-				menu_createSubMenu(shiftManagementMenu, IDS_MENU2_REPORTS_SHIFTS, menu_shift_getReports, NULL);
-			}
-		}
-		//=================================================================================================================
-		{
-			menu_createSubMenu(merchantMenu, IDS_MENU2_KB_BEEP_ON_OFF, menu_keyboard_soundStatus, NULL);
-		}
-		//=================================================================================================================
-		{
-			switch (deviceModel) {
-			case DEVICE_MODEL_D210_COLOR:
-				menu_createSubMenu(merchantMenu, IDS_MENU2_SLEEP_ON_OFF, menu_energy_savingStatus, NULL);
-				break;
-			case DEVICE_MODEL_S910_COLOR:
-			case DEVICE_MODEL_S910_MONO:
-			case DEVICE_MODEL_S90_COLOR:
-			case DEVICE_MODEL_S90_MONO:
-			case DEVICE_MODEL_S80_COLOR:
-			case DEVICE_MODEL_S80_MONO:
-			case DEVICE_MODEL_S58_COLOR:
-			case DEVICE_MODEL_S58_MONO:
-			case DEVICE_MODEL_S80_MONO_GPRS:
-			case DEVICE_MODEL_S80_COLOR_GPRS:
-				break;
-			}
-		}
-		//=================================================================================================================
-		{
-			switch (deviceModel) {
-			case DEVICE_MODEL_D210_COLOR:
-			{
-				unsigned char terminalInformation[32] = { 0 };
-				GetTermInfo(terminalInformation);
-				if (terminalInformation[11] != 0) {
-					menu_createSubMenu(merchantMenu, IDS_MENU2_AUTO_CHNG_CNN_ON_OFF, menu_connection_autoChangeStatus, NULL);
-				}
-			}
-			break;
+	merchantMenu = menu_createI18n(I18N_FA_EN("پذیرنده", "Merchant"), NULL, NULL);
+	if (!merchantMenu) return MF_EXIT;
 
-			case DEVICE_MODEL_S910_COLOR:
-			case DEVICE_MODEL_S910_MONO:
-			case DEVICE_MODEL_S90_COLOR:
-			case DEVICE_MODEL_S90_MONO:
-			case DEVICE_MODEL_S80_COLOR:
-			case DEVICE_MODEL_S80_MONO:
-			case DEVICE_MODEL_S80_MONO_GPRS:
-			case DEVICE_MODEL_S80_COLOR_GPRS:
-			case DEVICE_MODEL_S58_COLOR:
-			case DEVICE_MODEL_S58_MONO:
-				break;
-			}
+	menu_addSubI18n(merchantMenu, I18N_FA_EN("گزارشات", "Reports"), menu_transaction_showReportsMenu, NULL);
+	{
+		Menu* receiptMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("تنظیمات رسید", "Receipt Settings"), NULL, NULL);
+		if (receiptMenu) {
+			menu_addSubI18n(receiptMenu, I18N_FA_EN("رسید مشتری",     "Customer Receipt"), menu_reciept_changeCustomerRecieptStatus, NULL);
+			menu_addSubI18n(receiptMenu, I18N_FA_EN("رسید پذیرنده",   "Merchant Receipt"), menu_reciept_changeMerchantRecieptStatus, NULL);
+			menu_addSubI18n(receiptMenu, I18N_FA_EN("رسید قبض",       "Bill Receipt"),     menu_reciept_changeBillReceiptStatus, NULL);
+			menu_addSubI18n(receiptMenu, I18N_FA_EN("پررنگ کردن چاپ", "Print Contrast"),   menu_reciept_changeRecieptPaperHighLight, NULL);
 		}
-		//=================================================================================================================
-		{
-			Menu* pinPadMenu;
-			switch (deviceModel) {
-			case DEVICE_MODEL_D210_COLOR:
-			case DEVICE_MODEL_S910_COLOR:
-			case DEVICE_MODEL_S910_MONO:
-			case DEVICE_MODEL_S90_COLOR:
-			case DEVICE_MODEL_S90_MONO:
-				break;
-			case DEVICE_MODEL_S80_COLOR:
-			case DEVICE_MODEL_S80_MONO:
-			case DEVICE_MODEL_S80_MONO_GPRS:
-			case DEVICE_MODEL_S80_COLOR_GPRS:
-			case DEVICE_MODEL_S58_COLOR:
-			case DEVICE_MODEL_S58_MONO:
-				pinPadMenu = menu_createSubMenu(merchantMenu, IDS_GET_PIN_FROM_PINPAD, NULL, NULL); // v2.2.30-PF990624
-				{
-					menu_createSubMenu(pinPadMenu, IDS_PINPAD_ENABLE, menu_pinpad_getPinRemotelyStatus, NULL);
-					menu_createSubMenu(pinPadMenu, IDS_PINPAD_ENABLE_CARDSWIPE, menu_pinpad_swippingCardStatus, NULL);
-					menu_createSubMenu(pinPadMenu, IDS_PINPAD_ENABLE_SIMULTANEOUS_PASSWORD, menu_pinpad_getSimultaneousPasswordStatus, NULL); //temp
-				}
-				break;
-			}
-		}
-		//=================================================================================================================
-		{
-			Menu* calculatorMenu;
-			switch (deviceModel) {
-			case DEVICE_MODEL_D210_COLOR:
-			case DEVICE_MODEL_S910_COLOR:
-			case DEVICE_MODEL_S910_MONO:
-			case DEVICE_MODEL_S90_COLOR:
-			case DEVICE_MODEL_S90_MONO:
-				break;
-			case DEVICE_MODEL_S80_COLOR:
-			case DEVICE_MODEL_S80_MONO:
-			case DEVICE_MODEL_S58_COLOR:
-			case DEVICE_MODEL_S58_MONO:
-			case DEVICE_MODEL_S80_MONO_GPRS:
-			case DEVICE_MODEL_S80_COLOR_GPRS:
-			{
-				calculatorMenu = menu_createSubMenu(merchantMenu, IDS_MENU2_DEVICE_TYPE_CALC, NULL, NULL); // v2.2.30-PF990624
-				{
-					menu_createSubMenu(calculatorMenu, IDS_ENABLE_CALCULATOR, menu_ChangeECR_EXT_Device_CALC, NULL);
-				}
-			}
-			break;
-			}
-		}
-		//=================================================================================================================
-		{
-			Menu* wifiSettingMenu;
-			switch (deviceModel) {
-			case DEVICE_MODEL_D210_COLOR:
-			{
-				unsigned char terminalInformation[32] = { 0 };
-				GetTermInfo(terminalInformation);
-				if (terminalInformation[11] != 0) {
-					wifiSettingMenu = menu_createSubMenu(merchantMenu, IDS_MENU2_WIFI_SETTING, NULL, NULL);
-					{
-						menu_createSubMenu(wifiSettingMenu, IDS_MENU2_CONNECTION_WIFI_SEARCH, menu_wifi_searchNetworks, NULL);
-						menu_createSubMenu(wifiSettingMenu, IDS_MENU2_CONNECTION_WIFI_OFF, menu_wifi_turnOff, NULL);
-					}
-				}
-			}
-			break;
-			case DEVICE_MODEL_S910_COLOR:
-			case DEVICE_MODEL_S910_MONO:
-			case DEVICE_MODEL_S90_COLOR:
-			case DEVICE_MODEL_S90_MONO:
-			case DEVICE_MODEL_S80_COLOR:
-			case DEVICE_MODEL_S80_MONO:
-			case DEVICE_MODEL_S58_COLOR:
-			case DEVICE_MODEL_S58_MONO:
-			case DEVICE_MODEL_S80_MONO_GPRS:
-			case DEVICE_MODEL_S80_COLOR_GPRS:
-				break;
-			}
-		}
-		//=================================================================================================================
-		{
-			menu_createSubMenu(merchantMenu, IDS_MENU_TERMINAL_CHANGEPASSWORD, menu_merchantPassword_change, NULL);
-		}
-		//=================================================================================================================
-		{
-			//menu_createSubMenu(merchantMenu, IDS_MENU_INJECT_KEY, menu2_InjectKey, NULL);
-		}
-		//=================================================================================================================
-		{
-			Menu* qrSettingMenu = menu_createSubMenu(merchantMenu, IDS_MENU_MERCHANT_QR_SETTINGS, NULL, NULL);
-			{
-				Menu* qrMobileNumbersMenu = menu_createSubMenu(qrSettingMenu, IDS_MENU_MERCHANT_QR_SETTINGS_MOBILENUMBERS_SETTINGS, NULL, NULL);
-				{
-					menu_createSubMenu(qrMobileNumbersMenu, IDS_MENU_MERCHANT_QR_SETTINGS_MOBILENUMBERS_SETTINGS_MOBILENUMBER1, menu_qr_changeMobileNumber1, NULL);
-					menu_createSubMenu(qrMobileNumbersMenu, IDS_MENU_MERCHANT_QR_SETTINGS_MOBILENUMBERS_SETTINGS_MOBILENUMBER2, menu_qr_changeMobileNumber2, NULL);
-				}
-				menu_createSubMenu(qrSettingMenu, IDS_MENU_MERCHANT_QR_SETTINGS_RECEIPTGENERATION_SETTINGS, menu_qr_changeGeneratingFactorNumberStatus, NULL);
-			}
-		}
-		//=================================================================================================================
-		switch (projectOfBakery.status) {
-		case ALGORITHM_TYPE_IS_EXIST:
-			menu_createSubMenu(merchantMenu, IDS_BAKERY_TURNING, menu_merchant_bakery_resetTurning, NULL);
-			break;
-		case ALGORITHM_TYPE_IS_NOT_EXIST:
-			break;
-		}
-		//=================================================================================================================
-		{
-			Menu* turningSettingMenu = menu_createSubMenu(merchantMenu, IDS_TURNING, NULL, NULL);
-			{
-				menu_createSubMenu(turningSettingMenu, IDS_ENABLE_TURNING_BUSINESS, menu_turningBusiness_changeStatus, NULL);
-				menu_createSubMenu(turningSettingMenu, IDS_RESET_TURNING, menu_turningBusiness_resetTurning, NULL);
-			}
-		}
-		//=================================================================================================================
-		{
-			Menu* fuelStation10LastInquiryMenu = menu_createSubMenu(merchantMenu, IDS_FUEL_STATION, NULL, NULL);
-			{
-				menu_createSubMenu(fuelStation10LastInquiryMenu, IDS_ENABLE_PETROL_STATION, menu_fuelStationBusiness_changeStatus, NULL);
-			}
-		}
-		//=================================================================================================================
 	}
+	{
+		Menu* shiftMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("مدیریت شیفت", "Shift Management"), NULL, NULL);
+		if (shiftMenu) {
+			menu_addSubI18n(shiftMenu, I18N_FA_EN("وضعیت شیفت",     "Shift Status"),     menu_shift_ShiftStatus, NULL);
+			menu_addSubI18n(shiftMenu, I18N_FA_EN("چاپ شماره شیفت", "Print Shift No."),  menu_shift_currentShiftNumberPrintStatus, NULL);
+			menu_addSubI18n(shiftMenu, I18N_FA_EN("تغییر شیفت",     "Change Shift"),     menu_shift_changeShift, NULL);
+			menu_addSubI18n(shiftMenu, I18N_FA_EN("بستن شیفت",      "Reset Shift"),      menu_shift_resetCurrentShift, NULL);
+			menu_addSubI18n(shiftMenu, I18N_FA_EN("حذف کل شیفت‌ها",  "Delete All Shifts"),menu_shift_deleteAllShifts, NULL);
+			menu_addSubI18n(shiftMenu, I18N_FA_EN("گزارش شیفت‌ها",   "Shift Reports"),    menu_shift_getReports, NULL);
+		}
+	}
+	menu_addSubI18n(merchantMenu, I18N_FA_EN("صدای کلیدها", "Keypad Sound"), menu_keyboard_soundStatus, NULL);
+	if (deviceModel == DEVICE_MODEL_D210_COLOR) {
+		unsigned char terminalInformation[32] = { 0 };
+		menu_addSubI18n(merchantMenu, I18N_FA_EN("حالت خواب", "Sleep Mode"), menu_energy_savingStatus, NULL);
+		GetTermInfo(terminalInformation);
+		if (terminalInformation[11] != 0) {
+			Menu* wifiSettingMenu;
+			menu_addSubI18n(merchantMenu, I18N_FA_EN("تغییر خودکار شبکه", "Auto Switch Net"), menu_connection_autoChangeStatus, NULL);
+			wifiSettingMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("تنظیمات وای‌فای", "Wi-Fi Settings"), NULL, NULL);
+			if (wifiSettingMenu) {
+				menu_addSubI18n(wifiSettingMenu, I18N_FA_EN("جستجوی شبکه", "Search Wi-Fi"), menu_wifi_searchNetworks, NULL);
+				menu_addSubI18n(wifiSettingMenu, I18N_FA_EN("خاموش کردن",  "Turn Off Wi-Fi"), menu_wifi_turnOff, NULL);
+			}
+		}
+	}
+	switch (deviceModel) {
+	case DEVICE_MODEL_S80_COLOR:
+	case DEVICE_MODEL_S80_MONO:
+	case DEVICE_MODEL_S80_MONO_GPRS:
+	case DEVICE_MODEL_S80_COLOR_GPRS:
+	case DEVICE_MODEL_S58_COLOR:
+	case DEVICE_MODEL_S58_MONO: {
+		Menu* pinPadMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("پین‌پد خارجی", "External PinPad"), NULL, NULL);
+		if (pinPadMenu) {
+			menu_addSubI18n(pinPadMenu, I18N_FA_EN("فعال‌سازی پین‌پد",  "Enable PinPad"),     menu_pinpad_getPinRemotelyStatus, NULL);
+			menu_addSubI18n(pinPadMenu, I18N_FA_EN("کشیدن کارت پین‌پد", "PinPad Card Swipe"), menu_pinpad_swippingCardStatus, NULL);
+			menu_addSubI18n(pinPadMenu, I18N_FA_EN("ورود رمز همزمان",   "Dual PIN Entry"),    menu_pinpad_getSimultaneousPasswordStatus, NULL);
+		}
+		{
+			Menu* calcMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("ماشین حساب", "Calculator"), NULL, NULL);
+			if (calcMenu) {
+				menu_addSubI18n(calcMenu, I18N_FA_EN("فعال‌سازی", "Enable Calculator"), menu_ChangeECR_EXT_Device_CALC, NULL);
+			}
+		}
+		break;
+	}
+	default:
+		break;
+	}
+	menu_addSubI18n(merchantMenu, I18N_FA_EN("تغییر رمز پذیرنده", "Change Password"), menu_merchantPassword_change, NULL);
+	menu_addSubI18n(merchantMenu, I18N_FA_EN("تغییر زبان",        "Language"),        menu_changeLanguage, NULL);
+	{
+		Menu* qrSettingMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("تنظیمات QR", "QR Settings"), NULL, NULL);
+		if (qrSettingMenu) {
+			Menu* qrMobMenu = menu_addSubI18n(qrSettingMenu, I18N_FA_EN("شماره موبایل‌ها", "Mobile Numbers"), NULL, NULL);
+			if (qrMobMenu) {
+				menu_addSubI18n(qrMobMenu, I18N_FA_EN("شماره موبایل ۱", "Mobile Number 1"), menu_qr_changeMobileNumber1, NULL);
+				menu_addSubI18n(qrMobMenu, I18N_FA_EN("شماره موبایل ۲", "Mobile Number 2"), menu_qr_changeMobileNumber2, NULL);
+			}
+			menu_addSubI18n(qrSettingMenu, I18N_FA_EN("تولید شماره فاکتور", "Invoice Numbering"), menu_qr_changeGeneratingFactorNumberStatus, NULL);
+		}
+	}
+	if (projectOfBakery.status == ALGORITHM_TYPE_IS_EXIST) {
+		menu_addSubI18n(merchantMenu, I18N_FA_EN("نوبت‌دهی نانوایی", "Bakery Queue"), menu_merchant_bakery_resetTurning, NULL);
+	}
+	{
+		Menu* turningMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("نوبت‌دهی", "Queue System"), NULL, NULL);
+		if (turningMenu) {
+			menu_addSubI18n(turningMenu, I18N_FA_EN("وضعیت نوبت‌دهی", "Queue Status"), menu_turningBusiness_changeStatus, NULL);
+			menu_addSubI18n(turningMenu, I18N_FA_EN("بازنشانی نوبت",  "Reset Queue"),  menu_turningBusiness_resetTurning, NULL);
+		}
+	}
+	{
+		Menu* fuelMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("جایگاه سوخت", "Fuel Station"), NULL, NULL);
+		if (fuelMenu) {
+			menu_addSubI18n(fuelMenu, I18N_FA_EN("فعال‌سازی جایگاه", "Enable Fuel Mode"), menu_fuelStationBusiness_changeStatus, NULL);
+		}
+	}
+
 	res = ui_ShowMenu(merchantMenu);
 	menu_destroyMenu(merchantMenu);
 	return res;
@@ -4050,111 +3965,69 @@ MenuFunction menu_supporter(void) {
 	}
 }
 MenuFunction menu_support(void) {
-		MenuFunction res = MF_EXIT;
-		Menu* managerMenu;
+	MenuFunction res = MF_EXIT;
+	Menu* managerMenu;
 
-		screen_clear();
-		managerMenu = menu_createMenu(IDS_MENU2_MANAGER, NULL, NULL);
-		{
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_MENU2_CONNECTION_TYPE, menu2_Manager_connectionType, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_MENU2_MANAGER_CONNECTION, menu_ConnectionSettings, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_MENU2_MANAGER_CONNECT_MANAGEMENT, menu2_Connect2Management, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_MENU2_CHANGE_MERCHANT, menu_terminalConfig_changeBusinessId, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_MENU2_GET_MULTI_MERCHANT, menu2_Get_Multi_Merchant, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_MENU2_GET_TASHIMS, menu2_GetTashims, NULL);
-			//-----------------------------------------------------------------------------------------------------
+	screen_clear();
+	managerMenu = menu_createI18n(I18N_FA_EN("پشتیبانی", "Support"), NULL, NULL);
+	if (!managerMenu) return MF_EXIT;
+
+	menu_addSubI18n(managerMenu, I18N_FA_EN("نوع ارتباط",           "Connection Type"),      menu2_Manager_connectionType, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("تنظیمات ارتباط",       "Connection Settings"),  menu_ConnectionSettings, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("پیکربندی",             "Terminal Config"),      menu2_Connect2Management, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("تغییر پذیرنده",        "Change Merchant"),      menu_terminalConfig_changeBusinessId, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("دریافت چند پذیرنده",   "Multi Merchant"),       menu2_Get_Multi_Merchant, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("دریافت تسهیم",         "Get Sharing"),          menu2_GetTashims, NULL);
 #ifndef _CFG_TST
-			menu_createSubMenu(managerMenu, IDS_MENU2_CONNECT2TMS, menu2_Connect2TMS, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("اتصال به TMS",         "Connect to TMS"),       menu2_Connect2TMS, NULL);
 #endif
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_RESET_APP_ALL, menu2_Merchant_Reset, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			{
-				Menu* otherSetting;
-				otherSetting = menu_createSubMenu(managerMenu, IDS_MENU2_OTHER_SETTING, NULL, NULL);
-				{
+	menu_addSubI18n(managerMenu, I18N_FA_EN("بازنشانی برنامه",      "Reset Application"),    menu2_Merchant_Reset, NULL);
+	menu_addSubI18n(managerMenu, I18N_FA_EN("تغییر زبان",           "Language"),             menu_changeLanguage, NULL);
+	{
+		Menu* otherSetting = menu_addSubI18n(managerMenu, I18N_FA_EN("سایر تنظیمات", "Other Settings"), NULL, NULL);
+		if (otherSetting) {
 #ifndef RELEASE
-					menu_createSubMenu(otherSetting, IDS_MENU2_MINIMUM_PRINT_AMOUNT, menu_reciept_minumumAmountForPrint, NULL);
+			menu_addSubI18n(otherSetting, I18N_FA_EN("حداقل مبلغ چاپ",   "Min Print Amount"),  menu_reciept_minumumAmountForPrint, NULL);
 #endif
-					//---------------------------------------------------------------------------------------------
-					menu_createSubMenu(otherSetting, IDS_MENU2_RESET_PASS_MERCH, menu2_Reset_Pass, NULL);
-					//---------------------------------------------------------------------------------------------
-					menu_createSubMenu(otherSetting, IDS_MENU2_TWO_LINE_PRINT_REF_TRC, menu2_TwoLine_On_Off, NULL);
-					//---------------------------------------------------------------------------------------------
-					menu_createSubMenu(otherSetting, IDS_MENU2_RECEIPT_SIGN, menu2_Manager_ReceiptSign, menu_CheckManagerPrivatePassword);
-					//---------------------------------------------------------------------------------------------
-					switch (deviceModel) {
-					case DEVICE_MODEL_D210_COLOR:
-					case DEVICE_MODEL_S910_COLOR:
-					case DEVICE_MODEL_S910_MONO:
-					case DEVICE_MODEL_S90_COLOR:
-					case DEVICE_MODEL_S90_MONO:
-						break;
-					case DEVICE_MODEL_S80_COLOR:
-					case DEVICE_MODEL_S80_MONO:
-					case DEVICE_MODEL_S80_MONO_GPRS:
-					case DEVICE_MODEL_S80_COLOR_GPRS:
-					case DEVICE_MODEL_S58_COLOR:
-					case DEVICE_MODEL_S58_MONO:
-						menu_createSubMenu(otherSetting, IDS_EXT_DEVICE, menu2_Manager_ecr_ext_device, NULL);
-					}
-					//---------------------------------------------------------------------------------------------
-					switch (deviceModel) {
-					case DEVICE_MODEL_D210_COLOR:
-					case DEVICE_MODEL_S910_COLOR:
-					case DEVICE_MODEL_S910_MONO:
-					case DEVICE_MODEL_S90_COLOR:
-					case DEVICE_MODEL_S90_MONO:
-						break;
-					case DEVICE_MODEL_S80_COLOR:
-					case DEVICE_MODEL_S80_MONO:
-					case DEVICE_MODEL_S80_MONO_GPRS:
-					case DEVICE_MODEL_S80_COLOR_GPRS:
-					case DEVICE_MODEL_S58_COLOR:
-					case DEVICE_MODEL_S58_MONO:
-						menu_createSubMenu(otherSetting, IDS_MENU2_ECR_CONNECTION_TYPE, menu2_Manager_ecr_connectionType, NULL);
-					}
-					//---------------------------------------------------------------------------------------------
-					{
-						Menu* secretMenu;
-						secretMenu = menu_createSubMenu(otherSetting, IDS_SECRET_SETTING, NULL, menu_checkManagerSecretPassword);
-						menu_createSubMenu(secretMenu, IDS_BATTERY_PERCENTAGE, menu_showBatteryPercentage, menu_checkManagerSecretPassword);
-						menu_createSubMenu(secretMenu, IDS_SCHEDULE_TEST, menu_changeSystemDateTime, menu_checkManagerSecretPassword);
-						menu_createSubMenu(secretMenu, IDS_DEVELOPER_VERSION, menu_showDeveloperVersion, menu_checkManagerSecretPassword);
-					}
-					//---------------------------------------------------------------------------------------------
+			menu_addSubI18n(otherSetting, I18N_FA_EN("بازنشانی رمز",         "Reset Merchant PIN"), menu2_Reset_Pass, NULL);
+			menu_addSubI18n(otherSetting, I18N_FA_EN("چاپ دو خطی پیگیری",    "2-Line Trace Print"), menu2_TwoLine_On_Off, NULL);
+			menu_addSubI18n(otherSetting, I18N_FA_EN("امضای رسید",           "Receipt Signature"),  menu2_Manager_ReceiptSign, menu_CheckManagerPrivatePassword);
+			switch (deviceModel) {
+			case DEVICE_MODEL_S80_COLOR:
+			case DEVICE_MODEL_S80_MONO:
+			case DEVICE_MODEL_S80_MONO_GPRS:
+			case DEVICE_MODEL_S80_COLOR_GPRS:
+			case DEVICE_MODEL_S58_COLOR:
+			case DEVICE_MODEL_S58_MONO:
+				menu_addSubI18n(otherSetting, I18N_FA_EN("دستگاه جانبی",     "External Device"),    menu2_Manager_ecr_ext_device, NULL);
+				menu_addSubI18n(otherSetting, I18N_FA_EN("نوع ارتباط ECR",   "ECR Connection"),     menu2_Manager_ecr_connectionType, NULL);
+				break;
+			default:
+				break;
+			}
+			{
+				Menu* secretMenu = menu_addSubI18n(otherSetting, I18N_FA_EN("تنظیمات محرمانه", "Secret Settings"), NULL, menu_checkManagerSecretPassword);
+				if (secretMenu) {
+					menu_addSubI18n(secretMenu, I18N_FA_EN("درصد باتری",      "Battery Level"),     menu_showBatteryPercentage, menu_checkManagerSecretPassword);
+					menu_addSubI18n(secretMenu, I18N_FA_EN("تنظیم تاریخ و ساعت", "Date & Time"),    menu_changeSystemDateTime, menu_checkManagerSecretPassword);
+					menu_addSubI18n(secretMenu, I18N_FA_EN("نسخه توسعه‌دهنده", "Developer Version"), menu_showDeveloperVersion, menu_checkManagerSecretPassword);
 				}
 			}
-			//-----------------------------------------------------------------------------------------------------
-			menu_createSubMenu(managerMenu, IDS_SENDING_CONFIRMATION_TRANSACTION, menu_merchant_setConfirmationTransactionStatus, NULL);
-			//-----------------------------------------------------------------------------------------------------
-			if (projectOfFuel.status == ALGORITHM_TYPE_IS_EXIST) {
-				switch (screen_isColor()) {
-				case true:
-					menu_createSubMenu(managerMenu, IDS_FUEL_NOZZLE_NUMBER, menu_fuel_changeNozzleNumber, NULL);
-					break;
-				case false:
-					menu_createSubMenu(managerMenu, IDS_FUEL_NOZZLE, menu_fuel_changeNozzleNumber, NULL);
-					break;
-				}
-			}
-			//-----------------------------------------------------------------------------------------------------
 		}
+	}
+	menu_addSubI18n(managerMenu, I18N_FA_EN("ارسال تاییدیه", "Send Confirmation"), menu_merchant_setConfirmationTransactionStatus, NULL);
+	if (projectOfFuel.status == ALGORITHM_TYPE_IS_EXIST) {
+		menu_addSubI18n(managerMenu, I18N_FA_EN("شماره نازل سوخت", "Fuel Nozzle No."), menu_fuel_changeNozzleNumber, NULL);
+	}
 
-		res = ui_ShowMenu(managerMenu);
-		menu_destroyMenu(managerMenu);
-		return res;
+	res = ui_ShowMenu(managerMenu);
+	menu_destroyMenu(managerMenu);
+	return res;
 }
 
 MenuFunction menu_transaction_showReportsMenu(void) {
 	MenuFunction res = MF_EXIT;
-	Menu* reportsManagementMenu = (Menu*)NULL;
+	Menu* reportsManagementMenu = NULL;
 	screen_clear();
 
 	if (terminal_hasBusinessId() == false) {
@@ -4162,17 +4035,17 @@ MenuFunction menu_transaction_showReportsMenu(void) {
 		screen_clear();
 		return res;
 	}
-	reportsManagementMenu = menu_createMenu(IDS_MENU2_MERCHANT_REPORTS, NULL, NULL);
-	{
-		menu_createSubMenu(reportsManagementMenu, IDS_MENU2_MERCHANT_REPORTS_LASTTRANSACTION, menu_transaction_getReportLastTransaction, NULL);
-		menu_createSubMenu(reportsManagementMenu, IDS_MENU2_MERCHANT_REPORTS_BYNUMBER, menu_transaction_getReportByNumber, NULL);
-		menu_createSubMenu(reportsManagementMenu, (screen_isColor() == true) ? IDS_MENU2_MERCHANT_REPORTS_BYDATE_ANDTIME : IDS_MENU2_MERCHANT_REPORTS_BYDATE_ANDTIME_2, menu_transaction_getReportByDateTime, NULL);
-		menu_createSubMenu(reportsManagementMenu, IDS_MERCHANT_REPORTTOTALLY_CURRENTDATE, menu_transaction_getReportTotallyDay, NULL);
-		menu_createSubMenu(reportsManagementMenu, IDS_MENU2_MERCHANT_TRACE_NUM, menu_transaction_getReportByTraceNumber, NULL);
-		menu_createSubMenu(reportsManagementMenu, IDS_MENU2_MERCHANT_REFRENCE_NUM, menu_transaction_getReportByReferenceNumber, NULL);
-		menu_createSubMenu(reportsManagementMenu, IDS_MENU2_REPORTS_TRANSACTIONS_ALL, menu_transaction_getReportTotally, NULL);
-		menu_createSubMenu(reportsManagementMenu, IDS_MENU2_RESET_ALL_TRANSACTIONS, menu_transaction_deleteTransactionsTotally, NULL);
-	}
+	reportsManagementMenu = menu_createI18n(I18N_FA_EN("گزارشات", "Reports"), NULL, NULL);
+	if (!reportsManagementMenu) return res;
+
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("آخرین تراکنش",      "Last Transaction"),   menu_transaction_getReportLastTransaction, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("بر اساس شماره",     "By Number"),          menu_transaction_getReportByNumber, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("بر اساس تاریخ",     "By Date & Time"),     menu_transaction_getReportByDateTime, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("گزارش روزانه",      "Daily Summary"),      menu_transaction_getReportTotallyDay, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("شماره پیگیری",      "By Trace Number"),    menu_transaction_getReportByTraceNumber, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("شماره مرجع",        "By Reference No."),   menu_transaction_getReportByReferenceNumber, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("گزارش کلی",         "All Transactions"),   menu_transaction_getReportTotally, NULL);
+	menu_addSubI18n(reportsManagementMenu, I18N_FA_EN("پاک کردن گزارشات",  "Clear All Reports"),  menu_transaction_deleteTransactionsTotally, NULL);
 
 	res = ui_ShowMenu(reportsManagementMenu);
 	menu_destroyMenu(reportsManagementMenu);
@@ -4268,16 +4141,14 @@ MenuFunction menu2_Manager_connectionType(void) {
 
 	switch (deviceModel) {
 	case DEVICE_MODEL_D210_COLOR:
-		pManagerConnectionType = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
-		{
+		pManagerConnectionType = menu_createI18n(I18N_FA_EN("نوع ارتباط", "Connection Type"), NULL, NULL);
+		if (pManagerConnectionType) {
+			unsigned char sTermInfo[32] = { 0 };
 			pManagerConnectionType->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
-			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS, NULL);
-			{
-				unsigned char sTermInfo[32] = { 0 };
-				GetTermInfo(sTermInfo);
-				if (sTermInfo[11] != 0) {
-					menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_WIFI, menu_ChangeConnectionTypeWifi, NULL);
-				}
+			menu_addSubI18n(pManagerConnectionType, I18N_FA_EN("سیم‌کارت (GPRS)", "GPRS (SIM)"), menu_ChangeConnectionTypeGPRS, NULL);
+			GetTermInfo(sTermInfo);
+			if (sTermInfo[11] != 0) {
+				menu_addSubI18n(pManagerConnectionType, I18N_FA_EN("وای‌فای (Wi-Fi)", "Wi-Fi"), menu_ChangeConnectionTypeWifi, NULL);
 			}
 		}
 		break;
@@ -4450,16 +4321,13 @@ MenuFunction menu_apn_setApnFromUser(void) {
 	return MF_EXIT_ALL;
 }
 void menu_apn_setApn(void) {
-	Menu* menuForSettingApn;
-
-	menuForSettingApn = menu_createMenu(IDS_MENU_APN, NULL, NULL);
-	{
-		menu_createSubMenu(menuForSettingApn, IDS_MENU_KICCC, menu_apn_setApnForIranKish, NULL);
-		menu_createSubMenu(menuForSettingApn, IDS_MENU_MTN, menu_apn_setApnForMci, NULL);
-		menu_createSubMenu(menuForSettingApn, IDS_MENU_IRANCELL, menu_apn_setApnForMtn, NULL);
-		menu_createSubMenu(menuForSettingApn, IDS_MENU_RITEGHEL, menu_apnsetApnForRightel, NULL);
-		menu_createSubMenu(menuForSettingApn, IDS_MENU_OTHER, menu_apn_setApnFromUser, NULL);
-	}
+	Menu* menuForSettingApn = menu_createI18n(I18N_FA_EN("تنظیمات APN", "APN Settings"), NULL, NULL);
+	if (!menuForSettingApn) return;
+	menu_addSubI18n(menuForSettingApn, I18N_FA_EN("ایران کیش", "IranKish (KICCC)"), menu_apn_setApnForIranKish, NULL);
+	menu_addSubI18n(menuForSettingApn, I18N_FA_EN("همراه اول", "MCI (mcinet)"),     menu_apn_setApnForMci, NULL);
+	menu_addSubI18n(menuForSettingApn, I18N_FA_EN("ایرانسل",   "Irancell (MTN)"),   menu_apn_setApnForMtn, NULL);
+	menu_addSubI18n(menuForSettingApn, I18N_FA_EN("رایتل",     "RighTel"),          menu_apnsetApnForRightel, NULL);
+	menu_addSubI18n(menuForSettingApn, I18N_FA_EN("سایر",      "Other / Custom"),   menu_apn_setApnFromUser, NULL);
 	ui_ShowMenu(menuForSettingApn);
 	menu_destroyMenu(menuForSettingApn);
 }

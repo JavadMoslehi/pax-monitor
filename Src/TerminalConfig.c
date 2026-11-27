@@ -737,6 +737,7 @@ int terminalConfig_loadConfig() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 8");
 #endif
+	lang_set((AppLang)(unsigned char)terminalConfig.reserved[21]);
 	//===========================================================================================================================================
 	return 0;
 }

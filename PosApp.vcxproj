@@ -144,6 +144,8 @@
     <ClCompile Include="Src\FontManagement.c" />
     <ClCompile Include="Src\HardwareSpecification.c" />
     <ClCompile Include="Src\hps\hps_log.c" />
+    <ClCompile Include="Src\hps\hps_mempool.c" />
+    <ClCompile Include="Src\Language.c" />
     <ClCompile Include="Src\IccReader.c" />
     <ClCompile Include="Src\IntervalDateTime.c" />
     <ClCompile Include="Src\Iso14443.c" />
@@ -229,6 +231,8 @@
     <ClInclude Include="Inc\FontManagement.h" />
     <ClInclude Include="Inc\HardwareSpecification.h" />
     <ClInclude Include="Inc\hps\hps_log.h" />
+    <ClInclude Include="Inc\hps\hps_mempool.h" />
+    <ClInclude Include="Inc\Language.h" />
     <ClInclude Include="Inc\IccReader.h" />
     <ClInclude Include="Inc\IntervalDateTime.h" />
     <ClInclude Include="Inc\Iso14443.h" />

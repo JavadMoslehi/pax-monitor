@@ -1,16 +1,34 @@
+# Default ignore-all whitelist policy
 *
+
+# Project & build configuration
 !/.gitignore
 !/makefile
 !/Makefile
 !/*.sln
 !/*.vcxproj
 !/*.vcxproj.filters
+
+# Source & headers
 !/Inc/
 !/Inc/**/
 !/Inc/**
 !/Src/
 !/Src/**/
 !/Src/**
+
+# Terminal UI images & fonts
+!/images_and_fonts/
+!/images_and_fonts/images/
+!/images_and_fonts/images/**
+!/images_and_fonts/font/
+!/images_and_fonts/font/**
+
+# Exclude stray archives inside images folder
+images_and_fonts/images/*.rar
+images_and_fonts/images/*.zip
+
+# Build artifacts & IDE temporary files
 *.o
 *.obj
 *.a

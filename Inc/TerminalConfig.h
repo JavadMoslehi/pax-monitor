@@ -272,7 +272,7 @@ typedef struct {
 	terminalConfig.reserved[19] = terminalConfig.settings.pinpad.cardSwipe
 	terminalConfig.reserved[20] = terminalConfig.settings.pinpad.getPin1ActiveSimultaneouslyOnPinPadAndPos
 
-	terminalConfig.reserved[21] = RFU and has not usage
+	terminalConfig.reserved[21] = AppLang (0=LANG_FA, 1=LANG_EN, ...)
 	terminalConfig.reserved[22] = RFU and has not usage
 	terminalConfig.reserved[23] = RFU and has not usage
 	terminalConfig.reserved[24] = RFU and has not usage

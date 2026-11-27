@@ -224,13 +224,16 @@ typedef enum  {
 	MF_EXIT,
 	MF_EXIT_ALL
 } MenuFunction;
-#define MENU_TITLE_LENGTH								24//lcd
-#define MENU_MAXIMUM_NUMBER_OF_SUB_MENU					15
+#include "Language.h"
+#define MENU_TITLE_LENGTH								40
+#define MENU_MAXIMUM_NUMBER_OF_SUB_MENU					16
 typedef struct Menu {
 	//----------------------------------------------------------------
+	I18nText i18nTitle;
+	bool hasI18nTitle;
 	char title[MENU_TITLE_LENGTH + 1];
-	//----------------------------------------------------------------	
-	struct Menu* subMenu[MENU_MAXIMUM_NUMBER_OF_SUB_MENU];	
+	//----------------------------------------------------------------
+	struct Menu* subMenu[MENU_MAXIMUM_NUMBER_OF_SUB_MENU];
 	int subMenuLength;
 	MenuFunction(*subMenuFunction)(void);
 	bool(*subMenuEntrancePermitToFunction)(void);

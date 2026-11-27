@@ -109,6 +109,8 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\TmsCommunicationParameters.o \
             $(LOCOBJ)\hps_containers.o \
             $(LOCOBJ)\hps_log.o \
+            $(LOCOBJ)\hps_mempool.o \
+            $(LOCOBJ)\Language.o \
             $(LOCOBJ)\iso8583_engine.o \
             $(LOCOBJ)\ecd_tlv.o \
             $(LOCOBJ)\ecd_transaction_dto.o \
@@ -258,6 +260,10 @@ $(LOCOBJ)\hps_containers.o: ".\Src\hps\hps_containers.c"
 	$(GCC_CORE) ".\Src\hps\hps_containers.c" -o "$(LOCOBJ)\hps_containers.o"
 $(LOCOBJ)\hps_log.o: ".\Src\hps\hps_log.c"
 	$(GCC_CORE) ".\Src\hps\hps_log.c" -o "$(LOCOBJ)\hps_log.o"
+$(LOCOBJ)\hps_mempool.o: ".\Src\hps\hps_mempool.c"
+	$(GCC_CORE) ".\Src\hps\hps_mempool.c" -o "$(LOCOBJ)\hps_mempool.o"
+$(LOCOBJ)\Language.o: ".\Src\Language.c"
+	$(GCC_CORE) ".\Src\Language.c" -o "$(LOCOBJ)\Language.o"
 $(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"
 	$(GCC_CORE) ".\Src\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\iso8583_engine.o"
 $(LOCOBJ)\ecd_tlv.o: ".\Src\ecd\ecd_tlv.c"

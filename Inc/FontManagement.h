@@ -48,6 +48,7 @@ char fontManagement_arabic_convertCharacterToAscii(char c);
 char fontManagement_arabic_convertCharacterToPaxPS(char c);
 void fontManagement_arabic_convertStringToAscii(char* szText, int nLen, int bRev);
 void fontManagement_arabic_convertStringToPaxPS(char* szText, int nLen, int bRev);
+unsigned int fontManagement_utf8ToPaxPS(const char* utf8, char* outCp1256, unsigned int outCap);
 void fontManagement_arabic_selectFont(int bScr, int nNewIndex);
 int fontManagement_arabic_initialize(void);
 void fontManagement_arabic_cleanUp(void);

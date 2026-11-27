@@ -304,3 +304,100 @@ void fontManagement_arabic_changeD210Font(void) {
 		break;
 	}
 }
+
+unsigned int fontManagement_utf8ToPaxPS(const char* utf8, char* outCp1256, unsigned int outCap) {
+	unsigned int i = 0u;
+	unsigned int o = 0u;
+	if (!utf8 || !outCp1256 || outCap == 0u) {
+		return 0u;
+	}
+	while (utf8[i] != '\0' && (o + 1u) < outCap) {
+		unsigned char c0 = (unsigned char)utf8[i];
+
+		/* Direct ASCII (English letters, digits, punctuation) */
+		if (c0 < 0x80u) {
+			outCp1256[o++] = (char)c0;
+			i += 1u;
+			continue;
+		}
+
+		/* 2-byte UTF-8 sequence (Persian & Arabic block U+0600..U+06FF) */
+		if ((c0 & 0xE0u) == 0xC0u && utf8[i + 1u] != '\0') {
+			unsigned char c1 = (unsigned char)utf8[i + 1u];
+			unsigned int cp = ((unsigned int)(c0 & 0x1Fu) << 6) | (unsigned int)(c1 & 0x3Fu);
+			unsigned char out = '?';
+
+			switch (cp) {
+			case 0x0621u: out = 0xC1u; break; /* ء */
+			case 0x0622u: out = 0xC2u; break; /* آ */
+			case 0x0623u: out = 0xC3u; break; /* أ */
+			case 0x0624u: out = 0xC4u; break; /* ؤ */
+			case 0x0625u: out = 0xC5u; break; /* إ */
+			case 0x0626u: out = 0xC6u; break; /* ئ */
+			case 0x0627u: out = 0xC7u; break; /* ا */
+			case 0x0628u: out = 0xC8u; break; /* ب */
+			case 0x0629u: out = 0xC9u; break; /* ة */
+			case 0x062Au: out = 0xCAu; break; /* ت */
+			case 0x062Bu: out = 0xCBu; break; /* ث */
+			case 0x062Cu: out = 0xCCu; break; /* ج */
+			case 0x062Du: out = 0xCDu; break; /* ح */
+			case 0x062Eu: out = 0xCEu; break; /* خ */
+			case 0x062Fu: out = 0xCFu; break; /* د */
+			case 0x0630u: out = 0xD0u; break; /* ذ */
+			case 0x0631u: out = 0xD1u; break; /* ر */
+			case 0x0632u: out = 0xD2u; break; /* ز */
+			case 0x0633u: out = 0xD3u; break; /* س */
+			case 0x0634u: out = 0xD4u; break; /* ش */
+			case 0x0635u: out = 0xD5u; break; /* ص */
+			case 0x0636u: out = 0xD6u; break; /* ض */
+			case 0x0637u: out = 0xD8u; break; /* ط */
+			case 0x0638u: out = 0xD9u; break; /* ظ */
+			case 0x0639u: out = 0xDAu; break; /* ع */
+			case 0x063Au: out = 0xDBu; break; /* غ */
+			case 0x0641u: out = 0xDDu; break; /* ف */
+			case 0x0642u: out = 0xDEu; break; /* ق */
+			case 0x0643u: /* ك */
+			case 0x06A9u: out = 0xDFu; break; /* ک */
+			case 0x0644u: out = 0xE1u; break; /* ل */
+			case 0x0645u: out = 0xE3u; break; /* م */
+			case 0x0646u: out = 0xE4u; break; /* ن */
+			case 0x0647u: out = 0xE5u; break; /* ه */
+			case 0x0648u: out = 0xE6u; break; /* و */
+			case 0x0649u: out = 0xECu; break; /* ى */
+			case 0x064Au: /* ي */
+			case 0x06CCu: out = 0xEDu; break; /* ی */
+			case 0x067Eu: out = 0x81u; break; /* پ */
+			case 0x0686u: out = 0x8Du; break; /* چ */
+			case 0x0698u: out = 0x8Eu; break; /* ژ */
+			case 0x06AFu: out = 0x90u; break; /* گ */
+			case 0x060Cu: out = 0xA1u; break; /* ، */
+			case 0x061Bu: out = 0xBAu; break; /* ؛ */
+			case 0x061Fu: out = 0xBFu; break; /* ؟ */
+			default:
+				if (cp >= 0x06F0u && cp <= 0x06F9u) {
+					out = (unsigned char)('0' + (cp - 0x06F0u)); /* ۰..۹ */
+				}
+				else if (cp >= 0x0660u && cp <= 0x0669u) {
+					out = (unsigned char)('0' + (cp - 0x0660u)); /* ٠..٩ */
+				}
+				break;
+			}
+			outCp1256[o++] = (char)out;
+			i += 2u;
+			continue;
+		}
+
+		/* 3-byte UTF-8 sequence (e.g. ZWNJ U+200C -> space for PAX font) */
+		if ((c0 & 0xF0u) == 0xE0u && utf8[i + 1u] != '\0' && utf8[i + 2u] != '\0') {
+			if (c0 == 0xE2u && (unsigned char)utf8[i + 1u] == 0x80u && (unsigned char)utf8[i + 2u] == 0x8Cu) {
+				outCp1256[o++] = ' ';
+			}
+			i += 3u;
+			continue;
+		}
+
+		i += 1u;
+	}
+	outCp1256[o] = '\0';
+	return o;
+}
