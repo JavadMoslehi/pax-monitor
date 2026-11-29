@@ -27,15 +27,15 @@ typedef enum {
     LANG_COUNT
 } AppLang;
 
-typedef struct {
+typedef struct i18n_text_s {
     const char *text[LANG_COUNT]; /* UTF-8 string per language */
-} I18nText;
+} i18n_text_t;
 
 #if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
 #  define I18N_FA_EN(fa_str_, en_str_) \
-       ((I18nText){ .text = { [LANG_FA] = (fa_str_), [LANG_EN] = (en_str_) } })
+       ((i18n_text_t){ .text = { [LANG_FA] = (fa_str_), [LANG_EN] = (en_str_) } })
 #  define I18N_ONE(str_) \
-       ((I18nText){ .text = { [LANG_FA] = (str_), [LANG_EN] = (str_) } })
+       ((i18n_text_t){ .text = { [LANG_FA] = (str_), [LANG_EN] = (str_) } })
 #else
 #  define I18N_FA_EN(fa_str_, en_str_)  { { (fa_str_), (en_str_) } }
 #  define I18N_ONE(str_)                { { (str_), (str_) } }
@@ -48,7 +48,7 @@ bool        lang_is_persian(void);
 bool        lang_is_english(void);
 const char *lang_code(AppLang lang);
 const char *lang_native_name(AppLang lang);
-const char *lang_resolve(const I18nText *item);
+const char *lang_resolve(const i18n_text_t*item);
 
 #ifdef __cplusplus
 }

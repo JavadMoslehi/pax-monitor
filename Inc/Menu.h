@@ -67,8 +67,8 @@ Menu* menu_createMenu(int title, MenuFunction(*subMenuFunction)(void), bool(*sub
 Menu* menu_createSubMenu(Menu* pMenu,int title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
 Menu* menu_createText(const char* utf8Title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
 Menu* menu_addSubText(Menu* pMenu, const char* utf8Title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
-Menu* menu_createI18n(I18nText title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
-Menu* menu_addSubI18n(Menu* pMenu, I18nText title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
+Menu* menu_createI18n(i18n_text_t title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
+Menu* menu_addSubI18n(Menu* pMenu, i18n_text_t title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void));
 const char* menu_getRenderedTitle(const Menu* menu, char* outBuf, unsigned int outCap);
 void menu_destroyMenu(Menu*);
 void menu_destroySubMenu(Menu*);

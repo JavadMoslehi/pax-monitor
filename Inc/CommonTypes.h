@@ -7,6 +7,8 @@
 #include "../Inc/Battery.h"
 #include "../Inc/RgbColor.h"
 #include "../Inc/BusinessId.h"
+#include <hps/hps_fixed_str.h>
+#include "Language.h"
 //=============================================================================
 
 #define CONVERT_BCD_TO_INTEGER(binaryCodeDigit) ((((binaryCodeDigit)>>4) & 0xf)*10 + ((binaryCodeDigit) & 0xf))
@@ -219,24 +221,34 @@ typedef unsigned int uint32_t;
 typedef long long int64_t;
 typedef unsigned long long uint64_t;
 
+
 //====================================================================================================
-typedef enum  {
+typedef enum menu_function_result_e {
 	MF_EXIT,
 	MF_EXIT_ALL
-} MenuFunction;
-#include "Language.h"
+} menu_function_result_t;
+typedef menu_function_result_t MenuFunction;
+
+
+
 #define MENU_TITLE_LENGTH								40
 #define MENU_MAXIMUM_NUMBER_OF_SUB_MENU					16
+
+typedef menu_function_result_t(*menu_routine_fn_t)(void);
+typedef bool(*menu_routine_validation_fn_t)(void);
+
 typedef struct Menu {
 	//----------------------------------------------------------------
-	I18nText i18nTitle;
+	i18n_text_t i18nTitle;
 	bool hasI18nTitle;
-	char title[MENU_TITLE_LENGTH + 1];
+	hps_cstr_field(title, MENU_TITLE_LENGTH);
 	//----------------------------------------------------------------
 	struct Menu* subMenu[MENU_MAXIMUM_NUMBER_OF_SUB_MENU];
 	int subMenuLength;
-	MenuFunction(*subMenuFunction)(void);
-	bool(*subMenuEntrancePermitToFunction)(void);
+	//----------------------------------------------------------------
+	menu_routine_fn_t subMenuFunction;
+	menu_routine_validation_fn_t subMenuEntrancePermitToFunction;
+	//----------------------------------------------------------------
 	int subMenuSelectedIndex;
 	int subMenuTopIndex;
 	//----------------------------------------------------------------

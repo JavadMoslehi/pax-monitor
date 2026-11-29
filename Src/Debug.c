@@ -73,37 +73,36 @@ static void apply_mask_to_hps_log(void) {
 }
 
 static void ensure_pax_log_ready(void) {
-	hps_log_hooks hooks;
-	hps_log_sink  usb_sink;
-	unsigned int    id;
-
-	if (g_pax_log_ready) {
-		return;
+	if (g_pax_log_ready) { 
+		return; 
 	}
-
 	hps_log_init((unsigned char)LOG_DEFAULT_LEVEL);
 	hps_log_set_global_level(g_compat_level);
-
-	memset(&hooks, 0, sizeof(hooks));
-	hooks.time_ms = pax_log_time_ms;
-	hps_log_set_hooks(&hooks);
-
-	memset(&usb_sink, 0, sizeof(usb_sink));
-	usb_sink.write     = pax_usb_sink_write;
-	usb_sink.max_level = HPS_LOG_LVL_TRACE;
-	usb_sink.enabled   = true;
-	hps_log_add_sink(&usb_sink);
-
+	{
+		hps_log_hooks hooks;
+		memset(&hooks, 0, sizeof(hooks));
+		hooks.time_ms = pax_log_time_ms;
+		hps_log_set_hooks(&hooks);
+	}
+	{
+		hps_log_sink usb_sink;
+		memset(&usb_sink, 0, sizeof(usb_sink));
+		usb_sink.write = pax_usb_sink_write;
+		usb_sink.max_level = HPS_LOG_LVL_TRACE;
+		usb_sink.enabled = true;
+		hps_log_add_sink(&usb_sink);
+	}
 	/* Keep ANSI colors OFF by default for plain serial monitors (toggle with hps_log_set_ansi_color(true)) */
 	hps_log_set_ansi_color(false);
-
-	for (id = 0u; id < (unsigned int)LOG_ID_COUNT; ++id) {
-		unsigned char lvl = ((g_compat_mask & (1u << id)) != 0u)
-			? g_compat_level
-			: (unsigned char)LOG_DEFAULT_LEVEL;
-		hps_log_reg_module(id, g_mod_names[id], lvl);
+	{
+		unsigned int id;
+		for (id = 0u; id < (unsigned int)LOG_ID_COUNT; ++id) {
+			unsigned char lvl = ((g_compat_mask & (1u << id)) != 0u)
+				? g_compat_level
+				: (unsigned char)LOG_DEFAULT_LEVEL;
+			hps_log_reg_module(id, g_mod_names[id], lvl);
+		}
 	}
-
 	g_pax_log_ready = true;
 }
 #endif

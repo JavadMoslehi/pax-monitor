@@ -21,8 +21,11 @@ static Menu* menu_allocNode(MenuFunction(*subMenuFunction)(void),
 	Menu* menu = menu_pool_alloc();
 	if (!menu) {
 		hps_mempool_stats st = menu_pool_stats();
-		LOG_ERR(LOG_MOD_UI, "menu_pool exhausted! used=%u/%u peak=%u",
-		        (unsigned int)st.used, (unsigned int)st.capacity, (unsigned int)st.peak_used);
+		LOG_ERR(LOG_MOD_UI,
+			"menu_pool exhausted! used=%u/%u peak=%u",
+			(unsigned int)st.used,
+			(unsigned int)st.capacity,
+			(unsigned int)st.peak_used);
 		return NULL;
 	}
 	menu->subMenuSelectedIndex = 1;
@@ -36,7 +39,9 @@ static Menu* menu_allocNode(MenuFunction(*subMenuFunction)(void),
 
 static Menu* menu_attachSubNode(Menu* pMenu, Menu* child) {
 	if (!pMenu || !child) {
-		if (child) menu_destroyMenu(child);
+		if (child) {
+			menu_destroyMenu(child);
+		}
 		return NULL;
 	}
 	if (pMenu->subMenuLength >= MENU_MAXIMUM_NUMBER_OF_SUB_MENU) {
@@ -256,9 +261,12 @@ GoBack:
 }
 void menu_MainMenu() {
 	screen_clear();
-	(screen_isColor()) ? menu_displayMainMenuForColorDevices() : menu_displayMainMenuForMonoDevices();
+	(screen_isColor()) ?
+		menu_displayMainMenuForColorDevices()
+		:
+		menu_displayMainMenuForMonoDevices();
 }
-Menu* menu_createI18n(I18nText title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+Menu* menu_createI18n(i18n_text_t title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
 	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
 	if (!menu) return NULL;
 	menu->i18nTitle = title;
@@ -266,7 +274,7 @@ Menu* menu_createI18n(I18nText title, MenuFunction(*subMenuFunction)(void), bool
 	fontManagement_utf8ToPaxPS(lang_resolve(&menu->i18nTitle), menu->title, sizeof(menu->title));
 	return menu;
 }
-Menu* menu_addSubI18n(Menu* pMenu, I18nText title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
+Menu* menu_addSubI18n(Menu* pMenu, i18n_text_t title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
 	return menu_attachSubNode(pMenu, menu_createI18n(title, Method, subMenuEntrancePermitToFunction));
 }
 Menu* menu_createText(const char* utf8Title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {

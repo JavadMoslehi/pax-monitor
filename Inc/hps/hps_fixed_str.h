@@ -63,17 +63,43 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
  * Tier 1: Function-Local & File-Scope Raw C-String Macros
  *   char name[cap + 1] with compile-time capacity & literal-fit checks
  * ====================================================================== */
-#define hps_cstr_define(name_, cap_) \
-    char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u] = HPS_ZERO_INIT_
 
+
+//#define hps_cstr_define(name_, cap_) \
+//    char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u] = HPS_ZERO_INIT_
+//
+//#define hps_cstr_define_from(name_, cap_, lit_) \
+//    char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
+//
+//#define hps_cstr_define_ex(linkage_, name_, cap_) \
+//    linkage_ char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u] = HPS_ZERO_INIT_
+//
+//#define hps_cstr_define_from_ex(linkage_, name_, cap_, lit_) \
+//    linkage_ char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
+
+/* ۱) فیلد داخل struct / union (بدون مقداردهی اولیه و بدون linkage) */
+#define hps_cstr_field(name_, cap_) \
+    char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
+
+/* ۲) اعلان extern در فایل هدر (.h) — بدون مقداردهی اولیه */
+#define hps_cstr_extern(name_, cap_) \
+    extern hps_cstr_field(name_, cap_)
+
+/* ۳) تعریف متغیر صفرشده (درون تابع یا سطح فایل) */
+#define hps_cstr_define(name_, cap_) \
+    hps_cstr_field(name_, cap_) = HPS_ZERO_INIT_
+
+#define hps_cstr_define_ex(linkage_, name_, cap_) \
+    linkage_ hps_cstr_field(name_, cap_) = HPS_ZERO_INIT_
+
+/* ۴) تعریف متغیر با رشته ثابت (با ولیدیشن طول رشته در زمان کامپایل) */
 #define hps_cstr_define_from(name_, cap_, lit_) \
     char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
 
-#define hps_cstr_define_ex(linkage_, name_, cap_) \
-    linkage_ char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u] = HPS_ZERO_INIT_
-
 #define hps_cstr_define_from_ex(linkage_, name_, cap_, lit_) \
     linkage_ char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
+
+
 
 /* Safe operations on arrays declared with hps_cstr_define* (pass array directly, NOT char*) */
 #define hps_cstr_cap(arr_)                   (sizeof(arr_) - 1u)
