@@ -1,5 +1,5 @@
-#include "../Inc/Common.h"
-#include "../Inc/ssl.h"
+#include "Common.h"
+#include "ssl.h"
 //=================================================================================================================================
 int handleOfSslSocket = -1;
 static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned short local_port, long flag) {

@@ -5703,7 +5703,7 @@ static uint8_t prn_if_print_logo(uint8_t *logo)               { return (uint8_t)
 static void    prn_if_print_barcode(char *text, char align)   { printer_PrintBarCode(text, align); }
 static bool    prn_if_flush(uint8_t *out_res)                 { return (printer_flush(out_res) != 0); }
 
-static const printer_i s_printer_iface = {
+static const printer_ops_t s_printer_ops = {
     prn_if_init,
     prn_if_open,
     prn_if_close,
@@ -5719,6 +5719,6 @@ static const printer_i s_printer_iface = {
     prn_if_flush
 };
 
-const printer_i *printer_get_interface(void) {
-    return &s_printer_iface;
+const printer_ops_t *printer_ops_get(void) {
+    return &s_printer_ops;
 }

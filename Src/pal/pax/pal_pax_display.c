@@ -254,7 +254,7 @@ static int32_t dsp_if_start_gif(int32_t x, int32_t y, char *file_name)        { 
 static int32_t dsp_if_stop_gif(int32_t gif_id)                                { return (int32_t)display_gif_stop((int)gif_id); }
 static void dsp_if_beep_error(void)                                           { displayBeepNotOk(); }
 
-static const display_i s_display_iface = {
+static const display_ops_t s_display_ops = {
     dsp_if_clear,
     dsp_if_clear_line,
     dsp_if_set_backlight,
@@ -276,6 +276,6 @@ static const display_i s_display_iface = {
     dsp_if_beep_error
 };
 
-const display_i *display_get_interface(void) {
-    return &s_display_iface;
+const display_ops_t *display_ops_get(void) {
+    return &s_display_ops;
 }

@@ -50,36 +50,36 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\AppMain.o \
             $(LOCOBJ)\EventManagement.o \
             $(LOCOBJ)\Bitmap.o \
-            $(LOCOBJ)\Font.o \
+            $(LOCOBJ)\pal_pax_font.o \
             $(LOCOBJ)\FontManagement.o \
             $(LOCOBJ)\Comm.o \
             $(LOCOBJ)\Common.o \
             $(LOCOBJ)\Config.o \
             $(LOCOBJ)\Customer.o \
             $(LOCOBJ)\DES.o \
-            $(LOCOBJ)\Display.o \
+            $(LOCOBJ)\pal_pax_display.o \
             $(LOCOBJ)\ECR.o \
             $(LOCOBJ)\Iso8583Message.o \
             $(LOCOBJ)\Iso8583bin.o \
             $(LOCOBJ)\Keyboard.o \
             $(LOCOBJ)\MagneticCardReader.o \
-            $(LOCOBJ)\Menu.o \
+            $(LOCOBJ)\app_menu.o \
             $(LOCOBJ)\Terminal.o \
             $(LOCOBJ)\TerminalConfig.o \
             $(LOCOBJ)\Messaging.o \
-            $(LOCOBJ)\net.o \
-            $(LOCOBJ)\Printer.o \
+            $(LOCOBJ)\hal_net.o \
+            $(LOCOBJ)\pal_pax_printer.o \
             $(LOCOBJ)\Reciept.o \
             $(LOCOBJ)\StringResource.o \
-            $(LOCOBJ)\ssl.o \
-            $(LOCOBJ)\FileManagement.o \
+            $(LOCOBJ)\pal_pax_ssl.o \
+            $(LOCOBJ)\pal_pax_storage.o \
             $(LOCOBJ)\Timer.o \
             $(LOCOBJ)\tms.o \
             $(LOCOBJ)\Transaction.o \
-            $(LOCOBJ)\UI.o \
+            $(LOCOBJ)\app_ui.o \
             $(LOCOBJ)\Utility.o \
-            $(LOCOBJ)\Wifi.o \
-            $(LOCOBJ)\wl.o \
+            $(LOCOBJ)\pal_pax_wifi.o \
+            $(LOCOBJ)\pal_pax_wireless.o \
             $(LOCOBJ)\__head.o \
             $(LOCOBJ)\Encoding.o \
             $(LOCOBJ)\PiccReader.o \
@@ -114,6 +114,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hps_log.o \
             $(LOCOBJ)\hps_menu.o \
             $(LOCOBJ)\hps_mempool.o \
+            $(LOCOBJ)\hps_net.o \
             $(LOCOBJ)\Language.o \
             $(LOCOBJ)\iso8583_engine.o \
             $(LOCOBJ)\ecd_tlv.o \
@@ -144,8 +145,8 @@ $(LOCOBJ)\EventManagement.o: ".\Src\EventManagement.c"
         $(GCC) ".\Src\EventManagement.c" -o "$(LOCOBJ)\EventManagement.o"
 $(LOCOBJ)\Bitmap.o: ".\Src\Bitmap.c"
         $(GCC) ".\Src\Bitmap.c" -o "$(LOCOBJ)\Bitmap.o"
-$(LOCOBJ)\Font.o: ".\Src\Font.c"
-        $(GCC) ".\Src\Font.c" -o "$(LOCOBJ)\Font.o"
+$(LOCOBJ)\pal_pax_font.o: ".\Src\pal\pax\pal_pax_font.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_font.c" -o "$(LOCOBJ)\pal_pax_font.o"
 $(LOCOBJ)\FontManagement.o: ".\Src\FontManagement.c"
         $(GCC) ".\Src\FontManagement.c" -o "$(LOCOBJ)\FontManagement.o"
 $(LOCOBJ)\Comm.o: ".\Src\Comm.c"
@@ -158,8 +159,8 @@ $(LOCOBJ)\Customer.o: ".\Src\Customer.c"
         $(GCC) ".\Src\Customer.c" -o "$(LOCOBJ)\Customer.o"
 $(LOCOBJ)\DES.o: ".\Src\DES.c"
         $(GCC) ".\Src\DES.c" -o "$(LOCOBJ)\DES.o"
-$(LOCOBJ)\Display.o: ".\Src\Display.c"
-        $(GCC) ".\Src\Display.c" -o "$(LOCOBJ)\Display.o"
+$(LOCOBJ)\pal_pax_display.o: ".\Src\pal\pax\pal_pax_display.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_display.c" -o "$(LOCOBJ)\pal_pax_display.o"
 $(LOCOBJ)\ECR.o: ".\Src\ECR.c"
         $(GCC) ".\Src\ECR.c" -o "$(LOCOBJ)\ECR.o"
 $(LOCOBJ)\Iso8583Message.o: ".\Src\Iso8583Message.c"
@@ -170,40 +171,40 @@ $(LOCOBJ)\Keyboard.o: ".\Src\Keyboard.c"
         $(GCC) ".\Src\Keyboard.c" -o "$(LOCOBJ)\Keyboard.o"
 $(LOCOBJ)\MagneticCardReader.o: ".\Src\MagneticCardReader.c"
         $(GCC) ".\Src\MagneticCardReader.c" -o "$(LOCOBJ)\MagneticCardReader.o"
-$(LOCOBJ)\Menu.o: ".\Src\Menu.c"
-        $(GCC) ".\Src\Menu.c" -o "$(LOCOBJ)\Menu.o"
+$(LOCOBJ)\app_menu.o: ".\Src\app\app_menu.c"
+        $(GCC) ".\Src\app\app_menu.c" -o "$(LOCOBJ)\app_menu.o"
 $(LOCOBJ)\Terminal.o: ".\Src\Terminal.c"
         $(GCC) ".\Src\Terminal.c" -o "$(LOCOBJ)\Terminal.o"
 $(LOCOBJ)\TerminalConfig.o: ".\Src\TerminalConfig.c"
         $(GCC) ".\Src\TerminalConfig.c" -o "$(LOCOBJ)\TerminalConfig.o"
 $(LOCOBJ)\Messaging.o: ".\Src\Messaging.c"
         $(GCC) ".\Src\Messaging.c" -o "$(LOCOBJ)\Messaging.o"
-$(LOCOBJ)\net.o: ".\Src\net.c"
-        $(GCC) ".\Src\net.c" -o "$(LOCOBJ)\net.o"
-$(LOCOBJ)\Printer.o: ".\Src\Printer.c"
-        $(GCC) ".\Src\Printer.c" -o "$(LOCOBJ)\Printer.o"
+$(LOCOBJ)\hal_net.o: ".\Src\hal\hal_net.c"
+        $(GCC) ".\Src\hal\hal_net.c" -o "$(LOCOBJ)\hal_net.o"
+$(LOCOBJ)\pal_pax_printer.o: ".\Src\pal\pax\pal_pax_printer.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_printer.c" -o "$(LOCOBJ)\pal_pax_printer.o"
 $(LOCOBJ)\Reciept.o: ".\Src\Reciept.c"
         $(GCC) ".\Src\Reciept.c" -o "$(LOCOBJ)\Reciept.o"
 $(LOCOBJ)\StringResource.o: ".\Src\StringResource.c"
         $(GCC) ".\Src\StringResource.c" -o "$(LOCOBJ)\StringResource.o"
-$(LOCOBJ)\ssl.o: ".\Src\ssl.c"
-        $(GCC) ".\Src\ssl.c" -o "$(LOCOBJ)\ssl.o"
-$(LOCOBJ)\FileManagement.o: ".\Src\FileManagement.c"
-        $(GCC) ".\Src\FileManagement.c" -o "$(LOCOBJ)\FileManagement.o"
+$(LOCOBJ)\pal_pax_ssl.o: ".\Src\pal\pax\pal_pax_ssl.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_ssl.c" -o "$(LOCOBJ)\pal_pax_ssl.o"
+$(LOCOBJ)\pal_pax_storage.o: ".\Src\pal\pax\pal_pax_storage.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_storage.c" -o "$(LOCOBJ)\pal_pax_storage.o"
 $(LOCOBJ)\Timer.o: ".\Src\Timer.c"
         $(GCC) ".\Src\Timer.c" -o "$(LOCOBJ)\Timer.o"
 $(LOCOBJ)\tms.o: ".\Src\tms.c"
         $(GCC) ".\Src\tms.c" -o "$(LOCOBJ)\tms.o"
 $(LOCOBJ)\Transaction.o: ".\Src\Transaction.c"
         $(GCC) ".\Src\Transaction.c" -o "$(LOCOBJ)\Transaction.o"
-$(LOCOBJ)\UI.o: ".\Src\UI.c"
-        $(GCC) ".\Src\UI.c" -o "$(LOCOBJ)\UI.o"
+$(LOCOBJ)\app_ui.o: ".\Src\app\app_ui.c"
+        $(GCC) ".\Src\app\app_ui.c" -o "$(LOCOBJ)\app_ui.o"
 $(LOCOBJ)\Utility.o: ".\Src\Utility.c"
         $(GCC) ".\Src\Utility.c" -o "$(LOCOBJ)\Utility.o"
-$(LOCOBJ)\Wifi.o: ".\Src\Wifi.c"
-        $(GCC) ".\Src\Wifi.c" -o "$(LOCOBJ)\Wifi.o"
-$(LOCOBJ)\wl.o: ".\Src\wl.c"
-        $(GCC) ".\Src\wl.c" -o "$(LOCOBJ)\wl.o"
+$(LOCOBJ)\pal_pax_wifi.o: ".\Src\pal\pax\pal_pax_wifi.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_wifi.c" -o "$(LOCOBJ)\pal_pax_wifi.o"
+$(LOCOBJ)\pal_pax_wireless.o: ".\Src\pal\pax\pal_pax_wireless.c"
+        $(GCC) ".\Src\pal\pax\pal_pax_wireless.c" -o "$(LOCOBJ)\pal_pax_wireless.o"
 $(LOCOBJ)\__head.o: ".\Src\__head.c"
         $(GCC) ".\Src\__head.c" -o "$(LOCOBJ)\__head.o"
 $(LOCOBJ)\Encoding.o: ".\Src\Encoding.c"
@@ -274,6 +275,8 @@ $(LOCOBJ)\hps_menu.o: ".\Src\hps\hps_menu.c"
 	$(GCC_CORE) ".\Src\hps\hps_menu.c" -o "$(LOCOBJ)\hps_menu.o"
 $(LOCOBJ)\hps_mempool.o: ".\Src\hps\hps_mempool.c"
 	$(GCC_CORE) ".\Src\hps\hps_mempool.c" -o "$(LOCOBJ)\hps_mempool.o"
+$(LOCOBJ)\hps_net.o: ".\Src\hps\hps_net.c"
+	$(GCC_CORE) ".\Src\hps\hps_net.c" -o "$(LOCOBJ)\hps_net.o"
 $(LOCOBJ)\Language.o: ".\Src\Language.c"
 	$(GCC_CORE) ".\Src\Language.c" -o "$(LOCOBJ)\Language.o"
 $(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"

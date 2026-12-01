@@ -203,7 +203,7 @@ void font_toggle_display_density(void) {
     }
 }
 
-static const font_i s_font_iface = {
+static const font_ops_t s_font_ops = {
     font_init,
     font_deinit,
     font_open_file,
@@ -219,8 +219,8 @@ static const font_i s_font_iface = {
     font_utf8_to_pax_ps
 };
 
-const font_i *font_get_interface(void) {
-    return &s_font_iface;
+const font_ops_t *font_ops_get(void) {
+    return &s_font_ops;
 }
 
 uint32_t font_utf8_to_pax_ps(const char *utf8, char *outCp1256, uint32_t outCap) {

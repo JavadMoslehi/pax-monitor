@@ -27,8 +27,6 @@
 #include "../Inc/FileManagement.h"
 #include "../Inc/Bitmap.h"
 
-#include "lan.h"
-#include "ppp.h"
 
 #include "../Inc/Timer.h"
 #include "../Inc/Menu.h"

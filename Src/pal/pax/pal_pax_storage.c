@@ -274,7 +274,7 @@ static bool            st_if_seek(FileManagement *h, int32_t off, FileSeek o) { 
 static int32_t         st_if_size_of(const char *fn)                        { return (int32_t)fileManagement_getFileSizeOnBytesByName((char *)fn); }
 static int32_t         st_if_rename(const char *o, const char *n)           { return (int32_t)fileManagement_renameFile((char *)o, (char *)n); }
 
-static const storage_i s_storage_iface = {
+static const storage_ops_t s_storage_ops = {
     st_if_create,
     st_if_open,
     st_if_close,
@@ -287,6 +287,6 @@ static const storage_i s_storage_iface = {
     st_if_rename
 };
 
-const storage_i *storage_get_interface(void) {
-    return &s_storage_iface;
+const storage_ops_t *storage_ops_get(void) {
+    return &s_storage_ops;
 }

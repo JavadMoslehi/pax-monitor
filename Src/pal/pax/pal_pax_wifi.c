@@ -1,5 +1,5 @@
-#include "../Inc/Common.h"
-#include "../Inc/Wifi.h"
+#include "Common.h"
+#include "Wifi.h"
 
 /* ==========================================================================
  * 1. Low-Level PAX Wi-Fi Module Wrappers

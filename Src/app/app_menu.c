@@ -1,6 +1,6 @@
 
-#include "../Inc/Menu.h"
-#include "../Inc/hps/hps_containers.h"
+#include "Menu.h"
+#include "hps/hps_containers.h"
 
 hps_cstr_define(g_DirectChargeMobileNo, 12);
 hps_cstr_define(g_DirectChargeAmount, 12);

@@ -1,9 +1,9 @@
 
-#include "../Inc/Common.h"
+#include "Common.h"
 //#include <posapi.h>
-#include "../Inc/ssl.h"
-#include "../Inc/net.h"
-#include "../Inc/Utility.h"
+#include "ssl.h"
+#include "net.h"
+#include "Utility.h"
 
 int _netSock = -1;
 
@@ -45,7 +45,7 @@ int wl_Init(const char* sSIMPIN) {
 	return 0;
 }
 
-#include "../Inc/FontManagement.h"
+#include "FontManagement.h"
 
 bool wl_Check(void) {
 	int ret;

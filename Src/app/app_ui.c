@@ -1,4 +1,4 @@
-#include "../Inc/UI.h"
+#include "UI.h"
 
 extern TAuth_Data gsAuth_Data;
 #define TRANS_AMT_TITLE "\x20\x3a\x28\xf1\x91\xfe\xa4\x29\x20\xe6\xf3\x93\xf5"
@@ -1284,7 +1284,7 @@ char ui_ShowNotImplemented(void) {
 /* ==========================================================================
  * PAX Prolin Adapter for Brand-Agnostic `hps_ui_ops_t` (Thread-Safe)
  * ========================================================================== */
-#include "../Inc/hps/hps_menu.h"
+#include "hps/hps_menu.h"
 
 static void pax_ui_clear_screen(void *ctx) {
 	(void)ctx;
@@ -1369,7 +1369,7 @@ static const hps_ui_ops_t s_pax_ui_ops = {
 	pax_ui_now_ms
 };
 
-const hps_ui_ops_t *ui_get_pax_hps_ops(void) {
+const hps_ui_ops_t *pal_pax_ui_ops_get(void) {
 	return &s_pax_ui_ops;
 }
 
