@@ -1,4 +1,10 @@
-#include "../inc/Transaction.h"
+#include "../Inc/Transaction.h"
+
+Transaction_QR_Info  *Tran_QR_Info = NULL;
+FuelStation          *fuelStation = NULL;
+TRANSACTION_OIL_INFO *Tran_Oil_Info = NULL;
+TRANSACTION_GAS_INFO *Tran_Gas_Info = NULL;
+int                   isRecievedDataFromNetworkForIsoIsacoVerify = 0;
 //==================================================================================================
 int transaction_reset(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {

@@ -340,8 +340,9 @@ static void finish_line(hps_log_buf* b, unsigned char level,
     const char* file, const char* func, long line) {
     size_t tail_need = (g_ansi_color ? 6u : 2u) + 1u;
 
-    /* Print short basename:line only for ERR, WARN, and TRACE */
-    if (level <= HPS_LOG_LVL_WARN || level == HPS_LOG_LVL_TRACE) {
+    /* Always include short basename:line (and function name) on every log level */
+    (void)level;
+    {
         const char* base = path_basename(file);
         if (base[0] != '\0') {
             buf_puts(b, " (");

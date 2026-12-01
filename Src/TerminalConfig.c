@@ -1,6 +1,9 @@
 #include "../Inc/TerminalConfig.h"
 //=========================================================================================================================
 #include "../Inc/Common.h"
+
+Shift mainShift;
+Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 //=========================================================================================================================
 #define TERMINAL_CONFIG_BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS		"AllTranOfMain"
 #define TERMINAL_CONFIG_BUSINESS_ID_SUB_0_FILE_NAME_OF_ALL_TRANSACTIONS		"AllTranOfSub0"
@@ -216,6 +219,7 @@ Shift* terminalConfig_getMerchantCurrentShift(const char* szTerminalID) {//termi
 	if (*szTerminalID == '\0') {
 		return (Shift*)NULL;
 	}
+
 	if ((strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0) || (strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0)) {
 		return &mainShift;
 	}
@@ -737,7 +741,7 @@ int terminalConfig_loadConfig() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 8");
 #endif
-	lang_set((AppLang)(unsigned char)terminalConfig.reserved[21]);
+	lang_set((app_Lang_t)(unsigned char)terminalConfig.reserved[21]);
 	//===========================================================================================================================================
 	return 0;
 }

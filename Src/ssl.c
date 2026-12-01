@@ -1,3 +1,4 @@
+#include "../Inc/Common.h"
 #include "../Inc/ssl.h"
 //=================================================================================================================================
 int handleOfSslSocket = -1;
@@ -15,8 +16,19 @@ static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned shor
 	}
 	Netioctl(s, CMD_IO_SET, 0);
 	Netioctl(s, CMD_TO_SET, 6*1000);
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
+	switch (terminalConfig_getConnectionType()) {
+	case CONNECTION_TYPE_LAN:
+		RouteSetDefault(0);
 		Netioctl(s, CMD_IF_SET, 0);
+		break;
+	case CONNECTION_TYPE_WIFI:
+		RouteSetDefault(WIFI_ROUTE_NUM);
+		break;
+	case CONNECTION_TYPE_GPRS:
+		RouteSetDefault(GPRS_ROUTE_NUM);
+		break;
+	default:
+		break;
 	}
 	if (0 > (ret = NetConnect(s, (struct net_sockaddr*)&peer, sizeof(peer)))) {
 		NetCloseSocket(s);

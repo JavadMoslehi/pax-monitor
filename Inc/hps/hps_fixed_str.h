@@ -65,17 +65,6 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
  * ====================================================================== */
 
 
-//#define hps_cstr_define(name_, cap_) \
-//    char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u] = HPS_ZERO_INIT_
-//
-//#define hps_cstr_define_from(name_, cap_, lit_) \
-//    char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
-//
-//#define hps_cstr_define_ex(linkage_, name_, cap_) \
-//    linkage_ char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u] = HPS_ZERO_INIT_
-//
-//#define hps_cstr_define_from_ex(linkage_, name_, cap_, lit_) \
-//    linkage_ char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
 
 /* ۱) فیلد داخل struct / union (بدون مقداردهی اولیه و بدون linkage) */
 #define hps_cstr_field(name_, cap_) \
@@ -115,11 +104,14 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
  * Tier 2: Function-Local & File-Scope Owned Struct String Macros
  *   { size_t length; char data[cap + 1]; } — usable inside ANY function!
  * ====================================================================== */
-#define hps_str_define(name_, cap_) \
+#define hps_str_field(name_, cap_) \
     struct { \
         size_t length; \
         char   data[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]; \
-    } name_ = HPS_ZERO_INIT_
+    } name_
+
+#define hps_str_define(name_, cap_) \
+    hps_str_field(name_, cap_) = HPS_ZERO_INIT_
 
 #define hps_str_define_from(name_, cap_, lit_) \
     struct { \

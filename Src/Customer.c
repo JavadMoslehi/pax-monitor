@@ -15,6 +15,12 @@
 #include "../Inc/Transaction.h"
 //=============================================================================
 unsigned char hasBeenEnteredPin1ByPos;
+
+extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
+extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
+extern GAS_MOVAZE  g_GasMovazeObj;
+extern GAS_SILANDR  g_GasSilandrObj;
+extern OIL_INQUIRY  g_OilInquiryObj;
 //=============================================================================================================
 extern TAuth_Data gsAuth_Data;
 extern bool repscroll_HeaderMustPrint ;//defined in PrintForm....(F.F.)
@@ -9450,7 +9456,7 @@ void Report_Trans_Scroll(void) {
 	}
 
 	if (pressedKey == KEYENTER) {
-		MenuFunction ret = MF_EXIT;
+		menu_result ret = MENU_STAY;
 		repscroll_HeaderMustPrint = false;
 
 	GoBack:
@@ -9474,25 +9480,25 @@ void Report_Trans_Scroll(void) {
 			switch (keyPressedByUser) {
 			case KBD_KEY1:
 				ret = menu_RepTransScroll_Sale(szTerminalID);
-				if (ret == MF_EXIT)
+				if (ret == MENU_STAY)
 					goto GoBack;
 				break;
 
 			case KBD_KEY2:
 				ret = menu_RepTransScroll_Charge(szTerminalID);
-				if (ret == MF_EXIT)
+				if (ret == MENU_STAY)
 					goto GoBack;
 				break;
 
 			case KBD_KEY3:
 				ret = menu_RepTransScroll_Bill(szTerminalID);
-				if (ret == MF_EXIT)
+				if (ret == MENU_STAY)
 					goto GoBack;
 				break;
 
 			case KBD_KEY4:
 				ret = menu_RepTransScroll_All(szTerminalID);
-				if (ret == MF_EXIT)
+				if (ret == MENU_STAY)
 					goto GoBack;
 				break;
 
@@ -9512,53 +9518,53 @@ void Report_Trans_Scroll(void) {
 		return;
 	}
 }
-MenuFunction menu_RepTransScroll_Sale(const char* szTerminalID) {
+menu_result menu_RepTransScroll_Sale(const char* szTerminalID) {
 	if (!_Rep_Trans_Scroll_SaleCount) {
 		showMessageBox(IDS_RESPONSE_CODE_TRANSACTION_NOT_FOUND_25_, 0, MB_ERROR, TOP, DIALOG_SHOW_ANY_KEY);
 		screen_clear();
-		return(MF_EXIT);
+		return(MENU_STAY);
 	}
     menu_RepTransScroll('S', _Rep_Trans_Scroll_SaleCount, szTerminalID) ;//Sale
 	screen_clear() ;
 	screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLUE));
 	fontManagement_arabic_selectScreenFont(screenFontFileHandle, 1) ;
-	return(MF_EXIT) ;
+	return(MENU_STAY) ;
 }
-MenuFunction menu_RepTransScroll_Charge(const char* szTerminalID) {
+menu_result menu_RepTransScroll_Charge(const char* szTerminalID) {
 	if (!_Rep_Trans_Scroll_ChargeCount) {
 		showMessageBox(IDS_RESPONSE_CODE_TRANSACTION_NOT_FOUND_25_, 0, MB_ERROR, TOP, DIALOG_SHOW_ANY_KEY);
 		screen_clear();
-		return(MF_EXIT);
+		return(MENU_STAY);
 	}
 	menu_RepTransScroll('C', _Rep_Trans_Scroll_ChargeCount, szTerminalID) ;//Charge
 	screen_clear() ;
 	screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLUE));
 	fontManagement_arabic_selectScreenFont(screenFontFileHandle, 1) ;
-	return(MF_EXIT) ;
+	return(MENU_STAY) ;
 }
-MenuFunction menu_RepTransScroll_Bill(const char* szTerminalID) {
+menu_result menu_RepTransScroll_Bill(const char* szTerminalID) {
 	if (!_Rep_Trans_Scroll_BillCount) {
 		showMessageBox(IDS_RESPONSE_CODE_TRANSACTION_NOT_FOUND_25_, 0, MB_ERROR, TOP, DIALOG_SHOW_ANY_KEY);
 		screen_clear();
-		return(MF_EXIT);
+		return(MENU_STAY);
 	}
     menu_RepTransScroll('B', _Rep_Trans_Scroll_BillCount, szTerminalID) ;//Bill
 	screen_clear() ;
 	screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLUE));
 	fontManagement_arabic_selectScreenFont(screenFontFileHandle, 1) ;
-	return(MF_EXIT) ;
+	return(MENU_STAY) ;
 }
-MenuFunction menu_RepTransScroll_All(const char* szTerminalID) {
+menu_result menu_RepTransScroll_All(const char* szTerminalID) {
 	if (!_Rep_Trans_Scroll_AllCount) {
 		showMessageBox(IDS_RESPONSE_CODE_TRANSACTION_NOT_FOUND_25_, 0, MB_ERROR, TOP, DIALOG_SHOW_ANY_KEY);
 		screen_clear();
-		return(MF_EXIT);
+		return(MENU_STAY);
 	}
 	menu_RepTransScroll('A', _Rep_Trans_Scroll_AllCount, szTerminalID);//All
 	screen_clear();
 	screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLUE));
 	fontManagement_arabic_selectScreenFont(screenFontFileHandle, 1);
-	return (MF_EXIT);
+	return (MENU_STAY);
 }
 void menu_RepTransScroll(char _Transkind, int _TransCount, const char* szTerminalID) {
 	FileManagement* fileManagement = NULL;
@@ -10091,83 +10097,13 @@ void setTransactionMerchantId(Transaction* transaction, char* merchantId){
 	strcpy(transaction->merchantId, merchantId);
 }
 
-ConnectionConfig getConnectionConfig() {
-
-	ConnectionConfig connectionConfig;
-
-	switch (terminalConfig_getConnectionType()) {
-	case CONNECTION_TYPE_GPRS:
-	{
-		strcpy(connectionConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostIP);
-		connectionConfig.netSetting.gprs.hostPort = terminalConfig.netSetting.gprs.hostPort;
-	}
-	break;
-	case CONNECTION_TYPE_HDLC:
-	{
-		strcpy(connectionConfig.netSetting.hdlc.telephoneNumber1, terminalConfig.netSetting.hdlc.telephoneNumber1);
-		strcpy(connectionConfig.netSetting.hdlc.telephoneNumber2, terminalConfig.netSetting.hdlc.telephoneNumber2);
-	}
-	break;
-	case CONNECTION_TYPE_LAN:
-	{
-		strcpy(connectionConfig.netSetting.lan.hostIP, terminalConfig.netSetting.lan.hostIP);
-		connectionConfig.netSetting.lan.hostPort = terminalConfig.netSetting.lan.hostPort;
-	}
-	break;
-	case CONNECTION_TYPE_WIFI:
-	{
-		strcpy(connectionConfig.netSetting.wifi.localIP, terminalConfig.netSetting.wifi.localIP);
-		connectionConfig.netSetting.wifi.localPort = terminalConfig.netSetting.wifi.localPort;
-	}
-	break;
-	default:
-		break;
-	}
-	strcpy(connectionConfig.saleAndBalancetpdu, getSaleAndBalanceTpdu());
-	return connectionConfig;
-}
-void setConnectionConfig(ConnectionConfig connectionConfig) {
-
-	switch (terminalConfig_getConnectionType())
-	{
-	case CONNECTION_TYPE_GPRS:
-	case CONNECTION_TYPE_WIFI:
-	{
-		strcpy(terminalConfig.netSetting.gprs.hostIP, connectionConfig.netSetting.gprs.hostIP);
-		terminalConfig.netSetting.gprs.hostPort = connectionConfig.netSetting.gprs.hostPort;
-	}
-	break;
-	case CONNECTION_TYPE_HDLC:
-	{
-		strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, connectionConfig.netSetting.hdlc.telephoneNumber1);
-		strcpy(terminalConfig.netSetting.hdlc.telephoneNumber2, connectionConfig.netSetting.hdlc.telephoneNumber2);
-	}
-	break;
-	case CONNECTION_TYPE_LAN:
-	{
-		strcpy(terminalConfig.netSetting.lan.hostIP, connectionConfig.netSetting.lan.hostIP);
-		terminalConfig.netSetting.lan.hostPort = connectionConfig.netSetting.lan.hostPort;
-	}
-	break;
-	//case CONNECTION_TYPE_WIFI:
-	//{
-	//	strcpy(terminalConfig.netSetting.wifi.localIP, connectionConfig.netSetting.wifi.localIP);
-	//	terminalConfig.netSetting.wifi.localPort = connectionConfig.netSetting.wifi.localPort;
-	//}
-	//break;
-	default:{}
-		break;
-	}
-	setSaleAndBalanceTpdu(connectionConfig.saleAndBalancetpdu);
-}
-
 TestUnitConfig getDefaultConfig()  {
-
 	TestUnitConfig defualtConfig;
 	strcpy(defualtConfig.terminalId, terminalConfig_getMainTerminalId());
 	strcpy(defualtConfig.merchantId, terminalConfig_getMainMerchantId());
 	strcpy(defualtConfig.merchantName, terminalConfig_getMainMerchantName());
 	strcpy(defualtConfig.merchantPhoneNumber, terminalConfig_getMainMerchantPhoneNumber());
+	extern ConnectionConfig getConnectionConfig();
 	defualtConfig.connectionConfig = getConnectionConfig();
 	//defualtConfig.printingStatus = terminalConfig_getCustomerRecieptStatus();
 	return defualtConfig;

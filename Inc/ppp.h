@@ -1,7 +1,7 @@
 #ifndef __PPP_H__
 #define __PPP_H__
 
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 #define PPP_ERR_NO_CHANNEL			-301
 #define PPP_ERR_NO_MODEM			-302

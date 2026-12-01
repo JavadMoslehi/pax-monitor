@@ -1,6 +1,6 @@
 #include <posapi.h>
 #include <posapi_all.h>
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "../Inc/BarcodePrint.h"
 #include "../Inc/ZoomBmp.h"
 #include "../Inc/FileManagement.h"

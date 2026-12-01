@@ -1,6 +1,6 @@
 #include "../Inc/Debug.h"
 #include <string.h>
-
+#include<posapi.h>
 /*
  * Debug.c -- PAX Platform Adaptation Layer (PAL) & backward-compatible facade
  *            mounted on top of the portable hps_log engine.

@@ -16,6 +16,10 @@ char* stringsResource_getStringContent(int name) {
 
 char* stringsResource_getCardIssuerBankStringContent(const char* szBin) {
 	int i = 46;
+	if (!szBin || szBin[0] == '\0') {
+		return stringsResource_getStringContent(IDS_UNKNOWN_ISSUER);
+	}
+	memset(stringsResourceContent, 0, sizeof(stringsResourceContent));
 	if (strncmp(szBin, stringsResourceCardBin[i], 5) == 0) {
 		int len = strlen(stringsResourceBankName[i]);
 		strncpy(stringsResourceContent, stringsResourceBankName[i], len);

@@ -2,7 +2,7 @@
 #define _SIMORQTEJARATPED_H
 
 #include <posapi.h>
-#include "..\Inc\CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "..\Inc\CommandApdu.h"
 #include "..\Inc\SimorqCard.h"
 #include "..\Inc\Utility.h"

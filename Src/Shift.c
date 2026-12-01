@@ -1,6 +1,9 @@
 #include "../Inc/Common.h"
 
 #include "../Inc/Shift.h"
+
+Shift mainShift;
+Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 //#include "../Src/MulMer/dmgFile.h"
 //#include "../Src/MulMer/MulFile.h"
 #include "../Inc//Utility.h"

@@ -1006,6 +1006,94 @@ int eventManagement_detectTimeConnectToConfigurationServer_33333333(char* output
 
 	return result ? 0 : -1;
 }
+static unsigned char s_firstBootSelectedConn = 0;
+
+static menu_result firstBoot_pickWifi(void)  { s_firstBootSelectedConn = CONNECTION_TYPE_WIFI; return MENU_EXIT_ALL; }
+static menu_result firstBoot_pickGprs(void)  { s_firstBootSelectedConn = CONNECTION_TYPE_GPRS; return MENU_EXIT_ALL; }
+static menu_result firstBoot_pickLan(void)   { s_firstBootSelectedConn = CONNECTION_TYPE_LAN;  return MENU_EXIT_ALL; }
+static menu_result firstBoot_pickModem(void) { s_firstBootSelectedConn = CONNECTION_TYPE_HDLC; return MENU_EXIT_ALL; }
+
+static void eventManagement_runFirstBootConnectionWizard(void) {
+	unsigned char termInfo[32] = { 0 };
+	bool hasModem, hasLan, hasGprs, hasWifi;
+	Menu *connMenu;
+
+	GetTermInfo(termInfo);
+	hasModem = (termInfo[2]  != 0);
+	hasLan   = (termInfo[8]  != 0);
+	hasGprs  = (termInfo[9]  != 0);
+	hasWifi  = (termInfo[11] != 0);
+
+	LOG_INFO(LOG_MOD_APP, "First-boot wizard: hw capabilities wifi=%d gprs=%d lan=%d modem=%d",
+	         (int)hasWifi, (int)hasGprs, (int)hasLan, (int)hasModem);
+
+	s_firstBootSelectedConn = 0;
+	connMenu = menu_createI18n(I18N_FA_EN("\xD8\xAA\xD9\x86\xD8\xB8\xDB\x8C\xD9\x85 \xD9\x86\xD9\x88\xD8\xB9 \xD8\xA7\xD8\xB1\xD8\xAA\xD8\xA8\xD8\xA7\xD8\xB7", "Connection Setup"), NULL, NULL);
+	if (!connMenu) {
+		return;
+	}
+
+	if (hasWifi)  menu_addSubI18n(connMenu, I18N_FA_EN("\xD9\x88\xD8\xA7\xDB\x8C\xE2\x80\x8C\xD9\x81\xD8\xA7\xDB\x8C (WiFi)", "WiFi"),   firstBoot_pickWifi,  NULL);
+	if (hasGprs)  menu_addSubI18n(connMenu, I18N_FA_EN("\xD8\xB3\xDB\x8C\xD9\x85\xE2\x80\x8C\xDA\xA9\xD8\xA7\xD8\xB1\xD8\xAA (GPRS)", "GPRS"), firstBoot_pickGprs,  NULL);
+	if (hasLan)   menu_addSubI18n(connMenu, I18N_FA_EN("\xD8\xB4\xD8\xA8\xDA\xA9\xD9\x87 (LAN)", "LAN"),     firstBoot_pickLan,   NULL);
+	if (hasModem) menu_addSubI18n(connMenu, I18N_FA_EN("\xD9\x85\xD9\x88\xD8\xAF\xD9\x85 (Dialup)", "Modem"), firstBoot_pickModem, NULL);
+
+	if (connMenu->submenu.length == 1) {
+		/* Only one hardware connection exists -> auto-select without asking */
+		if (hasWifi)       s_firstBootSelectedConn = CONNECTION_TYPE_WIFI;
+		else if (hasGprs)  s_firstBootSelectedConn = CONNECTION_TYPE_GPRS;
+		else if (hasLan)   s_firstBootSelectedConn = CONNECTION_TYPE_LAN;
+		else if (hasModem) s_firstBootSelectedConn = CONNECTION_TYPE_HDLC;
+	} else if (connMenu->submenu.length > 1) {
+		ui_ShowMenu(connMenu);
+	}
+	menu_destroyMenu(connMenu);
+
+	if (s_firstBootSelectedConn == 0) {
+		LOG_WARN(LOG_MOD_APP, "First-boot connection wizard canceled by user");
+		return;
+	}
+
+	terminalConfig_setConnectionType(s_firstBootSelectedConn);
+	terminalConfig_saveFile();
+	m_ForceDisconnect = true;
+
+	/* 1) Media-specific setup */
+	switch (s_firstBootSelectedConn) {
+	case CONNECTION_TYPE_WIFI:
+		merchant_WifiSearch();
+		break;
+	case CONNECTION_TYPE_GPRS:
+		ui_ChangeConnectionAPN();
+		break;
+	case CONNECTION_TYPE_LAN:
+		ui_netSetting_lan_changeDhcp();
+		break;
+	default:
+		break;
+	}
+
+	/* 2) Server IP & Port */
+	if (s_firstBootSelectedConn == CONNECTION_TYPE_LAN) {
+		ui_netSetting_lan_changeHostIp();
+		ui_netSetting_lan_changePortNumber();
+	} else if (s_firstBootSelectedConn == CONNECTION_TYPE_WIFI ||
+	           s_firstBootSelectedConn == CONNECTION_TYPE_GPRS) {
+		ui_GetMerchantHostIP();
+		ui_GetMerchantHostPort();
+	}
+
+	/* 3) SSL enable / disable */
+	ui_ChangeConnectionSSL();
+
+	terminalConfig_saveFile();
+	LOG_INFO(LOG_MOD_APP, "First-boot wizard completed: connType=%d ssl=%d host=%s:%u",
+	         (int)terminalConfig_getConnectionType(),
+	         (int)terminalConfig_getSslStatus(),
+	         terminalConfig.netSetting.gprs.hostIP,
+	         (unsigned int)terminalConfig.netSetting.gprs.hostPort);
+}
+
 int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, char* inputString) {
 	bool result = false;
 	//DateTime currentDateTime = { 0 };
@@ -1021,7 +1109,8 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 		static bool s_autoConfigTried = false;
 		if (!s_autoConfigTried) {
 			s_autoConfigTried = true;
-			LOG_INFO(LOG_MOD_APP, "No TID/MID yet -> running one-shot initial 0800 config");
+			LOG_INFO(LOG_MOD_APP, "No TID/MID yet -> running first-boot connection wizard + 0800 config");
+			eventManagement_runFirstBootConnectionWizard();
 			menu_terminalConfig_changeBusinessId();
 			terminalConfig_configurationServer_setNextDateTimeToSchedule();
 			terminalConfig_configurationServer_setNeedToConnectToday(false);

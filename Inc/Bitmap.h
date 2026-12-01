@@ -1,7 +1,7 @@
 #ifndef __BITMAP_H__
 #define __BITMAP_H__
 
-#include "CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 void bmp_DrawLogo(void);
 void bmp_DrawBitmap(unsigned char* bitmap,int x,int y,int width,int height);

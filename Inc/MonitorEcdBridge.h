@@ -2,7 +2,7 @@
 #define _MONITOR_ECD_BRIDGE_H_
 
 #include "Common.h"
-#include "CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "Iso8583Message.h"
 
 /* Two-step 0800 config process codes used with isoManagement */

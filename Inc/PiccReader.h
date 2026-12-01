@@ -1,5 +1,7 @@
 #ifndef _PICCREADER_H
 #define _PICCREADER_H
+
+extern unsigned char hasDevicePiccReader;
 //=========================================================================================
 #include "../Inc/CommandApdu.h"
 #include "../Inc/ResponseApdu.h"

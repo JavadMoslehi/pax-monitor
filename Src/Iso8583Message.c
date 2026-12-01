@@ -5735,6 +5735,7 @@ static int resPriData60(const byte *res, Transaction* pti) {
 lblKO:
 	return -1;
 }
+
 static int resPriData60_GAS(const byte *res) {
 	int ret = 0;
 	card len;
@@ -5744,6 +5745,8 @@ static int resPriData60_GAS(const byte *res) {
 	ret = bcd2num(lenAd, &len, _LEN_LLVAR);
 	CHECK(ret >= 0, lblKO);
 
+
+	extern GAS_MOVAZE  g_GasMovazeObj;
 	parse_Gas_Movaze((char *)res + 2, strlen((char *)res + 2), &g_GasMovazeObj);
 
 	return len + _LEN_LLVAR;
@@ -5759,6 +5762,7 @@ static int resPriData63_GAS(const byte *res) {
 	ret = bcd2num(lenAd, &len, _LEN_LLVAR);
 	CHECK(ret >= 0, lblKO);
 
+	extern GAS_SILANDR  g_GasSilandrObj;
 	parse_Gas_Silandr((char *)res + 2, strlen((char *)res + 2), &g_GasSilandrObj);
 
 	return len + _LEN_LLVAR;
@@ -6445,9 +6449,6 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 						if (transaction->cIsoMsgType != isoSale) {
 							ret = resPriData63(res, transaction->field63);
 						}
-						
-						
-
 					}
 					CHECK(ret >= 0, lblKO);
 				}
@@ -6469,6 +6470,8 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 			MOVE;
 		}
 	}
+
+
 	return 0;
 lblKO:
 	return -1;

@@ -1,7 +1,7 @@
 #ifndef _TAG_CURRENCY_TYPE_AMOUNT_H
 #define _TAG_CURRENCY_TYPE_AMOUNT_H
 //=================================================================================================================================
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 //=================================================================================================================================
 #define TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_TAG_STRING		4
 #define TAG_CURRENCY_TYPE_AMOUNT_LENGTH_OF_CURRENCY_STRING	3

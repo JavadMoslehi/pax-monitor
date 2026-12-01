@@ -4,7 +4,7 @@
 #include "../Inc/Common.h"
 #include "../Inc/Keyboard.h"
 #include <posapi.h>
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 bool magneticCardReader_isSwiped();
 int magneticCardReader_open(void);

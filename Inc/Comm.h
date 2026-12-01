@@ -1,7 +1,7 @@
 #ifndef __COMM_H__
 #define __COMM_H__
 
-#include "CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 #define COMM_ERR_SUCCESSFUL		(0)
 #define COMM_ERR_BUSY			(-101)

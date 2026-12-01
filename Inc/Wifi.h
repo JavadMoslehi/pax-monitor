@@ -2,11 +2,8 @@
 #define _WIFI_H__INCLUDED
 
 
-#include "../Inc/Common.h"
-#include "../Inc/CommonTypes.h"
-
-#include "arabic_farsi_api.h"
-#include "../Inc/Utility.h"
+#include <posapi.h>
+#include "PrimitiveTypes.h"
 
 
 #define  STATIC_IP								1

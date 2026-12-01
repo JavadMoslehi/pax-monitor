@@ -1,7 +1,7 @@
 #ifndef _DESFIREEV1CARD_H
 #define _DESFIREEV1CARD_H
 //====================================================================================================
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "../Inc/Iso14443.h"
 //====================================================================================================
 unsigned char desfireEv1Uid[7];

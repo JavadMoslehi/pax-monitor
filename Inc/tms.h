@@ -4,8 +4,8 @@
 #include <posapi.h>
 #include <posapi_all.h>
 #include "DateTime.h"
-#include "../inc/Common.h"
-#include "../inc/TmsCommunicationParameters.h"
+#include "../Inc/Common.h"
+#include "../Inc/TmsCommunicationParameters.h"
 typedef enum {
 	TMS_RESULT_DOWNLOAD_SUCCESS = 0,
 	TMS_RESULT_TERMINAL_NOT_EXIT = 1,

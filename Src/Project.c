@@ -1,5 +1,19 @@
 #include "../Inc/Project.h"
 
+ProjectOfCharity                    projectOfCharity[5];
+ProjectOfFixedAmounts               projectOfFixedAmounts;
+ProjectOfSobhanSaleId               projectOfSobhanSaleId;
+ProjectOfMahanSaleId                projectOfMahanSaleId;
+ProjectOfSpecialServicesIsaco       projectOfSpecialServicesIsaco;
+ProjectOfPurchaseWithId             projectOfPurchaseWithId;
+ProjectOfNoorInstitute              projectOfNoorInstitute;
+ProjectOfBakery                     projectOfBakery;
+ProjectOfFuel                       projectOfFuel;
+ProjectOfPurchaseWtihConstantLengthId projectOfPurchaseWtihConstantLengthId;
+ProjectOfTermeCard                  projectOfTermeCard;
+ProjectOfPaymentService             projectOfPaymentService;
+CharityType                         charityType;
+
 
 
 

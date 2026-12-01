@@ -17,15 +17,15 @@
 extern "C" {
 #endif
 
-typedef enum {
-    LANG_FA = 0,   /* فارسی (RTL) */
-    LANG_EN = 1,   /* English (LTR) */
-    /* Future languages can be appended right here:
-     * LANG_AR = 2,
-     * LANG_TR = 3,
-     */
-    LANG_COUNT
-} AppLang;
+    typedef enum app_Lang_e {
+        LANG_FA = 0,   /* فارسی (RTL) */
+        LANG_EN = 1,   /* English (LTR) */
+        /* Future languages can be appended right here:
+         * LANG_AR = 2,
+         * LANG_TR = 3,
+         */
+        LANG_COUNT
+    } app_Lang_t;
 
 typedef struct i18n_text_s {
     const char *text[LANG_COUNT]; /* UTF-8 string per language */
@@ -41,14 +41,22 @@ typedef struct i18n_text_s {
 #  define I18N_ONE(str_)                { { (str_), (str_) } }
 #endif
 
-void        lang_set(AppLang lang);
-AppLang     lang_get(void);
-bool        lang_is_rtl(AppLang lang);
-bool        lang_is_persian(void);
-bool        lang_is_english(void);
-const char *lang_code(AppLang lang);
-const char *lang_native_name(AppLang lang);
+void lang_set(app_Lang_t lang);
+app_Lang_t lang_get(void);
+bool lang_is_rtl(app_Lang_t lang);
+bool lang_is_persian(void);
+bool lang_is_english(void);
+const char *lang_code(app_Lang_t lang);
+const char *lang_native_name(app_Lang_t lang);
 const char *lang_resolve(const i18n_text_t*item);
+
+
+
+typedef struct i18n_s {
+    i18n_text_t text;
+    bool has_text;
+    app_Lang_t rendered_lang;
+} i18n_t;
 
 #ifdef __cplusplus
 }

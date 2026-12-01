@@ -1,6 +1,6 @@
 #ifndef __BASEINFO__H__
 #define __BASEINFO__H__
-#include "CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 void baseinfo_WaitForInformation(void);
 bool baseinfo_ReadInformation(char* type,char* bData,int* length);

@@ -207,17 +207,14 @@ void reciept_paper_printPiccStatus(int PiccStatus) {
 }
 
 int print_InitFont(void) {
-	int id = -1;
-
-	id = ArFontOpen((uchar*)"PRNFONT.FONT");
-	fontManagement_arabic_selectPrinterFont(id, 1);
-	printer_arabic_setLeftIndent(0);
-	printer_arabic_setRightIndent(0);
-	printer_arabic_setFontWidth(0);
-	printer_arabic_setFontHeight(0);
-	printer_arabic_setLineSpacing(0);;
-	screen_arabicFont_setAlign(1);
-
+	uint32_t id = font_open_file("PRNFONT.FONT");
+	if (id != (uint32_t)AR_OPENFILE_ERROR && id != (uint32_t)AR_PARA_ERROR) {
+		font_select_raw(FONT_TARGET_PRINTER, id, FONT_SIZE_08);
+	} else if (g_printer_font_handle != 0u) {
+		font_select(FONT_TARGET_PRINTER, FONT_PRINTER_DEFAULT_SIZE);
+	}
+	printer_arabicFont_initialize();
+	printer_arabic_setAlign(AR_ALIGN_CENTER);
 	return 1;
 }
 
@@ -8037,10 +8034,12 @@ void reciept_demo_showTransaction_2(Transaction* transaction) {
 
 }
 
-void getTransTypeToPrint(Transaction* pTranInfo,char* output) {
+void getTransTypeToPrint(Transaction *pTranInfo, char *output) {
+	if (!output) return;
+	output[0] = '\0';
+	if (!pTranInfo) return;
 
-	switch (pTranInfo->cIsoMsgType)
-	{
+	switch (pTranInfo->cIsoMsgType) {
 	case isoSale:
 	case isoEmvFinancial:
 	case isoSubsidy:
@@ -8053,428 +8052,145 @@ void getTransTypeToPrint(Transaction* pTranInfo,char* output) {
 	case isoParmissSale:
 	case isoFuelFinancial:
 	case isoIsacoFinancial:
-	{
-		strcpy(output, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE));
-	}
-	break;
+		strncpy(output, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE), 63u);
+		output[63] = '\0';
+		break;
 	case isoBillPayment:
 	case isoBillPaymentInq:
-	{
-		strcpy(output, stringsResource_getStringContent(IDS_REPSCROLL_SELECTTRANSKIND_BILL));
-	}
-	break;
+		strncpy(output, stringsResource_getStringContent(IDS_REPSCROLL_SELECTTRANSKIND_BILL), 63u);
+		output[63] = '\0';
+		break;
 	case isoNormalCharge:
 	case isoDirectCharge:
-	{
-		strcpy(output, stringsResource_getStringContent(IDS_DIRECT_CHARGE_TYPE_2));
-	}
-	break;
+		strncpy(output, stringsResource_getStringContent(IDS_DIRECT_CHARGE_TYPE_2), 63u);
+		output[63] = '\0';
+		break;
 	default:
-		memset(output, 0, sizeof(output));
+		output[0] = '\0';
 		break;
 	}
 }
 
-void reciept_demo_showTransaction(Transaction* transaction) {
+static void reciept_demo_drawKeyValueLine(int line, const char *labelPaxPS, const char *valueStr, int maxWidth) {
+	int wLabel;
+	int wValue;
+	int wSpace;
+	int spaces = 0;
+	char lineBuf[128] = { 0 };
 
-	LOG_MARK(LOG_MOD_DEMO_RCPT);
-	int nYes;
-	int nNo;
-	int nSpace;
-	int nSpaces = 0;
-	char tmpValue[32] = { 0 };
-	char szTemp[25] = { 0 };
+	if (!labelPaxPS || !valueStr) return;
+
+	strncpy(lineBuf, labelPaxPS, sizeof(lineBuf) - 1u);
+	lineBuf[sizeof(lineBuf) - 1u] = '\0';
+
+	wLabel = screen_arabicFont_getStringWidth((unsigned char *)lineBuf);
+	wValue = screen_arabicFont_getStringWidth((unsigned char *)valueStr);
+	wSpace = screen_arabicFont_getStringWidth((unsigned char *)" ");
+
+	while (wSpace > 0 && (wLabel + wValue + ((spaces + 1) * wSpace) < maxWidth) && (strlen(lineBuf) + strlen(valueStr) + 2u < sizeof(lineBuf))) {
+		strcat(lineBuf, " ");
+		spaces++;
+	}
+	if (strlen(lineBuf) + strlen(valueStr) + 1u < sizeof(lineBuf)) {
+		strcat(lineBuf, valueStr);
+	}
+	screen_showStringOnCenter(line, lineBuf);
+}
+
+void reciept_demo_showTransaction(Transaction *transaction) {
+	char tmpValue[48] = { 0 };
+	char szTemp[32] = { 0 };
 	char sTmp[128] = { 0 };
+	char szThousandsNumber[40] = { 0 };
+	char transType[64] = { 0 };
+	char labelBuf[48] = { 0 };
 	int nWidth = 300;
 	int nHeight = 0;
 	int line = 1;
-	char szThousandsNumber[40] = { 0 };
-	char transType[64] = { 0 };
-	//-----------------------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		break;
-	case false:
-		if (font_specialDeviceModel()) {
-			//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-		}
-		else {
-			//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-		}
-		//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		nWidth = 300;
-		break;
-	case false:
-		ScrGetLcdSize(&nWidth, &nHeight);
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//-----------------------------------------------------------------------------------------------------------------------------
+	bool isColor = (screen_isColor() != 0);
 
-
-	getTransTypeToPrint(transaction,transType);
-	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-	{
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		//-----------------------------------------------------------------------------------------------------------------------------
-		screen_clear();
-		//-----------------------------------------------------------------------------------------------------------------------------
-		bmp_DrawBgImage(0, 0, "icon_tran_ok.jpg");
-		//-----------------------------------------------------------------------------------------------------------------------------
-		screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
-		memset(sTmp, 0, sizeof(sTmp));
-		if (strlen(transType) == 0) {
-			sprintf(sTmp, "**%s**", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL));
-		}
-		else {
-			sprintf(sTmp, "*%s-%s*", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL), transType);
-		}
-		fontManagement_arabic_selectScreenFont(screenFontFileHandle, FONET_MANAGEMENT_SCREEN_INDEX_OF_32_DOTS_HEIGHT_BOLD);
-		screen_showStringOnCenter(0, sTmp);
-		//-----------------------------------------------------------------------------------------------------------------------------
-		fontManagement_arabic_selectScreenFont(screenFontFileHandle, FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD);
-		//-----------------------------------------------------------------------------------------------------------------------------
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		{//TerminalId
-			nSpaces = 0;
-			memset(tmpValue, 0, sizeof(tmpValue));
-			memset(sTmp, 0, sizeof(sTmp));
-			sprintf(tmpValue, "%s", transaction->terminalId);
-			strcpy(sTmp, "\x95\x91\xfe\x91\xf7\xf9");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		//{//PosId
-		//	if (strlen(transaction->posId) != 0) {
-		//		nSpaces = 0;
-		//		memset(tmpValue, 0, sizeof(tmpValue));
-		//		memset(sTmp, 0, sizeof(sTmp));
-		//		sprintf(tmpValue, "%s", transaction->posId);
-		//		strcpy(sTmp, "\xee\xa2\x20\xee\x91\xa4\x97\xa1\xf8\x90\xf6");
-		//		fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-		//		nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-		//		nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-		//		nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-		// 
-		//		while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-		//			strcat(sTmp, "\x20");
-		// 
-		//			nSpaces++;
-		//		}
-		//		strcat(sTmp, tmpValue);
-		//		screen_showStringOnCenter(line, sTmp);
-		//		line++;
-		//	}
-		//}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		{//rrn
-			nSpaces = 0;
-			memset(tmpValue, 0, sizeof(tmpValue));
-			memset(sTmp, 0, sizeof(sTmp));
-
-			memcpy(tmpValue, transaction->referenceNumber, strlen(transaction->referenceNumber));
-			strcpy(sTmp, "\xf5\xa4\x9b\xe2");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-		{//amount
-			char* p = transaction->amount;
-			while (*p == '0') {
-				p++;
-			}
-			nSpaces = 0;
-			memset(tmpValue, 0, sizeof(tmpValue));
-			memset(sTmp, 0, sizeof(sTmp));
-
-			if (font_specialDeviceModel()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
-
-			strcpy(szTemp, *p ? p : "0");
-			common_ThousandsGroup(szTemp, szThousandsNumber);
-			strcpy(tmpValue, szThousandsNumber);
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_AMOUNT_RIAL));
-			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		{//ask question
-			if (terminalConfig_printHasCondition(transaction)) {
-				//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-				screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLACK));
-				//nSpaces = 0;
-				//memset(tmpValue, 0, sizeof(tmpValue));
-				//memset(sTmp, 0, sizeof(sTmp));
-
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT));
-				//strcpy(tmpValue, "\xa2\xee\xf5\xf9\x20\xa5\xa4\xa2\x29\x97\xac\x9f\xfe\x9e\x28");
-				//fontManagement_arabic_convertStringToPaxPS(tmpValue, -1, 0);
-				//strcpy(sTmp, "\xa2\xa4\xfe\x91\xea\x96\x20\xa4\xa8\xfe\xa2");
-				//fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-				//nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-				//nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-				//nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-				//while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				//	strcat(sTmp, "\x20");
-				//	nSpaces++;
-				//}
-				//strcat(sTmp, tmpValue);
-
-				screen_showStringOnCenter(line, stringsResource_getStringContent(IDS_GET_RECIEPT_WITH_ENTER_KEY));
-				line++;
-				//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-			}
-			else {
-				//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-				screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_YELLOW));
-				//nSpaces = 0;
-				//memset(tmpValue, 0, sizeof(tmpValue));
-				//memset(sTmp, 0, sizeof(sTmp));
-
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT));
-				//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_40_DOTS_HEIGHT_BOLD));
-				//strcpy(tmpValue, "\xa2\xee\xf5\xf9\x20\xa5\xa4\xa2\x29\x97\xac\x9f\xfe\x9e\x28");
-				//fontManagement_arabic_convertStringToPaxPS(tmpValue, -1, 0);
-				//strcpy(sTmp, "\xa2\xa4\xfe\x91\xea\x96\x20\xa4\xa8\xfe\xa2");
-				//fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-				//nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-				//nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-				//nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-				//while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				//	strcat(sTmp, "\x20");
-				//	nSpaces++;
-				//}
-				//strcat(sTmp, tmpValue);
-
-				screen_showStringOnCenter(line, stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT));
-				line++;
-				//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-			}
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		fontManagement_arabic_selectScreenFont(screenFontFileHandle, FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT);
-		//-----------------------------------------------------------------------------------------------------------------------------
-	}
-	break;
-	case false:
-	{
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-
-		////-----------------------------------------------------------------------------------------------------------------------------
-		////screen_clear();
-		////-----------------------------------------------------------------------------------------------------------------------------
-		////bmp_DrawBgImage(0, 0, "icon_tran_ok.jpg");
-		////-----------------------------------------------------------------------------------------------------------------------------
-		////screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
-		memset(sTmp, 0, sizeof(sTmp));
-		if (strlen(transType) == 0) {
-			sprintf(sTmp, "**%s**", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL));
-		}
-		else {
-			sprintf(sTmp, "*%s-%s*", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL), transType);
-		}
-		////fontManagement_arabic_selectScreenFont(screenFontFileHandle, FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT);
-		screen_showStringOnCenter(0, sTmp);
-		////-----------------------------------------------------------------------------------------------------------------------------
-		////fontManagement_arabic_selectScreenFont(screenFontFileHandle, FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD);
-		////-----------------------------------------------------------------------------------------------------------------------------
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-		{//TerminalId
-			sprintf(tmpValue, "%s", transaction->terminalId);
-			strcpy(sTmp, "\x95\x91\xfe\x91\xf7\xf9");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-		//
-		//	while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-		//		strcat(sTmp, "\x20");
-		//		nSpaces++;
-		//	}
-		//	strcat(sTmp, tmpValue);
-		//
-		//	screen_showStringOnCenter(line, sTmp);
-		//	line++;
-		//}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		//debug_sendToPort(DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-
-		{//amount
-			char* p = transaction->amount;
-			while (*p == '0') {
-				p++;
-			}
-			nSpaces = 0;
-			memset(tmpValue, 0, sizeof(tmpValue));
-			memset(sTmp, 0, sizeof(sTmp));
-
-			////fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-
-			strcpy(szTemp, *p ? p : "0");
-			common_ThousandsGroup(szTemp, szThousandsNumber);
-			strcpy(tmpValue, szThousandsNumber);
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_AMOUNT_RIAL));
-			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		{//ask question
-			if (terminalConfig_printHasCondition(transaction)) {
-				screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLACK));
-				//nSpaces = 0;
-				//memset(tmpValue, 0, sizeof(tmpValue));
-				//memset(sTmp, 0, sizeof(sTmp));
-
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-				//strcpy(tmpValue, "\xa2\xee\xf5\xf9\x20\xa5\xa4\xa2\x29\x97\xac\x9f\xfe\x9e\x28");
-				//fontManagement_arabic_convertStringToPaxPS(tmpValue, -1, 0);
-				//strcpy(sTmp, "\xa2\xa4\xfe\x91\xea\x96\x20\xa4\xa8\xfe\xa2");
-				//fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-				//nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-				//nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-				//nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-				//while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				//	strcat(sTmp, "\x20");
-				//	nSpaces++;
-				//}
-				//strcat(sTmp, tmpValue);
-
-				screen_showStringOnCenter(line, stringsResource_getStringContent(IDS_GET_RECIEPT_WITH_ENTER_KEY));
-				line++;
-			}
-			else {
-
-				screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_YELLOW));
-				//nSpaces = 0;
-				//memset(tmpValue, 0, sizeof(tmpValue));
-				//memset(sTmp, 0, sizeof(sTmp));
-
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-				//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_40_DOTS_HEIGHT_BOLD));
-				//strcpy(tmpValue, "\xa2\xee\xf5\xf9\x20\xa5\xa4\xa2\x29\x97\xac\x9f\xfe\x9e\x28");
-				//fontManagement_arabic_convertStringToPaxPS(tmpValue, -1, 0);
-				//strcpy(sTmp, "\xa2\xa4\xfe\x91\xea\x96\x20\xa4\xa8\xfe\xa2");
-				//fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
-				//nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-				//nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-				//nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-				//while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				//	strcat(sTmp, "\x20");
-				//	nSpaces++;
-				//}
-				//strcat(sTmp, tmpValue);
-
-				screen_showStringOnCenter(line, stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT));
-				LOG_DBG(LOG_MOD_RECEIPT, "Context_Size: %d", (int)(screen_arabicFont_getStringWidth((unsigned char*)stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT))));
-				LOG_DBG(LOG_MOD_RECEIPT, "nWidth: %d", (int)(nWidth));
-				
-				line++;
-			}
-		}
-		//-----------------------------------------------------------------------------------------------------------------------------
-		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-		//-----------------------------------------------------------------------------------------------------------------------------
-
-	}
-	break;
-	}
 	LOG_MARK(LOG_MOD_DEMO_RCPT);
+	if (!transaction) return;
 
+	screen_clear();
+
+	if (isColor) {
+		nWidth = 300;
+		bmp_DrawBgImage(0, 0, "icon_tran_ok.jpg");
+		screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
+	} else {
+		ScrGetLcdSize(&nWidth, &nHeight);
+		if (nWidth <= 0) nWidth = 128;
+		font_select(FONT_TARGET_DISPLAY, font_specialDeviceModel() ? FONT_SIZE_16 : FONT_SIZE_08);
+	}
+
+	getTransTypeToPrint(transaction, transType);
+
+	if (transType[0] == '\0') {
+		snprintf(sTmp, sizeof(sTmp), "**%s**", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL));
+	} else {
+		snprintf(sTmp, sizeof(sTmp), "*%s-%s*", stringsResource_getStringContent(IDS_TRANSACTION_SUCCESSFULL), transType);
+	}
+
+	if (isColor) {
+		font_select_raw(FONT_TARGET_DISPLAY, g_display_font_handle, FONT_SIZE_32_BOLD);
+	}
+	screen_showStringOnCenter(0, sTmp);
+
+	if (isColor) {
+		font_select_raw(FONT_TARGET_DISPLAY, g_display_font_handle, FONT_SIZE_24_BOLD);
+	}
+
+	/* 1) Terminal ID */
+	snprintf(tmpValue, sizeof(tmpValue), "%s", transaction->terminalId);
+	strcpy(labelBuf, "\x95\x91\xfe\x91\xf7\xf9");
+	font_str_to_pax_ps(labelBuf, -1, false);
+	reciept_demo_drawKeyValueLine(line++, labelBuf, tmpValue, nWidth);
+
+	/* 2) RRN (if available) */
+	if (transaction->referenceNumber[0] != '\0') {
+		snprintf(tmpValue, sizeof(tmpValue), "%s", transaction->referenceNumber);
+		strcpy(labelBuf, "\xf5\xa4\x9b\xe2");
+		font_str_to_pax_ps(labelBuf, -1, false);
+		reciept_demo_drawKeyValueLine(line++, labelBuf, tmpValue, nWidth);
+	}
+
+	/* 3) Amount */
+	{
+		const char *p = transaction->amount;
+		while (*p == '0') {
+			p++;
+		}
+		if (isColor) {
+			font_select(FONT_TARGET_DISPLAY, font_specialDeviceModel() ? FONT_SIZE_16 : FONT_SIZE_08);
+		}
+		strncpy(szTemp, *p ? p : "0", sizeof(szTemp) - 1u);
+		szTemp[sizeof(szTemp) - 1u] = '\0';
+		common_ThousandsGroup(szTemp, szThousandsNumber);
+		snprintf(tmpValue, sizeof(tmpValue), "%s", szThousandsNumber);
+		strncpy(labelBuf, stringsResource_getStringContent(IDS_PRINT_AMOUNT_RIAL), sizeof(labelBuf) - 1u);
+		labelBuf[sizeof(labelBuf) - 1u] = '\0';
+		reciept_demo_drawKeyValueLine(line++, labelBuf, tmpValue, nWidth);
+	}
+
+	/* 4) Footer prompt */
+	if (terminalConfig_printHasCondition(transaction)) {
+		if (isColor) {
+			screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_BLACK));
+			font_select(FONT_TARGET_DISPLAY, FONT_SIZE_12);
+		}
+		screen_showStringOnCenter(line++, stringsResource_getStringContent(IDS_GET_RECIEPT_WITH_ENTER_KEY));
+	} else {
+		if (isColor) {
+			screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_YELLOW));
+			font_select(FONT_TARGET_DISPLAY, FONT_SIZE_12);
+		}
+		screen_showStringOnCenter(line++, stringsResource_getStringContent(IDS_DEMO_TRANSACTION_CONTEXT));
+	}
+
+	font_select_raw(FONT_TARGET_DISPLAY, g_display_font_handle, FONT_SIZE_08);
+	LOG_MARK(LOG_MOD_DEMO_RCPT);
 }
-
 
 //===================================================================================================================================
 

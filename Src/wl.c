@@ -102,10 +102,32 @@ int wl_Connect(void) {
 	wl_Disconnect();
 
 	switch (terminalConfig_getConnectionType()) {
-	case CONNECTION_TYPE_WIFI:
-		RouteSetDefault(WIFI_ROUTE_NUM);
-		LOG_MARK(LOG_MOD_GPRS);
+	case CONNECTION_TYPE_WIFI: {
+		char wIp[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
+		int rRoute = RouteSetDefault(WIFI_ROUTE_NUM);
+		int rDev = NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
+		if ((rDev != 0 || wIp[0] == '\0' || strcmp(wIp, "0.0.0.0") == 0) &&
+		    terminalConfig.netSetting.wifi.dhcpFlag == DHCP_IP) {
+			int t = 0;
+			DhcpStart();
+			while (t++ < 20) {
+				timer_createDelay(150);
+				memset(wIp, 0, sizeof(wIp));
+				rDev = NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
+				if (rDev == 0 && wIp[0] != '\0' && strcmp(wIp, "0.0.0.0") != 0) {
+					break;
+				}
+			}
+		}
+		LOG_INFO(LOG_MOD_WIFI, "wl_Connect WiFi: route=%d dev=%d ip=%s gw=%s",
+		         rRoute, rDev, wIp, wGw);
+		if (rDev != 0 || wIp[0] == '\0' || strcmp(wIp, "0.0.0.0") == 0) {
+			LOG_ERR(LOG_MOD_WIFI, "wl_Connect aborted: WiFi has no valid IP");
+			display_gif_stop(gifNo);
+			goto error;
+		}
 		break;
+	}
 	case CONNECTION_TYPE_GPRS:
 		RouteSetDefault(GPRS_ROUTE_NUM);
 		LOG_MARK(LOG_MOD_GPRS);

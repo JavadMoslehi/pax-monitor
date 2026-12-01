@@ -1,7 +1,12 @@
 #ifndef _TERMINALCONFIG_H
 #define _TERMINALCONFIG_H
 //==================================================================================================
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
+#include "ProjectTypes.h"
+#include "TransactionTypes.h"
+#include "Smart.h"
+#include "Shift.h"
+#include "net.h"
 #include "../Inc/HardwareSpecification.h"
 
 
@@ -128,7 +133,11 @@ typedef struct {
 	Wifi wifi;
 } NetSetting;
 
-
+typedef struct connectionConfig
+{
+	char saleAndBalancetpdu[5 + 1];
+	NetSetting netSetting;
+}ConnectionConfig;
 //=========================================================================================================================
 
 
@@ -272,7 +281,7 @@ typedef struct {
 	terminalConfig.reserved[19] = terminalConfig.settings.pinpad.cardSwipe
 	terminalConfig.reserved[20] = terminalConfig.settings.pinpad.getPin1ActiveSimultaneouslyOnPinPadAndPos
 
-	terminalConfig.reserved[21] = AppLang (0=LANG_FA, 1=LANG_EN, ...)
+	terminalConfig.reserved[21] = app_Lang_t (0=LANG_FA, 1=LANG_EN, ...)
 	terminalConfig.reserved[22] = RFU and has not usage
 	terminalConfig.reserved[23] = RFU and has not usage
 	terminalConfig.reserved[24] = RFU and has not usage

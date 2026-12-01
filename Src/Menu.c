@@ -16,24 +16,24 @@ TopupType g_TopUptype;
 #define MENU_POOL_CAPACITY  128u
 HPS_MEMPOOL_DEFINE(menu_pool, Menu, MENU_POOL_CAPACITY)
 
-static Menu* menu_allocNode(MenuFunction(*subMenuFunction)(void),
-                            bool(*subMenuEntrancePermitToFunction)(void)) {
+static Menu* menu_alloc_node(menu_action_fn_t action, menu_guard_fn_t guard) {
 	Menu* menu = menu_pool_alloc();
 	if (!menu) {
 		hps_mempool_stats st = menu_pool_stats();
 		LOG_ERR(LOG_MOD_UI,
 			"menu_pool exhausted! used=%u/%u peak=%u",
-			(unsigned int)st.used,
-			(unsigned int)st.capacity,
-			(unsigned int)st.peak_used);
+			st.used,
+			st.capacity,
+			st.peak_used);
 		return NULL;
 	}
-	menu->subMenuSelectedIndex = 1;
-	menu->subMenuTopIndex = 1;
-	menu->subMenuLength = 0;
-	menu->hasI18nTitle = false;
-	menu->subMenuFunction = subMenuFunction;
-	menu->subMenuEntrancePermitToFunction = subMenuEntrancePermitToFunction;
+	menu->selected_index = 1;
+	menu->top_index = 1;
+	menu->submenu.length = 0;
+	menu->has_i18n_title = false;
+	menu->rendered_lang = LANG_FA;
+	menu->action = action;
+	menu->guard = guard;
 	return menu;
 }
 
@@ -44,12 +44,12 @@ static Menu* menu_attachSubNode(Menu* pMenu, Menu* child) {
 		}
 		return NULL;
 	}
-	if (pMenu->subMenuLength >= MENU_MAXIMUM_NUMBER_OF_SUB_MENU) {
-		LOG_WARN(LOG_MOD_UI, "menu subMenu full (%d/%d)", pMenu->subMenuLength, MENU_MAXIMUM_NUMBER_OF_SUB_MENU);
+	if (pMenu->submenu.length >= MENU_MAXIMUM_NUMBER_OF_SUB_MENU) {
+		LOG_WARN(LOG_MOD_UI, "menu subMenu full (%d/%d)", pMenu->submenu.length, MENU_MAXIMUM_NUMBER_OF_SUB_MENU);
 		menu_destroyMenu(child);
 		return NULL;
 	}
-	pMenu->subMenu[pMenu->subMenuLength++] = child;
+	pMenu->submenu.data[pMenu->submenu.length++] = child;
 	return child;
 }
 
@@ -57,8 +57,8 @@ const char* menu_getRenderedTitle(const Menu* menu, char* outBuf, unsigned int o
 	if (!menu || !outBuf || outCap == 0u) {
 		return "";
 	}
-	if (menu->hasI18nTitle) {
-		const char* utf8 = lang_resolve(&menu->i18nTitle);
+	if (menu->has_i18n_title) {
+		const char* utf8 = lang_resolve(&menu->i18n_title);
 		fontManagement_utf8ToPaxPS(utf8, outBuf, outCap);
 		return outBuf;
 	}
@@ -66,28 +66,66 @@ const char* menu_getRenderedTitle(const Menu* menu, char* outBuf, unsigned int o
 	outBuf[outCap - 1u] = '\0';
 	return outBuf;
 }
+//====================================================================
+void menu_traverse_down(menu_t* menu) {
+	if (++menu->selected_index > menu->submenu.length) {
+		menu->selected_index = 1;
+	}
+}
+void menu_traverse_up(menu_t* menu) {
+	if (--menu->selected_index <= 0) {
+		menu->selected_index = menu->submenu.length;
+	}
+}
+void menu_next_group(menu_t* menu) {
+	menu->top_index += MENU_BATCH_IN_PAGE_FOR_MONITOR;
+	if (menu->top_index > menu->submenu.length) {
+		menu->top_index = 1;
+	}
+	menu->selected_index = menu->top_index;
+}
+void menu_go_to_index(menu_t* menu, char key_pressed) {
+	if (key_pressed - KBD_KEY0 <= menu->submenu.length) {
+		menu->selected_index = key_pressed - KBD_KEY0;
+	}
+}
+bool menu_validate_guard(const menu_t* menu) {
+	return (menu && menu->guard) ? menu->guard() : true;
+}
+bool menu_validate_gaurd(menu_t* menu) {
+	return menu_validate_guard(menu);
+}
+menu_result_t menu_action(menu_t* menu) {
+	return (menu->action) ? ((*menu->action)()) : MENU_STAY;
+}
+menu_t* menu_get_submenu(menu_t* menu) {
+	return menu ? (menu->submenu.data[menu->selected_index - 1]) : NULL;
 
-static MenuFunction menu_setLangPersian(void) {
+}
+//=====================================================================
+
+
+static menu_result menu_setLangPersian(void) {
 	lang_set(LANG_FA);
 	terminalConfig.reserved[21] = (char)LANG_FA;
 	terminalConfig_saveFile();
 	LOG_INFO(LOG_MOD_CONFIG, "Language switched to Persian (fa)");
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-static MenuFunction menu_setLangEnglish(void) {
+static menu_result menu_setLangEnglish(void) {
 	lang_set(LANG_EN);
 	terminalConfig.reserved[21] = (char)LANG_EN;
 	terminalConfig_saveFile();
 	LOG_INFO(LOG_MOD_CONFIG, "Language switched to English (en)");
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_changeLanguage(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_changeLanguage(void) {
+	menu_result res = MENU_STAY;
 	Menu* langMenu = menu_createI18n(I18N_FA_EN("تغییر زبان", "Language"), NULL, NULL);
-	if (!langMenu) return MF_EXIT;
-	langMenu->subMenuSelectedIndex = (lang_get() == LANG_EN) ? 2 : 1;
+	if (!langMenu) return MENU_STAY;
+	langMenu->selected_index = (lang_get() == LANG_EN) ? 2 : 1;
 	menu_addSubText(langMenu, "فارسی",   menu_setLangPersian, NULL);
 	menu_addSubText(langMenu, "English", menu_setLangEnglish, NULL);
 	res = ui_ShowMenu(langMenu);
@@ -169,6 +207,7 @@ bool ui_changeMinimumAmountForPrint(void) {
 	}
 	return false;
 }
+
 void menu_displayMainMenuForMonoDevices(void) {
 	Menu* menu = NULL;
     menu = menu_createMenu(IDS_MENU_MENU, NULL, NULL);
@@ -183,7 +222,7 @@ void menu_displayMainMenuForMonoDevices(void) {
 	menu_destroyMenu(menu);
 }
 void menu_displayMainMenuForColorDevices(void) {
-	MenuFunction menuFunction = MF_EXIT;
+	menu_result menuFunction = MENU_STAY;
 
 GoBack:
 	timer_start(&menuTimer);
@@ -200,7 +239,7 @@ GoBack:
 		case KBD_KEY1:
 		{
 			menuFunction = menu_showCustomerMenuBeforeGettingCardTrack2();
-			if (menuFunction == MF_EXIT) {
+			if (menuFunction == MENU_STAY) {
 				goto GoBack;
 			}
 		}
@@ -210,7 +249,7 @@ GoBack:
 		{
 			if (menu_CheckTerminalPassword(-1)) {
 				menuFunction = menu_merchant();
-				if (menuFunction == MF_EXIT) {
+				if (menuFunction == MENU_STAY) {
 					goto GoBack;
 				}
 			}
@@ -224,7 +263,7 @@ GoBack:
 		{
 			if (menu_CheckManagerDynamicPassword(-1)) {
 					menuFunction = menu_supporter();
-					if (menuFunction == MF_EXIT) {
+					if (menuFunction == MENU_STAY) {
 						goto GoBack;
 					}
 				//}
@@ -266,31 +305,32 @@ void menu_MainMenu() {
 		:
 		menu_displayMainMenuForMonoDevices();
 }
-Menu* menu_createI18n(i18n_text_t title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+Menu* menu_createI18n(i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	Menu* menu = menu_alloc_node(action, guard);
 	if (!menu) return NULL;
-	menu->i18nTitle = title;
-	menu->hasI18nTitle = true;
-	fontManagement_utf8ToPaxPS(lang_resolve(&menu->i18nTitle), menu->title, sizeof(menu->title));
+	menu->i18n_title = title;
+	menu->has_i18n_title = true;
+	menu->rendered_lang = lang_get();
+	fontManagement_utf8ToPaxPS(lang_resolve(&menu->i18n_title), menu->title, sizeof(menu->title));
 	return menu;
 }
-Menu* menu_addSubI18n(Menu* pMenu, i18n_text_t title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	return menu_attachSubNode(pMenu, menu_createI18n(title, Method, subMenuEntrancePermitToFunction));
+Menu* menu_addSubI18n(Menu* parent, i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	return menu_attachSubNode(parent, menu_createI18n(title, action, guard));
 }
-Menu* menu_createText(const char* utf8Title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+Menu* menu_createText(const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	Menu* menu = menu_alloc_node(action, guard);
 	if (!menu) return NULL;
-	menu->hasI18nTitle = false;
+	menu->has_i18n_title = false;
 	if (utf8Title) {
 		fontManagement_utf8ToPaxPS(utf8Title, menu->title, sizeof(menu->title));
 	}
 	return menu;
 }
-Menu* menu_addSubText(Menu* pMenu, const char* utf8Title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	return menu_attachSubNode(pMenu, menu_createText(utf8Title, Method, subMenuEntrancePermitToFunction));
+Menu* menu_addSubText(Menu* parent, const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	return menu_attachSubNode(parent, menu_createText(utf8Title, action, guard));
 }
-Menu* menu_createMenu(int title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+Menu* menu_createMenu(int title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	Menu* menu = menu_alloc_node(action, guard);
 	int line = 5;
 	if (!menu) return NULL;
 
@@ -309,6 +349,11 @@ Menu* menu_createMenu(int title, MenuFunction(*subMenuFunction)(void), bool(*sub
 		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
 	}
 	else if ((-120) <= title && title <= (-100)) {
+		extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
+		extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
+		extern GAS_MOVAZE  g_GasMovazeObj;
+		extern GAS_SILANDR  g_GasSilandrObj;
+		extern OIL_INQUIRY  g_OilInquiryObj;
 		if (g_Gas) {
 			fontManagement_utf8ToPaxPS(g_GasMovazeObj.items[-100 - title - 1].name, menu->title, sizeof(menu->title));
 		}
@@ -338,16 +383,16 @@ void menu_destroySubMenu(Menu* menu) {
 }
 void menu_destroyMenu(Menu* pMenu) {
 	if (!pMenu) return;
-	for (int i = 0; i < pMenu->subMenuLength; i++) {
-		menu_destroyMenu(pMenu->subMenu[i]);
+	for (int i = 0; i < pMenu->submenu.length; i++) {
+		menu_destroyMenu(pMenu->submenu.data[i]);
 	}
 	menu_pool_free(pMenu);
 }
-Menu* menu_createSubMenu(Menu* pMenu, int title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	return menu_attachSubNode(pMenu, menu_createMenu(title, Method, subMenuEntrancePermitToFunction));
+Menu* menu_createSubMenu(Menu* parent, int title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	return menu_attachSubNode(parent, menu_createMenu(title, action, guard));
 }
-Menu* menu_createMenuByMoslehi(char* title, MenuFunction(*subMenuFunction)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	Menu* menu = menu_allocNode(subMenuFunction, subMenuEntrancePermitToFunction);
+Menu* menu_createLegacyCp1256(char* title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	Menu* menu = menu_alloc_node(action, guard);
 	if (!menu) return NULL;
 	if (title) {
 		fontManagement_arabic_convertStringToPaxPS(title, -1, true);
@@ -356,8 +401,8 @@ Menu* menu_createMenuByMoslehi(char* title, MenuFunction(*subMenuFunction)(void)
 	}
 	return menu;
 }
-Menu* menu_createSubMenuByMoslehi(Menu* pMenu, char* title, MenuFunction(*Method)(void), bool(*subMenuEntrancePermitToFunction)(void)) {
-	return menu_attachSubNode(pMenu, menu_createMenuByMoslehi(title, Method, subMenuEntrancePermitToFunction));
+Menu* menu_addSubLegacyCp1256(Menu* parent, char* title, menu_action_fn_t action, menu_guard_fn_t guard) {
+	return menu_attachSubNode(parent, menu_createLegacyCp1256(title, action, guard));
 }
 //==================================================================================================
 void menu_showCustomerMenuAfterGettingCardTrack2(char* inputMagneticCardTrack2) {
@@ -374,7 +419,7 @@ void menu_showCustomerMenuAfterGettingCardTrack2(char* inputMagneticCardTrack2) 
 	magneticCardReader_readWithoutWaitting(NULL);
 }
 
-MenuFunction menu_showCustomerMenuBeforeGettingCardTrack2() {
+menu_result menu_showCustomerMenuBeforeGettingCardTrack2() {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	{
 		bool sendReversalStatus = true;
@@ -391,7 +436,7 @@ MenuFunction menu_showCustomerMenuBeforeGettingCardTrack2() {
 			}
 		}
 		if (sendReversalStatus == false) {
-			return MF_EXIT;
+			return MENU_STAY;
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -400,7 +445,7 @@ MenuFunction menu_showCustomerMenuBeforeGettingCardTrack2() {
 	return menu_customer_showMenu();
 }
 //=================================================================================================================================
-MenuFunction menu_customer_doNormalSharing1(void) {
+menu_result menu_customer_doNormalSharing1(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing1()");
 #endif
@@ -409,9 +454,9 @@ MenuFunction menu_customer_doNormalSharing1(void) {
 	_nMerchantAmt = 0;
 	customer_doSharing();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNormalSharing2(void) {
+menu_result menu_customer_doNormalSharing2(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing2()");
 #endif
@@ -420,9 +465,9 @@ MenuFunction menu_customer_doNormalSharing2(void) {
 	_nMerchantAmt = 0;
 	customer_doSharing();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNormalSharing3(void) {
+menu_result menu_customer_doNormalSharing3(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing3()");
 #endif
@@ -431,9 +476,9 @@ MenuFunction menu_customer_doNormalSharing3(void) {
 	_nMerchantAmt = 0;
 	customer_doSharing();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNormalSharing4(void) {
+menu_result menu_customer_doNormalSharing4(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing4()");
 #endif
@@ -442,9 +487,9 @@ MenuFunction menu_customer_doNormalSharing4(void) {
 	_nMerchantAmt = 0;
 	customer_doSharing();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNormalSharing5(void) {
+menu_result menu_customer_doNormalSharing5(void) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing5()");
 #endif
@@ -453,54 +498,54 @@ MenuFunction menu_customer_doNormalSharing5(void) {
 	_nMerchantAmt = 0;
 	customer_doSharing();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 //==================================================================================================
-MenuFunction menu_customer_purchaseCharity1(void) {
+menu_result menu_customer_purchaseCharity1(void) {
 	_CharityIndex = 1;
 	_CharityParentIndex = 1;
     cust_Nikookari();
     _CharityIndex = 0;
 	_CharityParentIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseCharity2(void) {
+menu_result menu_customer_purchaseCharity2(void) {
 	_CharityIndex = 2;
 	_CharityParentIndex = 1;
 	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseCharity3(void) {
+menu_result menu_customer_purchaseCharity3(void) {
 	_CharityIndex = 3;
 	_CharityParentIndex = 1;
 	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseCharity4(void) {
+menu_result menu_customer_purchaseCharity4(void) {
 	_CharityIndex = 4;
 	_CharityParentIndex = 1;
 	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseCharity5(void) {
+menu_result menu_customer_purchaseCharity5(void) {
 	_CharityIndex = 5;
 	_CharityParentIndex = 1;
 	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 //===================================================================================================
 //==================================================================================================
 //1
-MenuFunction menu_customer_fuel_petrol(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_petrol(void) {
+	menu_result res = MENU_STAY;
 	Menu *pManagerOilTypeGl;
 
 	merchant_Change_OilType(IDS_GASOLINE);  //change oilType
@@ -516,11 +561,11 @@ MenuFunction menu_customer_fuel_petrol(void) {
 	menu_destroyMenu(pManagerOilTypeGl);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //2
-MenuFunction menu_customer_fuel_kerosene(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_kerosene(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeWO;
 
 	merchant_Change_OilType(IDS_WHITEOIL);  //change oilType
@@ -536,13 +581,13 @@ MenuFunction menu_customer_fuel_kerosene(void) {
 	menu_destroyMenu(pManagerOilTypeWO);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
 
 //3
-MenuFunction menu_customer_fuel_householdKerosene(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_householdKerosene(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeFWO;
 
 	merchant_Change_OilType(IDS_FAMWHITEOIL);  //change oilType
@@ -558,11 +603,11 @@ MenuFunction menu_customer_fuel_householdKerosene(void) {
 	menu_destroyMenu(pManagerOilTypeFWO);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //4
-MenuFunction menu_customer_fuel_fuelOil(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_fuelOil(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeFO;
 
 	merchant_Change_OilType(IDS_FUELOIL);  //change oilType
@@ -578,11 +623,11 @@ MenuFunction menu_customer_fuel_fuelOil(void) {
 	menu_destroyMenu(pManagerOilTypeFO);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //5
-MenuFunction menu_customer_fuel_gasOil(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_gasOil(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeGO;
 
 	merchant_Change_OilType(IDS_GASOIL);  //change oilType
@@ -598,30 +643,30 @@ MenuFunction menu_customer_fuel_gasOil(void) {
 	menu_destroyMenu(pManagerOilTypeGO);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //6
-MenuFunction menu_customer_fuel_liquidGas(void) {
+menu_result menu_customer_fuel_liquidGas(void) {
 	merchant_Change_OilType(IDS_LIQGAS);  //change oilType
 	Menu* pManagerOilTypeLG = menu_createMenu(IDS_LIQGAS, NULL, NULL);
 	if (!pManagerOilTypeLG) {
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	{
 		menu_createSubMenu(pManagerOilTypeLG, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseGas, NULL);
 		menu_createSubMenu(pManagerOilTypeLG, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
 		menu_createSubMenu(pManagerOilTypeLG, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
 	}
-	MenuFunction res = MF_EXIT;
+	menu_result res = MENU_STAY;
 	res = ui_ShowMenu(pManagerOilTypeLG);
 	menu_destroyMenu(pManagerOilTypeLG);
 	return res;
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
 //7
-MenuFunction menu_customer_fuel_householdLiquefiedPetroleumGas(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_householdLiquefiedPetroleumGas(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeFLG;
 	
 	merchant_Change_OilType(IDS_FAMLIQGAS);  //change oilType
@@ -637,10 +682,10 @@ MenuFunction menu_customer_fuel_householdLiquefiedPetroleumGas(void) {
 	menu_destroyMenu(pManagerOilTypeFLG);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_customer_fuel_nonSubsidizedLiquefiedGas(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_nonSubsidizedLiquefiedGas(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeFLG;
 	
 	merchant_Change_OilType(IDS_NON_SUBSIDIZED_LIQUEFIED_GAS);  //change oilType
@@ -656,10 +701,10 @@ MenuFunction menu_customer_fuel_nonSubsidizedLiquefiedGas(void) {
 	menu_destroyMenu(pManagerOilTypeFLG);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_customer_fuel_automobileLiquidGas(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_customer_fuel_automobileLiquidGas(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerOilTypeFLG;
 	
 	merchant_Change_OilType(IDS_AUTOMOBILE_LIQUID_GAS);  //change oilType
@@ -675,11 +720,11 @@ MenuFunction menu_customer_fuel_automobileLiquidGas(void) {
 	menu_destroyMenu(pManagerOilTypeFLG);
 	return res;
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //==================================================================================================
-MenuFunction menu_customer_showMenu(void) {	
-	MenuFunction menuFunctionResult = MF_EXIT_ALL;
+menu_result menu_customer_showMenu(void) {	
+	menu_result menuFunctionResult = MENU_EXIT_ALL;
 	int ret = -1;
 	Menu* customerMenu = NULL;
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -1135,8 +1180,8 @@ bool menu_QRForMonoDevices(void) {
 	menu_destroyMenu(pMenu);
 	return true;
 }
-MenuFunction menu_QRFOrColorDevices(void) {
-	MenuFunction ret = MF_EXIT;
+menu_result menu_QRFOrColorDevices(void) {
+	menu_result ret = MENU_STAY;
 GoBack:
 	timer_start(&menuTimer);
 	screen_clear();
@@ -1151,17 +1196,17 @@ GoBack:
 		switch (c) {
 		case KBD_KEY1:
 			ret = menu_QR_Generate();
-			if (ret == MF_EXIT)
+			if (ret == MENU_STAY)
 				goto GoBack;
 			break;
 		case KBD_KEY2:
 			ret = menu_QR_Inquery_Last();
-			if (ret == MF_EXIT)
+			if (ret == MENU_STAY)
 				goto GoBack;
 			break;
 		case KBD_KEY3:
 			ret = menu_QR_Inquery_10Last();			
-			if (ret == MF_EXIT)
+			if (ret == MENU_STAY)
 				goto GoBack;
 			break;
 
@@ -1174,7 +1219,7 @@ GoBack:
 
 //===============================================================================================
 //added
-MenuFunction menu_ChangeConnectionTypeModem_testUnit(void) {
+menu_result menu_ChangeConnectionTypeModem_testUnit(void) {
 	//backup_connectionType
 	unsigned char connectionType;
 	bool connectionShouldChange = true;
@@ -1199,9 +1244,9 @@ MenuFunction menu_ChangeConnectionTypeModem_testUnit(void) {
 	}
 
 	terminalConfig_saveFile();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeConnectionTypeLAN_testUnit(void)  {
+menu_result menu_ChangeConnectionTypeLAN_testUnit(void)  {
 	//backup_connectionType
 	unsigned char connectionType;
 	bool connectionShouldChange = true;
@@ -1224,9 +1269,9 @@ MenuFunction menu_ChangeConnectionTypeLAN_testUnit(void)  {
 	}
 
 	terminalConfig_saveFile();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeConnectionTypeGPRS_testUnit(void) {
+menu_result menu_ChangeConnectionTypeGPRS_testUnit(void) {
 	//backup_connectionType
 	unsigned char connectionType;
 	int routeDefault;
@@ -1261,9 +1306,9 @@ MenuFunction menu_ChangeConnectionTypeGPRS_testUnit(void) {
 		RouteSetDefault(routeDefault);
 	}
 	terminalConfig_saveFile();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeConnectionTypeWifi_testUnit(void) {
+menu_result menu_ChangeConnectionTypeWifi_testUnit(void) {
 	//backup_connectionType
 	unsigned char connectionType;
 	int routeDefault;
@@ -1296,12 +1341,12 @@ MenuFunction menu_ChangeConnectionTypeWifi_testUnit(void) {
 	}
 
 	terminalConfig_saveFile();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 
 
-MenuFunction menu2_Manager_connectionType_testUnit(void) {
-	MenuFunction res = MF_EXIT_ALL;
+menu_result menu2_Manager_connectionType_testUnit(void) {
+	menu_result res = MENU_EXIT_ALL;
 	
 	Menu* connectionTypeMenu = NULL;
 
@@ -1312,7 +1357,7 @@ MenuFunction menu2_Manager_connectionType_testUnit(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
+			connectionTypeMenu->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_testUnit, NULL);
 			{
 				unsigned char sTermInfo[32] = { 0 };
@@ -1331,7 +1376,7 @@ MenuFunction menu2_Manager_connectionType_testUnit(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = 1;
+			connectionTypeMenu->selected_index = 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_testUnit, NULL);
 		}
 	}
@@ -1342,13 +1387,13 @@ MenuFunction menu2_Manager_connectionType_testUnit(void) {
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-				connectionTypeMenu->subMenuSelectedIndex = 1;
+				connectionTypeMenu->selected_index = 1;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-				connectionTypeMenu->subMenuSelectedIndex = 2;
+				connectionTypeMenu->selected_index = 2;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-				connectionTypeMenu->subMenuSelectedIndex = 3;
+				connectionTypeMenu->selected_index = 3;
 			}
 
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_testUnit, NULL);
@@ -1362,7 +1407,7 @@ MenuFunction menu2_Manager_connectionType_testUnit(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) ? 2 : 1;
+			connectionTypeMenu->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) ? 2 : 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_MODEM, menu_ChangeConnectionTypeModem_testUnit, NULL);
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_LAN, menu_ChangeConnectionTypeLAN_testUnit, NULL);
 		}
@@ -1373,7 +1418,7 @@ MenuFunction menu2_Manager_connectionType_testUnit(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) ? 2 : 1;
+			connectionTypeMenu->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) ? 2 : 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_MODEM, menu_ChangeConnectionTypeModem_testUnit, NULL);
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_testUnit, NULL);
 		}
@@ -1383,10 +1428,10 @@ MenuFunction menu2_Manager_connectionType_testUnit(void) {
 	//===============================================================================================
 	res = ui_ShowMenu(connectionTypeMenu);
 	menu_destroyMenu(connectionTypeMenu);
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_test(void) {
+menu_result menu_test(void) {
 	bool bRes=true;
 	if (terminal_checkIsThereAnyTransactionForSending()) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
@@ -1412,7 +1457,7 @@ MenuFunction menu_test(void) {
 	}
 	else {
 
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 }
 //===============================================================================================
@@ -1428,50 +1473,50 @@ void menu_QR() {
 		break;
 	}
 }
-MenuFunction menu_QR_Generate(void) {
+menu_result menu_QR_Generate(void) {
 	cust_QR_Generate(false);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_QR_Inquery_Last(void) {
+menu_result menu_QR_Inquery_Last(void) {
 	cust_QR_Inquiry_Last_10Last(1);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_QR_Inquery_10Last(void) {
+menu_result menu_QR_Inquery_10Last(void) {
 	cust_QR_Inquiry_Last_10Last(2);
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //=============================================================================================================
-MenuFunction menu_customer_purchaseWithId(void) {
+menu_result menu_customer_purchaseWithId(void) {
 	customer_purchase(true, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseParmiss(void) {
+menu_result menu_customer_purchaseParmiss(void) {
 	cust_Purchase_Parmiss(false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_fuel_purchaseGas(void) {
+menu_result menu_fuel_purchaseGas(void) {
 	cust_GasPurchase(g_Oil_Type);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_fuel_purchaseOil(void) {
+menu_result menu_fuel_purchaseOil(void) {
 	cust_OilPurchase(g_Oil_Type);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_fuel_getBalanceOil(void) {
+menu_result menu_fuel_getBalanceOil(void) {
 	customer_oil_getBalance(g_Oil_Type);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_fuel_inquieryOil(void) {
+menu_result menu_fuel_inquieryOil(void) {
 	customer_oil_inquiery(g_Oil_Type);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseNormal(void) {
+menu_result menu_customer_purchaseNormal(void) {
 	customer_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 
-MenuFunction menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
-	MenuFunction menuFunction = MF_EXIT_ALL;
+menu_result menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
+	menu_result menuFunction = MENU_EXIT_ALL;
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() customer_magneticCard_track2: %s", (const char*)(customer_magneticCard_track2));
 	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[0].uName): %d", (int)(strlen(terminalConfig.sharings[0].uName)));
@@ -1582,83 +1627,83 @@ MenuFunction menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
 }
 
 
-MenuFunction menu_customer_kishLoverFirstMarket_inquieryForRegistering(void) {
+menu_result menu_customer_kishLoverFirstMarket_inquieryForRegistering(void) {
 	customer_kishLoverFirstMarket_registerCard(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_kishLoverFirstMarket_purchase(void) {
+menu_result menu_customer_kishLoverFirstMarket_purchase(void) {
 	customer_kishLoverFirstMarket_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_kishLoverSecondMarket_purchase(void) {
+menu_result menu_customer_kishLoverSecondMarket_purchase(void) {
 	customer_kishLoverSecondMarket_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseSubsidy(void) {
+menu_result menu_customer_purchaseSubsidy(void) {
 	customer_subsidy_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseTermeCard(void) {
+menu_result menu_customer_purchaseTermeCard(void) {
 	customer_termeCard_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_getBalanceTermeCard(void) {
+menu_result menu_customer_getBalanceTermeCard(void) {
 	customer_termeCard_getBalance();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_purchaseFuel(void) {
+menu_result menu_customer_purchaseFuel(void) {
 	customer_fuel_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 
-MenuFunction menu_customer_purchaseFuelTryAgain(void) {
+menu_result menu_customer_purchaseFuelTryAgain(void) {
 	customer_fuel_tryPurchaseAgain(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 
-MenuFunction menu_customer_purchaseForNoorInstitue(void) {
+menu_result menu_customer_purchaseForNoorInstitue(void) {
 	customer_noorInstitue_purchase(false, false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNoorInstituteTashim1(void) {
+menu_result menu_customer_doNoorInstituteTashim1(void) {
 	_discountIndex = 1;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
 	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNoorInstituteTashim2(void) {
+menu_result menu_customer_doNoorInstituteTashim2(void) {
 	_discountIndex = 2;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
 	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNoorInstituteTashim3(void) {
+menu_result menu_customer_doNoorInstituteTashim3(void) {
 	_discountIndex = 3;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
 	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNoorInstituteTashim4(void) {
+menu_result menu_customer_doNoorInstituteTashim4(void) {
 	_discountIndex = 4;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
 	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_doNoorInstituteTashim5(void) {
+menu_result menu_customer_doNoorInstituteTashim5(void) {
 	_discountIndex = 5;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
 	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 
 
@@ -1692,14 +1737,14 @@ MenuFunction menu_customer_doNoorInstituteTashim5(void) {
 
 
 
-MenuFunction menu_customer_quickPurchaseNormal() {
+menu_result menu_customer_quickPurchaseNormal() {
 	if (terminal_hasBusinessId() == false) {
 		ui_showTerminalHasNoConfig();
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	else {
 		if (terminal_isSuccessfulSendingRemainTransaction() == false) {
-			return MF_EXIT;
+			return MENU_STAY;
 		}
 		else {
 			;
@@ -1729,13 +1774,13 @@ MenuFunction menu_customer_quickPurchaseNormal() {
 								}
 							}
 						}
-						return MF_EXIT;
+						return MENU_STAY;
 					}
 					else {
 						//magneticCardReader_reset();
 						//ui_ShowSwipeMagnet();
 						//if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						//	return MF_EXIT;
+						//	return MENU_STAY;
 						//}
 						//return menu_customer_purchaseNormal();
 						return menu_customer_purchaseNormal();
@@ -1747,67 +1792,67 @@ MenuFunction menu_customer_quickPurchaseNormal() {
 			}
 		}
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_customer_getBalance(void) {
+menu_result menu_customer_getBalance(void) {
 	customer_account_getBalance();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_payBill(void) {
+menu_result menu_customer_payBill(void) {
 	customer_bill_pay(false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_isaco_purchase(void) {
+menu_result menu_customer_isaco_purchase(void) {
 	cust_isacoFinancial(false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_isaco_getLastPurchaseTransaction(void) {
+menu_result menu_customer_isaco_getLastPurchaseTransaction(void) {
 	cust_isaco_getLastPurchaseTransaction(false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_customer_isaco_getPurchaseInquiery(void) {
+menu_result menu_customer_isaco_getPurchaseInquiery(void) {
 	cust_isaco_getPurchaseInquiery(false);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_TerminalSettingHostIP(void) {
+menu_result menu_TerminalSettingHostIP(void) {
 	merchant_ChangeHostIP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingHostPort(void) {
+menu_result menu_TerminalSettingHostPort(void) {
 	merchant_ChangeHostPort();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingBoarcastIP(void) {
+menu_result menu_TerminalSettingBoarcastIP(void) {
 	merchant_ChangeBroadcastIpAddress();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingSubnetMaskIP(void) {
+menu_result menu_TerminalSettingSubnetMaskIP(void) {
 	merchant_ChangeSubNetworkMask();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingLocalIP(void) {
+menu_result menu_TerminalSettingLocalIP(void) {
 	merchant_ChangeLocalIP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingWifiIP(void) {
+menu_result menu_TerminalSettingWifiIP(void) {
 	merchant_ChangeWifiIP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingWifiMask(void) {
+menu_result menu_TerminalSettingWifiMask(void) {
 	merchant_ChangeWifiMask();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_TerminalSettingWifiGat(void) {
+menu_result menu_TerminalSettingWifiGat(void) {
     merchant_ChangeWifiGat();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_TerminalSecondaryReceipt(void) {
+menu_result menu_TerminalSecondaryReceipt(void) {
     merchant_PrintSecondaryReceipt();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_TerminalShowInfo(void) {
+menu_result menu_TerminalShowInfo(void) {
 	merchant_ShowTerminalInfo();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 bool menu_CheckTerminalPassword(int nField) {
 	hps_cstr_define(szPassword, 4);
@@ -2408,105 +2453,105 @@ bool menu_checkManagerSecretPassword(void) {
 	return ok;
 }
 //==================================================================================================
-MenuFunction menu2_InjectKey() {
+menu_result menu2_InjectKey() {
 	Smrt_GetdPinBlk();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_merchantPassword_change(void) {
+menu_result menu_merchantPassword_change(void) {
 	merchant_ChangePass(1);
 	screen_clear();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Change_Pass_Manager() {
+menu_result menu2_Change_Pass_Manager() {
 	merchant_ChangePass(2);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Reset_Pass(void) {
+menu_result menu2_Reset_Pass(void) {
 	merchant_ResetPass(1);
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //==================================================================================================
-MenuFunction menu_customer_normalCharge(Operator topupType, char* inputAmount) {
+menu_result menu_customer_normalCharge(Operator topupType, char* inputAmount) {
 	unsigned long amount;
 	common_ConvertString2Amount(inputAmount, &amount);
 	switch (customer_normalCharge(topupType, amount)) {
 	case CUSTOMER_NOK:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	case CUSTOMER_OK:
 	case CUSTOMER_FAIL:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	default:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	}
 }
 //---------------------------------------------------------------------------------------------------------------------------------
-MenuFunction menu_normalChargeOfMci1000000Rials(void) {
+menu_result menu_normalChargeOfMci1000000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MCI, "1000000");
 }
-MenuFunction menu_normalChargeOfMci500000Rials(void) {
+menu_result menu_normalChargeOfMci500000Rials(void) {
     return menu_customer_normalCharge(OPERATOR_MCI, "500000");
 }
-MenuFunction menu_normalChargeOfMci200000Rials(void) {
+menu_result menu_normalChargeOfMci200000Rials(void) {
     return menu_customer_normalCharge(OPERATOR_MCI, "200000");
 }
-MenuFunction menu_normalChargeOfMci100000Rials(void) {
+menu_result menu_normalChargeOfMci100000Rials(void) {
     return menu_customer_normalCharge(OPERATOR_MCI, "100000");
 }
-MenuFunction menu_normalChargeOfMci50000Rials(void) {
+menu_result menu_normalChargeOfMci50000Rials(void) {
     return menu_customer_normalCharge(OPERATOR_MCI, "50000");
 }
-MenuFunction menu_normalChargeOfMci20000Rials(void) {
+menu_result menu_normalChargeOfMci20000Rials(void) {
     return menu_customer_normalCharge(OPERATOR_MCI, "20000");
 }
-MenuFunction menu_normalChargeOfMci10000Rials(void) {
+menu_result menu_normalChargeOfMci10000Rials(void) {
     return menu_customer_normalCharge(OPERATOR_MCI, "10000");
 }
 //---------------------------------------------------------------------------------------------------------------------------------
-MenuFunction menu_normalChargeOfMtn1000000Rials(void) {
+menu_result menu_normalChargeOfMtn1000000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "1000000");
 }
-MenuFunction menu_normalChargeOfMtn500000Rials(void) {
+menu_result menu_normalChargeOfMtn500000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "500000");
 }
-MenuFunction menu_normalChargeOfMtn200000Rials(void) {
+menu_result menu_normalChargeOfMtn200000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "200000");
 }
-MenuFunction menu_normalChargeOfMtn100000Rials(void) {
+menu_result menu_normalChargeOfMtn100000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "100000");
 }
-MenuFunction menu_normalChargeOfMtn50000Rials(void) {
+menu_result menu_normalChargeOfMtn50000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "50000");
 }
-MenuFunction menu_normalChargeOfMtn20000Rials(void) {
+menu_result menu_normalChargeOfMtn20000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "20000");
 }
-MenuFunction menu_normalChargeOfMtn10000Rials(void) {
+menu_result menu_normalChargeOfMtn10000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_MTN, "10000");
 }
 //---------------------------------------------------------------------------------------------------------------------------------
-MenuFunction menu_normalChargeOfRightel500000Rials(void) {
+menu_result menu_normalChargeOfRightel500000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_RTL, "500000");
 }
-MenuFunction menu_normalChargeOfRightel200000Rials(void) {
+menu_result menu_normalChargeOfRightel200000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_RTL, "200000");
 }
-MenuFunction menu_normalChargeOfRightel100000Rials(void) {
+menu_result menu_normalChargeOfRightel100000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_RTL, "100000");
 }
-MenuFunction menu_normalChargeOfRightel50000Rials(void) {
+menu_result menu_normalChargeOfRightel50000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_RTL, "50000");
 }
-MenuFunction menu_normalChargeOfRightel20000Rials(void) {
+menu_result menu_normalChargeOfRightel20000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_RTL, "20000");
 }
-MenuFunction menu_normalChargeOfRightel10000Rials(void) {
+menu_result menu_normalChargeOfRightel10000Rials(void) {
 	return menu_customer_normalCharge(OPERATOR_RTL, "10000");
 }
 //--------------------------------------------------------------------------------------------------
 
 
-MenuFunction menu_ShowCustomer_DirectCharge_Normal_Mci(void) {
+menu_result menu_ShowCustomer_DirectCharge_Normal_Mci(void) {
 	char MobileNo[12 + 1] = { 0 };
 	Operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
@@ -2534,9 +2579,9 @@ MenuFunction menu_ShowCustomer_DirectCharge_Normal_Mci(void) {
 	else {
 		keyboard_isPressedCancleKey();
 	}
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ShowCustomer_DirectCharge_Normal_Mtn(void) {
+menu_result menu_ShowCustomer_DirectCharge_Normal_Mtn(void) {
 	char MobileNo[12 + 1] = { 0 };
 	Operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
@@ -2567,9 +2612,9 @@ MenuFunction menu_ShowCustomer_DirectCharge_Normal_Mtn(void) {
 	else {
 		keyboard_isPressedCancleKey();
 	}
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ShowCustomer_DirectCharge_Normal_Rtl(void) {
+menu_result menu_ShowCustomer_DirectCharge_Normal_Rtl(void) {
 	char MobileNo[12 + 1] = { 0 };
 	Operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
@@ -2600,9 +2645,9 @@ MenuFunction menu_ShowCustomer_DirectCharge_Normal_Rtl(void) {
 	else {
 		keyboard_isPressedCancleKey();
 	}
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ShowCustomer_DirectCharge_Wonderful(void) {
+menu_result menu_ShowCustomer_DirectCharge_Wonderful(void) {
 	char MobileNo[12 + 1] = { 0 };
 	Operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
@@ -2630,9 +2675,9 @@ MenuFunction menu_ShowCustomer_DirectCharge_Wonderful(void) {
 	else {
 		keyboard_isPressedCancleKey();
 	}
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ShowCustomer_DirectCharge_Sensational(void) {
+menu_result menu_ShowCustomer_DirectCharge_Sensational(void) {
 	char MobileNo[12 + 1] = { 0 };
 	Operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
@@ -2663,40 +2708,40 @@ MenuFunction menu_ShowCustomer_DirectCharge_Sensational(void) {
 	else {
 		keyboard_isPressedCancleKey();
 	}
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ShowCustomer_DirectCharge_Normal(void) {
+menu_result menu_ShowCustomer_DirectCharge_Normal(void) {
 	g_OperatorType = OPERATOR_MTN;
 	strcat(g_DirectChargeMobileNo, "n");
 	switch (customer_directCharge(TOPUP_TYPE_NORMAL, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	case CUSTOMER_OK:
 	case CUSTOMER_FAIL:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	default:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	}
 }
 
-MenuFunction menu_ShowCustomer_DirectCharge_Type(char * i_Amount) {
+menu_result menu_ShowCustomer_DirectCharge_Type(char * i_Amount) {
 	memset(g_DirectChargeAmount, 0, sizeof(g_DirectChargeAmount));
 	strncpy(g_DirectChargeAmount, i_Amount, strlen(i_Amount) + 1);
 	strcat(g_DirectChargeMobileNo, "n");
 	LOG_DBG(LOG_MOD_TERM_CHG, "g_TopUptype%d", (int)(g_TopUptype));
 	switch (customer_directCharge(g_TopUptype, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	case CUSTOMER_OK:
 	case CUSTOMER_FAIL:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	default:
-		return MF_EXIT_ALL;
+		return MENU_EXIT_ALL;
 	}
 }
-//MenuFunction menu_ShowCustomer_DirectCharge_Type(char * i_Amount) {
+//menu_result menu_ShowCustomer_DirectCharge_Type(char * i_Amount) {
 //	TopupType type = TOPUP_TYPE_NORMAL;
-//	MenuFunction res = MF_EXIT;
+//	menu_result res = MENU_STAY;
 //	Menu* directChargeMenu;
 //	char MobileNo[12 + 1] = { 0 };
 //	Operator oprator_Type = OPERATOR_INVALID;
@@ -2730,94 +2775,94 @@ MenuFunction menu_ShowCustomer_DirectCharge_Type(char * i_Amount) {
 //	else {
 //		keyboard_isPressedCancleKey();
 //	}
-//	return MF_EXIT_ALL;
+//	return MENU_EXIT_ALL;
 //}
 
-MenuFunction  menu_directChargeOfMci1000000Rials(void) {
+menu_result  menu_directChargeOfMci1000000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("1000000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction  menu_directChargeOfMci500000Rials(void) {
+menu_result  menu_directChargeOfMci500000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("500000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMci200000Rials(void) {
+menu_result menu_directChargeOfMci200000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("200000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMci100000Rials(void) {
+menu_result menu_directChargeOfMci100000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("100000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMci50000Rials(void) {
+menu_result menu_directChargeOfMci50000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("50000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMci20000Rials(void) {
+menu_result menu_directChargeOfMci20000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("20000");
-	return MF_EXIT_ALL;	
+	return MENU_EXIT_ALL;	
 }
-MenuFunction menu_directChargeOfMci10000Rials(void) {
+menu_result menu_directChargeOfMci10000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("10000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 //==================================================================================================
-MenuFunction  menu_directChargeOfMtn1000000Rials(void) {
+menu_result  menu_directChargeOfMtn1000000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("1000000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction  menu_directChargeOfMtn500000Rials(void) {
+menu_result  menu_directChargeOfMtn500000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("500000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMtn200000Rials(void) {
+menu_result menu_directChargeOfMtn200000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("200000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMtn100000Rials(void) {
+menu_result menu_directChargeOfMtn100000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("100000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMtn50000Rials(void) {
+menu_result menu_directChargeOfMtn50000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("50000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfMtn20000Rials(void) {
+menu_result menu_directChargeOfMtn20000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("20000");
-	return MF_EXIT_ALL;	
+	return MENU_EXIT_ALL;	
 }
-MenuFunction menu_directChargeOfMtn10000Rials(void) {
+menu_result menu_directChargeOfMtn10000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("10000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 //==================================================================================================
-MenuFunction  menu_directChargeOfRightel1000000Rials(void) {
+menu_result  menu_directChargeOfRightel1000000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("1000000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction  menu_directChargeOfRightel500000Rials(void) {
+menu_result  menu_directChargeOfRightel500000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("500000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfRightel200000Rials(void) {
+menu_result menu_directChargeOfRightel200000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("200000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfRightel100000Rials(void) {
+menu_result menu_directChargeOfRightel100000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("100000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfRightel50000Rials(void) {
+menu_result menu_directChargeOfRightel50000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("50000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_directChargeOfRightel20000Rials(void) {
+menu_result menu_directChargeOfRightel20000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("20000");
-	return MF_EXIT_ALL;	
+	return MENU_EXIT_ALL;	
 }
-MenuFunction menu_directChargeOfRightel10000Rials(void) {
+menu_result menu_directChargeOfRightel10000Rials(void) {
 	menu_ShowCustomer_DirectCharge_Type("10000");
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 //==================================================================================================
 void merchant_ChangeRecieptSign(void) {
@@ -2825,105 +2870,105 @@ void merchant_ChangeRecieptSign(void) {
 		terminalConfig_saveFile();
     }
 }
-MenuFunction menu_Merchant_Format(void) {
+menu_result menu_Merchant_Format(void) {
     merchant_Format();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_TerminalSecondaryReceiptwithfactor(void) {
+menu_result menu_TerminalSecondaryReceiptwithfactor(void) {
 	merchant_ShowTransactionByFactorNumber();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //==================================================================================================
-//MenuFunction menu_Merchant_ChangePassword(void) {
+//menu_result menu_Merchant_ChangePassword(void) {
 //    merchant_ChangePassword();
-//    return MF_EXIT;
+//    return MENU_STAY;
 //}
-MenuFunction menu_Manager_ChangePassword(void) {
+menu_result menu_Manager_ChangePassword(void) {
     merchant_ChangeManagerPassword();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_TerminalReceiptwithDate(void) {
+menu_result menu_TerminalReceiptwithDate(void) {
 	terminal_showTransactionbyDate();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-//MenuFunction menu_TerminalRefound(void){
+//menu_result menu_TerminalRefound(void){
 //    merchant_Refound();
-//    return MF_EXIT;
+//    return MENU_STAY;
 //}
-static MenuFunction menu_NotImplemented(void) {
+static menu_result menu_NotImplemented(void) {
 	ui_ShowNotImplemented();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Name(void) {
+menu_result menu2_Manager_Merchant_Name(void) {
 	merchant_ChangeMerchantName();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Address(void) {
+menu_result menu2_Manager_Merchant_Address(void) {
 	merchant_ChangeMerchantAddress();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Tel(void) {
+menu_result menu2_Manager_Merchant_Tel(void) {
 	terminal_changeMerchantTel();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Zip(void) {
+menu_result menu2_Manager_Merchant_Zip(void) {
 	terminal_changeMerchantZip();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_shift_ShiftStatus(void) {
+menu_result menu_shift_ShiftStatus(void) {
 	if (ui_SelectShiftStatus()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_shift_changeShift(void) {
+menu_result menu_shift_changeShift(void) {
 	merchant_ChangeShift();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_shift_resetCurrentShift(void) {
+menu_result menu_shift_resetCurrentShift(void) {
 	merchant_ResetCurrentShiftReport();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Manager_Terminal_MerchantNo(void) {
+menu_result menu2_Manager_Terminal_MerchantNo(void) {
 	terminal_changeMerchantNumber();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Terminal_VouchMerchantNo(void) {
+menu_result menu2_Manager_Terminal_VouchMerchantNo(void) {
 	terminal_changeMerchantNumber();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Terminal_VoucherNo(void) {
+menu_result menu2_Manager_Terminal_VoucherNo(void) {
 	merchant_ChangeVoucherNumber();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Terminal_TerminalNo(void) {
+menu_result menu2_Manager_Terminal_TerminalNo(void) {
 	merchant_ChangeTerminalNumber();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Connection_APN(void) {
+menu_result menu2_Manager_Connection_APN(void) {
 	if (terminalConfig_getConnectionType() != CONNECTION_TYPE_GPRS) {
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MENU2_PLS_CHANGE_CONNTYPE_TOGPRS_1, IDS_MENU2_PLS_CHANGE_CONNTYPE_TOGPRS_2);
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	menu_apn_setApn();
 	//terminal_changeConnectionAPN();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Manager_Connection_LocalPort(void) {
+menu_result menu2_Manager_Connection_LocalPort(void) {
 	merchant_ChangeConnectionLocalPort();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_transaction_getReportByNumber(void) {
+menu_result menu_transaction_getReportByNumber(void) {
 	terminal_showTransactionsbyNumber();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_transaction_getReportByDateTime(void) {
+menu_result menu_transaction_getReportByDateTime(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 	//terminal_showTransactionbyDate();
-	MenuFunction res = MF_EXIT;
+	menu_result res = MENU_STAY;
 	Menu* reportsByDateTimeMenu;
 
 
@@ -3003,92 +3048,92 @@ MenuFunction menu_transaction_getReportByDateTime(void) {
 	menu_destroyMenu(reportsByDateTimeMenu);
 	return res;
 
-	//return MF_EXIT;
+	//return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Report_Totally(void) {
+menu_result menu2_Manager_Merchant_Report_Totally(void) {
 	terminal_showTransactionTotally();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_transaction_deleteTransactionsTotally(void) {
+menu_result menu_transaction_deleteTransactionsTotally(void) {
 	terminal_shifts_resetShiftsReports(true);
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_transaction_getReportTotally(void) {
+menu_result menu_transaction_getReportTotally(void) {
 	terminal_showTransactionsAll(false);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Show_DateTimeReport(void) { //menu2_Manager_Merchant_Report_ByDateTime 
+menu_result menu2_Manager_Merchant_Show_DateTimeReport(void) { //menu2_Manager_Merchant_Report_ByDateTime 
 	terminal_showDateTimeTransaction();
-    return MF_EXIT;
+    return MENU_STAY;
 }		
-MenuFunction menu_transaction_getReportTotallyDay(void) {
+menu_result menu_transaction_getReportTotallyDay(void) {
 	terminal_showTransactionTotally_CurrentDate();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_transaction_getReportByTraceNumber(void) {
+menu_result menu_transaction_getReportByTraceNumber(void) {
 	terminal_showTransactionbyTrace();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_transaction_getReportByReferenceNumber(void) {
+menu_result menu_transaction_getReportByReferenceNumber(void) {
 	terminal_showTransactionbyReference();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_transaction_getReportLastTransaction(void) {
+menu_result menu_transaction_getReportLastTransaction(void) {
 	terminal_showTransactionLast();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Report_Column(void) {
+menu_result menu2_Manager_Merchant_Report_Column(void) {
 	merchant_ShowTransactionColumn(0x00);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Report_Column_ref(void) {
+menu_result menu2_Manager_Merchant_Report_Column_ref(void) {
 	merchant_ShowTransactionColumn(0x01);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Merchant_Transactions(void) {
+menu_result menu2_Manager_Merchant_Transactions(void) {
 	ui_ShowNotImplemented();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_Connection_SSL(void) {
+menu_result menu2_Manager_Connection_SSL(void) {
 	merchant_ChangeConnectionSSL();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_keyboard_soundStatus(void) {
+menu_result menu_keyboard_soundStatus(void) {
 	merchant_ChangeKeyboardBeep();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_TwoLine_On_Off(void) {
+menu_result menu2_TwoLine_On_Off(void) {
 	merchant_ChangeTwoLine();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Reciept_Sign_4Lines(void) {
+menu_result menu2_Reciept_Sign_4Lines(void) {
 	merchant_ChangeReceiptSignLines(IDS_MENU2_RECEIPT_SIGN_4LINE);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Reciept_Sign_8Lines(void) {
+menu_result menu2_Reciept_Sign_8Lines(void) {
 	merchant_ChangeReceiptSignLines(IDS_MENU2_RECEIPT_SIGN_8LINE);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Reciept_Sign_12Lines(void) {
+menu_result menu2_Reciept_Sign_12Lines(void) {
 	merchant_ChangeReceiptSignLines(IDS_MENU2_RECEIPT_SIGN_12LINE);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Reciept_Sign_Lines(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu2_Reciept_Sign_Lines(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerReceiptSignLines;
 	screen_clear();
 
 	pManagerReceiptSignLines = menu_createMenu(IDS_MENU2_RECEIPT_SIGN_LINE, NULL, NULL);
 	{
 		if(terminalConfig.ReceiptSignLines == 4)
-			pManagerReceiptSignLines->subMenuSelectedIndex = 1;
+			pManagerReceiptSignLines->selected_index = 1;
 		else if(terminalConfig.ReceiptSignLines == 8)
-			pManagerReceiptSignLines->subMenuSelectedIndex = 2;
+			pManagerReceiptSignLines->selected_index = 2;
 		else if(terminalConfig.ReceiptSignLines == 12)
-			pManagerReceiptSignLines->subMenuSelectedIndex = 3;
+			pManagerReceiptSignLines->selected_index = 3;
 		menu_createSubMenu(pManagerReceiptSignLines, IDS_MENU2_RECEIPT_SIGN_4LINE, menu2_Reciept_Sign_4Lines, NULL);
 		menu_createSubMenu(pManagerReceiptSignLines, IDS_MENU2_RECEIPT_SIGN_8LINE , menu2_Reciept_Sign_8Lines, NULL);
 		menu_createSubMenu(pManagerReceiptSignLines, IDS_MENU2_RECEIPT_SIGN_12LINE , menu2_Reciept_Sign_12Lines, NULL);
@@ -3097,12 +3142,12 @@ MenuFunction menu2_Reciept_Sign_Lines(void) {
 	menu_destroyMenu(pManagerReceiptSignLines);
     return res;
 }
-MenuFunction menu2_Reciept_Sign_On_Off(void) {
+menu_result menu2_Reciept_Sign_On_Off(void) {
 	merchant_ChangeRecieptSign();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_ReceiptSign(void) {
-	MenuFunction res = MF_EXIT_ALL;
+menu_result menu2_Manager_ReceiptSign(void) {
+	menu_result res = MENU_EXIT_ALL;
 	Menu* pManagerReceiptSign;
 	screen_clear();
 
@@ -3115,188 +3160,188 @@ MenuFunction menu2_Manager_ReceiptSign(void) {
 	menu_destroyMenu(pManagerReceiptSign);
     return res;
 }
-MenuFunction menu_energy_savingStatus(void) {
+menu_result menu_energy_savingStatus(void) {
 	terminal_changeSleep();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_connection_autoChangeStatus(void) {
+menu_result menu_connection_autoChangeStatus(void) {
 	terminal_autoChangeConnection();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_shift_currentShiftNumberPrintStatus(void) {
+menu_result menu_shift_currentShiftNumberPrintStatus(void) {
 
 	if (ui_ChangePrintCurrentShift())
 		terminalConfig_saveFile();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_ShowTransaction_Sale(void) {
+menu_result menu2_ShowTransaction_Sale(void) {
 	merchant_ChangeShowTransaction(0);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_ShowTransaction_SalewID(void) {
+menu_result menu2_ShowTransaction_SalewID(void) {
 	merchant_ChangeShowTransaction(4);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_ShowTransaction_Balance(void) {
+menu_result menu2_ShowTransaction_Balance(void) {
 	merchant_ChangeShowTransaction(1);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_ShowTransaction_Charge(void) {
+menu_result menu2_ShowTransaction_Charge(void) {
 	merchant_ChangeShowTransaction(3);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_ShowTransaction_BillPayment(void) {
+menu_result menu2_ShowTransaction_BillPayment(void) {
 	merchant_ChangeShowTransaction(2);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Manager_ChooseActiveSIM(void) {
+menu_result menu2_Manager_ChooseActiveSIM(void) {
 	merchant_ChangeActiveSIM();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_Connect2TMS(void) {
+menu_result menu2_Connect2TMS(void) {
 	terminal_connectToTms();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeConnectionTypeModem(void) {
+menu_result menu_ChangeConnectionTypeModem(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_MODEM);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeConnectionTypeModem_Shortkey(void) {
+menu_result menu_ChangeConnectionTypeModem_Shortkey(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_MODEM);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeConnectionTypeGPRS(void) {
+menu_result menu_ChangeConnectionTypeGPRS(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_GPRS);
 	RouteSetDefault(GPRS_ROUTE_NUM);
 	beh_ResetStatusBar(); 
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeConnectionTypeGPRS_Shortkey(void) {
+menu_result menu_ChangeConnectionTypeGPRS_Shortkey(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_GPRS);
 	RouteSetDefault(GPRS_ROUTE_NUM);
 	beh_ResetStatusBar();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeConnectionTypeLAN(void) {
+menu_result menu_ChangeConnectionTypeLAN(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_LAN);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeConnectionTypeLAN_Shortkey(void) {
+menu_result menu_ChangeConnectionTypeLAN_Shortkey(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_LAN);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeConnectionTypeWifi(void) {
+menu_result menu_ChangeConnectionTypeWifi(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_WIFI);
 	RouteSetDefault(WIFI_ROUTE_NUM);
 	beh_ResetStatusBar(); 
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeConnectionTypeWifi_Shortkey(void) {
+menu_result menu_ChangeConnectionTypeWifi_Shortkey(void) {
 	merchant_ChangeConnectionType(IDS_MENU2_CONNECTION_TYPE_WIFI);
 	RouteSetDefault(WIFI_ROUTE_NUM);
 	beh_ResetStatusBar();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_ChangeECR_ConnectionTypeLan(void) {
+menu_result menu_ChangeECR_ConnectionTypeLan(void) {
 	merchant_ChangeECR_ConnectionType(IDS_MENU2_CONNECTION_TYPE_LAN);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_ConnectionTypeSerial_USB(void) {
+menu_result menu_ChangeECR_ConnectionTypeSerial_USB(void) {
 	merchant_ChangeECR_ConnectionType(IDS_PRINT_SERIAL_USB);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_ConnectionTypeSerial_RS232(void) {
+menu_result menu_ChangeECR_ConnectionTypeSerial_RS232(void) {
 	merchant_ChangeECR_ConnectionType(IDS_PRINT_SERIAL_RS232);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_EXT_Device_Kiccc(void) {
+menu_result menu_ChangeECR_EXT_Device_Kiccc(void) {
 	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_KICCC);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_EXT_Device_Pand(void) {
+menu_result menu_ChangeECR_EXT_Device_Pand(void) {
 	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_PAND);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_EXT_Device_Saman(void) {
+menu_result menu_ChangeECR_EXT_Device_Saman(void) {
 	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_SAMAN);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_EXT_Device_RAHAN(void) {
+menu_result menu_ChangeECR_EXT_Device_RAHAN(void) {
 	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MF_EXIT;
+		return MENU_STAY;
 	}
 	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_RAHAN);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeECR_EXT_Device_CALC(void) {
+menu_result menu_ChangeECR_EXT_Device_CALC(void) {
 	if (ui_ChangeClaculatorStatus()) {
 		terminalConfig_saveFile();
 	}
 
 	//merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_CALC);
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_terminalConfig_ChangeHdlcTel1(void) {
+menu_result menu_terminalConfig_ChangeHdlcTel1(void) {
 	terminal_terminalConfig_changeHdlcTel1();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeHdlcTel2(void) {
+menu_result menu_ChangeHdlcTel2(void) {
 	terminal_terminalConfig_changeHdlcTel2();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeHdlcNii(void) {
+menu_result menu_ChangeHdlcNii(void) {
 	merchant_ChangeHdlcNii();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeHdlcTone(void) {
+menu_result menu_ChangeHdlcTone(void) {
 	merchant_ChangeHdlcTone();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanHostIp(void) {
+menu_result menu_ChangeLanHostIp(void) {
 	merchant_ChangeLanHostIP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanPortNo(void) {
+menu_result menu_ChangeLanPortNo(void) {
 	merchant_ChangeLanPortNo();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanLocalPortNo(void) {
+menu_result menu_ChangeLanLocalPortNo(void) {
 	merchant_ChangeLanLocalPortNo();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanDHCP(void) {
+menu_result menu_ChangeLanDHCP(void) {
 	merchant_ChangeLanDHCP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_wifi_searchNetworks(void) {
+menu_result menu_wifi_searchNetworks(void) {
 	merchant_WifiSearch();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_wifi_turnOff(void) {
+menu_result menu_wifi_turnOff(void) {
 	merchant_WifiOff();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu2_WifiOn(void) {
+menu_result menu2_WifiOn(void) {
 	merchant_WifiOn();
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_ChangeWifiDHCP(void) {
+menu_result menu_ChangeWifiDHCP(void) {
 	Menu* pMenu;
 
 	merchant_ChangeWifiDHCP();
@@ -3311,29 +3356,29 @@ MenuFunction menu_ChangeWifiDHCP(void) {
 	}
 
 	//merchant_ChangeWifiDHCP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanLocalIp(void) {
+menu_result menu_ChangeLanLocalIp(void) {
 	merchant_ChangeLanLocalIP();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanDefaultGateway(void) {
+menu_result menu_ChangeLanDefaultGateway(void) {
 	merchant_ChangeLanGateway();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_ChangeLanSubnetMask(void) {
+menu_result menu_ChangeLanSubnetMask(void) {
 	merchant_ChangeLanSubnetMask();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Merchant_Reset(void) {
+menu_result menu2_Merchant_Reset(void) {
 	merchant_ResetAppAll();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_merchant_setConfirmationTransactionStatus(void) {
+menu_result menu_merchant_setConfirmationTransactionStatus(void) {
 	ui_changeConfirmationTransactionStatus();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Connect2Management(void) {
+menu_result menu2_Connect2Management(void) {
 	terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 	if (terminalConfig_getSubLengthBusinessId() > 0) {
 		ManagementCenter m = m_managementCenter;//V2.3.61
@@ -3352,9 +3397,9 @@ MenuFunction menu2_Connect2Management(void) {
 		//terminalConfig.menuStatus[8] = 0;
 	}
 	terminalConfig_saveFile();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Get_Multi_Merchant(void) {
+menu_result menu2_Get_Multi_Merchant(void) {
 	if (terminalConfig_getSubLengthBusinessId() > 0) {
 		ManagementCenter m = m_managementCenter;//V2.3.61
 		terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
@@ -3364,7 +3409,7 @@ MenuFunction menu2_Get_Multi_Merchant(void) {
 
 		//terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
 int menu_terminalConfig_changeBusinessId(void) {
 	LOG_MARK(LOG_MOD_TERM_CHG);
@@ -3421,7 +3466,7 @@ int menu_terminalConfig_changeBusinessId(void) {
 			LOG_MARK(LOG_MOD_TERM_CHG);
 			_netConnect2Management = 0;
 			screen_clear();
-			return MF_EXIT;
+			return MENU_STAY;
 		}
 	}
 	else {
@@ -3431,12 +3476,12 @@ int menu_terminalConfig_changeBusinessId(void) {
 			LOG_MARK(LOG_MOD_TERM_CHG);
 			_netConnect2Management = 0;//danger
 			screen_clear();
-			return MF_EXIT;
+			return MENU_STAY;
 		}
 		//if (!(ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, true))) {
 		//	_netConnect2Management = 0;//danger
 		//	screen_clear();
-		//	return MF_EXIT;
+		//	return MENU_STAY;
 		//}
 	}
 	//=============================================================================================================================
@@ -3530,18 +3575,18 @@ int menu_terminalConfig_changeBusinessId(void) {
 
 	////TODO: Uncommnt or comment
 	//screen_clear();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu2_GetTashims(void) {
+menu_result menu2_GetTashims(void) {
 	ManagementCenter m = m_managementCenter;//V2.3.61
 	terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
 	m_managementCenter = m;//V2.3.61
 	//m_managementCenter.updateStatus = false;//V2.3.61
 	terminalConfig_saveFile();//V2.3.61
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_Connect2ManagementCode(void) {
+menu_result menu2_Connect2ManagementCode(void) {
 	if (terminal_loadManagement() == false) {
 		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
 
@@ -3558,75 +3603,75 @@ MenuFunction menu2_Connect2ManagementCode(void) {
 	if (ui_GetManagementCode()) {
 		terminal_saveManagement();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu2_SetBaudrate(void) {
+menu_result menu2_SetBaudrate(void) {
 	if (ui_netSetting_hdlc_changeBaudrate())
 		terminalConfig_saveFile();
 		//terminal_saveManagement();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_reciept_changeMerchantRecieptStatus(void) {	
+menu_result menu_reciept_changeMerchantRecieptStatus(void) {	
 	if (ui_changeAutoMerchantReceipt()) {
 		terminalConfig_saveFile();
 	}
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
 
-MenuFunction menu_reciept_changeCustomerRecieptStatus(void) {
+menu_result menu_reciept_changeCustomerRecieptStatus(void) {
 	if (ui_changeCustomerReceipt()) {
 		terminalConfig_saveFile();
 	}
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_reciept_minumumAmountForPrint(void) {
+menu_result menu_reciept_minumumAmountForPrint(void) {
 	if (ui_changeMinimumAmountForPrint()) {
 		terminalConfig_saveFile();
 	}
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_showBatteryPercentage(void) {
+menu_result menu_showBatteryPercentage(void) {
 	ui_showBatteryPercentage();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_connectToTms(void) {
+menu_result menu_connectToTms(void) {
 	tms_connect(true);
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
 
-MenuFunction menu_reciept_changeBillReceiptStatus(void) {
+menu_result menu_reciept_changeBillReceiptStatus(void) {
 	if (ui_ChangeBillSecReceipte()) {
 		terminalConfig_saveFile();
 	}
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_reciept_changeRecieptPaperHighLight(void) {
+menu_result menu_reciept_changeRecieptPaperHighLight(void) {
 	if (ui_ChangeRecieptPaperHighlight()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_turningBusiness_changeStatus(void) {
+menu_result menu_turningBusiness_changeStatus(void) {
 	if (ui_businessSetting_turningRatings_enable()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_fuelStationBusiness_changeStatus(void) {
+menu_result menu_fuelStationBusiness_changeStatus(void) {
 	if (ui_businessSetting_fuelStation_enable()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_fuel_changeNozzleNumber(void) {
+menu_result menu_fuel_changeNozzleNumber(void) {
 	//if (ui_businessSetting_fuelStation_enable()) {
 	//	terminalConfig_saveFile();
 	//}
@@ -3638,45 +3683,45 @@ MenuFunction menu_fuel_changeNozzleNumber(void) {
 	}
 	
 
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_pinpad_getPinRemotelyStatus(void) {
+menu_result menu_pinpad_getPinRemotelyStatus(void) {
 	if (ui_ChangeGetPinRemotely()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_pinpad_swippingCardStatus(void) {
+menu_result menu_pinpad_swippingCardStatus(void) {
 	if (ui_PinpadCardSwipe()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_pinpad_getSimultaneousPasswordStatus(void) {
+menu_result menu_pinpad_getSimultaneousPasswordStatus(void) {
 	if (ui_PinpadSimulPassword()) {
 		terminalConfig_saveFile();
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_shift_deleteAllShifts(void) {
+menu_result menu_shift_deleteAllShifts(void) {
 	terminal_shifts_resetShiftsReports(false);
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_shift_getReportByDate(void) {
+menu_result menu_shift_getReportByDate(void) {
 	merchant_ShowShiftsbyDate();
-    return MF_EXIT;
+    return MENU_STAY;
 }
 
-MenuFunction menu_shift_getReportByNumber(void) {
+menu_result menu_shift_getReportByNumber(void) {
 	merchant_ShowShiftsbyNumber(0, NULL, NULL);
-    return MF_EXIT;
+    return MENU_STAY;
 }
-MenuFunction menu_ConnectionSettings(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_ConnectionSettings(void) {
+	menu_result res = MENU_STAY;
 	Menu *pConnectionSettings;
 	Menu *pConnectionSettingsTel;
 	Menu *pConnectionSettingsLan;
@@ -3810,12 +3855,12 @@ MenuFunction menu_ConnectionSettings(void) {
 	menu_destroyMenu(pConnectionSettings);
 	return res;
 }
-MenuFunction menu_merchant(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_merchant(void) {
+	menu_result res = MENU_STAY;
 	Menu* merchantMenu;
 	screen_clear();
 	merchantMenu = menu_createI18n(I18N_FA_EN("پذیرنده", "Merchant"), NULL, NULL);
-	if (!merchantMenu) return MF_EXIT;
+	if (!merchantMenu) return MENU_STAY;
 
 	menu_addSubI18n(merchantMenu, I18N_FA_EN("گزارشات", "Reports"), menu_transaction_showReportsMenu, NULL);
 	{
@@ -3912,44 +3957,44 @@ MenuFunction menu_merchant(void) {
 	return res;
 }
 //===============================================================================================================================================
-MenuFunction menu_qr_changeMobileNumber1(void) {
+menu_result menu_qr_changeMobileNumber1(void) {
 	if (ui_Merhant_QR_ChangeMobileNumbers(1))
 		terminalConfig_saveFile();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_qr_changeMobileNumber2(void) {
+menu_result menu_qr_changeMobileNumber2(void) {
 	if (ui_Merhant_QR_ChangeMobileNumbers(2))
 		terminalConfig_saveFile();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_qr_changeGeneratingFactorNumberStatus(void) {
+menu_result menu_qr_changeGeneratingFactorNumberStatus(void) {
 	ui_Merhant_QR_ChangeReceiptKind();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 //===============================================================================================================================================
-MenuFunction menu2_Manager_ecr_ext_device(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu2_Manager_ecr_ext_device(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerECR_EXT_Device;
 	pManagerECR_EXT_Device = menu_createMenu(IDS_EXT_DEVICE, NULL, NULL);
 	{
 		if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_KICCC) {
-			pManagerECR_EXT_Device->subMenuSelectedIndex = 1;
+			pManagerECR_EXT_Device->selected_index = 1;
 		}
 		else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_PAND) {
-			pManagerECR_EXT_Device->subMenuSelectedIndex = 2;
+			pManagerECR_EXT_Device->selected_index = 2;
 		}
 		else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_SAMAN) {
-			pManagerECR_EXT_Device->subMenuSelectedIndex = 3;
+			pManagerECR_EXT_Device->selected_index = 3;
 		}
 		else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_RAHAN) {
-			pManagerECR_EXT_Device->subMenuSelectedIndex = 4;
+			pManagerECR_EXT_Device->selected_index = 4;
 		}
 		//else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-		//	pManagerECR_EXT_Device->subMenuSelectedIndex = 5;
+		//	pManagerECR_EXT_Device->selected_index = 5;
 		//}
 		else {
-			pManagerECR_EXT_Device->subMenuSelectedIndex = 1;
+			pManagerECR_EXT_Device->selected_index = 1;
 		}
 
 		menu_createSubMenu(pManagerECR_EXT_Device, IDS_MENU2_DEVICE_TYPE_KICCC, menu_ChangeECR_EXT_Device_Kiccc, NULL);
@@ -3963,7 +4008,7 @@ MenuFunction menu2_Manager_ecr_ext_device(void) {
 	}
 	return res;
 }
-MenuFunction menu_supporter(void) {
+menu_result menu_supporter(void) {
 	if (strcmp(g_testUnitPassword, testUnitPassword) == 0) {
 		memset(g_testUnitPassword, 0, sizeof(g_testUnitPassword));
 		return menu_test();
@@ -3972,13 +4017,13 @@ MenuFunction menu_supporter(void) {
 		return menu_support();
 	}
 }
-MenuFunction menu_support(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_support(void) {
+	menu_result res = MENU_STAY;
 	Menu* managerMenu;
 
 	screen_clear();
 	managerMenu = menu_createI18n(I18N_FA_EN("پشتیبانی", "Support"), NULL, NULL);
-	if (!managerMenu) return MF_EXIT;
+	if (!managerMenu) return MENU_STAY;
 
 	menu_addSubI18n(managerMenu, I18N_FA_EN("نوع ارتباط",           "Connection Type"),      menu2_Manager_connectionType, NULL);
 	menu_addSubI18n(managerMenu, I18N_FA_EN("تنظیمات ارتباط",       "Connection Settings"),  menu_ConnectionSettings, NULL);
@@ -4033,8 +4078,8 @@ MenuFunction menu_support(void) {
 	return res;
 }
 
-MenuFunction menu_transaction_showReportsMenu(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_transaction_showReportsMenu(void) {
+	menu_result res = MENU_STAY;
 	Menu* reportsManagementMenu = NULL;
 	screen_clear();
 
@@ -4059,8 +4104,8 @@ MenuFunction menu_transaction_showReportsMenu(void) {
 	menu_destroyMenu(reportsManagementMenu);
 	return res;
 }
-MenuFunction menu2_Manager_connectionType_ShortKey(void) {
-	MenuFunction res = MF_EXIT_ALL;
+menu_result menu2_Manager_connectionType_ShortKey(void) {
+	menu_result res = MENU_EXIT_ALL;
 	Menu* connectionTypeMenu = NULL;
 	//===============================================================================================
 	switch (deviceModel) {
@@ -4068,7 +4113,7 @@ MenuFunction menu2_Manager_connectionType_ShortKey(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
+			connectionTypeMenu->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_Shortkey, NULL);
 			{
 				unsigned char sTermInfo[32] = { 0 };
@@ -4087,7 +4132,7 @@ MenuFunction menu2_Manager_connectionType_ShortKey(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = 1;
+			connectionTypeMenu->selected_index = 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_Shortkey, NULL);
 		}
 	}
@@ -4098,13 +4143,13 @@ MenuFunction menu2_Manager_connectionType_ShortKey(void) {
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-				connectionTypeMenu->subMenuSelectedIndex = 1;
+				connectionTypeMenu->selected_index = 1;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-				connectionTypeMenu->subMenuSelectedIndex = 2;
+				connectionTypeMenu->selected_index = 2;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-				connectionTypeMenu->subMenuSelectedIndex = 3;
+				connectionTypeMenu->selected_index = 3;
 			}
 
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_Shortkey, NULL);
@@ -4118,7 +4163,7 @@ MenuFunction menu2_Manager_connectionType_ShortKey(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) ? 2 : 1;
+			connectionTypeMenu->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) ? 2 : 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_MODEM, menu_ChangeConnectionTypeModem_Shortkey, NULL);
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_LAN, menu_ChangeConnectionTypeLAN_Shortkey, NULL);
 		}
@@ -4129,7 +4174,7 @@ MenuFunction menu2_Manager_connectionType_ShortKey(void) {
 	{
 		connectionTypeMenu = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			connectionTypeMenu->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) ? 2 : 1;
+			connectionTypeMenu->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) ? 2 : 1;
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_MODEM, menu_ChangeConnectionTypeModem_Shortkey, NULL);
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_Shortkey, NULL);
 		}
@@ -4140,10 +4185,10 @@ MenuFunction menu2_Manager_connectionType_ShortKey(void) {
 
 	res = ui_ShowMenu(connectionTypeMenu);
 	menu_destroyMenu(connectionTypeMenu);
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu2_Manager_connectionType(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu2_Manager_connectionType(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerConnectionType=NULL;
 	screen_clear();
 
@@ -4152,7 +4197,7 @@ MenuFunction menu2_Manager_connectionType(void) {
 		pManagerConnectionType = menu_createI18n(I18N_FA_EN("نوع ارتباط", "Connection Type"), NULL, NULL);
 		if (pManagerConnectionType) {
 			unsigned char sTermInfo[32] = { 0 };
-			pManagerConnectionType->subMenuSelectedIndex = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
+			pManagerConnectionType->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_addSubI18n(pManagerConnectionType, I18N_FA_EN("سیم‌کارت (GPRS)", "GPRS (SIM)"), menu_ChangeConnectionTypeGPRS, NULL);
 			GetTermInfo(sTermInfo);
 			if (sTermInfo[11] != 0) {
@@ -4167,7 +4212,7 @@ MenuFunction menu2_Manager_connectionType(void) {
 	{
 		pManagerConnectionType = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
-			pManagerConnectionType->subMenuSelectedIndex = 1;
+			pManagerConnectionType->selected_index = 1;
 			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS, NULL);
 		}
 	}
@@ -4178,13 +4223,13 @@ MenuFunction menu2_Manager_connectionType(void) {
 		pManagerConnectionType = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-				pManagerConnectionType->subMenuSelectedIndex = 1;
+				pManagerConnectionType->selected_index = 1;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-				pManagerConnectionType->subMenuSelectedIndex = 2;
+				pManagerConnectionType->selected_index = 2;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-				pManagerConnectionType->subMenuSelectedIndex = 3;
+				pManagerConnectionType->selected_index = 3;
 			}
 
 			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS, NULL);
@@ -4199,13 +4244,13 @@ MenuFunction menu2_Manager_connectionType(void) {
 		pManagerConnectionType = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-				pManagerConnectionType->subMenuSelectedIndex = 2;
+				pManagerConnectionType->selected_index = 2;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-				pManagerConnectionType->subMenuSelectedIndex = 1;
+				pManagerConnectionType->selected_index = 1;
 			}
 			else {
-				pManagerConnectionType->subMenuSelectedIndex = 1;//danger
+				pManagerConnectionType->selected_index = 1;//danger
 			}
 			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_MODEM, menu_ChangeConnectionTypeModem, NULL);
 			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_LAN, menu_ChangeConnectionTypeLAN, NULL);
@@ -4217,13 +4262,13 @@ MenuFunction menu2_Manager_connectionType(void) {
 		pManagerConnectionType = menu_createMenu(IDS_MENU2_CONNECTION_TYPE, NULL, NULL);
 		{
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-				pManagerConnectionType->subMenuSelectedIndex = 2;
+				pManagerConnectionType->selected_index = 2;
 			}
 			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
-				pManagerConnectionType->subMenuSelectedIndex = 1;
+				pManagerConnectionType->selected_index = 1;
 			}
 			else {
-				pManagerConnectionType->subMenuSelectedIndex = 1;//danger
+				pManagerConnectionType->selected_index = 1;//danger
 			}
 			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_MODEM, menu_ChangeConnectionTypeModem, NULL);
 			menu_createSubMenu(pManagerConnectionType, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS, NULL);
@@ -4234,25 +4279,25 @@ MenuFunction menu2_Manager_connectionType(void) {
 	menu_destroyMenu(pManagerConnectionType);
 	return res;
 }
-MenuFunction menu2_Manager_ecr_connectionType(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu2_Manager_ecr_connectionType(void) {
+	menu_result res = MENU_STAY;
 	Menu* pManagerECRConnectionType;
 
 	pManagerECRConnectionType = menu_createMenu(IDS_MENU2_ECR_CONNECTION_TYPE, NULL, NULL);
 	{
 		if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_LAN) {
-			pManagerECRConnectionType->subMenuSelectedIndex = 3;
+			pManagerECRConnectionType->selected_index = 3;
 		}
 		else if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
 			if (terminalConfig.uECRPort == COM_USB) {
-				pManagerECRConnectionType->subMenuSelectedIndex = 1;
+				pManagerECRConnectionType->selected_index = 1;
 			}
 			else {
-				pManagerECRConnectionType->subMenuSelectedIndex = 2;
+				pManagerECRConnectionType->selected_index = 2;
 			}
 		}
 		else {
-			pManagerECRConnectionType->subMenuSelectedIndex = 1;
+			pManagerECRConnectionType->selected_index = 1;
 		}
 		menu_createSubMenu(pManagerECRConnectionType, IDS_PRINT_SERIAL_USB, menu_ChangeECR_ConnectionTypeSerial_USB, NULL);
 		menu_createSubMenu(pManagerECRConnectionType, IDS_PRINT_SERIAL_RS232, menu_ChangeECR_ConnectionTypeSerial_RS232, NULL);
@@ -4265,13 +4310,13 @@ MenuFunction menu2_Manager_ecr_connectionType(void) {
 }
 
 
-MenuFunction menu_shift_getReportCurrentShift(void) {
+menu_result menu_shift_getReportCurrentShift(void) {
 
 	merchant_ShowCurrentShift();
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_shift_getReports(void) {
-	MenuFunction res = MF_EXIT;
+menu_result menu_shift_getReports(void) {
+	menu_result res = MENU_STAY;
 	Menu* shiftsReportsMenu;
 
 	shiftsReportsMenu = menu_createMenu(IDS_SHIFT_REPORT_TYPE, NULL, NULL);
@@ -4286,7 +4331,7 @@ MenuFunction menu_shift_getReports(void) {
 	return res;
 }
 //==================================================================================================
-MenuFunction menu_apn_setApnForMci(void) {
+menu_result menu_apn_setApnForMci(void) {
 	strcpy(terminalConfig.netSetting.gprs.apn, "MCINET");
 	terminalConfig_saveFile();
 
@@ -4294,9 +4339,9 @@ MenuFunction menu_apn_setApnForMci(void) {
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
 	net_cleanup();
 	net_init();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_apn_setApnForMtn(void) {
+menu_result menu_apn_setApnForMtn(void) {
 	strcpy(terminalConfig.netSetting.gprs.apn, "MTNIRANCELL");
 	terminalConfig_saveFile();
 
@@ -4304,9 +4349,9 @@ MenuFunction menu_apn_setApnForMtn(void) {
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
 	net_cleanup();
 	net_init();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_apnsetApnForRightel(void) {
+menu_result menu_apnsetApnForRightel(void) {
 	strcpy(terminalConfig.netSetting.gprs.apn, "RIGHTEL");
 	terminalConfig_saveFile();
 
@@ -4314,19 +4359,19 @@ MenuFunction menu_apnsetApnForRightel(void) {
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
 	net_cleanup();
 	net_init();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_apn_setApnForIranKish(void) {
+menu_result menu_apn_setApnForIranKish(void) {
 	strcpy(terminalConfig.netSetting.gprs.apn, "KICCC");
 	terminalConfig_saveFile();
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
 	net_cleanup();
 	net_init();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_apn_setApnFromUser(void) {
+menu_result menu_apn_setApnFromUser(void) {
 	terminal_changeConnectionAPN();
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 void menu_apn_setApn(void) {
 	Menu* menuForSettingApn = menu_createI18n(I18N_FA_EN("تنظیمات APN", "APN Settings"), NULL, NULL);
@@ -4340,46 +4385,46 @@ void menu_apn_setApn(void) {
 	menu_destroyMenu(menuForSettingApn);
 }
 //market=============================================================================================
-MenuFunction menu_CustomerMarket1(void) {
+menu_result menu_CustomerMarket1(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	memcpy(fixedAmount, projectOfFixedAmounts.amount[0], strlen(projectOfFixedAmounts.amount[0]));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerMarket2(void) {
+menu_result menu_CustomerMarket2(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	memcpy(fixedAmount, projectOfFixedAmounts.amount[1], strlen(projectOfFixedAmounts.amount[1]));
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerMarket3(void) {
+menu_result menu_CustomerMarket3(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	memcpy(fixedAmount, projectOfFixedAmounts.amount[2], strlen(projectOfFixedAmounts.amount[2]));
 
 	
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerMarket4(void) {
+menu_result menu_CustomerMarket4(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	memcpy(fixedAmount, projectOfFixedAmounts.amount[3], strlen(projectOfFixedAmounts.amount[3]));
 
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerMarket5(void) {
+menu_result menu_CustomerMarket5(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	memcpy(fixedAmount, projectOfFixedAmounts.amount[4], strlen(projectOfFixedAmounts.amount[4]));
 
 	
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerMarket0(void) {
+menu_result menu_CustomerMarket0(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	fixedOtherAmount = true;
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 bool menu_fixedAmount(void) {
-	MenuFunction res;
+	menu_result res;
 	Menu* pMenuMarket = 0;
 	int i = 0;
 
@@ -4414,65 +4459,71 @@ bool menu_fixedAmount(void) {
 	menu_destroyMenu(pMenuMarket);
 	return res;
 }
+extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
+extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
+extern GAS_MOVAZE  g_GasMovazeObj;
+extern GAS_SILANDR  g_GasSilandrObj;
+extern OIL_INQUIRY  g_OilInquiryObj;
+
 //Gas==================================================
-MenuFunction menu_CustomerGas_Movaze1(void) {
+menu_result menu_CustomerGas_Movaze1(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[0].id, strlen(g_GasMovazeObj.items[0].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze2(void) {
+menu_result menu_CustomerGas_Movaze2(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[1].id, strlen(g_GasMovazeObj.items[1].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze3(void) {
+menu_result menu_CustomerGas_Movaze3(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[2].id, strlen(g_GasMovazeObj.items[2].id));
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze4(void) {
+menu_result menu_CustomerGas_Movaze4(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[3].id, strlen(g_GasMovazeObj.items[3].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze5(void) {
+menu_result menu_CustomerGas_Movaze5(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[4].id, strlen(g_GasMovazeObj.items[4].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze6(void) {
+menu_result menu_CustomerGas_Movaze6(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[5].id, strlen(g_GasMovazeObj.items[5].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze7(void) {
+menu_result menu_CustomerGas_Movaze7(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[6].id, strlen(g_GasMovazeObj.items[6].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze8(void) {
+menu_result menu_CustomerGas_Movaze8(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[7].id, strlen(g_GasMovazeObj.items[7].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze9(void) {
+menu_result menu_CustomerGas_Movaze9(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[8].id, strlen(g_GasMovazeObj.items[8].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Movaze10(void) {
+menu_result menu_CustomerGas_Movaze10(void) {
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[9].id, strlen(g_GasMovazeObj.items[9].id));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 bool menu_gas_Movaze(void) {
 	bool ret = true;
@@ -4558,95 +4609,95 @@ bool menu_gas_Movaze(void) {
 			}
 		}
 	}
-	MenuFunction res = ui_ShowMenu(pMenuGasMovaze);
+	menu_result res = ui_ShowMenu(pMenuGasMovaze);
 	menu_destroyMenu(pMenuGasMovaze);
-	if (res == MF_EXIT || (res == MF_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut 
+	if (res == MENU_STAY || (res == MENU_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut 
 		ret = false;
 	return ret;
 }
-MenuFunction menu_CustomerGas_Silandr1(void) {
+menu_result menu_CustomerGas_Silandr1(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[0].id, strlen(g_GasSilandrObj.items[0].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[0].kg, strlen(g_GasSilandrObj.items[0].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[0].amount, strlen(g_GasSilandrObj.items[0].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr2(void) {
+menu_result menu_CustomerGas_Silandr2(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[1].id, strlen(g_GasSilandrObj.items[1].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[1].kg, strlen(g_GasSilandrObj.items[1].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[1].amount, strlen(g_GasSilandrObj.items[1].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr3(void) {
+menu_result menu_CustomerGas_Silandr3(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[2].id, strlen(g_GasSilandrObj.items[2].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[2].kg, strlen(g_GasSilandrObj.items[2].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[2].amount, strlen(g_GasSilandrObj.items[2].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr4(void) {
+menu_result menu_CustomerGas_Silandr4(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[3].id, strlen(g_GasSilandrObj.items[3].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[3].kg, strlen(g_GasSilandrObj.items[3].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[3].amount, strlen(g_GasSilandrObj.items[3].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr5(void) {
+menu_result menu_CustomerGas_Silandr5(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[4].id, strlen(g_GasSilandrObj.items[4].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[4].kg, strlen(g_GasSilandrObj.items[4].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[4].amount, strlen(g_GasSilandrObj.items[4].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr6(void) {
+menu_result menu_CustomerGas_Silandr6(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[5].id, strlen(g_GasSilandrObj.items[5].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[5].kg, strlen(g_GasSilandrObj.items[5].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[5].amount, strlen(g_GasSilandrObj.items[5].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr7(void) {
+menu_result menu_CustomerGas_Silandr7(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[6].id, strlen(g_GasSilandrObj.items[6].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[6].kg, strlen(g_GasSilandrObj.items[6].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[6].amount, strlen(g_GasSilandrObj.items[6].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr8(void) {
+menu_result menu_CustomerGas_Silandr8(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[7].id, strlen(g_GasSilandrObj.items[7].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[7].kg, strlen(g_GasSilandrObj.items[7].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[7].amount, strlen(g_GasSilandrObj.items[7].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr9(void) {
+menu_result menu_CustomerGas_Silandr9(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[8].id, strlen(g_GasSilandrObj.items[8].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[8].kg, strlen(g_GasSilandrObj.items[8].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[8].amount, strlen(g_GasSilandrObj.items[8].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_CustomerGas_Silandr10(void) {
+menu_result menu_CustomerGas_Silandr10(void) {
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
 	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[9].id, strlen(g_GasSilandrObj.items[9].id));
 	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[9].kg, strlen(g_GasSilandrObj.items[9].kg));
 	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[9].amount, strlen(g_GasSilandrObj.items[9].amount));
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 bool menu_gas_Silandr(void) {
 	bool ret = true;
-	MenuFunction res;
+	menu_result res;
 	Menu* pMenuGasSilandr;
 	int i = 0;
 
@@ -4696,23 +4747,23 @@ bool menu_gas_Silandr(void) {
 	res = ui_ShowMenu(pMenuGasSilandr);
 	menu_destroyMenu(pMenuGasSilandr);
 
-	if (res == MF_EXIT || (res == MF_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut  
+	if (res == MENU_STAY || (res == MENU_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut  
 		ret = false;
 	return ret;
 }
-MenuFunction menu_Silandri(void) {
+menu_result menu_Silandri(void) {
 	g_nGasSaleType = 1;
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
-MenuFunction menu_Balki(void) {
+menu_result menu_Balki(void) {
 	g_nGasSaleType = 2;
 
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 bool menu_gas_SaleType(void) {
 	bool ret = true;
-	MenuFunction res;
+	menu_result res;
 	Menu* pMenu;
 
 	pMenu = menu_createMenu(ID_GAS_SALE_TYPE, NULL, NULL);
@@ -4722,13 +4773,13 @@ bool menu_gas_SaleType(void) {
 	}
 	res = ui_ShowMenu(pMenu);
 	menu_destroyMenu(pMenu);
-	if (res == MF_EXIT || (res == MF_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut  
+	if (res == MENU_STAY || (res == MENU_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut  
 		ret = false;
 	return ret;
 }
 
 //============================================================================================================
-MenuFunction menu_customer_bakery_getTurnToCustomer() {
+menu_result menu_customer_bakery_getTurnToCustomer() {
 	switch (projectOfBakery.status) {
 	case ALGORITHM_TYPE_IS_EXIST:
 		++projectOfBakery.currentTurn;
@@ -4738,9 +4789,9 @@ MenuFunction menu_customer_bakery_getTurnToCustomer() {
 	case ALGORITHM_TYPE_IS_NOT_EXIST:
 		break;
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_customer_bakery_resetTurning() {
+menu_result menu_customer_bakery_resetTurning() {
 	switch (projectOfBakery.status) {
 	case ALGORITHM_TYPE_IS_EXIST:
 	{
@@ -4758,9 +4809,9 @@ MenuFunction menu_customer_bakery_resetTurning() {
 	}
 	break;
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_merchant_bakery_resetTurning() {
+menu_result menu_merchant_bakery_resetTurning() {
 	switch (projectOfBakery.status) {
 	case ALGORITHM_TYPE_IS_EXIST:
 	{
@@ -4778,11 +4829,11 @@ MenuFunction menu_merchant_bakery_resetTurning() {
 	}
 	screen_clear();
 
-	return MF_EXIT;
+	return MENU_STAY;
 
 }
 //============================================================================================================
-MenuFunction menu_customer_businessTurning_turnToCustomer() {
+menu_result menu_customer_businessTurning_turnToCustomer() {
 	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
 	case true:
 		++terminalConfig.businessSetting.turningRatingsSetting.currentTurn;
@@ -4792,9 +4843,9 @@ MenuFunction menu_customer_businessTurning_turnToCustomer() {
 	case false:
 		break;
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_customer_businessTurning_resetTurning() {
+menu_result menu_customer_businessTurning_resetTurning() {
 	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
 	case true:
 	{
@@ -4812,9 +4863,9 @@ MenuFunction menu_customer_businessTurning_resetTurning() {
 	}
 	break;
 	}
-	return MF_EXIT;
+	return MENU_STAY;
 }
-MenuFunction menu_turningBusiness_resetTurning(void) {
+menu_result menu_turningBusiness_resetTurning(void) {
 	
 	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
 	case true:
@@ -4832,7 +4883,7 @@ MenuFunction menu_turningBusiness_resetTurning(void) {
 	break;
 	}
 	screen_clear();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 bool font_specialDeviceModel() {
 	if (deviceModel == DEVICE_MODEL_S910_MONO) {
@@ -4843,17 +4894,17 @@ bool font_specialDeviceModel() {
 	}
 }
 
-MenuFunction menu_changeSystemDateTime(void) {
+menu_result menu_changeSystemDateTime(void) {
 	//if (ui_setSystemDateTime()) {
 	//	terminalConfig_saveFile();
 	//}
 	LOG_DBG(LOG_MOD_EVENT, "test");
 	eventManagement_detectTimeConnectToConfigurationServer(NULL, "{firstTimeStatus: true}");
-	return MF_EXIT;
+	return MENU_STAY;
 }
 
-MenuFunction menu_showDeveloperVersion(void) {
+menu_result menu_showDeveloperVersion(void) {
 	ui_showDeveloperVersion();
-	return MF_EXIT;
+	return MENU_STAY;
 }
 

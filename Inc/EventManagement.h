@@ -1,7 +1,7 @@
 #ifndef _EVENTMANAGEMENT_H__
 #define _EVENTMANAGEMENT_H__
 //===============================================================================================================================================
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "../Inc/PiccReader.h"
 #include "../Inc/Kahroba.h"
 #include "../Inc/Iso14443.h"

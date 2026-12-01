@@ -1,7 +1,7 @@
 #ifndef _TERMINAL_H__//#ifndef __MERCHANT_H__
 #define _TERMINAL_H__
 //====================================================================================================
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "../Inc/Common.h"
 #include "../Inc/UI.h"
 #include <arabic_farsi_api.h>

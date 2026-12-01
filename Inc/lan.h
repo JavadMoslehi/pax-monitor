@@ -1,6 +1,6 @@
 #ifndef __LAN_H__
 #define __LAN_H__
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 #define LAN_ERR_NO_CHANNEL			-201
 #define LAN_ERR_NO_ETHERNET			-202

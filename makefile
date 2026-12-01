@@ -31,7 +31,7 @@ GCCLIB    = -L. -L$(GCCDIR)\lib
 LOCSRC    = 
 LOCOBJ    = .\obj_Sxx
 #LOCINC    = -I. -I$(SDKDIRECTORY)\include
-LOCINC    = -I. -I.\Inc -I$(SDKDIRECTORY)\include
+LOCINC    = -I. -I.\Inc -I$(SDKDIRECTORY)\include -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include
 POSLIBDIR = $(SDKDIRECTORY)\postype\Sxx
 POSLIB    = s80api
 
@@ -50,6 +50,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\AppMain.o \
             $(LOCOBJ)\EventManagement.o \
             $(LOCOBJ)\Bitmap.o \
+            $(LOCOBJ)\Font.o \
             $(LOCOBJ)\FontManagement.o \
             $(LOCOBJ)\Comm.o \
             $(LOCOBJ)\Common.o \
@@ -107,8 +108,11 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\IntervalDateTime.o \
             $(LOCOBJ)\Debug.o \
             $(LOCOBJ)\TmsCommunicationParameters.o \
+            $(LOCOBJ)\hps_bcd.o \
             $(LOCOBJ)\hps_containers.o \
+            $(LOCOBJ)\hps_datetime.o \
             $(LOCOBJ)\hps_log.o \
+            $(LOCOBJ)\hps_menu.o \
             $(LOCOBJ)\hps_mempool.o \
             $(LOCOBJ)\Language.o \
             $(LOCOBJ)\iso8583_engine.o \
@@ -140,6 +144,8 @@ $(LOCOBJ)\EventManagement.o: ".\Src\EventManagement.c"
         $(GCC) ".\Src\EventManagement.c" -o "$(LOCOBJ)\EventManagement.o"
 $(LOCOBJ)\Bitmap.o: ".\Src\Bitmap.c"
         $(GCC) ".\Src\Bitmap.c" -o "$(LOCOBJ)\Bitmap.o"
+$(LOCOBJ)\Font.o: ".\Src\Font.c"
+        $(GCC) ".\Src\Font.c" -o "$(LOCOBJ)\Font.o"
 $(LOCOBJ)\FontManagement.o: ".\Src\FontManagement.c"
         $(GCC) ".\Src\FontManagement.c" -o "$(LOCOBJ)\FontManagement.o"
 $(LOCOBJ)\Comm.o: ".\Src\Comm.c"
@@ -256,10 +262,16 @@ $(LOCOBJ)\TmsCommunicationParameters.o: ".\Src\TmsCommunicationParameters.c"
         $(GCC) ".\Src\TmsCommunicationParameters.c" -o "$(LOCOBJ)\TmsCommunicationParameters.o"
 
 
+$(LOCOBJ)\hps_bcd.o: ".\Src\hps\hps_bcd.c"
+	$(GCC_CORE) ".\Src\hps\hps_bcd.c" -o "$(LOCOBJ)\hps_bcd.o"
 $(LOCOBJ)\hps_containers.o: ".\Src\hps\hps_containers.c"
 	$(GCC_CORE) ".\Src\hps\hps_containers.c" -o "$(LOCOBJ)\hps_containers.o"
+$(LOCOBJ)\hps_datetime.o: ".\Src\hps\hps_datetime.c"
+	$(GCC_CORE) ".\Src\hps\hps_datetime.c" -o "$(LOCOBJ)\hps_datetime.o"
 $(LOCOBJ)\hps_log.o: ".\Src\hps\hps_log.c"
 	$(GCC_CORE) ".\Src\hps\hps_log.c" -o "$(LOCOBJ)\hps_log.o"
+$(LOCOBJ)\hps_menu.o: ".\Src\hps\hps_menu.c"
+	$(GCC_CORE) ".\Src\hps\hps_menu.c" -o "$(LOCOBJ)\hps_menu.o"
 $(LOCOBJ)\hps_mempool.o: ".\Src\hps\hps_mempool.c"
 	$(GCC_CORE) ".\Src\hps\hps_mempool.c" -o "$(LOCOBJ)\hps_mempool.o"
 $(LOCOBJ)\Language.o: ".\Src\Language.c"

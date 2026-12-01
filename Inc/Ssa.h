@@ -2,7 +2,7 @@
 #ifndef __SSA_H__
 #define __SSA_H__
 
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 unsigned long hSsa;
 

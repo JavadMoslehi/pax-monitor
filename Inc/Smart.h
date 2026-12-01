@@ -1,6 +1,20 @@
 #ifndef _SMART_H
 #define _SMART_H
 
+#include "PrimitiveTypes.h"
+#include "Timer.h"
+
+#define SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE                      0
+#define SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE                          2
+#define SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE                        0
+#define SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE                            1
+#define SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS   0
+#define SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS       1
+
+typedef struct {
+    Timer timer;
+} PinpadSetting;
+
 #include "../Inc/Common.h"
 
 // ICC Send command 

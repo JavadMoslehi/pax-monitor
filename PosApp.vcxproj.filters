@@ -104,6 +104,9 @@
     <ClCompile Include="Src\FileManagement.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Font.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\FontManagement.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -251,6 +254,9 @@
     <ClCompile Include="Src\ecd\ecd_transaction_dto.c">
       <Filter>Source Files\ecd</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\hps_datetime.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\hps_containers.c">
       <Filter>Source Files\hps</Filter>
     </ClCompile>
@@ -281,6 +287,12 @@
     <ClCompile Include="Src\wl.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\hps_bcd.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_menu.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Inc\BarcodePrint.h">
@@ -310,7 +322,16 @@
     <ClInclude Include="Inc\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\CommonTypes.h">
+    <ClInclude Include="Inc\PrimitiveTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\MenuTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\ProjectTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\TransactionTypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\CommunicationPort.h">
@@ -359,6 +380,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\FileManagement.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\Font.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\FontManagement.h">
@@ -517,6 +541,12 @@
     <ClInclude Include="Inc\hps\hps_common.h">
       <Filter>Header Files\hps</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\hps\hps_color.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_datetime.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\hps\hps_containers.h">
       <Filter>Header Files\hps</Filter>
     </ClInclude>
@@ -579,6 +609,12 @@
     </ClInclude>
     <ClInclude Include="Inc\zoombmp.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_bcd.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_menu.h">
+      <Filter>Header Files\hps</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

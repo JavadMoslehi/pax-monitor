@@ -1,4 +1,7 @@
 
+#include "../Inc/Common.h"
+#include "../Inc/ECR.h"
+#include "../Inc/Display.h"
 #include "../Inc/net.h"
 //======================================================================================================
 
@@ -471,7 +474,7 @@ int net_preconnect_1(bool bChangeConnection) {
 		int fRet = -1;
 		RouteSetDefault(WIFI_ROUTE_NUM);//danger
 		fRet = wifi_isEstablishedNetwork();
-		if (fRet <= 0) {
+		if (fRet != SUCCESSFULL) {
 			LOG_DBG(LOG_MOD_NET, "net_preconnect() 12");
 			if (wifi_initializeWifi(false, false) == 0) {
 				LOG_DBG(LOG_MOD_NET, "net_preconnect() 13");
@@ -786,7 +789,7 @@ int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
 	}
 	LOG_INFO(LOG_MOD_NET, "TCP connecting to %s:%u (bindLan=%d)", ip, (unsigned int)port, bindLanIf ? 1 : 0);
 	memset(&saddr, 0, sizeof(saddr));
-	if ((ret = SockAddrSet(&saddr, (char*)ip, (short)port)) != 0) {
+	if ((ret = SockAddrSet(&saddr, (char*)ip, (unsigned short)port)) != 0) {
 		LOG_ERR(LOG_MOD_NET, "SockAddrSet failed: ret=%d", ret);
 		return ret;
 	}
@@ -796,11 +799,19 @@ int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
 	}
 	if (bindLanIf) {
 		if ((ret = Netioctl(_netSock, CMD_IF_SET, 0)) < 0) {
-			LOG_ERR(LOG_MOD_NET, "Netioctl(CMD_IF_SET) failed: ret=%d", ret);
+			LOG_ERR(LOG_MOD_NET, "Netioctl(CMD_IF_SET, 0) failed: ret=%d", ret);
 			NetCloseSocket(_netSock);
 			_netSock = -1;
 			return ret;
 		}
+	} else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
+		char wIp[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
+		int rRoute = RouteSetDefault(WIFI_ROUTE_NUM);
+		int rDev = NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
+		int rPingGw = (wGw[0] != '\0') ? NetPing(wGw, 3000, 32) : -99;
+		int rPingSrv = NetPing((char*)ip, 3000, 32);
+		LOG_INFO(LOG_MOD_WIFI, "WiFi net: route=%d dev=%d ip=%s gw=%s pingGw=%d pingSrv=%d",
+		         rRoute, rDev, wIp, wGw, rPingGw, rPingSrv);
 	}
 	ret = NetConnect(_netSock, &saddr, sizeof(saddr));
 	if (ret != 0) {
@@ -817,20 +828,86 @@ int net_connectTcp(const char* ip, unsigned short port, bool bindLanIf) {
 	return 0;
 }
 
+int net_connectSsl(const char* ip, unsigned short port, bool initSsl) {
+	int sret;
+	if (!ip || ip[0] == '\0' || port == 0) {
+		LOG_ERR(LOG_MOD_SSL, "SSL invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
+		return -1;
+	}
+	if (initSsl) {
+		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
+		ssl_Init();
+	}
+	LOG_INFO(LOG_MOD_SSL, "SSL connecting to %s:%u", ip, (unsigned int)port);
+	sret = ssl_Connect((char*)ip, (short)port);
+	if (sret < 0) {
+		LOG_ERR(LOG_MOD_SSL, "ssl_Connect(%s:%u) failed: ret=%d", ip, (unsigned int)port, sret);
+		return -1;
+	}
+	LOG_INFO(LOG_MOD_SSL, "SSL connected OK (handle=%d)", handleOfSslSocket);
+	return 0;
+}
+
 int net_connectEndpoint(const char* ip, unsigned short port, NetTransportProto proto,
                         bool bindLanIf, bool initSsl) {
 	LOG_INFO(LOG_MOD_NET, "Endpoint %s:%u proto=%s", ip ? ip : "", (unsigned int)port,
 	         (proto == NET_PROTO_SSL) ? "SSL" : "TCP");
 	if (proto == NET_PROTO_SSL) {
-		if (initSsl) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
-			ssl_Init();
-		}
-		int sret = ssl_Connect((char*)ip, (short)port);
-		if (sret < 0) LOG_ERR(LOG_MOD_SSL, "ssl_Connect failed: ret=%d", sret);
-		return (sret < 0) ? -1 : 0;
+		return net_connectSsl(ip, port, initSsl);
 	}
 	return net_connectTcp(ip, port, bindLanIf);
+}
+
+int net_sendRaw(int sock, NetTransportProto proto, const unsigned char* data, int len) {
+	int sent = 0;
+	if (!data || len <= 0) {
+		return -1;
+	}
+	if (proto == NET_PROTO_SSL) {
+		int r = ssl_Send((char*)data, len);
+		if (r < 0) {
+			LOG_ERR(LOG_MOD_SSL, "ssl_Send failed: ret=%d len=%d", r, len);
+			return r;
+		}
+		return len;
+	}
+	while (sent < len) {
+		int r = NetSend(sock, (char*)(data + sent), len - sent, 0);
+		if (r <= 0) {
+			LOG_ERR(LOG_MOD_NET, "NetSend failed: r=%d sent=%d/%d", r, sent, len);
+			return (r < 0) ? r : -1;
+		}
+		sent += r;
+	}
+	return sent;
+}
+
+int net_recvRaw(int sock, NetTransportProto proto, unsigned char* buf, int maxBuf) {
+	if (!buf || maxBuf <= 0) {
+		return -1;
+	}
+	if (proto == NET_PROTO_SSL) {
+		return ssl_Recv((char*)buf, maxBuf);
+	}
+	return NetRecv(sock, (char*)buf, maxBuf, 0);
+}
+
+int net_sendFramed(int sock, NetTransportProto proto, const unsigned char* payload, int payloadLen) {
+	unsigned char frame[1024];
+	int totalLen = payloadLen + 2;
+	if (!payload || payloadLen <= 0 || totalLen > (int)sizeof(frame)) {
+		LOG_ERR(LOG_MOD_NET, "Invalid framed send len=%d", payloadLen);
+		return -1;
+	}
+	frame[0] = (unsigned char)((payloadLen >> 8) & 0xFF);
+	frame[1] = (unsigned char)(payloadLen & 0xFF);
+	memcpy(frame + 2, payload, (size_t)payloadLen);
+	if (net_sendRaw(sock, proto, frame, totalLen) < 0) {
+		return -1;
+	}
+	LOG_INFO(LOG_MOD_NET, "%s send framed OK: %d bytes (payload=%d)",
+	         (proto == NET_PROTO_SSL) ? "SSL" : "TCP", totalLen, payloadLen);
+	return totalLen;
 }
 
 int net_recvFramedTcp(int sock, unsigned char* buf, int maxBuf) {
@@ -838,6 +915,9 @@ int net_recvFramedTcp(int sock, unsigned char* buf, int maxBuf) {
 	int r;
 	int expected;
 
+	if (!buf || maxBuf < 3) {
+		return -1;
+	}
 	while (got < 2) {
 		r = NetRecv(sock, (char*)(buf + got), 2 - got, 0);
 		if (r <= 0) {
@@ -861,6 +941,18 @@ int net_recvFramedTcp(int sock, unsigned char* buf, int maxBuf) {
 	}
 	LOG_INFO(LOG_MOD_NET, "TCP recv framed OK: %d bytes (payload=%d)", got, expected);
 	return got;
+}
+
+int net_recvFramed(int sock, NetTransportProto proto, unsigned char* buf, int maxBuf) {
+	if (proto == NET_PROTO_SSL) {
+		int r = ssl_Recv((char*)buf, maxBuf);
+		if (r < 0) {
+			LOG_ERR(LOG_MOD_SSL, "SSL recv framed failed: ret=%d", r);
+			return r;
+		}
+		return r;
+	}
+	return net_recvFramedTcp(sock, buf, maxBuf);
 }
 
 int eth_send(Transaction* pti, int flag_ShowTitle) {
@@ -1489,3 +1581,53 @@ int net_LanCheck(void) {
 	return true;
 }
 
+/* ==========================================================================
+ * Generic network_i vtable adapter (TCP + SSL, zero Transaction dependency)
+ * ========================================================================== */
+static int32_t net_if_init(void)                      { return (int32_t)net_init(); }
+static int32_t net_if_preconnect(bool allow_fallback) { return (int32_t)net_preconnect(allow_fallback); }
+static int32_t net_if_connect(void)                   { return (int32_t)net_connect(); }
+static void    net_if_disconnect(void)                { net_disconnect(); }
+static void    net_if_cleanup(void)                   { net_cleanup(); }
+
+static int32_t net_if_connect_tcp(const char *ip, uint16_t port, bool bind_lan) {
+    return (int32_t)net_connectTcp(ip, (unsigned short)port, bind_lan);
+}
+static int32_t net_if_connect_ssl(const char *ip, uint16_t port, bool init_ssl) {
+    return (int32_t)net_connectSsl(ip, (unsigned short)port, init_ssl);
+}
+static int32_t net_if_connect_endpoint(const char *ip, uint16_t port, NetTransportProto proto,
+                                       bool bind_lan, bool init_ssl) {
+    return (int32_t)net_connectEndpoint(ip, (unsigned short)port, proto, bind_lan, init_ssl);
+}
+static int32_t net_if_send_raw(net_socket_t sock, NetTransportProto proto, const uint8_t *data, int32_t len) {
+    return (int32_t)net_sendRaw((int)sock, proto, (const unsigned char *)data, (int)len);
+}
+static int32_t net_if_recv_raw(net_socket_t sock, NetTransportProto proto, uint8_t *buf, int32_t max_buf) {
+    return (int32_t)net_recvRaw((int)sock, proto, (unsigned char *)buf, (int)max_buf);
+}
+static int32_t net_if_send_framed(net_socket_t sock, NetTransportProto proto, const uint8_t *payload, int32_t len) {
+    return (int32_t)net_sendFramed((int)sock, proto, (const unsigned char *)payload, (int)len);
+}
+static int32_t net_if_recv_framed(net_socket_t sock, NetTransportProto proto, uint8_t *buf, int32_t max_buf) {
+    return (int32_t)net_recvFramed((int)sock, proto, (unsigned char *)buf, (int)max_buf);
+}
+
+static const network_i s_network_iface = {
+    net_if_init,
+    net_if_preconnect,
+    net_if_connect,
+    net_if_disconnect,
+    net_if_cleanup,
+    net_if_connect_tcp,
+    net_if_connect_ssl,
+    net_if_connect_endpoint,
+    net_if_send_raw,
+    net_if_recv_raw,
+    net_if_send_framed,
+    net_if_recv_framed
+};
+
+const network_i *network_get_interface(void) {
+    return &s_network_iface;
+}

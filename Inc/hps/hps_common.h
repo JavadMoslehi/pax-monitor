@@ -4,11 +4,14 @@
 /*
  * hps_common.h -- High Performance & Security (HPS) portable C foundation.
  * Standards : Strict ISO C89/C90 through C23, and C++98 through C++23.
- * Properties: Zero heap allocation, zero VLA, zero SDK/domain coupling.
+ * Properties: Zero heap allocation, zero VLA, zero SDK/libc header coupling.
  */
 
 #include <stddef.h>
 
+/* ==========================================================================
+ * 1. Portable Boolean (C89..C23 & C++98..C++23)
+ * ========================================================================== */
 #if defined(__cplusplus)
   /* C++ provides native bool, true, false */
 #elif !defined(__bool_true_false_are_defined) && !defined(bool)
@@ -28,11 +31,184 @@
 #  endif
 #endif
 
+/* ==========================================================================
+ * 2. Portable Fixed-Width Integers (C89..C23 & C++98..C++23, freestanding)
+ * ========================================================================== */
+#if !defined(_STDINT_H) && !defined(_STDINT_H_) && !defined(__stdint_h) && \
+    !defined(_MSC_STDINT_H_DEFINED) && !defined(HPS_STDINT_DEFINED)
+#  define HPS_STDINT_DEFINED 1
+
+#  if (defined(__cplusplus) && (__cplusplus >= 201103L)) || \
+      (defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && !defined(__arm__)) || \
+      (defined(_MSC_VER) && (_MSC_VER >= 1600))
+#    include <stdint.h>
+#  else
+     /* 8-bit exact-width */
+#    if defined(__INT8_TYPE__) && defined(__UINT8_TYPE__)
+       typedef __INT8_TYPE__   int8_t;
+       typedef __UINT8_TYPE__  uint8_t;
+#    else
+       typedef signed char     int8_t;
+       typedef unsigned char   uint8_t;
+#    endif
+
+     /* 16-bit exact-width */
+#    if defined(__INT16_TYPE__) && defined(__UINT16_TYPE__)
+       typedef __INT16_TYPE__  int16_t;
+       typedef __UINT16_TYPE__ uint16_t;
+#    elif defined(__SHRT_MAX__) && (__SHRT_MAX__ != 32767)
+       typedef signed int      int16_t;
+       typedef unsigned int    uint16_t;
+#    else
+       typedef signed short    int16_t;
+       typedef unsigned short  uint16_t;
+#    endif
+
+     /* 32-bit exact-width */
+#    if defined(__INT32_TYPE__) && defined(__UINT32_TYPE__)
+       typedef __INT32_TYPE__  int32_t;
+       typedef __UINT32_TYPE__ uint32_t;
+#    elif defined(__INT_MAX__) && (__INT_MAX__ == 32767)
+       typedef signed long     int32_t;
+       typedef unsigned long   uint32_t;
+#    else
+       typedef signed int      int32_t;
+       typedef unsigned int    uint32_t;
+#    endif
+
+     /* 64-bit exact-width */
+#    if defined(__INT64_TYPE__) && defined(__UINT64_TYPE__)
+       typedef __INT64_TYPE__  int64_t;
+       typedef __UINT64_TYPE__ uint64_t;
+#    elif defined(_MSC_VER)
+       typedef signed __int64   int64_t;
+       typedef unsigned __int64 uint64_t;
+#    elif (defined(__LONG_MAX__) && (__LONG_MAX__ > 2147483647L)) || defined(__LP64__)
+       typedef signed long     int64_t;
+       typedef unsigned long   uint64_t;
+#    else
+#      if defined(__GNUC__) || defined(__clang__)
+         __extension__ typedef signed long long   int64_t;
+         __extension__ typedef unsigned long long uint64_t;
+#      else
+         typedef signed long long   int64_t;
+         typedef unsigned long long uint64_t;
+#      endif
+#    endif
+
+     /* Minimum-width & fast types */
+     typedef int8_t   int_least8_t;
+     typedef uint8_t  uint_least8_t;
+     typedef int16_t  int_least16_t;
+     typedef uint16_t uint_least16_t;
+     typedef int32_t  int_least32_t;
+     typedef uint32_t uint_least32_t;
+     typedef int64_t  int_least64_t;
+     typedef uint64_t uint_least64_t;
+
+     typedef int8_t   int_fast8_t;
+     typedef uint8_t  uint_fast8_t;
+     typedef int32_t  int_fast16_t;
+     typedef uint32_t uint_fast16_t;
+     typedef int32_t  int_fast32_t;
+     typedef uint32_t uint_fast32_t;
+     typedef int64_t  int_fast64_t;
+     typedef uint64_t uint_fast64_t;
+
+     /* Pointer-sized & max-width integer types */
+#    if defined(__INTPTR_TYPE__) && defined(__UINTPTR_TYPE__)
+       typedef __INTPTR_TYPE__  intptr_t;
+       typedef __UINTPTR_TYPE__ uintptr_t;
+#    elif defined(_WIN64) || defined(__LP64__) || defined(__x86_64__) || defined(__aarch64__)
+       typedef int64_t          intptr_t;
+       typedef uint64_t         uintptr_t;
+#    else
+       typedef int32_t          intptr_t;
+       typedef uint32_t         uintptr_t;
+#    endif
+
+     typedef int64_t  intmax_t;
+     typedef uint64_t uintmax_t;
+
+     /* Exact-width limit macros (strict C89 & C++98 safe) */
+#    ifndef INT8_MIN
+#      define INT8_MIN   (-128)
+#    endif
+#    ifndef INT8_MAX
+#      define INT8_MAX   127
+#    endif
+#    ifndef UINT8_MAX
+#      define UINT8_MAX  255u
+#    endif
+#    ifndef INT16_MIN
+#      define INT16_MIN  (-32768)
+#    endif
+#    ifndef INT16_MAX
+#      define INT16_MAX  32767
+#    endif
+#    ifndef UINT16_MAX
+#      define UINT16_MAX 65535u
+#    endif
+#    ifndef INT32_MIN
+#      define INT32_MIN  (-2147483647 - 1)
+#    endif
+#    ifndef INT32_MAX
+#      define INT32_MAX  2147483647
+#    endif
+#    ifndef UINT32_MAX
+#      define UINT32_MAX 4294967295u
+#    endif
+#    ifndef UINT64_MAX
+#      define UINT64_MAX (~(uint64_t)0u)
+#    endif
+#    ifndef INT64_MAX
+#      define INT64_MAX  ((int64_t)(UINT64_MAX >> 1))
+#    endif
+#    ifndef INT64_MIN
+#      define INT64_MIN  (-INT64_MAX - 1)
+#    endif
+
+     /* Integer constant macros */
+#    ifndef INT8_C
+#      define INT8_C(v)   (v)
+#    endif
+#    ifndef UINT8_C
+#      define UINT8_C(v)  (v ## U)
+#    endif
+#    ifndef INT16_C
+#      define INT16_C(v)  (v)
+#    endif
+#    ifndef UINT16_C
+#      define UINT16_C(v) (v ## U)
+#    endif
+#    ifndef INT32_C
+#      define INT32_C(v)  (v)
+#    endif
+#    ifndef UINT32_C
+#      define UINT32_C(v) (v ## U)
+#    endif
+#    ifndef INT64_C
+#      if defined(_MSC_VER)
+#        define INT64_C(v)  (v ## i64)
+#        define UINT64_C(v) (v ## ui64)
+#      elif (defined(__LONG_MAX__) && (__LONG_MAX__ > 2147483647L)) || defined(__LP64__)
+#        define INT64_C(v)  (v ## L)
+#        define UINT64_C(v) (v ## UL)
+#      else
+#        define INT64_C(v)  ((int64_t)(v))
+#        define UINT64_C(v) ((uint64_t)(v))
+#      endif
+#    endif
+#  endif
+#endif /* HPS_STDINT_DEFINED */
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* ---- Portable static inline, restrict & zero-init -------------------- */
+/* ==========================================================================
+ * 3. Compiler Dialect & Compile-Time Assertions
+ * ========================================================================== */
 #ifndef HPS_STATIC_INLINE
 #  if defined(__cplusplus) || (defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L))
 #    define HPS_STATIC_INLINE static inline
@@ -61,7 +237,6 @@ extern "C" {
 #  define HPS_ZERO_INIT_  { 0 }
 #endif
 
-/* ---- Portable packed qualifiers (for binary persistence layouts) ----- */
 #if defined(__GNUC__) || defined(__clang__)
 #  define HPS_PACKED_PREFIX
 #  define HPS_PACKED_SUFFIX __attribute__((__packed__))
@@ -76,7 +251,6 @@ extern "C" {
 #  define HPS_PACKED_SUFFIX
 #endif
 
-/* ---- Compile-time assertions (C89..C23 & C++) ------------------------ */
 #if defined(__cplusplus) && (__cplusplus >= 201103L)
 #  define HPS_STATIC_ASSERT(name_, cond_) static_assert((cond_), #name_)
 #elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
@@ -86,12 +260,22 @@ extern "C" {
        typedef char hps_static_assert_##name_[(cond_) ? 1 : -1]
 #endif
 
-HPS_STATIC_ASSERT(hps_bool_is_1_byte, sizeof(bool) == 1u);
+HPS_STATIC_ASSERT(hps_bool_is_1_byte,   sizeof(bool) == 1u);
+HPS_STATIC_ASSERT(hps_i8_is_1_byte,     sizeof(int8_t) == 1u);
+HPS_STATIC_ASSERT(hps_u8_is_1_byte,     sizeof(uint8_t) == 1u);
+HPS_STATIC_ASSERT(hps_i16_is_2_bytes,   sizeof(int16_t) == 2u);
+HPS_STATIC_ASSERT(hps_u16_is_2_bytes,   sizeof(uint16_t) == 2u);
+HPS_STATIC_ASSERT(hps_i32_is_4_bytes,   sizeof(int32_t) == 4u);
+HPS_STATIC_ASSERT(hps_u32_is_4_bytes,   sizeof(uint32_t) == 4u);
+HPS_STATIC_ASSERT(hps_i64_is_8_bytes,   sizeof(int64_t) == 8u);
+HPS_STATIC_ASSERT(hps_u64_is_8_bytes,   sizeof(uint64_t) == 8u);
+HPS_STATIC_ASSERT(hps_uptr_matches_ptr, sizeof(uintptr_t) == sizeof(void *));
 
-/* Compile-time array element count */
+/* ==========================================================================
+ * 4. Bounds Helpers, Status Codes & Non-Owning Views
+ * ========================================================================== */
 #define HPS_ARR_LEN(arr_) (sizeof(arr_) / sizeof((arr_)[0]))
 
-/* Hard sanity limits (override with -D if a project needs larger bounds) */
 #ifndef HPS_STR_MAX_CAP
 #  define HPS_STR_MAX_CAP   4095u
 #endif
@@ -99,14 +283,12 @@ HPS_STATIC_ASSERT(hps_bool_is_1_byte, sizeof(bool) == 1u);
 #  define HPS_VEC_MAX_CAP   8192u
 #endif
 
-/* Compile-time capacity & literal-fit validators (zero runtime cost) */
 #define HPS_CT_CHECK_(cond_) (sizeof(char[(cond_) ? 1 : -1]))
 #define HPS_CHECKED_CAP_(cap_, max_) \
     ((cap_) + 0u * HPS_CT_CHECK_(((cap_) > 0) && ((cap_) <= (max_))))
 #define HPS_STR_LIT_CHECK_(cap_, lit_) \
     ((cap_) + 0u * HPS_CT_CHECK_(((cap_) > 0) && ((cap_) <= HPS_STR_MAX_CAP) && ((sizeof(lit_) - 1u) <= (size_t)(cap_))))
 
-/* ---- Unified status codes (no _t suffix: hps_ namespace is unique) --- */
 typedef enum hps_status_e {
     HPS_OK = 0,
     HPS_ERR_NULL_ARG,
@@ -120,18 +302,16 @@ typedef enum hps_status_e {
 
 #define HPS_NPOS ((size_t)-1)
 
-/* Non-owning read-only views (zero-copy interop across any container size) */
 typedef struct hps_str_view_s {
     const char *data;
     size_t      length;
 } hps_str_view;
 
 typedef struct hps_bytes_view_s {
-    const unsigned char *data;
-    size_t               length;
+    const uint8_t *data;
+    size_t         length;
 } hps_bytes_view;
 
-/* C89/C99/C++ safe view constructors */
 HPS_STATIC_INLINE hps_str_view hps_str_view_make(const char *data, size_t length) {
     hps_str_view v;
     v.data   = data ? data : "";
@@ -139,7 +319,7 @@ HPS_STATIC_INLINE hps_str_view hps_str_view_make(const char *data, size_t length
     return v;
 }
 
-HPS_STATIC_INLINE hps_bytes_view hps_bytes_view_make(const unsigned char *data, size_t length) {
+HPS_STATIC_INLINE hps_bytes_view hps_bytes_view_make(const uint8_t *data, size_t length) {
     hps_bytes_view v;
     v.data   = data;
     v.length = data ? length : 0u;
@@ -150,7 +330,6 @@ HPS_STATIC_INLINE hps_bytes_view hps_bytes_view_make(const unsigned char *data, 
 #  define HPS_STR_VIEW_LIT(lit_) ((hps_str_view){ .data = (lit_), .length = sizeof(lit_) - 1u })
 #endif
 
-/* Volatile memory wipe (prevents dead-store elimination on sensitive data) */
 void hps_secure_zero(void *ptr, size_t len);
 
 #ifdef __cplusplus

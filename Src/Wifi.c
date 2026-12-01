@@ -1,732 +1,521 @@
+#include "../Inc/Common.h"
 #include "../Inc/Wifi.h"
-//==================================================================================================
-int wifi_openWifiModule() {
-	return WifiOpen();
+
+/* ==========================================================================
+ * 1. Low-Level PAX Wi-Fi Module Wrappers
+ * ========================================================================== */
+
+int wifi_openWifiModule(void) {
+    return WifiOpen();
 }
-int wifi_closeWifiModule() {
-	return WifiClose();
+
+int wifi_closeWifiModule(void) {
+    return WifiClose();
 }
 
-int wifi_scan(WifiInformation* outputWifiInformation, int numberOfWifiInformation) {
-	return WifiScan(outputWifiInformation, numberOfWifiInformation);
+int wifi_scan(WifiInformation *outputWifiInformation, int numberOfWifiInformation) {
+    return WifiScan(outputWifiInformation, numberOfWifiInformation);
 }
-int wifi_connectToWifiInformation(WifiInformation* wifiInformation, WifiParameter* wifiParameter) {
-	return WifiConnect(wifiInformation, wifiParameter);
+
+int wifi_connectToWifiInformation(WifiInformation *wifiInformation, WifiParameter *wifiParameter) {
+    return WifiConnect(wifiInformation, wifiParameter);
 }
-int wifi_getCurrentStatusOfWifiInformation(WifiInformation* outputWifiInformation) {
-	return WifiCheck(outputWifiInformation);
+
+int wifi_getCurrentStatusOfWifiInformation(WifiInformation *outputWifiInformation) {
+    return WifiCheck(outputWifiInformation);
 }
-int wifi_disConnectFromCurrentWifiInformation() {
-	return WifiDisconnect();
+
+int wifi_disConnectFromCurrentWifiInformation(void) {
+    return WifiDisconnect();
 }
-//==================================================================================================
 
+int wifi_copyIPAddressFormatForWifi(unsigned char *destinationIpAddress, unsigned char *sourceIpAddress) {
+    int i;
+    int j = 0;
+    int count = 0;
+    unsigned char tmp[4];
 
+    if (!destinationIpAddress || !sourceIpAddress) {
+        return FAIL;
+    }
 
-//===================================================================================================
-int wifi_copyIPAddressFormatForWifi(unsigned char* destinationIpAddress, unsigned char* sourceIpAddress) {
-	unsigned char ip[3] = { 0 };
-
-	memset(ip, 0, sizeof(ip));
-	memcpy(ip, sourceIpAddress, 3);
-	destinationIpAddress[0] = atoi(ip);
-
-	memset(ip, 0, sizeof(ip));
-	memcpy(ip, sourceIpAddress + 4, 3);
-	destinationIpAddress[1] = atoi(ip);
-
-	memset(ip, 0, sizeof(ip));
-	memcpy(ip, sourceIpAddress + 8, 3);
-	destinationIpAddress[2] = atoi(ip);
-
-	memset(ip, 0, sizeof(ip));
-	memcpy(ip, sourceIpAddress + 12, 3);
-	destinationIpAddress[3] = atoi(ip);
-
-	return SUCCESSFULL;
+    memset(tmp, 0, sizeof(tmp));
+    for (i = 0; i < 16; ++i) {
+        if (sourceIpAddress[i] != '.' && sourceIpAddress[i] != '\0') {
+            if (j < 3) {
+                tmp[j++] = sourceIpAddress[i];
+            }
+        } else {
+            if (count < 4) {
+                destinationIpAddress[count++] = (unsigned char)atoi((char *)tmp);
+            }
+            memset(tmp, 0, sizeof(tmp));
+            j = 0;
+            if (sourceIpAddress[i] == '\0') {
+                break;
+            }
+        }
+    }
+    return SUCCESSFULL;
 }
-int wifi_isConnectedWifiInformation() {
-	int returnValue = false;
-	returnValue = wifi_getCurrentStatusOfWifiInformation(NULL);
-	//DEBUGDWORD(returnValue);
-	if (returnValue != WIFI_STATUS_ERROR_NOT_OPEN) {
-		return true;
-	}
-	return false;
-}
-int wifi_setWifiConnectionConfig(WifiConnectionConfig* thisWifiConnectionConfig) {
-	int fRet = FAIL;
 
-	fRet = NetDevGet(WIFI_ROUTE_NUM, terminalConfig.netSetting.wifi.localIP, terminalConfig.netSetting.wifi.subnetMask, terminalConfig.netSetting.wifi.gateWay, terminalConfig.netSetting.wifi.dns1);
-	if (fRet == 0) {
-		strcpy(terminalConfig.netSetting.wifi.ssid, thisWifiConnectionConfig->ssid);
-		strcpy(terminalConfig.netSetting.wifi.password, thisWifiConnectionConfig->password);
-		terminalConfig.netSetting.wifi.encryptedMode = thisWifiConnectionConfig->secureModeStatus;
-		fRet = terminalConfig_saveFile();
-	}
+int wifi_isConnectedWifiInformation(void) {
+    WifiInformation ap;
+    memset(&ap, 0, sizeof(ap));
+    return (wifi_getCurrentStatusOfWifiInformation(&ap) > 0) ? SUCCESSFULL : FAIL;
+}
 
-	if (fRet) {
-		return SUCCESSFULL;
-	}
-	else {
-		return FAIL;
-	}
+/* ==========================================================================
+ * 2. Persistent Wi-Fi Configuration Getters / Setters
+ * ========================================================================== */
+
+int wifi_setWifiConnectionConfig(WifiConnectionConfig *cfg) {
+    int fRet;
+    if (!cfg) return FAIL;
+    fRet = NetDevGet(WIFI_ROUTE_NUM,
+                     terminalConfig.netSetting.wifi.localIP,
+                     terminalConfig.netSetting.wifi.subnetMask,
+                     terminalConfig.netSetting.wifi.gateWay,
+                     terminalConfig.netSetting.wifi.dns1);
+    if (fRet != 0 && cfg->localIPAddress[0] != '\0') {
+        strcpy(terminalConfig.netSetting.wifi.localIP, cfg->localIPAddress);
+        strcpy(terminalConfig.netSetting.wifi.subnetMask, cfg->subNetworkMask);
+        strcpy(terminalConfig.netSetting.wifi.gateWay, cfg->gateWay);
+        strcpy(terminalConfig.netSetting.wifi.dns1, cfg->dns1);
+    }
+    strcpy(terminalConfig.netSetting.wifi.ssid, cfg->ssid);
+    strcpy(terminalConfig.netSetting.wifi.password, cfg->password);
+    terminalConfig.netSetting.wifi.encryptedMode = cfg->secureModeStatus;
+    return terminalConfig_saveFile() ? SUCCESSFULL : FAIL;
 }
-void wifi_getWifiConnectionConfig(WifiConnectionConfig* thisWifiConnectionConfig) {
-	strcpy(thisWifiConnectionConfig->ssid, terminalConfig.netSetting.wifi.ssid);
-	strcpy(thisWifiConnectionConfig->password, terminalConfig.netSetting.wifi.password);
-	strcpy(thisWifiConnectionConfig->localIPAddress, terminalConfig.netSetting.wifi.localIP);
-	strcpy(thisWifiConnectionConfig->subNetworkMask, terminalConfig.netSetting.wifi.subnetMask);
-	strcpy(thisWifiConnectionConfig->gateWay, terminalConfig.netSetting.wifi.gateWay);
-	strcpy(thisWifiConnectionConfig->dns1, terminalConfig.netSetting.wifi.dns1);
-	thisWifiConnectionConfig->secureModeStatus = terminalConfig.netSetting.wifi.encryptedMode;
+
+void wifi_getWifiConnectionConfig(WifiConnectionConfig *cfg) {
+    if (!cfg) return;
+    strcpy(cfg->ssid, terminalConfig.netSetting.wifi.ssid);
+    strcpy(cfg->password, terminalConfig.netSetting.wifi.password);
+    strcpy(cfg->localIPAddress, terminalConfig.netSetting.wifi.localIP);
+    strcpy(cfg->subNetworkMask, terminalConfig.netSetting.wifi.subnetMask);
+    strcpy(cfg->gateWay, terminalConfig.netSetting.wifi.gateWay);
+    strcpy(cfg->dns1, terminalConfig.netSetting.wifi.dns1);
+    cfg->secureModeStatus = terminalConfig.netSetting.wifi.encryptedMode;
 }
+
 void wifi_resetWifiConnectionConfig(void) {
-	memset((void*)&terminalConfig.netSetting.wifi.ssid, NULL, sizeof(terminalConfig.netSetting.wifi.ssid));
-	memset((void*)&terminalConfig.netSetting.wifi.password, NULL, sizeof(terminalConfig.netSetting.wifi.password));
-	memset((void*)&terminalConfig.netSetting.wifi.localIP, NULL, sizeof(terminalConfig.netSetting.wifi.localIP));
-	memset((void*)&terminalConfig.netSetting.wifi.subnetMask, NULL, sizeof(terminalConfig.netSetting.wifi.subnetMask));
-	memset((void*)&terminalConfig.netSetting.wifi.gateWay, NULL, sizeof(terminalConfig.netSetting.wifi.gateWay));
-	memset((void*)&terminalConfig.netSetting.wifi.dns1, NULL, sizeof(terminalConfig.netSetting.wifi.dns1));
-	terminalConfig.netSetting.wifi.encryptedMode = NULL;
+    memset(terminalConfig.netSetting.wifi.ssid, 0, sizeof(terminalConfig.netSetting.wifi.ssid));
+    memset(terminalConfig.netSetting.wifi.password, 0, sizeof(terminalConfig.netSetting.wifi.password));
+    memset(terminalConfig.netSetting.wifi.localIP, 0, sizeof(terminalConfig.netSetting.wifi.localIP));
+    memset(terminalConfig.netSetting.wifi.subnetMask, 0, sizeof(terminalConfig.netSetting.wifi.subnetMask));
+    memset(terminalConfig.netSetting.wifi.gateWay, 0, sizeof(terminalConfig.netSetting.wifi.gateWay));
+    memset(terminalConfig.netSetting.wifi.dns1, 0, sizeof(terminalConfig.netSetting.wifi.dns1));
+    terminalConfig.netSetting.wifi.encryptedMode = 0;
 }
-int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig, unsigned char dhcpStatus, unsigned char *signalLevel, unsigned char firstTimeFlag, unsigned char hiddenFlag, unsigned char idleFlag) {
-	int returnValue = FAIL;
-	int countOfWifiInformations = 0;
-	int i = 0;
-	int totalPage = 0;
-	int currentPage = 0;
-	int pageCount = 0;
-	int selectedSsidIndexByUser = 0;
-	int totIndex = 0;
-	unsigned char keyPressedByUser = 0;
-	int gifNo = 0;
 
-	unsigned char wifiSsid[512];
-	unsigned char foundSsidByPosWifi[512];
-	unsigned char wifiPassword[64];
-	unsigned char enteredWifiPasswordByUser[128];
-
-
-
-	WifiInformation wifiInformations[32];
-	WifiParameter wifiParameter;
-	WifiConnectionConfig newWifiConnectionConfig;
-	//===============================================================================================
-	memset(wifiSsid, NULL, sizeof(wifiSsid));
-	memset(foundSsidByPosWifi, NULL, sizeof(foundSsidByPosWifi));
-	memset(wifiPassword, NULL, sizeof(wifiPassword));
-	memset(enteredWifiPasswordByUser, NULL, sizeof(enteredWifiPasswordByUser));
-	memset(wifiInformations, 0, sizeof(wifiInformations));
-	memset(&wifiParameter, 0, sizeof(wifiParameter));
-	memset(&newWifiConnectionConfig, 0, sizeof(newWifiConnectionConfig));
-	//===============================================================================================
-
-	//screen_clear();
-	display_gif_stop(0);
-	//===============================================================================================
-	{
-		//1.open
-		wifi_closeWifiModule();
-		returnValue = wifi_openWifiModule();
-		if (returnValue != 0) {
-			showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
-			wifi_closeWifiModule();
-			return FAIL;
-		}
-	}
-	//===============================================================================================
-	{
-		//2.scan
-		if (firstTimeFlag == true) {
-			screen_clear();
-			display_gif_stop(0);
-			display_gif_stop(gifNo);
-			gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTION_WIFI_SEARCH, NULL/*MB_LOADING*/, BOTTOM, NULL);
-			returnValue = wifi_scan(wifiInformations, 32);
-			if (returnValue == 0) {
-				display_gif_stop(gifNo);
-				showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
-				wifi_closeWifiModule();
-				return FAIL;
-			}
-			countOfWifiInformations = returnValue;
-		}
-	}
-	//===============================================================================================
-	{
-		//3.show wifi list and get password
-		if (firstTimeFlag == true) {
-			screen_clear();
-			display_gif_stop(gifNo);
-			display_gif_stop(0);
-
-			if (true) {
-				selectedSsidIndexByUser = 0;
-				totalPage = (countOfWifiInformations + 4) / 5;
-				currentPage = 0;
-				timer_start(&menuTimer);
-				while (!(keyPressedByUser = keyboard_getKey())) {
-					if (timer_isTimedOut(&menuTimer)) {
-						wifi_closeWifiModule();
-						return FAIL;
-					}
-					if (keyPressedByUser == KEYCANCEL) {
-						display_gif_stop(0);
-						showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL/*MB_WARRNING */, BOTTOM, DIALOG_SHOW_SLEEP);
-						wifi_closeWifiModule();
-						return FAIL;
-					}
-					if ((currentPage + 1 == totalPage) && (countOfWifiInformations != 5)) {
-						pageCount = countOfWifiInformations % 5;
-					}
-					else {
-						pageCount = 5;
-					}
-
-					keyboard_clearBuffer();
-					screen_clear();
-
-					for (i = 0; i < pageCount; i++) {
-						selectedSsidIndexByUser = currentPage * 5 + i;
-						memset(foundSsidByPosWifi, 0, sizeof(foundSsidByPosWifi));
-						if (strlen(wifiInformations[selectedSsidIndexByUser].Ssid) > 12) {
-							memcpy(foundSsidByPosWifi, wifiInformations[selectedSsidIndexByUser].Ssid, 13);
-							strcpy(foundSsidByPosWifi + strlen(foundSsidByPosWifi), "...");
-						}
-						else {
-							memcpy(foundSsidByPosWifi, wifiInformations[selectedSsidIndexByUser].Ssid, strlen(wifiInformations[selectedSsidIndexByUser].Ssid));
-						}
-
-
-						sprintf((char*)wifiSsid, "%d-%s\n", selectedSsidIndexByUser + 1, foundSsidByPosWifi);
-						screen_color_gif_stop(0);
-						if (i == totIndex % 5) {
-							screen_arabicFont_setReverseMode(1, 1);
-							displayShowText(i, 1, (char*)wifiSsid);
-							screen_arabicFont_setReverseMode(0, 1);
-						}
-						else {
-							displayShowText(i, 1, (char*)wifiSsid);
-						}
-					}
-					memset(foundSsidByPosWifi, NULL, sizeof(foundSsidByPosWifi));
-
-
-					timer_start(&menuTimer);
-					while (!timer_isTimedOut(&menuTimer)) {
-						keyPressedByUser = -1;
-
-						if (!(keyPressedByUser = keyboard_getKey())) {
-							timer_createDelay(100);
-							continue;
-						}
-
-						switch (keyPressedByUser) {
-						case KEYDOWN:
-						{
-							if (totIndex < countOfWifiInformations - 1) {
-								int oldTot;
-								oldTot = totIndex++;
-								if ((oldTot % 5 == 4 && totIndex % 5 == 0) && (currentPage < totalPage)) //totIndex > (page + 1) * pageCount
-									currentPage = (currentPage + 1) % totalPage;
-							}
-						}
-						break;
-
-						case KEYUP:
-						{
-							if (totIndex > 0) {
-								int oldTot;
-								oldTot = totIndex--;
-								if ((oldTot % 5 == 0 && totIndex % 5 == 4) && (currentPage > 0))
-									currentPage = (currentPage - 1) % totalPage;
-							}
-						}
-						break;
-
-						case KEYENTER:
-						{
-							goto Continue;
-						}
-
-						case KEYCANCEL:
-						{
-							display_gif_stop(gifNo);
-							return FAIL;
-						}
-
-
-						default:
-						{
-						}
-						break;
-						}
-						break;
-					}
-					//timer_start(&menuTimer);
-				}
-
-			Continue:
-				selectedSsidIndexByUser = totIndex;
-
-				if (wifiInformations[selectedSsidIndexByUser].SecMode != WLAN_SEC_UNSEC) {
-					display_gif_stop(gifNo);
-					returnValue = ui_EnteWifiPass((char *)enteredWifiPasswordByUser);
-					if (returnValue) {
-						screen_clear();
-						gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, NULL/*MB_LOADING*/, BOTTOM, NULL);
-						strcpy(wifiPassword, enteredWifiPasswordByUser);
-					}
-					else {
-						display_gif_stop(0);
-						wifi_closeWifiModule();
-						return FAIL;
-					}
-				}
-			}
-		}
-		else {
-			strcpy(wifiInformations[selectedSsidIndexByUser].Ssid, thisWifiConnectionConfig->ssid);
-			wifiInformations[selectedSsidIndexByUser].SecMode = thisWifiConnectionConfig->secureModeStatus;
-			strcpy(wifiPassword, thisWifiConnectionConfig->password);
-		}
-
-
-
-
-
-
-
-
-		switch (dhcpStatus) {
-		case STATIC_IP:
-			wifiParameter.DhcpEnable = 0;
-			wifi_copyIPAddressFormatForWifi((unsigned char *)wifiParameter.Ip, (unsigned char *)thisWifiConnectionConfig->localIPAddress);
-			wifi_copyIPAddressFormatForWifi((unsigned char *)wifiParameter.Mask, (unsigned char *)thisWifiConnectionConfig->subNetworkMask);
-			wifi_copyIPAddressFormatForWifi((unsigned char *)wifiParameter.Gate, (unsigned char *)thisWifiConnectionConfig->gateWay);
-		break;
-
-		case DHCP_IP:
-			wifiParameter.DhcpEnable = 1;
-			if (strcmp(newWifiConnectionConfig.subNetworkMask, "255.255.255.255") != 0) {
-				strcpy(newWifiConnectionConfig.subNetworkMask, "255.255.255.255");
-				DhcpStart();
-			}
-			if (strcmp(newWifiConnectionConfig.subNetworkMask, "255.255.255.255") == 0) {
-				strcpy(newWifiConnectionConfig.subNetworkMask, "255.255.255.0");
-				DhcpStop();
-			}
-		break;		
-		}
-
-
-
-
-
-
-		if (wifiInformations[selectedSsidIndexByUser].SecMode == WLAN_SEC_WEP) {
-			strcpy((char *)wifiParameter.Wep.Key[wifiParameter.Wep.Idx], (char *)wifiPassword);
-		}
-		else if (wifiInformations[selectedSsidIndexByUser].SecMode != WLAN_SEC_UNSEC) {
-			strcpy((char *)wifiParameter.Wpa, (char *)wifiPassword);
-		}
-	}
-	//===============================================================================================
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	//=============================================================================================================================
-	{
-		//4.conect to  wifi
-		if (!hiddenFlag) {
-			screen_clear();
-			gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, NULL/*MB_LOADING*/, BOTTOM, NULL);
-		}
-
-		returnValue = wifi_connectToWifiInformation(&wifiInformations[selectedSsidIndexByUser], &wifiParameter);
-
-		if (returnValue != SUCCESSFULL) {
-			display_gif_stop(0);
-			showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL/*MB_WARRNING*/, BOTTOM, DIALOG_SHOW_SLEEP);
-			//keyboard_waitForPressingKey();
-			wifi_closeWifiModule();
-			return FAIL;
-		}
-	}
-	//=============================================================================================================================
-	{
-		//5.check wifi signal
-		while (1) {
-			unsigned char userPessedKey = NONE_KEY;
-			if (!idleFlag) {
-				userPessedKey = keyboard_getKey();
-				if (userPessedKey == KEYCANCEL) {
-					display_gif_stop(0);
-					showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL/*MB_WARRNING*/, BOTTOM, DIALOG_SHOW_SLEEP);
-					//keyboard_waitForPressingKey();
-					wifi_closeWifiModule();
-					return FAIL;
-				}
-			}
-			
-
-			returnValue = wifi_getCurrentStatusOfWifiInformation(&wifiInformations[selectedSsidIndexByUser]);
-			if (returnValue != 0) {
-				(*signalLevel) = returnValue;
-				break;
-			}
-		}
-	}
-	//=============================================================================================================================
-	{
-		//6.set icon
-		if (returnValue == 0) {
-			(*signalLevel) = 1;
-		}
-		screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(*signalLevel));
-
-		if (returnValue < 0) {
-			display_gif_stop(0);
-			showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL/*MB_WARRNING */, BOTTOM, NULL);
-
-			timer_start(&menuTimer);
-			while (!(keyboard_getKey())) {
-				if (timer_isTimedOut(&menuTimer)) {
-					break;
-				}
-				timer_createDelay(100);
-				continue;
-			}
-			wifi_closeWifiModule();
-			return FAIL;
-		}
-
-		if (idleFlag) {
-			display_gif_stop(0);
-			return SUCCESSFULL;
-		}
-	}
-	//=============================================================================================================================
-	{
-		//7.save and set param
-		{
-			strcpy(thisWifiConnectionConfig->ssid, wifiInformations[selectedSsidIndexByUser].Ssid);
-			strcpy(thisWifiConnectionConfig->password, wifiPassword);
-			thisWifiConnectionConfig->secureModeStatus = wifiInformations[selectedSsidIndexByUser].SecMode;
-		}
-		{
-			strcpy(newWifiConnectionConfig.ssid, wifiInformations[selectedSsidIndexByUser].Ssid);
-			strcpy(newWifiConnectionConfig.password, wifiPassword);
-			newWifiConnectionConfig.secureModeStatus = wifiInformations[selectedSsidIndexByUser].SecMode;
-		}
-		switch (dhcpStatus) {
-		case STATIC_IP:
-		{
-			memcpy(newWifiConnectionConfig.localIPAddress, thisWifiConnectionConfig->localIPAddress, sizeof(thisWifiConnectionConfig->localIPAddress));
-			memcpy(newWifiConnectionConfig.gateWay, thisWifiConnectionConfig->gateWay, sizeof(thisWifiConnectionConfig->gateWay));
-			memcpy(newWifiConnectionConfig.subNetworkMask, thisWifiConnectionConfig->subNetworkMask, sizeof(thisWifiConnectionConfig->subNetworkMask));
-		}
-		break;
-		case DHCP_IP://Dynamic Ip
-		{
-			memcpy(thisWifiConnectionConfig->localIPAddress, newWifiConnectionConfig.localIPAddress, sizeof(newWifiConnectionConfig.localIPAddress));
-			memcpy(thisWifiConnectionConfig->gateWay, newWifiConnectionConfig.gateWay, sizeof(newWifiConnectionConfig.gateWay));
-			memcpy(thisWifiConnectionConfig->subNetworkMask, newWifiConnectionConfig.dns1, sizeof(newWifiConnectionConfig.dns1));
-		}
-		break;
-		}
-		wifi_setWifiConnectionConfig(&newWifiConnectionConfig);
-	}
-	//=============================================================================================================================
-	display_gif_stop(0);
-	//=============================================================================================================================
-	return SUCCESSFULL;
+/* ==========================================================================
+ * 3. Modular DRY Helpers for Connection, DHCP, AP Selection & Config Save
+ * ========================================================================== */
+
+static void wifi_buildConnectParam(const WifiInformation *apInfo,
+                                   const char *password,
+                                   const WifiConnectionConfig *cfg,
+                                   unsigned char dhcpStatus,
+                                   WifiParameter *outParam) {
+    memset(outParam, 0, sizeof(*outParam));
+
+    if (dhcpStatus == STATIC_IP && cfg) {
+        outParam->DhcpEnable = 0;
+        wifi_copyIPAddressFormatForWifi((unsigned char *)outParam->Ip, (unsigned char *)cfg->localIPAddress);
+        wifi_copyIPAddressFormatForWifi((unsigned char *)outParam->Mask, (unsigned char *)cfg->subNetworkMask);
+        wifi_copyIPAddressFormatForWifi((unsigned char *)outParam->Gate, (unsigned char *)cfg->gateWay);
+        if (cfg->dns1[0] != '\0') {
+            wifi_copyIPAddressFormatForWifi((unsigned char *)outParam->Dns, (unsigned char *)cfg->dns1);
+        }
+    } else {
+        outParam->DhcpEnable = 1;
+    }
+
+    if (apInfo && password && password[0] != '\0') {
+        if (apInfo->SecMode == WLAN_SEC_WEP) {
+            outParam->Wep.Idx = 0;
+            strncpy(outParam->Wep.Key[0], password, sizeof(outParam->Wep.Key[0]) - 1u);
+        } else if (apInfo->SecMode != WLAN_SEC_UNSEC) {
+            strncpy(outParam->Wpa, password, sizeof(outParam->Wpa) - 1u);
+        }
+    }
 }
-int wifi_searchWifiInIdleMode(WifiConnectionConfig *wifiConnectionConfig, unsigned char dhcpStatus, unsigned char *signalLevel, unsigned char firstTimeFlag, unsigned char hiddenFlag, unsigned char idleFlag) {
-	int returnValue = FAIL;
-	int countOfWifiInformations = 0;
-	int i = 0;
-	int totalPage = 0;
-	int currentPage = 0;
-	int pageCount = 0;
-	int index = 0;
-	int totIndex = 0;
 
-	unsigned char keyPressedByUser = 0;
+static int wifi_waitForAssociationAndIp(WifiInformation *apInfo,
+                                        unsigned char dhcpStatus,
+                                        unsigned char *outSignalLevel,
+                                        unsigned char allowCancel,
+                                        WifiConnectionConfig *outCfg) {
+    int status = 0;
+    int tries = 0;
+    char ip[20] = { 0 };
+    char mask[20] = { 0 };
+    char gw[20] = { 0 };
+    char dns[20] = { 0 };
 
-	
-	unsigned char wifiSsid[512] = { 0 };
-	unsigned char displayingWifiSsid[512] = { 0 };
-	unsigned char wifiPassword[64] = { 0 };
-	unsigned char enteredPasswordByUser[128] = { 0 };
-	
+    while (tries++ < 100) {
+        if (allowCancel && keyboard_getKey() == KEYCANCEL) {
+            LOG_WARN(LOG_MOD_WIFI, "WiFi association canceled by user");
+            return -1;
+        }
+        status = wifi_getCurrentStatusOfWifiInformation(apInfo);
+        if (status != 0) {
+            break;
+        }
+        timer_createDelay(150);
+    }
 
-	WifiInformation wifiInformations[32];
-	WifiParameter wifiParameter;
-	WifiConnectionConfig  thisWifiConnectionConfig;
-	int gifNo = 0;
+    if (status <= 0) {
+        LOG_ERR(LOG_MOD_WIFI, "WiFi association failed/timeout: status=%d ssid='%s'",
+                status, apInfo ? apInfo->Ssid : "");
+        return -1;
+    }
 
-	memset(&wifiInformations, 0, sizeof(wifiInformations));
-	memset(&wifiParameter, 0, sizeof(wifiParameter));
-	memset(&thisWifiConnectionConfig, 0, sizeof(thisWifiConnectionConfig));
+    if (outSignalLevel) {
+        *outSignalLevel = (unsigned char)status;
+    }
 
-	////screen_clear();
-	//screen_color_gif_stop(0);
+    RouteSetDefault(WIFI_ROUTE_NUM);
 
+    if (dhcpStatus == DHCP_IP) {
+        int dhcpTries = 0;
+        bool dhcpTriggered = false;
+        while (dhcpTries++ < 40) {
+            if (allowCancel && keyboard_getKey() == KEYCANCEL) {
+                LOG_WARN(LOG_MOD_WIFI, "WiFi DHCP canceled by user");
+                return -1;
+            }
+            memset(ip, 0, sizeof(ip));
+            memset(mask, 0, sizeof(mask));
+            memset(gw, 0, sizeof(gw));
+            memset(dns, 0, sizeof(dns));
+            if (NetDevGet(WIFI_ROUTE_NUM, ip, mask, gw, dns) == 0 &&
+                ip[0] != '\0' && strcmp(ip, "0.0.0.0") != 0) {
+                break;
+            }
+            if (!dhcpTriggered && dhcpTries == 10) {
+                RouteSetDefault(WIFI_ROUTE_NUM);
+                DhcpStart();
+                dhcpTriggered = true;
+            }
+            timer_createDelay(150);
+        }
+    } else {
+        NetDevGet(WIFI_ROUTE_NUM, ip, mask, gw, dns);
+    }
 
-	//1.open
-	wifi_closeWifiModule();
-	returnValue = wifi_openWifiModule();
-	if (returnValue != 0) {
-		//showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
-		wifi_closeWifiModule();
-		return FAIL;
-	}
+    LOG_INFO(LOG_MOD_WIFI, "WiFi ready: ssid='%s' sig=%d ip=%s mask=%s gw=%s dns=%s",
+             apInfo ? apInfo->Ssid : "", status, ip, mask, gw, dns);
 
-	//2.scan
-	if (firstTimeFlag) {
-		returnValue = wifi_scan(wifiInformations, 32);
-		if (returnValue == 0) {
-			wifi_closeWifiModule();
-			return FAIL;
-		}
-		countOfWifiInformations = returnValue;
-	}
+    if (outCfg) {
+        if (ip[0] != '\0') {
+            strncpy(outCfg->localIPAddress, ip, sizeof(outCfg->localIPAddress) - 1u);
+            outCfg->localIPAddress[sizeof(outCfg->localIPAddress) - 1u] = '\0';
+        }
+        if (mask[0] != '\0') {
+            strncpy(outCfg->subNetworkMask, mask, sizeof(outCfg->subNetworkMask) - 1u);
+            outCfg->subNetworkMask[sizeof(outCfg->subNetworkMask) - 1u] = '\0';
+        }
+        if (gw[0] != '\0') {
+            strncpy(outCfg->gateWay, gw, sizeof(outCfg->gateWay) - 1u);
+            outCfg->gateWay[sizeof(outCfg->gateWay) - 1u] = '\0';
+        }
+        if (dns[0] != '\0') {
+            strncpy(outCfg->dns1, dns, sizeof(outCfg->dns1) - 1u);
+            outCfg->dns1[sizeof(outCfg->dns1) - 1u] = '\0';
+        }
+    }
 
+    if (dhcpStatus == DHCP_IP && (ip[0] == '\0' || strcmp(ip, "0.0.0.0") == 0)) {
+        LOG_ERR(LOG_MOD_WIFI, "WiFi DHCP failed to acquire IP on route %d", WIFI_ROUTE_NUM);
+        return -2;
+    }
 
-
-	//3.show wifi list and get password	
-	strcpy(wifiInformations[index].Ssid, wifiConnectionConfig->ssid);
-	wifiInformations[index].SecMode = wifiConnectionConfig->secureModeStatus;
-	strcpy(wifiPassword, wifiConnectionConfig->password);
-
-	if (dhcpStatus == STATIC_IP) {
-		wifiParameter.DhcpEnable = 0;
-		wifi_copyIPAddressFormatForWifi((unsigned char *)wifiParameter.Ip, (unsigned char *)wifiConnectionConfig->localIPAddress);
-		wifi_copyIPAddressFormatForWifi((unsigned char *)wifiParameter.Mask, (unsigned char *)wifiConnectionConfig->subNetworkMask);
-		wifi_copyIPAddressFormatForWifi((unsigned char *)wifiParameter.Gate, (unsigned char *)wifiConnectionConfig->gateWay);
-	}
-	else if (dhcpStatus == DHCP_IP) {
-		wifiParameter.DhcpEnable = 1;
-		if (strcmp(thisWifiConnectionConfig.subNetworkMask, "255.255.255.255") != 0) {
-			strcpy(thisWifiConnectionConfig.subNetworkMask, "255.255.255.255");
-			DhcpStart();
-		}
-		if (strcmp(thisWifiConnectionConfig.subNetworkMask, "255.255.255.255") == 0) {
-			strcpy(thisWifiConnectionConfig.subNetworkMask, "255.255.255.0");
-			DhcpStop();
-		}
-	}
-
-	if (wifiInformations[index].SecMode == WLAN_SEC_WEP) {
-		strcpy((char *)wifiParameter.Wep.Key[wifiParameter.Wep.Idx], (char *)wifiPassword);
-	}
-	else if (wifiInformations[index].SecMode != WLAN_SEC_UNSEC) {
-		strcpy((char *)wifiParameter.Wpa, (char *)wifiPassword);
-	}
-
-	//4.conect to  wifi
-	returnValue = wifi_connectToWifiInformation(&wifiInformations[index], &wifiParameter);
-	if (returnValue != SUCCESSFULL) {
-		wifi_closeWifiModule();
-		return FAIL;
-	}
-
-	//5.check wifi signal
-	returnValue = wifi_getCurrentStatusOfWifiInformation(&wifiInformations[index]);
-
-	//6.set icon
-	switch (returnValue) {
-	case WIFI_SIGNAL_STRENGTH_IS_LESS_THAN_NEGATIVE_80_DB:
-		screen_icon_set(SCREEN_ICON_WIFI, WIFI_SIGNAL_STRENGTH_IS_LESS_THAN_NEGATIVE_80_DB);
-		break;
-	case WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_80DB_AND_LESS_THAN_NEGATIVE_60_DB:
-		screen_icon_set(SCREEN_ICON_WIFI, WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_80DB_AND_LESS_THAN_NEGATIVE_60_DB);
-		break;
-	case WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_60DB:
-		screen_icon_set(SCREEN_ICON_WIFI, WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_60DB);
-		break;
-	default:
-		screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-		break;
-	}
-
-
-
-	//6.set icon
-	if (returnValue < 0) {
-		wifi_closeWifiModule();
-		return FAIL;
-	}
-
-	if (idleFlag) {
-		return SUCCESSFULL;
-	}
-
-
-	//7.save and set param
-	strcpy(wifiConnectionConfig->ssid, wifiInformations[index].Ssid);
-	strcpy(wifiConnectionConfig->password, wifiPassword);
-	wifiConnectionConfig->secureModeStatus = wifiInformations[index].SecMode;
-
-	strcpy(thisWifiConnectionConfig.ssid, wifiInformations[index].Ssid);
-	strcpy(thisWifiConnectionConfig.password, wifiPassword);
-	thisWifiConnectionConfig.secureModeStatus = wifiInformations[index].SecMode;
-
-
-	if (dhcpStatus == STATIC_IP) {
-		memcpy(thisWifiConnectionConfig.localIPAddress, wifiConnectionConfig->localIPAddress, sizeof(wifiConnectionConfig->localIPAddress));
-		memcpy(thisWifiConnectionConfig.gateWay, wifiConnectionConfig->gateWay, sizeof(wifiConnectionConfig->gateWay));
-		memcpy(thisWifiConnectionConfig.subNetworkMask, wifiConnectionConfig->subNetworkMask, sizeof(wifiConnectionConfig->subNetworkMask));
-	}
-	else if (dhcpStatus == DHCP_IP) {
-		memcpy(wifiConnectionConfig->localIPAddress,	thisWifiConnectionConfig.localIPAddress,	sizeof(thisWifiConnectionConfig.localIPAddress));
-		memcpy(wifiConnectionConfig->gateWay,			thisWifiConnectionConfig.gateWay,			sizeof(thisWifiConnectionConfig.gateWay));
-		memcpy(wifiConnectionConfig->subNetworkMask,	thisWifiConnectionConfig.dns1,				sizeof(thisWifiConnectionConfig.dns1));
-	}
-	wifi_setWifiConnectionConfig(&thisWifiConnectionConfig);
-	return SUCCESSFULL;
+    return status;
 }
+
+static void wifi_saveVerifiedConfig(WifiConnectionConfig *targetCfg,
+                                    const WifiConnectionConfig *assignedCfg,
+                                    const WifiInformation *apInfo,
+                                    const char *password,
+                                    unsigned char dhcpStatus) {
+    WifiConnectionConfig toSave;
+    memset(&toSave, 0, sizeof(toSave));
+
+    if (apInfo) {
+        strncpy(toSave.ssid, apInfo->Ssid, sizeof(toSave.ssid) - 1u);
+        toSave.secureModeStatus = (unsigned char)apInfo->SecMode;
+    }
+    if (password) {
+        strncpy(toSave.password, password, sizeof(toSave.password) - 1u);
+    }
+
+    if (dhcpStatus == STATIC_IP && targetCfg) {
+        memcpy(toSave.localIPAddress, targetCfg->localIPAddress, sizeof(toSave.localIPAddress));
+        memcpy(toSave.gateWay, targetCfg->gateWay, sizeof(toSave.gateWay));
+        memcpy(toSave.subNetworkMask, targetCfg->subNetworkMask, sizeof(toSave.subNetworkMask));
+        memcpy(toSave.dns1, targetCfg->dns1, sizeof(toSave.dns1));
+    } else if (assignedCfg) {
+        memcpy(toSave.localIPAddress, assignedCfg->localIPAddress, sizeof(toSave.localIPAddress));
+        memcpy(toSave.gateWay, assignedCfg->gateWay, sizeof(toSave.gateWay));
+        memcpy(toSave.subNetworkMask, assignedCfg->subNetworkMask, sizeof(toSave.subNetworkMask));
+        memcpy(toSave.dns1, assignedCfg->dns1, sizeof(toSave.dns1));
+    }
+
+    if (targetCfg) {
+        *targetCfg = toSave;
+    }
+    wifi_setWifiConnectionConfig(&toSave);
+}
+
+static int wifi_selectApFromList(const WifiInformation *apList, int apCount) {
+    int totalPage = (apCount / 5) + (((apCount % 5) == 0) ? 0 : 1);
+    int currentPage = 0;
+    int totIndex = 0;
+
+    if (!apList || apCount <= 0) return -1;
+
+    while (1) {
+        int pageCount = (currentPage == totalPage - 1)
+            ? (((apCount % 5) == 0) ? 5 : (apCount % 5))
+            : 5;
+        int i;
+
+        screen_clear();
+        for (i = 0; i < pageCount; ++i) {
+            int idx = (currentPage * 5) + i;
+            char shortSsid[16] = { 0 };
+            char lineBuf[32] = { 0 };
+
+            strncpy(shortSsid, apList[idx].Ssid, sizeof(shortSsid) - 1u);
+            sprintf(lineBuf, "%d-%s\n", idx + 1, shortSsid);
+            screen_color_gif_stop(0);
+            if (i == (totIndex % 5)) {
+                screen_arabicFont_setReverseMode(1, 1);
+                displayShowText(i, 1, lineBuf);
+                screen_arabicFont_setReverseMode(0, 1);
+            } else {
+                displayShowText(i, 1, lineBuf);
+            }
+        }
+
+        timer_start(&menuTimer);
+        while (!timer_isTimedOut(&menuTimer)) {
+            char key = keyboard_getKey();
+            if (!key) {
+                timer_createDelay(100);
+                continue;
+            }
+            if (key == KEYDOWN && totIndex < apCount - 1) {
+                int oldTot = totIndex++;
+                if ((oldTot % 5 == 4 && totIndex % 5 == 0) && (currentPage < totalPage)) {
+                    currentPage = (currentPage + 1) % totalPage;
+                }
+                break;
+            }
+            if (key == KEYUP && totIndex > 0) {
+                int oldTot = totIndex--;
+                if ((oldTot % 5 == 0 && totIndex % 5 == 4) && (currentPage > 0)) {
+                    currentPage = (currentPage - 1) % totalPage;
+                }
+                break;
+            }
+            if (key == KEYENTER) {
+                return totIndex;
+            }
+            if (key == KEYCANCEL) {
+                return -1;
+            }
+        }
+    }
+}
+
+/* ==========================================================================
+ * 4. High-Level Wi-Fi Orchestrators (Clean, Short, Easy to Debug)
+ * ========================================================================== */
+
+int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig,
+                       unsigned char dhcpStatus,
+                       unsigned char *signalLevel,
+                       unsigned char firstTimeFlag,
+                       unsigned char hiddenFlag,
+                       unsigned char idleFlag) {
+    WifiInformation apList[32];
+    WifiParameter wifiParam;
+    WifiConnectionConfig assignedCfg;
+    char wifiPassword[64] = { 0 };
+    int selectedIdx = 0;
+    int ret;
+    int gifNo = 0;
+
+    (void)hiddenFlag;
+    memset(apList, 0, sizeof(apList));
+    memset(&assignedCfg, 0, sizeof(assignedCfg));
+    display_gif_stop(0);
+
+    wifi_closeWifiModule();
+    if (wifi_openWifiModule() != 0) {
+        showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        wifi_closeWifiModule();
+        return FAIL;
+    }
+
+    if (firstTimeFlag == true) {
+        int apCount;
+        screen_clear();
+        gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTION_WIFI_SEARCH, 0, BOTTOM, 0);
+        apCount = wifi_scan(apList, 32);
+        display_gif_stop(gifNo);
+        if (apCount <= 0) {
+            showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+            wifi_closeWifiModule();
+            return FAIL;
+        }
+
+        selectedIdx = wifi_selectApFromList(apList, apCount);
+        if (selectedIdx < 0) {
+            wifi_closeWifiModule();
+            return FAIL;
+        }
+
+        if (apList[selectedIdx].SecMode != WLAN_SEC_UNSEC) {
+            if (!ui_EnteWifiPass(wifiPassword)) {
+                wifi_closeWifiModule();
+                return FAIL;
+            }
+            screen_clear();
+            gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, 0, BOTTOM, 0);
+        }
+    } else if (thisWifiConnectionConfig) {
+        strncpy(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
+        apList[0].SecMode = thisWifiConnectionConfig->secureModeStatus;
+        strncpy(wifiPassword, thisWifiConnectionConfig->password, sizeof(wifiPassword) - 1u);
+    }
+
+    wifi_buildConnectParam(&apList[selectedIdx], wifiPassword, thisWifiConnectionConfig, dhcpStatus, &wifiParam);
+    ret = wifi_connectToWifiInformation(&apList[selectedIdx], &wifiParam);
+    if (ret != 0) {
+        LOG_ERR(LOG_MOD_WIFI, "WifiConnect failed: ret=%d ssid='%s'", ret, apList[selectedIdx].Ssid);
+        display_gif_stop(gifNo);
+        showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        wifi_closeWifiModule();
+        return FAIL;
+    }
+
+    ret = wifi_waitForAssociationAndIp(&apList[selectedIdx], dhcpStatus, signalLevel,
+                                       (unsigned char)(!idleFlag), &assignedCfg);
+    display_gif_stop(gifNo);
+    if (ret < 0) {
+        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+        showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        wifi_closeWifiModule();
+        return FAIL;
+    }
+
+    screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(signalLevel ? *signalLevel : 1));
+    if (idleFlag) {
+        return SUCCESSFULL;
+    }
+
+    wifi_saveVerifiedConfig(thisWifiConnectionConfig, &assignedCfg, &apList[selectedIdx], wifiPassword, dhcpStatus);
+    return SUCCESSFULL;
+}
+
+int wifi_searchWifiInIdleMode(WifiConnectionConfig *wifiConnectionConfig,
+                              unsigned char dhcpStatus,
+                              unsigned char *signalLevel,
+                              unsigned char firstTimeFlag,
+                              unsigned char hiddenFlag,
+                              unsigned char idleFlag) {
+    WifiInformation ap;
+    WifiParameter wifiParam;
+    WifiConnectionConfig assignedCfg;
+    char wifiPassword[64] = { 0 };
+    int ret;
+
+    (void)firstTimeFlag;
+    (void)hiddenFlag;
+    memset(&ap, 0, sizeof(ap));
+    memset(&assignedCfg, 0, sizeof(assignedCfg));
+
+    wifi_closeWifiModule();
+    if (wifi_openWifiModule() != 0) {
+        wifi_closeWifiModule();
+        return FAIL;
+    }
+
+    if (wifiConnectionConfig) {
+        strncpy(ap.Ssid, wifiConnectionConfig->ssid, sizeof(ap.Ssid) - 1u);
+        ap.SecMode = wifiConnectionConfig->secureModeStatus;
+        strncpy(wifiPassword, wifiConnectionConfig->password, sizeof(wifiPassword) - 1u);
+    }
+
+    wifi_buildConnectParam(&ap, wifiPassword, wifiConnectionConfig, dhcpStatus, &wifiParam);
+    ret = wifi_connectToWifiInformation(&ap, &wifiParam);
+    if (ret != 0) {
+        LOG_ERR(LOG_MOD_WIFI, "Idle WifiConnect failed: ret=%d ssid='%s'", ret, ap.Ssid);
+        wifi_closeWifiModule();
+        return FAIL;
+    }
+
+    ret = wifi_waitForAssociationAndIp(&ap, dhcpStatus, signalLevel, 0, &assignedCfg);
+    if (ret < 0) {
+        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+        wifi_closeWifiModule();
+        return FAIL;
+    }
+
+    screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(signalLevel ? *signalLevel : 1));
+    if (idleFlag) {
+        return SUCCESSFULL;
+    }
+
+    wifi_saveVerifiedConfig(wifiConnectionConfig, &assignedCfg, &ap, wifiPassword, dhcpStatus);
+    return SUCCESSFULL;
+}
+
 int wifi_closeWifi(void) {
-	int iRet = FAIL;
-
-	if (wifi_isConnectedWifiInformation()) {
-		iRet = wifi_disConnectFromCurrentWifiInformation();
-		wifi_closeWifiModule();
-	}
-	return iRet;
+    wifi_disConnectFromCurrentWifiInformation();
+    wifi_closeWifiModule();
+    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+    return SUCCESSFULL;
 }
+
 int wifi_isEstablishedNetwork(void) {
-	unsigned char isSuccessefull = FAIL;
-	char result;
-	WifiConnectionConfig wifiConnectionConfig;
-	WifiInformation wifiInformation;
-	
-	memset((void *)&wifiConnectionConfig, 0, sizeof(wifiConnectionConfig));
-	memset((void *)&wifiInformation, 0, sizeof(wifiInformation));
-	//==================================================================================================================
-	screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)SCREEN_ICON_DISABLE);
-	//==================================================================================================================
-	wifi_getWifiConnectionConfig(&wifiConnectionConfig);
-	strcpy(wifiInformation.Ssid, wifiConnectionConfig.ssid);
-	result = wifi_getCurrentStatusOfWifiInformation(&wifiInformation);
+    WifiInformation ap;
+    int level;
 
-	switch (result) {
-	case WIFI_SIGNAL_STRENGTH_IS_LESS_THAN_NEGATIVE_80_DB:
-		screen_icon_set(SCREEN_ICON_WIFI, WIFI_SIGNAL_STRENGTH_IS_LESS_THAN_NEGATIVE_80_DB);
-		isSuccessefull = true;
-		break;
-	case WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_80DB_AND_LESS_THAN_NEGATIVE_60_DB:
-		screen_icon_set(SCREEN_ICON_WIFI, WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_80DB_AND_LESS_THAN_NEGATIVE_60_DB);
-		isSuccessefull = true;
-		break;
-	case WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_60DB:
-		screen_icon_set(SCREEN_ICON_WIFI, WIFI_SIGNAL_STRENGTH_IS_MORE_THAN_NEGATIVE_60DB);
-		isSuccessefull = true;
-		break;
-	default:
-		screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-
-		//Khata ra bargardan
-
-		isSuccessefull = false;
-		break;
-	}
-	//==================================================================================================================
-	return isSuccessefull;
+    memset(&ap, 0, sizeof(ap));
+    level = wifi_getCurrentStatusOfWifiInformation(&ap);
+    if (level > 0) {
+        screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)level);
+        return SUCCESSFULL;
+    }
+    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+    return FAIL;
 }
-int wifi_powerOnWifi(unsigned char hiddenFlag, unsigned char searchFlag, unsigned char idleFalg) {
 
+int wifi_powerOnWifi(unsigned char hiddenFlag, unsigned char searchFlag, unsigned char idleFlag) {
+    WifiConnectionConfig cfg;
+    unsigned char signalLevel = 0;
 
-	int result = FAIL;
-	int gifNo = 0;
-	unsigned char signalLevel = 0;
-	WifiConnectionConfig wifiConnectionConfig;
-	WifiInformation wifiInformation;
-	//===============================================================================================
-	memset((void *)&wifiConnectionConfig, NULL, sizeof(wifiConnectionConfig));
-	memset((void *)&wifiInformation, NULL, sizeof(wifiInformation));
-	//===============================================================================================
-	wifi_getWifiConnectionConfig(&wifiConnectionConfig);
-	strcpy(wifiInformation.Ssid, wifiConnectionConfig.ssid);
-	//===============================================================================================
-	if (strlen(wifiInformation.Ssid) == 0 && searchFlag == false) {
-		display_gif_stop(gifNo);
-		return result;
-	} //else {
-	//===============================================================================================
-	screen_clear();
-	gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, NULL/*MB_LOADING*/, BOTTOM, NULL);
+    memset(&cfg, 0, sizeof(cfg));
+    wifi_getWifiConnectionConfig(&cfg);
 
-	//for first time
-	if (strlen(wifiInformation.Ssid) == 0) {
-		result = wifi_searchNetwork(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcpFlag, &signalLevel, true, hiddenFlag, idleFalg);
-	}
-	else {
-		result = wifi_searchNetwork(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcpFlag, &signalLevel, false, hiddenFlag, idleFalg);
-	}
-	display_gif_stop(gifNo);
-	//}
-	
-	//===============================================================================================
-	return result;
+    if (idleFlag) {
+        return wifi_searchWifiInIdleMode(&cfg, terminalConfig.netSetting.wifi.dhcpFlag,
+                                         &signalLevel, searchFlag, hiddenFlag, idleFlag);
+    }
+    return wifi_searchNetwork(&cfg, terminalConfig.netSetting.wifi.dhcpFlag,
+                              &signalLevel, searchFlag, hiddenFlag, idleFlag);
 }
-int wifi_initializeWifi(unsigned char searchFLag, unsigned char idleFlag) {
-	int iRet = FAIL;
-	iRet = wifi_powerOnWifi(true, searchFLag, idleFlag);
-	return iRet;
+
+int wifi_initializeWifi(unsigned char searchFlag, unsigned char idleFlag) {
+    return wifi_powerOnWifi(false, searchFlag, idleFlag);
 }
+
 int wifi_refreshWifi(unsigned char mustBeSearched, unsigned char isInIdleMode) {
-	int iRet = FAIL;
-	unsigned char sigLevel = 0;
-	WifiConnectionConfig wifiConnectionConfig;
-	WifiInformation wifiInformation;
-	int gifNo = 0;
-
-	memset((void *)&wifiConnectionConfig, 0, sizeof(WifiConnectionConfig));
-	memset((void *)&wifiInformation, 0, sizeof(WifiInformation));
-
-	wifi_getWifiConnectionConfig(&wifiConnectionConfig);
-	strcpy(wifiInformation.Ssid, wifiConnectionConfig.ssid);
-	if (strlen(wifiInformation.Ssid) == 0 && mustBeSearched == false) {
-		//screen_color_gif_stop(gifNo);
-		return FAIL;
-	}
-
-	if (strlen(wifiInformation.Ssid) == 0) {
-		iRet = wifi_searchWifiInIdleMode(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcpFlag, &sigLevel, true, true, false);
-	}
-	else {
-		iRet = wifi_searchWifiInIdleMode(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcpFlag, &sigLevel, false, true, false);
-	}
-	return iRet;
+    return wifi_initializeWifi(mustBeSearched, isInIdleMode);
 }
-
-

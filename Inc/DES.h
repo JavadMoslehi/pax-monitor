@@ -1,7 +1,7 @@
 #ifndef __DES_H__
 #define __DES_H__
 
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include "../Inc/Common.h"
 
 void pv_x_or(unsigned char* entre1,unsigned char* entre2,unsigned char* sortie);

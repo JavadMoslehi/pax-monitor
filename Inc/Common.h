@@ -4,7 +4,20 @@
 #include <posapi.h>
 #include <stdlib.h>
 
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "BusinessId.h"
+#include "ProjectTypes.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
 #include "../Inc/Keyboard.h"
 #include "../Inc/Display.h"
 //#include "../Inc/Serial.h"
@@ -14,8 +27,8 @@
 #include "../Inc/FileManagement.h"
 #include "../Inc/Bitmap.h"
 
-#include "../Inc/Lan.h"
-#include "../Inc/PPP.h"
+#include "lan.h"
+#include "ppp.h"
 
 #include "../Inc/Timer.h"
 #include "../Inc/Menu.h"
@@ -73,6 +86,14 @@ unsigned long m_hMainHandle;
 #define ALIGN_TO_LEFT								AR_ALIGN_LEFT
 
 //#define _MAX_TRANSACTIONS							20
+
+
+
+
+
+
+
+
 
 
 
@@ -318,11 +339,6 @@ extern int prePrintFlag;
 extern unsigned char nMerchantIndex;
 //=========================================================================================================================
 
-extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
-extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
-extern GAS_MOVAZE  g_GasMovazeObj;
-extern GAS_SILANDR  g_GasSilandrObj;
-extern OIL_INQUIRY  g_OilInquiryObj;
 
 extern int _CharityIndex;
 extern int _CharityParentIndex;

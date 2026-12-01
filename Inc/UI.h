@@ -1,7 +1,22 @@
 #ifndef __UI_H__
 #define __UI_H__
 
-#include "../Inc/CommonTypes.h"
+#include "MenuTypes.h"
+#include "TransactionTypes.h"
+
+#define SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC 1
+#define SETTING_OF_QR_GENERATION_RECIEPT_KIND_MANUAL    2
+
+enum TEXT_ALIGNMENT {
+    ALIGN_LEFT,
+    ALIGN_CENTER,
+    ALIGN_RIGHT
+};
+
+struct UI_PAGE {
+    char szLine[3][20];
+    enum TEXT_ALIGNMENT m_LineAlignment[3];
+};
 
 #include <string.h>
 #include <stdio.h>
@@ -29,7 +44,7 @@ bool ui_displayString(int idsString);
 
 bool ui_changeConfirmationTransactionStatus(void);
 bool ui_Customer_fuel_getNozzleNumber();
-MenuFunction ui_ShowMenu(Menu* p);
+menu_result ui_ShowMenu(Menu* p);
 bool ui_GetManagerPinForDynamicPassword(char* szPin, int nField);
 bool pv_GetPinPrompt(char* szPin, int nLine1, int nLine2, char* amt);
 bool pv_GetPinPrompt_ShowBox(char* szPin, int nField, int nLine1, int nLine2);
@@ -59,6 +74,8 @@ bool ui_GetMerchantLocalIP(void);
 bool ui_DisplayNumberWithoutEditable(char* buffer, int nMaxLength, int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty);
 bool ui_GetNumber(char* buffer,int nMaxLength,int nLine, int bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty);
 bool ui_GetNumber_New(char* buffer,int nMaxLength,int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty);
+bool ui_GetNumber_Range(char *buffer, size_t minLen, size_t maxLen, int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero);
+bool ui_GetAlpha_Range(char *buffer, size_t minLen, size_t maxLen, int nLine, bool alnum, bool uppercase);
 bool ui_GetBillID(char* buffer);
 void ui_showTryAfter15Minutes();
 bool ui_GetBillAmount(char* bufferID, char* bufferAmount);

@@ -165,6 +165,7 @@ int screen_color_gif_stop(unsigned int gifNumber) {
 	switch (screen_isColor()) {
 	case true:
 		result = CLcdBgClrGif(gifNumber);
+		break;
 	case false:
 		break;
 	}

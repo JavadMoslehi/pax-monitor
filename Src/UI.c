@@ -993,112 +993,76 @@ bool ui_ShowOutOfPaperRetry(void) {
 	} while (1);
 }
 
-MenuFunction ui_ShowMenu(Menu *menu) {
-	bool bCheckResult;
-	Menu* subMenu = NULL;
-	MenuFunction menuFunctionResult = MF_EXIT;
 
-	screen_clear();
+
+
+
+
+
+
+menu_result_t ui_ShowMenu(menu_t *menu) {
 	timer_start(&menuTimer);
 	//=============================================================================================================================
+	screen_clear();
 	displayShowMenu(menu);
 	//=============================================================================================================================
-
-
 	while (!timer_isTimedOut(&menuTimer)) {
-
+		//--------------------------------------------------------------------
 		char keyPressedByUser;
 		if (!(keyPressedByUser = keyboard_getKey())) {
 			timer_createDelay(100);
 			continue;
 		}
-
-
-
+		//--------------------------------------------------------------------
 		switch (keyPressedByUser) {
 
-		case KBD_DOWN:
-			if (++menu->subMenuSelectedIndex > menu->subMenuLength) {
-				menu->subMenuSelectedIndex = 1;
-			}
-			break;
+		case KBD_DOWN:menu_traverse_down(menu);break;
 
-		case KBD_UP:
-			if (--menu->subMenuSelectedIndex <= 0) {
-				menu->subMenuSelectedIndex = menu->subMenuLength;
-			}
-			break;
+		case KBD_UP:menu_traverse_up(menu);break;
 
-		case KBD_MENU:
-			menu->subMenuTopIndex += 4;
-			if (menu->subMenuTopIndex > menu->subMenuLength) {
-				menu->subMenuTopIndex = 1;
-			}
-			menu->subMenuSelectedIndex = menu->subMenuTopIndex;
-			break;
+		case KBD_MENU:menu_next_group(menu);break;
 
-		case KBD_KEY1:
-		case KBD_KEY2:
-		case KBD_KEY3:
-		case KBD_KEY4:
-		case KBD_KEY5:
-		case KBD_KEY6:
-		case KBD_KEY7:
-		case KBD_KEY8:
-		case KBD_KEY9:
-			if (keyPressedByUser - KBD_KEY0 <= menu->subMenuLength) {
-				menu->subMenuSelectedIndex = keyPressedByUser - KBD_KEY0;
-			}
-			break;
+		case KBD_KEY1:case KBD_KEY2:case KBD_KEY3:
+		case KBD_KEY4:case KBD_KEY5:case KBD_KEY6:
+		case KBD_KEY7:case KBD_KEY8:case KBD_KEY9:
+			menu_go_to_index(menu, keyPressedByUser);break;
 
-		case KBD_ENTER:
-			//-----------------------------------------------------------------------------------------------------------------------------------
-			subMenu = menu->subMenu[menu->subMenuSelectedIndex - 1];
-			//-----------------------------------------------------------------------------------------------------------------------------------
-			if (subMenu->subMenuEntrancePermitToFunction) {
-				bCheckResult = subMenu->subMenuEntrancePermitToFunction();
-			}
-			else {
-				bCheckResult = true;
-			}
-			//-----------------------------------------------------------------------------------------------------------------------------------
-			if (bCheckResult) {
-				if (subMenu->subMenuLength) {
-					menuFunctionResult = ui_ShowMenu(subMenu);
+		case KBD_ENTER: {
+			//menu_result_t mnu_rsult = MENU_STAY;
+			menu_t* sub_menu = menu_get_submenu(menu);
+			if (menu_validate_gaurd(sub_menu)) {
+				if (sub_menu->submenu.length) {
+					menu_result_t mnu_rsult = ui_ShowMenu(sub_menu);
+					if (mnu_rsult == MENU_EXIT_ALL) {
+						return MENU_EXIT_ALL;
+					}
 				}
-				else if (subMenu->subMenuFunction) {
+				else if (sub_menu->action) {
+					//screen_clear();
+					//mnu_rsult = (*sub_menu->action)();
+					menu_result_t mnu_rsult = menu_action(sub_menu);
+					if (mnu_rsult == MENU_EXIT_ALL) {
+						return MENU_EXIT_ALL;
+					}
+				}
+				else {//Added by Moslehi
 					screen_clear();
-					menuFunctionResult = (*subMenu->subMenuFunction)();
-				}
-				////This is big error
-				//Added by Moslehi
-				else {
-					screen_clear();
-					return MF_EXIT_ALL;
-				}
-				//Added by Moslehi
+					return MENU_EXIT_ALL;
+				}//Added by Moslehi
 			}
-			else {
-				menuFunctionResult = MF_EXIT;
-			}
-			//-----------------------------------------------------------------------------------------------------------------------------------
-			if (menuFunctionResult == MF_EXIT_ALL) {
-				return MF_EXIT_ALL;
-			}
-			break;
+		} break;
 
-		case KBD_CANCEL:
-			return MF_EXIT;
+		case KBD_CANCEL: {
+			return MENU_STAY;
+		} break;
 		}
-
-
 
 
 		timer_start(&menuTimer);
 		screen_color_clearLine(0, 23);
 		displayShowMenu(menu);
 	}
-	return MF_EXIT_ALL;
+	return MENU_EXIT_ALL;
 }
 bool ui_GetAmountBonus(char* pAmount) {
 	char szAmount[13] = { 0 };
@@ -1317,7 +1281,153 @@ char ui_ShowNotImplemented(void) {
 	return keyboard_waitForPressingKey();
 }
 
+/* ==========================================================================
+ * PAX Prolin Adapter for Brand-Agnostic `hps_ui_ops_t` (Thread-Safe)
+ * ========================================================================== */
+#include "../Inc/hps/hps_menu.h"
+
+static void pax_ui_clear_screen(void *ctx) {
+	(void)ctx;
+	screen_clear();
+}
+static void pax_ui_clear_line(int32_t line, void *ctx) {
+	(void)ctx;
+	screen_clearLine((int)line);
+}
+static void pax_ui_draw_title(const char *title, void *ctx) {
+	(void)ctx;
+	displayShowMenuTitle(title);
+}
+static void pax_ui_draw_line(int32_t line, const char *text, bool highlight, bool rtl, void *ctx) {
+	(void)ctx;
+	(void)rtl;
+	if (highlight) {
+		displayShowTextHightlight((int)line, 0, text);
+	} else {
+		displayShowText((int)line, 0, text);
+	}
+}
+static void pax_ui_draw_center(int32_t line, const char *text, void *ctx) {
+	int style = ctx ? *(const int *)ctx : 0;
+	if (style == 1) {
+		displayGetTextCenterNew((int)line, text);
+	} else {
+		displayGetTextCenter((int)line, text);
+	}
+}
+static int32_t pax_ui_max_visible(void *ctx) {
+	(void)ctx;
+	return (int32_t)screen_getMaximumMenuItemsWhichCanBeShowed();
+}
+static bool pax_ui_is_rtl(void *ctx) {
+	(void)ctx;
+	return lang_is_rtl(lang_get());
+}
+static void pax_ui_clear_keys(void *ctx) {
+	(void)ctx;
+	keyboard_clearBuffer();
+}
+static int32_t pax_ui_poll_key(void *ctx) {
+	char k = keyboard_getKey();
+	(void)ctx;
+	if (!k) return HPS_KEY_NONE;
+	if (k >= KBD_KEY0 && k <= KBD_KEY9) {
+		return HPS_KEY_0 + (k - KBD_KEY0);
+	}
+	switch (k) {
+	case KBD_KEY00:  return HPS_KEY_00;
+	case KBD_ENTER:  return HPS_KEY_ENTER;
+	case KBD_CANCEL: return HPS_KEY_CANCEL;
+	case KBD_CLEAR:  return HPS_KEY_CLEAR;
+	case KBD_UP:     return HPS_KEY_UP;
+	case KBD_DOWN:   return HPS_KEY_DOWN;
+	case KBD_MENU:   return HPS_KEY_MENU;
+	case KEYALPHA:   return HPS_KEY_ALPHA;
+	default:         return HPS_KEY_NONE;
+	}
+}
+static void pax_ui_delay_ms(uint32_t ms, void *ctx) {
+	(void)ctx;
+	timer_createDelay((unsigned short)ms);
+}
+static uint32_t pax_ui_now_ms(void *ctx) {
+	(void)ctx;
+	return (uint32_t)GetTimerCount();
+}
+
+static const hps_ui_ops_t s_pax_ui_ops = {
+	pax_ui_clear_screen,
+	pax_ui_clear_line,
+	pax_ui_draw_title,
+	pax_ui_draw_line,
+	pax_ui_draw_center,
+	pax_ui_max_visible,
+	pax_ui_is_rtl,
+	pax_ui_clear_keys,
+	pax_ui_poll_key,
+	pax_ui_delay_ms,
+	pax_ui_now_ms
+};
+
+const hps_ui_ops_t *ui_get_pax_hps_ops(void) {
+	return &s_pax_ui_ops;
+}
+
+static bool ui_get_number_core(char *buffer,
+                               int nMaxLength,
+                               int nLine,
+                               int bGetDot,
+                               bool bGroupNumber,
+                               bool bNoFirstZero,
+                               bool bNotEmpty,
+                               int centerStyle) {
+	hps_input_spec_t spec;
+	if (!buffer || nMaxLength <= 0) return false;
+	if (strcmp(buffer, "_") == 0) {
+		buffer[0] = '\0';
+	}
+	memset(&spec, 0, sizeof(spec));
+	spec.mode = (bGetDot != 0) ? HPS_INPUT_DECIMAL : (bGroupNumber ? HPS_INPUT_AMOUNT : HPS_INPUT_DIGITS);
+	spec.min_len            = bNotEmpty ? 1u : 0u;
+	spec.max_len            = (size_t)nMaxLength;
+	spec.line               = (int32_t)nLine;
+	spec.timeout_ms			= UINT32_C(2000);
+	spec.allow_leading_zero = !bNoFirstZero;
+	spec.group_thousands    = bGroupNumber;
+	spec.auto_dot_3         = (bGetDot == 0x01);
+	return (hps_ui_read_input(&s_pax_ui_ops, &centerStyle, &spec, buffer, (size_t)nMaxLength + 1u, (size_t *)0) == HPS_OK);
+}
+
+bool ui_GetNumber_Range(char *buffer, size_t minLen, size_t maxLen, int nLine,
+                        bool bGetDot, bool bGroupNumber, bool bNoFirstZero) {
+	hps_input_spec_t spec;
+	int centerStyle = 1;
+	if (!buffer || minLen > maxLen || maxLen == 0u) return false;
+	memset(&spec, 0, sizeof(spec));
+	spec.mode               = bGetDot ? HPS_INPUT_DECIMAL
+	                        : (bGroupNumber ? HPS_INPUT_AMOUNT : HPS_INPUT_DIGITS);
+	spec.min_len            = minLen;
+	spec.max_len            = maxLen;
+	spec.line               = (int32_t)nLine;
+	spec.timeout_ms         = 20000u;
+	spec.allow_leading_zero = !bNoFirstZero;
+	spec.group_thousands    = bGroupNumber;
+	return (hps_ui_read_input(&s_pax_ui_ops, &centerStyle, &spec, buffer, maxLen + 1u, (size_t *)0) == HPS_OK);
+}
+
+bool ui_GetAlpha_Range(char *buffer, size_t minLen, size_t maxLen, int nLine,
+                       bool alnum, bool uppercase) {
+	int centerStyle = 1;
+	if (!buffer || minLen > maxLen || maxLen == 0u) return false;
+	return (hps_ui_read_alpha_range(&s_pax_ui_ops, &centerStyle, (int32_t)nLine,
+	                                minLen, maxLen, alnum, uppercase, 20000u,
+	                                buffer, maxLen + 1u) == HPS_OK);
+}
+
 bool ui_GetNumber(char* buffer, int nMaxLength, int nLine, int bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty) {
+	return ui_get_number_core(buffer, nMaxLength, nLine, bGetDot, bGroupNumber, bNoFirstZero, bNotEmpty, 0);
+}
+static bool ui_GetNumber_LegacyUnused(char* buffer, int nMaxLength, int nLine, int bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty) {
 	int nLength;
 	char keyPressedByUser;
 	char szDisplayNumber[20] = { 0 };
@@ -1782,6 +1892,10 @@ bool ui_DisplayNumberWithoutEditable(char* buffer, int nMaxLength, int nLine, bo
 	return false;
 }
 bool ui_GetNumber_New(char* buffer, int nMaxLength, int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty) {
+	(void)ui_GetNumber_LegacyUnused;
+	return ui_get_number_core(buffer, nMaxLength, nLine, bGetDot ? 1 : 0, bGroupNumber, bNoFirstZero, bNotEmpty, 1);
+}
+static bool ui_GetNumber_New_LegacyUnused(char* buffer, int nMaxLength, int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty) {
 
 	int nLength;
 	char c;
@@ -2044,14 +2158,16 @@ void ui_ShowTextWithAlignment(int nLine, enum TEXT_ALIGNMENT alignment, char* sz
 	}
 }
 void ui_ShowPage(struct UI_PAGE* lpPages, int nCount) {
-	int i;
 	int nPageIndex = 0;
 	bool bChangeFlag;
 	while (true) {
 		struct UI_PAGE* lpCurrentPage = lpPages + nPageIndex;
 		screen_clear();
-		for (i = 0; i < 3; i++) {
-			ui_ShowTextWithAlignment(i, lpCurrentPage->m_LineAlignment[i], lpCurrentPage->szLine[i]);
+		{
+			int i;
+			for (i = 0; i < 3; i++) {
+				ui_ShowTextWithAlignment(i, lpCurrentPage->m_LineAlignment[i], lpCurrentPage->szLine[i]);
+			}
 		}
 
 		if (nPageIndex != 0) {
@@ -2085,7 +2201,7 @@ void ui_ShowPage(struct UI_PAGE* lpPages, int nCount) {
 }
 void ui_ShowTerminalInfo(void) {
 	struct UI_PAGE info[4];
-	memset(info, NULL, sizeof(info));
+	memset(info, 0, sizeof(info));
 
 	// Terminal Name
 	strcpy(info[0].szLine[0], stringsResource_getStringContent(IDS_TERMINAL_NAME));
@@ -4603,6 +4719,7 @@ bool ui_GetText(char* buffer, int nMaxLength, int nLine, int bShiftOn) {
 	int bShift_On = bShiftOn;
 
 	ScrFontSet(0x40);
+	(void)ui_GetNumber_New_LegacyUnused;
 	if (nLength > nMaxLength)
 		return 0;
 
@@ -5232,16 +5349,11 @@ bool ui_displayString(int idsString) {
 bool ui_ShowDialog(int nDlgType, int nLine0, int nLine1, int nLine2, int nLine3, int nLine4) {
 	keyboard_clearBuffer();
 	screen_clear();
-	if (nLine0 != -1)
-		screen_showStringOnCenter(0, stringsResource_getStringContent(nLine0));
-	if (nLine1 != -1)
-		screen_showStringOnCenter(1, stringsResource_getStringContent(nLine1));
-	if (nLine2 != -1)
-		screen_showStringOnCenter(2, stringsResource_getStringContent(nLine2));
-	if (nLine3 != -1)
-		screen_showStringOnCenter(3, stringsResource_getStringContent(nLine3));
-	if (nLine4 != -1)
-		screen_showStringOnCenter(4, stringsResource_getStringContent(nLine4));
+	if (nLine0 != -1)screen_showStringOnCenter(0, stringsResource_getStringContent(nLine0));
+	if (nLine1 != -1)screen_showStringOnCenter(1, stringsResource_getStringContent(nLine1));
+	if (nLine2 != -1)screen_showStringOnCenter(2, stringsResource_getStringContent(nLine2));
+	if (nLine3 != -1)screen_showStringOnCenter(3, stringsResource_getStringContent(nLine3));
+	if (nLine4 != -1)screen_showStringOnCenter(4, stringsResource_getStringContent(nLine4));
 	//===============================================================================================
 	switch (nDlgType) {
 	case DIALOG_SHOW_NO_SLEEP:
@@ -7556,29 +7668,29 @@ bool ui_getMerchantIdAndTerminalIdFromUser(char* outputTerminalId, char* outputM
 		fontManagement_arabic_convertStringToPaxPS(text[i], -1, 1);
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
-	MenuFunction menuFunction;
+	menu_result menuFunction;
 	Menu* businessIdMenu = NULL;
 	char title[24 + 1] = { 0 };
 	//strcpy(title, stringsResource_getStringContent(IDS_UI_SELECT_MERCHANT));	
 	strcpy(title, "\xf9\xa2\xf7\xa4\xfe\xa3\x95\x20\x92\x91\xa1\x97\xf7\x90");
-	if (!(businessIdMenu = menu_createMenuByMoslehi(title, NULL, NULL))) {
-		return MF_EXIT_ALL;
+	if (!(businessIdMenu = menu_createLegacyCp1256(title, NULL, NULL))) {
+		return MENU_EXIT_ALL;
 	}
 	for (i = 0; i < businessIdLength; i++) {
-		menu_createSubMenuByMoslehi(businessIdMenu, businessId_getMerchantName(&businessId[i]), NULL, NULL);
+		menu_addSubLegacyCp1256(businessIdMenu, businessId_getMerchantName(&businessId[i]), NULL, NULL);
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	screen_clear();
 	menuFunction = ui_ShowMenu(businessIdMenu);
-	if (menuFunction == MF_EXIT_ALL) {
+	if (menuFunction == MENU_EXIT_ALL) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 17, businessIdMenu->subMenuSelectedIndex: %d", (int)(businessIdMenu->subMenuSelectedIndex));
+		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 17, businessIdMenu->selected_index: %d", (int)(businessIdMenu->selected_index));
 #endif
 
-		strcpy(outputTerminalId, businessId_getTerminalId(&businessId[businessIdMenu->subMenuSelectedIndex - 1]));
-		strcpy(outputMerchantId, businessId_getMerchantId(&businessId[businessIdMenu->subMenuSelectedIndex - 1]));
+		strcpy(outputTerminalId, businessId_getTerminalId(&businessId[businessIdMenu->selected_index - 1]));
+		strcpy(outputMerchantId, businessId_getMerchantId(&businessId[businessIdMenu->selected_index - 1]));
 
-		//*outputBusinessId = businessId[businessIdMenu->subMenuSelectedIndex - 1];
+		//*outputBusinessId = businessId[businessIdMenu->selected_index - 1];
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 18, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 19, outputMerchantId: %s", (const char*)(outputMerchantId));

@@ -11,21 +11,20 @@ static const lang_meta g_lang_meta[LANG_COUNT] = {
     [LANG_EN] = { .code = "en", .native_name = "English", .is_rtl = false }
 };
 
-static AppLang g_current_lang = LANG_FA;
+static app_Lang_t g_current_lang = LANG_FA;
 
-void lang_set(AppLang lang) {
+void lang_set(app_Lang_t lang) {
     if ((unsigned int)lang < (unsigned int)LANG_COUNT) {
         g_current_lang = lang;
     } else {
         g_current_lang = LANG_FA;
     }
 }
-
-AppLang lang_get(void) {
+app_Lang_t lang_get(void) {
     return g_current_lang;
 }
 
-bool lang_is_rtl(AppLang lang) {
+bool lang_is_rtl(app_Lang_t lang) {
     if ((unsigned int)lang < (unsigned int)LANG_COUNT) {
         return g_lang_meta[lang].is_rtl;
     }
@@ -40,21 +39,21 @@ bool lang_is_english(void) {
     return (g_current_lang == LANG_EN);
 }
 
-const char *lang_code(AppLang lang) {
+const char *lang_code(app_Lang_t lang) {
     if ((unsigned int)lang < (unsigned int)LANG_COUNT) {
         return g_lang_meta[lang].code;
     }
     return "fa";
 }
 
-const char *lang_native_name(AppLang lang) {
+const char *lang_native_name(app_Lang_t lang) {
     if ((unsigned int)lang < (unsigned int)LANG_COUNT) {
         return g_lang_meta[lang].native_name;
     }
     return "فارسی";
 }
 
-const char *lang_resolve(const I18nText *item) {
+const char *lang_resolve(const i18n_text_t *item) {
     if (!item) return "";
     if ((unsigned int)g_current_lang < (unsigned int)LANG_COUNT) {
         const char *s = item->text[g_current_lang];

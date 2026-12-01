@@ -5,7 +5,7 @@
 
 
 #include "../Inc/Common.h"
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 char* pv_Fields[128];
 short int pv_FieldsLength[128];

@@ -3,14 +3,12 @@
 
 
 //#include "../Inc/Common.h"
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include "../Inc/FontManagement.h"
 #include "arabic_farsi_api.h"
-#include "../Inc/Utility.h"
-#include "../Inc/Logo.h"
 
 
 

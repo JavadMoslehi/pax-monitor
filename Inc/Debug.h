@@ -26,7 +26,7 @@
 #include <stddef.h>
 #include "hps/hps_log.h"
 #include "../Inc/Version.h"
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 #ifdef __cplusplus
 extern "C" {

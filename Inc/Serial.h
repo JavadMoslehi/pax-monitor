@@ -2,7 +2,7 @@
 #ifndef __SERIAL_H__
 #define __SERIAL_H__
 
-#include "CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 unsigned long hCom;
 

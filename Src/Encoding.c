@@ -22,5 +22,6 @@ char* const encoding_iranSystem_separateLaChasban(char* const thisString) {
 			il++;
 		}
 	}
+	return p;
 }
 

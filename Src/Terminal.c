@@ -85,8 +85,12 @@ void merchant_WifiSearch(void) {
 	else {
 		firstTimeFlag = true;
 	}
-	wifi_searchNetwork(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcpFlag, &signalLevel, firstTimeFlag, false, false);
-
+	if (wifi_searchNetwork(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcpFlag, &signalLevel, firstTimeFlag, false, false) == SUCCESSFULL) {
+		terminalConfig_setConnectionType(CONNECTION_TYPE_WIFI);
+		terminalConfig_saveFile();
+		m_ForceDisconnect = true;
+		LOG_INFO(LOG_MOD_WIFI, "Connection type switched to WIFI (%d) and saved", (int)CONNECTION_TYPE_WIFI);
+	}
 
 	screen_color_gif_stop(0);
 }
@@ -8817,11 +8821,83 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	return bRet;
 }
+
+ConnectionConfig getConnectionConfig() {
+
+	ConnectionConfig connectionConfig;
+
+	switch (terminalConfig_getConnectionType()) {
+	case CONNECTION_TYPE_GPRS:
+	{
+		strcpy(connectionConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostIP);
+		connectionConfig.netSetting.gprs.hostPort = terminalConfig.netSetting.gprs.hostPort;
+	}
+	break;
+	case CONNECTION_TYPE_HDLC:
+	{
+		strcpy(connectionConfig.netSetting.hdlc.telephoneNumber1, terminalConfig.netSetting.hdlc.telephoneNumber1);
+		strcpy(connectionConfig.netSetting.hdlc.telephoneNumber2, terminalConfig.netSetting.hdlc.telephoneNumber2);
+	}
+	break;
+	case CONNECTION_TYPE_LAN:
+	{
+		strcpy(connectionConfig.netSetting.lan.hostIP, terminalConfig.netSetting.lan.hostIP);
+		connectionConfig.netSetting.lan.hostPort = terminalConfig.netSetting.lan.hostPort;
+	}
+	break;
+	case CONNECTION_TYPE_WIFI:
+	{
+		strcpy(connectionConfig.netSetting.wifi.localIP, terminalConfig.netSetting.wifi.localIP);
+		connectionConfig.netSetting.wifi.localPort = terminalConfig.netSetting.wifi.localPort;
+	}
+	break;
+	default:
+		break;
+	}
+	strcpy(connectionConfig.saleAndBalancetpdu, getSaleAndBalanceTpdu());
+	return connectionConfig;
+}
+void setConnectionConfig(ConnectionConfig connectionConfig) {
+
+	switch (terminalConfig_getConnectionType())
+	{
+	case CONNECTION_TYPE_GPRS:
+	case CONNECTION_TYPE_WIFI:
+	{
+		strcpy(terminalConfig.netSetting.gprs.hostIP, connectionConfig.netSetting.gprs.hostIP);
+		terminalConfig.netSetting.gprs.hostPort = connectionConfig.netSetting.gprs.hostPort;
+	}
+	break;
+	case CONNECTION_TYPE_HDLC:
+	{
+		strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, connectionConfig.netSetting.hdlc.telephoneNumber1);
+		strcpy(terminalConfig.netSetting.hdlc.telephoneNumber2, connectionConfig.netSetting.hdlc.telephoneNumber2);
+	}
+	break;
+	case CONNECTION_TYPE_LAN:
+	{
+		strcpy(terminalConfig.netSetting.lan.hostIP, connectionConfig.netSetting.lan.hostIP);
+		terminalConfig.netSetting.lan.hostPort = connectionConfig.netSetting.lan.hostPort;
+	}
+	break;
+	//case CONNECTION_TYPE_WIFI:
+	//{
+	//	strcpy(terminalConfig.netSetting.wifi.localIP, connectionConfig.netSetting.wifi.localIP);
+	//	terminalConfig.netSetting.wifi.localPort = connectionConfig.netSetting.wifi.localPort;
+	//}
+	//break;
+	default: {}
+		   break;
+	}
+	setSaleAndBalanceTpdu(connectionConfig.saleAndBalancetpdu);
+}
+
+
+
 bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 	int nRead;
 
-	ConnectionConfig defaultNetSetting;
-	defaultNetSetting = getConnectionConfig();
+	ConnectionConfig defaultNetSetting = getConnectionConfig();
 
 	bool bRet = false;
 	FileManagement* fileManagement =(FileManagement*) NULL;
@@ -8841,6 +8917,7 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				ConnectionConfig testUnitNetSetting;
 				//=====================================================================================================================
 				// if (confirmationOfInputFinancialTransaction.testStatus == true) {
+				extern ConnectionConfig getTestUnitconnectionConfig();
 				testUnitNetSetting = getTestUnitconnectionConfig();
 				setConnectionConfig(testUnitNetSetting);
 

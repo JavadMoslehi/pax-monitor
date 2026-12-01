@@ -1,7 +1,8 @@
 #ifndef _RECIEPT_H_
 #define _RECIEPT_H_
 
-#include "../Inc/CommonTypes.h"
+#include "TransactionTypes.h"
+#include "Shift.h"
 
 
 //=================================================================================================================================
@@ -97,7 +98,6 @@ bool printform_printFuel(Transaction* pTranInfo, int nPrintNumber);
 
 
 
-bool printform_printCurrentTurnOfBakery(Transaction* pTranInfo, int nPrintNumber);
 bool printform_printCurrentTurnOfBusinessTurning(Transaction* pTranInfo, int nPrintNumber);
 //=================================================================================================================================
 void reciept_demo_showTransaction(Transaction* transaction);

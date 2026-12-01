@@ -5,8 +5,8 @@
 #include <posapi_all.h>
 #include"../Inc/DataType.h"
 #include"../Inc/DateTime.h"
-#include<Stdio.h>
-#include "../inc/Common.h"
+#include <stdio.h>
+#include "../Inc/Common.h"
 
 typedef T_INCOMMPARA TmsCommunicationParameters;
 

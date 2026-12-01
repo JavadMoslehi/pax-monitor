@@ -2,7 +2,7 @@
 #define _PROJECT_H
 //=============================================================================================================
 #include <stdbool.h>
-#include "../Inc/CommonTypes.h"
+#include "ProjectTypes.h"
 #include "../Inc/TerminalConfig.h"
 #include "../Inc/Common.h"
 #include "../Inc/TagCurrencyTypeAmount.h"

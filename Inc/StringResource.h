@@ -1,7 +1,7 @@
 #ifndef _STRING_RESOURCE_H
 #define _STRING_RESOURCE_H
 
-#include "../Inc/CommonTypes.h"
+#include "PrimitiveTypes.h"
 
 
 

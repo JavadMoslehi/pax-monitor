@@ -50,8 +50,11 @@ bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t 
 /* ======================================================================
  * Tier 1: Function-Local & File-Scope Raw Array Macros
  * ====================================================================== */
+#define hps_carray_field(name_, elem_type_, count_) \
+    elem_type_ name_[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)]
+
 #define hps_carray_define(name_, elem_type_, count_) \
-    elem_type_ name_[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)] = HPS_ZERO_INIT_
+    hps_carray_field(name_, elem_type_, count_) = HPS_ZERO_INIT_
 
 #define hps_carray_define_ex(linkage_, name_, elem_type_, count_) \
     linkage_ elem_type_ name_[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)] = HPS_ZERO_INIT_
@@ -63,11 +66,14 @@ bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t 
  * Tier 2: Function-Local & File-Scope Owned Struct Vector Macros
  *   { size_t length; elem_type_ data[cap]; } — usable inside ANY function!
  * ====================================================================== */
-#define hps_vec_define(name_, elem_type_, cap_) \
+#define hps_vec_field(name_, elem_type_, cap_) \
     struct { \
         size_t     length; \
         elem_type_ data[HPS_CHECKED_CAP_((cap_), HPS_VEC_MAX_CAP)]; \
-    } name_ = HPS_ZERO_INIT_
+    } name_
+
+#define hps_vec_define(name_, elem_type_, cap_) \
+    hps_vec_field(name_, elem_type_, cap_) = HPS_ZERO_INIT_
 
 #define hps_vec_define_ex(linkage_, name_, elem_type_, cap_) \
     linkage_ hps_vec_define(name_, elem_type_, cap_)

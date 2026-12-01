@@ -4,7 +4,7 @@
 /*
  * iso8583_types.h — Portable fixed-width types for the ISO 8583 layer (C99).
  * Deliberately avoids <stdint.h> so it never collides with legacy SDK headers
- * (such as PAX Monitor's CommonTypes.h) that manually typedef int8_t..uint32_t.
+ * (such as PAX Monitor's PrimitiveTypes.h) that manually typedef int8_t..uint32_t.
  */
 
 #include <stddef.h>

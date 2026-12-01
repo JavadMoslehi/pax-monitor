@@ -1,4 +1,6 @@
-#include "../Inc/Printer.h"
+#include "Printer.h"
+
+char m_PrintText[5 * 1024];
 
 
 unsigned char IranKhodroLogo[] = {
@@ -5585,18 +5587,17 @@ void printer_PrintLine(char* inputText, char align) {
 	printer_arabic_printStringOnThisPosition((unsigned char*)inputText);
 }
 
-unsigned char printer_flush(unsigned char* result) {
-	int b;
+unsigned char printer_flush(unsigned char *result) {
+	unsigned char status;
+	unsigned char ok;
 	screen_icon_set(SCREEN_ICON_PRINTER, SCREEN_ICON_ENABLE);
-
-
-	*result = printer_start();
-
-	if (b = (*result == 0x00)) {
-		;
+	status = printer_start();
+	if (result) {
+		*result = status;
 	}
+	ok = (unsigned char)(status == PRINTER_IS_Success);
 	screen_icon_set(SCREEN_ICON_PRINTER, SCREEN_ICON_DISABLE);
-	return b;
+	return ok;
 }
 void printer_printSpecialServicesLogo() {
 	switch (projectOfSpecialServicesIsaco.status) {
@@ -5639,46 +5640,85 @@ void printer_printShaparakLogo(unsigned char bHeader) {
 		printer_printLogo(ShaparakLogo);
 	}
 }
-void printer_PrintBarCode(char* szText, char Align) {
+void printer_PrintBarCode(char *szText, char Align) {
 	int buffer[32];
-	char barcode[16];
-	char spChars[] = "€!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~‘’“”•–—˜";
+	char barcode[40];
+	const char spChars[] = "\xcd!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\xc8\xc9\xca\xcb\xcc\xce\xcf\xd0";
 	int i;
 	int j;
 	int sum = 0;
-	int nLen = strlen(szText) / 2;
+	int nLen;
+
+	if (!szText) return;
+	nLen = (int)(strlen(szText) / 2u);
+	if (nLen > 30) nLen = 30;
 
 	for (i = 0; i < nLen; i++) {
 		char tmp[3] = { 0 };
-		memcpy(tmp, szText + i * 2, 2);
+		memcpy(tmp, szText + (i * 2), 2);
 		buffer[i] = atoi(tmp);
-		sum += (i + 1)*buffer[i];
+		sum += (i + 1) * buffer[i];
 	}
 
 	buffer[i++] = (sum + 105) % 103;
 
-	memset(barcode, 0, 16);
-	barcode[0] = '›';
-	for (j = 1; j <= i; j++)
-		barcode[j] = spChars[buffer[j - 1]];
-	barcode[i + 1] = 'œ';
+	memset(barcode, 0, sizeof(barcode));
+	barcode[0] = '\xcd';
+	for (j = 1; j <= i; j++) {
+		int idx = buffer[j - 1];
+		if (idx >= 0 && idx < (int)(sizeof(spChars) - 1u)) {
+			barcode[j] = spChars[idx];
+		}
+	}
+	barcode[i + 1] = '\xce';
+
+	if (Align == 'C' || Align == 'c') {
+		printer_arabic_setAlign(AR_ALIGN_CENTER);
+	} else if (Align == 'R' || Align == 'r') {
+		printer_arabic_setAlign(AR_ALIGN_RIGHT);
+	} else {
+		printer_arabic_setAlign(AR_ALIGN_LEFT);
+	}
 
 	PrnDoubleHeight(1, 1);
 	printer_setFontWidth(1, 1);
-
-	
-
 	PrnStr(barcode);
 	printer_start();
 	PrnInit();
-
-
-
 	PrnDoubleHeight(0, 0);
 	printer_setFontWidth(0, 0);
 }
 
-//=============================================================================================================
+static uint8_t prn_if_init(void)                              { return (uint8_t)printer_initialize(); }
+static void    prn_if_open(void)                              { printer_open(); }
+static void    prn_if_close(void)                             { printer_close(); }
+static uint8_t prn_if_status(void)                            { return (uint8_t)printer_getStatus(); }
+static bool    prn_if_has_paper(void)                         { return (printer_isExsitPaper() != 0); }
+static int32_t prn_if_line_width(void)                        { return (int32_t)printer_getLengthWidth(); }
+static void    prn_if_feed_pixels(int16_t px)                 { printer_feedPrintingPaper((short)px); }
+static void    prn_if_feed_line(void)                         { printer_feedPaper(); }
+static void    prn_if_print_line(char *text, char align)      { printer_PrintLine(text, align); }
+static void    prn_if_print_line_rev(char *text)              { printer_PrintLineRev(text); }
+static uint8_t prn_if_print_logo(uint8_t *logo)               { return (uint8_t)printer_printLogo(logo); }
+static void    prn_if_print_barcode(char *text, char align)   { printer_PrintBarCode(text, align); }
+static bool    prn_if_flush(uint8_t *out_res)                 { return (printer_flush(out_res) != 0); }
 
+static const printer_i s_printer_iface = {
+    prn_if_init,
+    prn_if_open,
+    prn_if_close,
+    prn_if_status,
+    prn_if_has_paper,
+    prn_if_line_width,
+    prn_if_feed_pixels,
+    prn_if_feed_line,
+    prn_if_print_line,
+    prn_if_print_line_rev,
+    prn_if_print_logo,
+    prn_if_print_barcode,
+    prn_if_flush
+};
 
-
+const printer_i *printer_get_interface(void) {
+    return &s_printer_iface;
+}
