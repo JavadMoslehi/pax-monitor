@@ -3,35 +3,141 @@
   <ItemGroup>
     <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
-      <Extensions>cpp;c;cc;cxx;c++;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
-    <Filter Include="Source Files\hps">
-      <UniqueIdentifier>{A1B2C3D4-1111-4001-8001-000000000001}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\iso8583">
-      <UniqueIdentifier>{A1B2C3D4-1111-4001-8001-000000000002}</UniqueIdentifier>
+    <Filter Include="Source Files\app">
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000001}</UniqueIdentifier>
     </Filter>
     <Filter Include="Source Files\ecd">
-      <UniqueIdentifier>{A1B2C3D4-1111-4001-8001-000000000003}</UniqueIdentifier>
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000002}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\hal">
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000003}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\hps">
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000004}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\iso8583">
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000005}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\pal">
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000006}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\pal\pax">
+      <UniqueIdentifier>{A1B2C3D4-1111-4000-8000-000000000007}</UniqueIdentifier>
     </Filter>
     <Filter Include="Header Files">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
-    <Filter Include="Header Files\hps">
-      <UniqueIdentifier>{A1B2C3D4-2222-4002-8002-000000000001}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Header Files\iso8583">
-      <UniqueIdentifier>{A1B2C3D4-2222-4002-8002-000000000002}</UniqueIdentifier>
+    <Filter Include="Header Files\app">
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000001}</UniqueIdentifier>
     </Filter>
     <Filter Include="Header Files\ecd">
-      <UniqueIdentifier>{A1B2C3D4-2222-4002-8002-000000000003}</UniqueIdentifier>
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000002}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Build Files">
+    <Filter Include="Header Files\hal">
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000003}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\hps">
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000004}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\iso8583">
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000005}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\pal">
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000006}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\pal\pax">
+      <UniqueIdentifier>{B1B2C3D4-2222-4000-8000-000000000007}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Resource Files">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
   </ItemGroup>
+
+  <!-- ==================== SOURCE FILES ==================== -->
   <ItemGroup>
+    <!-- Src/app -->
+    <ClCompile Include="Src\app\app_menu.c">
+      <Filter>Source Files\app</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\app_ui.c">
+      <Filter>Source Files\app</Filter>
+    </ClCompile>
+
+    <!-- Src/ecd -->
+    <ClCompile Include="Src\ecd\ecd_switch_codec.c">
+      <Filter>Source Files\ecd</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\ecd\ecd_tlv.c">
+      <Filter>Source Files\ecd</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\ecd\ecd_transaction_dto.c">
+      <Filter>Source Files\ecd</Filter>
+    </ClCompile>
+
+    <!-- Src/hal -->
+    <ClCompile Include="Src\hal\hal_net.c">
+      <Filter>Source Files\hal</Filter>
+    </ClCompile>
+
+    <!-- Src/hps -->
+    <ClCompile Include="Src\hps\hps_bcd.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_containers.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_datetime.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_log.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_mempool.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_menu.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_net.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+
+    <!-- Src/iso8583 -->
+    <ClCompile Include="Src\iso8583\iso8583_engine.c">
+      <Filter>Source Files\iso8583</Filter>
+    </ClCompile>
+
+    <!-- Src/pal/pax -->
+    <ClCompile Include="Src\pal\pax\pal_pax_display.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\pal_pax_font.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\pal_pax_printer.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\pal_pax_ssl.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\pal_pax_storage.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\pal_pax_wifi.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\pal_pax_wireless.c">
+      <Filter>Source Files\pal\pax</Filter>
+    </ClCompile>
+
+    <!-- Src (Root) -->
+    <ClCompile Include="Src\__head.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\AppMain.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -71,9 +177,6 @@
     <ClCompile Include="Src\Customer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\DES.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\DataType.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -83,10 +186,10 @@
     <ClCompile Include="Src\Debug.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\DesfireEv1Card.c">
+    <ClCompile Include="Src\DES.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_display.c">
+    <ClCompile Include="Src\DesfireEv1Card.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\ECR.c">
@@ -99,12 +202,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\EventManagement.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_storage.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_font.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\FontManagement.c">
@@ -125,16 +222,19 @@
     <ClCompile Include="Src\Iso7816.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Iso8583Message.c">
+    <ClCompile Include="Src\Iso8583bin.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Iso8583bin.c">
+    <ClCompile Include="Src\Iso8583Message.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Kahroba.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Keyboard.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Language.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Lcd.c">
@@ -147,9 +247,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\MainModuleGetJumpTables.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\app\app_menu.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Merchant.c">
@@ -168,9 +265,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\PiccReader.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_printer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Project.c">
@@ -197,6 +291,9 @@
     <ClCompile Include="Src\SimorqCard.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Src\simorqTejaratPED.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Smart.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -221,77 +318,137 @@
     <ClCompile Include="Src\Tlv.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Src\tms.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\TmsCommunicationParameters.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Transaction.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\app\app_ui.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\Utility.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_wifi.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\__head.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_switch_codec.c">
-      <Filter>Source Files\ecd</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_tlv.c">
-      <Filter>Source Files\ecd</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_transaction_dto.c">
-      <Filter>Source Files\ecd</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_datetime.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_containers.c">
-      <Filter>Source Files\hps</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_log.c">
-      <Filter>Source Files\hps</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_net.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_mempool.c">
-      <Filter>Source Files\hps</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Language.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\iso8583\iso8583_engine.c">
-      <Filter>Source Files\iso8583</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hal\hal_net.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\simorqTejaratPED.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_ssl.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\tms.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\pal\pax\pal_pax_wireless.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_bcd.c">
-      <Filter>Source Files\hps</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hps\hps_menu.c">
-      <Filter>Source Files\hps</Filter>
-    </ClCompile>
   </ItemGroup>
+
+  <!-- ==================== HEADER FILES ==================== -->
   <ItemGroup>
+    <!-- Inc/app -->
+    <ClInclude Include="Inc\app\app_menu.h">
+      <Filter>Header Files\app</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\app_ui.h">
+      <Filter>Header Files\app</Filter>
+    </ClInclude>
+
+    <!-- Inc/ecd -->
+    <ClInclude Include="Inc\ecd\ecd_switch_codec.h">
+      <Filter>Header Files\ecd</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\ecd\ecd_tlv.h">
+      <Filter>Header Files\ecd</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\ecd\ecd_transaction_dto.h">
+      <Filter>Header Files\ecd</Filter>
+    </ClInclude>
+
+    <!-- Inc/hal -->
+    <ClInclude Include="Inc\hal\hal_display.h">
+      <Filter>Header Files\hal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hal\hal_font.h">
+      <Filter>Header Files\hal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hal\hal_net.h">
+      <Filter>Header Files\hal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hal\hal_printer.h">
+      <Filter>Header Files\hal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hal\hal_storage.h">
+      <Filter>Header Files\hal</Filter>
+    </ClInclude>
+
+    <!-- Inc/hps -->
+    <ClInclude Include="Inc\hps\hps_bcd.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_color.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_common.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_containers.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_datetime.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_fixed_str.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_fixed_vec.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_log.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_mempool.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_menu.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_net.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_policy.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+
+    <!-- Inc/iso8583 -->
+    <ClInclude Include="Inc\iso8583\iso8583_engine.h">
+      <Filter>Header Files\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\iso8583\iso8583_types.h">
+      <Filter>Header Files\iso8583</Filter>
+    </ClInclude>
+
+    <!-- Inc/pal/pax -->
+    <ClInclude Include="Inc\pal\pax\pal_pax_display.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_font.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_printer.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_ssl.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_storage.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_ui_ops.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_wifi.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pax\pal_pax_wireless.h">
+      <Filter>Header Files\pal\pax</Filter>
+    </ClInclude>
+
+    <!-- Inc (Root) -->
+    <ClInclude Include="Inc\arabic_farsi_api.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\arabic_farsi_api_pars.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\BarcodePrint.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -319,18 +476,6 @@
     <ClInclude Include="Inc\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\PrimitiveTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\MenuTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ProjectTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\TransactionTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\CommunicationPort.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -343,10 +488,10 @@
     <ClInclude Include="Inc\Coordinate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Customer.h">
+    <ClInclude Include="Inc\crtdefs.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\DES.h">
+    <ClInclude Include="Inc\Customer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\DataType.h">
@@ -356,6 +501,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Debug.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\DES.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\DesfireEv1Card.h">
@@ -391,6 +539,9 @@
     <ClInclude Include="Inc\IccReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\images.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\IntervalDateTime.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -400,16 +551,19 @@
     <ClInclude Include="Inc\Iso7816.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Iso8583Message.h">
+    <ClInclude Include="Inc\Iso8583bin.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Iso8583bin.h">
+    <ClInclude Include="Inc\Iso8583Message.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Kahroba.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Keyboard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\Language.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Lcd.h">
@@ -430,6 +584,9 @@
     <ClInclude Include="Inc\Menu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\MenuTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\Merchant.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -442,16 +599,28 @@
     <ClInclude Include="Inc\MonitorEcdBridge.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\net.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\Ped.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\PiccReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\PrimitiveTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\Printer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Project.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\ProjectTypes.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pthread.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\QRCodePrint.h">
@@ -475,10 +644,19 @@
     <ClInclude Include="Inc\SimorqCard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\simorqTejaratPED.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\Smart.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Ssa.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\ssl.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\sslapi.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\StringResource.h">
@@ -493,16 +671,25 @@
     <ClInclude Include="Inc\TerminalConfig.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\time.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\Timer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Tlv.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\tms.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\TmsCommunicationParameters.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Transaction.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\TransactionTypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\UI.h">
@@ -517,148 +704,11 @@
     <ClInclude Include="Inc\Wifi.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\arabic_farsi_api.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\arabic_farsi_api_pars.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\crtdefs.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_switch_codec.h">
-      <Filter>Header Files\ecd</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_tlv.h">
-      <Filter>Header Files\ecd</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_transaction_dto.h">
-      <Filter>Header Files\ecd</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_common.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_color.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_datetime.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_containers.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_fixed_str.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_fixed_vec.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_policy.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_log.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-        <ClInclude Include="Inc\pal\pax\pal_pax_wifi.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_wireless.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_ssl.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_display.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_font.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_storage.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_printer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pal\pax\pal_pax_ui_ops.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\hal_net.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\hal_display.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\hal_font.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\hal_storage.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\hal_printer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\app\app_menu.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\app\app_ui.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_net.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_mempool.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Language.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\images.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\iso8583\iso8583_engine.h">
-      <Filter>Header Files\iso8583</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\iso8583\iso8583_types.h">
-      <Filter>Header Files\iso8583</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\net.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\pthread.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\simorqTejaratPED.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ssl.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\sslapi.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\time.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\tms.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\wl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\zoombmp.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_bcd.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hps\hps_menu.h">
-      <Filter>Header Files\hps</Filter>
-    </ClInclude>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="makefile">
-      <Filter>Build Files</Filter>
-    </None>
   </ItemGroup>
 </Project>
