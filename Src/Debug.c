@@ -1,6 +1,7 @@
 #include "../Inc/Debug.h"
 #include <string.h>
-#include<posapi.h>
+#include <posapi.h>
+#include "pal/pal_timer.h"
 /*
  * Debug.c -- PAX Platform Adaptation Layer (PAL) & backward-compatible facade
  *            mounted on top of the portable hps_log engine.
@@ -59,7 +60,7 @@ static void pax_usb_sink_write(const char* data, size_t len, void* ctx) {
 /* PAX monotonic millisecond clock hook */
 static unsigned long pax_log_time_ms(void* ctx) {
 	(void)ctx;
-	return (unsigned long)GetTimerCount();
+	return (unsigned long)pal_timer_get_count();
 }
 
 static void apply_mask_to_hps_log(void) {

@@ -44,6 +44,12 @@
     <Filter Include="Header Files\pal\pax">
       <UniqueIdentifier>{362EF4A3-F296-50F4-A96E-3022843EF5BD}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\pal\posix">
+      <UniqueIdentifier>{477E6FA8-1F77-5B10-8C90-E13BF689CEC1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\pal\win32">
+      <UniqueIdentifier>{5734B15F-B102-5B64-B15A-E3A635913FAC}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource Files">
       <UniqueIdentifier>{930BE8A1-D8D6-52C0-AB5A-88ADA0BDB720}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
@@ -78,6 +84,9 @@
     </Filter>
     <Filter Include="Source Files\pal\pax">
       <UniqueIdentifier>{B650CAF5-29EC-515C-90CC-97D6C8C63D6D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\pal\pax\monitor">
+      <UniqueIdentifier>{4D72249B-1DEE-589F-9386-CEA677E75DCB}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -176,6 +185,24 @@
     </ClCompile>
     <ClCompile Include="Src\hps\hps_sync.c">
       <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_monotonic.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_timeout.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\hps_timer.c">
+      <Filter>Source Files\hps</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_timer.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_clock.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_monotonic.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\cache\cache.c">
       <Filter>Source Files\hps\cache</Filter>
@@ -481,6 +508,30 @@
     </ClInclude>
     <ClInclude Include="Inc\hps\hps_sync.h">
       <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_monotonic.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_timeout.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\hps_timer.h">
+      <Filter>Header Files\hps</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pal_timer.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pal_clock.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pal_monotonic.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\posix\pal_posix_sync.h">
+      <Filter>Header Files\pal\posix</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\win32\pal_win32_sync.h">
+      <Filter>Header Files\pal\win32</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\architecture\architecture.h">
       <Filter>Header Files\hps\base\architecture</Filter>

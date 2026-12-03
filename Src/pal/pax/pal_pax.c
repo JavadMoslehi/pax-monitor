@@ -1,13 +1,14 @@
 #include "pal/pax/pal_pax.h"
 #include "hal/hal.h"
 #include "hps/hps_bcd.h"
-#include <posapi.h>
+#include "pal/pal_clock.h"
+#include "pal/pal_timer.h"
 
 static hps_status pax_clock_get_time(hps_datetime_t *out_dt, void *ctx) {
     unsigned char raw[7];
     (void)ctx;
     if (!out_dt) return HPS_ERR_NULL_ARG;
-    GetTime(raw);
+    pal_clock_read_bcd(raw);
     out_dt->year    = (uint16_t)(2000u + (uint16_t)hps_bcd_to_uint8(raw[0]));
     out_dt->month   = hps_bcd_to_uint8(raw[1]);
     out_dt->day     = hps_bcd_to_uint8(raw[2]);
@@ -30,12 +31,12 @@ static hps_status pax_clock_set_time(const hps_datetime_t *in_dt, void *ctx) {
     raw[3] = hps_uint8_to_bcd(in_dt->hour);
     raw[4] = hps_uint8_to_bcd(in_dt->minute);
     raw[5] = hps_uint8_to_bcd(in_dt->second);
-    return (SetTime(raw) == 0) ? HPS_OK : HPS_ERR_CORRUPT_STATE;
+    return (pal_clock_write_bcd(raw) == 0u) ? HPS_OK : HPS_ERR_CORRUPT_STATE;
 }
 
 static uint32_t pax_clock_monotonic_ms(void *ctx) {
     (void)ctx;
-    return (uint32_t)GetTimerCount();
+    return pal_timer_get_count();
 }
 
 static const hps_clock_ops_t s_pax_clock_ops = {

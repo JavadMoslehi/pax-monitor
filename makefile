@@ -116,6 +116,9 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hps_mempool.o \
             $(LOCOBJ)\hps_net.o \
             $(LOCOBJ)\hps_sync.o \
+            $(LOCOBJ)\hps_monotonic.o \
+            $(LOCOBJ)\hps_timeout.o \
+            $(LOCOBJ)\hps_timer.o \
             $(LOCOBJ)\hps_cache.o \
             $(LOCOBJ)\hps_cache_result.o \
             $(LOCOBJ)\hps_memory_store.o \
@@ -124,6 +127,9 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hps_cstr.o \
             $(LOCOBJ)\hal.o \
             $(LOCOBJ)\pal_pax.o \
+            $(LOCOBJ)\pal_timer.o \
+            $(LOCOBJ)\pal_clock.o \
+            $(LOCOBJ)\pal_monotonic.o \
             $(LOCOBJ)\Language.o \
             $(LOCOBJ)\iso8583_engine.o \
             $(LOCOBJ)\ecd_tlv.o \
@@ -288,6 +294,12 @@ $(LOCOBJ)\hps_net.o: ".\Src\hps\hps_net.c"
 	$(GCC_CORE) ".\Src\hps\hps_net.c" -o "$(LOCOBJ)\hps_net.o"
 $(LOCOBJ)\hps_sync.o: ".\Src\hps\hps_sync.c"
 	$(GCC_CORE) ".\Src\hps\hps_sync.c" -o "$(LOCOBJ)\hps_sync.o"
+$(LOCOBJ)\hps_monotonic.o: ".\Src\hps\hps_monotonic.c"
+	$(GCC_CORE) ".\Src\hps\hps_monotonic.c" -o "$(LOCOBJ)\hps_monotonic.o"
+$(LOCOBJ)\hps_timeout.o: ".\Src\hps\hps_timeout.c"
+	$(GCC_CORE) ".\Src\hps\hps_timeout.c" -o "$(LOCOBJ)\hps_timeout.o"
+$(LOCOBJ)\hps_timer.o: ".\Src\hps\hps_timer.c"
+	$(GCC_CORE) ".\Src\hps\hps_timer.c" -o "$(LOCOBJ)\hps_timer.o"
 $(LOCOBJ)\hps_cache.o: ".\Src\hps\cache\cache.c"
 	$(GCC_CORE) ".\Src\hps\cache\cache.c" -o "$(LOCOBJ)\hps_cache.o"
 $(LOCOBJ)\hps_cache_result.o: ".\Src\hps\cache\cache_result.c"
@@ -304,6 +316,12 @@ $(LOCOBJ)\hal.o: ".\Src\hal\hal.c"
 	$(GCC) ".\Src\hal\hal.c" -o "$(LOCOBJ)\hal.o"
 $(LOCOBJ)\pal_pax.o: ".\Src\pal\pax\pal_pax.c"
 	$(GCC) ".\Src\pal\pax\pal_pax.c" -o "$(LOCOBJ)\pal_pax.o"
+$(LOCOBJ)\pal_timer.o: ".\Src\pal\pax\monitor\pal_timer.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_timer.c" -o "$(LOCOBJ)\pal_timer.o"
+$(LOCOBJ)\pal_clock.o: ".\Src\pal\pax\monitor\pal_clock.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_clock.c" -o "$(LOCOBJ)\pal_clock.o"
+$(LOCOBJ)\pal_monotonic.o: ".\Src\pal\pax\monitor\pal_monotonic.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_monotonic.c" -o "$(LOCOBJ)\pal_monotonic.o"
 $(LOCOBJ)\Language.o: ".\Src\Language.c"
 	$(GCC_CORE) ".\Src\Language.c" -o "$(LOCOBJ)\Language.o"
 $(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"

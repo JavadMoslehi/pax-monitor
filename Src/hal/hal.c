@@ -1,26 +1,21 @@
 #include "hal/hal.h"
-#include <string.h>
 
+/*
+ * Platform registration is write-once during startup before any worker starts.
+ * Re-registration at runtime is rejected with HPS_ERR_INVALID_STATE.
+ */
 static hal_platform_ops_t s_hal_platform;
 static bool               s_hal_registered = false;
-static hps_mutex_t        s_hal_lock;
-static bool               s_hal_lock_ready = false;
-
-static void hal_ensure_lock(void) {
-    if (!s_hal_lock_ready) {
-        if (hps_mutex_init(&s_hal_lock) == HPS_OK) {
-            s_hal_lock_ready = true;
-        }
-    }
-}
 
 hps_status hal_register_platform(const hal_platform_ops_t *ops) {
-    if (!ops) return HPS_ERR_NULL_ARG;
-    hal_ensure_lock();
-    hps_mutex_lock(&s_hal_lock);
+    if (!ops) {
+        return HPS_ERR_NULL_ARG;
+    }
+    if (s_hal_registered) {
+        return HPS_ERR_INVALID_STATE;
+    }
     s_hal_platform   = *ops;
     s_hal_registered = true;
-    hps_mutex_unlock(&s_hal_lock);
     return HPS_OK;
 }
 

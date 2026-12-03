@@ -437,6 +437,7 @@ int _nAlphaSec = -1;
 extern TAuth_Data gsAuth_Data;
 
 int eventManagement_detectHasTimersBeenTimedout(char* outputString, char* inputString) {
+	i18n_t f;
 	(timer_isTimedOut(&menuTimer)) ? (beh_ResetIdle()) : (NULL);
 	//=======================================================================================================================================
 	(terminalConfig.sleepStatus && timer_isTimedOut(&sleepTimer)) ? (beh_ResetIdle()) : (NULL);

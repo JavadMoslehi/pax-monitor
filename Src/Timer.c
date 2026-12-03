@@ -1,6 +1,7 @@
 #include "../Inc/Timer.h"
 //=============================================================================================================
-#include <posapi.h>
+#include "pal/pal_timer.h"
+#include <string.h>
 //=============================================================================================================
 Timer* timer_reset(Timer* thisTimer) {
 	if (!thisTimer)
@@ -28,16 +29,16 @@ Timer* timer_timer(Timer* thisTimer, unsigned char timerNumber, unsigned short t
 	return thisTimer;
 }
 void timer_start(Timer* thisTimer) {
-	TimerSet(thisTimer->timerNumber, thisTimer->timeout);
+	pal_timer_set(thisTimer->timerNumber, thisTimer->timeout);
 }
 bool timer_isTimedOut(Timer* thisTimer) {
-	return (TimerCheck(thisTimer->timerNumber) == 0);
+	return (pal_timer_remaining_ticks(thisTimer->timerNumber) == 0u);
 }
 void timer_createDelay(unsigned short howlongOnMilliSeconds) {
-	DelayMs(howlongOnMilliSeconds);
+	pal_timer_delay_ms(howlongOnMilliSeconds);
 }
 unsigned int timer_getThisTime() {
-	return GetTimerCount();
+	return (unsigned int)pal_timer_get_count();
 }
 //=============================================================================================================
 void timer_initializeTimers() {

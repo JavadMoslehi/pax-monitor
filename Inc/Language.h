@@ -32,13 +32,11 @@ typedef struct i18n_text_s {
 } i18n_text_t;
 
 #if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-#  define I18N_FA_EN(fa_str_, en_str_) \
-       ((i18n_text_t){ .text = { [LANG_FA] = (fa_str_), [LANG_EN] = (en_str_) } })
-#  define I18N_ONE(str_) \
-       ((i18n_text_t){ .text = { [LANG_FA] = (str_), [LANG_EN] = (str_) } })
+#  define I18N_FA_EN(fa_str_, en_str_)  ((i18n_text_t){ .text = { [LANG_FA] = (fa_str_), [LANG_EN] = (en_str_) } })
+#  define I18N_ONE(str_)                ((i18n_text_t){ .text = { [LANG_FA] = (str_), [LANG_EN] = (str_) } })
 #else
-#  define I18N_FA_EN(fa_str_, en_str_)  { { (fa_str_), (en_str_) } }
-#  define I18N_ONE(str_)                { { (str_), (str_) } }
+#  define I18N_FA_EN(fa_str_, en_str_)  {{ (fa_str_), (en_str_)}}
+#  define I18N_ONE(str_)                {{ (str_), (str_)}}
 #endif
 
 void lang_set(app_Lang_t lang);

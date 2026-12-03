@@ -1,4 +1,5 @@
 #include "../Inc/Customer.h"
+#include "pal/pal_timer.h"
 //=============================================================================
 #include "../Inc/Common.h"
 #include "../Inc/net.h"
@@ -1198,7 +1199,7 @@ CustomerResult cust_Purchase_Parmiss(bool bPcPos) {
 		int gifNo = 0;
 		screen_clear();
 		gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-		DelayMs(1000);
+		pal_timer_delay_ms(1000);
 
 		switch (screen_isColor()) {
 		case true:
@@ -5299,7 +5300,7 @@ CustomerResult customer_fuel_tryPurchaseAgain(bool bWID, bool bPcPos) {
 		////
 		////		screen_clear();
 		////		gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-		////		DelayMs(1000);
+		////		pal_timer_delay_ms(1000);
 		////
 		////		switch (deviceModel) {
 		////		case DEVICE_MODEL_D210_COLOR:
@@ -6907,7 +6908,7 @@ CustomerResult customer_bill_pay_1(bool pcPos) {
 
 				screen_clear();
 				gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-				DelayMs(1000);
+				pal_timer_delay_ms(1000);
 
 				switch (screen_isColor()) {
 				case true:
@@ -7166,7 +7167,7 @@ CustomerResult customer_bill_pay(bool pcPos) {
 
 			screen_clear();
 			gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-			DelayMs(1000);
+			pal_timer_delay_ms(1000);
 
 			switch (screen_isColor()) {
 			case true:
@@ -7496,7 +7497,7 @@ CustomerResult cust_isacoFinancial(bool pcPos) {
 
 				screen_clear();
 				gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-				DelayMs(1000);
+				pal_timer_delay_ms(1000);
 
 				
 				display_gif_stop(gifNo);

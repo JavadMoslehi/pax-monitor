@@ -275,48 +275,6 @@ HPS_STATIC_ASSERT(hps_u64_is_8_bytes,   sizeof(uint64_t) == 8u);
 HPS_STATIC_ASSERT(hps_uptr_matches_ptr, sizeof(uintptr_t) == sizeof(void *));
 
 /* ==========================================================================
- * 3b. OS Multithreading Detection (Compile-Time & Runtime, Zero Overhead)
- *     Override with -DHPS_SINGLE_THREADED=1 or -DHPS_THREAD_MODEL=...
- * ========================================================================== */
-#define HPS_THREAD_MODEL_NONE     0  /* Bare-metal / single-threaded (PAX Monitor Sxx)    */
-#define HPS_THREAD_MODEL_PTHREAD  1  /* POSIX pthreads (Linux / Prolin / Open5GS / macOS) */
-#define HPS_THREAD_MODEL_WIN32    2  /* Windows CRITICAL_SECTION                          */
-#define HPS_THREAD_MODEL_C11      3  /* ISO C11 <threads.h>                               */
-#define HPS_THREAD_MODEL_CUSTOM   4  /* RTOS (FreeRTOS / Zephyr) via custom ops           */
-
-#ifndef HPS_THREAD_MODEL
-#  if defined(HPS_SINGLE_THREADED) && (HPS_SINGLE_THREADED != 0)
-#    define HPS_THREAD_MODEL  HPS_THREAD_MODEL_NONE
-#  elif defined(_S80_POS) || defined(__PAX_MONITOR__) || (defined(__arm__) && !defined(__linux__) && !defined(__unix__))
-#    define HPS_THREAD_MODEL  HPS_THREAD_MODEL_NONE
-#  elif defined(_WIN32) || defined(_WIN64)
-#    if defined(_MT) || defined(__MINGW32__) || defined(__MINGW64__)
-#      define HPS_THREAD_MODEL  HPS_THREAD_MODEL_WIN32
-#    else
-#      define HPS_THREAD_MODEL  HPS_THREAD_MODEL_NONE
-#    endif
-#  elif defined(__linux__) || defined(__unix__) || defined(__APPLE__) || defined(_POSIX_THREADS)
-#    define HPS_THREAD_MODEL  HPS_THREAD_MODEL_PTHREAD
-#  elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L) && !defined(__STDC_NO_THREADS__)
-#    define HPS_THREAD_MODEL  HPS_THREAD_MODEL_C11
-#  else
-#    define HPS_THREAD_MODEL  HPS_THREAD_MODEL_NONE
-#  endif
-#endif
-
-#if (HPS_THREAD_MODEL != HPS_THREAD_MODEL_NONE)
-#  define HPS_MULTITHREADED        1
-#  define HPS_OS_IS_MULTITHREADED  1
-#else
-#  define HPS_MULTITHREADED        0
-#  define HPS_OS_IS_MULTITHREADED  0
-#endif
-
-HPS_STATIC_INLINE bool hps_os_is_multithreaded(void) {
-    return (HPS_MULTITHREADED != 0);
-}
-
-/* ==========================================================================
  * 4. Bounds Helpers, Status Codes & Non-Owning Views
  * ========================================================================== */
 #define HPS_ARR_LEN(arr_) (sizeof(arr_) / sizeof((arr_)[0]))
@@ -342,7 +300,12 @@ typedef enum hps_status_e {
     HPS_ERR_OUT_OF_RANGE,     /* index >= length */
     HPS_ERR_POLICY_VIOLATION, /* character or element rejected by policy */
     HPS_ERR_EXACT_LEN,        /* assign_exact length != capacity */
-    HPS_ERR_CORRUPT_STATE     /* length > capacity or missing NUL */
+    HPS_ERR_CORRUPT_STATE,    /* length > capacity or inconsistent invariant */
+    HPS_ERR_INVALID_ARG,      /* invalid non-NULL argument or contract violation */
+    HPS_ERR_INVALID_STATE,    /* operation not permitted in current state */
+    HPS_ERR_UNSUPPORTED,      /* optional operation not provided by backend */
+    HPS_ERR_BUSY,             /* non-blocking lock/resource currently held */
+    HPS_ERR_FAULTED           /* object quarantined after critical unlock failure */
 } hps_status;
 
 #define HPS_NPOS ((size_t)-1)

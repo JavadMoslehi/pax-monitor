@@ -1,5 +1,6 @@
 
 #include "Common.h"
+#include "pal/pal_timer.h"
 //#include <posapi.h>
 #include "ssl.h"
 #include "net.h"
@@ -64,7 +65,7 @@ bool wl_Check(void) {
 			strcpy(buffer, "\xa2\xa2\x9b\xf5\x20\xfd\xa5\x90\xa2\xf7\x90\x20\xf9\x90\xa4");
 			fontManagement_arabic_convertStringToPaxPS(buffer, -1, 1);
 			screen_showStringOnCenter(2, buffer);
-			DelayMs(5000);
+			pal_timer_delay_ms(5000u);
 			Reboot();
 		}
 		return (wl_Init("") == 0);

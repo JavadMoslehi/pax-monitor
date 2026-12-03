@@ -1,4 +1,5 @@
 #include "../Inc/Terminal.h"
+#include "pal/pal_clock.h"
 //===============================================================================================================================================
 #include "../Inc/Encoding.h"
 #include "MonitorEcdBridge.h"
@@ -9222,7 +9223,7 @@ unsigned char unsignedChar_convertFromBcdToInteger(unsigned char input) {
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 void terminal_getDateTime(DateTime* outputDateTime) {
 	unsigned char arDate[7] = { 0 };
-	GetTime(arDate);
+	pal_clock_read_bcd(arDate);
 	dateTime_setYear(outputDateTime, unsignedChar_convertFromBcdToInteger(arDate[0]) + 2000);
 	dateTime_setMonth(outputDateTime, unsignedChar_convertFromBcdToInteger(arDate[1]));
 	dateTime_setDay(outputDateTime, unsignedChar_convertFromBcdToInteger(arDate[2]) );
@@ -9245,7 +9246,7 @@ void terminal_setDateTime(DateTime* inputDateTime) {
 	arDate[4] = unsignedChar_convertFromIntegerToBcd(dateTime_getMinutes(inputDateTime));
 	arDate[5] = unsignedChar_convertFromIntegerToBcd(dateTime_getSecond(inputDateTime));
 	arDate[6] = unsignedChar_convertFromIntegerToBcd(dateTime_getWeekDay(inputDateTime));
-	SetTime(arDate);
+	pal_clock_write_bcd(arDate);
 }
 int terminal_piccDetector() {
 	unsigned char result;

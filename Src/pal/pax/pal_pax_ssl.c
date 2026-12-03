@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "pal/pal_clock.h"
 #include "ssl.h"
 //=================================================================================================================================
 int handleOfSslSocket = -1;
@@ -66,10 +67,8 @@ NetworkOperateSet networkOperateSet = {
 //=================================================================================================================================
 static int ssl_getSystemTime(SYSTEM_TIME_T *t) {
 #define BCD2I(v) ((((v)>>4) & 0xf)*10 + ((v) & 0xf))
-	unsigned char tm[7];
-
-	GetTime(tm);
-
+	uint8_t tm[7] = { 0 };
+	pal_clock_read_bcd(tm);
 	t->year = 2000 + BCD2I(tm[0]);
 	t->month = BCD2I(tm[1]);
 	t->day = BCD2I(tm[2]);

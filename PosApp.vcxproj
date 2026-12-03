@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" ToolsVersion="14.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -77,6 +77,12 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\hps_menu.c" />
     <ClCompile Include="Src\hps\hps_net.c" />
     <ClCompile Include="Src\hps\hps_sync.c" />
+    <ClCompile Include="Src\hps\hps_monotonic.c" />
+    <ClCompile Include="Src\hps\hps_timeout.c" />
+    <ClCompile Include="Src\hps\hps_timer.c" />
+    <ClCompile Include="Src\pal\pax\monitor\pal_timer.c" />
+    <ClCompile Include="Src\pal\pax\monitor\pal_clock.c" />
+    <ClCompile Include="Src\pal\pax\monitor\pal_monotonic.c" />
     <ClCompile Include="Src\hps\cache\cache.c" />
     <ClCompile Include="Src\hps\cache\cache_result.c" />
     <ClCompile Include="Src\hps\cache\memory_store.c" />
@@ -180,6 +186,14 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hps\hps_menu.h" />
     <ClInclude Include="Inc\hps\hps_net.h" />
     <ClInclude Include="Inc\hps\hps_sync.h" />
+    <ClInclude Include="Inc\hps\hps_monotonic.h" />
+    <ClInclude Include="Inc\hps\hps_timeout.h" />
+    <ClInclude Include="Inc\hps\hps_timer.h" />
+    <ClInclude Include="Inc\pal\pal_timer.h" />
+    <ClInclude Include="Inc\pal\pal_clock.h" />
+    <ClInclude Include="Inc\pal\pal_monotonic.h" />
+    <ClInclude Include="Inc\pal\posix\pal_posix_sync.h" />
+    <ClInclude Include="Inc\pal\win32\pal_win32_sync.h" />
     <ClInclude Include="Inc\hps\base\architecture\architecture.h" />
     <ClInclude Include="Inc\hps\base\architecture\hps_endian.h" />
     <ClInclude Include="Inc\hps\base\architecture\hps_id.h" />

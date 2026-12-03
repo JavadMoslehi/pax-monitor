@@ -1,4 +1,5 @@
 #include "UI.h"
+#include "pal/pal_timer.h"
 
 extern TAuth_Data gsAuth_Data;
 #define TRANS_AMT_TITLE "\x20\x3a\x28\xf1\x91\xfe\xa4\x29\x20\xe6\xf3\x93\xf5"
@@ -1503,7 +1504,7 @@ static void pax_ui_delay_ms(uint32_t ms, void *ctx) {
 }
 static uint32_t pax_ui_now_ms(void *ctx) {
 	(void)ctx;
-	return (uint32_t)GetTimerCount();
+	return pal_timer_get_count();
 }
 
 static const hps_ui_ops_t s_pax_ui_ops = {
@@ -4908,12 +4909,12 @@ bool ui_GetText(char* buffer, int nMaxLength, int nLine, int bShiftOn) {
 		case KBD_KEY9:
 			cIndex = c - KBD_KEY0;
 			if (c == cLast &&
-				TimerCheck(0) > 0) { // twice pressed
+				pal_timer_remaining_ticks(0) > 0) { // twice pressed
 				idx = (++idx%cAlphaLens[cIndex]);
 
 				buffer[nLength - 1] = bShift_On ? _UP_CHAR(cAlphas[cIndex][idx]) : cAlphas[cIndex][idx];
 
-				TimerSet(0, 500 MILISECONDS);
+				pal_timer_set(0, 500 MILISECONDS);
 			}
 			else {
 				if (nLength < nMaxLength) {
@@ -4922,7 +4923,7 @@ bool ui_GetText(char* buffer, int nMaxLength, int nLine, int bShiftOn) {
 					buffer[nLength + 1] = '\0';
 
 					nLength++;
-					TimerSet(0, 500 MILISECONDS);
+					pal_timer_set(0, 500 MILISECONDS);
 				}
 			}
 			cLast = c;
@@ -5013,12 +5014,12 @@ bool ui_GetTextFarsi(char* buffer, int nMaxLength, int nLine) {
 		case KBD_KEY9:
 			cIndex = c - KBD_KEY0;
 			if (c == cLast &&
-				TimerCheck(0) > 0) { // twice pressed
+				pal_timer_remaining_ticks(0) > 0) { // twice pressed
 				idx = (++idx%cAlphaLens[cIndex]);
 
 				buffer[nLength - 1] = cAlphas[cIndex][idx];
 
-				TimerSet(0, 500 MILISECONDS);
+				pal_timer_set(0, 500 MILISECONDS);
 			}
 			else {
 				if (nLength < nMaxLength) {
@@ -5027,7 +5028,7 @@ bool ui_GetTextFarsi(char* buffer, int nMaxLength, int nLine) {
 					buffer[nLength + 1] = '\0';
 
 					nLength++;
-					TimerSet(0, 500 MILISECONDS);
+					pal_timer_set(0, 500 MILISECONDS);
 				}
 			}
 			cLast = c;
