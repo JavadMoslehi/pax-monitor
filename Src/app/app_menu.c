@@ -4017,6 +4017,29 @@ menu_result menu_supporter(void) {
 		return menu_support();
 	}
 }
+static char           s_supportTestIp[20] = "185.14.163.42";
+static unsigned short s_supportTestPort   = 60332;
+
+static menu_result menu_support_setTestIp(void) {
+	ui_support_getTestIp(s_supportTestIp, sizeof(s_supportTestIp));
+	return MENU_STAY;
+}
+
+static menu_result menu_support_setTestPort(void) {
+	ui_support_getTestPort(&s_supportTestPort);
+	return MENU_STAY;
+}
+
+static menu_result menu_support_runPingTest(void) {
+	ui_support_runPingTest(s_supportTestIp);
+	return MENU_STAY;
+}
+
+static menu_result menu_support_runTcpTest(void) {
+	ui_support_runTcpTest(s_supportTestIp, s_supportTestPort);
+	return MENU_STAY;
+}
+
 menu_result menu_support(void) {
 	menu_result res = MENU_STAY;
 	Menu* managerMenu;
@@ -4025,6 +4048,15 @@ menu_result menu_support(void) {
 	managerMenu = menu_createI18n(I18N_FA_EN("پشتیبانی", "Support"), NULL, NULL);
 	if (!managerMenu) return MENU_STAY;
 
+	{
+		Menu* netDiagMenu = menu_addSubI18n(managerMenu, I18N_FA_EN("تست شبکه (پینگ)", "Network Test (Ping)"), NULL, NULL);
+		if (netDiagMenu) {
+			menu_addSubI18n(netDiagMenu, I18N_FA_EN("ورود IP تست",     "Set Test IP"),     menu_support_setTestIp,   NULL);
+			menu_addSubI18n(netDiagMenu, I18N_FA_EN("ورود پورت تست", "Set Test Port"),   menu_support_setTestPort, NULL);
+			menu_addSubI18n(netDiagMenu, I18N_FA_EN("تست پینگ (Ping)",  "Run Ping Test"),   menu_support_runPingTest, NULL);
+			menu_addSubI18n(netDiagMenu, I18N_FA_EN("تست اتصال TCP", "Run TCP Test"),   menu_support_runTcpTest,  NULL);
+		}
+	}
 	menu_addSubI18n(managerMenu, I18N_FA_EN("نوع ارتباط",           "Connection Type"),      menu2_Manager_connectionType, NULL);
 	menu_addSubI18n(managerMenu, I18N_FA_EN("تنظیمات ارتباط",       "Connection Settings"),  menu_ConnectionSettings, NULL);
 	menu_addSubI18n(managerMenu, I18N_FA_EN("پیکربندی",             "Terminal Config"),      menu2_Connect2Management, NULL);

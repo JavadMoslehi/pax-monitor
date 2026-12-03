@@ -1271,6 +1271,157 @@ bool ui_GetMerchantHostPort(void) {
 		return false;
 	}
 }
+
+bool ui_support_getTestIp(char *ipBuf, size_t ipCap) {
+	char szData[17];
+	int ln = (screen_isColor() == true) ? 3 : 2;
+	uint8_t octets[4];
+
+	if (!ipBuf || ipCap < 16u) {
+		return false;
+	}
+	memset(szData, 0, sizeof(szData));
+	strncpy(szData, ipBuf, sizeof(szData) - 1u);
+
+	screen_clear();
+	showMessageBox(IDS_HOST_IP, 0, NULL, UNKHOWN, NULL);
+	if (ui_GetNumber(szData, 15, ln, 0x01, false, false, true)) {
+		if (hps_net_ipv4_parse(szData, octets) == HPS_NET_OK) {
+			strncpy(ipBuf, szData, ipCap - 1u);
+			ipBuf[ipCap - 1u] = '\0';
+			LOG_INFO(LOG_MOD_NET, "Support test IP set: %s", ipBuf);
+			return true;
+		}
+		screen_clear();
+		displayShowText(1, 0, "Invalid IPv4!");
+		displayShowText(2, 0, szData);
+		keyboard_waitForPressingKey();
+	}
+	return false;
+}
+
+bool ui_support_getTestPort(unsigned short *outPort) {
+	char szData[8];
+	int ln = (screen_isColor() == true) ? 3 : 2;
+	unsigned long val;
+
+	if (!outPort) {
+		return false;
+	}
+	memset(szData, 0, sizeof(szData));
+	sprintf(szData, "%u", (unsigned int)(*outPort));
+
+	screen_clear();
+	showMessageBox(IDS_HOST_PORT, 0, NULL, UNKHOWN, NULL);
+	if (ui_GetNumber(szData, 5, ln, false, false, true, true)) {
+		val = (unsigned long)atol(szData);
+		if (val >= 1ul && val <= 65535ul) {
+			*outPort = (unsigned short)val;
+			LOG_INFO(LOG_MOD_NET, "Support test Port set: %u", (unsigned int)(*outPort));
+			return true;
+		}
+		screen_clear();
+		displayShowText(1, 0, "Invalid Port!");
+		displayShowText(2, 0, "Range: 1..65535");
+		keyboard_waitForPressingKey();
+	}
+	return false;
+}
+
+void ui_support_runPingTest(const char *ip) {
+	char lineBuf[64];
+	char wIp[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
+	unsigned char connType = terminalConfig_getConnectionType();
+	int rPing = -1;
+	int rGw = -99;
+	int okCount = 0;
+	int i;
+
+	if (!ip || ip[0] == '\0') {
+		return;
+	}
+
+	screen_clear();
+	displayShowText(0, 0, "Ping Test...");
+	sprintf(lineBuf, "Dst: %s", ip);
+	displayShowText(1, 0, lineBuf);
+
+	if (connType == CONNECTION_TYPE_WIFI) {
+		RouteSetDefault(WIFI_ROUTE_NUM);
+		NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
+		if (wGw[0] != '\0') {
+			rGw = NetPing(wGw, 1500, 32);
+		}
+	} else if (connType == CONNECTION_TYPE_LAN) {
+		RouteSetDefault(0);
+	} else if (connType == CONNECTION_TYPE_GPRS) {
+		RouteSetDefault(GPRS_ROUTE_NUM);
+	}
+
+	for (i = 0; i < 3; ++i) {
+		rPing = NetPing((char *)ip, 2000, 32);
+		if (rPing >= 0) {
+			++okCount;
+		}
+		LOG_INFO(LOG_MOD_NET, "Support Ping[%d/3] dst=%s ret=%d (conn=%d gw=%s rGw=%d)",
+		         i + 1, ip, rPing, (int)connType, wGw, rGw);
+	}
+
+	screen_clear();
+	sprintf(lineBuf, "Ping: %s", ip);
+	displayShowText(0, 0, lineBuf);
+	if (okCount > 0) {
+		sprintf(lineBuf, "OK %d/3 (RTT=%dms)", okCount, rPing);
+	} else {
+		sprintf(lineBuf, "FAIL 0/3 (err=%d)", rPing);
+	}
+	displayShowText(1, 0, lineBuf);
+	if (connType == CONNECTION_TYPE_WIFI) {
+		sprintf(lineBuf, "IP:%s", wIp[0] ? wIp : "-");
+		displayShowText(2, 0, lineBuf);
+		sprintf(lineBuf, "GW:%s (%d)", wGw[0] ? wGw : "-", rGw);
+		displayShowText(3, 0, lineBuf);
+	}
+	displayShowText(5, 0, "Press any key...");
+	keyboard_waitForPressingKey();
+}
+
+void ui_support_runTcpTest(const char *ip, unsigned short port) {
+	char lineBuf[64];
+	unsigned char connType = terminalConfig_getConnectionType();
+	int ret;
+
+	if (!ip || ip[0] == '\0' || port == 0u) {
+		return;
+	}
+
+	screen_clear();
+	displayShowText(0, 0, "TCP Connect Test...");
+	sprintf(lineBuf, "%s:%u", ip, (unsigned int)port);
+	displayShowText(1, 0, lineBuf);
+
+	ret = net_connectTcp(ip, port, (connType == CONNECTION_TYPE_LAN));
+	if (ret == 0 && _netSock >= 0) {
+		NetCloseSocket(_netSock);
+		_netSock = -1;
+	}
+
+	LOG_INFO(LOG_MOD_NET, "Support TCP test dst=%s:%u conn=%d ret=%d",
+	         ip, (unsigned int)port, (int)connType, ret);
+
+	screen_clear();
+	sprintf(lineBuf, "%s:%u", ip, (unsigned int)port);
+	displayShowText(0, 0, lineBuf);
+	if (ret == 0) {
+		displayShowText(1, 0, "TCP: CONNECTED OK");
+	} else {
+		sprintf(lineBuf, "TCP: FAIL (ret=%d)", ret);
+		displayShowText(1, 0, lineBuf);
+	}
+	displayShowText(3, 0, "Press any key...");
+	keyboard_waitForPressingKey();
+}
+
 char ui_ShowNotImplemented(void) {
 	//	char buff1[32], buff2[32];
 	screen_clear();

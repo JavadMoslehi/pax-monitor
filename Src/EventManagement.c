@@ -1203,6 +1203,7 @@ int eventManagement_detectTimeToDownloadApplication(char* outputString, char* in
 	
 }
 
+
 void keyPressed_detectKey(char character) {
 	switch (character) {
 		//========================================================================================================
@@ -1222,15 +1223,17 @@ void keyPressed_detectKey(char character) {
 		menu_customer_bakery_resetTurning();
 		break;
 		//========================================================================================================
-	case KEYALPHA:
-	{
+	case KEYALPHA: {
 		DateTime dateTime = { 0 };
 		terminal_getDateTime(&dateTime);
 		_nAlphaSec = dateTime_getSecond(&dateTime);
-	}
-	break;
+	} break;
 	//========================================================================================================
-	case KBD_MENU:
+	case KBD_MENU:{
+		menu_MainMenu();
+		magneticCardReader_readWithoutWaitting(NULL);
+	} break;
+	//========================================================================================================
 	case KBD_FUNC:
 	{
 		menu_MainMenu();
@@ -1244,34 +1247,27 @@ void keyPressed_detectKey(char character) {
 	}
 	break;
 	//========================================================================================================
-	case KBD_CLEAR:
-	{
+	case KBD_CLEAR:{
 		if (terminal_hasBusinessId() == false) {
 			ui_showTerminalHasNoConfig();
 		}
 		else {
 			menu_QR();
 		}
-	}
-	break;
+	}break;
 	//========================================================================================================
-	case KEYUP:
-	{
+	case KEYUP:{
 		switch (screen_isColor()) {
-		case true:
-		{
+		case true:{
 			if (menu_CheckTerminalPassword(IDS_SHOW_TRANSACTIONS)) {
 				Report_Trans_Scroll();
 			}
-		}
-		break;
+		}break;
 		case false:
 			break;
 		}
-	}
-	break;
-	case KEYDOWN:
-	{
+	}break;
+	case KEYDOWN:{
 		switch (screen_isColor()) {
 		case true:
 		{
@@ -1425,13 +1421,11 @@ void keyPressed_detectKey(char character) {
 	}
 	break;
 	//========================================================================================================
-	case KEY8:
-	{
+	case KEY8:{
 #ifndef RELEASE
 		Reboot();
 #endif
-	}
-	break;
+	} break;
 	//========================================================================================================
 	case KEY9:
 	{
