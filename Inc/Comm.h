@@ -31,6 +31,34 @@ bool com_ReceiveForce(void* Data,int Size);
 void com_GetErrorMessage(int nErrorCode,int* pMsg1,int* pMsg2,int* pMsg3);
 
 void com_ShowStarting(void);
+
+#ifndef LAN_ERR_NO_CHANNEL
+#define LAN_ERR_NO_CHANNEL          -201
+#define LAN_ERR_NO_ETHERNET         -202
+#define LAN_ERR_CANNOT_CONFIGURE    -203
+#define LAN_ERR_CANNOT_START        -204
+#define LAN_ERR_CANNOT_CONNECT      -205
+#define LAN_ERR_CONNECTION_REFUSED  -206
+#define LAN_ERR_HOST_DOWN           -207
+#define LAN_ERR_HOST_UNREACHABLE    -208
+#define LAN_ERR_TIMEOUT             -209
+#endif
+
+#ifndef PPP_ERR_NO_CHANNEL
+#define PPP_ERR_NO_CHANNEL          -301
+#define PPP_ERR_NO_MODEM            -302
+#define PPP_ERR_CANNOT_CONFIGURE    -303
+#define PPP_ERR_CANNOT_START        -304
+#define PPP_ERR_CANNOT_CONNECT      -305
+#define PPP_ERR_CONNECTION_REFUSED  -306
+#define PPP_ERR_HOST_DOWN           -307
+#define PPP_ERR_HOST_UNREACHABLE    -308
+#define PPP_ERR_TIMEOUT             -309
+#define PPP_ERR_OTHERERROR          -310
+#define PPP_ERR_NOCARIER            -311
+#define PPP_ERR_CONNECTFAILED       -312
+#endif
+
 #endif
 
 

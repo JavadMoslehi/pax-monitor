@@ -115,6 +115,15 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hps_menu.o \
             $(LOCOBJ)\hps_mempool.o \
             $(LOCOBJ)\hps_net.o \
+            $(LOCOBJ)\hps_sync.o \
+            $(LOCOBJ)\hps_cache.o \
+            $(LOCOBJ)\hps_cache_result.o \
+            $(LOCOBJ)\hps_memory_store.o \
+            $(LOCOBJ)\hps_hash_map.o \
+            $(LOCOBJ)\hps_hash_map_result.o \
+            $(LOCOBJ)\hps_cstr.o \
+            $(LOCOBJ)\hal.o \
+            $(LOCOBJ)\pal_pax.o \
             $(LOCOBJ)\Language.o \
             $(LOCOBJ)\iso8583_engine.o \
             $(LOCOBJ)\ecd_tlv.o \
@@ -277,6 +286,24 @@ $(LOCOBJ)\hps_mempool.o: ".\Src\hps\hps_mempool.c"
 	$(GCC_CORE) ".\Src\hps\hps_mempool.c" -o "$(LOCOBJ)\hps_mempool.o"
 $(LOCOBJ)\hps_net.o: ".\Src\hps\hps_net.c"
 	$(GCC_CORE) ".\Src\hps\hps_net.c" -o "$(LOCOBJ)\hps_net.o"
+$(LOCOBJ)\hps_sync.o: ".\Src\hps\hps_sync.c"
+	$(GCC_CORE) ".\Src\hps\hps_sync.c" -o "$(LOCOBJ)\hps_sync.o"
+$(LOCOBJ)\hps_cache.o: ".\Src\hps\cache\cache.c"
+	$(GCC_CORE) ".\Src\hps\cache\cache.c" -o "$(LOCOBJ)\hps_cache.o"
+$(LOCOBJ)\hps_cache_result.o: ".\Src\hps\cache\cache_result.c"
+	$(GCC_CORE) ".\Src\hps\cache\cache_result.c" -o "$(LOCOBJ)\hps_cache_result.o"
+$(LOCOBJ)\hps_memory_store.o: ".\Src\hps\cache\memory_store.c"
+	$(GCC_CORE) ".\Src\hps\cache\memory_store.c" -o "$(LOCOBJ)\hps_memory_store.o"
+$(LOCOBJ)\hps_hash_map.o: ".\Src\hps\container\hash_map.c"
+	$(GCC_CORE) ".\Src\hps\container\hash_map.c" -o "$(LOCOBJ)\hps_hash_map.o"
+$(LOCOBJ)\hps_hash_map_result.o: ".\Src\hps\container\hash_map_result.c"
+	$(GCC_CORE) ".\Src\hps\container\hash_map_result.c" -o "$(LOCOBJ)\hps_hash_map_result.o"
+$(LOCOBJ)\hps_cstr.o: ".\Src\hps\string\cstr.c"
+	$(GCC_CORE) ".\Src\hps\string\cstr.c" -o "$(LOCOBJ)\hps_cstr.o"
+$(LOCOBJ)\hal.o: ".\Src\hal\hal.c"
+	$(GCC) ".\Src\hal\hal.c" -o "$(LOCOBJ)\hal.o"
+$(LOCOBJ)\pal_pax.o: ".\Src\pal\pax\pal_pax.c"
+	$(GCC) ".\Src\pal\pax\pal_pax.c" -o "$(LOCOBJ)\pal_pax.o"
 $(LOCOBJ)\Language.o: ".\Src\Language.c"
 	$(GCC_CORE) ".\Src\Language.c" -o "$(LOCOBJ)\Language.o"
 $(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"

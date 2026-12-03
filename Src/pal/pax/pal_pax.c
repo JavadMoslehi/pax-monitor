@@ -1,0 +1,63 @@
+#include "pal/pax/pal_pax.h"
+#include "hal/hal.h"
+#include "hps/hps_bcd.h"
+#include <posapi.h>
+
+static hps_status pax_clock_get_time(hps_datetime_t *out_dt, void *ctx) {
+    unsigned char raw[7];
+    (void)ctx;
+    if (!out_dt) return HPS_ERR_NULL_ARG;
+    GetTime(raw);
+    out_dt->year    = (uint16_t)(2000u + (uint16_t)hps_bcd_to_uint8(raw[0]));
+    out_dt->month   = hps_bcd_to_uint8(raw[1]);
+    out_dt->day     = hps_bcd_to_uint8(raw[2]);
+    out_dt->hour    = hps_bcd_to_uint8(raw[3]);
+    out_dt->minute  = hps_bcd_to_uint8(raw[4]);
+    out_dt->second  = hps_bcd_to_uint8(raw[5]);
+    out_dt->weekday = hps_bcd_to_uint8(raw[6]);
+    return HPS_OK;
+}
+
+static hps_status pax_clock_set_time(const hps_datetime_t *in_dt, void *ctx) {
+    unsigned char raw[6];
+    (void)ctx;
+    if (!in_dt || in_dt->year < 2000u || in_dt->year > 2099u) {
+        return HPS_ERR_OUT_OF_RANGE;
+    }
+    raw[0] = hps_uint8_to_bcd((uint8_t)(in_dt->year - 2000u));
+    raw[1] = hps_uint8_to_bcd(in_dt->month);
+    raw[2] = hps_uint8_to_bcd(in_dt->day);
+    raw[3] = hps_uint8_to_bcd(in_dt->hour);
+    raw[4] = hps_uint8_to_bcd(in_dt->minute);
+    raw[5] = hps_uint8_to_bcd(in_dt->second);
+    return (SetTime(raw) == 0) ? HPS_OK : HPS_ERR_CORRUPT_STATE;
+}
+
+static uint32_t pax_clock_monotonic_ms(void *ctx) {
+    (void)ctx;
+    return (uint32_t)GetTimerCount();
+}
+
+static const hps_clock_ops_t s_pax_clock_ops = {
+    pax_clock_get_time,
+    pax_clock_set_time,
+    pax_clock_monotonic_ms
+};
+
+const hps_clock_ops_t *pal_pax_clock_ops_get(void) {
+    return &s_pax_clock_ops;
+}
+
+hps_status pal_pax_register_hal(void) {
+    hal_platform_ops_t ops;
+    ops.platform_name = "PAX-Sxx-Monitor";
+    ops.display       = display_ops_get();
+    ops.font          = font_ops_get();
+    ops.storage       = storage_ops_get();
+    ops.printer       = printer_ops_get();
+    ops.network       = network_ops_get();
+    ops.hps_net       = pal_pax_net_ops_get();
+    ops.hps_ui        = pal_pax_ui_ops_get();
+    ops.hps_clock     = pal_pax_clock_ops_get();
+    return hal_register_platform(&ops);
+}

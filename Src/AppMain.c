@@ -10,6 +10,7 @@
 #include <posapi.h>
 
 #include "../Inc/EventManagement.h"
+#include "pal/pax/pal_pax.h"
 
 
 const APPINFO AppInfo = {
@@ -32,6 +33,7 @@ int event_main(ST_EVENT_MSG *msg) {
 
 /* Application entry point */
 int main(int argc, char* argv[]) {
+	pal_pax_register_hal();
 	eventManagement_manageAllEvents();
 	
 	return 0;
