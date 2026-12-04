@@ -17,6 +17,11 @@
 !/Src/**/
 !/Src/**
 
+# Tests
+!/tests/
+!/tests/**/
+!/tests/**
+
 # Terminal UI images & fonts
 !/images_and_fonts/
 !/images_and_fonts/images/

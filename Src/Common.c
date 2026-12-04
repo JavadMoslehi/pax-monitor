@@ -1,5 +1,7 @@
 
 #include "../Inc/Common.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(common_str_pool, 512u, 8u)
 
 #include <string.h>
 #include <stdio.h>
@@ -68,7 +70,7 @@ char* commonConvertAsciiStringToItsEquivalentHexString(char* inputAsciiString) {
 	int outputHexStringIndex = 0;
 
 	//char outputHexStringIndex[(strlen(inputAsciiString)*2) + 1];
-	char *outputHexString = (char*)malloc(((strlen(inputAsciiString) * 2) + 1) * sizeof(char));
+	char *outputHexString = (char*)common_str_pool_malloc(((strlen(inputAsciiString) * 2) + 1) * sizeof(char));
 
 	while (inputAsciiString[inputAsciiStringIndex] != '\0') {
 		sprintf((char*)(outputHexString + outputHexStringIndex), "%02X", inputAsciiString[inputAsciiStringIndex]);
@@ -320,11 +322,11 @@ void common_FormatTrack2Data(char* track2, char* output) {
 void common_PadLeft(char* szData, int nLength, char cPad) {
     int nDataLength = strlen(szData);
     if (nDataLength < nLength) {
-        char* szTemp = (char*)malloc(nLength + 1);
+        char* szTemp = (char*)common_str_pool_malloc((size_t)(nLength + 1));
         memset(szTemp, cPad, nLength - nDataLength);
         strcpy(szTemp + (nLength - nDataLength), szData);
         strcpy(szData, szTemp);
-        free(szTemp);
+        (void)common_str_pool_free_ptr(szTemp);
     }
 }
 

@@ -1,4 +1,7 @@
 #include "../Inc/Tlv.h"
+#include "hps/hps_mempool.h"
+HPS_MEMPOOL_DEFINE(tlv_node_pool, Tlv, 64u)
+HPS_BUFFER_POOL_DEFINE(tlv_array_pool, 16u * sizeof(Tlv), 4u)
 
 
 
@@ -237,7 +240,7 @@ void tlv_child_reset_1(Tlv* thisTlv) {
 			break;
 		default:
 			for (i = 0; i < thisTlv->numberOfChild; i++) {
-				free(thisTlv->child[i]);
+				(void)tlv_node_pool_free(thisTlv->child[i]);
 				thisTlv->child[i] = NULL;
 			}
 			break;
@@ -255,7 +258,7 @@ void tlv_child_reset(Tlv* thisTlv) {
 //		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_reset() 1, ", "mustBeFreeMemory: %s", BOOL_ALPHA(mustBeFreeMemory));
 //		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_reset() 2, ", "count: %d", count);
 		for (i = 0; i < count; i++) {
-			mustBeFreeMemory ? (free(thisTlv->child[i])) : NULL;
+			if (mustBeFreeMemory) { (void)tlv_node_pool_free(thisTlv->child[i]); }
 			thisTlv->child[i] = NULL;
 		}
 		thisTlv->numberOfChild = 0;
@@ -274,7 +277,7 @@ void tlv_child_reset_2(Tlv* thisTlv) {
 	}
 }
 Tlv* tlv_new() {
-	Tlv* tlv = (Tlv*)malloc(sizeof(Tlv));
+	Tlv* tlv = (Tlv*)tlv_node_pool_malloc(sizeof(Tlv));
 //	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_new() 1", NULL);
 	if (!tlv) {
 //		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_new() 2", NULL);
@@ -293,7 +296,7 @@ void tlv_delete(Tlv* thisTlv) {
 //		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 2", NULL);
 		tlv_reset(thisTlv);
 //		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 3", NULL);
-		free(thisTlv);
+		(void)tlv_node_pool_free(thisTlv);
 //		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 4", NULL);
 	}
 //	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 5", NULL);
@@ -387,7 +390,7 @@ void tlv_child_delete(Tlv* thisTlv) {
 }
 //TODO: this version must be fixed
 Tlv* tlvArray_new_1(int32_t length) {
-	Tlv* tlvArray = (Tlv*)malloc(length * sizeof(Tlv));
+	Tlv* tlvArray = (Tlv*)tlv_array_pool_malloc((size_t)length * sizeof(Tlv));
 	if (!tlvArray) {
 		return NULL;
 	}
@@ -396,7 +399,7 @@ Tlv* tlvArray_new_1(int32_t length) {
 }
 //the true version
 Tlv* tlvArray_new(int32_t length) {
-	Tlv* tlvArray = (Tlv*)malloc(length * sizeof(Tlv));
+	Tlv* tlvArray = (Tlv*)tlv_array_pool_malloc((size_t)length * sizeof(Tlv));
 	if (!tlvArray) {
 		return NULL;
 	}
@@ -406,7 +409,7 @@ Tlv* tlvArray_new(int32_t length) {
 }
 void tlvArray_delete(Tlv thisArray[], int32_t thisArrayLength) {
 	tlvArray_reset(thisArray, thisArrayLength);
-	free((void *)thisArray);
+	(void)tlv_array_pool_free_ptr((void *)thisArray);
 }
 void tlvArray_reset(Tlv thisTlvArray[], int32_t thisTlvArrayLength) {
 	if (thisTlvArray && thisTlvArrayLength > 0) {

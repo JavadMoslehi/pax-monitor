@@ -5,6 +5,8 @@
 #include "../Inc/ZoomBmp.h"
 #include "../Inc/FileManagement.h"
 #include "../Inc/QRCodePrint.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(qr_str_pool, 512u, 4u)
 
 //unsigned char *pBmpBuf = 0;
 //-----------------------------------------------------------------------------------------------------------
@@ -291,7 +293,7 @@ int _QR_Print(char *_StrToPrint)
 	char * pQrBmp="barbmp.bmp";
 	
 	stEstEncodeInfo.Type = QRCODE;	
-	stEstEncodeInfo.String = (char *)malloc(strlen(_StrToPrint) + 1) ; //"000201010212308";
+	stEstEncodeInfo.String = (char *)qr_str_pool_malloc(strlen(_StrToPrint) + 1u) ; //"000201010212308";
 	memset(stEstEncodeInfo.String, 0, strlen(_StrToPrint) + 1) ;
 	strcpy(stEstEncodeInfo.String, _StrToPrint) ;
 	stEstEncodeInfo.Len = strlen(stEstEncodeInfo.String);
@@ -301,6 +303,7 @@ int _QR_Print(char *_StrToPrint)
 	stEstEncodeInfo.Column = 1;
 
 	iRet = BaseBarCode_GetBmpFile(&stEstEncodeInfo, pQrBmp);
+	(void)qr_str_pool_free_ptr(stEstEncodeInfo.String);
 	if(iRet != 0)
 	  return(0) ;
 

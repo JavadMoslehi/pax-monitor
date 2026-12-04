@@ -1,5 +1,8 @@
 
 #include "../Inc/DES.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(des_expand_pool, 2048u, 2u)
+HPS_BUFFER_POOL_DEFINE(des_block_pool, 16u, 16u)
 
 unsigned char Tab_InitialTr[64] = {
    58 , 50 , 42 , 34 , 26 , 18 , 10 ,  2,
@@ -631,13 +634,13 @@ void pv_numeric_extract(char *entree, char *sortie) {
 }
 
 bool pv_CalculateMac(unsigned char* tak_lmk, int data_len, unsigned char* data, unsigned char* error_code, unsigned char* mac) {
-	unsigned char*   expanded_data = (unsigned char*)malloc(2048);
-	unsigned char*   lmk = (unsigned char*)malloc(16);
-	unsigned char*   tak = (unsigned char*)malloc(16);
-	unsigned char*   entree1 = (unsigned char*)malloc(16);
-	unsigned char*   entree2 = (unsigned char*)malloc(16);
-	unsigned char*   sortie1 = (unsigned char*)malloc(16);
-	unsigned char*   sortie2 = (unsigned char*)malloc(16);
+	unsigned char*   expanded_data = (unsigned char*)des_expand_pool_malloc(2048u);
+	unsigned char*   lmk = (unsigned char*)des_block_pool_malloc(16u);
+	unsigned char*   tak = (unsigned char*)des_block_pool_malloc(16u);
+	unsigned char*   entree1 = (unsigned char*)des_block_pool_malloc(16u);
+	unsigned char*   entree2 = (unsigned char*)des_block_pool_malloc(16u);
+	unsigned char*   sortie1 = (unsigned char*)des_block_pool_malloc(16u);
+	unsigned char*   sortie2 = (unsigned char*)des_block_pool_malloc(16u);
 	int setlen = 16;
 	int             offset, cpt;
 
@@ -707,6 +710,13 @@ bool pv_CalculateMac(unsigned char* tak_lmk, int data_len, unsigned char* data, 
 
 	sprintf((char *)error_code, "%.2s", "00");
 
+	(void)des_expand_pool_free_ptr(expanded_data);
+	(void)des_block_pool_free_ptr(lmk);
+	(void)des_block_pool_free_ptr(tak);
+	(void)des_block_pool_free_ptr(entree1);
+	(void)des_block_pool_free_ptr(entree2);
+	(void)des_block_pool_free_ptr(sortie1);
+	(void)des_block_pool_free_ptr(sortie2);
 	return true;
 }
 //ENCRYPT 8byte text//

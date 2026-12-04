@@ -1,4 +1,6 @@
 #include "../Inc/DataType.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(datatype_buf_pool, 1024u, 16u)
 #include"../Inc/Debug.h"
 #include"../Inc/common.h"
 //====================================================================================================================
@@ -2568,7 +2570,7 @@ int unsignedCharArray_writeUnsignedLongLongValueAtIndex(unsigned char thisArray[
 }
 //====================================================================================================================
 unsigned char* unsignedCharArray_new(int length) {
-	unsigned char* unsignedCharArray = (unsigned char*)malloc(length * sizeof(unsigned char));
+	unsigned char* unsignedCharArray = (unsigned char*)datatype_buf_pool_malloc(length * sizeof(unsigned char));
 	if (unsignedCharArray == NULL) {
 		return NULL;
 	}
@@ -2576,7 +2578,7 @@ unsigned char* unsignedCharArray_new(int length) {
 	return unsignedCharArray;
 }
 unsigned short* unsignedShortArray_new(int length) {
-	unsigned short* unsignedShortArray = (unsigned short*)malloc(length * sizeof(unsigned short));
+	unsigned short* unsignedShortArray = (unsigned short*)datatype_buf_pool_malloc(length * sizeof(unsigned short));
 	if (unsignedShortArray == NULL) {
 		return NULL;
 	}
@@ -2584,7 +2586,7 @@ unsigned short* unsignedShortArray_new(int length) {
 	return unsignedShortArray;
 }
 unsigned int* unsignedIntArray_new(int length) {
-	unsigned int* unsignedIntArray = (unsigned int*)malloc(length * sizeof(unsigned int));
+	unsigned int* unsignedIntArray = (unsigned int*)datatype_buf_pool_malloc(length * sizeof(unsigned int));
 	if (unsignedIntArray == NULL) {
 		return NULL;
 	}
@@ -2592,7 +2594,7 @@ unsigned int* unsignedIntArray_new(int length) {
 	return unsignedIntArray;
 }
 unsigned long long* unsignedLongLongArray_new(int length) {
-	unsigned long long* unsignedLongLongArray = (unsigned long long*)malloc(length * sizeof(unsigned long long));
+	unsigned long long* unsignedLongLongArray = (unsigned long long*)datatype_buf_pool_malloc(length * sizeof(unsigned long long));
 	if (unsignedLongLongArray == NULL) {
 		return NULL;
 	}
@@ -2603,16 +2605,16 @@ unsigned long long* unsignedLongLongArray_new(int length) {
 
 void unsignedCharArray_delete(unsigned char* thisArray) {
 	
-	free(thisArray);
+	datatype_buf_pool_free_ptr(thisArray);
 }
 void unsignedShortArray_delete(unsigned short* thisArray) {
-	free(thisArray);
+	datatype_buf_pool_free_ptr(thisArray);
 }
 void unsignedIntArray_delete(unsigned int* thisArray) {
-	free(thisArray);
+	datatype_buf_pool_free_ptr(thisArray);
 }
 void unsignedLongLongArray_delete(unsigned long long* thisArray) {
-	free(thisArray);
+	datatype_buf_pool_free_ptr(thisArray);
 }
 //==================================================================================================
 unsigned int char_getNumberOfDigitsOfValue(char input) {
@@ -2749,7 +2751,7 @@ int string_convertAsciiStringToHexString(char* outputHexString, int outputHexStr
 			return 0;
 		}
 		//=============================================================================================================================
-		char* arrayOfInputAsciiString = (char*)malloc((inputAsciiStringLength + 1) * sizeof(char));
+		char* arrayOfInputAsciiString = (char*)datatype_buf_pool_malloc((inputAsciiStringLength + 1) * sizeof(char));
 		int arrayOfInputAsciiStringLength = 0;
 		if (arrayOfInputAsciiString == NULL) {
 			memset(outputHexString, 0, outputHexStringTotalLength);
@@ -2760,7 +2762,7 @@ int string_convertAsciiStringToHexString(char* outputHexString, int outputHexStr
 		//=============================================================================================================================
 		int outputHexStringLength = unsignedCharArray_convertToHexString(outputHexString, arrayOfInputAsciiString, arrayOfInputAsciiStringLength);
 		//=============================================================================================================================
-		free(arrayOfInputAsciiString);
+		datatype_buf_pool_free_ptr(arrayOfInputAsciiString);
 		//=============================================================================================================================
 		return outputHexStringLength;
 	}
@@ -2777,7 +2779,7 @@ int string_convertHexStringToAsciiString(char* outputAsciiString, int outputAsci
 			return 0;
 		}
 		//=============================================================================================================================
-		unsigned char* outputArray = (unsigned char*)malloc((inputHexStringLength / 2) * sizeof(unsigned char));
+		unsigned char* outputArray = (unsigned char*)datatype_buf_pool_malloc((inputHexStringLength / 2) * sizeof(unsigned char));
 		int outputArrayLength = 0;
 		if (outputArray == NULL) {
 			memset(outputAsciiString, 0, outputAsciiStringTotalLength);
@@ -2789,7 +2791,7 @@ int string_convertHexStringToAsciiString(char* outputAsciiString, int outputAsci
 		//=============================================================================================================================
 		int outputAsciiStringLength = unsignedCharArray_convertToCharacterString(outputAsciiString, outputArray, outputArrayLength);
 		//=============================================================================================================================
-		free(outputArray);
+		datatype_buf_pool_free_ptr(outputArray);
 		//=============================================================================================================================
 		return outputAsciiStringLength;
 	}
@@ -2906,7 +2908,7 @@ void string_convertAsciiStringToUnsignedCharArray(unsigned char outputArray[], i
 	*outputArrayLength = i;
 }
 char* string_new(int length) {
-	char* string = (char*)malloc((length + 1) * sizeof(char));
+	char* string = (char*)datatype_buf_pool_malloc((length + 1) * sizeof(char));
 	if (string == NULL) {
 		return NULL;
 	}
@@ -2914,7 +2916,7 @@ char* string_new(int length) {
 	return string;
 }
 void string_delete(char* thisString) {
-	free(thisString);
+	datatype_buf_pool_free_ptr(thisString);
 }
 //=================================================================================================================================
 int string_length(unsigned char* thisString) {

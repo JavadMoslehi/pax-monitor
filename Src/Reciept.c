@@ -1,4 +1,6 @@
 #include "../Inc/Reciept.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(receipt_qr_bmp_pool, 320u * 240u * 4u, 1u)
 //=============================================================================================================
 #include "../Inc/ECR.h"
 #include <arabic_farsi_api.h>
@@ -6956,7 +6958,7 @@ int printform_QRGenerate( Transaction* pTranInfo) {
 	if (deviceModel != DEVICE_MODEL_S80_MONO && deviceModel != DEVICE_MODEL_S80_MONO_GPRS) {
 		CLcdGetInfo(&_lcdinfo);
 
-		_ptBitmap.data = (unsigned char *)malloc(_lcdinfo.width * _lcdinfo.height * sizeof(int));
+		_ptBitmap.data = (unsigned char *)receipt_qr_bmp_pool_malloc((size_t)(_lcdinfo.width * _lcdinfo.height * sizeof(int)));
 		_ptBitmap.size = _lcdinfo.width * _lcdinfo.height * sizeof(int);
 
 		ret = GetQRCode(Tran_QR_Info->_F61, strlen(Tran_QR_Info->_F61), 4, 0, &_ptBitmap) == 0 ? 1 : 0;
@@ -6983,7 +6985,7 @@ int printform_QRGenerate( Transaction* pTranInfo) {
 			QR_Height = _ptBitmap.height;
 			ret = DrawBarcode((_lcdinfo.width - QR_Width) / 2, 5, &_ptBitmap) == 0 ? 1 : 0;
 		}
-		free(_ptBitmap.data);
+		(void)receipt_qr_bmp_pool_free_ptr(_ptBitmap.data);
 	}
 
 	if (!ret) {

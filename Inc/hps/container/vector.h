@@ -5,7 +5,7 @@
 #include "hps/container/traits.h"
 #include <stddef.h>
 #include "hps/hps_common.h"
-#include <stdlib.h>
+#include "hps/hps_mempool.h"
 #include <string.h>
 
 /* Header-only, typed vector generators for C11.
@@ -154,17 +154,22 @@
  * shallow and no element destructor exists. Not thread-safe. */
 #define HPS_OWNING_VECTOR_DEFINE(type_, name_)                                    \
     typedef struct name_##_s {                                                     \
+        hps_allocator_t alloc;                                                     \
         type_ *data;                                                               \
         size_t len;                                                                \
         size_t cap;                                                                \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t *name_##_make(void) {                             \
-        return (name_##_t *)calloc(1, sizeof(name_##_t));                          \
+    HPS_CONTAINER_INLINE name_##_t *name_##_make(hps_allocator_t alloc_) {          \
+        name_##_t *v_ = (name_##_t *)hps_allocator_calloc(&alloc_, 1u, sizeof(name_##_t)); \
+        if (v_) v_->alloc = alloc_;                                                \
+        return v_;                                                                 \
     }                                                                              \
     HPS_CONTAINER_INLINE void name_##_destroy(name_##_t *v_) {                      \
+        hps_allocator_t a_;                                                        \
         if (!v_) return;                                                           \
-        free(v_->data);                                                            \
-        free(v_);                                                                  \
+        a_ = v_->alloc;                                                            \
+        hps_allocator_free(&a_, v_->data);                                         \
+        hps_allocator_free(&a_, v_);                                               \
     }                                                                              \
     HPS_CONTAINER_INLINE size_t name_##_size(const name_##_t *v_) {                  \
         return v_ ? v_->len : 0;                                                   \
@@ -228,7 +233,7 @@
         if (!v_) return 0;                                                         \
         if (n_ <= v_->cap) return 1;                                               \
         if (n_ > SIZE_MAX / sizeof(type_)) return 0;                               \
-        next_ = (type_ *)realloc(v_->data, n_ * sizeof(type_));                     \
+        next_ = (type_ *)hps_allocator_realloc(&v_->alloc, v_->data, n_ * sizeof(type_)); \
         if (!next_) return 0;                                                      \
         v_->data = next_;                                                          \
         v_->cap = n_;                                                              \
@@ -239,12 +244,12 @@
         if (!v_) return 0;                                                         \
         if (v_->len == v_->cap) return 1;                                          \
         if (v_->len == 0) {                                                        \
-            free(v_->data);                                                        \
+            hps_allocator_free(&v_->alloc, v_->data);                              \
             v_->data = NULL;                                                       \
             v_->cap = 0;                                                           \
             return 1;                                                              \
         }                                                                          \
-        next_ = (type_ *)realloc(v_->data, v_->len * sizeof(type_));                \
+        next_ = (type_ *)hps_allocator_realloc(&v_->alloc, v_->data, v_->len * sizeof(type_)); \
         if (!next_) return 0;                                                      \
         v_->data = next_;                                                          \
         v_->cap = v_->len;                                                         \

@@ -2,10 +2,35 @@
 #include "hps/container/hash_map.h"
 
 #include "hps/hps_common.h"
-#include <stdlib.h>
+#include "hps/hps_mempool.h"
+
+HPS_BUFFER_POOL_DEFINE(hm_node_small_pool,  128u,  256u)
+HPS_BUFFER_POOL_DEFINE(hm_node_med_pool,    512u,   64u)
+HPS_BUFFER_POOL_DEFINE(hm_bucket_pool,     8192u,   16u)
+
+static hps_slab_pool_t s_hm_slab;
+static bool            s_hm_slab_ready = false;
+
+static hps_slab_pool_t *hm_slab_get(void) {
+    if (!s_hm_slab_ready) {
+        hps_mempool *classes[3];
+        classes[0] = hm_node_small_pool_raw();
+        classes[1] = hm_node_med_pool_raw();
+        classes[2] = hm_bucket_pool_raw();
+        if (hps_slab_pool_init(&s_hm_slab, classes, 3u) == HPS_OK) {
+            s_hm_slab_ready = true;
+        }
+    }
+    return &s_hm_slab;
+}
+
+static void *hm_malloc(size_t sz)             { return hps_slab_pool_malloc(hm_slab_get(), sz); }
+static void *hm_calloc(size_t n, size_t sz)   { return hps_slab_pool_calloc(hm_slab_get(), n, sz); }
+static void  hm_free(void *p)                 { (void)hps_slab_pool_free(hm_slab_get(), p); }
+
 #include <string.h>
 
-#define HPS_HASH_MAP_INITIAL_BUCKETS 1024U
+#define HPS_HASH_MAP_INITIAL_BUCKETS 64U
 
 typedef struct hps_hash_map_node_s {
     struct hps_hash_map_node_s *next;
@@ -50,7 +75,7 @@ static hps_hash_map_node_t *node_new(
         pair->value.len > SIZE_MAX - overhead - pair->key.len)
         return NULL;
 
-    node = malloc(overhead + pair->key.len + pair->value.len);
+    node = hm_malloc(overhead + pair->key.len + pair->value.len);
     if (!node)
         return NULL;
 
@@ -74,7 +99,7 @@ static int rehash_to(hps_hash_map_t *map, size_t next_count) {
     if (next_count < map->bucket_count ||
         next_count > SIZE_MAX / sizeof(*buckets)) return -1;
     if (next_count == map->bucket_count) return 0;
-    buckets = (hps_hash_map_node_t **)calloc(next_count, sizeof(*buckets));
+    buckets = (hps_hash_map_node_t **)hm_calloc(next_count, sizeof(*buckets));
     if (!buckets)
         return -1;
 
@@ -88,7 +113,7 @@ static int rehash_to(hps_hash_map_t *map, size_t next_count) {
             node = next;
         }
     }
-    free(map->buckets);
+    hm_free(map->buckets);
     map->buckets = buckets;
     map->bucket_count = next_count;
     return 0;
@@ -128,14 +153,14 @@ hps_hash_map_t *hps_hash_map_create_with_capacity(size_t expected_entries)
     if (bucket_count == 0)
         return NULL;
 
-    map = calloc(1, sizeof(*map));
+    map = hm_calloc(1, sizeof(*map));
     if (!map)
         return NULL;
 
     map->bucket_count = bucket_count;
-    map->buckets = (hps_hash_map_node_t **)calloc(map->bucket_count, sizeof(*map->buckets));
+    map->buckets = (hps_hash_map_node_t **)hm_calloc(map->bucket_count, sizeof(*map->buckets));
     if (!map->buckets) {
-        free(map);
+        hm_free(map);
         return NULL;
     }
     return map;
@@ -150,12 +175,12 @@ void hps_hash_map_destroy(hps_hash_map_t *map) {
         hps_hash_map_node_t *node = map->buckets[i];
         while (node) {
             hps_hash_map_node_t *next = node->next;
-            free(node);
+            hm_free(node);
             node = next;
         }
     }
-    free(map->buckets);
-    free(map);
+    hm_free(map->buckets);
+    hm_free(map);
 }
 
 hps_hash_map_result_t hps_hash_map_put(
@@ -183,13 +208,13 @@ hps_hash_map_result_t hps_hash_map_put(
         hps_hash_map_node_t *old = *slot;
         candidate->next = old->next;
         *slot = candidate;
-        free(old);
+        hm_free(old);
         return HPS_HASH_MAP_RESULT_OK;
     }
 
     if (map->count >= (map->bucket_count * 3) / 4) {
         if (grow(map) != 0) {
-            free(candidate);
+            hm_free(candidate);
             return HPS_HASH_MAP_RESULT_NO_MEMORY;
         }
         index = (size_t)(hash & (map->bucket_count - 1));
@@ -251,7 +276,7 @@ hps_hash_map_result_t hps_hash_map_remove(
     old = *slot;
     *slot = old->next;
     --map->count;
-    free(old);
+    hm_free(old);
     return HPS_HASH_MAP_RESULT_OK;
 }
 
@@ -284,7 +309,7 @@ hps_hash_map_result_t hps_hash_map_clear(hps_hash_map_t *map)
         hps_hash_map_node_t *node = map->buckets[i];
         while (node) {
             hps_hash_map_node_t *next = node->next;
-            free(node);
+            hm_free(node);
             node = next;
         }
         map->buckets[i] = NULL;

@@ -1,6 +1,9 @@
 #include "FileManagement.h"
 #include "Common.h"
-#include <stdlib.h>
+#include "hps/hps_mempool.h"
+
+HPS_MEMPOOL_DEFINE(storage_file_pool, FileManagement, 16u)
+HPS_BUFFER_POOL_DEFINE(storage_mem_pool, 2048u, 4u)
 #include <string.h>
 
 FileManagement *fileManagement_createFile(char *fileName) {
@@ -8,7 +11,7 @@ FileManagement *fileManagement_createFile(char *fileName) {
     if (!fileName || fileName[0] == '\0') {
         return NULL;
     }
-    fileManagement = (FileManagement *)malloc(sizeof(FileManagement));
+    fileManagement = (FileManagement *)storage_file_pool_malloc(sizeof(FileManagement));
     if (!fileManagement) {
         return NULL;
     }
@@ -21,7 +24,7 @@ FileManagement *fileManagement_createFile(char *fileName) {
         return fileManagement;
     }
     LOG_DBG(LOG_MOD_FILE, "file %s did not create successfully", fileManagement->fileName);
-    free(fileManagement);
+    (void)storage_file_pool_free(fileManagement);
     return NULL;
 }
 
@@ -30,7 +33,7 @@ FileManagement *fileManagement_openFile(char *fileName) {
     if (!fileName || fileName[0] == '\0') {
         return NULL;
     }
-    fileManagement = (FileManagement *)malloc(sizeof(FileManagement));
+    fileManagement = (FileManagement *)storage_file_pool_malloc(sizeof(FileManagement));
     if (!fileManagement) {
         return NULL;
     }
@@ -43,7 +46,7 @@ FileManagement *fileManagement_openFile(char *fileName) {
         return fileManagement;
     }
     LOG_DBG(LOG_MOD_FILE, "file %s did not open successfully", fileManagement->fileName);
-    free(fileManagement);
+    (void)storage_file_pool_free(fileManagement);
     return NULL;
 }
 
@@ -55,7 +58,7 @@ void fileManagement_closeFile(FileManagement *thisFileManagement) {
     }
     strncpy(savedName, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
     close(thisFileManagement->fileHandle);
-    free(thisFileManagement);
+    (void)storage_file_pool_free(thisFileManagement);
     LOG_DBG(LOG_MOD_FILE, "file %s closed successfully", savedName);
 }
 
@@ -160,11 +163,11 @@ unsigned long fileManagement_getFileSize(char *i_lpszFileName) {
 }
 
 void *fileManagement_allocateMemory(unsigned long i_dwMemorySize) {
-    return (void *)malloc(i_dwMemorySize);
+    return storage_mem_pool_malloc((size_t)i_dwMemorySize);
 }
 
 void fileManagement_freeMemory(void *i_pvAllocatedMemory) {
-    free(i_pvAllocatedMemory);
+    (void)storage_mem_pool_free_ptr(i_pvAllocatedMemory);
 }
 
 int fileManagement_mulCreateFileName(char *i_lpszFileName) {

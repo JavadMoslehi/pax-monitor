@@ -1,4 +1,6 @@
 #include "../Inc/Iso8583Message.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(iso_tpdu_pool, 16u, 4u)
 #include "MonitorEcdBridge.h"
 
 // mehran's addition comes right here
@@ -1056,7 +1058,7 @@ void iso8583_debug(Iso8583Message *iso8583Message) {
 static int reqTpdu(Iso8583Message* thisIso8583Message) {
 	int ret;
 	//unsigned char tpdu[_LEN_TPDU + 1];
-	unsigned char* tpdu = (unsigned char*)malloc(sizeof(char) * 6);
+	unsigned char* tpdu = (unsigned char*)iso_tpdu_pool_malloc(sizeof(char) * 6);
 
 	VERIFY(thisIso8583Message);
 	/*
@@ -1153,7 +1155,7 @@ static int reqTpdu(Iso8583Message* thisIso8583Message) {
 #endif
 	
 	ret = iso8583Message_append(thisIso8583Message, tpdu, _LEN_TPDU);
-	free(tpdu);
+	(void)iso_tpdu_pool_free_ptr(tpdu);
 	CHECK(ret >= 0, lblKO);
 	return 0;
 lblKO:

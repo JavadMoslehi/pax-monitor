@@ -17,7 +17,7 @@ TopupType g_TopUptype;
 HPS_MEMPOOL_DEFINE(menu_pool, Menu, MENU_POOL_CAPACITY)
 
 static Menu* menu_alloc_node(menu_action_fn_t action, menu_guard_fn_t guard) {
-	Menu* menu = menu_pool_alloc();
+	Menu* menu = (Menu*)menu_pool_malloc(sizeof(Menu));
 	if (!menu) {
 		hps_mempool_stats st = menu_pool_stats();
 		LOG_ERR(LOG_MOD_UI,

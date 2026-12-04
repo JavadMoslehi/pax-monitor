@@ -1,12 +1,14 @@
 #include "../Inc/CommandApdu.h"
 //============================================================================================================
 #include "../Inc/Common.h"
+#include "hps/hps_mempool.h"
+HPS_MEMPOOL_DEFINE(cmd_apdu_pool, CommandApdu, 8u)
 //============================================================================================================
 void commandApdu_reset(CommandApdu* thisCommandApdu) {
 	memset(thisCommandApdu, 0, sizeof(thisCommandApdu));
 }
 CommandApdu* commandApdu_new() {
-	CommandApdu* commandApdu = (CommandApdu*)malloc(sizeof(CommandApdu));
+	CommandApdu* commandApdu = (CommandApdu*)cmd_apdu_pool_malloc(sizeof(CommandApdu));
 	if (commandApdu == NULL) {
 		return NULL;
 	}
@@ -14,7 +16,7 @@ CommandApdu* commandApdu_new() {
 	return commandApdu;
 }
 void commandApdu_delete(CommandApdu* thisCommandApdu) {
-	free(thisCommandApdu);
+	(void)cmd_apdu_pool_free(thisCommandApdu);
 }
 void commandApdu_setClass(CommandApdu* thisCommandApdu, unsigned char cardClass) {
 	thisCommandApdu->Command[0] = cardClass;

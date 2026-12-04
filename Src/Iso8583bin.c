@@ -1,4 +1,6 @@
 #include "../Inc/Iso8583bin.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(iso_bin_field_pool, 256u, 128u)
 
 
 #define		LEFT	(0)
@@ -226,7 +228,7 @@ int pv_PrepareBitmap(int nIndex) {
 	}
 	iso8583_ClearField(1);
 	if (SecondaryNeeded) {
-		pv_Fields[0] = (char*)malloc(8);
+		pv_Fields[0] = (char*)iso_bin_field_pool_malloc(8);
 		memcpy(pv_Fields[0], secondarybitmap, 8);
 	}
 	for (i = 0; i < 64; i++) {
@@ -344,7 +346,7 @@ void pv_ClearFields() {
 	iso8583_MTI = 0;
 	for (i = 0; i < 128; i++) {
 		if (pv_Fields[i]) {
-			free(pv_Fields[i]);
+			iso_bin_field_pool_free_ptr(pv_Fields[i]);
 		}
 	}
 	memset(pv_Fields, 0, sizeof(pv_Fields));
@@ -364,9 +366,9 @@ void iso8583_dtor(void) {
 void iso8583_SetFieldData(int nFieldIndex, char* szData) {
 	--nFieldIndex;
 	if (pv_Fields[nFieldIndex]) {
-		free(pv_Fields[nFieldIndex]);
+		iso_bin_field_pool_free_ptr(pv_Fields[nFieldIndex]);
 	}
-	pv_Fields[nFieldIndex] = (char*)malloc(strlen(szData) + 1);
+	pv_Fields[nFieldIndex] = (char*)iso_bin_field_pool_malloc(strlen(szData) + 1);
 	strcpy(pv_Fields[nFieldIndex], szData);
 	pv_FieldsLength[nFieldIndex] = (short)strlen(szData);
 }
@@ -396,9 +398,9 @@ void iso8583_SetFieldDataBinary(int nFieldIndex, char* pData) {
 void iso8583_SetFieldDataVarBinary(int nFieldIndex, char* pData, int nLength) {
 	--nFieldIndex;
 	if (pv_Fields[nFieldIndex]) {
-		free(pv_Fields[nFieldIndex]);
+		iso_bin_field_pool_free_ptr(pv_Fields[nFieldIndex]);
 	}
-	pv_Fields[nFieldIndex] = (char*)malloc(nLength);
+	pv_Fields[nFieldIndex] = (char*)iso_bin_field_pool_malloc(nLength);
 	memcpy(pv_Fields[nFieldIndex], pData, nLength);
 	pv_FieldsLength[nFieldIndex] = nLength;
 }
@@ -417,7 +419,7 @@ bool iso8583_GetFieldData(int nFieldIndex, char* szData) {
 void iso8583_ClearField(int nFieldIndex) {
 	--nFieldIndex;
 	if (pv_Fields[nFieldIndex]) {
-		free(pv_Fields[nFieldIndex]);
+		iso_bin_field_pool_free_ptr(pv_Fields[nFieldIndex]);
 	}
 	pv_Fields[nFieldIndex] = NULL;
 }

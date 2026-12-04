@@ -1,4 +1,10 @@
 #include "../Inc/Customer.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
+HPS_MEMPOOL_DEFINE(cust_oil_pool, TRANSACTION_OIL_INFO, 4u)
+HPS_MEMPOOL_DEFINE(cust_gas_pool, TRANSACTION_GAS_INFO, 4u)
+HPS_MEMPOOL_DEFINE(cust_qr_pool, Transaction_QR_Info, 4u)
+HPS_MEMPOOL_DEFINE(cust_fuel_station_pool, FuelStation, 4u)
 #include "pal/pal_timer.h"
 //=============================================================================
 #include "../Inc/Common.h"
@@ -541,7 +547,7 @@ void cust_MakeRRN(Transaction *tran_info, struct TRANSACTION_GAS_INFO * Tran_Gas
 }
 //=================================================================================================
 char* cust_GenerateAndSetRRNForTransaction(Transaction *transaction) {
-	char* referenceNumber = (char *)malloc(sizeof(char) * (12 + 1));
+	char* referenceNumber = (char *)cust_rrn_pool_malloc(sizeof(char) * (12 + 1));
 	//=============================================================================================
 	{
 		int randomNumber = common_GenerateRandomNumber(10000, 100000, transaction->solarDateTime);
@@ -591,7 +597,7 @@ char* cust_GenerateAndSetRRNForTransaction(Transaction *transaction) {
 	return referenceNumber;
 }
 char* cust_GenerateAndSetRRNForTransactionGasAndOil(Transaction *transaction, struct TRANSACTION_GAS_INFO * Tran_Gas_Info, struct TRANSACTION_OIL_INFO * Tran_Oil_Info) {
-	char* referenceNumber = (char *)malloc(sizeof(char) * (12 + 1));
+	char* referenceNumber = (char *)cust_rrn_pool_malloc(sizeof(char) * (12 + 1));
 	//=============================================================================================
 	{
 		int randomNumber = common_GenerateRandomNumber(10000, 100000, transaction->solarDateTime);
@@ -1369,7 +1375,7 @@ CustomerResult cust_OilPurchase(int oil_Type) {
 	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
 
 
-	Tran_Oil_Info = (TRANSACTION_OIL_INFO *) malloc(sizeof(TRANSACTION_OIL_INFO));
+	Tran_Oil_Info = (TRANSACTION_OIL_INFO *)cust_oil_pool_malloc(sizeof(TRANSACTION_OIL_INFO));
 	
 	Tran_Oil_Info->oilType = 0;
 	memset(Tran_Oil_Info->nOil, 0, sizeof(Tran_Oil_Info->nOil));
@@ -1526,7 +1532,7 @@ cleanup:
 		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
 	}
 
-	free(Tran_Oil_Info);
+	(void)cust_oil_pool_free(Tran_Oil_Info);
 	net_disconnect();
 
 	printform_PrePrint_Failed(&tran_info, 0);
@@ -1550,7 +1556,7 @@ bool cust_gas_SilandrMenu(void) {
 }
 CustomerResult cust_GasPurchase(int oil_Type) {
 	//==============================================================================================================
-	Tran_Gas_Info = (TRANSACTION_GAS_INFO*)malloc(sizeof(TRANSACTION_GAS_INFO));
+	Tran_Gas_Info = (TRANSACTION_GAS_INFO *)cust_gas_pool_malloc(sizeof(TRANSACTION_GAS_INFO));
 	memset(Tran_Gas_Info, 0, sizeof(struct TRANSACTION_GAS_INFO));
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
@@ -1749,7 +1755,7 @@ cleanup:
 		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
 	}
 
-	free(Tran_Gas_Info);
+	(void)cust_gas_pool_free(Tran_Gas_Info);
 	net_disconnect();
 
 	printform_PrePrint_Failed(&transaction, 0);
@@ -1761,7 +1767,7 @@ CustomerResult cust_QR_Generate(bool bPcPos) {
      Transaction tran_info;
 	int bConnect = false;
 
-	Tran_QR_Info = (Transaction_QR_Info *)malloc(sizeof(Transaction_QR_Info)) ;
+	Tran_QR_Info = (Transaction_QR_Info *)cust_qr_pool_malloc(sizeof(Transaction_QR_Info)) ;
 	memset(Tran_QR_Info->QR_InvoiceNumber, 0, sizeof(Tran_QR_Info->QR_InvoiceNumber)) ;
 	memset(Tran_QR_Info->QR_MobileNumber1, 0, sizeof(Tran_QR_Info->QR_MobileNumber1)) ;
 	memset(Tran_QR_Info->QR_MobileNumber2, 0, sizeof(Tran_QR_Info->QR_MobileNumber2)) ;
@@ -1876,7 +1882,7 @@ CustomerResult cust_QR_Generate(bool bPcPos) {
 cleanup:
 	net_disconnect() ;
 
-	free(Tran_QR_Info) ;
+	(void)cust_qr_pool_free(Tran_QR_Info);
     return ret;
 }
 //==================================================================================================
@@ -1889,7 +1895,7 @@ CustomerResult cust_QR_Inquiry_Last_10Last(char Inquiry_Last_10Last) {
 
 
 
-	Tran_QR_Info = (Transaction_QR_Info *)malloc(sizeof(Transaction_QR_Info));
+	Tran_QR_Info = (Transaction_QR_Info *)cust_qr_pool_malloc(sizeof(Transaction_QR_Info));
 	memset(Tran_QR_Info->QR_InvoiceNumber, 0, sizeof(Tran_QR_Info->QR_InvoiceNumber));
 	memset(Tran_QR_Info->QR_MobileNumber1, 0, sizeof(Tran_QR_Info->QR_MobileNumber1));
 	memset(Tran_QR_Info->QR_MobileNumber2, 0, sizeof(Tran_QR_Info->QR_MobileNumber2));
@@ -2006,7 +2012,7 @@ CustomerResult cust_QR_Inquiry_Last_10Last(char Inquiry_Last_10Last) {
 
 cleanup:
 	net_disconnect();
-	free(Tran_QR_Info);
+	(void)cust_qr_pool_free(Tran_QR_Info);
 	return ret;
 }
 CustomerResult customer_fuelStation_inquiry10LastTransaction() {
@@ -2014,7 +2020,7 @@ CustomerResult customer_fuelStation_inquiry10LastTransaction() {
 	Transaction transaction;
 	int bConnect = false;
 	
-	fuelStation = (FuelStation *)malloc(sizeof(FuelStation));
+	fuelStation = (FuelStation *)cust_fuel_station_pool_malloc(sizeof(FuelStation));
 	memset(fuelStation->nozzleNumber, 0, sizeof(fuelStation->nozzleNumber));
 	memset(fuelStation->field48, 0, sizeof(fuelStation->field48));
 
@@ -2112,7 +2118,7 @@ CustomerResult customer_fuelStation_inquiry10LastTransaction() {
 
 cleanup:
 	net_disconnect();
-	free(fuelStation);
+	(void)cust_fuel_station_pool_free(fuelStation);
 	return ret;
 }
 //==================================================================================================
@@ -6162,7 +6168,7 @@ CustomerResult customer_oil_getBalance(int oil_Type) {
 	 Transaction tran_info;
 	int bConnect = false;
 
-	Tran_Oil_Info = (TRANSACTION_OIL_INFO *)malloc(sizeof(TRANSACTION_OIL_INFO));
+	Tran_Oil_Info = (TRANSACTION_OIL_INFO *)cust_oil_pool_malloc(sizeof(TRANSACTION_OIL_INFO));
 	Tran_Oil_Info->oilType = 0;
 	memset(Tran_Oil_Info->nOil, 0, sizeof(Tran_Oil_Info->nOil));
 	memset(Tran_Oil_Info->szOilRrn, 0, sizeof(Tran_Oil_Info->szOilRrn));
@@ -6241,7 +6247,7 @@ CustomerResult customer_oil_getBalance(int oil_Type) {
 	customer_checkTransactionResult(&tran_info);
     
 cleanup:
-	free(Tran_Oil_Info);
+	(void)cust_oil_pool_free(Tran_Oil_Info);
     return ret;
 }
 CustomerResult customer_oil_inquiery(int oil_Type) {
@@ -6249,13 +6255,13 @@ CustomerResult customer_oil_inquiery(int oil_Type) {
 	 Transaction tran_info;
 	int bConnect = false;
 
-	Tran_Oil_Info = (TRANSACTION_OIL_INFO*)malloc(sizeof(TRANSACTION_OIL_INFO));
+	Tran_Oil_Info = (TRANSACTION_OIL_INFO *)cust_oil_pool_malloc(sizeof(TRANSACTION_OIL_INFO));
 	Tran_Oil_Info->oilType = 0;
 	memset(Tran_Oil_Info->nOil, 0, sizeof(Tran_Oil_Info->nOil));
 	memset(Tran_Oil_Info->szOilRrn, 0, sizeof(Tran_Oil_Info->szOilRrn));
 	memset(Tran_Oil_Info->_F48, 0, sizeof(Tran_Oil_Info->_F48));
 
-	Tran_Gas_Info = (TRANSACTION_GAS_INFO*)malloc(sizeof(TRANSACTION_GAS_INFO));
+	Tran_Gas_Info = (TRANSACTION_GAS_INFO *)cust_gas_pool_malloc(sizeof(TRANSACTION_GAS_INFO));
 	memset(Tran_Gas_Info, 0, sizeof(struct TRANSACTION_GAS_INFO));
 	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
 	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
@@ -6341,8 +6347,8 @@ CustomerResult customer_oil_inquiery(int oil_Type) {
 	customer_checkTransactionResult(&tran_info);
 
 cleanup:
-	free(Tran_Oil_Info);
-	free(Tran_Gas_Info);
+	(void)cust_oil_pool_free(Tran_Oil_Info);
+	(void)cust_gas_pool_free(Tran_Gas_Info);
 	return ret;
 }
 CustomerResult customer_account_getBalance(void) {

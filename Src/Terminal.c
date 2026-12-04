@@ -1,4 +1,6 @@
 #include "../Inc/Terminal.h"
+#include "hps/hps_mempool.h"
+HPS_BUFFER_POOL_DEFINE(term_hex_pool, 512u, 4u)
 #include "pal/pal_clock.h"
 //===============================================================================================================================================
 #include "../Inc/Encoding.h"
@@ -6282,7 +6284,7 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 void asciiToHex(const char* input, char* hexstring) {
 	size_t inputLength = strlen(input);
 	size_t i = 0;
-	char* hexString = (char*)malloc(sizeof(char) * (inputLength * 2 + 1));
+	char* hexString = (char*)term_hex_pool_malloc(sizeof(char) * (inputLength * 2 + 1));
 	if (hexString == NULL) {
 		printf("Memory allocation failed.\n");
 		return NULL;
@@ -6292,6 +6294,7 @@ void asciiToHex(const char* input, char* hexstring) {
 		sprintf(hexString + (i * 2), "%02X", (unsigned int)input[i]);
 	}
 	hexString[inputLength * 2] = '\0';
+	(void)term_hex_pool_free_ptr(hexString);
 
 	//return hexString;
 }

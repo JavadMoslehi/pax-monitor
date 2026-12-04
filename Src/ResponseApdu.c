@@ -1,12 +1,14 @@
 #include "../Inc/ResponseApdu.h"
 //============================================================================================================
 #include "../Inc/CommunicationPort.h"
+#include "hps/hps_mempool.h"
+HPS_MEMPOOL_DEFINE(rsp_apdu_pool, ResponseApdu, 8u)
 //============================================================================================================
 void responseApdu_reset(ResponseApdu* thisResponseApdu) {
 	memset(thisResponseApdu, 0, sizeof(thisResponseApdu));
 }
 ResponseApdu* responseApdu_new() {
-	ResponseApdu* responseApdu = (ResponseApdu*)malloc(sizeof(ResponseApdu));
+	ResponseApdu* responseApdu = (ResponseApdu*)rsp_apdu_pool_malloc(sizeof(ResponseApdu));
 	if (responseApdu == NULL) {
 		return NULL;
 	}
@@ -14,7 +16,7 @@ ResponseApdu* responseApdu_new() {
 	return responseApdu;
 }
 void responseApdu_delete(ResponseApdu* thisResponseApdu) {
-	free(thisResponseApdu);
+	(void)rsp_apdu_pool_free(thisResponseApdu);
 }
 unsigned char responseApdu_getSw1(ResponseApdu* thisResponseApdu) {
 	return thisResponseApdu->SWA;
