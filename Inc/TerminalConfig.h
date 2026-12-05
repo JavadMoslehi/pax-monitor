@@ -2,7 +2,22 @@
 #define _TERMINALCONFIG_H
 //==================================================================================================
 #include "PrimitiveTypes.h"
-#include "ProjectTypes.h"
+#define MAXIMUM_OF_DISCOUNT_NAME_LENGTH  24
+typedef struct {
+    unsigned short uOverallDiscount;
+    unsigned short uMerDiscount;
+    unsigned short uMerDisPart[9];
+    unsigned char  uReserved[9];
+    unsigned char  ubWSaleID;
+    unsigned char  uName[24 + 1];
+    unsigned char  organizationCode[8];
+    unsigned char  uServiceCode[8];
+    unsigned char  uSeqCode[8];
+    unsigned char  uYearCode[8];
+    unsigned char  uPeriodCode[8];
+    unsigned char  uBankCode[8];
+} Sharing;
+
 #include "TransactionTypes.h"
 #include "Smart.h"
 #include "Shift.h"
@@ -147,12 +162,7 @@ typedef struct {
 	int printingTurnStatus;
 } TurningRatingsSetting;
 typedef struct {
-	unsigned char status;
-	char nozzleNumber[16 + 1];
-} FuelStationSetting;
-typedef struct {
 	TurningRatingsSetting turningRatingsSetting;
-	FuelStationSetting fuelStationSetting;
 } BusinessSetting;
 //=========================================================================================================================
 
@@ -366,8 +376,6 @@ bool terminalConfig_saveFile(void);
 //=================================================================================================================================
 int terminalConfig_loadConfig();
 //=================================================================================================================================
-bool terminalConfig_loadAllProjects();
-void terminalConfig_deleteAllProjects();
 //=================================================================================================================================
 void terminalConfig_loadAllShifts();
 //=================================================================================================================================
@@ -576,7 +584,7 @@ void terminalConfig_setPosId(char* posId);
 char* terminalConfig_getPosId(void);
 void terminalConfig_resetPosId(void);
 //==============================================================================================================================================
-const DateTime* const terminalConfig_getLocalDateTimeToConnectToTms();
+const DateTime* terminalConfig_getLocalDateTimeToConnectToTms();
 void terminalConfig_setLocalDateTimeToConnectToTms(const DateTime* const localDateTime);
 bool terminalConfig_getTodayDownloadingStatus();
 void terminalConfig_setTodayDownloadingStatus(bool todayDownloadingStatus);
@@ -584,13 +592,13 @@ bool terminalConfig_getTryCount();
 void terminalConfig_setTryCount(bool tryCount);
 //==============================================================================================================================================
 void terminalConfig_configurationServer_setLastConnectionDateTime(const DateTime* const lastConnectionDateTime);
-const DateTime* const terminalConfig_configurationServer_getLastConnectionDateTime();
+const DateTime* terminalConfig_configurationServer_getLastConnectionDateTime();
 void terminalConfig_configurationServer_setNeedToConnectToday(bool needToConnectToday);
 bool terminalConfig_configurationServer_getNeedToConnectToday();
 void terminalConfig_configurationServer_setTodayTryCount(uint8_t todayTryCount);
 uint8_t terminalConfig_configurationServer_getTodayTryCount();
 bool terminalConfig_configurationServer_isTheFirstTime();
-DateTime* const terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber);
+DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber);
 bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateTime, bool firstTimeStatus); 
 bool terminalConfig_configurationServer_setNextDateTimeToSchedule();

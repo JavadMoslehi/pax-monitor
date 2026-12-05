@@ -1,5 +1,6 @@
 
 #include "Menu.h"
+#include "pal/pal_system.h"
 #include "hps/hps_containers.h"
 
 hps_cstr_define(g_DirectChargeMobileNo, 12);
@@ -279,7 +280,7 @@ GoBack:
 			switch (screen_isColor()) {
 			case true:
 				if (uiShowDialog(DIALOG_CANCEL_OK, 1, IDS_ASK_POWEROFF)) {
-					PowerOff();
+					pal_system_power_off();
 				}
 				else {
 					goto GoBack;
@@ -339,13 +340,11 @@ Menu* menu_createMenu(int title, menu_action_fn_t action, menu_guard_fn_t guard)
 		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
 	}
 	else if ((-(line * 2)) <= title && title <= (-(line + 1))) {
-		strncpy(menu->title, (char*)projectOfCharity[-(line + 1) - title].uName, MENU_TITLE_LENGTH);
 		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
 	}
 	else if ((-(line * 7)) <= title && title <= (-((line * 2) + 1))) {
 		int index = -((line * 2) + 1) - title;
 		int j = (index >= line) ? (index % line) : 0;
-		strncpy(menu->title, (char*)projectOfCharity[j].c[index].uName, MENU_TITLE_LENGTH);
 		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
 	}
 	else if ((-120) <= title && title <= (-100)) {
@@ -366,7 +365,6 @@ Menu* menu_createMenu(int title, menu_action_fn_t action, menu_guard_fn_t guard)
 			char amount_market[12 + 1] = { 0 };
 			char szDisplayNumber[32] = { 0 };
 			char tmpUtf8[48] = { 0 };
-			memcpy(amount_market, projectOfFixedAmounts.amount[-100 - title - 1], strlen(projectOfFixedAmounts.amount[-100 - title - 1]));
 			common_ThousandsGroup(amount_market, szDisplayNumber);
 			sprintf(tmpUtf8, "%s ریال", szDisplayNumber);
 			fontManagement_utf8ToPaxPS(tmpUtf8, menu->title, sizeof(menu->title));
@@ -504,7 +502,6 @@ menu_result menu_customer_doNormalSharing5(void) {
 menu_result menu_customer_purchaseCharity1(void) {
 	_CharityIndex = 1;
 	_CharityParentIndex = 1;
-    cust_Nikookari();
     _CharityIndex = 0;
 	_CharityParentIndex = 0;
 	return MENU_EXIT_ALL;
@@ -512,7 +509,6 @@ menu_result menu_customer_purchaseCharity1(void) {
 menu_result menu_customer_purchaseCharity2(void) {
 	_CharityIndex = 2;
 	_CharityParentIndex = 1;
-	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
 	return MENU_EXIT_ALL;
@@ -520,7 +516,6 @@ menu_result menu_customer_purchaseCharity2(void) {
 menu_result menu_customer_purchaseCharity3(void) {
 	_CharityIndex = 3;
 	_CharityParentIndex = 1;
-	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
 	return MENU_EXIT_ALL;
@@ -528,7 +523,6 @@ menu_result menu_customer_purchaseCharity3(void) {
 menu_result menu_customer_purchaseCharity4(void) {
 	_CharityIndex = 4;
 	_CharityParentIndex = 1;
-	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
 	return MENU_EXIT_ALL;
@@ -536,7 +530,6 @@ menu_result menu_customer_purchaseCharity4(void) {
 menu_result menu_customer_purchaseCharity5(void) {
 	_CharityIndex = 5;
 	_CharityParentIndex = 1;
-	cust_Nikookari();
 	_CharityIndex = 0;
 	_CharityParentIndex = 0;
 	return MENU_EXIT_ALL;
@@ -544,184 +537,15 @@ menu_result menu_customer_purchaseCharity5(void) {
 //===================================================================================================
 //==================================================================================================
 //1
-menu_result menu_customer_fuel_petrol(void) {
-	menu_result res = MENU_STAY;
-	Menu *pManagerOilTypeGl;
-
-	merchant_Change_OilType(IDS_GASOLINE);  //change oilType
-
-	pManagerOilTypeGl = menu_createMenu(IDS_GASOLINE, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeGl, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseOil, NULL);
-		menu_createSubMenu(pManagerOilTypeGl, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeGl, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-	
-	res = ui_ShowMenu(pManagerOilTypeGl);
-	menu_destroyMenu(pManagerOilTypeGl);
-	return res;
-
-	return MENU_STAY;
-}
 //2
-menu_result menu_customer_fuel_kerosene(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeWO;
-
-	merchant_Change_OilType(IDS_WHITEOIL);  //change oilType
-
-	pManagerOilTypeWO = menu_createMenu(IDS_WHITEOIL, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeWO, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseOil, NULL);
-		menu_createSubMenu(pManagerOilTypeWO, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeWO, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeWO);
-	menu_destroyMenu(pManagerOilTypeWO);
-	return res;
-
-	return MENU_STAY;
-}
 
 
 //3
-menu_result menu_customer_fuel_householdKerosene(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeFWO;
-
-	merchant_Change_OilType(IDS_FAMWHITEOIL);  //change oilType
-
-	pManagerOilTypeFWO = menu_createMenu(IDS_FAMWHITEOIL, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeFWO, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFWO, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFWO, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeFWO);
-	menu_destroyMenu(pManagerOilTypeFWO);
-	return res;
-
-	return MENU_STAY;
-}
 //4
-menu_result menu_customer_fuel_fuelOil(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeFO;
-
-	merchant_Change_OilType(IDS_FUELOIL);  //change oilType
-
-	pManagerOilTypeFO = menu_createMenu(IDS_FUELOIL, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeFO, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFO, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFO, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeFO);
-	menu_destroyMenu(pManagerOilTypeFO);
-	return res;
-
-	return MENU_STAY;
-}
 //5
-menu_result menu_customer_fuel_gasOil(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeGO;
-
-	merchant_Change_OilType(IDS_GASOIL);  //change oilType
-
-	pManagerOilTypeGO = menu_createMenu(IDS_GASOIL, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeGO, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseOil, NULL);
-		menu_createSubMenu(pManagerOilTypeGO, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeGO, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeGO);
-	menu_destroyMenu(pManagerOilTypeGO);
-	return res;
-
-	return MENU_STAY;
-}
 //6
-menu_result menu_customer_fuel_liquidGas(void) {
-	merchant_Change_OilType(IDS_LIQGAS);  //change oilType
-	Menu* pManagerOilTypeLG = menu_createMenu(IDS_LIQGAS, NULL, NULL);
-	if (!pManagerOilTypeLG) {
-		return MENU_STAY;
-	}
-	{
-		menu_createSubMenu(pManagerOilTypeLG, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseGas, NULL);
-		menu_createSubMenu(pManagerOilTypeLG, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeLG, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-	menu_result res = MENU_STAY;
-	res = ui_ShowMenu(pManagerOilTypeLG);
-	menu_destroyMenu(pManagerOilTypeLG);
-	return res;
-	return MENU_STAY;
-}
 
 //7
-menu_result menu_customer_fuel_householdLiquefiedPetroleumGas(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeFLG;
-	
-	merchant_Change_OilType(IDS_FAMLIQGAS);  //change oilType
-
-	pManagerOilTypeFLG = menu_createMenu(IDS_FAMLIQGAS, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseGas, NULL);
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeFLG);
-	menu_destroyMenu(pManagerOilTypeFLG);
-	return res;
-
-	return MENU_STAY;
-}
-menu_result menu_customer_fuel_nonSubsidizedLiquefiedGas(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeFLG;
-	
-	merchant_Change_OilType(IDS_NON_SUBSIDIZED_LIQUEFIED_GAS);  //change oilType
-
-	pManagerOilTypeFLG = menu_createMenu(IDS_NON_SUBSIDIZED_LIQUEFIED_GAS, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseGas, NULL);
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeFLG);
-	menu_destroyMenu(pManagerOilTypeFLG);
-	return res;
-
-	return MENU_STAY;
-}
-menu_result menu_customer_fuel_automobileLiquidGas(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerOilTypeFLG;
-	
-	merchant_Change_OilType(IDS_AUTOMOBILE_LIQUID_GAS);  //change oilType
-
-	pManagerOilTypeFLG = menu_createMenu(IDS_AUTOMOBILE_LIQUID_GAS, NULL, NULL);
-	{
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_PURCHASE, menu_fuel_purchaseGas, NULL);
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_BALANCE, menu_fuel_getBalanceOil, NULL);
-		menu_createSubMenu(pManagerOilTypeFLG, IDS_MENU_CUSTOMER_ESTELAM, menu_fuel_inquieryOil, NULL);
-	}
-
-	res = ui_ShowMenu(pManagerOilTypeFLG);
-	menu_destroyMenu(pManagerOilTypeFLG);
-	return res;
-
-	return MENU_STAY;
-}
 //==================================================================================================
 menu_result menu_customer_showMenu(void) {	
 	menu_result menuFunctionResult = MENU_EXIT_ALL;
@@ -819,84 +643,10 @@ menu_result menu_customer_showMenu(void) {
 	}
 #else
 	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SALE_INDEX] == MENU_STATUS_SALE_ACTIVE || terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SALE_INDEX] == 3) {
-		if ((projectOfNoorInstitute.status == ALGORITHM_TYPE_IS_EXIST && projectOfNoorInstitute.type == 3)) {
-			if (strlen(customer_magneticCard_track2) != 0) {
-				switch (cust_isThisCardTrack2ForNoorInstitute(customer_magneticCard_track2)) {
-				case true:
-				{
-					if (*terminalConfig.sharings[0].uName) {
-						menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim1, NULL);
-						if (*terminalConfig.sharings[1].uName) {
-							menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim2, NULL);
-							if (*terminalConfig.sharings[2].uName) {
-								menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim3, NULL);
-								if (*terminalConfig.sharings[3].uName) {
-									menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim4, NULL);
-									if (*terminalConfig.sharings[4].uName) {
-										menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim5, NULL);
-									}
-								}
-							}
-						}
-					}
-				}
-				break;
-				case false:
-				{
-					menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_purchaseNormal, NULL);
-				}
-				break;
-				}
-				//=========================================================================================================
-			}
-			else {
-				if (*terminalConfig.sharings[0].uName) {
-					menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim1, NULL);
-					if (*terminalConfig.sharings[1].uName) {
-						menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim2, NULL);
-						if (*terminalConfig.sharings[2].uName) {
-							menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim3, NULL);
-							if (*terminalConfig.sharings[3].uName) {
-								menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim4, NULL);
-								if (*terminalConfig.sharings[4].uName) {
-									menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_doNoorInstituteTashim5, NULL);
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		else if (projectOfFuel.status == ALGORITHM_TYPE_IS_EXIST && projectOfFuel.type == 5) {
-			menu_createSubMenu(customerMenu, IDS_PURCHASE_FUEL, menu_customer_purchaseFuel, NULL);
-			menu_createSubMenu(customerMenu, IDS_PURCHASE_FUEL_TRY_AGAIN, menu_customer_purchaseFuelTryAgain, NULL);
-		}
-		else if (project_termeCard_getStauts() == PROJECT_IS_ACTIVE) {
-			Menu* termeCardMenu = NULL;
-			if (!(termeCardMenu = menu_createSubMenu(customerMenu, IDS_TERME_CARD, NULL, NULL))) {
-				goto cleanup;
-			}
-			menu_createSubMenu(termeCardMenu, IDS_PURCHASE_TERME, menu_customer_purchaseTermeCard, NULL);
-			menu_createSubMenu(termeCardMenu, IDS_BALANCE_TERME, menu_customer_getBalanceTermeCard, NULL);
-		}
-		else if (project_subsidy_getStatus() == PROJECT_IS_ACTIVE) {
-			switch (project_subsidy_getSeparatedMenuStatus()) {
-			case true:
-				menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_purchaseNormal, NULL);
-				menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_USING_SUBSIDY_CREDIT, menu_customer_purchaseSubsidy, NULL);
-				break;
-			case false:
-				menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_purchaseNormal, NULL);
-				break;
-			}
-		} else if (project_jahadKala_isActive() == true) {			
-			menu_createSubMenu(customerMenu, IDS_JAHAD_KALA_PURCHASE, menu_customer_jahadKala_sharingWithMultiBusinessId, NULL);
-		} else if (project_kishLoverFirstMarket_isActive() == true) {
-			menu_createSubMenu(customerMenu, IDS_CARD_REGISTRATION, menu_customer_kishLoverFirstMarket_inquieryForRegistering, NULL);
-			menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_kishLoverFirstMarket_purchase, NULL);
-		} else if (project_kishLoverSecondMarket_isActive() == true) {
-			menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_kishLoverSecondMarket_purchase, NULL);
-		} else {
+		if (0) {}
+		else if (0) {}
+		else if (0) {}
+		else if (0) {} else {
 			menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE, menu_customer_purchaseNormal, NULL);
 		}
 	}
@@ -904,37 +654,10 @@ menu_result menu_customer_showMenu(void) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 
 	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SHARING_INDEX] == MENU_STATUS_SHARING_ACTIVE) {
-		if (projectOfNoorInstitute.status == ALGORITHM_TYPE_IS_NOT_EXIST) {
-			{
-				if (*terminalConfig.sharings[0].uName) {
-					menu_createSubMenu(customerMenu, -1, menu_customer_doNormalSharing1, NULL);
-					if (*terminalConfig.sharings[1].uName) {
-						menu_createSubMenu(customerMenu, -2, menu_customer_doNormalSharing2, NULL);
-						if (*terminalConfig.sharings[2].uName) {
-							menu_createSubMenu(customerMenu, -3, menu_customer_doNormalSharing3, NULL);
-							if (*terminalConfig.sharings[3].uName) {
-								menu_createSubMenu(customerMenu, -4, menu_customer_doNormalSharing4, NULL);
-								if (*terminalConfig.sharings[4].uName) {
-									menu_createSubMenu(customerMenu, -5, menu_customer_doNormalSharing5, NULL);
-								}
-							}
-						}
-					}
-				}
-			}
-		}
+		if (0) {}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SPECIAL_PROJECTS_INDEX] == MENU_STATUS_SPECIAL_SERVICES_ACTIVE) {
-		switch (projectOfSpecialServicesIsaco.type) {
-		case 1:
-		{
-			menu_createSubMenu(customerMenu, IDS_MENU_ISACO_PURCAHSE, menu_customer_isaco_purchase, NULL);
-			menu_createSubMenu(customerMenu, IDS_MENU_ISACO_PURCHASE_INQUIERY, menu_customer_isaco_getPurchaseInquiery, NULL);
-			//menu_createSubMenu(customerMenu, IDS_MENU_ISACO_LAST_PURCHASE, menu_customer_isaco_getLastPurchaseTransaction, NULL);
-		}
-		break;
-		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_BALANCE_INDEX] == MENU_STATUS_BALANCE_ACTIVE) {
@@ -1043,35 +766,10 @@ menu_result menu_customer_showMenu(void) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_PURCHASE_WITH_ID_INDEX] == MENU_STATUS_PURCHASE_WITH_ID_ACTIVE) {
 		int stringId = -1;
-		switch (projectOfPaymentService.type) {
-		case ALGORITHM_TYPE_FOR_PAYMENT_SERVICE:
-			stringId = IDS_MENU2_CUSTOMER_PAYMENT_SERVICE;
-			break;
-		default:
-			stringId = IDS_MENU2_CUSTOMER_SALEWID;
-			break;
-		}
 		menu_createSubMenu(customerMenu, stringId, menu_customer_purchaseWithId, NULL);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_FUEL_INDEX] == MENU_STATUS_FUEL_ACTIVE) {
-		Menu* fuelMenu = (Menu*)NULL;
-		if (!(fuelMenu = menu_createSubMenu(customerMenu, IDS_MENU2_CUSTOMER_OIL, NULL, NULL))) {
-			goto cleanup;
-		}
-		{
-			Menu* fuelTypeMenu;
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_GASOLINE, menu_customer_fuel_petrol, NULL);//benzin
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_WHITEOIL, menu_customer_fuel_kerosene, NULL);//nafte_sefid
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_FAMWHITEOIL, menu_customer_fuel_householdKerosene, NULL);//nafte_sefid_khanevar
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_FUELOIL, menu_customer_fuel_fuelOil, NULL);//naft_kooreh
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_GASOIL, menu_customer_fuel_gasOil, NULL);//naftgaz
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_LIQGAS, menu_customer_fuel_liquidGas, NULL);//gas_maye
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_FAMLIQGAS, menu_customer_fuel_householdLiquefiedPetroleumGas, NULL);//gas_maye_khanevar
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_NON_SUBSIDIZED_LIQUEFIED_GAS, menu_customer_fuel_nonSubsidizedLiquefiedGas, NULL);//IDS_NON_SUBSIDIZED_LIQUEFIED_GAS
-			fuelTypeMenu = menu_createSubMenu(fuelMenu, IDS_AUTOMOBILE_LIQUID_GAS, menu_customer_fuel_automobileLiquidGas, NULL);//IDS_AUTOMATIVE_LIQUID_GAS	
-		}
-	}
+	if (0) {}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	{
 		int indexTitle = -6;
@@ -1083,26 +781,7 @@ menu_result menu_customer_showMenu(void) {
 
 		for (i = 0; i < count; i++) {
 			j = (count * i) * -1;
-			if (*projectOfCharity[i].uName) {
-				if (!(charityMenu = menu_createSubMenu(customerMenu, indexTitle - i, NULL, NULL))) {
-					goto cleanup;
-				}
-				if (*projectOfCharity[i].c[0].uName) {
-					menu_createSubMenu(charityMenu, i + (indexTitle - 5), menu_customer_purchaseCharity1, NULL);
-					if (*projectOfCharity[i].c[1].uName) {
-						menu_createSubMenu(charityMenu, j + (indexTitle - 6), menu_customer_purchaseCharity2, NULL);
-						if (*projectOfCharity[i].c[2].uName) {
-							menu_createSubMenu(charityMenu, j + (indexTitle - 7), menu_customer_purchaseCharity3, NULL);
-							if (*projectOfCharity[i].c[3].uName) {
-								menu_createSubMenu(charityMenu, j + (indexTitle - 8), menu_customer_purchaseCharity4, NULL);
-								if (*projectOfCharity[i].c[4].uName) {
-									menu_createSubMenu(charityMenu, j + (indexTitle - 9), menu_customer_purchaseCharity5, NULL);
-								}
-							}
-						}
-					}
-				}
-			}
+			if (0) {}
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -1361,7 +1040,7 @@ menu_result menu2_Manager_connectionType_testUnit(void) {
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_testUnit, NULL);
 			{
 				unsigned char sTermInfo[32] = { 0 };
-				GetTermInfo(sTermInfo);
+				pal_system_get_term_info(sTermInfo);
 				if (sTermInfo[11] != 0) {
 					menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_WIFI, menu_ChangeConnectionTypeWifi_testUnit, NULL);
 				}
@@ -1494,182 +1173,23 @@ menu_result menu_customer_purchaseParmiss(void) {
 	cust_Purchase_Parmiss(false);
 	return MENU_EXIT_ALL;
 }
-menu_result menu_fuel_purchaseGas(void) {
-	cust_GasPurchase(g_Oil_Type);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_fuel_purchaseOil(void) {
-	cust_OilPurchase(g_Oil_Type);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_fuel_getBalanceOil(void) {
-	customer_oil_getBalance(g_Oil_Type);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_fuel_inquieryOil(void) {
-	customer_oil_inquiery(g_Oil_Type);
-	return MENU_EXIT_ALL;
-}
 menu_result menu_customer_purchaseNormal(void) {
 	customer_purchase(false, false);
 	return MENU_EXIT_ALL;
 }
 
-menu_result menu_customer_jahadKala_sharingWithMultiBusinessId(void) {
-	menu_result menuFunction = MENU_EXIT_ALL;
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() customer_magneticCard_track2: %s", (const char*)(customer_magneticCard_track2));
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[0].uName): %d", (int)(strlen(terminalConfig.sharings[0].uName)));
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[1].uName): %d", (int)(strlen(terminalConfig.sharings[1].uName)));
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[2].uName): %d", (int)(strlen(terminalConfig.sharings[2].uName)));
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[3].uName): %d", (int)(strlen(terminalConfig.sharings[3].uName)));
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() strlen(terminalConfig.sharings[4].uName): %d", (int)(strlen(terminalConfig.sharings[4].uName)));
-#endif
-
-	if (strlen(customer_magneticCard_track2) == 0) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 1");
-#endif
-			return menuFunction;
-		}
-	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 2");
-#endif
-	if (project_jahadKala_isThisCardTrack2(customer_magneticCard_track2) == false) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-		LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 3");
-#endif
-		if (strlen(terminalConfig.sharings[0].uName) != 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 4");
-#endif
-			menuFunction = menu_customer_doNormalSharing1();
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 5");
-#endif
-			return menuFunction;
-		}
-	}
-	else {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-		LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 6");
-#endif
-		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_0)) == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 7");
-#endif
-			if (strlen(terminalConfig.sharings[1].uName) != 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 8");
-#endif
-				menuFunction = menu_customer_doNormalSharing2();
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 9");
-#endif
-				return menuFunction;
-			}
-		}
-		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1)) == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 10");
-#endif
-			if (strlen(terminalConfig.sharings[2].uName) != 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 11");
-#endif
-				menuFunction = menu_customer_doNormalSharing3();
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 12");
-#endif
-				return menuFunction;
-			}
-		}
-		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2)) == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 13");
-#endif
-			if (strlen(terminalConfig.sharings[3].uName) != 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 14");
-#endif
-				menuFunction = menu_customer_doNormalSharing4();
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 15");
-#endif
-				return menuFunction  ;
-			}
-		}
-		if (strcmp(project_jahadKala_getTerminalId(customer_magneticCard_track2), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_3)) == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-			LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 16");
-#endif
-			if (strlen(terminalConfig.sharings[4].uName) != 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 17");
-#endif
-				menuFunction = menu_customer_doNormalSharing5();
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-				LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 18");
-#endif
-				return menuFunction;
-			}
-		}
-	}
-
-#ifdef DEBUG_LEVEL_ON_CUSTOMER 
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_jahadKala_sharingWithMultiBusinessId() 19");
-#endif
-	return menuFunction;
-}
 
 
-menu_result menu_customer_kishLoverFirstMarket_inquieryForRegistering(void) {
-	customer_kishLoverFirstMarket_registerCard(false, false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_kishLoverFirstMarket_purchase(void) {
-	customer_kishLoverFirstMarket_purchase(false, false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_kishLoverSecondMarket_purchase(void) {
-	customer_kishLoverSecondMarket_purchase(false, false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_purchaseSubsidy(void) {
-	customer_subsidy_purchase(false, false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_purchaseTermeCard(void) {
-	customer_termeCard_purchase(false, false);
-	return MENU_EXIT_ALL;
-}
 menu_result menu_customer_getBalanceTermeCard(void) {
 	customer_termeCard_getBalance();
 	return MENU_EXIT_ALL;
 }
-menu_result menu_customer_purchaseFuel(void) {
-	customer_fuel_purchase(false, false);
-	return MENU_EXIT_ALL;
-}
 
-menu_result menu_customer_purchaseFuelTryAgain(void) {
-	customer_fuel_tryPurchaseAgain(false, false);
-	return MENU_EXIT_ALL;
-}
 
-menu_result menu_customer_purchaseForNoorInstitue(void) {
-	customer_noorInstitue_purchase(false, false);
-	return MENU_EXIT_ALL;
-}
 menu_result menu_customer_doNoorInstituteTashim1(void) {
 	_discountIndex = 1;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
-	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
 	return MENU_EXIT_ALL;
 }
@@ -1677,7 +1197,6 @@ menu_result menu_customer_doNoorInstituteTashim2(void) {
 	_discountIndex = 2;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
-	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
 	return MENU_EXIT_ALL;
 }
@@ -1685,7 +1204,6 @@ menu_result menu_customer_doNoorInstituteTashim3(void) {
 	_discountIndex = 3;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
-	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
 	return MENU_EXIT_ALL;
 }
@@ -1693,7 +1211,6 @@ menu_result menu_customer_doNoorInstituteTashim4(void) {
 	_discountIndex = 4;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
-	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
 	return MENU_EXIT_ALL;
 }
@@ -1701,7 +1218,6 @@ menu_result menu_customer_doNoorInstituteTashim5(void) {
 	_discountIndex = 5;
 	_nOriginalAmount = 0;
 	_nMerchantAmt = 0;
-	menu_customer_purchaseForNoorInstitue();
 	_discountIndex = 0;
 	return MENU_EXIT_ALL;
 }
@@ -1758,24 +1274,7 @@ menu_result menu_customer_quickPurchaseNormal() {
 				}
 #else
 				if (terminalConfig.menuStatus[0] == MENU_STATUS_SALE_ACTIVE || terminalConfig.menuStatus[0] == 3) {					
-					if ((projectOfNoorInstitute.status == ALGORITHM_TYPE_IS_EXIST && projectOfNoorInstitute.type == 3)) {
-						if (*terminalConfig.sharings[0].uName) {
-							menu_customer_doNoorInstituteTashim1();
-							if (*terminalConfig.sharings[1].uName) {
-								menu_customer_doNoorInstituteTashim2();
-								if (*terminalConfig.sharings[2].uName) {
-									menu_customer_doNoorInstituteTashim3();
-									if (*terminalConfig.sharings[3].uName) {
-										menu_customer_doNoorInstituteTashim4();
-										if (*terminalConfig.sharings[4].uName) {
-											menu_customer_doNoorInstituteTashim5();
-										}
-									}
-								}
-							}
-						}
-						return MENU_STAY;
-					}
+					if (0) {}
 					else {
 						//magneticCardReader_reset();
 						//ui_ShowSwipeMagnet();
@@ -1800,18 +1299,6 @@ menu_result menu_customer_getBalance(void) {
 }
 menu_result menu_customer_payBill(void) {
 	customer_bill_pay(false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_isaco_purchase(void) {
-	cust_isacoFinancial(false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_isaco_getLastPurchaseTransaction(void) {
-	cust_isaco_getLastPurchaseTransaction(false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_isaco_getPurchaseInquiery(void) {
-	cust_isaco_getPurchaseInquiery(false);
 	return MENU_EXIT_ALL;
 }
 menu_result menu_TerminalSettingHostIP(void) {
@@ -1926,7 +1413,7 @@ char* getDynamicPassword(char *supportPassword) {
 		memset(twoLastDigitsOfSerialNumber, 0, sizeof(twoLastDigitsOfSerialNumber));
 		memset(serialNumber, 0, sizeof(serialNumber));
 		//--------------------------------------------------------------------------------------------------------------		
-		ReadSN((unsigned char *)serialNumber);
+		pal_system_read_sn((unsigned char *)serialNumber);
 		//--------------------------------------------------------------------------------------------------------------
 		common_SubString(twoLastDigitsOfSerialNumber, serialNumber, strlen(serialNumber) - 2, 2);
 		//--------------------------------------------------------------------------------------------------------------
@@ -2011,7 +1498,7 @@ void getDevelopePassword(char* developUnitPassword) {
 	char minute[2 + 1] = {0};
 
 	terminal_getDateTime(&dateTime);
-	ReadSN((uchar*)sn);
+	pal_system_read_sn((uchar*)sn);
 
 	snLen = strlen(sn);
 
@@ -2036,7 +1523,7 @@ void getTestingUnitPassword(char* testingUnitPassword) {
 	char minute[2 + 1] = { 0 };
 
 	terminal_getDateTime(&dateTime);
-	ReadSN((uchar*)sn);
+	pal_system_read_sn((uchar*)sn);
 
 	snLen = strlen(sn);
 
@@ -3510,11 +2997,8 @@ int menu_terminalConfig_changeBusinessId(void) {
 
 	{
 		memset(terminalConfig.sharings, 0, sizeof(Sharing) * ARRAY_LENGTH(terminalConfig.sharings));
-		project_sharing_saveFile();
 	}
 	{
-		memset(projectOfCharity, 0, 5 * sizeof(projectOfCharity[0]));
-		project_charity_saveFile();
 	}
 
 	if (terminalConfig.menuStatus[8] == MENU_STATUS_SHARING_ACTIVE) {
@@ -3526,14 +3010,7 @@ int menu_terminalConfig_changeBusinessId(void) {
 		//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
 	}
 	else {//TODO: this else expression has been added by Moslehi for Noor Institute
-		if (projectOfNoorInstitute.type == 3) {
-			ManagementCenter m = m_managementCenter;//V2.3.61
-			terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-			m_managementCenter = m;//V2.3.61
-			//m_managementCenter.updateStatus = false;//V2.3.61
-			terminalConfig_saveFile();//V2.3.61
-			//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
-		}
+		if (0) {}
 	}
 	terminalConfig_setConnectionType(newConnectionType);
 	terminalConfig_saveFile();
@@ -3665,26 +3142,6 @@ menu_result menu_turningBusiness_changeStatus(void) {
 	return MENU_STAY;
 }
 
-menu_result menu_fuelStationBusiness_changeStatus(void) {
-	if (ui_businessSetting_fuelStation_enable()) {
-		terminalConfig_saveFile();
-	}
-	return MENU_STAY;
-}
-menu_result menu_fuel_changeNozzleNumber(void) {
-	//if (ui_businessSetting_fuelStation_enable()) {
-	//	terminalConfig_saveFile();
-	//}
-
-	if (ui_Customer_fuel_getNozzleNumber() == true) {
-		//terminalConfig_saveFile();
-		project_fuel_saveFile();
-
-	}
-	
-
-	return MENU_STAY;
-}
 
 menu_result menu_pinpad_getPinRemotelyStatus(void) {
 	if (ui_ChangeGetPinRemotely()) {
@@ -3759,7 +3216,7 @@ menu_result menu_ConnectionSettings(void) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
 		unsigned char sTermInfo[32] = { 0 };
-		GetTermInfo(sTermInfo);
+		pal_system_get_term_info(sTermInfo);
 		if (sTermInfo[11] != 0) {
 			pConnectionSettingsWifi = menu_createSubMenu(pConnectionSettings, IDS_MENU2_CONNECTION_TYPE_WIFI, NULL, NULL);
 			menu_createSubMenu(pConnectionSettingsWifi, IDS_MENU2_MANAGER_CONNECTION_LAN_DHCP, menu_ChangeWifiDHCP, NULL);
@@ -3887,7 +3344,7 @@ menu_result menu_merchant(void) {
 	if (deviceModel == DEVICE_MODEL_D210_COLOR) {
 		unsigned char terminalInformation[32] = { 0 };
 		menu_addSubI18n(merchantMenu, I18N_FA_EN("حالت خواب", "Sleep Mode"), menu_energy_savingStatus, NULL);
-		GetTermInfo(terminalInformation);
+		pal_system_get_term_info(terminalInformation);
 		if (terminalInformation[11] != 0) {
 			Menu* wifiSettingMenu;
 			menu_addSubI18n(merchantMenu, I18N_FA_EN("تغییر خودکار شبکه", "Auto Switch Net"), menu_connection_autoChangeStatus, NULL);
@@ -3935,9 +3392,7 @@ menu_result menu_merchant(void) {
 			menu_addSubI18n(qrSettingMenu, I18N_FA_EN("تولید شماره فاکتور", "Invoice Numbering"), menu_qr_changeGeneratingFactorNumberStatus, NULL);
 		}
 	}
-	if (projectOfBakery.status == ALGORITHM_TYPE_IS_EXIST) {
-		menu_addSubI18n(merchantMenu, I18N_FA_EN("نوبت‌دهی نانوایی", "Bakery Queue"), menu_merchant_bakery_resetTurning, NULL);
-	}
+	if (0) {}
 	{
 		Menu* turningMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("نوبت‌دهی", "Queue System"), NULL, NULL);
 		if (turningMenu) {
@@ -3945,13 +3400,6 @@ menu_result menu_merchant(void) {
 			menu_addSubI18n(turningMenu, I18N_FA_EN("بازنشانی نوبت",  "Reset Queue"),  menu_turningBusiness_resetTurning, NULL);
 		}
 	}
-	{
-		Menu* fuelMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("جایگاه سوخت", "Fuel Station"), NULL, NULL);
-		if (fuelMenu) {
-			menu_addSubI18n(fuelMenu, I18N_FA_EN("فعال‌سازی جایگاه", "Enable Fuel Mode"), menu_fuelStationBusiness_changeStatus, NULL);
-		}
-	}
-
 	res = ui_ShowMenu(merchantMenu);
 	menu_destroyMenu(merchantMenu);
 	return res;
@@ -4101,9 +3549,7 @@ menu_result menu_support(void) {
 		}
 	}
 	menu_addSubI18n(managerMenu, I18N_FA_EN("ارسال تاییدیه", "Send Confirmation"), menu_merchant_setConfirmationTransactionStatus, NULL);
-	if (projectOfFuel.status == ALGORITHM_TYPE_IS_EXIST) {
-		menu_addSubI18n(managerMenu, I18N_FA_EN("شماره نازل سوخت", "Fuel Nozzle No."), menu_fuel_changeNozzleNumber, NULL);
-	}
+	if (0) {}
 
 	res = ui_ShowMenu(managerMenu);
 	menu_destroyMenu(managerMenu);
@@ -4149,7 +3595,7 @@ menu_result menu2_Manager_connectionType_ShortKey(void) {
 			menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_GPRS, menu_ChangeConnectionTypeGPRS_Shortkey, NULL);
 			{
 				unsigned char sTermInfo[32] = { 0 };
-				GetTermInfo(sTermInfo);
+				pal_system_get_term_info(sTermInfo);
 				if (sTermInfo[11] != 0) {
 					menu_createSubMenu(connectionTypeMenu, IDS_MENU2_CONNECTION_TYPE_WIFI, menu_ChangeConnectionTypeWifi_Shortkey, NULL);
 				}
@@ -4231,7 +3677,7 @@ menu_result menu2_Manager_connectionType(void) {
 			unsigned char sTermInfo[32] = { 0 };
 			pManagerConnectionType->selected_index = (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_addSubI18n(pManagerConnectionType, I18N_FA_EN("سیم‌کارت (GPRS)", "GPRS (SIM)"), menu_ChangeConnectionTypeGPRS, NULL);
-			GetTermInfo(sTermInfo);
+			pal_system_get_term_info(sTermInfo);
 			if (sTermInfo[11] != 0) {
 				menu_addSubI18n(pManagerConnectionType, I18N_FA_EN("وای‌فای (Wi-Fi)", "Wi-Fi"), menu_ChangeConnectionTypeWifi, NULL);
 			}
@@ -4417,79 +3863,11 @@ void menu_apn_setApn(void) {
 	menu_destroyMenu(menuForSettingApn);
 }
 //market=============================================================================================
-menu_result menu_CustomerMarket1(void) {
-	memset(fixedAmount, 0, sizeof(fixedAmount));
-	memcpy(fixedAmount, projectOfFixedAmounts.amount[0], strlen(projectOfFixedAmounts.amount[0]));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerMarket2(void) {
-	memset(fixedAmount, 0, sizeof(fixedAmount));
-	memcpy(fixedAmount, projectOfFixedAmounts.amount[1], strlen(projectOfFixedAmounts.amount[1]));
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerMarket3(void) {
-	memset(fixedAmount, 0, sizeof(fixedAmount));
-	memcpy(fixedAmount, projectOfFixedAmounts.amount[2], strlen(projectOfFixedAmounts.amount[2]));
-
-	
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerMarket4(void) {
-	memset(fixedAmount, 0, sizeof(fixedAmount));
-	memcpy(fixedAmount, projectOfFixedAmounts.amount[3], strlen(projectOfFixedAmounts.amount[3]));
-
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerMarket5(void) {
-	memset(fixedAmount, 0, sizeof(fixedAmount));
-	memcpy(fixedAmount, projectOfFixedAmounts.amount[4], strlen(projectOfFixedAmounts.amount[4]));
-
-	
-	return MENU_EXIT_ALL;
-}
 menu_result menu_CustomerMarket0(void) {
 	memset(fixedAmount, 0, sizeof(fixedAmount));
 	fixedOtherAmount = true;
 
 	return MENU_EXIT_ALL;
-}
-bool menu_fixedAmount(void) {
-	menu_result res;
-	Menu* pMenuMarket = 0;
-	int i = 0;
-
-
-	fixedOtherAmount = false;
-	memset(fixedAmount, 0, sizeof(fixedAmount));
-
-	pMenuMarket = menu_createMenu(IDS_CUSTOMER_MENU_AMOUNT, NULL, NULL);
-	if (i + 1 <= projectOfFixedAmounts.count) {
-		menu_createSubMenu(pMenuMarket, -100 - 1, menu_CustomerMarket1, NULL);
-		i++;
-		menu_createSubMenu(pMenuMarket, -100 - (i + 1), menu_CustomerMarket2, NULL);
-		if (i + 1 < projectOfFixedAmounts.count) {
-			i++;
-			menu_createSubMenu(pMenuMarket, -100 - (i + 1), menu_CustomerMarket3, NULL);
-			if (i + 1 < projectOfFixedAmounts.count) {
-				i++;
-				menu_createSubMenu(pMenuMarket, -100 - (i + 1), menu_CustomerMarket4, NULL);
-				if (i + 1 < projectOfFixedAmounts.count) {
-					i++;
-					menu_createSubMenu(pMenuMarket, -100 - (i + 1), menu_CustomerMarket5, NULL);
-				}
-			}
-		}
-	}
-
-	menu_createSubMenu(pMenuMarket, IDS_CUSTOMER_Other_AMOUNT, menu_CustomerMarket0, NULL);
-
-
-	screen_clear();
-	res = ui_ShowMenu(pMenuMarket);
-	menu_destroyMenu(pMenuMarket);
-	return res;
 }
 extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
 extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
@@ -4811,59 +4189,6 @@ bool menu_gas_SaleType(void) {
 }
 
 //============================================================================================================
-menu_result menu_customer_bakery_getTurnToCustomer() {
-	switch (projectOfBakery.status) {
-	case ALGORITHM_TYPE_IS_EXIST:
-		++projectOfBakery.currentTurn;
-		project_bakery_saveFile();
-		customer_bakery_printCurrentTurnForCustomer();		
-		break;
-	case ALGORITHM_TYPE_IS_NOT_EXIST:
-		break;
-	}
-	return MENU_STAY;
-}
-menu_result menu_customer_bakery_resetTurning() {
-	switch (projectOfBakery.status) {
-	case ALGORITHM_TYPE_IS_EXIST:
-	{
-		if (menu_CheckTerminalPassword(IDS_BAKERY_TURNING)) {
-			if (ui_confirmResetingBakeryTurning() == true) {
-				showMessageBox(IDS_BAKERY_RESET_TURNING, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
-				projectOfBakery.currentTurn = 0;
-				project_bakery_saveFile();
-			}
-		}
-	}
-	break;
-	case ALGORITHM_TYPE_IS_NOT_EXIST:
-	{
-	}
-	break;
-	}
-	return MENU_STAY;
-}
-menu_result menu_merchant_bakery_resetTurning() {
-	switch (projectOfBakery.status) {
-	case ALGORITHM_TYPE_IS_EXIST:
-	{
-		if (ui_confirmResetingBakeryTurning() == true) {
-			projectOfBakery.currentTurn = 0;
-			project_bakery_saveFile();
-			showMessageBox(IDS_BAKERY_RESET_TURNING, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
-		}
-	}
-	break;
-	case ALGORITHM_TYPE_IS_NOT_EXIST:
-	{
-	}
-	break;
-	}
-	screen_clear();
-
-	return MENU_STAY;
-
-}
 //============================================================================================================
 menu_result menu_customer_businessTurning_turnToCustomer() {
 	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {

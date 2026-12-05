@@ -3,7 +3,7 @@
 
 #include <string.h>
 //======================================================================================================================
-char* const encoding_iranSystem_separateLaChasban(char* const thisString);
+char* encoding_iranSystem_separateLaChasban(char* const thisString);
 //======================================================================================================================
 #endif // !_ENCODING_H
 

@@ -1,4 +1,5 @@
 #include "../Inc/Iso8583Message.h"
+#include "pal/pal_system.h"
 #include "hps/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(iso_tpdu_pool, 16u, 4u)
 #include "MonitorEcdBridge.h"
@@ -102,16 +103,10 @@ static tPmfRecord dftPmf[] = {
 	{isoQRLastInquiry,		"\xa4\xa1\x8d\x20\xf4\xf2\xe3\x97\xa8\x90",							"999002",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48"					}, //isoQRLastInquiry
 	{isoQR10LastInquiry,	"\xa4\xa1\x8d\x20\x80\x81\x20\xf4\xf2\xe3\x97\xa8\x90",				"999003",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48"					}, //isoQR10LastInquiry
 	//=================================================================================================================================================================================================================================
-	{ isoIsacoInquiry,		"\x92\x91\xa8\x9f\x20\xfd\xa2\xf8\x9b\xf8\xf5",						"190002",	"0100",	"0110",	"3,11,12,13,37,41,42,48",							"3,4,11,12,13,37,41,42,48" }, //isoIsacoInquiry
-	//{isoIsacoFinancial,		"\xa2\xfe\xa4\xa1",													"170002",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,4,11,12,13,22,24,25,38,39,41"				}, //isoIsacoFinancial
-	{ isoIsacoFinancial,		"\xa2\xfe\xa4\xa1",													"170002",	"0200",	"0210",	"3,4,11,22,24,25,35,37,41,42,48,52,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41" }, //isoIsacoFinancial
-	//{isoIsacoVerify,		"\xf9\xfe\xa2\xfe\xfe\x91\x97",										"170002",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoIsacoVerify
-	{ isoIsacoVerify,		"\xf9\xfe\xa2\xfe\xfe\x91\x97",										"170002",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41" }, //isoIsacoVerify
+	//{(-999),		"\xa2\xfe\xa4\xa1",													"170002",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,4,11,12,13,22,24,25,38,39,41"				}, //(-999)
+	//{(-999),		"\xf9\xfe\xa2\xfe\xfe\x91\x97",										"170002",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //(-999)
 	//=================================================================================================================================================================================================================================
-	{ isoFuelStationInquiryTheLast10Transactions,	"\xa4\xa1\x8d\x20\x80\x81\x20\xf4\xf2\xe3\x97\xa8\x90",				/*"999003"*/"100020",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48" }, //isoFuelStationInquiryTheLast10Transactions
 	//=================================================================================================================================================================================================================================
-	{ isoFuelFinancial,		"\x28\x96\xa1\xf8\xa8\x29\xa2\xfe\xa4\xa1",							"100020",	"0200",	"0210",	"3,4,7,11,12,13,22,24,25,35,41,42,48,52,62,63",				"3,4,11,12,13,24,37,38,39,41,42,48" }, //isoFuel
-	{ isoFuelVerify,		"\xf9\xfe\xa2\xfe\xfe\x91\x97",										"100020",	"0220",	"0230",	"3,4,7,11,12,13,22,24,25,35,37,41,42,48,62,63",			"3,4,11,12,13,22,24,25,37,38,39,41,42,48" }, //isoVerify
 	//=================================================================================================================================================================================================================================
 	{ isoTermeCardInquiry,	"\x92\x91\xa8\x9f\x20\xfd\xa2\xf8\x9b\xf8\xf5",						"100023",	"0100",	"0110",	"3,11,12,13,22,24,25,35,41,42,48,52",					"3,4,11,12,13,24,37,38,39,41" }, //isoBalanceTermeh
 	{ isoTermeCardFinancial,"\xa2\xfe\xa4\xa1",													"100022",	"0200",	"0210",	"3,4,11,12,13,22,24,25,35,41,42,48,52,62,63",			"3,4,11,12,13,22,24,25,38,39,41" }, //isoSaleTermeh
@@ -984,7 +979,7 @@ int getTrmSerNo(char* ser) {
 	VERIFY(ser);
 
 	memset(serial, 0, sizeof(serial));
-	ReadSN(serial);
+	pal_system_read_sn(serial);
 	strcpy(ser, (char*)serial);
 
 
@@ -1068,66 +1063,7 @@ static int reqTpdu(Iso8583Message* thisIso8583Message) {
 	* byte 3,4; source nii
 	*/
 
-	if (m_trn == isoQRGenerate
-		||
-		m_trn == isoQRLastInquiry
-		||
-		m_trn == isoQR10LastInquiry
-		||
-		m_trn == isoFuelStationInquiryTheLast10Transactions
-		||
-		m_trn == isoOilInq
-		||
-		m_trn == isoOilBalance
-		||
-		m_trn == isoOilEstelam
-		||
-		m_trn == isoOilSale
-		||
-		m_trn == isoGasSale
-		||
-		m_trn == isoGasMenu
-		||
-		//Added by Moslehi
-		m_trn == isoGasAmount
-		//Added by Moslehi
-		||
-		(m_trn == isoSale && terminalConfig_getSpecialTpduStatus() == true)
-		||
-		((m_trn == isoVerify || m_trn == isoReversal) && terminalConfig.transactionSetting.specialTpduStatus == true)
-		||
-		m_trn == isoIsacoInquiry
-		||
-		m_trn == isoIsacoFinancial
-		||
-		m_trn == isoIsacoVerify
-		||
-		m_trn == isoFuelFinancial
-		||
-		m_trn == isoFuelVerify
-		||
-		m_trn == isoTermeCardInquiry
-		||
-		m_trn == isoTermeCardFinancial
-		||
-		m_trn == isoKishLoverFirstMarketFinancial
-		||
-		m_trn == isoKishLoverFirstMarketVerify
-		||
-		m_trn == isoKishLoverFirstMarketReversal
-		||
-		m_trn == isoKishLoverSecondMarketInquiery
-		||
-		m_trn == isoKishLoverSecondMarketFinancial
-		||
-		m_trn == isoKishLoverSecondMarketVerify
-		||
-		m_trn == isoKishLoverSecondMarketReversal
-		||
-		m_trn == isoKishLoverFirstMarketInquiry
-		) {
-		memcpy(tpdu, terminalConfig.transactionSetting.tpdu.vas, sizeof(terminalConfig.transactionSetting.tpdu.vas));
-	}
+	if (0) {}
 	else if (m_trn == isoNormalCharge || m_trn == isoVerifyCharge || m_trn == isoReversalCharge) {
 		memcpy(tpdu, terminalConfig.transactionSetting.tpdu.charge, sizeof(terminalConfig.transactionSetting.tpdu.charge));
 	}
@@ -1380,27 +1316,9 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
-	else if (m_trn == isoIsacoInquiry) {//IsoIsacoInquiry
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "190002");
-		pti->processCode = 190002;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
-		CHECK(ret >= 0, lblKO);
-	}
-	else if (m_trn == isoIsacoFinancial || m_trn == isoIsacoVerify) {//IsoIsacoInquiry
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "170002");
-		pti->processCode = 170002;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
-		CHECK(ret >= 0, lblKO);
-	}
-	else if (m_trn == isoFuelFinancial || m_trn == isoFuelVerify) {
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "100020");
-		pti->processCode = 100020;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
-		CHECK(ret >= 0, lblKO);
-	}
+	else if (0) {}
+	else if (0) {}
+	else if (0) {}
 	else if (m_trn == isoTermeCardInquiry ) {
 		char szBuffer[6 + 1] = { 0 };
 		strcpy(szBuffer, "100023");
@@ -1796,58 +1714,7 @@ static int reqNii(Iso8583Message *req) {
 	*/
 	
 
-	if (m_trn == isoQRGenerate
-		||
-		m_trn == isoQRLastInquiry
-		||
-		m_trn == isoQR10LastInquiry
-		||
-		m_trn == isoFuelStationInquiryTheLast10Transactions
-		||
-		m_trn == isoOilInq
-		||
-		m_trn == isoOilBalance
-		||
-		m_trn == isoOilEstelam
-		||
-		m_trn == isoOilSale
-		||
-		m_trn == isoGasSale
-		||
-		m_trn == isoGasMenu
-		||
-		(m_trn == isoSale && terminalConfig_getSpecialTpduStatus() == true)
-		||
-		((m_trn == isoVerify || m_trn == isoReversal) && (terminalConfig_getSpecialTpduStatus() == true))
-		||
-		m_trn == isoIsacoInquiry
-		||
-		m_trn == isoIsacoFinancial
-		||
-		m_trn == isoIsacoVerify
-		||
-		m_trn == isoFuelFinancial
-		||
-		m_trn == isoFuelVerify
-		||
-		m_trn == isoKishLoverFirstMarketFinancial
-		||
-		m_trn == isoKishLoverFirstMarketVerify
-		||
-		m_trn == isoKishLoverFirstMarketReversal
-		||
-		m_trn == isoKishLoverSecondMarketInquiery
-		||
-		m_trn == isoKishLoverSecondMarketFinancial
-		||
-		m_trn == isoKishLoverSecondMarketVerify
-		||
-		m_trn == isoKishLoverSecondMarketReversal
-		) {
-
-		nii[0] = terminalConfig.transactionSetting.tpdu.vas[1];
-		nii[1] = terminalConfig.transactionSetting.tpdu.vas[2];
-	}
+	if (0) {}
 	else if (m_trn == isoNormalCharge || m_trn == isoVerifyCharge || m_trn == isoReversalCharge) {
 		nii[0] = terminalConfig.transactionSetting.tpdu.charge[1];
 		nii[1] = terminalConfig.transactionSetting.tpdu.charge[2];
@@ -2096,7 +1963,6 @@ static int reqTerminalID(Iso8583Message *req, char *termID) {
 		) {
 		//strcpy(terminalID, termID);//danger
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-			strcpy(terminalID, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
 		}
 		else {
 			//DEBUG("here2");
@@ -2104,7 +1970,6 @@ static int reqTerminalID(Iso8583Message *req, char *termID) {
 				//DEBUG("here1");
 				//DEBUGDWORD(terminalConfig.reserved[8]);
 				//DEBUGDWORD(terminalConfig.reserved[7]);
-				strcpy(terminalID, projectOfCharity[(terminalConfig.reserved[8]) - 1].c[(terminalConfig.reserved[7]) - 1].szTerminalID);
 			}
 			else
 				strcpy(terminalID, termID);
@@ -2112,7 +1977,6 @@ static int reqTerminalID(Iso8583Message *req, char *termID) {
 	}
 	else {
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-			strcpy(terminalID, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
 		}
 		else {
 			strcpy(terminalID, termID);
@@ -2173,11 +2037,9 @@ static int reqMerchantID(Iso8583Message *req, char *reqMerchantID) {
 		) {
 		//strcpy(merchantID, reqMerchantID);//danger
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-			strcpy(merchantID, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 		}
 		else {
 			if (terminalConfig.reserved[9] == 0x01) {
-				strcpy(merchantID, projectOfCharity[(terminalConfig.reserved[8]) - 1].c[(terminalConfig.reserved[7]) - 1].szMerchantID);
 			}
 			else {
 				strcpy(merchantID, reqMerchantID); //990508MM
@@ -2186,7 +2048,6 @@ static int reqMerchantID(Iso8583Message *req, char *reqMerchantID) {
 	}
 	else {
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-			strcpy(merchantID, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 		}
 		else {
 			strcpy(merchantID, reqMerchantID); //990508MM
@@ -2611,21 +2472,7 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoFuelStationInquiryTheLast10Transactions) {
-		char _tmp[16+1];
-		int nozzleNumberValue = atoi(fuelStation->nozzleNumber);
-		
-		memset(_tmp, 0, sizeof(_tmp));
-
-		ret = iso8583Message_append(&bAd, (byte *)_tmp, strlen(_tmp));
-		CHECK(ret >= 0, lblKO);
-		
-		memset(_tmp, 0, sizeof(_tmp));
-		sprintf(_tmp, "%d", nozzleNumberValue);
-		
-		ret = iso8583Message_append(&bAd, (byte *)_tmp, strlen(_tmp));
-		CHECK(ret >= 0, lblKO);
-	}
+	if (0) {}
 	//=========================================================================================================
 	if (pti->cIsoMsgType == isoDirectCharge) {
 		memset(tmp, 0, _LEN_CHARGE + 1);
@@ -2685,91 +2532,15 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoIsacoInquiry) {
-		char temporary[2 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		strcpy(temporary, "01");
-		ret = iso8583Message_append(&bAd, (byte *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-
-	}
+	if (0) {}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoIsacoFinancial) {
-		char temporary[50 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		{
-			char* output[50 + 1];
-			memset(&output[0], 0, 50 + 1);
-			utility_parseStringByCharacter(pti->field48, "|", output);
-			strcpy(temporary, output[0]);
-			strcat(temporary, "|");//strcat(temporary, "/");
-			strcat(temporary, output[1]);
-		}
-
-
-		ret = iso8583Message_append(&bAd, (byte *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-
-	}
+	if (0) {}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoIsacoVerify) {
-		char temporary[50 + 1];
-		memset(temporary, 0, sizeof(temporary));
-
-		strcpy(temporary + 0, pti->isaco.factorNumber);
-		strcpy(temporary + strlen(pti->isaco.factorNumber), "|");
-		strcpy(temporary + strlen(pti->isaco.factorNumber) + strlen("|"), pti->isaco.serviceCode);
-		temporary[strlen(pti->isaco.factorNumber) + strlen("|") + strlen(pti->isaco.serviceCode)] = '\0';
-
-		ret = iso8583Message_append(&bAd, (byte *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-	}
+	if (0) {}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoFuelFinancial) {
-		char temporary[256 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		//---------------------------------------
-		strcpy(temporary, pti->field48);
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, "21");
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, pti->terminalId);
-		//---------------------------------------
-		{
-			char dateTimeString[2 + 2 + 2 + 2 + 2 + 1];
-			memset(&dateTimeString[0], 0, sizeof(dateTimeString));
-			sprintf(dateTimeString, "%02d%02d%02d%02d%02d", (int)pti->gregorianDateTime.month, (int)pti->gregorianDateTime.day, (int)pti->gregorianDateTime.hour, (int)pti->gregorianDateTime.minutes, (int)pti->gregorianDateTime.seconds);
-			strcat(temporary, dateTimeString);
-		}
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, "0");
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, "pos");
-		//---------------------------------------
-		ret = iso8583Message_append(&bAd, (unsigned char *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-
-		memset(pti->field48, NULL, sizeof(pti->field48));
-		strcpy(pti->field48, temporary);
-	}
+	if (0) {}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoFuelVerify) {
-		char temporary[256 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		//---------------------------------------
-		strcpy(temporary, pti->field48);
-		//---------------------------------------
-		ret = iso8583Message_append(&bAd, (unsigned char *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-	}
+	if (0) {}
 	//=========================================================================================================
 	if (pti->cIsoMsgType == isoTermeCardInquiry || pti->cIsoMsgType == isoTermeCardFinancial) {
 		char temporary[256 + 1];
@@ -2789,119 +2560,7 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//=========================================================================================================
-	if (pti->cIsoMsgType != isoQRGenerate &&
-		pti->cIsoMsgType != isoQRLastInquiry &&
-		pti->cIsoMsgType != isoQR10LastInquiry &&
-		pti->cIsoMsgType != isoFuelStationInquiryTheLast10Transactions &&
-		pti->cIsoMsgType != isoDirectCharge &&
-		pti->cIsoMsgType != isoOilInq &&
-		pti->cIsoMsgType != isoOilSale &&
-		pti->cIsoMsgType != isoGasSale &&
-		pti->cIsoMsgType != isoOilBalance &&
-		pti->cIsoMsgType != isoOilEstelam &&
-		pti->cIsoMsgType != isoIsacoInquiry &&
-		pti->cIsoMsgType != isoIsacoFinancial &&
-		pti->cIsoMsgType != isoIsacoVerify &&
-		pti->cIsoMsgType != isoFuelFinancial &&
-		pti->cIsoMsgType != isoFuelVerify &&
-		pti->cIsoMsgType != isoTermeCardInquiry &&
-		pti->cIsoMsgType != isoTermeCardFinancial
-		) {
-		strcpy(stm, "                AT");
-
-		ret = iso8583Message_append(&bAd, (byte*)stm, strlen(stm));
-		CHECK(ret >= 0, lblKO);
-
-		memset(tmp, 0, _LEN_CHARGE + 1);
-		memset(categoryID, 0, _LEN_CHARGE + 1);
-
-		// BUGGY:
-		if (pti->OperatorType == OPERATOR_MCI) {
-			strcpy(tmp, "919");
-			if (strcmp(pti->amount, "000000010000") == 0) {
-				strcpy(categoryID, "5");
-			}
-			else if (strcmp(pti->amount, "000000020000") == 0) {
-				strcpy(categoryID, "4");
-			}
-			else if (strcmp(pti->amount, "000000050000") == 0) {
-				strcpy(categoryID, "2");
-			}
-			else if (strcmp(pti->amount, "000000100000") == 0) {
-				strcpy(categoryID, "1");
-			}
-			else if (strcmp(pti->amount, "000000200000") == 0) {
-				strcpy(categoryID, "3");
-			}
-			else if (strcmp(pti->amount, "000000500000") == 0) {
-				strcpy(categoryID, "6");
-			}
-			else if (strcmp(pti->amount, "000001000000") == 0) {
-				strcpy(categoryID, "7");
-			}
-		}
-		else if (pti->OperatorType == OPERATOR_MTN) {
-			strcpy(tmp, "935");
-			if (strcmp(pti->amount, "000000010000") == 0) {
-				strcpy(categoryID, "4");
-			}
-			else if (strcmp(pti->amount, "000000020000") == 0) {
-				strcpy(categoryID, "3");
-			}
-			else if (strcmp(pti->amount, "000000050000") == 0) {
-				strcpy(categoryID, "1");
-			}
-			else if (strcmp(pti->amount, "000000100000") == 0) {
-				strcpy(categoryID, "2");
-			}
-			else if (strcmp(pti->amount, "000000200000") == 0) {
-				strcpy(categoryID, "7");
-			}
-			else if (strcmp(pti->amount, "000000500000") == 0) {
-				strcpy(categoryID, "6");
-			}
-			else if (strcmp(pti->amount, "000001000000") == 0) {
-				strcpy(categoryID, "9");
-			}
-		}
-		else {
-			strcpy(tmp, "920");
-			if (strcmp(pti->amount, "000000010000") == 0) {
-				strcpy(categoryID, "1");
-			}
-			else if (strcmp(pti->amount, "000000020000") == 0) {
-				strcpy(categoryID, "2");
-			}
-			else if (strcmp(pti->amount, "000000050000") == 0) {
-				strcpy(categoryID, "5");
-			}
-			else if (strcmp(pti->amount, "000000100000") == 0) {
-				strcpy(categoryID, "6");
-			}
-			else if (strcmp(pti->amount, "000000200000") == 0) {
-				strcpy(categoryID, "7");
-			}
-			else if (strcmp(pti->amount, "000000500000") == 0) {
-				strcpy(categoryID, "8");
-			}
-		}
-
-		ret = fmtPad(tmp, -13, '0');
-		CHECK(ret >= 0, lblKO);
-
-		ret = iso8583Message_append(&bAd, (byte*)tmp, 13);
-		CHECK(ret >= 0, lblKO);
-
-		ret = fmtPad(categoryID, -13, '0');
-		CHECK(ret >= 0, lblKO);
-
-		ret = iso8583Message_append(&bAd, (byte *)categoryID, 13);
-		CHECK(ret >= 0, lblKO);
-
-		strcpy(stm, " 01");
-		ret = iso8583Message_append(&bAd, (byte *)stm, strlen(stm));
-		CHECK(ret >= 0, lblKO);
-	}
+	if (0) {}
 	//=====================================================================================================================
 
 
@@ -2957,7 +2616,7 @@ static int setDefaultField48(char* outputString, Transaction* thisTransaction) {
 			thisTransaction->terminalId,
 			dateTimeInFormatMMDDHHMMSS,
 			serial,
-			Transaction_isFuel(thisTransaction) ? VERSION_FUEL : VERSION_GENERAL);
+			VERSION_GENERAL);
 
 
 	return 0;
@@ -3039,23 +2698,6 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoFuelStationInquiryTheLast10Transactions:
-	{
-		char _tmp[16 + 1];
-		int nozzleNumberValue = atoi(fuelStation->nozzleNumber);
-
-		memset(_tmp, 0, sizeof(_tmp));
-
-		ret = iso8583Message_append(&bAd, (byte *)_tmp, strlen(_tmp));
-		CHECK(ret >= 0, lblKO);
-
-		memset(_tmp, 0, sizeof(_tmp));
-		sprintf(_tmp, "%d", nozzleNumberValue);
-
-		ret = iso8583Message_append(&bAd, (byte *)_tmp, strlen(_tmp));
-		CHECK(ret >= 0, lblKO);
-	}
-	break;
 	case isoDirectCharge:
 	{
 		memset(tmp, 0, _LEN_CHARGE + 1);
@@ -3130,86 +2772,6 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoIsacoInquiry:
-	{
-		char temporary[2 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		strcpy(temporary, "01");
-		ret = iso8583Message_append(&bAd, (unsigned char *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-	}
-	break;
-	case isoIsacoFinancial:
-	{
-		char temporary[50 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		{
-			char* output[50 + 1];
-			memset(&output[0], 0, 50 + 1);
-			utility_parseStringByCharacter(pti->field48, "|", output);
-			strcpy(temporary, output[0]);
-			strcat(temporary, "|");//strcat(temporary, "/");
-			strcat(temporary, output[1]);
-		}
-
-
-		ret = iso8583Message_append(&bAd, (byte *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-
-	}
-	break;
-	case isoIsacoVerify:
-	{
-		char temporary[50 + 1];
-		memset(temporary, 0, sizeof(temporary));
-
-		strcpy(temporary + 0, pti->isaco.factorNumber);
-		strcpy(temporary + strlen(pti->isaco.factorNumber), "|");
-		strcpy(temporary + strlen(pti->isaco.factorNumber) + strlen("|"), pti->isaco.serviceCode);
-		temporary[strlen(pti->isaco.factorNumber) + strlen("|") + strlen(pti->isaco.serviceCode)] = '\0';
-
-		ret = iso8583Message_append(&bAd, (byte *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-	}
-	break;
-	case isoFuelFinancial:
-	{
-		char temporary[256 + 1];
-		memset(temporary, 0, sizeof(temporary));
-		//---------------------------------------
-		strcpy(temporary, pti->field48);
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, "21");
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, pti->terminalId);
-		//---------------------------------------
-		{
-			char dateTimeString[2 + 2 + 2 + 2 + 2 + 1];
-			memset(&dateTimeString[0], 0, sizeof(dateTimeString));
-			sprintf(dateTimeString, "%02d%02d%02d%02d%02d", (int)pti->gregorianDateTime.month, (int)pti->gregorianDateTime.day, (int)pti->gregorianDateTime.hour, (int)pti->gregorianDateTime.minutes, (int)pti->gregorianDateTime.seconds);
-			strcat(temporary, dateTimeString);
-		}
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, "0");
-		//---------------------------------------
-		strcat(temporary, "|");
-		//---------------------------------------
-		strcat(temporary, "pos");
-		//---------------------------------------
-		ret = iso8583Message_append(&bAd, (unsigned char *)temporary, strlen(temporary));
-		CHECK(ret >= 0, lblKO);
-
-		memset(pti->field48, NULL, sizeof(pti->field48));
-		strcpy(pti->field48, temporary);
-	}
-	break;
-	case isoFuelVerify:
 	case isoKishLoverFirstMarketVerify:
 	case isoKishLoverSecondMarketFinancial:
 	case isoKishLoverSecondMarketVerify:
@@ -3515,7 +3077,7 @@ static int reqPriData60(Iso8583Message* req, Transaction* pti) {
 		unsigned char len[_LEN_LLLVAR + 1];
 
 		memset(sn, 0, 32);
-		ReadSN((unsigned char*)sn);
+		pal_system_read_sn((unsigned char*)sn);
 
 		switch (deviceModel) {
 		case DEVICE_MODEL_S80_COLOR:
@@ -3767,97 +3329,9 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 	//--------------------------------------------------------------------------------
 
 	switch (m_trn) {
-	case isoFuelFinancial:
-	case isoFuelVerify:
-	{
-		strcpy(tmp, "KH060020");
-		getTrmSerNo(tmp + strlen(tmp));
-
-
-		//This is for that calculator transaction is not PCPOS version and must be watched
-		//like usual transaction like sale
-		switch (terminalConfig.externalDevice) {
-		case _MI2_ECR_EXT_DEVICE_TYPE_PAND:
-		case _MI2_ECR_EXT_DEVICE_TYPE_SAMAN:
-		case _MI2_ECR_EXT_DEVICE_TYPE_KICCC:
-		case _MI2_ECR_EXT_DEVICE_TYPE_RAHAN:
-			strcat(tmp, terminalConfig.pcPosStatus ? VERSION_PCP_POS : VERSION_GENERAL);
-			break;
-		case _MI2_ECR_EXT_DEVICE_TYPE_CALC:
-			strcat(tmp, VERSION_GENERAL);
-			break;
-		}
-
-
-
-
-
-
-
-
-		if (m_trn == isoReversalCharge || m_trn == isoNormalCharge || m_trn == isoDirectCharge) {
-			int ll = strlen(tmp);
-			tmp[ll - 2] = 'P';
-		}
-		ret = num2bcd(lenAd, strlen(tmp), _LEN_LLLVAR);
-		CHECK(ret > 0, lblKO);
-
-		ret = iso8583Message_append(&bAd, lenAd + 1, _LEN_LLLVAR - 1);
-		CHECK(ret >= 0, lblKO);
-		ret = iso8583Message_append(&bAd, (byte*)tmp, strlen(tmp));
-		CHECK(ret >= 0, lblKO);
-
-		/*if (trn != isoNormalCharge && trn != isoSale)
-		{
-		strcpy(tmp,"KH09");
-		ret = num2bcd(lenAd, strlen(tmp), lenLLLVAR);
-		CHECK(ret > 0, lblKO);
-		ret = iso8583Message_append(&bAd, lenAd+1, lenLLLVAR-1);
-		CHECK(ret >= 0, lblKO);
-		ret = iso8583Message_append(&bAd, tmp, strlen(tmp));
-		CHECK(ret >= 0, lblKO);
-		}*/
-
-		strcpy(tmp, "KH10037");
-		ret = num2bcd(lenAd, strlen(tmp), _LEN_LLLVAR);
-		CHECK(ret > 0, lblKO);
-		ret = iso8583Message_append(&bAd, lenAd + 1, _LEN_LLLVAR - 1);
-		CHECK(ret >= 0, lblKO);
-		ret = iso8583Message_append(&bAd, (byte*)tmp, strlen(tmp));
-		CHECK(ret >= 0, lblKO);
-
-		// Sale with ID
-		if (m_trn == isoSalewID) {
-			char SaleId[_LEN_SALEID + 1];
-			char sTemp[_LEN_SALEID + 1];
-			int SaleIDLen;
-
-			memset(SaleId, 0, _LEN_SALEID + 1);
-
-			strcpy(SaleId, pti->saleId);
-
-			SaleIDLen = strlen(SaleId);
-
-			memset(sTemp, 0, _LEN_SALEID + 1);
-			memset(sTemp, '0', _LEN_SALEID);
-			memcpy(sTemp + (_LEN_SALEID - SaleIDLen), SaleId, SaleIDLen);
-
-			strcpy(tmp, "KH08");
-			strcat(tmp, sTemp);
-			ret = num2bcd(lenAd, strlen(tmp), _LEN_LLLVAR);
-			CHECK(ret > 0, lblKO);
-			ret = iso8583Message_append(&bAd, lenAd + 1, _LEN_LLLVAR - 1);
-			CHECK(ret >= 0, lblKO);
-			ret = iso8583Message_append(&bAd, (byte*)tmp, strlen(tmp));
-			CHECK(ret >= 0, lblKO);
-		}
-		// end of Sale with ID
-	}
-	break;
 	case isoVerify:
 	case isoEmvVerify:
 	case isoVerifyCharge:
-	case isoIsacoVerify:
 	case isoKishLoverFirstMarketVerify:
 	case isoKishLoverSecondMarketVerify:
 	{
@@ -3917,7 +3391,6 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 	case isoReversal:
 	case isoEmvReversal:
 	case isoDirectCharge:
-	case isoIsacoFinancial:
 	case isoTermeCardFinancial:
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
@@ -4010,19 +3483,7 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 
 		switch (m_trn) {
 		case isoSubsidy:
-			if ((project_subsidy_getStatus() == PROJECT_IS_ACTIVE) && (project_subsidy_getSeparatedMenuStatus() == true)) {
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				LOG_DBG(LOG_MOD_ISO, "Entrance to Requested 63");
-#endif
-
-				strcpy(tmp, "KH274000273");
-				ret = num2bcd(lenAd, strlen(tmp), _LEN_LLLVAR);
-				CHECK(ret > 0, lblKO);
-				ret = iso8583Message_append(&bAd, lenAd + 1, _LEN_LLLVAR - 1);
-				CHECK(ret >= 0, lblKO);
-				ret = iso8583Message_append(&bAd, (unsigned char*)tmp, strlen(tmp));
-				CHECK(ret >= 0, lblKO);
-			}
+			if (0) {}
 			break;
 		}
 
@@ -4210,9 +3671,7 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 
 	}
 	break;
-	case isoIsacoInquiry:
-		break;
-	}
+}
 
 	ret = num2bcd(lenAd, iso8583Message_getCurrentPosition(&bAd), _LEN_LLLVAR);
 	CHECK(ret > 0, lblKO);
@@ -4635,47 +4094,6 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 				case isoQRGenerate:
 				case isoQRLastInquiry:
 				case isoQR10LastInquiry:
-				case isoFuelStationInquiryTheLast10Transactions:
-				{
-					byte _tmp[12 + 1];
-					strcpy((char *)_tmp, "123456789012\0");
-					ret = iso8583Message_append(iso8583Message, (byte *)_tmp, strlen((char *)_tmp));
-					CHECK(ret >= 0, lblKO);
-				}
-				break;
-				//				//-----------------------
-				//				case isoOilInq:
-				//				case isoOilSale:
-				//				case isoOilBalance:
-				//				{
-				//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				//					communicationPort_usb_string_send("field 37", ", 1", ", ");
-				//#endif
-				//
-				//					byte _tmp[12 + 1];
-				//					strcpy((char*)_tmp, Tran_Oil_Info->szOilRrn);
-				//					ret = fmtPad((char*)_tmp, -12, '0');
-				//					CHECK(ret >= 0, lblKO);
-				//					ret = iso8583Message_append(iso8583Message, (byte*)_tmp, strlen((char*)_tmp));
-				//					CHECK(ret >= 0, lblKO);
-				//				}
-				//				break;
-				//				//-----------------------
-				//				case isoGasMenu:
-				//				case isoGasSale:
-				//				{
-				//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				//					communicationPort_usb_string_send("field 37", ", 2", ", ");
-				//#endif
-				//					byte _tmp[12 + 1];
-				//					strcpy((char*)_tmp, Tran_Gas_Info->szOilRrn);
-				//					ret = fmtPad((char*)_tmp, -12, '0');
-				//					CHECK(ret >= 0, lblKO);
-				//					ret = iso8583Message_append(iso8583Message, (byte*)_tmp, strlen((char*)_tmp));
-				//					CHECK(ret >= 0, lblKO);
-				//				}
-				//				break;
-				//				//-----------------------
 				default:
 				{
 					ret = reqRetRefNum(iso8583Message, transaction->referenceNumber);
@@ -5056,9 +4474,7 @@ static int resPrcCde(const byte *res, int nPrcCde) {
 		if (memcmp(prcCde, res, _LEN_PRCCDE) != 0) {
 
 			//This is bug and must be correct
-			if (m_trn == isoIsacoFinancial) {
-				return _LEN_PRCCDE;
-			}
+			if (0) {}
 			//This is bug and must be correct
 
 
@@ -5251,12 +4667,7 @@ static int resCurrentTime(const byte *res,  Transaction* pti) {
 	dt.minutes = atoi(timeMin);
 	dt.seconds = atoi(timeSec);
 
-	if (!(pti->cIsoMsgType == isoQRGenerate || pti->cIsoMsgType == isoQRLastInquiry || pti->cIsoMsgType == isoQR10LastInquiry || pti->cIsoMsgType == isoFuelStationInquiryTheLast10Transactions)
-
-
-		) {
-		terminal_setDateTime(&dt);
-	}
+	if (0) {}
 
 	memcpy(&pti->gregorianDateTime, &dt, sizeof(dt));
 
@@ -5305,10 +4716,7 @@ static int resCurrentDate1(const byte *res,  Transaction* pti) { //v2.2.29-PF990
   dt.month = atoi(dateMon);
   dt.day = atoi(dateDay);
 
-  if (!(pti->cIsoMsgType == isoQRGenerate || pti->cIsoMsgType == isoQRLastInquiry || pti->cIsoMsgType == isoQR10LastInquiry || pti->cIsoMsgType== isoFuelStationInquiryTheLast10Transactions)) //v2.2.29-PF990618
-  {
-	  terminal_setDateTime(&dt);
-  }
+  if (0) {}
   memcpy(&pti->gregorianDateTime, &dt, sizeof(dt));
   dateTime_convertDateFromGregorianToPersian(&pti->solarDateTime,&pti->gregorianDateTime);
 
@@ -5350,14 +4758,7 @@ static int resCurrentDate(const byte *res, Transaction* pti) {
 	dt.month = atoi(dateMon);
 	dt.day = atoi(dateDay);
 
-	if (!(pti->cIsoMsgType == isoQRGenerate ||
-		pti->cIsoMsgType == isoQRLastInquiry ||
-		pti->cIsoMsgType == isoQR10LastInquiry ||
-		pti->cIsoMsgType == isoFuelStationInquiryTheLast10Transactions)) {
-
-		DEBUG("settime");
-		terminal_setDateTime(&dt);
-	}
+	if (0) {}
 	memcpy(&pti->gregorianDateTime, &dt, sizeof(dt));
 	dateTime_convertDateFromGregorianToPersian(&pti->solarDateTime, &pti->gregorianDateTime);
 
@@ -5518,7 +4919,6 @@ static int resTerminalID(const byte *res, char * termId) {
 	}
 	else {
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-			strcpy((char*)terminalID, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
 		}
 		else
 			strcpy((char*)terminalID, termId); //990508MM
@@ -5587,7 +4987,6 @@ static int resMerchantID(const byte *res, char * merchantId) {
 
 	default:
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-			strcpy((char*)merchantID, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 		}
 		else {
 			strcpy((char*)merchantID, merchantId);
@@ -6084,9 +5483,6 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 					break;
 
 				case isoBillPaymentInq:
-				case isoIsacoInquiry:
-				case isoIsacoFinancial:
-				case isoIsacoVerify:
 				case isoOilInq:
 				case isoGasMenu:
 				case isoGasAmount:
@@ -6258,20 +5654,12 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				case isoQR10LastInquiry:
 					ret = resPriData48(res, Tran_QR_Info->_F48);
 					break;
-				case isoFuelStationInquiryTheLast10Transactions:
-					ret = resPriData48(res, fuelStation->field48);
-					break;
-				//case isoOilSale:
 				case isoOilInq:
 				case isoOilEstelam:
 				case isoOilBalance:
 					ret = resPriData48(res, Tran_Oil_Info->_F48);
 					break;
 
-				case isoIsacoInquiry:
-				case isoIsacoFinancial:
-				case isoFuelFinancial:
-				case isoFuelVerify:
 				case isoTermeCardFinancial:
 				case isoKishLoverFirstMarketFinancial:
 				case isoKishLoverSecondMarketInquiery:
@@ -6282,34 +5670,6 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 #endif
 					break;
 
-				case isoIsacoVerify:
-					ret = resPriData48(res, transaction->field48);
-					if ((strcmp(transaction->field48, "|") == 0)) {
-						;
-					}
-					else if (
-						(((strcmp(transaction->isaco.factorNumber, "")) == 0)
-						||
-						((strcmp(transaction->isaco.serviceCode, "")) == 0))
-						) {
-						char temporary[50 + 1];
-						memset(temporary, 0, sizeof(temporary));
-						{
-							char input[50 + 1];
-							char* output[50 + 1];
-							memset(&input[0], 0, 50 + 1);
-							memset(&output[0], 0, 50 + 1);
-							strcpy(input, transaction->field48);
-							utility_parseStringByCharacter(input, "|", output);
-
-							memset(transaction->isaco.factorNumber, 0, sizeof(transaction->isaco.factorNumber));
-							memset(transaction->isaco.serviceCode, 0, sizeof(transaction->isaco.serviceCode));
-
-							strcpy(transaction->isaco.factorNumber, output[0]);
-							strcat(transaction->isaco.serviceCode, output[1]);
-						}
-					}				
-					break;
 				default:
 					ret = resPriData62(res, transaction);
 					break;
@@ -6320,20 +5680,18 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				//if (pti->cIsoMsgType == isoQRGenerate || pti->cIsoMsgType == isoQRLastInquiry || pti->cIsoMsgType == isoQR10LastInquiry) {
 				//	ret = resPriData48(res, Tran_QR_Info->_F48);
 				//}
-				//else if (pti->cIsoMsgType == isoFuelStationInquiryTheLast10Transactions) {
-				//	ret = resPriData48(res, fuelStation->field48);
+				//else if (pti->cIsoMsgType == (-999)) {
 				//}
 				//else if (/*pti->cIsoMsgType == isoOilSale || */pti->cIsoMsgType == isoOilInq || pti->cIsoMsgType == isoOilEstelam || pti->cIsoMsgType == isoOilBalance) {
 				//	ret = resPriData48(res, Tran_Oil_Info->_F48);
 				//}
-				//else if (pti->cIsoMsgType == isoIsacoInquiry || pti->cIsoMsgType == isoIsacoFinancial) {
+				//else if (pti->cIsoMsgType == (-999) || pti->cIsoMsgType == (-999)) {
 				//	ret = resPriData48(res, pti->field48);
 				//}
-				//else if (pti->cIsoMsgType == isoIsacoVerify) {
+				//else if (pti->cIsoMsgType == (-999)) {
 				//	ret = resPriData48(res, pti->field48);
 				//	if ((strcmp(pti->field48, "|") == 0)) {
 				//	}
-				//	else if ((((strcmp(pti->isaco.factorNumber, "")) == 0) || ((strcmp(pti->isaco.serviceCode, "")) == 0))						) {
 				//		char temporary[50 + 1];
 				//		memset(temporary, 0, sizeof(temporary));
 				//		{
@@ -6344,11 +5702,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				//			strcpy(input, pti->field48);
 				//			utility_parseStringByCharacter(input, "|", output);
 				//
-				//			memset(pti->isaco.factorNumber, 0, sizeof(pti->isaco.factorNumber));
-				//			memset(pti->isaco.serviceCode, 0, sizeof(pti->isaco.serviceCode));
 				//
-				//			strcpy(pti->isaco.factorNumber, output[0]);
-				//			strcat(pti->isaco.serviceCode, output[1]);
 				//		}
 				//
 				//	}
@@ -6356,7 +5710,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				//		;
 				//	}
 				//}
-				//else if (pti->cIsoMsgType == isoFuelFinancial || pti->cIsoMsgType == isoFuelVerify) {
+				//else if (pti->cIsoMsgType == (-999) || pti->cIsoMsgType == (-999)) {
 				//	ret = resPriData48(res, pti->field48);
 				//}
 				//else if (pti->cIsoMsgType == isoTermeCardFinancial) {

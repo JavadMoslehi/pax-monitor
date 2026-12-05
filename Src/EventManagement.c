@@ -1,4 +1,5 @@
 #include "../Inc/EventManagement.h"
+#include "pal/pal_system.h"
 //=============================================================================================================================================
 
 #include "../Inc/Common.h"
@@ -53,7 +54,7 @@ void eventManagement_manageAllEvents() {
 	int gifNo = 0;
 	DateTime local = { 0 };
 	char serialNumber[50 + 1] = { 0 };
-	ReadSN(serialNumber);
+	pal_system_read_sn(serialNumber);
 	//=========================================================================================================
 	displayToUserThisVersionIsDebug();
 	//=========================================================================================================
@@ -69,7 +70,7 @@ void eventManagement_manageAllEvents() {
 	{
 		unsigned char terminalInformation[32] = { 0 };
 		memset(&terminalInformation, 0, sizeof(terminalInformation));
-		GetTermInfo(terminalInformation);
+		pal_system_get_term_info(terminalInformation);
 		//=========================================================================================================================
 		if (terminalInformation[12] != 0) {
 			thisDevice.hasContactlessReader = true;
@@ -104,7 +105,7 @@ void eventManagement_manageAllEvents() {
 			ST_LCD_INFO lcd;
 			memset(&lcd, 0, sizeof(lcd));
 			if (terminalInformation[9] == 0) {
-				ReadVerInfo(terminalInformation);
+				pal_system_read_ver_info(terminalInformation);
 				if (terminalInformation[1] == 3) {
 					CLcdGetInfo(&lcd);
 					if (lcd.height > 65) {
@@ -118,7 +119,7 @@ void eventManagement_manageAllEvents() {
 				}
 			}
 			else {
-				ReadVerInfo(terminalInformation);
+				pal_system_read_ver_info(terminalInformation);
 				if (terminalInformation[1] == 3) {
 					CLcdGetInfo(&lcd);
 					if (lcd.height > 65) {
@@ -138,7 +139,7 @@ void eventManagement_manageAllEvents() {
 		{
 			ST_LCD_INFO lcd;
 			memset(&lcd, 0, sizeof(ST_LCD_INFO));
-			ReadVerInfo(terminalInformation);
+			pal_system_read_ver_info(terminalInformation);
 			if (terminalInformation[1] == 3) {
 				CLcdGetInfo(&lcd);
 				if (lcd.height > 65) {
@@ -157,7 +158,7 @@ void eventManagement_manageAllEvents() {
 		{
 			ST_LCD_INFO lcd;
 			memset(&lcd, 0, sizeof(ST_LCD_INFO));
-			ReadVerInfo(terminalInformation);
+			pal_system_read_ver_info(terminalInformation);
 			if (terminalInformation[1] == 3) {
 				CLcdGetInfo(&lcd);
 				if (lcd.height > 65) {
@@ -176,7 +177,7 @@ void eventManagement_manageAllEvents() {
 		{
 			ST_LCD_INFO lcd;
 			memset(&lcd, 0, sizeof(ST_LCD_INFO));
-			ReadVerInfo(terminalInformation);
+			pal_system_read_ver_info(terminalInformation);
 			if (terminalInformation[1] == 3) {
 				CLcdGetInfo(&lcd);
 				if (lcd.height > 65) {
@@ -229,7 +230,6 @@ void eventManagement_manageAllEvents() {
 	//===========================================================================================================================================
 	terminalConfig_resumeCurrentPcPosStatus();
 	//===========================================================================================================================================
-	terminalConfig_loadAllProjects();
 	//===========================================================================================================================================
 	if (terminalConfig.sleepStatus == true) {
 		timer_start(&sleepTimer);
@@ -299,7 +299,7 @@ void eventManagement_manageAllEvents() {
 		//}
 		//=======================================================================================================================================
 
-		SysIdle();
+		pal_system_idle();
 		//=======================================================================================================================================
 	}
 	//=============================================================================================================================
@@ -312,7 +312,7 @@ void eventManagement_manageAllEvents() {
 
 
 void beh_InitializeDevice(void) {
-	SystemInit();
+	pal_system_init();
 	screen_setBackLight(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
 	m_hMainHandle = 0;
 	magneticCardReader_open();
@@ -477,7 +477,7 @@ int eventManagement_detectHasTimersBeenTimedout(char* outputString, char* inputS
 			break;
 		}
 		//============================================================================================================================================
-		if (SysSleep(NULL) > 0) {
+		if (pal_system_sleep(NULL) > 0) {
 			LOG_DBG(LOG_MOD_BATTERY, "System was in sleep mode and successfully waked up");
 		} else {
 			LOG_DBG(LOG_MOD_BATTERY, "System can't go to in sleep mode");
@@ -659,7 +659,7 @@ int eventManagement_detectTimeToGettingSharing_1(char* outputString, char* input
 			}
 			terminalConfig_saveFile();
 			if (result) {
-				Reboot();
+				pal_system_reboot();
 			}
 		}
 	}
@@ -729,7 +729,7 @@ int eventManagement_detectTimeToGettingSharing(char* outputString, char* inputSt
 			}
 			terminalConfig_saveFile();
 			if (result) {
-				Reboot();
+				pal_system_reboot();
 			}
 		}
 	}
@@ -810,7 +810,7 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_2(char* ou
 		bool todayTmsRemoteDownloadStatus = terminal_connectToTmsAndDownloadingAndInstalling();
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		uint8_t serialNumber[32 + 1] = { 0 };
-		ReadSN(serialNumber);
+		pal_system_read_sn(serialNumber);
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		DateTime local = { 0 };
 		memcpy(&local, terminalConfig_getLocalDateTimeToConnectToTms(), sizeof(local));
@@ -879,7 +879,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_1(char* outputString,
 
 		terminalConfig_saveFile();
 		//=====================================================================================================================
-		ret ? Reboot() : NULL;
+		ret ? pal_system_reboot() : NULL;
 		//=====================================================================================================================
 	}
 	return result ? 0 : -1;
@@ -934,7 +934,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_2(char* outputString,
 		//=====================================================================================================================
 		terminalConfig_saveFile();
 		//=====================================================================================================================
-		ret ? Reboot() : NULL;
+		ret ? pal_system_reboot() : NULL;
 		//=====================================================================================================================
 	}
 	return result ? 0 : -1;
@@ -998,7 +998,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_33333333(char* output
 			//=====================================================================================================================
 			terminalConfig_saveFile();
 			//=====================================================================================================================
-			ret ? Reboot() : NULL;
+			ret ? pal_system_reboot() : NULL;
 			//=====================================================================================================================
 		}
 		break;
@@ -1019,7 +1019,7 @@ static void eventManagement_runFirstBootConnectionWizard(void) {
 	bool hasModem, hasLan, hasGprs, hasWifi;
 	Menu *connMenu;
 
-	GetTermInfo(termInfo);
+	pal_system_get_term_info(termInfo);
 	hasModem = (termInfo[2]  != 0);
 	hasLan   = (termInfo[8]  != 0);
 	hasGprs  = (termInfo[9]  != 0);
@@ -1179,7 +1179,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 			//=====================================================================================================================
 			terminalConfig_saveFile();
 			//=====================================================================================================================
-			ret ? Reboot() : NULL;
+			ret ? pal_system_reboot() : NULL;
 			//=====================================================================================================================
 		}
 		LOG_DBG(LOG_MOD_EVENT, "-------------------------------------------------------------");
@@ -1209,19 +1209,15 @@ void keyPressed_detectKey(char character) {
 	switch (character) {
 		//========================================================================================================
 	case KEYATM1:
-		menu_customer_bakery_getTurnToCustomer();
 		break;
 		//========================================================================================================
 	case KEYATM2:
-		menu_customer_businessTurning_turnToCustomer();
 		break;
 		//========================================================================================================
 	case KEYATM3:
-		menu_customer_businessTurning_resetTurning();
 		break;
 		//========================================================================================================
 	case KEYATM4:
-		menu_customer_bakery_resetTurning();
 		break;
 		//========================================================================================================
 	case KEYALPHA: {
@@ -1370,13 +1366,6 @@ void keyPressed_detectKey(char character) {
 		//}
 
 		if (terminalConfig.menuStatus[7] == MENU_STATUS_SPECIAL_SERVICES_ACTIVE) {
-			switch (projectOfSpecialServicesIsaco.type) {
-			case 1:
-			{
-				menu_customer_isaco_getLastPurchaseTransaction();
-			}
-			break;
-			}
 		}
 	}
 	break;
@@ -1424,19 +1413,12 @@ void keyPressed_detectKey(char character) {
 	//========================================================================================================
 	case KEY8:{
 #ifndef RELEASE
-		Reboot();
+		pal_system_reboot();
 #endif
 	} break;
 	//========================================================================================================
 	case KEY9:
 	{
-		switch (terminalConfig.businessSetting.fuelStationSetting.status) {
-		case true:
-			customer_fuelStation_inquiry10LastTransaction();
-			break;
-		case false:
-			break;
-		}
 	}
 	break;
 	//========================================================================================================	

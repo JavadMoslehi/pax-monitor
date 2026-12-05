@@ -1,4 +1,5 @@
 #include "../Inc/Common.h"
+#include "pal/pal_keyboard.h"
 #include "../Inc/Smart.h"
 
 static BYTE	g_bySamSlot	= 0;
@@ -87,7 +88,7 @@ int Smrt_WaitForSmartCardInsertion() {
 			fRet = Smrt_GetSmartCardStatus();
 			if (fRet == ET_SMC_STATUS_ICC_PRESENT)
 				break;
-			if (getkey() == KEYCANCEL)
+			if (pal_keyboard_get_key() == KEYCANCEL)
 				return ERR_GEN_CANCEL_BY_USER;
 		}
 	return fRet;

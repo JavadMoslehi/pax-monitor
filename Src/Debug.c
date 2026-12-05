@@ -1,4 +1,5 @@
 #include "../Inc/Debug.h"
+#include "pal/pal_serial.h"
 #include <string.h>
 #include <posapi.h>
 #include "pal/pal_timer.h"
@@ -53,7 +54,7 @@ static const char* const g_mod_names[LOG_ID_COUNT] = {
 static void pax_usb_sink_write(const char* data, size_t len, void* ctx) {
 	(void)ctx;
 	if (data && len > 0u) {
-		PortSends(COM_USB, (unsigned char*)data, (unsigned short)len);
+		pal_serial_send(COM_USB, (unsigned char*)data, (unsigned short)len);
 	}
 }
 
@@ -122,7 +123,7 @@ unsigned int log_mod_to_id(unsigned int mod_mask) {
 
 void log_init(void) {
 #ifndef RELEASE
-	PortOpen(COM_USB, (unsigned char*)"9600,8,n,1");
+	pal_serial_open(COM_USB, (unsigned char*)"9600,8,n,1");
 	ensure_pax_log_ready();
 #endif
 }

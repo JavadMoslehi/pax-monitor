@@ -1122,7 +1122,8 @@ hps_status hps_ui_read_number_range(const hps_ui_ops_t* ops,
     uint32_t timeout_ms,
     char* buf,
     size_t buf_cap) {
-    hps_input_spec_t spec = HPS_ZERO_INIT_;
+    hps_input_spec_t spec;
+    memset(&spec, 0, sizeof(spec));
     memset(&spec, 0, sizeof(spec));
     spec.mode = group_thousands ? HPS_INPUT_AMOUNT : HPS_INPUT_DIGITS;
     spec.min_len = min_len;

@@ -1,4 +1,5 @@
 #include "../Inc/tms.h"
+#include "pal/pal_system.h"
 
 
 
@@ -74,7 +75,7 @@ bool tms_isItTimeToConnecToTmsForDownloading() {
 	
 
 }
-DateTime* const tms_changeNextDateTimeToSchedule_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool todayTmsStatusRemoteDownload) {
+DateTime* tms_changeNextDateTimeToSchedule_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool todayTmsStatusRemoteDownload) {
 	if (!thisLocalDateTime || !serialNumber || (strlen(serialNumber) == 0) || string_length(serialNumber) < 5 || !string_isDecimal(serialNumber + strlen(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -120,7 +121,7 @@ bool tms_isTheFirstTime() {
 	memset(&dateTime2, 0, sizeof(DateTime));
 	return (memcmp(&dateTime1, &dateTime2, sizeof(DateTime)) == 0);
 }
-DateTime* const tms_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+DateTime* tms_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
 	if (!thisLocalDateTime || string_isEmpty(serialNumber) || string_length(serialNumber) < 5 || !string_isDecimal(serialNumber + strlen(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -163,7 +164,7 @@ void tms_ifItIsNeedItShouldBeSetDateTimeToConnectToTms_1() {
 		terminal_getDateTime(&localDateTimeToConnectToTms);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		uint8_t serialNumber[32 + 1] = { 0 };
-		ReadSN(serialNumber);
+		pal_system_read_sn(serialNumber);
 		tms_changeNextDateTimeToSchedule(&localDateTimeToConnectToTms, serialNumber, false);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
@@ -185,7 +186,7 @@ void tms_ifItIsNeedItShouldBeSetDateTimeToConnectToTms() {
 		terminal_getDateTime(&localDateTimeToConnectToTms);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		uint8_t serialNumber[32 + 1] = { 0 };
-		ReadSN(serialNumber);
+		pal_system_read_sn(serialNumber);
 		tms_setOnlyTimeBasedOnSerialNumber(&localDateTimeToConnectToTms, serialNumber);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
@@ -194,7 +195,7 @@ void tms_ifItIsNeedItShouldBeSetDateTimeToConnectToTms() {
 		terminalConfig_saveFile();
 	}
 }
-DateTime* const tms_changeNextDateTimeToSchedule(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool todayTmsRemoteDownloadStatus) {
+DateTime* tms_changeNextDateTimeToSchedule(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool todayTmsRemoteDownloadStatus) {
 	if (!thisLocalDateTime || !serialNumber || (strlen(serialNumber) == 0) || string_length(serialNumber) < 5 || !string_isDecimal(serialNumber + strlen(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}

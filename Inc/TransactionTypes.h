@@ -32,15 +32,6 @@ typedef struct {
     char paymentType[1 + 1];
 } QrRecords;
 
-typedef struct {
-    char terminalId[8 + 1];
-    char amount[12 + 1];
-    char traceNumber[6 + 1];
-    char referenceNumber[12 + 1];
-    char pan[16 + 1];
-    char dateTime[14 + 1];
-    char paymentType[1 + 1];
-} FuelStationRecord;
 
 typedef enum {
     OPERATOR_INVALID,
@@ -131,11 +122,6 @@ typedef struct {
     char          field56[255 + 1];
     char          field63[1024];
 
-    struct {
-        char factorNumber[8 + 1];
-        char serviceCode[8 + 1];
-    } isaco;
-
     bool          testStatus;
     int           piccStatus;
     char          posId[12 + 1];
@@ -149,10 +135,6 @@ typedef struct {
     char _F61[256];
 } Transaction_QR_Info;
 
-typedef struct {
-    char nozzleNumber[16 + 1];
-    char field48[1024];
-} FuelStation;
 
 typedef struct {
     int status;
@@ -189,9 +171,7 @@ struct TransactionDetail {
 };
 
 extern Transaction_QR_Info  *Tran_QR_Info;
-extern FuelStation          *fuelStation;
 extern TRANSACTION_OIL_INFO *Tran_Oil_Info;
 extern TRANSACTION_GAS_INFO *Tran_Gas_Info;
-extern int                   isRecievedDataFromNetworkForIsoIsacoVerify;
 
 #endif /* _TRANSACTION_TYPES_H */

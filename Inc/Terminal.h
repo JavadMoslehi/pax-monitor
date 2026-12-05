@@ -40,7 +40,6 @@ void merchant_CheckTerminal(void);
 bool terminal_checkIsThereAnyTransactionForSending(void);
 bool merchant_CheckFileCount(void);
 bool terminal_sendTheRemainingTransaction(bool bChangeConnection);
-bool merchant_detectIsDuplicateFuelTransactionByTrraceNumber(Transaction* inputTransaction);
 
 char* pv_readParam3(char* inputString, int index, char* outputString, char sepratorCharacter);
 
@@ -69,9 +68,7 @@ bool pv_FindTransactionByFactorNumber(int nFactorNumber, Transaction* result);
 int pv_FindTransactionRefound(int nFactorNumber, DateTime* dtDate, Transaction* result);
 
 bool terminal_connectToTmsAndDownloadingAndInstalling(void);
-bool terminal_updateAllFuelTransaction(Transaction* inputTransaction);
 
-void project_bakery_saveFile(void);
 
 bool terminal_hasBusinessId();
 
@@ -148,20 +145,7 @@ bool terminal_connectToGetMultiMerchantConfig(void);
 
 
 
-bool project_sharing_loadFile(void);
-bool project_fixedAmount_loadFile(void);
-bool project_mahanPurchaseWithId_loadFile(void);
-bool project_sobhanPurchaseWithId_loadFile();
-bool project_isaco_loadFile(void);
-bool project_purchaseWithId_loadFile(void);
-void project_sharing_saveFile(void);
-bool project_charity_loadFile(void);
 //bool merchant_UpdateNikookariFile(void);
-void project_charity_saveFile(void);
-void project_fixedAmount_saveFile(void);
-void project_noorInstitute_saveFile(void);
-bool project_noorInstitute_loadFile(void);
-bool project_bakery_loadFile(void);
 
 
 
@@ -198,8 +182,6 @@ bool merchant_detectIsDuplicateTransactionByReferenceNumber(Transaction* inputTr
 
 int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo);
 
-bool terminal_saveAllFuelTransaction(Transaction* transaction);
-bool terminal_showAllFuelTransactionsAndGetOne(Transaction *outputTrnsaction);
 
 
 

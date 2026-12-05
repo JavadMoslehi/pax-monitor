@@ -1,4 +1,6 @@
 #include "../Inc/Terminal.h"
+#include "pal/pal_system.h"
+#include "pal/pal_serial.h"
 #include "hps/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(term_hex_pool, 512u, 4u)
 #include "pal/pal_clock.h"
@@ -54,19 +56,15 @@ void merchant_ChangeWifiDHCP(void) {
 		terminalConfig_saveFile();
 }
 void merchant_WifiSearch(void) {
-
-
 	unsigned char signalLevel = -1;
-	unsigned char isEmptyParam = true;
-	unsigned char firstTimeFlag= true;
+	bool isEmptyParam = true;
+	bool firstTimeFlag= true;
 	WifiConnectionConfig wifiConnectionConfig;
 	memset(&wifiConnectionConfig, 0, sizeof(wifiConnectionConfig));
-
 
 	screen_clear();
 	showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, NULL/*MB_LOADING*/, BOTTOM, NULL);
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-
 
 	if (strlen(terminalConfig.netSetting.wifi.ssid) == 0) {
 		isEmptyParam = true;
@@ -98,9 +96,7 @@ void merchant_WifiSearch(void) {
 	screen_color_gif_stop(0);
 }
 void merchant_WifiOff(void) {
-	int fRet = FAIL;
-
-	fRet = wifi_closeWifi();
+	int fRet = wifi_closeWifi();
 	if (fRet != SUCCESSFULL)
 		fRet = 0;
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
@@ -219,321 +215,69 @@ bool merchant_PrintSecondaryReceipt(void) {
 bool terminal_isExistTransactionInFileNameByReferenceNumber(Transaction* inputTransaction, char* terminalId) {
 	FileManagement* fileManagement = (FileManagement*)NULL;
 	Transaction transaction;
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 1 ");
-#endif
 
 
 	if (!(fileManagement = fileManagement_openFile((char*)terminalConfig_getAllTransactionsFileName(terminalId)))) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 2 ");
-#endif
 		return false;
 	}
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 3 ");
-#endif
 		fileManagement_closeFile(fileManagement);
 		return false;
 	}
 	while (pv_merchant_ReceiveTransaction2(fileManagement, &transaction, 0, 0)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 4 ");
-#endif
 		if (strcmp(transaction.referenceNumber, inputTransaction->referenceNumber) == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 5 ");
-#endif
 			fileManagement_closeFile(fileManagement);
 			return true;
 		}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 6 ");
-#endif
+
 		if (!fileManagement_seekInFile(fileManagement, 0 - ((int)sizeof(transaction)), FILE_SEEK_FROM_CURRENT)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 7 ");
-#endif
 			break;
 		}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 8 ");
-#endif
 		transaction_reset(&transaction);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 9 ");
-#endif
-	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
+			}
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 10 ");
-#endif
 	fileManagement_closeFile(fileManagement);
 	return false;
 }
 bool merchant_detectIsDuplicateTransactionByReferenceNumber(Transaction* inputTransaction) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 1 ");
-#endif
 	int i;
-
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 1 ");
 	for (i = 0; i < (1 /*main and charge*/ + terminalConfig_getSubLengthBusinessId()); i++) {
 		char* p;
 
 		switch (i) {
 		case 0:
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 2 ");
-#endif
-			p = terminalConfig_getMainTerminalId();
+		p = terminalConfig_getMainTerminalId();
 			break;
 		default:
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 3 ");
-#endif
 			p = terminalConfig_getSubTerminalId(i - 1);
 			break;
 		}
 		if (terminal_isExistTransactionInFileNameByReferenceNumber(inputTransaction, p) == true) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 4 ");
-#endif
 			return true;
 		}
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
-#endif
 	}
 	return false;
 }
 //This is main function in 2.3.33
-bool merchant_detectIsDuplicateFuelTransactionByTrraceNumber(Transaction* inputTransaction) {
-	FileManagement* fileManagent = (FileManagement*)NULL;
-	Transaction tran_info;
-	//char buffer[12+1];
-	int i;
-
-	//if (!ui_GetRerefenceNumberforRep(buffer)) {
-	//	return;
-	//}
-
-	//tran_info.bSecondaryPrint = false;
-
-	for (i = 0; i < (1 /*main and charge*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT); i++) {
-		char* p;
-
-		if (
-			((*(p = terminalConfig_getMainTerminalId()) == '\0') && i == 0)
-			||
-			(((p = terminalConfig_getSubTerminalId(i - 1)) == 0) && i > 0)) {
-			break;
-		}
-		switch (i) {
-		case 0:
-			p = terminalConfig_getMainTerminalId();
-			break;
-		default:
-			p = terminalConfig_getSubTerminalId(i - 1);
-			break;
-		}
 
 
-		fileManagent = fileManagement_openFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-		if (!fileManagent) {
-			continue;
-		}
-
-		if (!fileManagement_seekInFile(fileManagent, 0, FILE_SEEK_FROM_END)) {
-			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-			fileManagement_closeFile(fileManagent);
-			continue;
-		}
-
-		while (pv_merchant_ReceiveTransaction2(fileManagent, &tran_info, 0, 0)) {
-			//if (strcmp(tran_info.referenceNumber, inputTransaction->referenceNumber) == 0) {
-			//	break;
-			//}
-			if (tran_info.traceNumber == inputTransaction->traceNumber) {
-				break;
-			}
-			if (!fileManagement_seekInFile(fileManagent, (int)((int)0 - (int)sizeof(tran_info)), FILE_SEEK_FROM_CURRENT)) {
-				break;
-			}
-		}
-		if (tran_info.traceNumber == inputTransaction->traceNumber) {
-			fileManagement_closeFile(fileManagent);
-			return true;
-		}
-		fileManagement_closeFile(fileManagent);
-	}
-
-
-	//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-
-	//if (fileManagent != NULL) {
-	//	fileManagement_closeFile(fileManagent);
-	//}
-	return false;
-}
-
-bool merchant_detectIsDuplicateFuelTransactionByTrraceNumber1(Transaction* inputTransaction) {
-	FileManagement* fileManagement;
-	Transaction tran_info;
-	//=========================================================================================================
-	fileManagement = fileManagement_openFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-	if (!fileManagement == NULL) {
-		return false;
-	}
-	//=========================================================================================================
-	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		fileManagement_closeFile(fileManagement);
-		return false;
-	}
-	//=========================================================================================================
-	while (pv_merchant_ReceiveTransaction2(fileManagement, &tran_info, 0, 0)) {
-
-		if (tran_info.traceNumber == inputTransaction->traceNumber) {
-			fileManagement_closeFile(fileManagement);
-			return true;
-		}
-
-		if (!fileManagement_seekInFile(fileManagement, (int)((int)0 - (int)sizeof(tran_info)), FILE_SEEK_FROM_CURRENT)) {
-			break;
-		}
-	}
-	//=========================================================================================================
-	fileManagement_closeFile(fileManagement);
-	return false;
-}
-
-bool terminal_saveAllFuelTransaction(Transaction* transaction) {
-
-
-
-	bool mustBeChangedFromIsoFuelVerifyToisoFuel= false;
-
-	bool savingStatus = false;
-	bool bRes = false;
-	FileManagement* fileManagement;
-
-	if (merchant_detectIsDuplicateFuelTransactionByTrraceNumber(transaction) == true) {		
-		return true;
-	}
-
-
-
-
-	fileManagement = fileManagement_openFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-	if (fileManagement == NULL) {
-		fileManagement = fileManagement_createFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-	}
-	if (fileManagement) {
-		fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END);
-		//====================================================================================================
-		switch (transaction->cIsoMsgType) {
-		case isoFuelFinancial:
-			savingStatus = true;
-			break;
-		default:
-			fileManagement_closeFile(fileManagement);
-			return false;
-		}
-		//====================================================================================================
-		if (savingStatus ==true) {
-			if (fileManagement_saveTransactionObjectWithoutPassword(fileManagement, transaction)) {
-
-
-				bRes = true;
-			}
-			else {
-				bRes = false;
-			}
-			fileManagement_closeFile(fileManagement);
-		}
-		else {
-			fileManagement_closeFile(fileManagement);
-		}
-	}
-	else {
-		fileManagement_closeFile(fileManagement);
-	}
-	if (mustBeChangedFromIsoFuelVerifyToisoFuel == true
-		&&
-		transaction->cIsoMsgType == isoFuelFinancial) {
-		transaction->cIsoMsgType = isoFuelVerify;
-		mustBeChangedFromIsoFuelVerifyToisoFuel = false;
-	}
-	return bRes;
-}
 
 //This is main function in version 2.3.34
-bool terminal_updateAllFuelTransaction(Transaction* inputTransaction) {
-
-
-	FileManagement* fileManagement;
-	Transaction transaction;
-	int readObject;
-	//Transaction temporaryTransaction;
-	//int readDataFromFile;
-	//int i;
-	//int outputDataLength;
-	int inputDataLengthMustBeRead = sizeof(Transaction);
-	//=========================================================================================================
-	fileManagement = fileManagement_openFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-	if (!fileManagement) {
-		return false;
-	}
-	//=========================================================================================================
-	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		fileManagement_closeFile(fileManagement);
-		return false;
-	}
-	//=========================================================================================================
-
-	////This block is for reading all file objects
-	//while (fileManagement_seekInFile(fileManagement, -sizeof(transaction), FILE_SEEK_FROM_CURRENT) == true) {
-	//	readObject = fileManagement_readFromFile(fileManagement, &transaction, sizeof(Transaction));
-	//	transaction_debug(&transaction);
-	//	if (fileManagement_seekInFile(fileManagement, -sizeof(Transaction), FILE_SEEK_FROM_CURRENT) == false) {
-	//		break;
-	//	}
-	//}
-
-	//=========================================================================================================
-	while (fileManagement_seekInFile(fileManagement, (int)((int)0 -(int) sizeof(transaction)), FILE_SEEK_FROM_CURRENT) == true) {
-		readObject = fileManagement_readFromFile(fileManagement, &transaction, sizeof(Transaction));
-		if (transaction.traceNumber == inputTransaction->traceNumber && (transaction.actionCode != inputTransaction->actionCode)) {
-
-			{
-				transaction.actionCode = inputTransaction->actionCode;
-				transaction.communicationError = inputTransaction->communicationError;
-				strcpy(transaction.referenceNumber, inputTransaction->referenceNumber);
-			}
-
-
-
-
-
-			fileManagement_seekInFile(fileManagement, (int)((int)0 - (int)sizeof(transaction)), FILE_SEEK_FROM_CURRENT);
-
-			switch (inputTransaction->actionCode) {
-			case isoFuelVerify:
-				transaction.cIsoMsgType = isoFuelFinancial;
-				break;
-			}
-			fileManagement_writeInFile(fileManagement, &transaction, sizeof(Transaction));
-			fileManagement_closeFile(fileManagement);
-			return true;
-		}
-		if (fileManagement_seekInFile(fileManagement, (int)((int)0 - (int)sizeof(Transaction)), FILE_SEEK_FROM_CURRENT) == false) {
-			break;
-		}
-	}
-	//=========================================================================================================
-	fileManagement_closeFile(fileManagement);
-	return false;
-}
 
 bool merchant_SaveAllTransaction(Transaction* transaction) {
 	bool mustBeChangedFromIsoIsacoVerifyToIsacoFinancial = false;
@@ -545,9 +289,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 	LOG_DBG(LOG_MOD_FILE, "fileName: %s", fileName);
 	//=========================================================================================================
 	switch (transaction->cIsoMsgType) {
-	case isoFuelFinancial:
-		break;//return true;
-	}
+}
 	//=========================================================================================================	
 	if (merchant_detectIsDuplicateTransactionByReferenceNumber(transaction) == true) {
 		LOG_MARK(LOG_MOD_FILE);
@@ -555,20 +297,18 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 	}
 	LOG_MARK(LOG_MOD_FILE);
 	//=========================================================================================================
-	if (transaction->cIsoMsgType == isoIsacoVerify) {
-		transaction->cIsoMsgType = isoIsacoFinancial;
+	if (transaction->cIsoMsgType == (-999)) {
+		transaction->cIsoMsgType = (-999);
 		mustBeChangedFromIsoIsacoVerifyToIsacoFinancial = true;
 	}
-	if (transaction->cIsoMsgType == isoFuelVerify) {
-		transaction->cIsoMsgType = isoFuelFinancial;
+	if (transaction->cIsoMsgType == (-999)) {
+		transaction->cIsoMsgType = (-999);
 		mustBeChangedFromIsoFuelVerifyToIsoFuel = true;
 	}
 	//====================================================================================================
 	switch (transaction->cIsoMsgType) {
 	case isoSale:
 	case isoEmvFinancial:
-	case isoFuelFinancial:
-	case isoIsacoFinancial:
 	case isoTermeCardFinancial:
 	case isoSubsidy:
 	case isoKishLoverFirstMarketFinancial:
@@ -596,15 +336,7 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 	LOG_DBG(LOG_MOD_FILE, "savingStatus: %s", string_boolalpha(savingStatus));
 
 	if (savingStatus) {
-		if (
-			((_discountIndex > 0) && (_nMerchantAmt > 0) && (!project_jahadKala_isActive()))
-			&&
-			(transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoOilSale || transaction->cIsoMsgType == isoGasSale || transaction->cIsoMsgType == isoFuelFinancial)) {
-
-			memcpy(szAmt, transaction->amount, sizeof(transaction->amount));
-			sprintf(transaction->amount, "%012d", atoi(szAmt) - _nMerchantAmt);
-			LOG_MARK(LOG_MOD_FILE);
-		}
+		if (0) {}
 		if (transaction_writeAtTheEndOfFile(transaction, fileName) > 0) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 9");
@@ -627,34 +359,20 @@ bool merchant_SaveAllTransaction(Transaction* transaction) {
 #endif
 			bRes = false;
 		}
-		if (
-			((_discountIndex > 0) && (_nMerchantAmt > 0) && (!project_jahadKala_isActive()))
-			&&
-			(transaction->cIsoMsgType == isoSale
-				||
-				transaction->cIsoMsgType == isoOilSale
-				||
-				transaction->cIsoMsgType == isoGasSale
-				||
-				transaction->cIsoMsgType == isoFuelFinancial)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 11");
-#endif
-			memcpy(transaction->amount, szAmt, sizeof(szAmt));
-		}
+		if (0) {}
 	}
 
 
 	if (mustBeChangedFromIsoIsacoVerifyToIsacoFinancial == true
 		&&
-		transaction->cIsoMsgType == isoIsacoFinancial) {
-		transaction->cIsoMsgType = isoIsacoVerify;
+		transaction->cIsoMsgType == (-999)) {
+		transaction->cIsoMsgType = (-999);
 		mustBeChangedFromIsoIsacoVerifyToIsacoFinancial = false;
 	}
 	if (mustBeChangedFromIsoFuelVerifyToIsoFuel == true
 		&&
-		transaction->cIsoMsgType == isoFuelFinancial) {
-		transaction->cIsoMsgType = isoFuelVerify;
+		transaction->cIsoMsgType == (-999)) {
+		transaction->cIsoMsgType = (-999);
 		mustBeChangedFromIsoFuelVerifyToIsoFuel = false;
 	}
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
@@ -977,10 +695,8 @@ void terminal_showTransactionsbyNumber(void) {
 		nCounter[0]++;
 		switch (tran_info.cIsoMsgType) {
 		case isoSale:
-		case isoIsacoFinancial:
 		case isoSalewID:
 		case isoParmissSale:
-		case isoIsacoVerify:
 		case isoTermeCardFinancial:
 		case isoSubsidy:
 		case isoKishLoverFirstMarketFinancial:
@@ -994,7 +710,6 @@ void terminal_showTransactionsbyNumber(void) {
 				common_AddAmounts_Report(tran_info.amount, amttmp, amttotal);
 			}
 			break;
-		case isoFuelFinancial:
 		case isoOilSale:
 		case isoGasSale:
 			nCounter[4]++;
@@ -1207,11 +922,9 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 			nCounter[0]++;
 			switch (transaction.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
-				//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-			case isoIsacoVerify:
+				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 			case isoTermeCardFinancial:
 			case isoSubsidy:
 			case isoKishLoverFirstMarketFinancial:
@@ -1226,7 +939,6 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 
 				}
 				break;
-			case isoFuelFinancial:
 			case isoOilSale:
 			case isoGasSale:
 				nCounter[4]++;
@@ -1427,11 +1139,9 @@ void terminal_showTransactionTotally(void) { //in Date Time report
 			nCounter[0]++;
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
-				//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-			case isoIsacoVerify:
+				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 			case isoTermeCardFinancial:
 			case isoSubsidy:
 			case isoKishLoverFirstMarketFinancial:
@@ -1445,7 +1155,6 @@ void terminal_showTransactionTotally(void) { //in Date Time report
 					common_AddAmounts_Report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoFuelFinancial:
 			case isoOilSale:
 			case isoGasSale:
 				nCounter[4]++;
@@ -1648,11 +1357,9 @@ void terminal_showTransactionsAll(bool bJustPrint) {
 			nCounter[0]++;
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
-				//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-			case isoIsacoVerify:
+				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 			case isoTermeCardFinancial:
 			case isoSubsidy:
 			case isoKishLoverFirstMarketFinancial:
@@ -1666,7 +1373,6 @@ void terminal_showTransactionsAll(bool bJustPrint) {
 					common_AddAmounts_Report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoFuelFinancial:
 			case isoOilSale:
 			case isoGasSale:
 				nCounter[4]++;
@@ -1842,7 +1548,7 @@ int terminal_checkTransactionbySaleID(char* szSaleID) {
 		if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_RAHAN) {
 			memset(snBuff, 0, 64);
 			strcpy(snBuff, "0000");
-			ReadSN((uchar*)(snBuff + 4));
+			pal_system_read_sn((uchar*)(snBuff + 4));
 			if (8 != strlen(snBuff + 4))
 				strcpy(snBuff + 4, "22222222"); //_TEMP_SERIAL_NO
 
@@ -1887,7 +1593,7 @@ int terminal_checkTransactionbySaleID(char* szSaleID) {
 				szid);
 		}
 		if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
-			PortSends((unsigned char)terminalConfig.uECRPort, (unsigned char*)sendBuff, (unsigned short)strlen(sendBuff));
+			pal_serial_send((unsigned char)terminalConfig.uECRPort, (unsigned char*)sendBuff, (unsigned short)strlen(sendBuff));
 		}
 		else if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_LAN) {
 			NetSend(newSocket, &sendBuff, strlen(sendBuff), 0);
@@ -1900,39 +1606,6 @@ int terminal_checkTransactionbySaleID(char* szSaleID) {
 	}
 	fileManagement_closeFile(pFs);
 	return 0;
-}
-void terminal_displayAllFuelTransactions(void) {
-	FileManagement* fileManagement;
-	Transaction transaction;
-
-
-
-
-	transaction.bSecondaryPrint = false;
-
-
-
-	fileManagement = fileManagement_openFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-	if (!fileManagement) {
-		return;
-	}
-
-	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		fileManagement_closeFile(fileManagement);
-		return;
-	}
-
-	while (pv_merchant_ReceiveTransaction2(fileManagement, &transaction, 0, 0)) {
-		if (!fileManagement_seekInFile(fileManagement, (int)((int)0 - (int)sizeof(transaction)), FILE_SEEK_FROM_CURRENT)) {
-			break;
-		}
-	}
-
-	fileManagement_closeFile(fileManagement);
-
-
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-	return;
 }
 void terminal_showTransactionbyTrace(void) {
 	FileManagement* fileManagement = (FileManagement*)NULL;
@@ -2202,7 +1875,6 @@ void terminal_showTransactionbyDate(void) {
 			nCounter[0]++;
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
 				nCounter[1]++;
@@ -2405,11 +2077,9 @@ void terminal_showDateTimeTransaction(void) {
 			nCounter[0]++;
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
-				//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-			case isoIsacoVerify:
+				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 			case isoTermeCardFinancial:
 			case isoSubsidy:
 			case isoKishLoverFirstMarketFinancial:
@@ -2423,7 +2093,6 @@ void terminal_showDateTimeTransaction(void) {
 					common_AddAmounts_Report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoFuelFinancial:
 			case isoOilSale:
 			case isoGasSale:
 				nCounter[4]++;
@@ -2550,329 +2219,6 @@ Cleanup:
 
 
 
-bool terminal_showAllFuelTransactionsAndGetOne(Transaction *outputTransaction) {
-	////This block is for reading all file objects
-	//while (fileManagement_seekInFile(fileManager, -sizeof(transaction), FILE_SEEK_FROM_CURRENT) == true) {
-	//	readObject = fileManagement_readFromFile(fileManager, &transaction, sizeof(Transaction));
-	//	transaction_debug(&transaction);
-	//	if (fileManagement_seekInFile(fileManager, -sizeof(Transaction), FILE_SEEK_FROM_CURRENT) == false) {
-	//		break;
-	//	}
-	//}
-	int i = 0;
-	unsigned char keyPressedByUser = '\0';
-	int amountValue = 0;
-	//========================================================================================================
-	int fileSize;
-	int transactionsCount;
-	int transactionCounter;
-	//========================================================================================================
-	//int seeker;
-	long offset;
-	//int whence;
-	//========================================================================================================
-	Timer timer;
-	FileManagement* fileManager;
-	//int ret;
-	bool bCheck = false;
-
-	Transaction transaction;
-	char tmpp[256] = { 0 };
-	bool bRet = 0;
-	//=====================================================================================================================
-	int numberOfbytesRead;
-	DirectionOfMoveInFile directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-	offset = fileManagement_getOffset(directionOfMoveInFile, sizeof(Transaction));
-	//=========================================================================================================
-	memset(outputTransaction, NULL, sizeof(Transaction));
-	//=========================================================================================================
-
-	timer_setTimerNumber(&timer, 3);
-	timer_setTimeOut(&timer, 3 SECONDS);
-	timer_start(&timer);
-	//=========================================================================================================
-	screen_clear();
-	//=========================================================================================================
-	fileManager = fileManagement_openFile((char *)FILE_NAME_OF_ALL_FUEL_TRANSACTION);
-	if (!fileManager) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		goto Cleanup;
-	}
-	//=========================================================================================================
-
-	//	//if (!fileManagement_seekInFile(fileManager, 0, FILE_SEEK_FROM_END)) {
-	//if (!fileManagement_seekInFile(fileManager, fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_STOP, sizeof(Transaction)), FILE_SEEK_FROM_END)) {
-	//	fileManagement_closeFile(fileManager);
-	//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-	//	goto Cleanup;
-	//}
-	//==========================================================================================================
-	fileSize = fileManagement_getFileSizeOnBytes(fileManager);
-	transactionsCount = fileSize / sizeof(Transaction);
-	transactionCounter = transactionsCount;
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	LOG_DBG(LOG_MOD_TERMINAL, "transaction_getTransactionFromFile 0, transactionsCount: %d", (int)(transactionsCount));
-#endif
-
-	////This block is for reading all file objects
-	//while (fileManagement_seekInFile(fileManager, -sizeof(transaction), FILE_SEEK_FROM_CURRENT) == true) {
-	//	numberOfbytesRead = fileManagement_readFromFile(fileManager, &transaction, sizeof(Transaction));
-	//	if (numberOfbytesRead == sizeof(Transaction)) {
-	//			ui_fueltransaction_display(&transaction);
-	//			
-	//			timer_start(&timer);
-	//			while (!timer_isTimedOut(&timer)) {
-	//				keyPressedByUser = keyboard_getKey();
-	//				switch (keyPressedByUser) {
-	//				case KBD_ENTER:
-	//					memcpy(outputTransaction, &transaction, sizeof(transaction));
-	//					return true;
-	//				case KBD_CANCEL:
-	//					//This is for detecting out of from this function which transaction is not empty and cancelled by user
-	//					memcpy(outputTransaction, &transaction, sizeof(transaction));
-	//					return false;
-	//				case KEYUP://Next Record(Positive)....
-	//					directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_FORWARD;
-	//					communicationPort_usb_string_send("KEYUP", "", "");
-	//					break;
-	//					//goto continueForFilingOperation;
-	//
-	//				case KEYDOWN://Previous Record(Negative)...
-	//					directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-	//					communicationPort_usb_string_send("KEYDOWN", "", "");
-	//					break;
-	//					//goto continueForFilingOperation;
-	//				}
-	//				if (keyPressedByUser == KEYUP || keyPressedByUser == KEYDOWN) {
-	//					break;
-	//				}
-	//			}
-	//	
-	//	}
-	//	else {
-	//		continue;
-	//	}
-	////continueForFilingOperation:;
-	//
-	//	if (fileManagement_seekInFile(fileManager, -sizeof(Transaction), FILE_SEEK_FROM_CURRENT) == false) {
-	//		break;
-	//	}
-	//}
-
-	//=========================================================================================================
-
-	//=========================================================================================================
-
-
-	////This block is for reading all file objects
-	//directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-	//offset = fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_BACKWARD, sizeof(Transaction));
-	//communicationPort_usb_int_sendAsDecimal("before while, directionOfMoveInFile: ", directionOfMoveInFile, "");
-	//communicationPort_usb_int_sendAsDecimal("before while, offset: ", offset, "");
-	//
-	//
-	////while (fileManagement_seekInFile(fileManager, -sizeof(transaction), FILE_SEEK_FROM_CURRENT) == true) {
-	//while (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == true) {
-	//	communicationPort_usb_string_send("-------------------------------------------", "", "");
-	//	numberOfbytesRead = fileManagement_readFromFile(fileManager, &transaction, sizeof(Transaction));
-	//	if (numberOfbytesRead == sizeof(Transaction)) {
-	//		ui_fueltransaction_display(&transaction);
-	//
-	//		timer_start(&timer);
-	//		while (!timer_isTimedOut(&timer)) {
-	//			keyPressedByUser = keyboard_getKey();
-	//			switch (keyPressedByUser) {
-	//			case KBD_ENTER:
-	//				memcpy(outputTransaction, &transaction, sizeof(transaction));
-	//				return true;
-	//			case KBD_CANCEL:
-	//				//This is for detecting out of from this function which transaction is not empty and cancelled by user
-	//				memcpy(outputTransaction, &transaction, sizeof(transaction));
-	//				return false;
-	//			case KEYUP://Next Record(Positive)....
-	//				//directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_FORWARD;
-	//				communicationPort_usb_string_send("KEYUP", "", "");
-	//				break;
-	//
-	//
-	//			case KEYDOWN://Previous Record(Negative)...
-	//				//directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-	//				communicationPort_usb_string_send("KEYDOWN", "", "");
-	//				break;
-	//			}
-	//			if (keyPressedByUser == KEYUP || keyPressedByUser == KEYDOWN) {
-	//				break;
-	//			}
-	//		}
-	//
-	//	}
-	//	else {
-	//		continue;
-	//	}
-	//
-	//	offset = fileManagement_getOffset(directionOfMoveInFile, sizeof(Transaction));
-	//	communicationPort_usb_int_sendAsDecimal("In while, directionOfMoveInFile: ", directionOfMoveInFile, ", ");
-	//	communicationPort_usb_int_sendAsDecimal("In while, offset: ", offset, ", ");
-	//
-	//	if (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == false) {
-	//		if (fileManagement_seekInFile(fileManager, fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_STOP, sizeof(Transaction)), FILE_SEEK_FROM_START) == true) {
-	//			directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_FORWARD;
-	//			offset = fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_FORWARD, sizeof(Transaction));
-	//			communicationPort_usb_int_sendAsDecimal("In if, directionOfMoveInFile: ", directionOfMoveInFile, "");
-	//			communicationPort_usb_int_sendAsDecimal("In if, offset: ", offset, "");
-	//			if (fileManagement_seekInFile(fileManager, fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_FORWARD, sizeof(Transaction)), FILE_SEEK_FROM_CURRENT) == true) {
-	//				continue;
-	//				communicationPort_usb_string_send("change direction", "", "");
-	//			}
-	//			else {
-	//				communicationPort_usb_string_send("not change direction", "", "");
-	//			}
-	//		} 
-	//		break;
-	//	}
-	//	communicationPort_usb_string_send("-------------------------------------------", "", "");
-	//}
-	//
-	//communicationPort_usb_string_send("out of while", "", "");
-
-
-
-
-
-
-
-
-
-
-	//=========================================================================================================
-
-
-
-traverseFromEndToBegin:
-;
-	{
-		if (!fileManagement_seekInFile(fileManager, fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_STOP, sizeof(Transaction)), FILE_SEEK_FROM_END)) {
-			fileManagement_closeFile(fileManager);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-			goto Cleanup;
-		}
-		directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-		offset = fileManagement_getOffset(directionOfMoveInFile, sizeof(Transaction));
-		while (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == true) {
-			numberOfbytesRead = fileManagement_readFromFile(fileManager, &transaction, sizeof(Transaction));
-			if (numberOfbytesRead == sizeof(Transaction)) {
-				ui_fueltransaction_display(&transaction);
-				timer_start(&timer);
-				while (!timer_isTimedOut(&timer)) {
-					keyPressedByUser = keyboard_getKey();
-					switch (keyPressedByUser) {
-					case KBD_ENTER:
-						memcpy(outputTransaction, &transaction, sizeof(transaction));
-						return true;
-					case KBD_CANCEL:
-						//This is for detecting out of from this function which transaction is not empty and cancelled by user
-						memcpy(outputTransaction, &transaction, sizeof(transaction));
-						return false;
-					case KEYUP://Next Record(Positive)....
-						directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_FORWARD;
-						goto traverseFromBeginToEnd;//goto keyUpOperationLable1;
-					case KEYDOWN://Previous Record(Negative)...
-						directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-						goto keyDownOperationLable1;
-					}
-					if (keyPressedByUser == KEYUP || keyPressedByUser == KEYDOWN) {
-						break;
-					}
-				}
-
-			}
-			else {
-				break;
-			}
-			//=====================================================================================================
-		//keyUpOperationLable1:;
-			offset = 0;
-			continue;
-			//=====================================================================================================
-		keyDownOperationLable1:;
-			offset = fileManagement_getOffset(directionOfMoveInFile, sizeof(Transaction));
-			if (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == false) {
-				continue;
-			}
-			continue;
-		}
-		goto traverseFromEndToBegin;
-
-	}
-
-traverseFromBeginToEnd:
-	;
-	{
-		if (!fileManagement_seekInFile(fileManager, fileManagement_getOffset(DIRECTION_OF_MOVE_IN_FILE_STOP, sizeof(Transaction)), FILE_SEEK_FROM_START)) {
-			fileManagement_closeFile(fileManager);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-			goto Cleanup;
-		}
-		directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_FORWARD;
-		offset = 0;
-		while (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == true) {
-			numberOfbytesRead = fileManagement_readFromFile(fileManager, &transaction, sizeof(Transaction));
-			if (numberOfbytesRead == sizeof(Transaction)) {
-				ui_fueltransaction_display(&transaction);
-				timer_start(&timer);
-				while (!timer_isTimedOut(&timer)) {
-					keyPressedByUser = keyboard_getKey();
-					switch (keyPressedByUser) {
-					case KBD_ENTER:
-						memcpy(outputTransaction, &transaction, sizeof(transaction));
-						return true;
-					case KBD_CANCEL:
-						//This is for detecting out of from this function which transaction is not empty and cancelled by user
-						memcpy(outputTransaction, &transaction, sizeof(transaction));
-						return false;
-					case KEYUP://Next Record(Positive)....
-						directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_FORWARD;
-						goto keyUpOperationLable2;
-					case KEYDOWN://Previous Record(Negative)...
-						directionOfMoveInFile = DIRECTION_OF_MOVE_IN_FILE_BACKWARD;
-						goto traverseFromEndToBegin;//goto keyDownOperationLable2;
-					}
-					if (keyPressedByUser == KEYUP || keyPressedByUser == KEYDOWN) {
-						break;
-					}
-				}
-			}
-			else {
-				break;
-			}
-			//=====================================================================================================
-		keyUpOperationLable2:;
-			offset = 0;
-			if (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == false) {
-				continue;
-			}
-			continue;
-			//=====================================================================================================
-		//keyDownOperationLable2:;
-			offset = fileManagement_getOffset(directionOfMoveInFile, sizeof(Transaction));
-			if (fileManagement_seekInFile(fileManager, offset, FILE_SEEK_FROM_CURRENT) == false) {
-				continue;
-			}
-			continue;
-		}
-		goto traverseFromBeginToEnd;
-	}
-	
-
-	//=====================================================================================================================
-
-	goto Cleanup;
-Cleanup:
-	fileManagement_closeFile(fileManager);
-	PrnInit();
-
-	return false;
-}
 
 
 // if nNumber = 0 then sDate & eDate is valid
@@ -2933,10 +2279,8 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 					nCounter[0]++;
 					switch (tran_info.cIsoMsgType) {
 					case isoSale:
-					case isoIsacoFinancial:
 					case isoSalewID:
 					case isoParmissSale:
-					case isoFuelFinancial:
 					case isoOilSale: //Put back
 					case isoGasSale:
 						nCounter[1]++;
@@ -3301,15 +2645,12 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 				nCounter[0]++;
 				switch (transaction.cIsoMsgType) {
 				case isoSale:
-				case isoIsacoFinancial:
 				case isoSalewID:
 				case isoParmissSale:
-				case isoFuelFinancial:
 				case isoSubsidy:
 				case isoOilSale: //Put back
 				case isoGasSale:
-					//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-				case isoIsacoVerify:
+					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				case isoTermeCardFinancial:
 				case isoKishLoverFirstMarketFinancial:
 				case isoKishLoverSecondMarketFinancial:
@@ -3345,15 +2686,12 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 				nCounter[0]++;
 				switch (transaction.cIsoMsgType) {
 				case isoSale:
-				case isoFuelFinancial:
-				case isoIsacoFinancial:
 				case isoSalewID:
 				case isoParmissSale:
 				case isoSubsidy:
 				case isoOilSale: //Put back
 				case isoGasSale:
-					//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-				case isoIsacoVerify:
+					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				case isoTermeCardFinancial:
 				case isoKishLoverFirstMarketFinancial:
 				case isoKishLoverSecondMarketFinancial:
@@ -3755,9 +3093,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	case isoSubsidy:
 	{
 		if (transaction->cIsoMsgType != isoParmissSale) {
-			if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE) {
-				strcpy(title, stringsResource_getStringContent(transaction->cIsoMsgType == isoSale ? IDS_MENU_CUSTOMER_PURCHASE : IDS_MENU2_CUSTOMER_PAYMENT_SERVICE));
-			}
+			if (0) {}
 			else {
 				strcpy(title, stringsResource_getStringContent(transaction->cIsoMsgType == isoSale ? IDS_MENU_CUSTOMER_PURCHASE : IDS_MENU2_CUSTOMER_SALEWID));
 			}
@@ -3778,9 +3114,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 				char tmpValue[31] = { 0 };
 
 				//TODO: If sale with Id is for Zanjan, saleId must not be displayed
-				if (transaction->cIsoMsgType == isoSalewID && projectOfPurchaseWithId.status == ALGORITHM_TYPE_IS_EXIST) {
-					;
-				}
+				if (0) {}
 				else {
 					memcpy(tmpValue, transaction->saleId, strlen(transaction->saleId));
 				}
@@ -3880,68 +3214,6 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	}
 	break;
 
-	case isoIsacoFinancial:
-	{
-		strcpy(title, stringsResource_getStringContent(IDS_SALE_ISACO));
-		screen_showStringOnCenter(line, title);
-		line++;
-
-		//Factor Number		
-		switch (screen_isColor()) {
-		case true:
-		{
-			int nSpaces = 0;
-			char tmpValue[16] = { 0 };
-
-			memcpy(tmpValue, transaction->isaco.factorNumber, strlen(transaction->isaco.factorNumber));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_ISACO_FACTOR_NUMBER));
-			int nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			int nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			int nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		break;
-		case false:
-			break;
-		}
-
-		//service Code
-		{
-			int nYes, nNo, nSpace;
-			int nSpaces = 0;
-			char tmpValue[16] = { 0 };
-
-			memcpy(tmpValue, transaction->isaco.serviceCode, strlen(transaction->isaco.serviceCode));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_ISACO_SERVICE_CODE));
-			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-	}
-	break;
-	case isoFuelFinancial:
-	{
-		strcpy(title, stringsResource_getStringContent(IDS_PURCHASE_FUEL));
-		screen_showStringOnCenter(line, title);
-		line++;
-	}
-	break;
-
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
 		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE));
@@ -3958,8 +3230,6 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	//3.auditNumber================================================================================================================
 	switch (transaction->cIsoMsgType) {
 	case isoBillPayment:
-	case isoIsacoFinancial:
-		break;
 	default:
 	{
 		switch (deviceModel) {
@@ -4002,7 +3272,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	}
 
 	//if (transaction->cIsoMsgType != isoBillPayment) {
-	//	if (transaction->cIsoMsgType != isoIsacoFinancial) {
+	//	if (transaction->cIsoMsgType != (-999)) {
 	//		switch (deviceModel) {
 	//		case DEVICE_MODEL_D210_COLOR:
 	//		case DEVICE_MODEL_S910_COLOR:
@@ -4045,7 +3315,6 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	case isoSubsidy:
 	case isoOilSale:
 	case isoGasSale:
-	case isoFuelFinancial:
 	case isoTermeCardFinancial:
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
@@ -4321,76 +3590,6 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 	case isoSalewID:
 	case isoParmissSale:
 
-	case isoFuelFinancial:
-	{
-		if (pTranInfo->cIsoMsgType != isoParmissSale) {
-			if (projectOfPurchaseWithId.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE)
-				strcpy(title, stringsResource_getStringContent(pTranInfo->cIsoMsgType == isoSale ? IDS_MENU_CUSTOMER_PURCHASE : IDS_MENU2_CUSTOMER_PAYMENT_SERVICE));
-			else
-				strcpy(title, stringsResource_getStringContent(pTranInfo->cIsoMsgType == isoSale ? IDS_MENU_CUSTOMER_PURCHASE : IDS_MENU2_CUSTOMER_SALEWID));
-		}
-		else {
-			strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE_PARMISS));
-		}
-		screen_showStringOnCenter(line, title);
-		line++;
-		if (pTranInfo->cIsoMsgType == isoSalewID) {
-
-			switch (screen_isColor()) {
-			case true:
-			{
-				int nYes, nNo, nSpace;
-				int nSpaces = 0;
-				char tmpValue[31] = { 0 };
-
-				//TODO: If sale with Id is for Zanjan, saleId must not be displayed
-				if (pTranInfo->cIsoMsgType == isoSalewID && projectOfPurchaseWithId.status == ALGORITHM_TYPE_IS_EXIST) {
-					;
-				}
-				else {
-					memcpy(tmpValue, pTranInfo->saleId, strlen(pTranInfo->saleId));
-				}
-
-				strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_SALEID_NUMBER));
-
-				if (strlen(tmpValue) <= 15) {
-					nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
-					nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
-					nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
-
-					while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
-						strcat(sTmp, "\x20");
-						nSpaces++;
-					}
-					strcat(sTmp, tmpValue);
-					screen_showStringOnCenter(line, sTmp);
-				}
-				else {
-					char tmpVal1[16] = { 0 };
-					char tmpVal2[16] = { 0 };
-
-					displayShowText(line, 1, sTmp);
-
-					strncpy(tmpVal1, tmpValue + 0, 15);
-					strncpy(tmpVal2, tmpValue + 15, 15);
-
-					screen_arabicFont_setAlign(AR_ALIGN_LEFT);
-					screen_arabicFont_displayStringAtCoordinate((unsigned char*)tmpVal1, 1 * screen_getCharacterWidth(), (line* screen_getRowHeight()) - (screen_getRowHeight() / 4));
-					screen_arabicFont_displayStringAtCoordinate((unsigned char*)tmpVal2,1 * screen_getCharacterWidth(), (line* screen_getRowHeight()) + (screen_getRowHeight() / 4));
-					screen_arabicFont_setAlign(AR_ALIGN_RIGHT);
-				}
-				//void displayShowText(int nLine, int nRow, const char* szText) {
-
-				line++;
-			}
-			break;
-			case false:
-				break;
-			}
-		}
-	}
-	break;
-
 	case isoBillPayment:
 	{
 		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_BILLPAYMENT));
@@ -4447,68 +3646,11 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 	}
 	break;
 	
-	case isoIsacoVerify:
-	case isoIsacoFinancial:
-	{
-		strcpy(title, stringsResource_getStringContent(IDS_SALE_ISACO));
-		screen_showStringOnCenter(line, title);
-		line++;
-
-		//Factor Number		
-		switch (screen_isColor()) {
-		case true:
-		{
-			int nYes, nNo, nSpace;
-			int nSpaces = 0;
-			char tmpValue[16] = { 0 };
-
-			memcpy(tmpValue, pTranInfo->isaco.factorNumber, strlen(pTranInfo->isaco.factorNumber));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_ISACO_FACTOR_NUMBER));
-			nYes = screen_arabicFont_getStringWidth((unsigned char *)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char *)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char *)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1)*nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-		break;
-		case false:
-			break;
-		}
-
-		//service Code
-		{
-			int nYes, nNo, nSpace;
-			int nSpaces = 0;
-			char tmpValue[16] = { 0 };
-
-			memcpy(tmpValue, pTranInfo->isaco.serviceCode, strlen(pTranInfo->isaco.serviceCode));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_ISACO_SERVICE_CODE));
-			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
-			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
-			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
-
-			while (nYes + nNo + (nSpaces + 1)*nSpace < nWidth) {
-				strcat(sTmp, "\x20");
-				nSpaces++;
-			}
-			strcat(sTmp, tmpValue);
-			screen_showStringOnCenter(line, sTmp);
-			line++;
-		}
-	}
-	break;
-
-	}
+}
 	//3.auditNumber----------------------------------------------------------------------------------------------------------------
 	if (pTranInfo->cIsoMsgType != isoBillPayment) {
-		if (pTranInfo->cIsoMsgType != isoIsacoFinancial) {
-			if (pTranInfo->cIsoMsgType != isoIsacoVerify) {
+		if (pTranInfo->cIsoMsgType != (-999)) {
+			if (pTranInfo->cIsoMsgType != (-999)) {
 				switch (deviceModel) {
 				case DEVICE_MODEL_D210_COLOR:
 				case DEVICE_MODEL_S910_COLOR:
@@ -4763,14 +3905,11 @@ void merchant_ShowTransactionColumn(unsigned char bByRef) {
 		if (ret == 2) {
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoFuelFinancial:
-			case isoIsacoFinancial:
 			case isoOilSale:
 			case isoGasSale:
 			case isoSalewID:
 			case isoParmissSale:
-				//this case has been added by Moslehi for getting report from 0220 successfull isoIsacoVerify
-			case isoIsacoVerify:
+				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 			case isoTermeCardFinancial:
 			case isoSubsidy:
 			case isoKishLoverFirstMarketFinancial:
@@ -5032,7 +4171,7 @@ void merchant_ChangeShowTransaction(int index) {
 		id = IDS_MENU_CUSTOMER_MOBILE_TOPUP;
 		break;
 	case 4:
-		if(projectOfPurchaseWithId.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE)
+		if (0)
 			id = IDS_MENU2_CUSTOMER_PAYMENT_SERVICE;
 		else
 			id = IDS_MENU2_CUSTOMER_SALEWID;
@@ -5177,7 +4316,6 @@ void merchant_ChangeShift(void) {
 			nCounter[0]++;
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
 				if (false == bCheck) {
@@ -5191,7 +4329,6 @@ void merchant_ChangeShift(void) {
 					common_AddAmounts_Report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoFuelFinancial:
 			case isoOilSale:
 			case isoGasSale:
 				nCounter[4]++;
@@ -5396,7 +4533,6 @@ void merchant_ResetCurrentShiftReport(void) {
 			nCounter[0]++;
 			switch (tran_info.cIsoMsgType) {
 			case isoSale:
-			case isoIsacoFinancial:
 			case isoSalewID:
 			case isoParmissSale:
 				if (false == bCheck) {
@@ -5410,7 +4546,6 @@ void merchant_ResetCurrentShiftReport(void) {
 					common_AddAmounts_Report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoFuelFinancial:
 			case isoOilSale:
 			case isoGasSale:
 				nCounter[4]++;
@@ -5500,7 +4635,7 @@ bool terminal_connectToTms(void) {
 			m_managementCenter.updateStatus = false;
 			terminal_saveManagement();
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_TMS_OPERATION_SUCCEEDED);
-			Reboot();
+			pal_system_reboot();
 		}
 		else if (!uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_TMS_OPERATION_FAILED, IDS_TRYAGAIN)) {
 			break;
@@ -5526,7 +4661,7 @@ bool terminal_connectToTmsAndDownloadingAndInstalling(void) {
 			terminal_saveManagement();
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_TMS_OPERATION_SUCCEEDED);
 			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
-			Reboot();
+			pal_system_reboot();
 			break;
 
 		case TMS_RESULT_USER_CANCELED:
@@ -5642,7 +4777,7 @@ int merchant_ChangeConnectionType(int ids) {
 			terminalConfig_saveFile();
 			m_ForceDisconnect = true;
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED1, ids, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED2);
-			Reboot();//PowerOff();
+			pal_system_reboot();//PowerOff();
 		}
 		else {
 			return ret;
@@ -5963,76 +5098,7 @@ char* pv_readParam2(char* p, char* buffer) {
 
 
 //=============================================================================================================
-bool terminal_parseAdditionalData() {
-	//=============================================================================================================================
-	char algorithmType[10];
-	char algorithmData[100] = { 0 };
-	//=============================================================================================================================
-	{
-		char* algorithmTypeString;
-		char algorithmDataString[100] = { 0 };
-		algorithmTypeString = pv_readParam3(terminalConfig.additionalData, 0, algorithmDataString, '|');
-		strcpy(algorithmType, algorithmTypeString);
-		//=========================================================================================================================
-		algorithmTypeString = pv_readParam3(terminalConfig.additionalData, 1, algorithmDataString, '|');
-		strcpy(algorithmData, algorithmDataString);
-	}
-	//=============================================================================================================================
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING	
-	LOG_DBG(LOG_MOD_TERMINAL, "terminal_parseAdditionalData() terminalConfig.additionalData: %s", (const char*)(terminalConfig.additionalData));
-	LOG_DBG(LOG_MOD_TERMINAL, "terminal_parseAdditionalData() algorithmType: %s", (const char*)(algorithmType));
-	LOG_DBG(LOG_MOD_TERMINAL, "terminal_parseAdditionalData() algorithmData: %s", (const char*)(algorithmData));
-#endif
-	//=============================================================================================================================
-	terminalConfig_deleteAllProjects();
-	//=============================================================================================================================
-	if (strcmp(algorithmType, PROJECT_FIXED_AMOUNT_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_fixedAmount_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_SPECIAL_SERVICES_ISACO_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_isaco_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_PURCHASE_WITH_ID_WITHOUT_PRINTING_PURCHASE_ID_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_purchaseWithId_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_NOOR_INSTITUTE_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_noorInstitute_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_BAKERY_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_bakery_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_FUEL_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_fuel_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_MAHAN_PURCHASE_WITH_ID_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_mahanPurchaseWithId_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_SOBHAN_PURCHASE_WITH_ID_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_sobhanPurchaseWithId_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_PURCHASE_WTIH_CONSTANT_LENGTH_ID_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_purchaseWithConstantLengthId_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_TERME_CARD_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_termeCard_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_PAYMENT_SERVICE_PURCHASE_WTIH_ID_ALGORITHM_TYPE_VALUE) == 0) {
-		return project_paymentService_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_SUBSIDY_ALGORTIHM_TYPE_VALUE) == 0) {
-		return project_subsidy_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_JAHAD_KALA_ALGORTIHM_TYPE_VALUE) == 0) {
-		return project_jahadKala_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_KISH_LOVER_FIRST_MARKET_ALGORTIHM_TYPE_VALUE) == 0) {
-		return project_kishLoverFirstMarket_parse();
-	}
-	if (strcmp(algorithmType, PROJECT_KISH_LOVER_SECOND_MARKET_ALGORTIHM_TYPE_VALUE) == 0) {
-		return project_kishLoverSecondMarket_parse();
-	}
-	return true;
-}
+bool terminal_parseAdditionalData(void) { return true; }
 //=========================================================================================================================
 
 void terminal_eraseAllServicesAndTransactions(void) {
@@ -6079,9 +5145,6 @@ void terminal_eraseAllServicesAndTransactions(void) {
 	//=========================================================================================================
 	//terminalConfig_resetPosId();
 	//=========================================================================================================
-	project_sharing_delete();
-	project_charity_delete();
-	terminalConfig_deleteAllProjects();
 	//=========================================================================================================
 	terminal_shifts_reset(false, terminalConfig_getMainTerminalId());
 	if ((terminalConfig_getSubLengthBusinessId() > 0)) {
@@ -6316,7 +5379,6 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 	//Today on 1400/07/14, this field must not be recieved from Switch, because of this field is for user and must be
 	//recieved from user, only saving place is in merchant struct. If terminal has no config, this field get garbage value
 	//and for 1st time show garbage, therefore it must be set to 0 here.
-	memset(terminalConfig.businessSetting.fuelStationSetting.nozzleNumber, 0, sizeof(terminalConfig.businessSetting.fuelStationSetting.nozzleNumber));
 	//=====================================================================================================================
 	if (*pbMerchantChanged) {
 		changed = true; //not currently used
@@ -6654,61 +5716,8 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.configUpdateDateTime: %s", terminalConfig.configUpdateDateTime);
 				//----------------------------------------------------------------------------------------------------------
 				//change for nikookari managment
-				memset(projectOfCharity, 0, sizeof(ProjectOfCharity) * 5);
-				if (p) {// go for charity menu items
-					int nIdx;
-					int nCharities;
-					p = pv_readParam2(p, tmpVer);
-					nCharities = atoi(tmpVer);
-
-					for (nIdx = 0; nIdx < nCharities; nIdx++) {
-						int nIdx2;
-						LOG_MARK(LOG_MOD_MGMT);
-						if (!p) {
-							LOG_MARK(LOG_MOD_MGMT);
-							return false;
-						}
-						p = pv_readParam2(p, tmpVer);
-						hex2bin(projectOfCharity[nIdx].uName, tmpVer, strlen(tmpVer) / 2);
-						//DEBUG((char *)charity[nIdx].uName);
-						if (!p) {
-							LOG_MARK(LOG_MOD_MGMT);
-							return false;
-						}
-						p = pv_readParam2(p, tmpVer);
-						projectOfCharity[nIdx].cCharity = atoi(tmpVer);
-						for (nIdx2 = 0; nIdx2 < projectOfCharity[nIdx].cCharity; nIdx2++) {
-							if (!p) {
-								LOG_MARK(LOG_MOD_MGMT);
-								return false;
-							}
-							p = pv_readParam2(p, tmpVer);
-							hex2bin(projectOfCharity[nIdx].c[nIdx2].uName, tmpVer, strlen(tmpVer) / 2);
-							if (!p) {
-								LOG_MARK(LOG_MOD_MGMT);
-								return false;
-							}
-							p = pv_readParam2(p, tmpVer);
-							strcpy(projectOfCharity[nIdx].c[nIdx2].szTerminalID, tmpVer);
-							if (!p) {
-								LOG_MARK(LOG_MOD_MGMT);
-								return false;
-							}
-							p = pv_readParam2(p, tmpVer);
-							strcpy(projectOfCharity[nIdx].c[nIdx2].szMerchantID, tmpVer);
-							if (!p) {
-								LOG_MARK(LOG_MOD_MGMT);
-								return false;
-							}
-							p = pv_readParam2(p, tmpVer);
-							strcpy(projectOfCharity[nIdx].c[nIdx2].szDefAmount, tmpVer);
-							LOG_MARK(LOG_MOD_MGMT);
-						}
-						LOG_MARK(LOG_MOD_MGMT);
-					}
-				}
+				if (0) {}
 				LOG_MARK(LOG_MOD_MGMT);
-				project_charity_saveFile();
 				LOG_MARK(LOG_MOD_MGMT);
 			}
 			//----------------------------------------------------------------------------------------------------------
@@ -7983,7 +6992,6 @@ bool merchant_LoadCurrentShift(const char* szTerminalID) {//terminalConfig_loadS
 		strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfBillTransactions, "000000000000");
 		strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfChargeTransactions, "000000000000");
 		strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfPurchaseTransactions, "000000000000");
-		strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfFuelTransactions, "000000000000");
 
 		if (0 != (fs = fileManagement_createFile((char *)terminalConfig_getMerchantShiftsFileName(szTerminalID)))) {
 			fileManagement_writeInFile(fs, terminalConfig_getMerchantCurrentShift(szTerminalID), nShiftSize);
@@ -8369,7 +7377,6 @@ bool merchant_ResetCurrentShift(const char* szTerminalID) {
 	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfBillTransactions, "000000000000");
 	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfChargeTransactions, "000000000000");
 	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfPurchaseTransactions, "000000000000");
-	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfFuelTransactions, "000000000000");
 
 	if (terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber == 0) {
 		fileManagement_deleteFileByName((char *)terminalConfig_getMerchantShiftsFileName(szTerminalID));
@@ -8405,7 +7412,6 @@ bool merchant_AddNewShift(const char* szTerminalID) {
 	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfBillTransactions, "000000000000");
 	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfChargeTransactions, "000000000000");
 	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfPurchaseTransactions, "000000000000");
-	strcpy(terminalConfig_getMerchantCurrentShift(szTerminalID)->amountOfFuelTransactions, "000000000000");
 
 	if (terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber == 0) {
 		fileManagement_deleteFileByName((char *)terminalConfig_getMerchantShiftsFileName(szTerminalID));
@@ -8426,7 +7432,6 @@ void merchant_AddTrans2Shift(const Transaction* pTrans) {
 	switch (pTrans->cIsoMsgType) {
 	case isoSale:
 	case isoSubsidy:
-	case isoIsacoFinancial:
 	case isoSalewID:
 	case isoParmissSale:
 	case isoTermeCardFinancial:
@@ -8435,11 +7440,8 @@ void merchant_AddTrans2Shift(const Transaction* pTrans) {
 		terminalConfig_getMerchantCurrentShift(pTrans->terminalId)->numberOfPurchaseTransactions++;
 		common_AddAmounts(pTrans->amount, terminalConfig_getMerchantCurrentShift(pTrans->terminalId)->amountOfPurchaseTransactions, terminalConfig_getMerchantCurrentShift(pTrans->terminalId)->amountOfPurchaseTransactions);
 		break;
-	case isoFuelFinancial:
 	case isoOilSale:
 	case isoGasSale:
-		terminalConfig_getMerchantCurrentShift(pTrans->terminalId)->numberOfFuelTransactions++;
-		common_AddAmounts(pTrans->amount, terminalConfig_getMerchantCurrentShift(pTrans->terminalId)->amountOfFuelTransactions, terminalConfig_getMerchantCurrentShift(pTrans->terminalId)->amountOfFuelTransactions);
 			break;
 	case isoNormalCharge:
 	case isoDirectCharge:
@@ -8489,7 +7491,6 @@ void terminal_shifts_reset(bool bWrnng, const char* terminalID) {
 			strcpy(terminalConfig_getMerchantCurrentShift(terminalID)->amountOfBillTransactions, "000000000000");
 			strcpy(terminalConfig_getMerchantCurrentShift(terminalID)->amountOfChargeTransactions, "000000000000");
 			strcpy(terminalConfig_getMerchantCurrentShift(terminalID)->amountOfPurchaseTransactions, "000000000000");
-			strcpy(terminalConfig_getMerchantCurrentShift(terminalID)->amountOfFuelTransactions, "000000000000");
 
 			fileManagement = fileManagement_createFile((char*)terminalConfig_getMerchantShiftsFileName(terminalID));
 			fileManagement_writeInFile(fileManagement, terminalConfig_getMerchantCurrentShift(terminalID), sizeof(Shift));
@@ -8677,7 +7678,7 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 			//=====================================================================================================================
 			switch (transaction.cIsoMsgType) {
 			case isoSale:
-			//case isoIsacoFinancial:
+			//case (-999):
 			case isoSalewID:
 			case isoParmissSale:
 			//case isoNormalCharge:
@@ -8772,7 +7773,7 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 			//=====================================================================================================================
 			switch (transaction.cIsoMsgType) {
 			case isoSale:
-				//case isoIsacoFinancial:
+				//case (-999):
 			case isoSalewID:
 			case isoParmissSale:
 			//case isoNormalCharge:
@@ -9002,7 +8003,7 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				switch (transaction.cIsoMsgType) {
 				case isoSale:
 				case isoEmvFinancial:
-					//case isoIsacoFinancial:
+					//case (-999):
 				case isoSalewID:
 				case isoParmissSale:
 					//case isoNormalCharge:
@@ -9081,7 +8082,7 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				switch (transaction.cIsoMsgType) {
 				case isoSale:
 				case isoEmvFinancial:
-					//case isoIsacoFinancial:
+					//case (-999):
 				case isoSalewID:
 				case isoParmissSale:
 					//case isoNormalCharge:
@@ -9141,7 +8142,6 @@ void terminal_confirmationOfFinancial_send(Transaction* inputFinancialTransactio
 	case isoSale:
 	case isoSalewID:
 	case isoParmissSale:
-	case isoIsacoFinancial:
 	case isoSubsidy:
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
@@ -9225,7 +8225,7 @@ unsigned char unsignedChar_convertFromBcdToInteger(unsigned char input) {
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 void terminal_getDateTime(DateTime* outputDateTime) {
-	unsigned char arDate[7] = { 0 };
+	uint8_t arDate[7] = { 0 };
 	pal_clock_read_bcd(arDate);
 	dateTime_setYear(outputDateTime, unsignedChar_convertFromBcdToInteger(arDate[0]) + 2000);
 	dateTime_setMonth(outputDateTime, unsignedChar_convertFromBcdToInteger(arDate[1]));
@@ -9271,7 +8271,7 @@ int terminal_piccDetector() {
 			LOG_DBG(LOG_MOD_TERMINAL, "piccReader: %02X", (unsigned int)(unsigned char)(result));
 			if (result == PICC_RESPONSE_SUCCESSFULLY_DETECTED) {
 				screen_clear();
-				Beep();
+				pal_system_beep();
 				screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_PICC_DETECTED));
 				//for delying
 				ui_getConfirmFromUser(time);

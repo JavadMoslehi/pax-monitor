@@ -1,4 +1,5 @@
 #include "UI.h"
+#include "pal/pal_system.h"
 #include "pal/pal_timer.h"
 
 extern TAuth_Data gsAuth_Data;
@@ -1168,22 +1169,7 @@ bool ui_GetVolum(char* pVolum, int in_Type) {
 bool ui_GetAmount(char* pAmount, bool isMarket) {
 	char szAmount[12 + 1] = { 0 };
 	int nL = 0;
-	if ((isMarket == true) && (terminalConfig.reserved[17] == 0x03) && (projectOfFixedAmounts.count >= 1)) {//FixAmount
-		int len = 0;
-		menu_fixedAmount();
-		if (fixedOtherAmount) {
-			goto getAmount;
-		}
-		else {
-			len = strlen(fixedAmount);
-			strcpy(pAmount, "000000000000");
-			if (len > 0) {
-				memcpy(pAmount + (12 - len), fixedAmount, len);
-				return true;
-			}
-			return false;
-		}
-	}
+	if (0) {}
 	else {
 
 	getAmount:
@@ -1729,173 +1715,6 @@ static bool ui_GetNumber_LegacyUnused(char* buffer, int nMaxLength, int nLine, i
 	return false;
 }
 
-bool ui_getNumberWtihConstantLengthId(char* buffer, int nMaxLength, int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty) {
-	int nLength;
-	char keyPressedByUser;
-	char szDisplayNumber[20] = { 0 };
-	char szDisplayNumber2[20] = { 0 };
-	char szSpace[20];
-	int nLastDisplayLength = 0, nLastDisplayLength2 = 0, nDisplayLength, nDisplayLength2;
-	Timer timer;
-	char buffer2[50] = { 0 };
-
-
-	timer_setTimerNumber(&timer, 0);
-	timer_setTimeOut(&timer, 20 SECONDS);
-	timer_start(&timer);
-
-
-	memset(szSpace, ' ', sizeof(szSpace));
-
-	screen_clearLine(nLine);
-	while (!timer_isTimedOut(&timer)) {
-		nLength = strlen(buffer);
-		if (bGroupNumber) {
-			if (nLength > 18)
-				common_ThousandsGroup(buffer2, szDisplayNumber2);
-			else
-				common_ThousandsGroup(buffer, szDisplayNumber);
-		}
-		else {
-			if (nLength > 18)
-				strcpy(szDisplayNumber2, buffer2);
-			else
-				strcpy(szDisplayNumber, buffer);
-		}
-
-		nDisplayLength = strlen(szDisplayNumber);
-		nDisplayLength2 = strlen(szDisplayNumber2);
-
-		if (nLastDisplayLength > nDisplayLength) {
-			strncat(szDisplayNumber, szSpace, nLastDisplayLength - nDisplayLength);
-		}
-		if (nLastDisplayLength2 > nDisplayLength2) {
-			strncat(szDisplayNumber2, szSpace, nLastDisplayLength2 - nDisplayLength2);
-		}
-
-		if (nLength > 18) {
-			displayGetTextCenter(nLine, szDisplayNumber);
-			displayGetTextCenter(nLine + 1, szDisplayNumber2);
-		}
-		else {
-			displayGetTextCenter(nLine, szDisplayNumber);
-			displayGetTextCenter(nLine + 1, "");
-		}
-
-		nLastDisplayLength = nDisplayLength;
-		nLastDisplayLength2 = nDisplayLength2;
-
-		while (!(keyPressedByUser = keyboard_getKey())) {
-			if (timer_isTimedOut(&timer)) {
-				return false;
-			}
-			timer_createDelay(100);
-			continue;
-		}
-
-		timer_start(&timer);
-
-		if (strcmp(buffer, "_") == 0)
-			buffer[0] = ' ';
-
-		switch (keyPressedByUser) {
-		case KBD_KEY0:
-			if (bNoFirstZero && (nLength == 0)) {
-				break;
-			}
-		case KBD_KEY1:
-		case KBD_KEY2:
-		case KBD_KEY3:
-		case KBD_KEY4:
-		case KBD_KEY5:
-		case KBD_KEY6:
-		case KBD_KEY7:
-		case KBD_KEY8:
-		case KBD_KEY9:
-			if (nLength < nMaxLength) {
-				if (bGetDot == 0x01) {
-					int len = strlen(buffer);
-					char* p = strrchr(buffer, '.');
-					if (!p) {
-						if (len >= 3) {
-							buffer[len] = '.';
-							buffer[len + 1] = '\0';
-							nLength++;
-						}
-					}
-					else if (len - (p + 1 - buffer) >= 3) {
-						buffer[len] = '.';
-						buffer[len + 1] = '\0';
-						nLength++;
-					}
-				}
-				buffer[nLength] = keyPressedByUser - KBD_KEY0 + '0';
-				buffer[nLength + 1] = '\0';
-
-				if (nLength >= 18) {
-					buffer2[nLength - 18] = keyPressedByUser - KBD_KEY0 + '0';
-					buffer2[nLength - 17] = '\0';
-				}
-			}
-			break;
-		case KBD_UP:
-		case KBD_DOWN:
-			if (bGetDot) {
-				if (nLength < nMaxLength) {
-					buffer[nLength] = ((bGetDot == 0x01) ? '.' : ',');
-					buffer[nLength + 1] = '\0';
-				}
-			}
-			break;
-		case KBD_KEY00:
-			if (nLength < nMaxLength - 1) {
-				buffer[nLength] = '0';
-				buffer[nLength + 1] = '0';
-				buffer[nLength + 2] = '\0';
-			}
-			break;
-		case KBD_CLEAR:
-			if (nLength > 0) {
-				buffer[nLength - 1] = '\0';
-
-				if (nLength > 18) {
-					buffer2[nLength - 19] = '\0';
-				}
-			}
-			break;
-		case KBD_CANCEL:
-			return false;
-		case KBD_ENTER:
-			if (nLength > 0 || bNotEmpty == false) {
-				//=====================================================================================================
-				if (projectOfPurchaseWtihConstantLengthId.status == ALGORITHM_TYPE_IS_EXIST) {
-					if (nLength == projectOfPurchaseWtihConstantLengthId.lengthOfId) {
-						return true;
-					}
-					else {
-						;
-					}
-				}
-				//=====================================================================================================
-				else if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST) {
-					if (nLength == nMaxLength) {
-						return true;
-					}
-					else {
-						;
-					}
-				}
-				//=====================================================================================================
-				else {
-					return true;
-				}
-				//=====================================================================================================
-			}
-			break;
-		}
-	}
-	return false;
-}
 bool ui_DisplayNumberWithoutEditable(char* buffer, int nMaxLength, int nLine, bool bGetDot, bool bGroupNumber, bool bNoFirstZero, bool bNotEmpty) {
 	int nLength;
 	char keyPressedByUser;
@@ -2179,7 +1998,7 @@ bool ui_ShowTransactionError2(Transaction* trans, int bPrint) {
 	case isoOilEstelam:
 	case isoGasMenu:
 	case isoGasSale:
-		nMessage = msg_GetErrorMessage_Fuel(nError);
+		nMessage = msg_GetErrorMessage2(nError);
 		if (nMessage == IDS_TRAN_ERR_UNKNOWN_ERR) {
 			nMessage = msg_GetErrorMessage2(nError);
 		}
@@ -2232,7 +2051,7 @@ bool ui_showTransactionErrorWithTimeout(Transaction* thisTransaction, bool print
 	case isoOilEstelam:
 	case isoGasMenu:
 	case isoGasSale:
-		nMessage = msg_GetErrorMessage_Fuel(nError);
+		nMessage = msg_GetErrorMessage2(nError);
 		if (nMessage == IDS_TRAN_ERR_UNKNOWN_ERR) {
 			nMessage = msg_GetErrorMessage2(nError);
 		}
@@ -2617,63 +2436,15 @@ bool ui_GetSaleID(char* buffer) {
 		return false;
 	}
 	//==================================================================================================================
-	if (projectOfSobhanSaleId.status == ALGORITHM_TYPE_IS_EXIST) {
-		if (projectOfSobhanSaleId.value == ALGORITHM_TYPE_FOR_SOBHAN) {
-			bool result = ui_GetNumber(buffer, 30, ln, false, false, false, true);
-			if (result == 0) {
-				return false;
-			}
-			else {
-				if (project_sobhanPurchaseWithId_checkDigit(buffer) == true) {
-					return true;
-				}
-				else {
-					uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_WRONG_NATIONAL_CODE);
-					//return false;
-
-
-
-
-					{
-						screen_clear();
-						memset(buffer, 0, strlen(buffer));
-						showMessageBox(IDS_CAUTION, IDS_ENTER_SALEID, NULL, UNKHOWN, NULL);
-						bool result = ui_GetNumber(buffer, 30, ln, false, false, false, true);
-						if (result == 0) {
-							return false;
-						}
-						else {
-							if (project_sobhanPurchaseWithId_checkDigit(buffer) == true) {
-								return true;
-							}
-							else {
-								uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_WRONG_NATIONAL_CODE);
-								return false;
-							}
-						}
-					}
-				}
-			}
-		}
-	}
+	if (0) {}
 	//=============================================================================================
-	if (projectOfMahanSaleId.status == ALGORITHM_TYPE_IS_EXIST) {
-		strcpy(buffer, projectOfMahanSaleId.saleId);
-		bool result = ui_DisplayNumberWithoutEditable(buffer, 30, ln, false, false, false, true);
-		return result;
-	}
+	if (0) {}
 	//=============================================================================================
-	if (projectOfPurchaseWithId.status == ALGORITHM_TYPE_IS_EXIST) {
-		return ui_GetNumber(buffer, 30, ln, false, false, false, true);
-	}
+	if (0) {}
 	//=============================================================================================
-	if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST) {
-		return ui_getNumberWtihConstantLengthId(buffer, 10, ln, false, false, false, true);
-	}
+	if (0) {}
 	//=============================================================================================
-	if (projectOfPurchaseWtihConstantLengthId.status == ALGORITHM_TYPE_IS_EXIST) {
-		return ui_getNumberWtihConstantLengthId(buffer, projectOfPurchaseWtihConstantLengthId.lengthOfId, ln, false, false, false, true);
-	}
+	if (0) {}
 	else {
 		return ui_GetNumber(buffer, 30, ln, false, false, false, true);
 	}
@@ -2695,41 +2466,6 @@ bool ui_GetBillID(char* buffer) {
 		//CheckBillID = common_CheckBillID(buffer);
 	//CheckBillID = true;	// No Checking Bill ID
 	if (CheckBillID) {
-		return true;
-	}
-	else {
-		char c;
-
-		screen_clear();
-		screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_MENU_CUSTOMER_BILLPAYMENT_BILLID_NOK1));
-		screen_showStringOnCenter(2, stringsResource_getStringContent(IDS_MENU_CUSTOMER_BILLPAYMENT_BILLID_NOK2));
-
-		keyboard_clearBuffer();
-		timer_start(&menuTimer);
-
-		while (!(c = keyboard_getKey())) {
-			if (timer_isTimedOut(&menuTimer))
-				break;
-			timer_createDelay(100);
-		}
-		return false;
-	}
-}
-bool ui_getReferenceNumberForIsaco(char* outputReferenceNumber) {
-	bool checkReferenceNumber = false;
-
-	int ln = (screen_isColor() == true) ? 3 : 2;
-	screen_clear();
-	showMessageBox(IDS_MENU_ISACO_PURCHASE_INQUIERY, IDS_REFERENCE_NUMBER, NULL, UNKHOWN, NULL);
-	if (!ui_GetNumber(outputReferenceNumber, 12, ln, false, false, false, true)) {
-		return false;
-	}
-
-	//	common_PadLeft(buffer, 13, '0');
-	//	common_trimLeft(buffer, '0');
-	//CheckBillID = common_CheckBillID(buffer);
-	checkReferenceNumber = true;	// No Checking Bill ID
-	if (checkReferenceNumber) {
 		return true;
 	}
 	else {
@@ -2944,61 +2680,6 @@ bool ui_ShowBillDetails(char* bufferID, char* bufferAmount) {
 		//screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_CAUTION));
 		//dmgShowImage(Question_Image, 0, 0, 0, 0);
 		//screen_arabicFont_setReverseMode(0, 0);
-		break;
-	}
-
-
-
-
-	keyboard_clearBuffer();
-	timer_start(&menuTimer);
-	while (!timer_isTimedOut(&menuTimer)) {
-		switch (keyboard_getKey()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_createDelay(100);
-	}
-	return false;
-}
-bool ui_showIsacoInquiryDetails(char* factorId, char* amount) {
-	char buffer[64];
-	char szAmount[13] = { 0 };
-	char buff2[32] = { 0 };
-	int messageFeild = 0;
-	char* p = amount;
-
-	screen_clear();
-	//   screen_showStringOnCenter(0, stringsResource_getStringContent(messageFeild));
-
-	while (*p == '0') {
-		p++;
-	}
-	strcpy(buffer, *p ? p : "0");
-	common_ThousandsGroup(buffer, buff2);
-	sprintf(buffer, "%s %s ", stringsResource_getStringContent(IDS_CUSTOMER_BILLPAYMENT_AMOUNT), buff2);
-
-	//sprintf(buffer, "%s %s ", stringsResource_getStringContent(IDS_CUSTOMER_BILLPAYMENT_AMOUNT), *p ? p : "0");
-	strcat(buffer, stringsResource_getStringContent(IDS_RIAL));
-	showMessageBox(IDS_ISACO_PAYMENT, 0, NULL, UNKHOWN, NULL);
-	ui_ShowTextWithAlignment(2, ALIGN_CENTER, buffer);
-	ui_ShowTextWithAlignment(3, ALIGN_CENTER, stringsResource_getStringContent(IDS_CUSTOMER_BILLPAYMENT_AGREE));
-
-
-
-
-
-	switch (screen_isColor()) {
-	case true:
-		bmp_DrawBgImage(0, 0, "Question.jpg");
-		break;
-	case false:
-		screen_arabicFont_setReverseMode(1, 1);
-		screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_CAUTION));
-		dmgShowImage(Question_Image, 0, 0, 0, 0);
-		screen_arabicFont_setReverseMode(0, 0);
 		break;
 	}
 
@@ -5302,7 +4983,7 @@ void ui_ShowAbout() {
 		}
 
 		{
-			ReadSN((uchar*)sn);
+			pal_system_read_sn((uchar*)sn);
 			memset(buffer, 0x00, sizeof(buffer));
 			strcpy(buffer, "Serial:");
 			strcat(buffer, sn);
@@ -5364,7 +5045,7 @@ void ui_ShowAbout() {
 			displayShowText(2, 0, _TempVer);
 		}
 
-		ReadSN((unsigned char*)sn);
+		pal_system_read_sn((unsigned char*)sn);
 		memset(buffer, 0x00, sizeof(buffer));
 		strcpy(buffer, "Serial:");
 		strcat(buffer, sn);
@@ -5784,46 +5465,7 @@ bool ui_Customer_QR_GetInvoiceNumber(char *_InvoiceNumber) {
 		return false;
 }
 //=================================================================================================================
-bool ui_Customer_fuelStation_getNozzleNumber() {
-	char userNozzleNumber[16 + 1] = { 0 };	
-	strcpy(terminalConfig.businessSetting.fuelStationSetting.nozzleNumber, projectOfFuel.nozzleNumber);
-	char* p = terminalConfig.businessSetting.fuelStationSetting.nozzleNumber;
-
-
-
-	int ln = (screen_isColor() == true) ? 3 : 2;
-	strcpy(userNozzleNumber, p);
-	screen_clear();
-	//showMessageBox(IDS_NAZEL_NUMBER, 0, NULL, UNKHOWN, NULL);
-	showMessageBox(IDS_REPORT_FUEL_NOZZLE_NUMBER, 0, NULL, UNKHOWN, NULL);
-	if (ui_GetNumber(userNozzleNumber, 16, ln, 0x02, false, false, true)) {
-		strcpy(p, userNozzleNumber);
-
-
-
-		return true;
-	}
-	else {
-		return false;
-	}
-}
 //=============================================================================================================
-bool ui_Customer_fuel_getNozzleNumber() {
-	char szData[16 + 1] = { 0 };
-	char* p = projectOfFuel.nozzleNumber;
-
-	int ln = (screen_isColor() == true) ? 3 : 2;
-	strcpy(szData, p);
-	screen_clear();
-	showMessageBox(IDS_NAZEL_NUMBER, 0, NULL, UNKHOWN, NULL);
-	if (ui_GetNumber(szData, 16, ln, 0x02, false, false, true)) {
-		strcpy(p, szData);
-		return true;
-	}
-	else {
-		return false;
-	}
-}
 //=============================================================================================================
 
 bool ui_netSetting_hdlc_changeTelNumber(int index) {
@@ -6601,100 +6243,6 @@ bool ui_businessSetting_turningRatings_enable(void) {
 
 			return true;
 		}
-		case KBD_CANCEL:
-			return false;
-		}
-	}
-	return false;
-}
-bool ui_businessSetting_fuelStation_enable(void) {
-	char buffer1[32] = { 0 };
-	char buffer2[32] = { 0 };
-	int lineSelect = 0;
-	char keyPressedByUser;
-
-	screen_clear();
-	showMessageBox(IDS_ENABLE_PETROL_STATION, 0, NULL, UNKHOWN, NULL);
-	//==================================================================================================================
-	sprintf(buffer1, "%d - %s", 1, stringsResource_getStringContent(IDS_DISABLE));
-	if (terminalConfig.businessSetting.fuelStationSetting.status == false) {
-		lineSelect = 2;
-		displayShowTextHightlight(2, 0, buffer1);
-	}
-	else {
-		displayShowText(2, 0, buffer1);
-	}
-	//==================================================================================================================
-	sprintf(buffer2, "%d - %s", 2, stringsResource_getStringContent(IDS_ENABLE));
-	if (terminalConfig.businessSetting.fuelStationSetting.status == true) {
-		lineSelect = 3;
-		displayShowTextHightlight(3, 0, buffer2);
-	}
-	else {
-		displayShowText(3, 0, buffer2);
-	}
-	//==================================================================================================================
-
-	keyboard_clearBuffer();
-	timer_start(&menuTimer);
-	while (!timer_isTimedOut(&menuTimer)) {
-		if (!(keyPressedByUser = keyboard_getKey())) {
-			timer_createDelay(100);
-			continue;
-		}
-		timer_start(&menuTimer);
-
-
-		switch (keyPressedByUser) {
-		case KBD_KEY1:
-			terminalConfig.businessSetting.fuelStationSetting.status = false;
-			return true;
-
-		case KBD_KEY2:
-			switch (terminalConfig.businessSetting.fuelStationSetting.status) {
-			case true:
-				break;
-			case false:
-				terminalConfig.businessSetting.fuelStationSetting.status = true;
-				break;
-			}
-			return true;
-
-		case KBD_DOWN:
-		{
-			screen_clear();
-			showMessageBox(IDS_ENABLE_PETROL_STATION, 0, NULL, UNKHOWN, NULL);
-
-			displayShowText(2, 0, buffer1);
-			displayShowTextHightlight(3, 0, buffer2);
-
-			lineSelect = 3;
-		}
-		break;
-
-		case KBD_UP:
-		{
-			screen_clear();
-			showMessageBox(IDS_ENABLE_PETROL_STATION, 0, NULL, UNKHOWN, NULL);
-
-			displayShowTextHightlight(2, 0, buffer1);
-			displayShowText(3, 0, buffer2);
-
-			lineSelect = 2;
-		}
-		break;
-
-		case KBD_ENTER:
-		{
-			if (lineSelect == 2) {
-				terminalConfig.businessSetting.fuelStationSetting.status = false;
-			}
-			else if (lineSelect == 3) {
-				terminalConfig.businessSetting.fuelStationSetting.status = true;
-			}
-			return true;
-		}
-
 		case KBD_CANCEL:
 			return false;
 		}
@@ -7754,8 +7302,6 @@ bool ui_isFinishedGetBusinessIdByUser(char* outputTerminalId, char* outputMercha
 	case 0x03:
 		//strcpy(szTerminalID, _AGHSAT_TERMID);
 		//strcpy(szMerchantID, _AGHSAT_MERCHID);
-		strcpy(outputTerminalId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
-		strcpy(outputMerchantId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 9, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 10, outputMerchantId: %s", (const char*)(outputMerchantId));
@@ -7852,277 +7398,11 @@ bool ui_getMerchantIdAndTerminalIdFromUser(char* outputTerminalId, char* outputM
 }
 
 
-void ui_fuelStationRecord_display(FuelStationRecord *fuelStationRecord, int fuelStationRecordNumber, int totalFuelStationRecords) {
-	char szTemp[32];
-	char szTemp2[16 + 1];
-
-
-
-
-
-	//-----------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		screen_clear();
-		CLcdBgDrawImg(0, 0, "Print_Next_Prior.jpg");
-		break;
-	case false:
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------
-	//memset(szTemp, 0, sizeof(szTemp));
-	//sprintf(szTemp, ")%d/%d(", recordCount, i + 1);
-	//displayShowTextL(0, 0, szTemp);
-	//-----------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-	{
-		char _AmountWithSeparator[12 + 4 + 1] = { 0 };
-		memset(szTemp, 0, sizeof(szTemp));
-		common_ThousandsGroup(fuelStationRecord->amount, _AmountWithSeparator);
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_INVOICEAMOUNT), _AmountWithSeparator);
-		displayShowText(0, 0, szTemp);
-	}
-	break;
-	case false:
-	{
-		char _AmountWithSeparator[12 + 4 + 1] = { 0 };
-		memset(szTemp, 0, sizeof(szTemp));
-		common_ThousandsGroup(fuelStationRecord->amount, _AmountWithSeparator);
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_AMOUNT), _AmountWithSeparator);
-		displayShowText(0, 0, szTemp);
-	}
-	break;
-	}
-	//-----------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, ")%d/%d(", totalFuelStationRecords, fuelStationRecordNumber + 1);
-		displayShowTextL(1, 0, szTemp);
-
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_TRACENUMBER), fuelStationRecord->traceNumber);
-		displayShowText(1, 0, szTemp);
-		break;
-	case false:
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, ")%d/%d(", totalFuelStationRecords, fuelStationRecordNumber + 1);
-		displayShowTextL(1, 0, szTemp);
-
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_TRACE), fuelStationRecord->traceNumber);
-		displayShowText(1, 0, szTemp);
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		memset(szTemp, 0, sizeof(szTemp));
-		memset(szTemp2, 0, sizeof(szTemp2));
-		//strncat(szTemp2, fuelStationRecord->pan + 12, 4);
-		strncat(szTemp2, fuelStationRecord->pan + 14, 4);
-		strcat(szTemp2, " ** ");
-		strncat(szTemp2, fuelStationRecord->pan, 6);
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_CARDNUMBER), szTemp2);
-		displayShowText(2, 0, szTemp);
-		break;
-	case false:
-		memset(szTemp, 0, sizeof(szTemp));
-		memset(szTemp2, 0, sizeof(szTemp2));
-		//strncat(szTemp2, fuelStationRecord->pan + 12, 4);
-		strncat(szTemp2, fuelStationRecord->pan + 14, 4);
-		strcat(szTemp2, " ** ");
-		strncat(szTemp2, fuelStationRecord->pan, 6);
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_CARD), szTemp2);
-		displayShowText(2, 0, szTemp);
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------
-	{
-		memset(szTemp, 0, sizeof(szTemp));
-		DateTime gregorianDateTime;
-		DateTime solarDateTime;
-		memset(&gregorianDateTime, 0, sizeof(gregorianDateTime));
-		memset(&solarDateTime, 0, sizeof(solarDateTime));
-		{
-			char year[4 + 1] = { 0 };
-			char month[2 + 1] = { 0 };
-			char day[2 + 1] = { 0 };
-			char hour[2 + 1] = { 0 };
-			char minute[2 + 1] = { 0 };
-			char second[2 + 1] = { 0 };
-			strcpy(year, common_SubString(year, fuelStationRecord->dateTime, 0, 4));
-			strcpy(month, common_SubString(month, fuelStationRecord->dateTime, 4, 2));
-			strcpy(day, common_SubString(day, fuelStationRecord->dateTime, 6, 2));
-			strcpy(hour, common_SubString(hour, fuelStationRecord->dateTime, 8, 2));
-			strcpy(minute, common_SubString(minute, fuelStationRecord->dateTime, 10, 2));
-			strcpy(second, common_SubString(second, fuelStationRecord->dateTime, 12, 2));
-
-			gregorianDateTime.year = (short int)atoi(year);
-			gregorianDateTime.month = (char)atoi(month);
-			gregorianDateTime.day = (char)atoi(day);
-			gregorianDateTime.hour = (char)atoi(hour);
-			gregorianDateTime.minutes = (char)atoi(minute);
-			gregorianDateTime.seconds = (char)atoi(second);
-		}
-
-		dateTime_convertDateFromGregorianToPersian(&solarDateTime,&gregorianDateTime);
-
-
-
-
-		dateTime_convertDateFromGregorianToPersian(&solarDateTime, &gregorianDateTime);
-
-		sprintf(szTemp,
-			"%s: %2.2d:%2.2d-%2.2d/%2.2d/%4.4d",
-			stringsResource_getStringContent(IDS_ZAMAN),
-			solarDateTime.hour,
-			solarDateTime.minutes,
-			solarDateTime.day,
-			solarDateTime.month,
-			solarDateTime.year);
-		displayShowText(3, 0, szTemp);
-	}
-	//---------------------------------------------------------------------------------------------------------
-}
-void ui_fueltransaction_display(Transaction *transaction) {
-
-	char szTemp[32];
-	char szTemp2[16 + 1];
-
-	//---------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		screen_clear();
-		CLcdBgDrawImg(0, 0, "Print_Next_Prior.jpg");
-		break;
-	case false:
-		break;
-	}
-	//---------------------------------------------------------------------------------------------------------
-	//memset(szTemp, 0, sizeof(szTemp));
-	//sprintf(szTemp, ")%d/%d(", recordCount, i + 1);
-	//displayShowTextL(0, 0, szTemp);
-	//---------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-
-	{
-		int amountValue = 0;
-		char amountStringWithComma[12 + 4 + 1] = { 0 };
-		amountValue = atoi(transaction->amount);
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "%d", amountValue);
-		common_ThousandsGroup(szTemp, amountStringWithComma);
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_INVOICEAMOUNT), amountStringWithComma);
-		displayShowText(0, 0, szTemp);
-	}
-	break;
-
-	case false:
-	{
-		int amountValue = 0;
-		char amountStringWithComma[12 + 4 + 1] = { 0 };
-		amountValue = atoi(transaction->amount);
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "%d", amountValue);
-		common_ThousandsGroup(szTemp, amountStringWithComma);
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_AMOUNT), amountStringWithComma);
-		displayShowText(0, 0, szTemp);
-	}
-	break;
-	}
-	//---------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		memset(szTemp, 0, sizeof(szTemp));
-		memset(szTemp2, 0, sizeof(szTemp2));
-		strcpy(szTemp2, (transaction->actionCode == 0) ? stringsResource_getStringContent(IDS_SUCCESSFULL) : stringsResource_getStringContent(IDS_UNSUCCESSFULL));
-		sprintf(szTemp, "%s: %d (%s)", stringsResource_getStringContent(IDS_TRACENUMBER), transaction->traceNumber, szTemp2);
-		displayShowText(1, 0, szTemp);
-		break;
-	case false:
-		memset(szTemp, 0, sizeof(szTemp));
-		memset(szTemp2, 0, sizeof(szTemp2));
-		strcpy(szTemp2, (transaction->actionCode == 0) ? stringsResource_getStringContent(IDS_SUCCESSFULL) : stringsResource_getStringContent(IDS_UNSUCCESSFULL));
-		sprintf(szTemp, "%s: %d (%s)", stringsResource_getStringContent(IDS_TRACE), transaction->traceNumber, szTemp2);
-		displayShowText(1, 0, szTemp);
-		break;
-	}
-	//---------------------------------------------------------------------------------------------------------
-	switch (screen_isColor()) {
-	case true:
-		memset(szTemp, 0, sizeof(szTemp));
-		memset(szTemp2, 0, sizeof(szTemp2));
-		//strncat(szTemp2, transaction.track2 + 12, 4);
-		strncat(szTemp2, transaction->track2 + 14, 2);
-		strcat(szTemp2, "**");
-		strncat(szTemp2, transaction->track2, 6);
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_CARDNUMBER), szTemp2);
-		displayShowText(2, 0, szTemp);
-		break;
-	case false:
-		memset(szTemp, 0, sizeof(szTemp));
-
-		memset(szTemp2, 0, sizeof(szTemp2));
-		//strncat(szTemp2, transaction.track2 + 12, 4);
-		strncat(szTemp2, transaction->track2 + 14, 2);
-		strcat(szTemp2, "**");
-		strncat(szTemp2, transaction->track2, 6);
-		sprintf(szTemp, "%s: %s", stringsResource_getStringContent(IDS_CARD), szTemp2);
-		displayShowText(2, 0, szTemp);
-		break;
-	}
-	//---------------------------------------------------------------------------------------------------------
-	memset(&szTemp[0], NULL, sizeof(szTemp));
-	switch (screen_isColor()) {
-	case true:
-		sprintf(szTemp,
-			"%s: %2.2d:%2.2d-%2.2d/%2.2d/%4.4d",
-			stringsResource_getStringContent(IDS_ZAMAN),
-			transaction->solarDateTime.hour,
-			transaction->solarDateTime.minutes,
-			transaction->solarDateTime.day,
-			transaction->solarDateTime.month,
-			transaction->solarDateTime.year);
-		displayShowText(3, 0, szTemp);
-		break;
-	case false:
-		sprintf(szTemp,
-			"%2.2d:%2.2d  %2.2d/%2.2d/%4.4d",
-			transaction->solarDateTime.hour,
-			transaction->solarDateTime.minutes,
-			transaction->solarDateTime.day,
-			transaction->solarDateTime.month,
-			transaction->solarDateTime.year);
-		displayShowText(3, 0, szTemp);
-		break;
-	}
-	//---------------------------------------------------------------------------------------------------------
-}
 //-------------------------------------------------------------------------------------------------------------
 bool ui_GetAmountEditable(char* pAmount, bool isMarket) {
 	char szAmount[12 + 1] = { 0 };
 	int nL = 0;
-	if ((isMarket == true) && (terminalConfig.reserved[17] == 0x03) && (projectOfFixedAmounts.count >= 1)) {//FixAmount
-		int len = 0;
-		menu_fixedAmount();
-		if (fixedOtherAmount) {
-			goto getAmount;
-		}
-		else {
-			len = strlen(fixedAmount);
-			strcpy(pAmount, "000000000000");
-			if (len > 0) {
-				memcpy(pAmount + (12 - len), fixedAmount, len);
-				return true;
-			}
-			return false;
-		}
-	}
+	if (0) {}
 	else {
 
 	getAmount:

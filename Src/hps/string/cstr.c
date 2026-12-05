@@ -7,17 +7,6 @@
 
 /* =========================== Internal helpers ============================ */
 
-static size_t hps__bounded_strlen(const char *s, size_t max_count) {
-    size_t i = 0U;
-    if ((s == NULL) || (max_count == 0U)) {
-        return 0U;
-    }
-    while ((i < max_count) && (s[i] != '\0')) {
-        ++i;
-    }
-    return i;
-}
-
 static size_t hps__strlen(const char *s) {
     size_t len = 0U;
     if (s == NULL) {
@@ -488,7 +477,7 @@ static size_t hps_internal_utoa(unsigned long value, const unsigned int base, co
     return len;
 }
 
-static int hps_strict_c89_vsnprintf(char *buf, size_t size, const char *fmt, va_list args) {
+HPS_STATIC_INLINE int hps_strict_c89_vsnprintf(char *buf, size_t size, const char *fmt, va_list args) {
     size_t written = 0U;
     const char *p;
 

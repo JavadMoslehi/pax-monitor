@@ -1,4 +1,5 @@
 #include "MonitorEcdBridge.h"
+#include "pal/pal_system.h"
 #include "Debug.h"
 #include "TerminalConfig.h"
 #include "DES.h"
@@ -160,7 +161,7 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
         ecd_ip_addr_set(&dto.terminal_ip, "192.168.1.50");
     }
 
-    ReadSN(sn_raw);
+    pal_system_read_sn(sn_raw);
     ecd_serial_number_set(&dto.serial_number, (const char *)sn_raw);
 
     tid_cfg = terminalConfig_getMainTerminalId();

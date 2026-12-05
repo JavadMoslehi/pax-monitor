@@ -89,44 +89,6 @@ int msg_GetErrorMessage2(int nErrorCode) {
 	}
 	return IDS_TRAN_ERR_UNKNOWN_ERR;
 }
-int msg_GetErrorMessage_Fuel(int nErrorCode) {
-	switch (nErrorCode) {
-	case 0:
-	case -1:
-		return -1;
-	case 14:
-		return IDS_CARDNUM_ERROR;
-	case 59:
-		return IDS_INVALID_VOLUME_LITER;
-	case 71:
-		return IDS_SELLERNUM_ERROR;
-	case 72:
-		return IDS_SELLER_OR_TERMINAL_NUM_ERROR;
-	case 73:
-		return IDS_SHARE_NOT_ALLOCATED;
-	case 74:
-		return IDS_INVALID_FUEL_CODE;
-	case 75:
-		return IDS_DUPLICATE_REQ_NUM_ERROR;
-	case 76:
-		return IDS_DUPLICATE_REQ_NUM_ERROR;
-	case 78:
-		return IDS_INVALID_CONSUMER;
-	case 79:
-		return IDS_INVALID_SELLING_CODE;
-	case 80:
-		return IDS_CONSUMER_NOT_INCLUDED;
-	case 81:
-		return IDS_WEBSEVICE_ERROR;
-	case 84:
-		return IDS_WEBSEVICE_ERROR;
-	case 85:
-		return IDS_TERMINALNUM_NOT_FOR_SERVICE;
-	case 96:
-		return IDS_SELLINGCODE_OR_TERMINALCODE_NOT_DEFINED;
-	}
-	return IDS_TRAN_ERR_UNKNOWN_ERR;
-}
 void msg_GetErrorMessage(int nErrorCode, int* pMsg1, int* pMsg2, int* pMsg3) {
 	int nMessage1 = -1;
 	int nMessage2 = -1;

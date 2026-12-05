@@ -306,7 +306,9 @@ typedef enum hps_status_e {
     HPS_ERR_UNSUPPORTED,      /* optional operation not provided by backend */
     HPS_ERR_BUSY,             /* non-blocking lock/resource currently held */
     HPS_ERR_FAULTED           /* object quarantined after critical unlock failure */
-} hps_status;
+} hps_status_t;
+typedef hps_status_t hps_status;
+
 
 #define HPS_NPOS ((size_t)-1)
 

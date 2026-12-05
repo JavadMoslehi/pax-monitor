@@ -91,7 +91,6 @@ bool customer_checkTransactionResult(Transaction* transaction);
 
 int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char* outputTrack2);
 
-CustomerResult cust_isacoInquiry( Transaction* pti);
 
 CustomerResult cust_GasPurchase(int);
 CustomerResult cust_OilPurchase(int);
@@ -124,7 +123,6 @@ void _Print_RepScrollTransDetails( Transaction *tran_info);
 void parse_Gas_Movaze(char* data, int len, GAS_MOVAZE* out);
 void parse_Gas_Silandr(char* data, int len, GAS_SILANDR* out);
 
-CustomerResult customer_fuelStation_inquiry10LastTransaction();
 
 CustomerResult customer_bakery_printCurrentTurnForCustomer();
 CustomerResult customer_turning_printCurrentTurnForCustomer();
@@ -133,7 +131,6 @@ unsigned char pinpadCommunication_isPinpadExists();
 bool cust_isThisCardTrack2ForNoorInstitute(char* inputTrack2);
 bool cust_CheckShiftLimit(const char* szTerminalID);
 
-void customer_fuelStation_inquiry10LastTranaction_parseFieldF48(char *_F48, char *nozzleNumber);
 
 
 

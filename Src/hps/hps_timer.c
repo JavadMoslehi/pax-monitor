@@ -178,7 +178,7 @@ hps_status hps_timer_reset(hps_timer_t *timer) {
 }
 
 hps_status hps_timer_snapshot(hps_timer_t *timer, hps_timer_snapshot_t *out) {
-    hps_timer_snapshot_t snap;
+    hps_timer_snapshot_t snap = { 0u, 0u, 0u, HPS_TIMER_IDLE, false };
     uint64_t now = 0u;
     uint64_t elapsed = 0u;
     hps_status st;

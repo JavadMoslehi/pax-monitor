@@ -1,4 +1,5 @@
 #include "../Inc/CommunicationPort.h"
+#include "pal/pal_serial.h"
 //=============================================================================================================
 void communicationPort_setChannelNumber(CommunicationPort *thisCommunicationPort, unsigned char channelNumber) {
 	thisCommunicationPort->channelNumber = channelNumber;
@@ -41,26 +42,26 @@ unsigned char communicationPort_open(CommunicationPort *thisCommunicationPort) {
 	unsigned char portAttribute[16 + 1];
 	memset(portAttribute, 0, sizeof(portAttribute));
 	communicationPort_getAttribute(thisCommunicationPort, portAttribute);
-	return PortOpen(thisCommunicationPort->channelNumber, portAttribute);
+	return pal_serial_open(thisCommunicationPort->channelNumber, portAttribute);
 }
 
 unsigned char communicationPort_close(CommunicationPort *thisCommunicationPort) {
-	return PortClose(thisCommunicationPort->channelNumber);
+	return pal_serial_close(thisCommunicationPort->channelNumber);
 }
 unsigned char communicationPort_sendByte(CommunicationPort *thisCommunicationPort, unsigned char inputByte) {
-	return PortSend(thisCommunicationPort->channelNumber, inputByte);
+	return pal_serial_send_byte(thisCommunicationPort->channelNumber, inputByte);
 }
 unsigned char communicationPort_recieveByte(CommunicationPort *thisCommunicationPort, unsigned char *OutputByte) {
-	return PortRecv(thisCommunicationPort->channelNumber, OutputByte, thisCommunicationPort->timeOutOnMilliSeconds);
+	return pal_serial_recv_byte(thisCommunicationPort->channelNumber, OutputByte, thisCommunicationPort->timeOutOnMilliSeconds);
 }
 unsigned char communicationPort_sendByteArray(CommunicationPort *thisCommunicationPort, unsigned char *inputByteArray, unsigned short inputByteArrayLength) {
-	return PortSends(thisCommunicationPort->channelNumber, inputByteArray, inputByteArrayLength);
+	return pal_serial_send(thisCommunicationPort->channelNumber, inputByteArray, inputByteArrayLength);
 }
 int communicationPort_recieveByteArray(CommunicationPort *thisCommunicationPort, unsigned char *outputByteArray, unsigned short outputByteArrayLength) {
-	return PortRecvs(thisCommunicationPort->channelNumber, outputByteArray, outputByteArrayLength, (unsigned short)thisCommunicationPort->timeOutOnMilliSeconds);
+	return pal_serial_recv(thisCommunicationPort->channelNumber, outputByteArray, outputByteArrayLength, (unsigned short)thisCommunicationPort->timeOutOnMilliSeconds);
 }
 unsigned char communicationPort_reset(CommunicationPort *thisCommunicationPort) {
-	return PortReset(thisCommunicationPort->channelNumber);
+	return pal_serial_reset(thisCommunicationPort->channelNumber);
 }
 
 

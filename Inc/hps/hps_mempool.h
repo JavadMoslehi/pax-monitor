@@ -128,7 +128,7 @@ hps_allocator_t hps_slab_pool_allocator_view(hps_slab_pool_t *slab);
     static elem_type_     name_##_storage_[HPS_CHECKED_CAP_((cap_), HPS_POOL_MAX_CAP)]; \
     static unsigned short name_##_free_stack_[HPS_CHECKED_CAP_((cap_), HPS_POOL_MAX_CAP)]; \
     static unsigned char  name_##_in_use_[HPS_CHECKED_CAP_((cap_), HPS_POOL_MAX_CAP)]; \
-    static hps_mempool    name_##_ctrl_ = HPS_ZERO_INIT_; \
+    static hps_mempool    name_##_ctrl_ = { NULL, NULL, NULL, 0u, 0u, 0u, 0u, 0u, { NULL, NULL, HPS_LOCK_INVALID }, false, false }; \
     linkage_ hps_status name_##_init(hps_lock_t lock_) { \
         return hps_mempool_init_with_lock(&name_##_ctrl_, name_##_storage_, \
                                           name_##_free_stack_, name_##_in_use_, \

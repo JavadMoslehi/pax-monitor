@@ -207,30 +207,13 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 		if ((ret = ssl_Send((char*)sendingBuffer, iso8583Message.currentPosition + 2)) < 0) {
 			transaction->communicationError = COMM_ERR_SENDINGFAILED;
 			switch (transaction->cIsoMsgType) {
-			case isoIsacoFinancial:
-				transaction_saveIsacoTransaction(transaction);
-				break;
-			case isoFuelFinancial:
-				terminal_saveAllFuelTransaction(transaction);
-				break;
-
-			case isoIsacoVerify:
-				break;
-			}
+}
 
 			return false;
 		}
 		transaction->communicationError = COMM_ERR_RECEIVEERROR;
 		switch (transaction->cIsoMsgType) {
-		case isoIsacoFinancial:
-			transaction_saveIsacoTransaction(transaction);
-			break;
-		case isoFuelFinancial:
-			terminal_saveAllFuelTransaction(transaction);
-			break;
-		case isoIsacoVerify:
-			break;
-		}
+}
 		transaction_saveInLastTransactionFile(transaction);
 
 		//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<============================================
@@ -257,33 +240,13 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 			transaction->communicationError = COMM_ERR_SENDINGFAILED;
 			
 			switch (transaction->cIsoMsgType) {
-			case isoIsacoFinancial:
-				transaction_saveIsacoTransaction(transaction);
-				break;
-
-			case isoFuelFinancial:
-				terminal_saveAllFuelTransaction(transaction);
-				break;
-
-			case isoIsacoVerify:
-				break;
-			}
+}
 
 			return false;
 		}
 		transaction->communicationError = COMM_ERR_RECEIVEERROR;
 		switch (transaction->cIsoMsgType) {
-		case isoIsacoFinancial:
-			transaction_saveIsacoTransaction(transaction);
-			break;
-
-		case isoFuelFinancial:
-			terminal_saveAllFuelTransaction(transaction);
-			break;
-
-		case isoIsacoVerify:
-			break;
-		}
+}
 		transaction_saveInLastTransactionFile(transaction);
 		//---------------------------------------------------------------
 		if (flag_ShowTitle) {

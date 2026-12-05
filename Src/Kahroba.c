@@ -1,4 +1,5 @@
 #include "../Inc/Kahroba.h"
+#include "pal/pal_system.h"
 
 //====================================================================================================================
 #include "../Inc/Customer.h"
@@ -170,7 +171,7 @@ int kahroba_transmit(Transaction* transaction) {
 		LOG_DBG(LOG_MOD_CARD, "transaction.track2: %s", transaction->track2);
 		LOG_DBG(LOG_MOD_CARD, "customer_magneticCard_track2: %s", customer_magneticCard_track2);
 		//---------------------------------------------------------------------------------------------------------------------
-		BeepF(4, 200);
+		pal_system_beep_freq(4, 200);
 		//---------------------------------------------------------------------------------------------------------------------
 	}
 	break;

@@ -39,7 +39,7 @@ COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(
 
 ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
 # Legacy PAX Monitor + Bridge (ISO C99 with GNU extensions for PAX SDK headers)
-GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
+GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -w
 # Portable core layers (hps / iso8583 / ecd): strict ISO C99, isolated from PAX SDK
 GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
 
@@ -91,7 +91,6 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Kahroba.o \
             $(LOCOBJ)\Iso7816.o \
             $(LOCOBJ)\Iso14443.o \
-            $(LOCOBJ)\Project.o \
             $(LOCOBJ)\DateTime.o \
             $(LOCOBJ)\Lcd.o \
             $(LOCOBJ)\CommunicationPort.o \
@@ -130,8 +129,14 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\pal_timer.o \
             $(LOCOBJ)\pal_clock.o \
             $(LOCOBJ)\pal_monotonic.o \
+            $(LOCOBJ)\pal_system.o \
+            $(LOCOBJ)\pal_keyboard.o \
+            $(LOCOBJ)\pal_serial.o \
+            $(LOCOBJ)\pal_magcard.o \
             $(LOCOBJ)\Language.o \
             $(LOCOBJ)\iso8583_engine.o \
+            $(LOCOBJ)\iso_dto.o \
+            $(LOCOBJ)\transaction_record.o \
             $(LOCOBJ)\ecd_tlv.o \
             $(LOCOBJ)\ecd_transaction_dto.o \
             $(LOCOBJ)\ecd_switch_codec.o \
@@ -242,8 +247,6 @@ $(LOCOBJ)\Iso7816.o: ".\Src\Iso7816.c"
         $(GCC) ".\Src\Iso7816.c" -o "$(LOCOBJ)\Iso7816.o"
 $(LOCOBJ)\Iso14443.o: ".\Src\Iso14443.c"
         $(GCC) ".\Src\Iso14443.c" -o "$(LOCOBJ)\Iso14443.o"
-$(LOCOBJ)\Project.o: ".\Src\Project.c"
-        $(GCC) ".\Src\Project.c" -o "$(LOCOBJ)\Project.o"
 $(LOCOBJ)\DateTime.o: ".\Src\DateTime.c"
         $(GCC) ".\Src\DateTime.c" -o "$(LOCOBJ)\DateTime.o"
 $(LOCOBJ)\Lcd.o: ".\Src\Lcd.c"
@@ -322,10 +325,22 @@ $(LOCOBJ)\pal_clock.o: ".\Src\pal\pax\monitor\pal_clock.c"
 	$(GCC) ".\Src\pal\pax\monitor\pal_clock.c" -o "$(LOCOBJ)\pal_clock.o"
 $(LOCOBJ)\pal_monotonic.o: ".\Src\pal\pax\monitor\pal_monotonic.c"
 	$(GCC) ".\Src\pal\pax\monitor\pal_monotonic.c" -o "$(LOCOBJ)\pal_monotonic.o"
+$(LOCOBJ)\pal_system.o: ".\Src\pal\pax\monitor\pal_system.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_system.c" -o "$(LOCOBJ)\pal_system.o"
+$(LOCOBJ)\pal_keyboard.o: ".\Src\pal\pax\monitor\pal_keyboard.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_keyboard.c" -o "$(LOCOBJ)\pal_keyboard.o"
+$(LOCOBJ)\pal_serial.o: ".\Src\pal\pax\monitor\pal_serial.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_serial.c" -o "$(LOCOBJ)\pal_serial.o"
+$(LOCOBJ)\pal_magcard.o: ".\Src\pal\pax\monitor\pal_magcard.c"
+	$(GCC) ".\Src\pal\pax\monitor\pal_magcard.c" -o "$(LOCOBJ)\pal_magcard.o"
 $(LOCOBJ)\Language.o: ".\Src\Language.c"
 	$(GCC_CORE) ".\Src\Language.c" -o "$(LOCOBJ)\Language.o"
 $(LOCOBJ)\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"
 	$(GCC_CORE) ".\Src\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\iso8583_engine.o"
+$(LOCOBJ)\iso_dto.o: ".\Src\iso8583\iso_dto.c"
+	$(GCC_CORE) ".\Src\iso8583\iso_dto.c" -o "$(LOCOBJ)\iso_dto.o"
+$(LOCOBJ)\transaction_record.o: ".\Src\tx\transaction_record.c"
+	$(GCC_CORE) ".\Src\tx\transaction_record.c" -o "$(LOCOBJ)\transaction_record.o"
 $(LOCOBJ)\ecd_tlv.o: ".\Src\ecd\ecd_tlv.c"
 	$(GCC_CORE) ".\Src\ecd\ecd_tlv.c" -o "$(LOCOBJ)\ecd_tlv.o"
 $(LOCOBJ)\ecd_transaction_dto.o: ".\Src\ecd\ecd_transaction_dto.c"

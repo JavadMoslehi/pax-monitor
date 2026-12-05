@@ -50,6 +50,9 @@
     <Filter Include="Header Files\pal\win32">
       <UniqueIdentifier>{5734B15F-B102-5B64-B15A-E3A635913FAC}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\tx">
+      <UniqueIdentifier>{455E94F2-8DF6-567F-B8BC-46903057423B}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Resource Files">
       <UniqueIdentifier>{930BE8A1-D8D6-52C0-AB5A-88ADA0BDB720}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
@@ -87,6 +90,9 @@
     </Filter>
     <Filter Include="Source Files\pal\pax\monitor">
       <UniqueIdentifier>{4D72249B-1DEE-589F-9386-CEA677E75DCB}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\tx">
+      <UniqueIdentifier>{EBDF6DAB-3D54-5232-AFF6-0FAF0F8A308A}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -204,6 +210,18 @@
     <ClCompile Include="Src\pal\pax\monitor\pal_monotonic.c">
       <Filter>Source Files\pal\pax\monitor</Filter>
     </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_system.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_keyboard.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_serial.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\pax\monitor\pal_magcard.c">
+      <Filter>Source Files\pal\pax\monitor</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\cache\cache.c">
       <Filter>Source Files\hps\cache</Filter>
     </ClCompile>
@@ -315,13 +333,16 @@
     <ClCompile Include="Src\iso8583\iso8583_engine.c">
       <Filter>Source Files\iso8583</Filter>
     </ClCompile>
+    <ClCompile Include="Src\iso8583\iso_dto.c">
+      <Filter>Source Files\iso8583</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\tx\transaction_record.c">
+      <Filter>Source Files\tx</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Ped.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\PiccReader.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Project.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\QRCodePrint.c">
@@ -527,6 +548,18 @@
     <ClInclude Include="Inc\pal\pal_monotonic.h">
       <Filter>Header Files\pal</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\pal\pal_system.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pal_keyboard.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pal_serial.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\pal\pal_magcard.h">
+      <Filter>Header Files\pal</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\pal\posix\pal_posix_sync.h">
       <Filter>Header Files\pal\posix</Filter>
     </ClInclude>
@@ -695,6 +728,12 @@
     <ClInclude Include="Inc\iso8583\iso8583_engine.h">
       <Filter>Header Files\iso8583</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\iso8583\iso_dto.h">
+      <Filter>Header Files\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\tx\transaction_record.h">
+      <Filter>Header Files\tx</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\iso8583\iso8583_types.h">
       <Filter>Header Files\iso8583</Filter>
     </ClInclude>
@@ -777,12 +816,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Printer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Project.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ProjectTypes.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pthread.h">

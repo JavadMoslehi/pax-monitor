@@ -1,4 +1,5 @@
 #include "Common.h"
+#include "pal/pal_serial.h"
 #include "ECR.h"
 #include "Display.h"
 #include "net.h"
@@ -10,20 +11,7 @@ int _netTempDial = 0;
  * 1. Internal DRY Helpers
  * ========================================================================== */
 
-static void net_saveSpecialTransaction(Transaction *tr) {
-    if (!tr) return;
-    switch (tr->cIsoMsgType) {
-    case isoIsacoFinancial:
-        transaction_saveIsacoTransaction(tr);
-        break;
-    case isoFuelFinancial:
-        terminal_saveAllFuelTransaction(tr);
-        break;
-    case isoIsacoVerify:
-    default:
-        break;
-    }
-}
+static void net_saveSpecialTransaction(Transaction *tr) { (void)tr; }
 
 static bool net_setupLan(void) {
     bool bDhcp = (strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0);
@@ -741,10 +729,10 @@ int net_ECR_pcposResetLan(void) {
 
 int net_SerialSendData(BYTE *i_pbyData, DWORD i_dwDataLen) {
     BYTE byRet;
-    PortReset((char)terminalConfig.uECRPort);
-    byRet = PortSends((char)terminalConfig.uECRPort, i_pbyData, (unsigned short)i_dwDataLen);
+    pal_serial_reset((char)terminalConfig.uECRPort);
+    byRet = pal_serial_send((char)terminalConfig.uECRPort, i_pbyData, (unsigned short)i_dwDataLen);
     if (byRet == SUCCESSFULL) {
-        while (PortTxPoolCheck((char)terminalConfig.uECRPort) != 0) {
+        while (pal_serial_tx_pending((char)terminalConfig.uECRPort) != 0) {
         }
         return SUCCESSFULL;
     }
@@ -764,7 +752,7 @@ static int net_recvSerialBytes(unsigned char port, BYTE *dst, DWORD *outLen, DWO
     unsigned char byRet = SUCCESSFULL;
     DWORD i;
     for (i = 0; i < maxLen; ++i) {
-        byRet = PortRecv(port, dst + i, 1000);
+        byRet = pal_serial_recv_byte(port, dst + i, 1000);
     }
     *outLen = maxLen;
     return (byRet == SUCCESSFULL) ? SUCCESSFULL : FAIL;

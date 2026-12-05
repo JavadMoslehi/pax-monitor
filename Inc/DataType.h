@@ -281,7 +281,6 @@ bool string_isEmpty(const char* const thisString);
 //=========================================================================================================================================
 bool string_hasContent(const char* const thisString);
 //=========================================================================================================================================
-static bool char_isDecimal(char thisCharacter);
 bool string_isDecimal(const char* const thisString);
 //=========================================================================================================================================
 int string_compare(const char* thisString, const char* inputString);

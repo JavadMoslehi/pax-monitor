@@ -6,5 +6,4 @@
 void msg_GetErrorMessage(int nErrorCode,int* pMsg1,int* pMsg2,int* pMsg3);
 
 int msg_GetErrorMessage2(int nErrorCode);
-int msg_GetErrorMessage_Fuel(int nErrorCode);
 #endif

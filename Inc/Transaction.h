@@ -4,6 +4,7 @@
 #include "../Inc/net.h"
 #include "../Inc/Common.h"
 #include "TransactionTypes.h"
+#include "tx/transaction_record.h"
 //==================================================================================================
 
 
@@ -37,15 +38,12 @@ void transaction_kahroba_setLast4DigitsOfPan(Transaction* thisTransaction, char*
 char* transaction_kahroba_getLast4DigitsOfPan(Transaction* thisTransaction);
 void transaction_kahroba_setApplicationLable(Transaction* thisTransaction, char* applicationLable);
 char* transaction_kahroba_getApplicationLable(Transaction* thisTransaction);
-void transaction_fuelStationRecord_debug(FuelStationRecord *fuelStationRecord);
 void transaction_debug(Transaction *thisTransaction);
 unsigned char transaction_isEqualFinancialToVerify(Transaction* transaction1, Transaction* transaction2);
 bool transaction_saveInLastTransactionFile(Transaction* thisTransaction);
-bool transaction_saveIsacoTransaction(Transaction* transaction);
 void transaction_setOkLastTransaction(void);
 int transaction_send(Transaction* transaction, int isEstablishedNetwork);
 bool transaction_isSuccessful(Transaction* thisTransaction);
-Transaction* transaction_getLastIsacoTransaction(Transaction* outputTransaction);
 bool transaction_confirmationOfFinancial_send(const Transaction* inputFinancialTransaction, bool bConnect, bool bChangeConnection);
 bool transaction_correctionOfFinancial_send(const Transaction* inputFinancialTransaction, bool bConnect, bool bChangeConnection);
 bool transaction_shouldItBeReversed(Transaction* thisTransaction);
@@ -59,7 +57,9 @@ int transaction_writeAtTheEndOfFile(Transaction* inputTransaction,const char* in
 //===============================================================================================================================================
 void transaction_sendConfirmationBeforeReciept(Transaction* transaction);
 void transaction_sendConfirmationAfterReciept(Transaction* transaction);
-bool Transaction_isFuel(const Transaction* transaction);
 
+
+void transaction_to_record(const Transaction *legacy, transaction_record_t *out_rec);
+void transaction_from_record(const transaction_record_t *rec, Transaction *out_legacy);
 
 #endif

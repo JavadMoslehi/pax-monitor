@@ -1,5 +1,6 @@
 #include"../Inc/TmsCommunicationParameters.h"
 #include "hps/hps_mempool.h"
+#include "pal/pal_system.h"
 
 HPS_BUFFER_POOL_DEFINE(tms_small_pool, 128u, 24u)
 HPS_BUFFER_POOL_DEFINE(tms_large_pool, 1024u, 4u)
@@ -55,7 +56,7 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 
 	thisTmsCommunicationParameters->psTermID = (uint8_t*)tms_pool_malloc(32);
 	memset(thisTmsCommunicationParameters->psTermID, 0, 32);
-	ReadSN(thisTmsCommunicationParameters->psTermID); // set terminal hadware serial number to this field
+	pal_system_read_sn(thisTmsCommunicationParameters->psTermID); // set terminal hadware serial number to this field
 
 	if (thisTmsCommunicationParameters->bCommMode == 1) {// PSTN
 		uint8_t byTelNoCounter = 0;

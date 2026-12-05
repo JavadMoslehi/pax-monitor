@@ -1,6 +1,6 @@
 #include "../Inc/Encoding.h"
 
-char* const encoding_iranSystem_separateLaChasban(char* const thisString) {
+char* encoding_iranSystem_separateLaChasban(char* const thisString) {
 	char* p;
 	int it = 0;
 	int il = 0;

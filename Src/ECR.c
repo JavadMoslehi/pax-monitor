@@ -1,4 +1,6 @@
 #include "../Inc/ECR.h"
+#include "pal/pal_system.h"
+#include "pal/pal_serial.h"
 
 
 TAuth_Data gsAuth_Data;
@@ -107,7 +109,7 @@ int ecr_PCPOS(void) {
 	unsigned char* p = &byRecChar;
 	//===========================================================SERIAL============================================================
 	if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
-		byRet = PortRecv((unsigned char)terminalConfig.uECRPort, &byRecChar, 100);
+		byRet = pal_serial_recv_byte((unsigned char)terminalConfig.uECRPort, &byRecChar, 100);
 		if(!byRet) {
 			//bPeep = PortPeep((char)terminalConfig.uECRPort , &byRecChar , 100); //messes with rs232 data buffer
 			//DEBUG("Peep");
@@ -1466,7 +1468,7 @@ CustomerResult ecr_Check_Data() {
 	int len, lenTrim;
 
 	memset(sn, 0, 32);
-	ReadSN((unsigned char*)sn);
+	pal_system_read_sn((unsigned char*)sn);
 
 	strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
 	len = strlen(gsAuth_Data.Auth_AMOUNT);
@@ -1901,8 +1903,8 @@ int ecr_SerialSendData(unsigned char* i_pbyData, unsigned long i_dwDataLen) {
 	unsigned short wDataLen = 0;
 
 	wDataLen = (unsigned short)i_dwDataLen;
-	PortReset((char)terminalConfig.uECRPort);
-	byRet = PortSends((char)terminalConfig.uECRPort, i_pbyData, (unsigned short)wDataLen);
+	pal_serial_reset((char)terminalConfig.uECRPort);
+	byRet = pal_serial_send((char)terminalConfig.uECRPort, i_pbyData, (unsigned short)wDataLen);
 
 	timer_setTimerNumber(&pcPosSendingDataTimer, 0);
 	timer_setTimeOut(&pcPosSendingDataTimer, 5 SECONDS);
@@ -1910,7 +1912,7 @@ int ecr_SerialSendData(unsigned char* i_pbyData, unsigned long i_dwDataLen) {
 	if (byRet == SUCCESSFULL) {
 		timer_start(&pcPosSendingDataTimer);
 		while (true) {
-			if ((byRet = PortTxPoolCheck((char)terminalConfig.uECRPort)) == 0)
+			if ((byRet = pal_serial_tx_pending((char)terminalConfig.uECRPort)) == 0)
 				break;
 			if (timer_isTimedOut(&pcPosSendingDataTimer))
 				return FAIL;
@@ -1966,7 +1968,7 @@ int ecr_Generate_Buffer_Send_Data( Transaction* pTranInfo) {
 	sMsg += 1;
 
 	memset(sn, 0, 32);
-	ReadSN((unsigned char*)sn);
+	pal_system_read_sn((unsigned char*)sn);
 	common_PadLeft(sn, 12, '0');
 	memcpy(sMsg, sn, 12);
 	sMsg += 12;
@@ -2113,7 +2115,7 @@ int ecr_OpenSerial(unsigned char i_byPortIndex) {
 	//else if(terminalConfig.byECR_EXT_Device ==_MI2_ECR_EXT_DEVICE_TYPE_RAHAN)
 	
 	sprintf(szConfig,"%d,8,n,1",iBaudRate);
-	byRet = PortOpen(i_byPortIndex,(unsigned char*)szConfig);
+	byRet = pal_serial_open(i_byPortIndex,(unsigned char*)szConfig);
 	
 	if (byRet != SUCCESSFULL) {
 		return FAIL;
@@ -2124,7 +2126,7 @@ int ecr_OpenSerial(unsigned char i_byPortIndex) {
 
 int ecr_CloseSerial(unsigned char i_byPortIndex) {
 	unsigned char byRet = FAIL;
-	byRet = PortClose(i_byPortIndex);
+	byRet = pal_serial_close(i_byPortIndex);
 
 	if (byRet != SUCCESSFULL)
 		return FAIL;

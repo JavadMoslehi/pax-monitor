@@ -1,7 +1,7 @@
 #include "../Inc/Tlv.h"
 #include "hps/hps_mempool.h"
-HPS_MEMPOOL_DEFINE(tlv_node_pool, Tlv, 64u)
-HPS_BUFFER_POOL_DEFINE(tlv_array_pool, 16u * sizeof(Tlv), 4u)
+HPS_MEMPOOL_DEFINE(tlv_node_pool, Tlv, 16u)
+HPS_BUFFER_POOL_DEFINE(tlv_array_pool, 8u * sizeof(Tlv), 2u)
 
 
 

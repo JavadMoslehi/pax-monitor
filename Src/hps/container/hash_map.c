@@ -4,9 +4,9 @@
 #include "hps/hps_common.h"
 #include "hps/hps_mempool.h"
 
-HPS_BUFFER_POOL_DEFINE(hm_node_small_pool,  128u,  256u)
-HPS_BUFFER_POOL_DEFINE(hm_node_med_pool,    512u,   64u)
-HPS_BUFFER_POOL_DEFINE(hm_bucket_pool,     8192u,   16u)
+HPS_BUFFER_POOL_DEFINE(hm_node_small_pool,  128u,   64u)
+HPS_BUFFER_POOL_DEFINE(hm_node_med_pool,    512u,   16u)
+HPS_BUFFER_POOL_DEFINE(hm_bucket_pool,     2048u,    4u)
 
 static hps_slab_pool_t s_hm_slab;
 static bool            s_hm_slab_ready = false;
@@ -49,7 +49,7 @@ struct hps_hash_map_s {
 /* FNV-1a is NOT collision-attack resistant; use for trusted keys only. */
 static uint64_t hash_bytes(const hps_bytes_t *key) {
     const unsigned char *data = key->data;
-    uint64_t hash = UINT64_C(14695981039346656037);
+    uint64_t hash = 14695981039346656037ULL;
     size_t i = 0;
 
     for (i = 0; i < key->len; ++i) {

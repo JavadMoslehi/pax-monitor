@@ -51,11 +51,9 @@ typedef struct {
 	int      numberOfPurchaseTransactions;
 	int      numberOfChargeTransactions;
 	int      numberOfBillTransactions;
-	int      numberOfFuelTransactions;
 	char     amountOfPurchaseTransactions[12 + 1];
 	char     amountOfChargeTransactions[12 + 1];
 	char     amountOfBillTransactions[12 + 1];
-	char     amountOfFuelTransactions[12 + 1];
 } Shift;
 extern Shift mainShift;
 extern Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];

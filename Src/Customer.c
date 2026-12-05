@@ -1,10 +1,12 @@
 #include "../Inc/Customer.h"
+#include "pal/pal_system.h"
+#include "pal/pal_serial.h"
+#include "pal/pal_magcard.h"
 #include "hps/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
 HPS_MEMPOOL_DEFINE(cust_oil_pool, TRANSACTION_OIL_INFO, 4u)
 HPS_MEMPOOL_DEFINE(cust_gas_pool, TRANSACTION_GAS_INFO, 4u)
 HPS_MEMPOOL_DEFINE(cust_qr_pool, Transaction_QR_Info, 4u)
-HPS_MEMPOOL_DEFINE(cust_fuel_station_pool, FuelStation, 4u)
 #include "pal/pal_timer.h"
 //=============================================================================
 #include "../Inc/Common.h"
@@ -173,7 +175,7 @@ int pinpadCommunication_receiveData(const char* szSend, int nTimeout, int nField
 
 				//=====================================================================================================
 				///////////PinPad
-				PPret = PortRecvs(PINPAD, p + cBuff, 256 - cBuff, 100);
+				PPret = pal_serial_recv(PINPAD, p + cBuff, 256 - cBuff, 100);
 				if (PPret < 0) {
 					////khata dar bargharariye ertebat
 					//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_PP_ERR_CONNECTION_FAILED);
@@ -238,7 +240,7 @@ int pinpadCommunication_receiveData(const char* szSend, int nTimeout, int nField
 
 
 		while (nTimeout-- > 0) {
-			ret = PortRecvs(PINPAD, p + cBuff, 256 - cBuff, 1000); //300
+			ret = pal_serial_recv(PINPAD, p + cBuff, 256 - cBuff, 1000); //300
 																   /////////////////////////
 																   //test
 																   /*
@@ -333,13 +335,13 @@ cleanupPinPad:
 }
 int pinpadCommunication_sendData(const char *sendingDataArray, int sendingDataArrayLength) {
 	int ret;
-	PortOpen(PINPAD, "115200,8,n,1"); 
-	if ((ret = PortSends(PINPAD,(unsigned char *)sendingDataArray, (unsigned short)sendingDataArrayLength)) == ECR_ERR_CHANNEL_NOT_OPEN) {
-		if ((ret = PortOpen(PINPAD, "115200,8,n,1")) != 0) {
+	pal_serial_open(PINPAD, "115200,8,n,1"); 
+	if ((ret = pal_serial_send(PINPAD,(unsigned char *)sendingDataArray, (unsigned short)sendingDataArrayLength)) == ECR_ERR_CHANNEL_NOT_OPEN) {
+		if ((ret = pal_serial_open(PINPAD, "115200,8,n,1")) != 0) {
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_PP_ERR_CONNECTION_FAILED);
 			return false;
 		}
-		if (0 >= (ret = PortSends(PINPAD,(unsigned char *)sendingDataArray, (unsigned short)sendingDataArrayLength))) {
+		if (0 >= (ret = pal_serial_send(PINPAD,(unsigned char *)sendingDataArray, (unsigned short)sendingDataArrayLength))) {
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_PP_ERR_CONNECTION_FAILED);
 			return false;
 		}
@@ -660,32 +662,6 @@ char* cust_GenerateAndSetRRNForTransactionGasAndOil(Transaction *transaction, st
 	return referenceNumber;
 }
 //=============================================================================
-bool cust_isThisCardTrack2ForNoorInstitute(char* inputTrack2) {
-	if (inputTrack2 == NULL) {
-		return false;
-	}
-	else {
-		if (projectOfNoorInstitute.status == ALGORITHM_TYPE_IS_EXIST) {
-			int i;
-			char cardBin[/*6*/8 + 1];
-			memset(&cardBin[0], NULL, sizeof(cardBin));
-			string_substringFromIndexToLength(cardBin, inputTrack2, 0, (sizeof(cardBin) - 1));
-			for (i = 0; i < projectOfNoorInstitute.numberOfBins; i++) {
-				if (strcmp(cardBin, projectOfNoorInstitute.data[i]) == 0) {
-					return true;
-				}
-				else {
-					continue;
-				}
-			}
-			return false;
-		}
-		else {
-			return false;
-		}
-		
-	}
-}
 //=============================================================================
 int cust_ChangeAutoConnectionType(int bFlagConnect, int TryCount) {
 	int bConnect = false;
@@ -1277,7 +1253,7 @@ void merchant_SendPcPosResult(const Transaction* pti) {
 
 	memset(snBuff, 0, 64);
 	strcpy(snBuff, "0000");
-	ReadSN((unsigned char *) (snBuff + 4));
+	pal_system_read_sn((unsigned char *) (snBuff + 4));
 	if (8 != strlen(snBuff + 4))
 		strcpy(snBuff + 4, "22222222"); //_TEMP_SERIAL_NO
 
@@ -2015,112 +1991,6 @@ cleanup:
 	(void)cust_qr_pool_free(Tran_QR_Info);
 	return ret;
 }
-CustomerResult customer_fuelStation_inquiry10LastTransaction() {
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction;
-	int bConnect = false;
-	
-	fuelStation = (FuelStation *)cust_fuel_station_pool_malloc(sizeof(FuelStation));
-	memset(fuelStation->nozzleNumber, 0, sizeof(fuelStation->nozzleNumber));
-	memset(fuelStation->field48, 0, sizeof(fuelStation->field48));
-
-	if (!cust_CheckPrinterPaper()) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-		ret = false;
-		goto cleanup;
-	}
-	if (!cust_CheckTransLimit(&transaction)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-
-	customer_initializeTransaction(&transaction, isoFuelStationInquiryTheLast10Transactions);
-	cust_GenerateAndSetRRNForTransaction(&transaction);
-
-
-
-
-
-	{
-		if (!ui_Customer_fuelStation_getNozzleNumber()) {//input Nazel number with user....
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		terminalConfig_saveFile();
-	}
-
-
-
-	strcpy(fuelStation->nozzleNumber, terminalConfig.businessSetting.fuelStationSetting.nozzleNumber);
-	//strcpy(fuelStation->nozzleNumber, projectOfFuel.nozzleNumber);
-	
-
-
-
-	screen_clear();
-
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS
-		||
-		terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	else {
-		bConnect = net_preconnect(false);
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-
-	strcpy(transaction.amount, "000000000000\0");
-
-	strcpy(transaction.track2, "5022291073773838=11111111111111111111");
-	strcpy(transaction.encryptedPin1, "0000");
-	transaction_send(&transaction, bConnect);
-
-	if (!customer_checkTransactionResult(&transaction) || !transaction_isSuccessful(&transaction)) {
-		ret = CUSTOMER_FAIL;
-	}
-
-
-
-	if (ret == CUSTOMER_OK) {//Transaction is OK....
-		if (strlen(fuelStation->field48) > 0) {
-			customer_fuelStation_inquiry10LastTranaction_parseFieldF48(fuelStation->field48, fuelStation->nozzleNumber);
-
-		}
-		else {
-			ret = CUSTOMER_FAIL;
-			showMessageBox(IDS_QR_INQUIRY_FAIL, 0, MB_ERROR, TOP, DIALOG_SHOW_ANY_KEY);
-		}
-	}
-
-	screen_clear();
-
-
-cleanup:
-	net_disconnect();
-	(void)cust_fuel_station_pool_free(fuelStation);
-	return ret;
-}
 //==================================================================================================
 bool QR_LoadLastInquiry(struct TRANSACTION_QR_LAST_FILE* qr_tr) {
 	FileManagement* fs2;
@@ -2383,115 +2253,6 @@ void QR_LastInquiry_F48_Parse_And_Print(char *_F48, char Inquiry_Last_10Last, ch
 	}
 	screen_color_setBackGroundColor(0xFFFFFFFF);//Clear bg of lcd....
 }
-void customer_fuelStation_inquiry10LastTranaction_parseFieldF48(char *inputField48, char *inputNozzleNumber) {
-	int i = 0;
-	int j = 0;
-	int numberOfTokens = 0;
-	char field48[1500] = { 0 };
-	//========================================================================================================
-	char* records[20] = { 0 };
-	//========================================================================================================
-	int recordCount = 0;
-	char* parsedRecords[20][20] = { 0 };
-	//========================================================================================================
-	FuelStationRecord fuelStationRecords[20] = { 0 };
-	//========================================================================================================
-	strcpy(field48, inputField48);
-	//========================================================================================================
-	numberOfTokens = utility_parseStringByCharacter(field48, "|", records);
-
-	//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	//	communicationPort_usb_int_sendAsDecimal("numberOfTokens: ", numberOfTokens, "");
-	//	for (i = 0; i < numberOfTokens; i++) {
-	//		communicationPort_usb_stringArray_sendElement("records[", i, "]: ", records[i], "");
-	//	}
-	//	communicationPort_usb_string_send("input inputField48: ", inputField48, "");
-	//	communicationPort_usb_string_send("input field48: ", field48, "");
-	//#endif
-
-	//========================================================================================================
-	recordCount = atoi(records[0]);
-	i = 0;
-	j = 0;
-	while (i < recordCount) {
-		numberOfTokens = utility_parseStringByCharacter(records[i + 1], ";", parsedRecords[i]);
-
-		//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-		//		for (j = 0; j < numberOfTokens; j++) {
-		//			communicationPort_usb_stringBidimensionalArray_sendElement("parsedRecords[", i, "][", j, "]: ", parsedRecords[i][j], ",");
-		//		}
-		//		communicationPort_usb_string_send("i: ", i, "");
-		//		communicationPort_usb_string_send("--------------------------------------------------------", "", "");
-		//#endif
-
-		i++;
-	}
-	//========================================================================================================
-	for (i = 0; i < recordCount; i++) {
-		j = 0;
-		strcpy(fuelStationRecords[i].terminalId, parsedRecords[i][j]);
-		j++;
-		strcpy(fuelStationRecords[i].amount, parsedRecords[i][j]);
-		j++;
-		strcpy(fuelStationRecords[i].traceNumber, parsedRecords[i][j]);
-		j++;
-		strcpy(fuelStationRecords[i].referenceNumber, parsedRecords[i][j]);
-		j++;
-		strcpy(fuelStationRecords[i].pan, parsedRecords[i][j]);
-		j++;
-		strcpy(fuelStationRecords[i].dateTime, parsedRecords[i][j]);
-		j++;
-		strcpy(fuelStationRecords[i].paymentType, parsedRecords[i][j]);
-	}
-	//=========================================================================================================
-	i = 0;
-	//=========================================================================================================
-	unsigned char keyPressedByUser = '\0';;
-	//=========================================================================================================
-	while (keyPressedByUser != KEYCANCEL) {
-	First:
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-		LOG_DBG(LOG_MOD_CUSTOMER, "i: %d", (int)(i));
-		transaction_fuelStationRecord_debug(&fuelStationRecords[i]);
-#endif
-		//-----------------------------------------------------------------------------------------------------
-		ui_fuelStationRecord_display(&fuelStationRecords[i], i, recordCount);
-		//-----------------------------------------------------------------------------------------------------
-		timer_start(&menuTimer);
-		while (!timer_isTimedOut(&menuTimer)) {
-			keyPressedByUser = keyboard_getKey();
-			switch (keyPressedByUser) {
-			case KBD_ENTER:
-				printform_printFuelStationRecord(&fuelStationRecords[i]);
-				break;
-			case KBD_CANCEL:
-				screen_clear();
-				return;
-				break;
-			case KEYDOWN://Next Record...
-				if (0 <= i && i < (recordCount - 1)) {
-					i++;
-				}
-				else {
-					i = 0;
-				}
-				goto First;
-				break;
-			case KEYUP://Previous Record....
-				if (0 < i && i < recordCount) {
-					i--;
-				}
-				else {
-					i = recordCount - 1;
-				}
-				goto First;
-				break;
-			}
-
-		}
-	}
-	screen_color_setBackGroundColor(0xFFFFFFFF);//Clear bg of lcd....
-}
 //==================================================================================================
 int read_delimilator(char* begin, char* out, char delimitor, int skip) {
 	char *end;
@@ -2636,7 +2397,6 @@ bool parse_Oil_Estelam_F48(char* data) {
 }
 //==================================================================================================
 CustomerResult customer_bakery_printCurrentTurnForCustomer() {
-	printform_printCurrentTurnOfBakery(NULL, 0);
 	return CUSTOMER_OK;
 }
 CustomerResult customer_turning_printCurrentTurnForCustomer() {
@@ -2804,9 +2564,7 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 		else {
 			isMarket = true;
 		}
-		if ((bWID == true) && (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST)) {
-			;
-		}
+		if (0) {}
 		else {
 			if (!ui_GetAmount(transaction.amount, isMarket)) {
 				ret = CUSTOMER_NOK;
@@ -2838,19 +2596,7 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 				goto cleanup;
 			}
 			//========================================================================================================
-			if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST) {
-				if (!ui_GetAmount(transaction.amount, false)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (terminalConfig.reserved[17] == 0x01) {
-					if (!ui_GetAmountBonus(transaction.balance)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-					strcpy(amtBalance, transaction.balance);
-				}
-			}
+			if (0) {}
 		}
 	}
 	//----------------------------------------------------------------------------------------------------------------
@@ -3138,730 +2884,6 @@ FirstLine:
 #endif
 	return CUSTOMER_NOK;
 }
-CustomerResult customer_kishLoverFirstMarket_registerCard(bool bWID, bool bPcPos) {
-
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction = { 0 };
-	char nationalCode[10 + 1] = { 0 };
-	char phoneNumber[11 + 1] = { 0 };
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	////----------------------------------------------------------------------------------------------------------------
-	//switch (terminalConfig_getCustomerRecieptStatus()) {
-	//case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-	//	if (!cust_CheckPrinterPaper()) {
-	//		ret = CUSTOMER_NOK;
-	//		goto cleanup;
-	//	}
-	//case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-	//	if (printer_isExsitPaper() == false)
-	//		uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-	//	break;
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-			ret = false;
-			//goto cleanup;
-			return ret;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				//goto cleanup;
-				return ret;
-			}
-			//strcpy(transaction.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(transaction.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(transaction.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(transaction.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				//goto cleanup;
-				return ret;
-			}
-			break;
-		}
-	}
-	////-----------------------------------------------------------------------------------------------------------------------------
-	//if (cust_CheckTransLimit(&transaction) == false) {
-	//	ret = CUSTOMER_NOK;
-	//	goto cleanup;
-	//}
-	////-----------------------------------------------------------------------------------------------------------------------------
-	//if (bPcPos) {
-	//	int amount_Len = 0;
-	//	int len = 0;
-	//	char szAmount[12 + 1] = { 0 };
-	//	char trimAmount[12 + 1] = { 0 };
-	//	int ret2;
-	//
-	//	memset(szAmount, 0, sizeof(szAmount));
-	//
-	//	strcpy(szAmount, "000000000000");
-	//	strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-	//
-	//	len = strlen(gsAuth_Data.Auth_AMOUNT);
-	//	common_trimLeft(trimAmount, '0');
-	//
-	//	//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-	//	//is larger than 500,000,000 rials from PCPOS
-	//	if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-	//		showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-	//		keyboard_waitForPressingKey();
-	//		ret = CUSTOMER_NOK;
-	//		goto cleanup;
-	//	}
-	//
-	//	memset(transaction.amount, 0, sizeof(transaction.amount));
-	//	memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-	//	memcpy(transaction.amount, szAmount, strlen(szAmount));
-	//
-	//	memset(tmpAmt, 0, sizeof(tmpAmt));
-	//	common_ThousandsGroup(trimAmount, tmpAmt);
-	//
-	//	//v2.2.30-PF990624
-	//	/*
-	//	if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-	//	ret = CUSTOMER_NOK;
-	//	goto cleanup;
-	//	}
-	//	if(ret2 == true) {
-	//	magneticCardReader_reset();
-	//	ui_ShowSwipeMagnet();
-	//	if (!magneticCardReader_read(customer_magneticCard_track2)) {
-	//	ret = CUSTOMER_NOK;
-	//	goto cleanup;
-	//	}
-	//	}
-	//	*/
-	//	if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-	//		if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//		if (ret2 == true) {
-	//			magneticCardReader_reset();
-	//			ui_ShowSwipeMagnet();
-	//			if (!magneticCardReader_read(customer_magneticCard_track2)) {
-	//				ret = CUSTOMER_NOK;
-	//				goto cleanup;
-	//			}
-	//		}
-	//	}
-	//	else {
-	//		if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-	//			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-	//				ret = CUSTOMER_NOK;
-	//				goto cleanup;
-	//			}
-	//			if (ret2 == true) {
-	//				magneticCardReader_reset();
-	//				ui_ShowSwipeMagnet();
-	//				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-	//					ret = CUSTOMER_NOK;
-	//					goto cleanup;
-	//				}
-	//			}
-	//		}
-	//		else {
-	//			if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-	//				ret = CUSTOMER_NOK;
-	//				goto cleanup;
-	//			}
-	//			strcpy(customer_magneticCard_track2, "0");
-	//		}
-	//	}
-	//}
-	//else {
-	//	bool isMarket = false;
-	//	if (bWID) {
-	//		isMarket = false;
-	//	}
-	//	else {
-	//		isMarket = true;
-	//	}
-	//	if ((bWID == true) && (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST)) {
-	//		;
-	//	}
-	//	else {
-	//		if (!ui_GetAmount(transaction.amount, isMarket)) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//	}
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	//if (terminalConfig.reserved[17] == 0x01) {
-	//	if (!ui_GetAmountBonus(transaction.balance)) {
-	//		ret = CUSTOMER_NOK;
-	//		goto cleanup;
-	//	}
-	//	strcpy(amtBalance, transaction.balance);
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	//if (bWID) {
-	//	if (bPcPos) {
-	//		memcpy(transaction.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-	//		if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, transaction.saleId)) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//	}
-	//	else {
-	//		//========================================================================================================
-	//		if (!ui_GetSaleID(transaction.saleId)) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//		//========================================================================================================
-	//		if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST) {
-	//			if (!ui_GetAmount(transaction.amount, false)) {
-	//				ret = CUSTOMER_NOK;
-	//				goto cleanup;
-	//			}
-	//			if (terminalConfig.reserved[17] == 0x01) {
-	//				if (!ui_GetAmountBonus(transaction.balance)) {
-	//					ret = CUSTOMER_NOK;
-	//					goto cleanup;
-	//				}
-	//				strcpy(amtBalance, transaction.balance);
-	//			}
-	//		}
-	//	}
-	//}
-	//
-	//----------------------------------------------------------------------------------------------------------------
-	//if (terminalConfig.reserved[17] == 0x01) {
-	//	common_AddAmounts(transaction.amount, transaction.balance, amt);
-	//}
-	//else {
-	//	strcpy(amt, transaction.amount);
-	//}
-	//----------------------------------------------------------------------------------------------------------------
-
-	//----------------------------------------------------------------------------------------------------------------
-	if (strlen(customer_magneticCard_track2) == 0) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-			return CUSTOMER_NOK;
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-
-	Operator operatorNumber= ui_GetMobileNo(phoneNumber);
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	LOG_DBG(LOG_MOD_CUSTOMER, "operatorNumber: %d", (int)(operatorNumber));
-#endif
-
-	switch (operatorNumber ) {
-	case OPERATOR_MTN:
-	case OPERATOR_MCI:
-	case OPERATOR_RTL:
-	case OPERATOR_UNKHOWN:
-		break;
-	case OPERATOR_INVALID:
-		return CUSTOMER_NOK;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (ui_getNationalCode(nationalCode) == false) {
-		return CUSTOMER_NOK;
-	}
-	////----------------------------------------------------------------------------------------------------------------
-	//screen_clear();
-	//if (!cust_GetPin(false, transaction.amount)) {
-	//	ret = CUSTOMER_NOK;
-	//	goto cleanup;
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	//if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-	//	bConnect = net_connect();
-	//	if (!bConnect) {
-	//		int result = -1;
-	//		result = cust_ChangeAutoConnectionType(true, 3);
-	//		if (result == -1) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//	}
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	//if (bPcPos) {
-	//	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC
-	//		||
-	//		terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-	//
-	//		bConnect = net_connect();
-	//		if (!bConnect) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//	}
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-
-
-	//if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&transaction);
-	//}
-
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	//transaction_saveInLastTransactionFile(&transaction);
-
-
-	//terminalConfig.reserved[9] = 0x00;
-	//terminalConfig_saveFile();
-
-
-
-
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&transaction, isoKishLoverFirstMarketInquiry);
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-
-
-
-
-	//if (bPcPos) {//v2.2.30-PF990622
-	//	if (!strcmp(gsAuth_Data.Auth_TYPE, "10")) {//Tashim
-	//			terminalConfig_setSpecialTpduStatus(true);
-	//		strcpy(transaction.field46, gsAuth_Data.Auth_ADD_DATA_1);
-	//	}
-	//}
-
-
-
-	strcpy(transaction.field48, phoneNumber);
-	strcat(transaction.field48, "|");
-	strcat(transaction.field48, nationalCode);
-
-	switch (customer_kishLoverFirstMarket_inquiry(&transaction)) {
-	case CUSTOMER_OK:
-		//ui_ShowTransactionSuccessfull();
-		BeepF(4, 200);
-		screen_clear();
-		showMessageBox(IDS_TRANSACTION_SUCCESSFULL, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);//DIALOG_SHOW_ANY_KEY//DIALOG_SHOW_SLEEP//DIALOG_SHOW_NO_SLEEP
-		return CUSTOMER_OK;
-	case CUSTOMER_NOK:
-	default:
-		//ui_ShowTransactionUnSuccessfull();
-
-		//displayBeepNotOk();
-		//screen_clear();
-		//showMessageBox(IDS_TRAN_ERR_UNSUCESSFULL_OPERATION , 0 ,MB_ERROR , TOP, DIALOG_SHOW_SLEEP);
-		return CUSTOMER_NOK;
-	}
-
-	//transaction_send(&transaction, bConnect);
-
-
-	//if (bPcPos) {
-	//	if (transaction.communicationError == 0) {
-	//		merchant_SendPcPosResult(&transaction);
-	//	}
-	//}
-
-	//bool customerResult = customer_checkTransactionResult(&transaction);
-
-
-	//if (!transaction_isSuccessful(&transaction)) {
-	//	if (terminal_checkIsThereAnyTransactionForSending()) {
-	//		int i = 0;
-	//		for (i = 0; i < 1; i++) {//v.j//for (i = 0; i < 2; i++) {//v.j
-	//			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
-	//			if (transaction_correctionOfFinancial_send(&transaction, false, true)) {
-	//				transaction_setOkLastTransaction();
-	//				showMessageBox(IDS_MERCHANT_REVERSAL_SUCCESS1, 0, MB_SUCCESSFULL, TOP, NULL);
-	//			}
-	//			else {
-	//				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-	//				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
-	//				timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
-	//				timer_start(&transactionReverseTimer);
-	//			}
-	//		}
-	//	}
-	//	ret = CUSTOMER_FAIL;
-	//}
-	//else if (terminalConfig.reserved[17] == 0x01) {
-	//	if (atoi(transaction.balance) > 0) {
-	//		if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_BONUS_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-	//			printform_PrintBonus(&transaction);
-	//		}
-	//	}
-	//}
-
-
-//	//-----------------------------------------------------------------------------------------------------------------------------
-//	if (customerResult == true) {
-//		return ret;
-//	}
-//	else {
-//		goto cleanup;
-//	}
-//	//-----------------------------------------------------------------------------------------------------------------------------
-//cleanup:
-//	net_disconnect();
-//	//printform_PrePrint_Failed(&transaction, 0);
-//	if (printform_PrintReceiptHeader(&transaction) == true) {
-//		printform_PrintTransactionFailed(&transaction);
-//	}
-//	return ret;
-
-}
-CustomerResult customer_kishLoverFirstMarket_purchase(bool bWID, bool bPcPos) {
-
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction = {0};
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-	//----------------------------------------------------------------------------------------------------------------
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false)
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		break;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			//strcpy(transaction.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(transaction.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(transaction.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(transaction.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			break;
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (cust_CheckTransLimit(&transaction) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		int amount_Len = 0;
-		int len = 0;
-		char szAmount[12 + 1] = { 0 };
-		char trimAmount[12 + 1] = { 0 };
-		int ret2;
-
-		memset(szAmount, 0, sizeof(szAmount));
-
-		strcpy(szAmount, "000000000000");
-		strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-
-		len = strlen(gsAuth_Data.Auth_AMOUNT);
-		common_trimLeft(trimAmount, '0');
-
-		//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-		//is larger than 500,000,000 rials from PCPOS
-		if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-			showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-			keyboard_waitForPressingKey();
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-		memset(transaction.amount, 0, sizeof(transaction.amount));
-		memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-		memcpy(transaction.amount, szAmount, strlen(szAmount));
-
-		memset(tmpAmt, 0, sizeof(tmpAmt));
-		common_ThousandsGroup(trimAmount, tmpAmt);
-
-		//v2.2.30-PF990624
-		/*
-		if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		if(ret2 == true) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		}
-		*/
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			if (ret2 == 1) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (ret2 == 1) {
-					magneticCardReader_reset();
-					ui_ShowSwipeMagnet();
-					if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-				}
-			}
-			else {
-				if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-	}
-	else {
-		bool isMarket = false;
-		if (bWID) {
-			isMarket = false;
-		}
-		else {
-			isMarket = true;
-		}
-		if ((bWID == true) && (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST)) {
-			;
-		}
-		else {
-			if (!ui_GetAmount(transaction.amount, isMarket)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		if (!ui_GetAmountBonus(transaction.balance)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		strcpy(amtBalance, transaction.balance);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bWID) {
-		if (bPcPos) {
-			memcpy(transaction.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-			if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, transaction.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			//========================================================================================================
-			if (!ui_GetSaleID(transaction.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			//========================================================================================================
-			if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST) {
-				if (!ui_GetAmount(transaction.amount, false)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (terminalConfig.reserved[17] == 0x01) {
-					if (!ui_GetAmountBonus(transaction.balance)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-					strcpy(amtBalance, transaction.balance);
-				}
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	//if (terminalConfig.reserved[17] == 0x01) {
-	//	common_AddAmounts(transaction.amount, transaction.balance, amt);
-	//}
-	//else {
-	//	strcpy(amt, transaction.amount);
-	//}
-	//----------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, transaction.amount)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC
-			||
-			terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-
-			bConnect = net_connect();
-			if (!bConnect) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&transaction);
-	}
-
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	transaction_saveInLastTransactionFile(&transaction);
-
-
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig_saveFile();
-
-
-
-	
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&transaction, isoKishLoverFirstMarketFinancial);
-	if (!terminalConfig_printHasCondition(&transaction)) {
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	}
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-
-
-	if (bPcPos) {//v2.2.30-PF990622
-		if (!strcmp(gsAuth_Data.Auth_TYPE, "10")) {//Tashim
-			terminalConfig_setSpecialTpduStatus(true);
-			strcpy(transaction.field46, gsAuth_Data.Auth_ADD_DATA_1);
-		}
-	}
-
-	
-
-
-
-	transaction_send(&transaction, bConnect);
-
-
-	if (bPcPos) {
-		if (transaction.communicationError == 0) {
-			merchant_SendPcPosResult(&transaction);
-		}
-	}
-
-	bool customerResult = customer_checkTransactionResult(&transaction);
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-
-
-	//if (!transaction_isSuccessful(&transaction)) {
-	//	if (terminal_checkIsThereAnyTransactionForSending()) {
-	//		int i = 0;
-	//		for (i = 0; i < 1; i++) {//v.j//for (i = 0; i < 2; i++) {//v.j
-	//			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
-	//			if (transaction_correctionOfFinancial_send(&transaction, false, true)) {
-	//				transaction_setOkLastTransaction();
-	//				showMessageBox(IDS_MERCHANT_REVERSAL_SUCCESS1, 0, MB_SUCCESSFULL, TOP, NULL);
-	//			}
-	//			else {
-	//				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-	//				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
-	//				timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
-	//				timer_start(&transactionReverseTimer);
-	//			}
-	//		}
-	//	}
-	//	ret = CUSTOMER_FAIL;
-	//}
-	//else if (terminalConfig.reserved[17] == 0x01) {
-	//	if (atoi(transaction.balance) > 0) {
-	//		if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_BONUS_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-	//			printform_PrintBonus(&transaction);
-	//		}
-	//	}
-	//}
-
-
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (customerResult == true) {
-		return ret;
-	}
-	else {
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-cleanup:
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	//printform_PrePrint_Failed(&transaction, 0);
-	if (printform_PrintReceiptHeader(&transaction) == true) {
-		printform_PrintTransactionFailed(&transaction);
-	}
-	return ret;
-}
 CustomerResult customer_kishLoverSecondMarket_inquiry(Transaction* thisTransaction) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_inquiry() 1");
@@ -4008,763 +3030,6 @@ int customer_kishLoverSecondMarket_confirmFromUser(Transaction*  thisTransaction
 
 	}
 }
-CustomerResult customer_kishLoverSecondMarket_purchase(bool bWID, bool bPcPos) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_kishLoverSecondMarket_purchase() 1");
-#endif
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction;
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-
-	//----------------------------------------------------------------------------------------------------------------
-	transaction_reset(&transaction);
-	//----------------------------------------------------------------------------------------------------------------
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false)
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		break;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			//strcpy(transaction.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(transaction.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(transaction.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(transaction.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
-
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			break;
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (cust_CheckTransLimit(&transaction) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		int amount_Len = 0;
-		int len = 0;
-		char szAmount[12 + 1] = { 0 };
-		char trimAmount[12 + 1] = { 0 };
-		int ret2;
-
-		memset(szAmount, 0, sizeof(szAmount));
-
-		strcpy(szAmount, "000000000000");
-		strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-
-		len = strlen(gsAuth_Data.Auth_AMOUNT);
-		common_trimLeft(trimAmount, '0');
-
-		//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-		//is larger than 500,000,000 rials from PCPOS
-		if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-			showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-			keyboard_waitForPressingKey();
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-		memset(transaction.amount, 0, sizeof(transaction.amount));
-		memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-		memcpy(transaction.amount, szAmount, strlen(szAmount));
-
-		memset(tmpAmt, 0, sizeof(tmpAmt));
-		common_ThousandsGroup(trimAmount, tmpAmt);
-
-		//v2.2.30-PF990624
-		/*
-		if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		if(ret2 == true) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		}
-		*/
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			if (ret2 == 1) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (ret2 == true) {
-					magneticCardReader_reset();
-					ui_ShowSwipeMagnet();
-					if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-				}
-			}
-			else {
-				if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-	}
-	else {
-		bool isMarket = false;
-		if (bWID) {
-			isMarket = false;
-		}
-		else {
-			isMarket = true;
-		}
-		if ((bWID == true) && (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST)) {
-			;
-		}
-		else {
-			if (!ui_GetAmount(transaction.amount, false)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		if (!ui_GetAmountBonus(transaction.balance)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		strcpy(amtBalance, transaction.balance);
-	}
-	////----------------------------------------------------------------------------------------------------------------
-	//if (bWID) {
-	//	if (bPcPos) {
-	//		memcpy(transaction.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-	//		if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, transaction.saleId)) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//	}
-	//	else {
-	//		//========================================================================================================
-	//		if (!ui_GetSaleID(transaction.saleId)) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//		//========================================================================================================
-	//		if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST) {
-	//			if (!ui_GetAmount(transaction.amount, false)) {
-	//				ret = CUSTOMER_NOK;
-	//				goto cleanup;
-	//			}
-	//			if (terminalConfig.reserved[17] == 0x01) {
-	//				if (!ui_GetAmountBonus(transaction.balance)) {
-	//					ret = CUSTOMER_NOK;
-	//					goto cleanup;
-	//				}
-	//				strcpy(amtBalance, transaction.balance);
-	//			}
-	//		}
-	//	}
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		common_AddAmounts(transaction.amount, transaction.balance, amt);
-	}
-	else {
-		strcpy(amt, transaction.amount);
-	}
-	////----------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, amt)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	////----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	////----------------------------------------------------------------------------------------------------------------
-	//if (bPcPos) {
-	//	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC
-	//		||
-	//		terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-	//
-	//		bConnect = net_connect();
-	//		if (!bConnect) {
-	//			ret = CUSTOMER_NOK;
-	//			goto cleanup;
-	//		}
-	//	}
-	//}
-	////----------------------------------------------------------------------------------------------------------------
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&transaction, isoKishLoverSecondMarketInquiery);
-	if ((ret = customer_kishLoverSecondMarket_inquiry(&transaction)) == CUSTOMER_OK) {
-
-//		char stringOfUserResponse[2 + 1] = {0};
-//		sprintf(stringOfUserResponse, "%d", customer_kishLoverSecondMarket_confirmFromUser(&transaction));
-//		strcat(transaction.field48, "|");
-//		strcat(transaction.field48, stringOfUserResponse);
-//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-//		communicationPort_usb_string_send("after confimation by user, transaction.field48: ", transaction.field48, "");
-//#endif
-		//switch (ui_ConfirmAmount(amt)) {
-		//case true:
-		//	break;
-		//case false:
-		//	return CUSTOMER_NOK;
-		//}
-		if (customer_kishLoverSecondMarket_confirmFromUser(&transaction, amt) == CUSTOMER_NOK) {
-			return CUSTOMER_NOK;
-		}
-
-		if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-		//	printform_PrePrint(&transaction);
-		}
-
-		transaction.cIsoMsgType = isoKishLoverSecondMarketFinancial;
-		transaction_setAmount(&transaction, amt);
-		if (!terminalConfig_printHasCondition(&transaction)) {
-			terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-		}
-
-		//transaction.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
-		//terminalConfig_saveFile();
-
-		//----------------------------------------------------------------------------------------------------------------
-		//screen_clear();
-		//if (!cust_GetPin(false, amt)) {
-		//	ret = CUSTOMER_NOK;
-		//	goto cleanup;
-		//}
-
-		//-----------------------------------------------------------------------------------------------------------------------------
-		transaction_saveInLastTransactionFile(&transaction);
-		terminalConfig_saveFile();
-		//-----------------------------------------------------------------------------------------------------------------------------
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		transaction_send(&transaction, bConnect);
-		//-----------------------------------------------------------------------------------------------------------------------------
-		if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-			terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-		}
-
-		if (customer_checkTransactionResult(&transaction) == true) {
-			ret = CUSTOMER_OK;
-			return ret;
-		}
-		else {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-	else {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-cleanup:
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	//printform_PrePrint_Failed(&transaction, 0);
-	if (printform_PrintReceiptHeader(&transaction) == true) {
-		printform_PrintTransactionFailed(&transaction);
-	}
-	return ret;
-}
-CustomerResult customer_subsidy_purchase(bool bWID, bool bPcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction;
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	//----------------------------------------------------------------------------------------------------------------
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false)
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		break;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			//strcpy(transaction.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(transaction.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(transaction.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(transaction.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
-
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			break;
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (cust_CheckTransLimit(&transaction) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (!ui_GetAmount(transaction.amount, false)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		common_AddAmounts(transaction.amount, transaction.balance, amt);
-	}
-	else {
-		strcpy(amt, transaction.amount);
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, amt)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS
-		||
-		terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&transaction);
-	}
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	transaction_saveInLastTransactionFile(&transaction);
-
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig_saveFile();
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&transaction, isoSubsidy);
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-	
-	transaction_send(&transaction, bConnect);
-	customer_checkTransactionResult(&transaction);
-
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	switch (project_subsidy_getStatus()) {
-	case PROJECT_IS_ACTIVE:
-	{
-		TagCurrencyTypeAmount outputSubsidyDataArray[20] = { 0 };
-		int outputSubsidyDataArrayLength = 0;
-		tagCurrencyTypeAmount_parseHexStringToTagCurrencyTypeAmountArray(outputSubsidyDataArray, &outputSubsidyDataArrayLength, transaction.field63, "KH26");
-		int i;
-		for (i = 0; i < outputSubsidyDataArrayLength; i++) {
-			char output[100 + 1] = { 0 };
-			tagCurrencyTypeAmount_getTag(&outputSubsidyDataArray[i], output);
-			LOG_DBG(LOG_MOD_CUSTOMER, "tag: %s", (const char*)(output));
-			tagCurrencyTypeAmount_getType(&outputSubsidyDataArray[i], output);
-			LOG_DBG(LOG_MOD_CUSTOMER, "currency: %s", (const char*)(output));
-			tagCurrencyTypeAmount_getCurrency(&outputSubsidyDataArray[i], output);
-			LOG_DBG(LOG_MOD_CUSTOMER, "type: %s", (const char*)(output));
-			tagCurrencyTypeAmount_getAmount(&outputSubsidyDataArray[i], output);
-			LOG_DBG(LOG_MOD_CUSTOMER, "amount: %s", (const char*)(output));
-		}
-	}
-	break;
-	}
-#endif
-
-	if (!transaction_isSuccessful(&transaction)) {
-		if (terminal_checkIsThereAnyTransactionForSending()) {
-			int i = 0;
-			for (i = 0; i < 2; i++) {//v.j
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
-				if (transaction_correctionOfFinancial_send(&transaction, false, true)) {
-					transaction_setOkLastTransaction();
-					showMessageBox(IDS_MERCHANT_REVERSAL_SUCCESS1, 0, MB_SUCCESSFULL, TOP, NULL);
-				}
-				else {
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-					//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
-					timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
-					timer_start(&transactionReverseTimer);
-				}
-			}
-		}
-		ret = CUSTOMER_FAIL;
-	}
-	else if (terminalConfig.reserved[17] == 0x01) {
-		if (atoi(transaction.balance) > 0) {
-			if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_BONUS_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-				printform_PrintBonus(&transaction);
-			}
-		}
-	}
-
-
-
-cleanup:
-	net_disconnect();
-	printform_PrePrint_Failed(&transaction, 0);
-	return ret;
-}
-CustomerResult customer_termeCard_purchase(bool bWID, bool bPcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction;
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-
-	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false)
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			//strcpy(transaction.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(transaction.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(transaction.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(transaction.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
-
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			break;
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-
-	if (cust_CheckTransLimit(&transaction) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		int amount_Len = 0;
-		int len = 0;
-		char szAmount[12 + 1] = { 0 };
-		char trimAmount[12 + 1] = { 0 };
-		int ret2;
-
-		memset(szAmount, 0, sizeof(szAmount));
-
-		strcpy(szAmount, "000000000000");
-		strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-
-		len = strlen(gsAuth_Data.Auth_AMOUNT);
-		common_trimLeft(trimAmount, '0');
-
-		//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-		//is larger than 500,000,000 rials from PCPOS
-		if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-			showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-			keyboard_waitForPressingKey();
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-		memset(transaction.amount, 0, sizeof(transaction.amount));
-		memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-		memcpy(transaction.amount, szAmount, strlen(szAmount));
-
-		memset(tmpAmt, 0, sizeof(tmpAmt));
-		common_ThousandsGroup(trimAmount, tmpAmt);
-
-		//v2.2.30-PF990624
-		/*
-		if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		if(ret2 == true) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		}
-		*/
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			if (ret2 == 1) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (ret2 == 1) {
-					magneticCardReader_reset();
-					ui_ShowSwipeMagnet();
-					if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-				}
-			}
-			else {
-				if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-	}
-	else {
-		bool isMarket = false;
-		if (bWID) {
-			isMarket = false;
-		}
-		else {
-			isMarket = true;
-		}
-		if (!ui_GetAmount(transaction.amount, isMarket)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		if (!ui_GetAmountBonus(transaction.balance)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		strcpy(amtBalance, transaction.balance);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bWID) {
-		if (bPcPos) {
-			memcpy(transaction.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-			if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, transaction.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			if (!ui_GetSaleID(transaction.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		common_AddAmounts(transaction.amount, transaction.balance, amt);
-	}
-	else {
-		strcpy(amt, transaction.amount);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, amt)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-			bConnect = net_connect();
-			if (!bConnect) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&transaction);
-	}
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	transaction_saveInLastTransactionFile(&transaction);
-
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig_saveFile();
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&transaction, isoTermeCardFinancial);
-	if (!terminalConfig_printHasCondition(&transaction)) {
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	}
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-
-
-	if (bPcPos) {//v2.2.30-PF990622
-		if (!strcmp(gsAuth_Data.Auth_TYPE, "10")) {//Tashim
-			terminalConfig_setSpecialTpduStatus(true);
-			strcpy(transaction.field46, gsAuth_Data.Auth_ADD_DATA_1);
-		}
-	}
-
-	if (terminalConfig.reserved[17] == true) {
-		strcpy(transaction.balance, amtBalance);
-	}
-
-	transaction_send(&transaction, bConnect);
-
-	if (bPcPos) {
-		if (transaction.communicationError == 0) {
-			merchant_SendPcPosResult(&transaction);
-		}
-	}
-
-	customer_checkTransactionResult(&transaction);
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-
-cleanup:
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	printform_PrePrint_Failed(&transaction, 0);
-	return ret;
-}
 CustomerResult customer_termeCard_getBalance(void) {
 	CustomerResult customerResult = CUSTOMER_OK;
 	Transaction transaction;
@@ -4834,1319 +3099,7 @@ CustomerResult customer_termeCard_getBalance(void) {
 cleanup:
 	return customerResult;
 }
-CustomerResult customer_fuel_purchase(bool bWID, bool bPcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction tran_info;
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false)
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			//strcpy(tran_info.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(tran_info.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(tran_info.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(tran_info.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
 
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			break;
-		}
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (cust_CheckTransLimit(&tran_info) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		int amount_Len = 0;
-		int len = 0;
-		char szAmount[12 + 1] = { 0 };
-		char trimAmount[12 + 1] = { 0 };
-		int ret2;
-
-		memset(szAmount, 0, sizeof(szAmount));
-
-		strcpy(szAmount, "000000000000");
-		strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-
-		len = strlen(gsAuth_Data.Auth_AMOUNT);
-		common_trimLeft(trimAmount, '0');
-
-		//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-		//is larger than 500,000,000 rials from PCPOS
-		if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-			showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-			keyboard_waitForPressingKey();
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-		memset(tran_info.amount, 0, sizeof(tran_info.amount));
-		memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-		memcpy(tran_info.amount, szAmount, strlen(szAmount));
-
-		memset(tmpAmt, 0, sizeof(tmpAmt));
-		common_ThousandsGroup(trimAmount, tmpAmt);
-
-		//v2.2.30-PF990624
-		/*
-		if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		if(ret2 == true) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		}
-		*/
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			if (ret2 == 1) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (ret2 == 1) {
-					magneticCardReader_reset();
-					ui_ShowSwipeMagnet();
-					if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-				}
-			}
-			else {
-				if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-	}
-	else {
-		bool isMarket = false;
-		if (bWID) {
-			isMarket = false;
-		}
-		else {
-			isMarket = true;
-		}
-		if (!ui_GetAmount(tran_info.amount, isMarket)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		if (!ui_GetAmountBonus(tran_info.balance)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		strcpy(amtBalance, tran_info.balance);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bWID) {
-		if (bPcPos) {
-			memcpy(tran_info.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-			if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, tran_info.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			if (!ui_GetSaleID(tran_info.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		common_AddAmounts(tran_info.amount, tran_info.balance, amt);
-	}
-	else {
-		strcpy(amt, tran_info.amount);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, amt)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-			bConnect = net_connect();
-			if (!bConnect) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&tran_info);
-	}
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-
-
-
-
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig_saveFile();
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&tran_info, isoFuelFinancial);
-	if (!terminalConfig_printHasCondition(&tran_info)) {
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	}
-
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-
-	memset(tran_info.field48, 0, sizeof(tran_info.field48));
-	strcpy(tran_info.field48, projectOfFuel.nozzleNumber);
-
-	if (bPcPos) {//v2.2.30-PF990622
-		if (!strcmp(gsAuth_Data.Auth_TYPE, "10")) {//Tashim
-			terminalConfig_setSpecialTpduStatus(true);
-			strcpy(tran_info.field46, gsAuth_Data.Auth_ADD_DATA_1);
-		}
-	}
-
-
-	if (terminalConfig.reserved[17] == true) {
-		strcpy(tran_info.balance, amtBalance);
-	}
-
-	transaction_send(&tran_info, bConnect);
-	customer_checkTransactionResult(&tran_info);
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-cleanup:
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	printform_PrePrint_Failed(&tran_info, 0);
-	return ret;
-}
-CustomerResult customer_fuel_tryPurchaseAgain(bool bWID, bool bPcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-	char inputUserAmount[12 + 1] = { 0 };
-	char inputUserReference[12 + 1] = { 0 };
-
-	Transaction tran_info;
-	char tempAmount[18 + 1] = { 0 };
-	int bConnect = false;
-	//=========================================================================
-	Transaction selectedFuelTransaction;
-	//===============================================================================================
-	memset(&tran_info, 0, sizeof(tran_info));
-	memset(&selectedFuelTransaction, 0, sizeof(selectedFuelTransaction));
-	//================================================================================================
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false) {
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		}
-		break;
-	}
-	//================================================================================================
-	if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-		ret = false;
-		goto cleanup;
-	}
-	//====================================================================================
-	if (!cust_CheckTransLimit(&tran_info)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//=========================================================================
-	//merchant_getLastFuelTransaction(&lastIsacoTransaction);
-	//=========================================================================
-	bool result = terminal_showAllFuelTransactionsAndGetOne(&selectedFuelTransaction);
-
-
-	switch (result) {
-	case false:
-		if (selectedFuelTransaction.cIsoMsgType == 0) {
-			;//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);;
-		}
-		else {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_CANCEL_OPERATION, IDS_BY_USER);
-		}
-		goto cleanup;
-	case true:
-		if (selectedFuelTransaction.cIsoMsgType == 0) {
-
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-			goto cleanup;
-		}
-		else {
-			if (selectedFuelTransaction.cIsoMsgType == isoFuelFinancial) {
-				//if (merchant_ShowLastTransactionSummaryAndGetConfirm(&selectedFuelTransaction)) {
-					memset(&tran_info, NULL, sizeof(tran_info));
-					memcpy(&tran_info, &selectedFuelTransaction, sizeof(selectedFuelTransaction));
-				//}
-				//else {
-				//	goto cleanup;
-				//}
-			}
-			else {
-
-				uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-				goto cleanup;
-			}
-		}
-		break;
-	}
-
-
-
-
-
-	//terminal_displayAllFuelTransactions();
-	//=====================================================================================================================
-	if (bPcPos == true) {
-		//if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-		//	magneticCardReader_reset();
-		//	ui_ShowSwipeMagnet();
-		//	if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		//		ret = CUSTOMER_NOK;
-		//		goto cleanup;
-		//	}
-		//}
-		//else {
-		//	if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-		//		magneticCardReader_reset();
-		//		ui_ShowSwipeMagnet();
-		//		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		//			ret = CUSTOMER_NOK;
-		//			goto cleanup;
-		//		}
-		//	}
-		//	else {
-		//		strcpy(customer_magneticCard_track2, "0");
-		//	}
-		//}
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		//customer_initializeTransaction(&tran_info, isoIsacoVerify);
-		////cust_GenerateAndSetRRNForTransaction(&tran_info);
-
-		//if (ui_getReferenceNumberForIsaco(tran_info.referenceNumber) == false) {
-		//	ret = CUSTOMER_NOK;
-		//	goto cleanup;
-		//}
-		//if (!ui_GetAmount(tran_info.amount, false)) {
-		//	ret = CUSTOMER_NOK;
-		//	goto cleanup;
-		//}
-		//
-		//
-		//
-		////if ((ret = cust_isacoInquiry(&tran_info)) == CUSTOMER_OK) {
-		////	char* p = tran_info.amount;
-		////	int gifNo = 0;
-		////	while (*p == '\0') {
-		////		p++;
-		////	}
-		////	strcpy(inputUserAmount, *p ? p : "0");
-		////
-		////
-		////
-		////
-		////	{
-		////		char temporary[50 + 1];
-		////		memset(temporary, 0, sizeof(temporary));
-		////		{
-		////			char input[50 + 1];
-		////			char* output[50 + 1];
-		////			memset(&input[0], 0, 50 + 1);
-		////			memset(&output[0], 0, 50 + 1);
-		////			strcpy(input, tran_info.field48);
-		////			utility_parseStringByCharacter(input, "|", output);
-		////			strcpy(tran_info.isaco.factorNumber, output[0]);
-		////			strcat(tran_info.isaco.serviceCode, output[1]);
-		////		}
-		////	}
-		////
-		////
-		////	strcpy(inputUserReference, tran_info.isaco.factorNumber);
-		////	strcpy(inputUserAmount, tran_info.amount);
-		////
-		////
-		////
-		////	if (ui_showIsacoInquiryDetails(inputUserReference, inputUserAmount)) {
-		////		if (!cust_GetPin(false, tran_info.amount)) {
-		////			ret = CUSTOMER_NOK;
-		////			goto cleanup;
-		////		}
-		////
-		////		if (terminalConfig.connectionType == CONNECTION_TYPE_GPRS || terminalConfig.connectionType == CONNECTION_TYPE_WIFI) {
-		////			bConnect = net_connect();
-		////			if (!bConnect) {
-		////				int result = -1;
-		////				result = cust_ChangeAutoConnectionType(true, 3);
-		////				if (result == -1) {
-		////					ret = CUSTOMER_NOK;
-		////					goto cleanup;
-		////				}
-		////			}
-		////		}
-		////
-		////		printform_PrePrint(&tran_info);
-		////		//v2.2.30-PF990625
-		////		strcpy(tran_info.track2, customer_magneticCard_track2);
-		////		strcpy(tran_info.encryptedPin1, customer_magneticCard_plainedTextPin1);
-		////
-		////
-		////		tran_info.cIsoMsgType = isoIsacoFinancial;
-		////		tran_info.traceNumber = ++terminalConfig.currentTraceNumber;
-		////
-		////
-		////
-		////		{
-		////			char temporary[50 + 1];
-		////			memset(temporary, 0, sizeof(temporary));
-		////			{
-		////				char input[50 + 1];
-		////				char* output[50 + 1];
-		////				memset(&input[0], 0, 50 + 1);
-		////				memset(&output[0], 0, 50 + 1);
-		////				strcpy(input, tran_info.field48);
-		////				utility_parseStringByCharacter(input, "|", output);
-		////				strcpy(tran_info.isaco.factorNumber, output[0]);
-		////				strcat(tran_info.isaco.serviceCode, output[1]);
-		////			}
-		////		}
-		////
-		////
-		////
-		////
-		////		// to save AuditNumber
-		////		terminalConfig_saveFile();
-		////
-		////		transaction_send(&tran_info, bConnect);
-		////		customer_checkTransactionResult(&tran_info);
-		////
-		////		screen_clear();
-		////		gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-		////		pal_timer_delay_ms(1000);
-		////
-		////		switch (deviceModel) {
-		////		case DEVICE_MODEL_D210_COLOR:
-		////		case DEVICE_MODEL_S910_COLOR:
-		////		case DEVICE_MODEL_S80_COLOR:
-		////		case DEVICE_MODEL_S90_COLOR:
-		////		case DEVICE_MODEL_S58_COLOR:
-		////			screen_color_gif_stop(gifNo);
-		////			break;
-		////		case DEVICE_MODEL_S80_MONO:
-		////		case DEVICE_MODEL_S90_MONO:
-		////		case DEVICE_MODEL_S910_MONO:
-		////		case DEVICE_MODEL_S58_MONO:
-		////			break;
-		////		}
-		////		if (ecr_Generate_Buffer_Send_Data(&tran_info) != SUCCESSFULL) {
-		////			showMessageBox(IDS_UNSUCCESSFULL_2PC, 0, MB_ERROR, TOP, NULL);
-		////		}
-		////	}
-		////}
-
-	}
-	else {
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		//customer_initializeTransaction(&tran_info, isoIsacoVerify);
-		////cust_GenerateAndSetRRNForTransaction(&tran_info);
-		//
-		//memset(tran_info.isaco.factorNumber, NULL, sizeof(tran_info.isaco.factorNumber));
-		//memset(tran_info.isaco.serviceCode, NULL, sizeof(tran_info.isaco.serviceCode));
-		//
-		//if (ui_getReferenceNumberForIsaco(tran_info.referenceNumber) == false) {
-		//	ret = CUSTOMER_NOK;
-		//	goto cleanup;
-		//}
-		//if (!ui_GetAmount(tran_info.amount, false)) {
-		//	ret = CUSTOMER_NOK;
-		//	goto cleanup;
-		//}
-		{
-			////char* p = tran_info.amount;
-			////while (*p == '\0') {
-			////	p++;
-			////}
-			////strcpy(inputUserAmount, *p ? p : "0");
-			////
-			////{
-			////	char temporary[50 + 1];
-			////	memset(temporary, 0, sizeof(temporary));
-			////	{
-			////		char input[50 + 1];
-			////		char* output[50 + 1];
-			////		memset(&input[0], 0, 50 + 1);
-			////		memset(&output[0], 0, 50 + 1);
-			////		strcpy(input, tran_info.field48);
-			////		utility_parseStringByCharacter(input, "|", output);
-			////		strcpy(tran_info.isaco.factorNumber, output[0]);
-			////		strcat(tran_info.isaco.serviceCode, output[1]);
-			////	}
-			////}
-			////
-			////
-			////
-			////strcpy(inputUserReference, tran_info.referenceNumber);
-			////strcpy(inputUserAmount, tran_info.amount);
-			////
-			////if (ui_showIsacoInquiryDetails(inputUserReference, inputUserAmount)) {
-			//if (!cust_GetPin(false, tran_info.amount)) {
-			//	ret = CUSTOMER_NOK;
-			//	goto cleanup;
-			//}
-
-			//if(terminalConfig.connectionType == CONNECTION_TYPE_GPRS || terminalConfig.connectionType == CONNECTION_TYPE_WIFI)
-			bConnect = net_connect();
-			if (!bConnect) {
-				m_ForceDisconnect = true;
-			}
-
-			//printform_PrePrint(&tran_info);
-
-			if (tran_info.cIsoMsgType == isoFuelFinancial) {
-				tran_info.cIsoMsgType = isoFuelVerify;
-			}
-
-			transaction_send(&tran_info, bConnect);
-			customer_checkTransactionResult(&tran_info);
-
-
-
-
-			//}
-		}
-		//=====================================================================
-	}
-	//=============================================================================================================================
-cleanup:
-	net_disconnect();
-	printform_PrePrint_Failed(&tran_info, 0);
-	return ret;
-	//=========================================================================
-}
-CustomerResult customer_noorInstitue_purchase(bool bWID, bool bPcPos) {//Tashim
-	CustomerResult ret = CUSTOMER_OK;
-	 Transaction tran_info;
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-
-	//-----------------------------------------------------------------------------------------------------------------------------
-	bool noorCardStatus = false;
-	//--------------------------------------------------------------------------------------------------------
-	//if (!cust_CheckPrinterPaper()) {
-	//	ret = CUSTOMER_NOK;
-	//	goto cleanup;
-	//}
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		break;
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false) {
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		}
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (!bPcPos) {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-	else {
-		switch (nMerchantIndex) {
-		case 1:
-			//v2.2.29-PF990615
-			if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			//strcpy(transaction.szTerminalID, terminalConfig.terminal1Id);
-			//strcpy(transaction.szMerchantID, terminalConfig.merchant1Id);
-			break;
-		case 2:case 3:case 4:case 5:case 6:case 7:case 8:case 9:
-			strcpy(tran_info.terminalId, terminalConfig_getSubTerminalId(nMerchantIndex - 1));
-			strcpy(tran_info.merchantId, terminalConfig_getSubMerchantId(nMerchantIndex - 1));
-			break;
-
-		default:
-			if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-				ret = false;
-				goto cleanup;
-			}
-			break;
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (!cust_CheckTransLimit(&tran_info)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-------------------------------------------------------------------------
-	if (bPcPos) {
-		int amount_Len = 0;
-		int len = 0;
-		char szAmount[12 + 1] = { 0 };
-		char trimAmount[12 + 1] = { 0 };
-		int ret2;
-
-		memset(szAmount, 0, sizeof(szAmount));
-
-		strcpy(szAmount, "000000000000");
-		strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-
-		len = strlen(gsAuth_Data.Auth_AMOUNT);
-		common_trimLeft(trimAmount, '0');
-
-		//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-		//is larger than 500,000,000 rials from PCPOS
-		if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-			showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-			keyboard_waitForPressingKey();
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-		memset(tran_info.amount, 0, sizeof(tran_info.amount));
-		memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-		memcpy(tran_info.amount, szAmount, strlen(szAmount));
-
-		memset(tmpAmt, 0, sizeof(tmpAmt));
-		common_ThousandsGroup(trimAmount, tmpAmt);
-
-		//v2.2.30-PF990624
-		/*
-		if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		if(ret2 == true) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		}
-		*/
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			if (ret2 == 1) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (ret2 == 1) {
-					magneticCardReader_reset();
-					ui_ShowSwipeMagnet();
-					if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-				}
-			}
-			else {
-				if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-	}
-	else {
-		bool isMarket = false;
-		if (bWID) {
-			isMarket = false;
-		}
-		else {
-			isMarket = true;
-		}
-		if (!ui_GetAmount(tran_info.amount, isMarket)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-
-
-
-
-	if (strlen(customer_magneticCard_track2) == 0) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-
-
-	
-
-	//-------------------------------------------------------------------------
-	//If cust_Track2Data is for Noor institute, transaction must be like
-	//Tashim, else transaction must be like purchase normal
-	noorCardStatus = cust_isThisCardTrack2ForNoorInstitute(customer_magneticCard_track2);
-	switch (noorCardStatus) {
-	case true:
-	{
-
-		_nOriginalAmount = atoi(tran_info.amount);
-		if (terminalConfig.sharings[_discountIndex - 1].uOverallDiscount > 0) {
-			sprintf(tran_info.amount, "%012d", (int)(((double)(10000 - terminalConfig.sharings[_discountIndex - 1].uOverallDiscount) / 10000) * _nOriginalAmount));
-		}
-		//----------------------------------------------------------------------------------------------------------------
-		if (terminalConfig.sharings[_discountIndex - 1].ubWSaleID) {
-			if (!ui_GetSaleID(tran_info.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		//----------------------------------------------------------------------------------------------------
-	}
-	break;
-
-	case false:
-	{
-
-	}
-	break;
-	
-	}
-	//===========================================================================
-
-
-
-
-
-
-
-
-
-
-
-
-
-	if (terminalConfig.reserved[17] == 0x01) {
-		if (!ui_GetAmountBonus(tran_info.balance)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		strcpy(amtBalance, tran_info.balance);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bWID) {
-		if (bPcPos) {
-			memcpy(tran_info.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-			if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, tran_info.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			if (!ui_GetSaleID(tran_info.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		common_AddAmounts(tran_info.amount, tran_info.balance, amt);
-	}
-	else {
-		strcpy(amt, tran_info.amount);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, tran_info.amount)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-			bConnect = net_connect();
-			if (!bConnect) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&tran_info);
-	}
-
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	transaction_saveInLastTransactionFile(&tran_info);
-
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig_saveFile();
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);	
-	tran_info.testStatus = false;
-	customer_initializeTransaction(&tran_info, bWID ? isoSalewID : isoSale);
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-
-	if (!terminalConfig_printHasCondition(&tran_info)) {
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	}
-
-	
-	switch (noorCardStatus) {
-	case true:
-	{
-		terminalConfig_setSpecialTpduStatus(true);
-	}
-	break;
-
-	case false:
-	{
-
-		//This is must be deleted and commnetted, because sale and balance must be pass by kadamat tpdu
-		terminalConfig_setSpecialTpduStatus(true);
-
-	}
-	break;
-
-	}
-	//----------------------------------------------------------------------------------------------------------------
-
-	if (bPcPos) {//v2.2.30-PF990622
-		if (!strcmp(gsAuth_Data.Auth_TYPE, "10")) {//Tashim
-			terminalConfig_setSpecialTpduStatus(true);
-			strcpy(tran_info.field46, gsAuth_Data.Auth_ADD_DATA_1);
-		}
-	}
-	if (terminalConfig.reserved[17] == true) {
-		strcpy(tran_info.balance, amtBalance);
-	}
-	transaction_send(&tran_info, bConnect);
-
-	if (bPcPos) {
-		if (tran_info.communicationError == 0) {
-			merchant_SendPcPosResult(&tran_info);
-		}
-	}
-
-	customer_checkTransactionResult(&tran_info);
-
-	//if (!transaction_isSuccessful(&tran_info)) {
-	//	if (terminal_checkIsThereAnyTransactionForSending()) {
-	//		int i = 0;
-	//		for (i = 0; i < 2; i++) {//v.j
-	//			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
-	//			if (transaction_correctionOfFinancial_send(&tran_info, false, true)) {
-	//				transaction_setOkLastTransaction();
-	//				showMessageBox(IDS_MERCHANT_REVERSAL_SUCCESS1, 0, MB_SUCCESSFULL, TOP, NULL);
-	//			}
-	//			else {
-	//				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-	//				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
-	//				transactionReverseTimer.m_timeout = 3 MINUTES;
-	//				timer_start(&transactionReverseTimer);
-	//			}
-	//		}
-	//	}
-	//	ret = CUSTOMER_FAIL;
-	//}
-	//else if (terminalConfig.reserved[17] == 0x01) {
-	//	if (atoi(tran_info.balance) > 0) {
-	//		if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_BONUS_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-	//			printform_PrintBonus(&tran_info);
-	//		}
-	//	}
-	//}
-
-
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-cleanup:
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	printform_PrePrint_Failed(&tran_info, 0);
-	return ret;
-}
-
-CustomerResult customer_jahadKala_purchase(bool bWID, bool bPcPos) {//Tashim and multimerchant
-
-#ifdef DEBUG_LEVEL_ON_CUSTOMER	
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 1");
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 2, bWID: %d", (int)(bWID));
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 3, bPcPos: %d", (int)(bPcPos));
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 4, track2: %s", (const char*)(customer_magneticCard_track2));
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 5, terminalId: %s", (const char*)(project_jahadKala_getTerminalId(customer_magneticCard_track2)));
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 6, merchantId: %s", (const char*)(project_jahadKala_getMerchantId(customer_magneticCard_track2)));
-#endif
-
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-
-
-
-	CustomerResult ret = CUSTOMER_OK;
-	Transaction transaction = {0};
-	char amt[12 + 1] = { 0 };
-	char amtBalance[12 + 1] = { 0 };
-	int bConnect = false;
-	char tmpAmt[32] = { 0 };
-	//-----------------------------------------------------------------------------------------------------------------------------
-	bool jahadKalaCardStatus = false;
-	//--------------------------------------------------------------------------------------------------------
-	//if (!cust_CheckPrinterPaper()) {
-	//	ret = CUSTOMER_NOK;
-	//	goto cleanup;
-	//}
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		break;
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false) {
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		}
-		break;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-			
-	strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
-	strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 7, transaction.terminalId: %s", (const char*)(transaction.terminalId));
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 8, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-#endif
-	//----------------------------------------------------------------------------------------------------
-
-	//-----------------------------------------------------------------------------------------------------------------------------
-	//if (!bPcPos) {
-	//	if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-	//		ret = false;
-	//		goto cleanup;
-	//	}
-	//}
-	//else {
-	//	switch (nMerchantIndex) {
-	//	case 1:
-	//		//v2.2.29-PF990615
-	//		if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-	//			ret = false;
-	//			goto cleanup;
-	//		}
-	//		//strcpy(tran_info.szTerminalID, terminalConfig.terminal1Id);
-	//		//strcpy(tran_info.szMerchantID, terminalConfig.merchant1Id);
-	//		break;
-	//	case 2:
-	//		strcpy(tran_info.terminalId, terminalConfig.terminalBusinessId.subTerminalId[BUSINESS_ID_INDEX_OF_SUB_0]);
-	//		strcpy(tran_info.merchantId, terminalConfig.merchantBusinessId.subMerchantId[BUSINESS_ID_INDEX_OF_SUB_0]);
-	//		break;
-	//	case 3:
-	//		strcpy(tran_info.terminalId, terminalConfig.terminalBusinessId.subTerminalId[BUSINESS_ID_INDEX_OF_SUB_1]);
-	//		strcpy(tran_info.merchantId, terminalConfig.merchantBusinessId.subMerchantId[BUSINESS_ID_INDEX_OF_SUB_1]);
-	//		break;
-	//	case 4:
-	//		strcpy(tran_info.terminalId, terminalConfig.terminalBusinessId.subTerminalId[BUSINESS_ID_INDEX_OF_SUB_2]);
-	//		strcpy(tran_info.merchantId, terminalConfig.merchantBusinessId.subMerchantId[BUSINESS_ID_INDEX_OF_SUB_2]);
-	//		break;
-	//	default:
-	//		if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-	//			ret = false;
-	//			goto cleanup;
-	//		}
-	//		break;
-	//	}
-	//}
-	//----------------------------------------------------------------------------------------------------------------
-	if (!cust_CheckTransLimit(&transaction)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//-------------------------------------------------------------------------
-	if (bPcPos) {
-		int amount_Len = 0;
-		int len = 0;
-		char szAmount[12 + 1] = { 0 };
-		char trimAmount[12 + 1] = { 0 };
-		int ret2;
-
-		memset(szAmount, 0, sizeof(szAmount));
-
-		strcpy(szAmount, "000000000000");
-		strcpy(trimAmount, gsAuth_Data.Auth_AMOUNT);
-
-		len = strlen(gsAuth_Data.Auth_AMOUNT);
-		common_trimLeft(trimAmount, '0');
-
-		//TODO: Added by Moslehi, (atoi(gsAuth_Data.Auth_AMOUNT) >= 500000000) is for amounts which
-		//is larger than 500,000,000 rials from PCPOS
-		if (strlen(trimAmount) <= 3 || (atoi(gsAuth_Data.Auth_AMOUNT) > 500000000)) {
-			showMessageBox(IDS_AMOUNT_INVALID, 0, MB_WARRNING, TOP, NULL);
-			keyboard_waitForPressingKey();
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-		memset(transaction.amount, 0, sizeof(transaction.amount));
-		memcpy(szAmount + (12 - len), gsAuth_Data.Auth_AMOUNT, len);
-		memcpy(transaction.amount, szAmount, strlen(szAmount));
-
-		memset(tmpAmt, 0, sizeof(tmpAmt));
-		common_ThousandsGroup(trimAmount, tmpAmt);
-
-		//v2.2.30-PF990624
-		/*
-		if((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		if(ret2 == true) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-		}
-		}
-		*/
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-			if (ret2 == 1) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				if ((ret2 = ui_ConfirmAmount2(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				if (ret2 == 1) {
-					magneticCardReader_reset();
-					ui_ShowSwipeMagnet();
-					if (!magneticCardReader_read(customer_magneticCard_track2)) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-				}
-			}
-			else {
-				if ((ret2 = ui_ConfirmAmount(tmpAmt)) == false) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-	}
-	else {
-		bool isMarket = false;
-		if (bWID) {
-			isMarket = false;
-		}
-		else {
-			isMarket = true;
-		}
-		if (!ui_GetAmount(transaction.amount, isMarket)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-
-
-
-
-	if (strlen(customer_magneticCard_track2) == 0) {
-		magneticCardReader_reset();
-		ui_ShowSwipeMagnet();
-		if (!magneticCardReader_read(customer_magneticCard_track2)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-	strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
-	strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 9, transaction.terminalId: %s", (const char*)(transaction.terminalId));
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_jahadKala_purchase() 10, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-#endif
-
-
-
-	//-------------------------------------------------------------------------
-	//If customer_magneticCard_track2 is for jahadKala institute, transaction must be trough submerchant, in other wise transaction must send
-	//trough main merchant
-	//notice this transaction is sharing in both state
-
-
-	jahadKalaCardStatus = project_jahadKala_isThisCardTrack2(customer_magneticCard_track2);
-	//----------------------------------------------------------------------------------------------------
-	_nOriginalAmount = atoi(transaction.amount);
-	if (terminalConfig.sharings[_discountIndex - 1].uOverallDiscount > 0) {
-		sprintf(transaction.amount, "%012d", (int)(((double)(10000 - terminalConfig.sharings[_discountIndex - 1].uOverallDiscount) / 10000) * _nOriginalAmount));
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.sharings[_discountIndex - 1].ubWSaleID) {
-		if (!ui_GetSaleID(transaction.saleId)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-	//----------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		if (!ui_GetAmountBonus(transaction.balance)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		strcpy(amtBalance, transaction.balance);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bWID) {
-		if (bPcPos) {
-			memcpy(transaction.saleId, gsAuth_Data.Auth_ID, strlen(gsAuth_Data.Auth_ID));
-			if (!ui_ConfirmID(IDS_MENU2_CUSTOMER_SALEWID, transaction.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			if (!ui_GetSaleID(transaction.saleId)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x01) {
-		common_AddAmounts(transaction.amount, transaction.balance, amt);
-	}
-	else {
-		strcpy(amt, transaction.amount);
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	screen_clear();
-	if (!cust_GetPin(false, transaction.amount)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if (!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (bPcPos) {
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-			bConnect = net_connect();
-			if (!bConnect) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.reserved[18] == 0x00) {
-	//	printform_PrePrint(&transaction);
-	}
-
-	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
-	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	transaction_saveInLastTransactionFile(&transaction);
-
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig_saveFile();
-
-
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	transaction.testStatus = false;
-	customer_initializeTransaction(&transaction, bWID ? isoSalewID : isoSale);
-	if (!terminalConfig_printHasCondition(&transaction)) {
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	}
-
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
-	//----------------------------------------------------------------------------------------------------------------
-	terminalConfig_setSpecialTpduStatus(true);
-	//----------------------------------------------------------------------------------------------------------------
-
-	if (bPcPos)	{//v2.2.30-PF990622
-		if (!strcmp(gsAuth_Data.Auth_TYPE, "10")) {//Tashim
-			terminalConfig_setSpecialTpduStatus(true);
-			strcpy(transaction.field46, gsAuth_Data.Auth_ADD_DATA_1);
-		}
-	}
-	if (terminalConfig.reserved[17] == true) {
-		strcpy(transaction.balance, amtBalance);
-	}
-	transaction_send(&transaction, bConnect);
-
-	if (bPcPos) {
-		if (transaction.communicationError == 0) {
-			merchant_SendPcPosResult(&transaction);
-		}
-	}
-
-	customer_checkTransactionResult(&transaction);
-
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_CUSTOMER, "----------------------------------------------");
-#endif
-
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-
-
-cleanup:
-	if (!terminalConfig_printHasCondition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	printform_PrePrint_Failed(&transaction, 0);
-	return ret;
-}
 
 
 
@@ -6635,61 +3588,49 @@ CustomerResult customer_directCharge(TopupType type, char* i_Amount, char* i_Mob
 	sprintf(transaction.amount, "%012d", amount);
 	if (!transaction_send(&transaction, bConnect)) {
 		//goto cleanup;
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
+ 
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 9");
-#endif
+
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
+ 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 10");
-#endif
+
 
 	bool customerResult = customer_checkTransactionResult(&transaction);
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 11");
-#endif
+
 	transaction_setOkLastTransaction();
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 12");
-#endif
+
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (customerResult == true) {
-
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 13");
-#endif
+				LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 13");
 		return ret;
 	}
 	else {
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 14");
-#endif
 		goto cleanup;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 cleanup:
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 15");
-#endif
+
 	net_disconnect();
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 16");
-#endif
 	printform_PrePrint_Failed_Charge(&transaction);
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 17");
-#endif
+
 	return ret;
 }
 CustomerResult customer_bill_inquiry(Transaction* pti) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 1");
-#endif
+
 
 	int bConnect = false;
 	int Counter = 0;;
@@ -6698,25 +3639,20 @@ FirstLine:
 	bConnect = net_connect();
 
 	if (!bConnect) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 2");
-#endif
 		m_ForceDisconnect = true;
 		pti->communicationError = COMM_ERR_NOSERVER;
 	}
 	else {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 3");
-#endif
+
 		//net_send(pti);
 		if (!net_send(pti)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 4");
-#endif
+
 			if (pti->communicationError == COMM_ERR_SENDINGFAILED && Counter == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 5");
-#endif
+
 				bConnect = false;
 				Counter++;
 				m_ForceDisconnect = true;
@@ -6724,9 +3660,7 @@ FirstLine:
 				goto FirstLine;
 			}
 			if (pti->communicationError == 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 6");
-#endif				
 				pti->communicationError = COMM_ERR_BADFORMAT;
 			}
 			m_ForceDisconnect = true;
@@ -6734,43 +3668,31 @@ FirstLine:
 		}
 	}
 	if (transaction_isSuccessful(pti)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 7");
-#endif
 		pti->actionCode = -1;
 		return CUSTOMER_OK;
 	}
 	else {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 8");
-#endif
+
 		if (pti->communicationError) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 9");
-#endif
 			ui_ShowCommunicationError(pti->communicationError, false);
 		}
 		else {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 10");
-#endif
+
 			if (pti->actionCode == 48) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 11");
-#endif
 				customer_checkTransactionResult(pti);
 			}
 			else {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 12");
-#endif
 				ui_ShowTransactionError2(pti, false);
 			}
 		}
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 13");
-#endif
 	return CUSTOMER_NOK;
 }
 CustomerResult customer_bill_pay_1(bool pcPos) {
@@ -7291,543 +4213,6 @@ cleanup:
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
 	return ret;
 }
-CustomerResult cust_isacoInquiry(Transaction* pti) {
-	int bConnect = false;
-	int Counter = 0;
-
-
-
-FirstLine:
-	//if(terminalConfig.connectionType == CONNECTION_TYPE_GPRS || terminalConfig.connectionType == CONNECTION_TYPE_WIFI)danger
-	bConnect = net_connect();
-	if (!bConnect) {
-
-
-		m_ForceDisconnect = true;
-		pti->communicationError = COMM_ERR_NOSERVER;
-	}
-	else {
-		//net_send(pti);
-		if (!net_send(pti)) {
-			DEBUG("send failed");
-
-
-
-			if (pti->communicationError == COMM_ERR_SENDINGFAILED && Counter == 0) {
-
-
-				bConnect = false;
-				Counter++;
-				m_ForceDisconnect = true;
-				net_disconnect();
-				goto FirstLine;
-			}
-			if (pti->communicationError == 0) {
-
-
-				pti->communicationError = COMM_ERR_BADFORMAT;
-			}
-
-
-			m_ForceDisconnect = true;
-			net_disconnect();
-		}
-	}
-	if (transaction_isSuccessful(pti)) {
-		pti->actionCode = -1;
-		return CUSTOMER_OK;
-	}
-	else {
-
-
-		if (pti->communicationError) {
-			ui_ShowCommunicationError(pti->communicationError, 0);
-		}
-		else {
-			ui_ShowTransactionError2(pti, 0);
-		}
-	}
-
-
-	return CUSTOMER_NOK;
-}
-CustomerResult cust_isacoFinancial(bool pcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-
-	char isacoAmount[12 + 1] = { 0 };
-	char isacoFactor[18 + 1] = { 0 };
-
-	Transaction tran_info;
-	char tempAmount[18 + 1] = { 0 };
-	int bConnect = false;
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-	//================================================================================================
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false) {
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		}
-		break;
-	}
-	//================================================================================================
-	if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-		ret = false;
-		goto cleanup;
-	}
-	if (!cust_CheckTransLimit(&tran_info)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-
-	//================================================================================================================
-	if (pcPos) {
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			magneticCardReader_reset();
-			ui_ShowSwipeMagnet();
-			if (!magneticCardReader_read(customer_magneticCard_track2)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-			else {
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		customer_initializeTransaction(&tran_info, isoIsacoInquiry);
-		cust_GenerateAndSetRRNForTransaction(&tran_info);
-
-		if ((ret = cust_isacoInquiry(&tran_info)) == CUSTOMER_OK) {
-			char* p = tran_info.amount;
-			int gifNo = 0;
-			while (*p == '\0') {
-				p++;
-			}			
-			strcpy(isacoAmount, *p ? p : "0");
-
-
-
-
-			{
-				char temporary[50 + 1];
-				memset(temporary, 0, sizeof(temporary));
-				{
-					char input[50 + 1];
-					char* output[50 + 1];
-					memset(&input[0], 0, 50 + 1);
-					memset(&output[0], 0, 50 + 1);
-					strcpy(input, tran_info.field48);
-					utility_parseStringByCharacter(input, "|", output);
-					strcpy(tran_info.isaco.factorNumber, output[0]);
-					strcat(tran_info.isaco.serviceCode, output[1]);
-				}
-			}
-
-
-			strcpy(isacoFactor, tran_info.isaco.factorNumber);
-			strcpy(isacoAmount, tran_info.amount);
-
-
-
-			if (ui_showIsacoInquiryDetails(isacoFactor, isacoAmount)) {
-				if (!cust_GetPin(false, tran_info.amount)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-
-				if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-					bConnect = net_connect();
-					if (!bConnect) {
-						int result = -1;
-						result = cust_ChangeAutoConnectionType(true, 3);
-						if (result == -1) {
-							ret = CUSTOMER_NOK;
-							goto cleanup;
-						}
-					}
-				}
-
-				//printform_PrePrint(&tran_info);
-				//v2.2.30-PF990625
-				strcpy(tran_info.track2, customer_magneticCard_track2);
-				strcpy(tran_info.encryptedPin1, customer_magneticCard_plainedTextPin1);
-
-				
-				tran_info.cIsoMsgType = isoIsacoFinancial;
-				tran_info.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
-				if (!terminalConfig_printHasCondition(&tran_info)) {
-					terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-				}
-
-				
-
-
-				{
-					char temporary[50 + 1];
-					memset(temporary, 0, sizeof(temporary));
-					{
-						char input[50 + 1];
-						char* output[50 + 1];
-						memset(&input[0], 0, 50 + 1);
-						memset(&output[0], 0, 50 + 1);
-						strcpy(input, tran_info.field48);
-						utility_parseStringByCharacter(input, "|", output);
-						strcpy(tran_info.isaco.factorNumber, output[0]);
-						strcat(tran_info.isaco.serviceCode, output[1]);
-					}
-				}
-
-
-				terminalConfig_saveFile();
-
-
-
-				transaction_send(&tran_info, bConnect);
-				customer_checkTransactionResult(&tran_info);
-
-				screen_clear();
-				gifNo = showMessageBox(IDS_NULL, IDS_CONNECTING_2PC, MB_PCPOS, BOTTOM, NULL);
-				pal_timer_delay_ms(1000);
-
-				
-				display_gif_stop(gifNo);
-
-				if (ecr_Generate_Buffer_Send_Data(&tran_info) != SUCCESSFULL) {
-					showMessageBox(IDS_UNSUCCESSFULL_2PC, 0, MB_ERROR, TOP, NULL);
-				}
-			}
-		}
-	}
-	else {
-
-
-
-
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		customer_initializeTransaction(&tran_info, isoIsacoInquiry);
-		cust_GenerateAndSetRRNForTransaction(&tran_info);
-
-
-
-		if ((ret = cust_isacoInquiry(&tran_info)) == CUSTOMER_OK) {
-			char* p = tran_info.amount;
-			while (*p == '\0') {
-				p++;
-			}
-			strcpy(isacoAmount, *p ? p : "0");
-
-			{
-				char temporary[50 + 1];
-				memset(temporary, 0, sizeof(temporary));
-				{
-					char input[50 + 1];
-					char* output[50 + 1];
-					memset(&input[0], 0, 50 + 1);
-					memset(&output[0], 0, 50 + 1);
-					strcpy(input, tran_info.field48);
-					utility_parseStringByCharacter(input, "|", output);
-					strcpy(tran_info.isaco.factorNumber, output[0]);
-					strcat(tran_info.isaco.serviceCode, output[1]);
-				}
-			}
-
-
-
-			strcpy(isacoFactor, tran_info.isaco.factorNumber);
-			strcpy(isacoAmount, tran_info.amount);
-
-			if (ui_showIsacoInquiryDetails(isacoFactor, isacoAmount)) {
-				if (!cust_GetPin(false, tran_info.amount)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-
-				bConnect = net_connect();
-				if (!bConnect) {
-					m_ForceDisconnect = true;
-				}
-
-				//printform_PrePrint(&tran_info);
-
-				//v2.2.30-PF990625
-				strcpy(tran_info.track2, customer_magneticCard_track2);
-				strcpy(tran_info.encryptedPin1, customer_magneticCard_plainedTextPin1);
-				tran_info.cIsoMsgType = isoIsacoFinancial;
-				tran_info.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
-				if (!terminalConfig_printHasCondition(&tran_info)) {
-					terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-				}
-
-				terminalConfig_saveFile();
-
-				transaction_send(&tran_info, bConnect);
-				customer_checkTransactionResult(&tran_info);
-			}
-		}
-	}
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-
-cleanup:
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-	net_disconnect();
-	printform_PrePrint_Failed(&tran_info, 0);
-	return ret;
-}
-CustomerResult cust_isaco_getLastPurchaseTransaction(bool pcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-	char inputUserAmount[12 + 1] = { 0 };
-	char inputUserReference[12 + 1] = { 0 };
-
-	Transaction tran_info;
-	char tempAmount[18 + 1] = { 0 };
-	int bConnect = false;
-	//=========================================================================
-	Transaction lastIsacoTransaction;
-	//===============================================================================================
-	memset(&tran_info, 0, sizeof(tran_info));
-	memset(&lastIsacoTransaction, 0, sizeof(lastIsacoTransaction));
-	//================================================================================================
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false) {
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		}
-		break;
-	}
-	//================================================================================================
-	if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-		ret = false;
-		goto cleanup;
-	}
-	//====================================================================================
-	if (!cust_CheckTransLimit(&tran_info)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	//=========================================================================
-	transaction_getLastIsacoTransaction(&lastIsacoTransaction);
-	//=========================================================================
-
-
-
-	//=========================================================================
-	if (lastIsacoTransaction.cIsoMsgType == 0) {
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		goto cleanup;
-	}
-	else {
-		if (lastIsacoTransaction.cIsoMsgType == isoIsacoFinancial || lastIsacoTransaction.cIsoMsgType == isoIsacoVerify) {
-			if (merchant_ShowLastTransactionSummaryAndGetConfirm(&lastIsacoTransaction)) {
-				memset(&tran_info, NULL, sizeof(tran_info));
-				memcpy(&tran_info, &lastIsacoTransaction, sizeof(lastIsacoTransaction));
-			}
-			else {
-				goto cleanup;
-			}
-		}
-		else {
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-			goto cleanup;
-		}
-	}
-	//=====================================================================================================================
-	if (pcPos == true) {
-	}
-	else {
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		bConnect = net_connect();
-		if (!bConnect) {
-			m_ForceDisconnect = true;
-		}
-
-		//printform_PrePrint(&tran_info);
-
-
-		if (tran_info.cIsoMsgType == isoIsacoFinancial) {
-			tran_info.cIsoMsgType = isoIsacoVerify;
-		}
-		transaction_send(&tran_info, bConnect);
-		customer_checkTransactionResult(&tran_info);
-
-	}
-cleanup:
-	net_disconnect();
-	printform_PrePrint_Failed(&tran_info, 0);
-	return ret;
-	//=========================================================================
-}
-CustomerResult cust_isaco_getPurchaseInquiery(bool pcPos) {
-	CustomerResult ret = CUSTOMER_OK;
-	char inputUserAmount[12 + 1] = { 0 };
-	char inputUserReference[12 + 1] = { 0 };
-
-	Transaction tran_info;
-	char tempAmount[18 + 1] = { 0 };
-	int bConnect = false;
-	//================================================================================================
-	switch (terminalConfig_getCustomerRecieptStatus()) {
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
-		if (!cust_CheckPrinterPaper()) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
-		if (printer_isExsitPaper() == false) {
-			uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-		}
-		break;
-	}
-	//================================================================================================
-	if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x00)) {
-		ret = false;
-		goto cleanup;
-	}
-	if (!cust_CheckTransLimit(&tran_info)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-
-	//================================================================================================================
-	if (pcPos) {
-		if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			magneticCardReader_reset();
-			ui_ShowSwipeMagnet();
-			if (!magneticCardReader_read(customer_magneticCard_track2)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		else {
-			if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE) {//0) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					ret = CUSTOMER_NOK;
-					goto cleanup;
-				}
-			}
-			else {
-				strcpy(customer_magneticCard_track2, "0");
-			}
-		}
-
-	
-
-
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		customer_initializeTransaction(&tran_info, isoIsacoVerify);
-		//cust_GenerateAndSetRRNForTransaction(&tran_info);
-
-		memset(tran_info.isaco.factorNumber, NULL, sizeof(tran_info.isaco.factorNumber));
-		memset(tran_info.isaco.serviceCode, NULL, sizeof(tran_info.isaco.serviceCode));
-
-
-		if (ui_getReferenceNumberForIsaco(tran_info.referenceNumber) == false) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-	}
-	else {
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-		customer_initializeTransaction(&tran_info, isoIsacoVerify);
-		//cust_GenerateAndSetRRNForTransaction(&tran_info);
-
-
-		memset(tran_info.isaco.factorNumber, NULL, sizeof(tran_info.isaco.factorNumber));
-		memset(tran_info.isaco.serviceCode, NULL, sizeof(tran_info.isaco.serviceCode));
-
-
-		if (ui_getReferenceNumberForIsaco(tran_info.referenceNumber) == false) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-
-
-
-
-		if (!cust_GetPin(false, 0)) {
-			//if (!cust_GetPin(false, tran_info.amount)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-
-
-		bConnect = net_connect();
-		if (!bConnect) {
-			m_ForceDisconnect = true;
-		}
-
-		printform_PrePrint(&tran_info);
-
-
-		//v2.2.30-PF990625
-		strcpy(tran_info.track2, customer_magneticCard_track2);
-		strcpy(tran_info.encryptedPin1, customer_magneticCard_plainedTextPin1);
-		//tran_info.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
-		tran_info.traceNumber = terminalConfig.transactionSetting.currentTraceNumber;
-
-
-		terminalConfig_saveFile();
-
-
-
-
-
-
-
-
-
-
-		transaction_send(&tran_info, bConnect);
-		////tran_info.cIsoMsgType == isoIsacoFinancial;
-		//terminal_confirmationOfFinancial_send(&tran_info);
-		////tran_info.cIsoMsgType == isoIsacoVerify;
-
-
-		customer_checkTransactionResult(&tran_info);
-
-
-
-
-
-
-	}
-
-cleanup:
-	net_disconnect();
-
-	printform_PrePrint_Failed(&tran_info, 0);
-	return ret;
-}
 
 
 int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char* outputTrack2) {
@@ -7845,7 +4230,7 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 	Timer timer;
 	timer_start(timer_timer(&timer, 0, 15 SECONDS));
 	//while (!magneticCardReader_isSwiped()) {// no swipe?
-	while (MagSwiped() != 0) {// no swipe?
+	while (pal_magcard_swiped() != 0) {// no swipe?
 		if (keyboard_isPressedCancleKey()) {// if cancel is pressed just return
 			result = -1;
 			LOG_DBG(LOG_MOD_TXN, "result: %d", result);
@@ -7871,7 +4256,7 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 			}
 		}
 	}
-	uint8_t uRet = MagRead(0, (unsigned char*)outputTrack2, 0);
+	uint8_t uRet = pal_magcard_read(0, (unsigned char*)outputTrack2, 0);
 	if (uRet == 0) {// ERROR reading card
 		//any error handling
 		result = -4;
@@ -8090,61 +4475,9 @@ cleanup:
 
 
 bool reciept_showSecondTransaction(Transaction* transaction, int nPrintNumber) {
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//	communicationPort_usb_string_send("reciept_showSecondTransaction() 1", "", "");
-	//#endif
-	//
-	//	switch (transaction_getIsoMessageType(transaction) == isoBillPayment) {
-	//	case true:
-	//	{
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//		communicationPort_usb_string_send("reciept_showSecondTransaction() 2", "", "");
-	//#endif
-	//		if ((terminalConfig_getBillRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_BILL_IS_ON)) {
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//			communicationPort_usb_string_send("reciept_showSecondTransaction() 3", "", "");
-	//#endif
-	//			if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//				communicationPort_usb_string_send("reciept_showSecondTransaction() 4", "", "");
-	//#endif
-	//				return reciept_paper_printTransaction(transaction, nPrintNumber);
-	//			}
-	//		}
-	//	}
-	//	break;
-	//
-	//	case false:
-	//	{
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//		communicationPort_usb_string_send("reciept_showSecondTransaction() 5", "", "");
-	//#endif
-	//		if (terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ON) {
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//			communicationPort_usb_string_send("reciept_showSecondTransaction() 6", "", "");
-	//#endif
-	//			if (uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//				communicationPort_usb_string_send("reciept_showSecondTransaction() 7", "", "");
-	//#endif
-	//				return reciept_paper_printTransaction(transaction, nPrintNumber);
-	//			}
-	//		}
-	//	}
-	//	break;
-	//	}
-	//#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	//	communicationPort_usb_string_send("reciept_showSecondTransaction() 8", "", "");
-	//#endif
-	//	return true;
-
-
-
-
 	LOG_MARK(LOG_MOD_CUSTOMER);
 	switch (transaction->cIsoMsgType) {
-	case isoBillPayment:
-	{
+	case isoBillPayment: {
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		if ((terminalConfig_getBillRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_BILL_IS_ON)) {
 			LOG_MARK(LOG_MOD_CUSTOMER);
@@ -8155,14 +4488,12 @@ bool reciept_showSecondTransaction(Transaction* transaction, int nPrintNumber) {
 	}
 	break;
 	case isoDirectCharge:
-	case isoNormalCharge:
-	{
+	case isoNormalCharge:{
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		return true;
 	}
 	break;
-	default:
-	{
+	default:{
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		if (terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ON) {
 			LOG_MARK(LOG_MOD_CUSTOMER);
@@ -8170,8 +4501,7 @@ bool reciept_showSecondTransaction(Transaction* transaction, int nPrintNumber) {
 			return reciept_paper_printTransaction(transaction, nPrintNumber);
 			//}
 		}
-	}
-	break;
+	}break;
 	}
 	LOG_MARK(LOG_MOD_CUSTOMER);
 	return true;
@@ -8276,11 +4606,6 @@ bool customer_checkTransactionResult(Transaction* transaction) {
 	case isoKishLoverSecondMarketVerify:
 		//case isoReversalCharge:
 		//case isoVerifyCharge:
-	case isoIsacoVerify:	
-		bRevVer = true;
-		//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);	
-	break;
-
 	default:
 		//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 		bRevVer = false;
@@ -8294,10 +4619,7 @@ bool customer_checkTransactionResult(Transaction* transaction) {
 			transaction_setOkLastTransaction();
 			//---------------------------------------------------------------------------------------------------------------------
 			switch (transaction->cIsoMsgType) {
-			case isoIsacoVerify:
-			case isoFuelVerify:
-				goto continue0220Transaction;
-			}
+}
 			//---------------------------------------------------------------------------------------------------------------------
 		}
 		else {
@@ -8357,8 +4679,8 @@ bool customer_checkTransactionResult(Transaction* transaction) {
 			sendBuff[0] = '\x02';
 			sendBuff[strlen(sendBuff)] = '\x04';
 
-			PortSends(PINPAD, sendBuff, (unsigned short)strlen(sendBuff));
-			PortClose(PINPAD);
+			pal_serial_send(PINPAD, sendBuff, (unsigned short)strlen(sendBuff));
+			pal_serial_close(PINPAD);
 		}
 	}
 	break;
@@ -8371,8 +4693,8 @@ continue0220Transaction:
 		LOG_DBG(LOG_MOD_CUSTOMER, "transaction is successful");
 		//-------------------------------------------------------------------------------------------------------------------------
 
-		//if (transactionTruthStatus == true || (lpTran->cIsoMsgType == isoIsacoVerify&&lpTran->actionCode == 0)) {
-		BeepF(4, 200);
+		//if (transactionTruthStatus == true || (lpTran->cIsoMsgType == (-999)&&lpTran->actionCode == 0)) {
+		pal_system_beep_freq(4, 200);
 		if ((transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoOilSale || transaction->cIsoMsgType == isoParmissSale || transaction->cIsoMsgType == isoGasSale)
 			&&
 			(terminalConfig.reserved[17] == 0x01)) {//with Bonus(Anaam)
@@ -8735,7 +5057,7 @@ continue0220Transaction:
 				LOG_MARK(LOG_MOD_CUSTOMER);
 				reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 				//-----------------------------------------------------------------------------------------------------------------
-				if (transaction->cIsoMsgType == isoIsacoVerify) {
+				if (transaction->cIsoMsgType == (-999)) {
 					LOG_MARK(LOG_MOD_CUSTOMER);
 					return true;
 				}
@@ -8823,22 +5145,12 @@ continue0220Transaction:
 		//showMessageBox(IDS_TRAN_ERR_UNSUCESSFULL_OPERATION , 0 ,MB_ERROR , TOP, DIALOG_SHOW_SLEEP);
 		//-------------------------------------------------------------------------------------------------------------------------
 		switch (transaction->cIsoMsgType) {
-		case isoIsacoFinancial:
-		case isoIsacoVerify:
-			transaction_saveIsacoTransaction(transaction);
-			LOG_MARK(LOG_MOD_CUSTOMER);
-			break;
-		}
+}
 		//-------------------------------------------------------------------------------------------------------------------------
 	
 		switch (transaction_shouldItBeReversed(transaction)) {
 		case true:
 			switch (transaction->cIsoMsgType) {
-			case isoFuelStationInquiryTheLast10Transactions:
-			case isoFuelVerify:
-				bPrint = false;
-				LOG_MARK(LOG_MOD_CUSTOMER);
-				break;
 			default:
 				bPrint = true;
 				LOG_MARK(LOG_MOD_CUSTOMER);
@@ -8851,12 +5163,12 @@ continue0220Transaction:
 				&&
 				transaction->cIsoMsgType != isoGasSale
 				&&
-				transaction->cIsoMsgType != isoIsacoFinancial
+				transaction->cIsoMsgType != (-999)
 				//Added by Moslehi for isoFuel must not be saved in last transaction
 				&&
-				transaction->cIsoMsgType != isoFuelFinancial
+				transaction->cIsoMsgType != (-999)
 				&&
-				transaction->cIsoMsgType != isoFuelVerify
+				transaction->cIsoMsgType != (-999)
 				) {
 				LOG_MARK(LOG_MOD_CUSTOMER);
 				transaction_setOkLastTransaction();
@@ -8866,16 +5178,6 @@ continue0220Transaction:
 		//-------------------------------------------------------------------------------------------------------------------------
 		if (transaction->communicationError) {
 			switch (transaction->cIsoMsgType) {
-			case isoFuelStationInquiryTheLast10Transactions:
-			case isoFuelVerify:
-				LOG_MARK(LOG_MOD_CUSTOMER);
-				//customerResponse = ui_ShowCommunicationError(transaction->communicationError, false);
-				customerResponse = ui_showCommunicationErrorWithTimeout(transaction->communicationError, false, 2 SECONDS);
-				LOG_MARK(LOG_MOD_CUSTOMER);
-				bPrint = bPrint || customerResponse;				
-				return true;
-			break;
-
 			default:
 				LOG_MARK(LOG_MOD_CUSTOMER);
 				//customerResponse = ui_ShowCommunicationError(transaction->communicationError, true);
@@ -8891,15 +5193,6 @@ continue0220Transaction:
 		}
 		else {
 			switch (transaction->cIsoMsgType) {
-			case isoFuelStationInquiryTheLast10Transactions:
-			case isoFuelVerify:
-				LOG_MARK(LOG_MOD_CUSTOMER);
-				//ui_ShowTransactionError2(transaction, false);
-				ui_showTransactionErrorWithTimeout(transaction, false, 2 SECONDS);
-				LOG_MARK(LOG_MOD_CUSTOMER);
-				bPrint = false;
-				return true;
-			break;
 			default:
 				LOG_MARK(LOG_MOD_CUSTOMER);
 				//customerResponse = ui_ShowTransactionError2(transaction, true);
@@ -8931,49 +5224,9 @@ continue0220Transaction:
 		default:
 			if (bPrint) {
 				LOG_MARK(LOG_MOD_CUSTOMER);
-
-				//if (printer_isExsitPaper() == false) {
-				//	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//	uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_THERE_IS_NO_PAPER, IDS_INSERT_THE_ROLL_OF_PAPER);
-				//	if (printer_isExsitPaper() == true) {
-				//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//		uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
-				//		if (printform_PrintReceiptHeader(transaction) == true) {
-				//			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//			printform_PrintTransactionFailed(transaction);
-				//		}
-				//	}
-				//}
-				//else {
-				//	switch (transaction->cIsoMsgType) {
-				//	case isoFuelStationInquiryTheLast10Transactions:
-				//	case isoFuelVerify:
-				//	{
-				//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//		return true;
-				//	}
-				//	break;
-				//	default:
-				//	{
-				//		uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
-				//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//		if (printform_PrintReceiptHeader(transaction) == true) {
-				//			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-				//			printform_PrintTransactionFailed(transaction);
-				//		}
-				//	}
-				//	break;
-				//	}
-				//}
-
 				switch (printer_isExsitPaper()) {
 				case true:
 					switch (transaction->cIsoMsgType) {
-					case isoFuelStationInquiryTheLast10Transactions:
-					case isoFuelVerify:
-						LOG_MARK(LOG_MOD_CUSTOMER);
-						return true;
-						break;
 					default:
 						uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_PRINTING_RECIEPT_FOR_CUSTOMER);
 						LOG_MARK(LOG_MOD_CUSTOMER);
@@ -9177,21 +5430,12 @@ CustomerResult customer_doSharing(void) {
 	}
 
 	//----------------------------------------------------------------------------------------------------------------
-	if (project_jahadKala_isActive() == true) {
-
-		strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
-		strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
+	if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
+		ret = false;
+		goto cleanup;
 	}
-	else {
-		if (!ui_getMerchantIdAndTerminalIdFromUser(transaction.terminalId, transaction.merchantId, 0x00)) {
-			ret = false;
-			goto cleanup;
-		}
-	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 5, transaction.terminalId: %s", (const char*)(transaction.terminalId));
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 6, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-#endif
 	//----------------------------------------------------------------------------------------------------------------
 	if (!cust_CheckTransLimit(&transaction)) {
 		ret = CUSTOMER_NOK;
@@ -9203,22 +5447,7 @@ CustomerResult customer_doSharing(void) {
 		goto cleanup;
 	}
 	//----------------------------------------------------------------------------------------------------------------
-	if (project_jahadKala_isActive() == true) {
-		if (strlen(customer_magneticCard_track2) == 0) {
-			magneticCardReader_reset();
-			ui_ShowSwipeMagnet();
-			if (!magneticCardReader_read(customer_magneticCard_track2)) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-		strcpy(transaction.terminalId, project_jahadKala_getTerminalId(customer_magneticCard_track2));
-		strcpy(transaction.merchantId, project_jahadKala_getMerchantId(customer_magneticCard_track2));
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 4, transaction.terminalId: %s", (const char*)(transaction.terminalId));
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_doSharing() 5, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-#endif
-	}
+
 	//----------------------------------------------------------------------------------------------------------------
 
 
@@ -9306,109 +5535,6 @@ cleanup:
 	net_disconnect();
 	printform_PrePrint_Failed(&transaction, 0);
 	return ret;
-}
-CustomerResult cust_Nikookari(void) {
-	CustomerResult ret = CUSTOMER_OK;
-     Transaction tran_info;
-	int bConnect = false;
-	unsigned char CustomerRecieptStatus = 0;
-	CustomerRecieptStatus = terminalConfig_getCustomerRecieptStatus();
-
-
-
-	if (!cust_CheckPrinterPaper()) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	if (!ui_getMerchantIdAndTerminalIdFromUser(tran_info.terminalId, tran_info.merchantId, 0x03)) {
-		ret = false;
-		goto cleanup;
-	}
-	if (!cust_CheckTransLimit(&tran_info)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-
-	if (atoi(projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szDefAmount) > 0) {
-		strcpy(tran_info.amount, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szDefAmount);
-	} else {
-		if (!ui_GetAmount(tran_info.amount, false)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-	}
-
-	if (!cust_GetPin(false, tran_info.amount)) {
-        ret = CUSTOMER_NOK;
-		goto cleanup;
-    }
-
-	//strcpy(tran_info.szTerminalID,charity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
-	//strcpy(tran_info.szMerchantID,charity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
-	transaction_saveInLastTransactionFile(&tran_info);
-
-	terminalConfig.reserved[9] = 0x01;
-	terminalConfig.reserved[8] = _CharityParentIndex;
-	terminalConfig.reserved[7] = _CharityIndex;
-
-
-	terminalConfig_saveFile();
-
-
-	if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-		bConnect = net_connect();
-		if(!bConnect) {
-			int result = -1;
-			result = cust_ChangeAutoConnectionType(true , 3);
-			if(result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	if (terminalConfig_getCustomerRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//fixing successful print without amount
-	//	printform_PrePrint(&tran_info);
-	}
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_DOING_TRANSACTION_1, IDS_DOING_TRANSACTION_2);
-	customer_initializeTransaction(&tran_info, isoSale);
-	if (!terminalConfig_printHasCondition(&tran_info)) {
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	}
-
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);
-
-	transaction_send(&tran_info,bConnect);
-
-	customer_checkTransactionResult(&tran_info);
-	if (!transaction_isSuccessful(&tran_info)) {
-		if (terminal_checkIsThereAnyTransactionForSending()) {
-			int i = 0;
-			for (i = 0; i < 2; i++) {//v.j
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
-				if (transaction_correctionOfFinancial_send(&tran_info, false, true)) {
-					transaction_setOkLastTransaction();
-					showMessageBox(IDS_TRANSACTION_RESPONSE, IDS_MERCHANT_REVERSAL_SUCCESS1, MB_REVERSAL_SUCCESSFULL, TOP, NULL);
-				} else {					
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-					//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
-					timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
-					timer_start(&transactionReverseTimer);
-				}
-			}
-		}
-		ret = CUSTOMER_NOK;
-	}
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-
-cleanup:
-	if (!terminalConfig_printHasCondition(&tran_info) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
-		terminalConfig_setCustomerRecieptStatus(CustomerRecieptStatus);
-	}
-	net_disconnect();
-	printform_PrePrint_Failed(&tran_info, 0);
-    return ret;
 }
 //===============================================================================================
 
@@ -9619,7 +5745,6 @@ void menu_RepTransScroll(char _Transkind, int _TransCount, const char* szTermina
 		case isoSale:
 		case isoSalewID:
 		case isoParmissSale:
-		case isoIsacoFinancial:
 		case isoSubsidy:
 		{
 			if (_Transkind == 'S' || _Transkind == 'A') {
@@ -9897,7 +6022,6 @@ bool _ShowTransactionSummary_OnUpDownKey(int nNumber, const char* szTerminalID) 
 		_Rep_Trans_Scroll_AllCount++;
 		switch (tran_info.cIsoMsgType) {
 		case isoSale:
-		case isoIsacoFinancial:
 		case isoSalewID:
 		case isoParmissSale:
 		case isoSubsidy:
@@ -10172,7 +6296,7 @@ bool hasContactlessReader() {
 	unsigned char terminalInformation[32] = { 0 };
 
 	memset(&terminalInformation, 0, sizeof(terminalInformation));
-	GetTermInfo(terminalInformation);
+	pal_system_get_term_info(terminalInformation);
 
 	if (terminalInformation[12] != 0) {
 		 return hasContactlessReader = true;
@@ -10220,11 +6344,9 @@ bool checkConnection() {
 	}
 }
 CustomerResult testUnit_purchase(bool bWID, bool bPcPos) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER	
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 1");
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 2, bWID: %d", (int)(bWID));
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 3, bPcPos: %d", (int)(bPcPos));
-#endif
 
 	CustomerResult ret = CUSTOMER_OK;
 	Transaction transaction;
@@ -10257,12 +6379,8 @@ CustomerResult testUnit_purchase(bool bWID, bool bPcPos) {
 		break;
 	}
 	//----------------------------------------------------------------------------------------------------------------
-#ifdef DEBUG_LEVEL_ON_CUSTOMER	
-
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 4, transaction.terminalId: %s", (const char*)(transaction.terminalId));
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 5, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-
-#endif
 	if (!checkConnection()) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;

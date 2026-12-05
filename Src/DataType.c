@@ -1,6 +1,6 @@
 #include "../Inc/DataType.h"
 #include "hps/hps_mempool.h"
-HPS_BUFFER_POOL_DEFINE(datatype_buf_pool, 1024u, 16u)
+HPS_BUFFER_POOL_DEFINE(datatype_buf_pool, 512u, 8u)
 #include"../Inc/Debug.h"
 #include"../Inc/common.h"
 //====================================================================================================================

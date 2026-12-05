@@ -1,6 +1,6 @@
 #include "../Inc/Iso8583bin.h"
 #include "hps/hps_mempool.h"
-HPS_BUFFER_POOL_DEFINE(iso_bin_field_pool, 256u, 128u)
+HPS_BUFFER_POOL_DEFINE(iso_bin_field_pool, 128u, 64u)
 
 
 #define		LEFT	(0)

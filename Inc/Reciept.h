@@ -1,5 +1,6 @@
 #ifndef _RECIEPT_H_
 #define _RECIEPT_H_
+#include "TagCurrencyTypeAmount.h"
 
 #include "TransactionTypes.h"
 #include "Shift.h"
@@ -41,7 +42,6 @@ bool printform_PrintReceiptRemnent( Transaction*);
 bool reciept_paper_printTransaction( Transaction*, int nPrintNumber);
 bool printform_PrintTransactionFailed( Transaction*);
 bool printform_PrintPurchase( Transaction*, int nPrintNumber);
-bool printform_printIsacoPurchase( Transaction* pTranInfo, int nPrintNumber);
 bool printform_PrintPurchaseParmiss( Transaction* pTranInfo, int nPrintNumber);
 bool printform_PrintBalance( Transaction*);
 bool reciept_paper_printDirectCharge( Transaction*,int nPrintNumber);
@@ -66,7 +66,6 @@ void reciept_paper_printTransactionAgain( Transaction* pTranInfo);
 void printform_Print72Hours( Transaction* pTranInfo);
 
 void printform_QrRecords(QrRecords inputQrRecords, char *_InvoiceNumber);
-void printform_printFuelStationRecord(FuelStationRecord *inputFuelStationRecord);
 
 void reciept_paper_printFactorNumberAndServiceCode(const  Transaction* pti);
 bool printform_printCurrentTurnOfBakery( Transaction* pTranInfo, int nPrintNumber);
@@ -94,7 +93,6 @@ void Print_RepScrollTransDetails( Transaction *tran_info) ;
 void printform_PrePrint_Failed_QR( Transaction* pTranInfo);
 
 
-bool printform_printFuel(Transaction* pTranInfo, int nPrintNumber);
 
 
 

@@ -1,10 +1,9 @@
 #include "../Inc/Transaction.h"
+#include "pal/pal_system.h"
 
 Transaction_QR_Info  *Tran_QR_Info = NULL;
-FuelStation          *fuelStation = NULL;
 TRANSACTION_OIL_INFO *Tran_Oil_Info = NULL;
 TRANSACTION_GAS_INFO *Tran_Gas_Info = NULL;
-int                   isRecievedDataFromNetworkForIsoIsacoVerify = 0;
 //==================================================================================================
 int transaction_reset(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
@@ -157,20 +156,6 @@ int transaction_setReferenceNumber(Transaction* thisTransaction, char* inputRefe
 	memset(thisTransaction->referenceNumber, 0, sizeof(thisTransaction->referenceNumber));
 	string_copy(thisTransaction->referenceNumber, ARRAY_LENGTH(thisTransaction->referenceNumber), inputReferenceNumber);
 	return 0;
-}
-void transaction_fuelStationRecord_debug(FuelStationRecord *fuelStationRecord) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (fuelStationRecord == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->terminalId: %s", (const char*)(fuelStationRecord->terminalId));
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->amount: %s", (const char*)(fuelStationRecord->amount));
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->traceNumber: %s", (const char*)(fuelStationRecord->traceNumber));
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->referenceNumber: %s", (const char*)(fuelStationRecord->referenceNumber));
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->pan: %s", (const char*)(fuelStationRecord->pan));
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->dateTime: %s", (const char*)(fuelStationRecord->dateTime));
-	LOG_DBG(LOG_MOD_TXN, "fuelStationRecord->paymentType: %s", (const char*)(fuelStationRecord->paymentType));
-#endif
 }
 //================================================================================================================================
 static void transaction_debugIsoMessageType(Transaction* thisTransaction) {
@@ -424,7 +409,6 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 	bool bRes = false;
 	//=========================================================================================================
 	switch (thisTransaction->cIsoMsgType) {
-	case isoFuelFinancial://this transaction has separated file and should not be saved in last transaction file
 
 	case isoReversal:
 	case isoVerify:
@@ -438,7 +422,6 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 
 	case isoManagement:
 
-	case isoIsacoVerify:
 
 	case isoKishLoverFirstMarketReversal:
 	case isoKishLoverFirstMarketVerify:
@@ -468,8 +451,6 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 	case isoNormalCharge:
 	case isoDirectCharge:
 
-	case isoIsacoFinancial:
-	case isoIsacoVerify:
 
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
@@ -507,49 +488,6 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 		}
 	}
 	LOG_DBG(LOG_MOD_TXN, "bRes: %s", string_boolalpha(bRes));
-	return bRes;
-}
-bool transaction_saveIsacoTransaction(Transaction* transaction) {
-
-	bool bRes = false;
-	fileManagement_deleteFileByName(FILE_NAME_OF_ISACO_LAST_TRANSACTION);
-	screen_icon_set(SCREEN_ICON_LOCK, SCREEN_ICON_DISABLE);//danger
-
-	switch (transaction->cIsoMsgType) {
-	case isoSale:
-	case isoIsacoFinancial:
-	case isoSalewID:
-	case isoParmissSale:
-	case isoEmvFinancial:
-	case isoNormalCharge:
-	case isoDirectCharge:
-
-	case isoIsacoVerify:
-		
-		break;
-
-	default:
-		return true;
-	}
-
-	{
-		FileManagement *fileManagement;
-		fileManagement = fileManagement_openFile(FILE_NAME_OF_ISACO_LAST_TRANSACTION);
-		if (fileManagement == NULL) {
-			fileManagement = fileManagement_createFile(FILE_NAME_OF_ISACO_LAST_TRANSACTION);
-		}
-
-		if (fileManagement) {
-			if (fileManagement_saveTransactionObjectWithoutPassword(fileManagement, transaction)) {
-				fileManagement_closeFile(fileManagement);
-				bRes = true;
-			}
-		}
-		else {
-			bRes = false;
-		}
-	}
-
 	return bRes;
 }
 void transaction_setOkLastTransaction(void) {
@@ -610,14 +548,10 @@ FirstLine:
 
 			case isoEmvFinancial:
 
-			case isoFuelFinancial:
-			case isoFuelVerify:
 
 			case isoNormalCharge:
 			case isoDirectCharge:
 
-			case isoIsacoFinancial:
-			case isoIsacoVerify:
 
 			case isoTermeCardFinancial:
 
@@ -659,38 +593,13 @@ FirstLine:
 	//---------------------------------------------------------------------------------------------------------
 	if (_CharityIndex > 0 && _CharityParentIndex > 0) {
 		LOG_MARK(LOG_MOD_TXN);
-		strcpy(transaction->terminalId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szTerminalID);
-		strcpy(transaction->merchantId, projectOfCharity[_CharityParentIndex - 1].c[_CharityIndex - 1].szMerchantID);
 	}
 	//---------------------------------------------------------------------------------------------------------
 	LOG_MARK(LOG_MOD_TXN);
 	transaction_saveInLastTransactionFile(transaction);
 	//---------------------------------------------------------------------------------------------------------
 	switch (transaction->cIsoMsgType) {
-	case isoIsacoFinancial:
-		LOG_MARK(LOG_MOD_TXN);
-		transaction_saveIsacoTransaction(transaction);
-		break;
-
-	case isoFuelFinancial:
-		switch (merchant_detectIsDuplicateFuelTransactionByTrraceNumber(transaction)) {
-		case true:
-			LOG_MARK(LOG_MOD_TXN);
-			terminal_updateAllFuelTransaction(transaction);
-			break;
-		case false:
-			LOG_MARK(LOG_MOD_TXN);
-			terminal_saveAllFuelTransaction(transaction);
-			break;
-		}
-		break;
-	case isoFuelVerify:
-		LOG_MARK(LOG_MOD_TXN);
-		transaction->cIsoMsgType = isoFuelFinancial;
-		terminal_updateAllFuelTransaction(transaction);
-		transaction->cIsoMsgType = isoFuelVerify;
-		break;
-	}
+}
 	LOG_DBG(LOG_MOD_TXN, "24, bRes: %hhd", bRes);
 	return bRes;
 }
@@ -824,49 +733,6 @@ char* transaction_getCardNumber(Transaction* thisTransaction, char* outputCardNu
 	return outputCardNumber;
 }
 
-Transaction* transaction_getLastIsacoTransaction(Transaction* outputTransaction) {
-	FileManagement* fileManagement;
-
-	Transaction transaction;
-
-	char szTerminalID[8 + 1];
-	char szMerchantID[15 + 1];
-
-	if (!ui_getMerchantIdAndTerminalIdFromUser(szTerminalID, szMerchantID, 0x00)) {
-		return NULL;
-	}
-
-	fileManagement = fileManagement_openFile(FILE_NAME_OF_ISACO_LAST_TRANSACTION);
-	if (fileManagement == NULL) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		return NULL;
-	}
-
-	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		fileManagement_closeFile(fileManagement);
-		return NULL;
-	}
-
-	if (pv_merchant_ReceiveTransaction2(fileManagement, &transaction, 0, 0)) {
-		//if (merchant_ShowLastTransactionSummary(&transaction)) {
-		//reciept_paper_printTransactionAgain(transaction);
-		////uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MERCHANT_REPORTSUCCSESS1, IDS_MERCHANT_REPORTSUCCSESS2);
-
-
-		// outputTransaction = transaction;
-		//memcpy(outputTransaction, &transaction, sizeof(Transaction));
-
-		//}
-	}
-	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-	}
-	fileManagement_closeFile(fileManagement);
-
-	memcpy(outputTransaction, &transaction, sizeof(Transaction));
-	return outputTransaction;
-}
 bool transaction_confirmationOfFinancial_send_withCahnge(const Transaction* inputFinancialTransaction, bool bConnect, bool bChangeConnection) {
 	bool bRet = false;
 	Transaction confirmationOfInputFinancialTransaction;
@@ -887,7 +753,7 @@ bool transaction_confirmationOfFinancial_send_withCahnge(const Transaction* inpu
 			bChangeConnection = false;
 			bConnect = true;
 		}
-		Battery_check = BatteryCheck();
+		Battery_check = pal_system_battery_level();
 		if (Battery_check < 2) {
 			bConnect = true;
 		}
@@ -913,10 +779,6 @@ bool transaction_confirmationOfFinancial_send_withCahnge(const Transaction* inpu
 	//case isoNormalCharge:
 	//	confirmationOfInputFinancialTransaction.cIsoMsgType = isoVerifyCharge;
 	//	break;
-
-	case isoIsacoFinancial:
-		confirmationOfInputFinancialTransaction.cIsoMsgType = isoIsacoVerify;
-		break;
 
 	default:
 		confirmationOfInputFinancialTransaction.cIsoMsgType = isoVerify;
@@ -957,17 +819,7 @@ bool transaction_confirmationOfFinancial_send_withCahnge(const Transaction* inpu
 	if (terminalConfig.reserved[10] && inputFinancialTransaction->cIsoMsgType == isoSalewID) {
 		confirmationOfInputFinancialTransaction.processCode = 500000;
 	}
-	if (inputFinancialTransaction->cIsoMsgType == isoIsacoFinancial) {
-
-		confirmationOfInputFinancialTransaction.processCode = 170002;
-		strcpy(confirmationOfInputFinancialTransaction.field48, inputFinancialTransaction->isaco.factorNumber);
-		strcat(confirmationOfInputFinancialTransaction.field48, "|");
-		strcat(confirmationOfInputFinancialTransaction.field48, inputFinancialTransaction->isaco.serviceCode);
-
-		strcpy(confirmationOfInputFinancialTransaction.isaco.factorNumber, inputFinancialTransaction->isaco.factorNumber);
-		strcpy(confirmationOfInputFinancialTransaction.isaco.serviceCode, inputFinancialTransaction->isaco.serviceCode);
-
-	}
+	if (0) {}
 
 	net_send_inBackground(&confirmationOfInputFinancialTransaction);
 
@@ -1003,7 +855,7 @@ bool transaction_correctionOfFinancial_send_withCahnge(const Transaction* inputF
 			bChangeConnection = false;
 			bConnect = true;
 		}
-		Battery_check = BatteryCheck();
+		Battery_check = pal_system_battery_level();
 		if (Battery_check < 2) {
 			bConnect = true;
 		}
@@ -1029,9 +881,6 @@ bool transaction_correctionOfFinancial_send_withCahnge(const Transaction* inputF
 		//case isoNormalCharge:
 		//	correctionOfInputFinancialTransaction.cIsoMsgType = isoReversalCharge;
 		//	break;
-
-	case isoIsacoFinancial:
-		return true;//isoIsacoFinancial must not have correctionTransaction(0400)
 
 	default:
 		correctionOfInputFinancialTransaction.cIsoMsgType = isoReversal;
@@ -1103,7 +952,7 @@ bool transaction_confirmationOfFinancial_send(const Transaction* inputFinancialT
 			bChangeConnection = false;
 			bConnect = true;
 		}
-		Battery_check = BatteryCheck();
+		Battery_check = pal_system_battery_level();
 		if (Battery_check < 2) {
 			bConnect = true;
 		}
@@ -1128,10 +977,6 @@ bool transaction_confirmationOfFinancial_send(const Transaction* inputFinancialT
 		//case isoNormalCharge:
 		//	confirmationOfInputFinancialTransaction.cIsoMsgType = isoVerifyCharge;
 		//	break;
-	case isoIsacoFinancial:
-		confirmationOfInputFinancialTransaction.cIsoMsgType = isoIsacoVerify;
-		break;
-
 	case isoKishLoverFirstMarketFinancial:
 		confirmationOfInputFinancialTransaction.cIsoMsgType = isoKishLoverFirstMarketVerify;
 		break;
@@ -1182,17 +1027,7 @@ bool transaction_confirmationOfFinancial_send(const Transaction* inputFinancialT
 	if (terminalConfig.reserved[10] && inputFinancialTransaction->cIsoMsgType == isoSalewID) {
 		confirmationOfInputFinancialTransaction.processCode = 500000;
 	}
-	if (inputFinancialTransaction->cIsoMsgType == isoIsacoFinancial) {
-
-		confirmationOfInputFinancialTransaction.processCode = 170002;
-		strcpy(confirmationOfInputFinancialTransaction.field48, inputFinancialTransaction->isaco.factorNumber);
-		strcat(confirmationOfInputFinancialTransaction.field48, "|");
-		strcat(confirmationOfInputFinancialTransaction.field48, inputFinancialTransaction->isaco.serviceCode);
-
-		strcpy(confirmationOfInputFinancialTransaction.isaco.factorNumber, inputFinancialTransaction->isaco.factorNumber);
-		strcpy(confirmationOfInputFinancialTransaction.isaco.serviceCode, inputFinancialTransaction->isaco.serviceCode);
-
-	}
+	if (0) {}
 
 	net_send_inBackground(&confirmationOfInputFinancialTransaction);
 
@@ -1229,7 +1064,7 @@ bool transaction_correctionOfFinancial_send(const Transaction* inputFinancialTra
 			bChangeConnection = false;
 			bConnect = true;
 		}
-		Battery_check = BatteryCheck();
+		Battery_check = pal_system_battery_level();
 		if (Battery_check < 2) {
 			bConnect = true;
 		}
@@ -1256,9 +1091,6 @@ bool transaction_correctionOfFinancial_send(const Transaction* inputFinancialTra
 	//	correctionOfInputFinancialTransaction.cIsoMsgType = isoReversalCharge;
 	//	break;
 
-	case isoIsacoFinancial:
-		return true;//isoIsacoFinancial must not have correctionTransaction(0400)
-	
 	case isoKishLoverFirstMarketFinancial:
 		correctionOfInputFinancialTransaction.cIsoMsgType = isoKishLoverFirstMarketReversal;
 		break;
@@ -1353,7 +1185,6 @@ bool transaction_shouldItBeReversed(Transaction* thisTransaction) {
 	switch (thisTransaction->cIsoMsgType) {
 	case isoSale:
 	case isoEmvFinancial:
-	case isoIsacoFinancial:
 	case isoSalewID:
 	case isoOilSale:
 	case isoGasSale:
@@ -1450,9 +1281,6 @@ bool transaction_isFinancialType(Transaction* transaction) {
 	case isoParmissSale:
 	case isoOilSale:
 	case isoGasSale:
-	case isoIsacoFinancial:
-	case isoIsacoVerify://This must be here, Do not delete it
-	case isoFuelFinancial:
 	case isoTermeCardFinancial:
 	case isoEmvFinancial:
 	case isoSubsidy:
@@ -1534,7 +1362,6 @@ void transaction_sendConfirmationBeforeReciept(Transaction* transaction) {
 		case isoEmvFinancial:
 		case isoSalewID:
 		case isoParmissSale:
-		case isoIsacoFinancial:
 		case isoSubsidy:
 		case isoKishLoverFirstMarketFinancial:
 		case isoKishLoverSecondMarketFinancial:
@@ -1552,7 +1379,6 @@ void transaction_sendConfirmationBeforeReciept(Transaction* transaction) {
 		case isoEmvFinancial:
 		case isoSalewID:
 		case isoParmissSale:
-		case isoIsacoFinancial:
 		case isoSubsidy:
 		case isoNormalCharge:
 		case isoKishLoverFirstMarketFinancial:
@@ -1572,7 +1398,6 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 		case isoEmvFinancial:
 		case isoSalewID:
 		case isoParmissSale:
-		case isoIsacoFinancial:
 		case isoSubsidy:
 		case isoNormalCharge:
 		case isoKishLoverFirstMarketFinancial:
@@ -1592,7 +1417,6 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 		case isoEmvFinancial:
 		case isoSalewID:
 		case isoParmissSale:
-		case isoIsacoFinancial:
 		case isoSubsidy:
 		case isoKishLoverFirstMarketFinancial:
 		case isoKishLoverSecondMarketFinancial:
@@ -1608,22 +1432,63 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 	break;
 	}
 }
-bool Transaction_isFuel(const Transaction* transaction) {
-	switch (transaction->cIsoMsgType)
-	{
-	case isoGasMenu:
-	case isoOilBalance:
-	case isoGasAmount:
-	case isoGasSale:
-	case isoOilEstelam:
-	case isoOilInq:
-	case isoOilSale:
-		return true;
-	default:
-		break;
+
+
+
+
+
+void transaction_to_record(const Transaction *legacy, transaction_record_t *out_rec) {
+	char raw_pan[24];
+	if (!legacy || !out_rec) return;
+	transaction_record_init(out_rec, TX_OP_NONE);
+	out_rec->stan        = (uint32_t)legacy->traceNumber;
+	out_rec->action_code = (int32_t)legacy->actionCode;
+	out_rec->comm_error  = (int32_t)legacy->communicationError;
+	out_rec->shift_id    = (int16_t)legacy->nShift;
+	out_rec->reversed    = legacy->bIsReversal;
+	if (legacy->bIsReversal) out_rec->status = TX_STATUS_REVERSED;
+	else if (legacy->actionCode == 0) out_rec->status = TX_STATUS_APPROVED;
+	else if (legacy->communicationError != 0) out_rec->status = TX_STATUS_COMM_ERROR;
+	else out_rec->status = TX_STATUS_DECLINED;
+	strncpy(out_rec->terminal_id,    legacy->terminalId,      TX_REC_TERMINAL_ID_LEN);
+	strncpy(out_rec->merchant_id,    legacy->merchantId,      TX_REC_MERCHANT_ID_LEN);
+	strncpy(out_rec->amount,         legacy->amount,          TX_REC_AMOUNT_LEN);
+	strncpy(out_rec->balance,        legacy->balance,         TX_REC_BALANCE_LEN);
+	strncpy(out_rec->rrn,            legacy->referenceNumber, TX_REC_RRN_LEN);
+	strncpy(out_rec->auth_code,      legacy->szAutIdRes,      TX_REC_AUTH_CODE_LEN);
+	strncpy(out_rec->bill_id,        legacy->billId,          TX_REC_BILL_ID_LEN);
+	strncpy(out_rec->pay_id,         legacy->payId,           TX_REC_PAY_ID_LEN);
+	strncpy(out_rec->sale_id,        legacy->saleId,          TX_REC_SALE_ID_LEN);
+	strncpy(out_rec->voucher_serial, legacy->serialCode,      TX_REC_VOUCHER_SERIAL_LEN);
+	memset(raw_pan, 0, sizeof(raw_pan));
+	if (legacy->track2[0] != '\0') {
+		size_t k = 0u;
+		while (k < 19u && legacy->track2[k] != '\0' && legacy->track2[k] != '=' && legacy->track2[k] != 'D' && legacy->track2[k] != 'd') {
+			raw_pan[k] = legacy->track2[k];
+			++k;
+		}
+		raw_pan[k] = '\0';
+		transaction_record_mask_pan(raw_pan, out_rec->masked_pan, sizeof(out_rec->masked_pan));
+		hps_secure_zero(raw_pan, sizeof(raw_pan));
 	}
-	return false;
 }
 
-
-
+void transaction_from_record(const transaction_record_t *rec, Transaction *out_legacy) {
+	if (!rec || !out_legacy) return;
+	transaction_reset(out_legacy);
+	out_legacy->traceNumber        = (int)rec->stan;
+	out_legacy->actionCode         = (int)rec->action_code;
+	out_legacy->communicationError = (int)rec->comm_error;
+	out_legacy->nShift             = (short)rec->shift_id;
+	out_legacy->bIsReversal        = rec->reversed;
+	strncpy(out_legacy->terminalId,      rec->terminal_id,    MAXIMUM_NUMBER_OF_TERMINAL_ID);
+	strncpy(out_legacy->merchantId,      rec->merchant_id,    MAXIMUM_NUMBER_OF_MERCHANT_ID);
+	strncpy(out_legacy->amount,          rec->amount,         MAXIMUM_NUMBER_OF_AMOUNT);
+	strncpy(out_legacy->balance,         rec->balance,        MAXIMUM_NUMBER_OF_AMOUNT);
+	strncpy(out_legacy->referenceNumber, rec->rrn,            MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
+	strncpy(out_legacy->szAutIdRes,      rec->auth_code,      6u);
+	strncpy(out_legacy->billId,          rec->bill_id,        MAXIMUM_NUMBER_OF_BIIL_ID);
+	strncpy(out_legacy->payId,           rec->pay_id,         MAXIMUM_NUMBER_OF_PAY_ID);
+	strncpy(out_legacy->saleId,          rec->sale_id,        MAXIMUM_NUMBER_OF_SALE_ID);
+	strncpy(out_legacy->serialCode,      rec->voucher_serial, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
+}

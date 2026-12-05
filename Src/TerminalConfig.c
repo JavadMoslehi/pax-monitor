@@ -1,4 +1,5 @@
 #include "../Inc/TerminalConfig.h"
+#include "pal/pal_system.h"
 //=========================================================================================================================
 #include "../Inc/Common.h"
 
@@ -49,10 +50,10 @@ Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 #define TERMINAL_CONFIG_BUSINESS_ID_SUB_18_FILE_NAME_OF_SHIFT				"ShiftOfSub18"
 #define TERMINAL_CONFIG_BUSINESS_ID_SUB_19_FILE_NAME_OF_SHIFT				"ShiftOfSub19"
 //===============================================================================================================================================
-char* terminalConfig_getMainAllTransactionsFileName() {//const char* const terminalConfig_getAllTransactionsFileNameOfMainBusinessId() {
+char* terminalConfig_getMainAllTransactionsFileName() {//const char* terminalConfig_getAllTransactionsFileNameOfMainBusinessId() {
 	return TERMINAL_CONFIG_BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS;
 }
-char* terminalConfig_getSubAllTransactionsFileName(int index) {//const char* const terminalConfig_getAllTransactionsFileNameOfSubBusinessId(int index) {
+char* terminalConfig_getSubAllTransactionsFileName(int index) {//const char* terminalConfig_getAllTransactionsFileNameOfSubBusinessId(int index) {
 	if (index < 0) {
 		return NULL;
 	}
@@ -344,7 +345,7 @@ bool terminalconfig_loadFile(void) {
 	int len;
 
 	memset(szSN, 0, 32);
-	ReadSN((unsigned char*)szSN);
+	pal_system_read_sn((unsigned char*)szSN);
 	len = strlen(szSN);
 	memset(fileName, 0, 64);
 	if (len < 12) {
@@ -378,7 +379,7 @@ bool terminalConfig_saveFile(void) {
 	int len;
 
 	memset(szSN, 0, 32);
-	ReadSN((unsigned char*)szSN);
+	pal_system_read_sn((unsigned char*)szSN);
 	len = strlen(szSN);
 	memset(fileName, 0, 64);
 	if (len < 12) {
@@ -409,7 +410,7 @@ bool terminalConfig_saveFile(void) {
 bool terminalConfig_initialize() {
 	unsigned char terminalInformation[32] = { 0 };
 	memset(&terminalInformation, 0, sizeof(terminalInformation));
-	GetTermInfo(terminalInformation);
+	pal_system_get_term_info(terminalInformation);
 	//=========================================================================================================================
 	if (terminalInformation[12] != 0) {
 		//thisDevice.hasContactlessReader = true;
@@ -440,7 +441,7 @@ bool terminalConfig_initialize() {
 
 	case 7:
 	{
-		ReadVerInfo(terminalInformation);
+		pal_system_read_ver_info(terminalInformation);
 		if (terminalInformation[1] == 3) {
 
 			switch (lcd_isColor()) {
@@ -458,7 +459,7 @@ bool terminalConfig_initialize() {
 	case 10:
 	{
 
-		ReadVerInfo(terminalInformation);
+		pal_system_read_ver_info(terminalInformation);
 		if (terminalInformation[1] == 3) {
 			switch (lcd_isColor()) {
 			case true:
@@ -476,7 +477,7 @@ bool terminalConfig_initialize() {
 	{
 		
 
-		ReadVerInfo(terminalInformation);
+		pal_system_read_ver_info(terminalInformation);
 		if (terminalInformation[1] == 3) {
 			switch (lcd_isColor()) {
 			case true:
@@ -493,7 +494,7 @@ bool terminalConfig_initialize() {
 	case 14:
 	{
 		
-		ReadVerInfo(terminalInformation);
+		pal_system_read_ver_info(terminalInformation);
 		if (terminalInformation[1] == 3) {
 			switch (lcd_isColor()) {
 			case true:
@@ -746,62 +747,6 @@ int terminalConfig_loadConfig() {
 	return 0;
 }
 //=================================================================================================================================
-bool terminalConfig_loadAllProjects() {
-	project_sharing_loadFile();
-	project_charity_loadFile();
-	project_fixedAmount_loadFile();
-	project_sobhanPurchaseWithId_loadFile();
-	project_mahanPurchaseWithId_loadFile();
-	project_isaco_loadFile();
-	project_purchaseWithId_loadFile();
-	project_noorInstitute_loadFile();
-	project_bakery_loadFile();
-	project_fuel_loadFile();
-	project_purchaseWithConstantLengthId_loadFile();
-	project_termeCard_loadFile();
-	project_paymentService_loadFile();
-	project_subsidy_loadFile();
-	project_jahadKala_loadFile();
-	project_kishLoverFirstMarket_loadFile();
-	project_kishLoverSecondMarket_loadFile();
-
-	//merchant_LoadCurrentShift();
-
-	return true;
-}
-void terminalConfig_deleteAllProjects() {
-	//project_sharing_delete();
-	//project_charity_delete();
-	project_fixedAmount_delete();
-	project_mahanPurchaseWithId_delete();
-	project_sobhanPurchaseWithId_delete();
-	project_isaco_delete();
-	project_fuel_delete();
-	project_purchaseWithId_delete();
-	project_noorInstitute_delete();
-	project_bakery_delete();
-	project_purchaseWithConstantLengthId_delete();
-	project_termeCard_delete();
-	project_paymentService_delete();
-	project_subsidy_delete();
-	project_jahadKala_delete();
-	project_kishLoverFirstMarket_delete();
-	project_kishLoverSecondMarket_delete();
-
-	//project_purchaseWithId_delete();
-	//project_isaco_delete();
-	//project_sobhanPurchaseWithId_delete();
-	//project_mahanPurchaseWithId_delete();
-	//project_noorInstitute_delete();
-	//project_fuel_delete();
-	//project_bakery_delete();
-	//project_fixedAmount_delete();
-	////project_sharing_delete();
-	////project_charity_delete();
-	//project_purchaseWithConstantLengthId_delete();
-	//project_termeCard_delete();
-	//project_paymentService_delete();
-}
 //=================================================================================================================================
 void terminalConfig_loadAllShifts() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
@@ -1615,8 +1560,6 @@ bool terminalConfig_printHasCondition(Transaction* transaction) {
 	case isoTermeCardFinancial:
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
-	case isoFuelFinancial:
-	case isoIsacoFinancial:
 	case isoParmissSale:
 	{
 		uint64_t transactionAmount = string_convertStringAsDecimalBaseToUnsignedLongLong(transaction->amount);
@@ -1667,7 +1610,7 @@ void terminalConfig_resetPosId(void) {
 
 
 
-const DateTime* const terminalConfig_getLocalDateTimeToConnectToTms() {
+const DateTime* terminalConfig_getLocalDateTimeToConnectToTms() {
 	return &terminalConfig.localDateTimeToConnectToTms;
 }
 void terminalConfig_setLocalDateTimeToConnectToTms(const DateTime* const localDateTime) {
@@ -1695,7 +1638,7 @@ void terminalConfig_configurationServer_setLastConnectionDateTime(const DateTime
 		:
 		NULL;
 }
-const DateTime* const terminalConfig_configurationServer_getLastConnectionDateTime() {
+const DateTime* terminalConfig_configurationServer_getLastConnectionDateTime() {
 	return &terminalConfig.configurationServer.lastConnectionDateTime;
 }
 void terminalConfig_configurationServer_setNeedToConnectToday(bool needToConnectToday) {
@@ -1718,7 +1661,7 @@ bool terminalConfig_configurationServer_isTheFirstTime() {
 	LOG_DBG(LOG_MOD_TMS, "result: %s", string_boolalpha(result));
 	return result;
 }
-DateTime* const terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
 	if (!thisLocalDateTime || string_isEmpty(serialNumber) || string_length(serialNumber) < 5 || !string_isDecimal(serialNumber + strlen(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -1746,7 +1689,7 @@ DateTime* const terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumbe
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
-DateTime* const terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
 	if (!thisLocalDateTime || !string_hasContent(serialNumber) ||
 		string_length(serialNumber) < 6 ||
 		!string_isDecimal(serialNumber + strlen(serialNumber) - 6)) {
@@ -1844,7 +1787,7 @@ bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime_1() {
 		terminal_getDateTime(&dt);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__,__func__,__LINE__, "dt: ", &dt);
 		uint8_t serialNumber[32 + 1] = { 0 };
-		ReadSN(serialNumber);
+		pal_system_read_sn(serialNumber);
 		terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&dt, serialNumber);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "dt: ", &dt);
 		terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
@@ -1862,7 +1805,7 @@ bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime() {
 		terminal_getDateTime(&currentDateTime);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
 		uint8_t serialNumber[32 + 1] = { 0 };
-		ReadSN(serialNumber);
+		pal_system_read_sn(serialNumber);
 		terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&currentDateTime, serialNumber);
 		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
 		terminalConfig_configurationServer_setLastConnectionDateTime(&currentDateTime);
@@ -1878,7 +1821,7 @@ bool terminalConfig_configurationServer_setNextDateTimeToSchedule() {
 	terminal_getDateTime(&nextDateTime);
 	dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "nextDateTime: ", &nextDateTime);
 	uint8_t serialNumber[32 + 1] = { 0 };
-	ReadSN(serialNumber);
+	pal_system_read_sn(serialNumber);
 	terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&nextDateTime, serialNumber);
 	terminalConfig_configurationServer_setLastConnectionDateTime(&nextDateTime);
 	dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "nextDateTime: ", &nextDateTime);

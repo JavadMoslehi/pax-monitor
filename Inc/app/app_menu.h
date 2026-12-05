@@ -14,7 +14,6 @@
 #include "Smart.h"
 #include "EventManagement.h"
 #include "Lcd.h"
-#include "Project.h"
 
 
 //====================================================================================================
@@ -23,7 +22,6 @@
 #define MENU_PRIVILEGE_OF_BILL_INDEX					2
 #define MENU_PRIVILEGE_OF_CHARGE_INDEX					3
 #define MENU_PRIVILEGE_OF_PURCHASE_WITH_ID_INDEX		4
-#define MENU_PRIVILEGE_OF_FUEL_INDEX					5
 #define MENU_PRIVILEGE_OF_PCPOS_INDEX					6
 #define MENU_PRIVILEGE_OF_SPECIAL_PROJECTS_INDEX		7
 #define MENU_PRIVILEGE_OF_SHARING_INDEX					8
@@ -43,8 +41,6 @@
 //#define MENU_STATUS_SALE_WITH_ID_ACTIVE				0
 #define MENU_STATUS_PURCHASE_WITH_ID_ACTIVE				0
 #define MENU_STATUS_SALE_WITH_ID_DEACTIVE			1
-#define MENU_STATUS_FUEL_ACTIVE						0
-#define MENU_STATUS_FUEL_DEACTIVE					1
 #define MENU_STATUS_SPECIAL_SERVICES_ACTIVE			0
 #define MENU_STATUS_SPECIAL_SERVICES_DEACTIVE		1
 #define MENU_STATUS_NOOR_INSTITUTE_ACTIVE			0
@@ -83,8 +79,6 @@ void menu_showCustomerMenuAfterGettingCardTrack2(char* inputMagneticCardTrack2);
 menu_result menu_showCustomerMenuBeforeGettingCardTrack2(void);
 
 menu_result menu_ConnectionType(void);
-menu_result menu_customer_purchaseFuel(void);
-menu_result menu_customer_purchaseFuelTryAgain(void);
 menu_result menu_customer_purchaseNormal(void);
 menu_result menu_customer_purchaseSubsidy(void);
 menu_result menu_customer_purchaseParmiss(void);
@@ -101,9 +95,6 @@ menu_result menu_TerminalSecondaryReceiptwithfactor(void);
 menu_result menu_TerminalShowInfo(void);
 menu_result menu_Merchant_Format(void);
 menu_result menu_TerminalReceiptwithDate(void);
-menu_result menu_customer_isaco_getLastPurchaseTransaction(void);
-menu_result menu_customer_isaco_getPurchaseInquiery(void);
-menu_result menu_customer_isaco_purchase(void);
 
 menu_result menu_customer_bakery_resetTurning();
 menu_result menu_merchant_bakery_resetTurning();
@@ -172,10 +163,6 @@ menu_result menu_customer_purchaseForNoorInstitue(void);
 menu_result menu_customer_purchaseTermeCard(void);
 menu_result menu_customer_getBalanceTermeCard(void);
 
-menu_result menu_fuel_purchaseGas(void);
-menu_result menu_fuel_purchaseOil(void);
-menu_result menu_fuel_getBalanceOil(void);
-menu_result menu_fuel_inquieryOil(void);
 
 menu_result menu2_Manager_Merchant_Tel(void);
 menu_result menu2_Manager_Merchant_Zip(void);
@@ -246,7 +233,6 @@ menu_result menu_customer_doNoorInstituteTashim5(void);
 
 
 
-menu_result menu_customer_isaco_purchase(void);
 
 
 
@@ -266,7 +252,6 @@ menu_result menu_merchant_bakery_resetTurning();
 menu_result menu_customer_businessTurning_turnToCustomer();
 menu_result menu_customer_businessTurning_resetTurning();
 menu_result menu_turningBusiness_resetTurning();
-menu_result menu_fuel_changeNozzleNumber(void);
 
 
 menu_result menu_customer_kishLoverFirstMarket_inquieryForRegistering(void);

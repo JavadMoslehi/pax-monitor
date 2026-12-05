@@ -1,10 +1,11 @@
 #include "../Inc/Common.h"
+#include "pal/pal_keyboard.h"
 
 
 
 
 char keyboard_waitForPressingKey(void) {
-	unsigned char pressedKey = getkey();
+	unsigned char pressedKey = pal_keyboard_get_key();
 	if (pressedKey) {
 		return pressedKey;
 	} else {
@@ -12,7 +13,7 @@ char keyboard_waitForPressingKey(void) {
 	}
 }
 char keyboard_getKey(void) {
-	if (kbhit() == 0x00) {
+	if (pal_keyboard_hit() == 0x00) {
 		return keyboard_waitForPressingKey();
 	}
 	return '\0';
@@ -25,7 +26,7 @@ int keyboard_isPressedCancleKey(void) {
 
 
 void keyboard_clearBuffer(void) {
-	kbflush();
+	pal_keyboard_flush();
 }
 
 
@@ -64,7 +65,7 @@ bool keyboard_getConfirmWithTimer(Timer *timer) {
 
 
 void keyboard_setKeyBeepStatus(unsigned char keyBeepStatus) {
-	kbmute(keyBeepStatus);
+	pal_keyboard_set_mute(keyBeepStatus);
 }
 
 

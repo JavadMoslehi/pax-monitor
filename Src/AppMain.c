@@ -8,6 +8,7 @@
 
  //#include <unicapt.h>
 #include <posapi.h>
+#include "pal/pal_system.h"
 
 #include "../Inc/EventManagement.h"
 #include "pal/pax/pal_pax.h"
@@ -27,7 +28,7 @@ const APPINFO AppInfo = {
 };
 
 int event_main(ST_EVENT_MSG *msg) {
-	SystemInit();
+	pal_system_init();
 	return 0;
 }
 

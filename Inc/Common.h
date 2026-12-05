@@ -10,7 +10,6 @@
 #include "Battery.h"
 #include "RgbColor.h"
 #include "BusinessId.h"
-#include "ProjectTypes.h"
 #include "TransactionTypes.h"
 #include "MenuTypes.h"
 #include "Keyboard.h"
@@ -59,14 +58,12 @@ unsigned long m_hMainHandle;
 #define FILE_NAME_OF_SECONDARY_PRINT				"SECONDP"
 #define FILE_NAME_OF_LAST_TRANSACTION				"LTRAN"
 #define FILE_NAME_OF_QR_LAST_TRANSACTION			"QRLastTrans"
-#define FILE_NAME_OF_ISACO_LAST_TRANSACTION			"ISACOLTRAN"
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------
-#define FILE_NAME_OF_ALL_FUEL_TRANSACTION			"AllFuelLTrans"
 #define FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS		"ALLTRANTEMP"
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 

@@ -5599,21 +5599,7 @@ unsigned char printer_flush(unsigned char *result) {
 	screen_icon_set(SCREEN_ICON_PRINTER, SCREEN_ICON_DISABLE);
 	return ok;
 }
-void printer_printSpecialServicesLogo() {
-	switch (projectOfSpecialServicesIsaco.status) {
-	case true:
-	{
-		switch (projectOfSpecialServicesIsaco.type) {
-		case 1://1 is isaco
-		{
-			printer_printLogo(IranKhodroLogo);
-		}
-		break;
-		}
-	}
-	break;
-	}
-}
+void printer_printSpecialServicesLogo(void) {}
 void printer_printShaparakLogo(unsigned char bHeader) {
 	if (bHeader) {
 #ifdef _CFG_TST

@@ -1,17 +1,18 @@
 
 #include "../Inc/Common.h"
+#include "pal/pal_serial.h"
 
 int ser_OpenPort(void)
 {
 	const char* pFormat = "19200,8,n,1";
-	unsigned char uRet = PortOpen(0, (unsigned char*)pFormat);
+	unsigned char uRet = pal_serial_open(0, (unsigned char*)pFormat);
 	
 	return (uRet == 0x00);
 }
 
 void ser_ClosePort(void)
 {
-	PortClose(0);
+	pal_serial_close(0);
 }
 
 void ser_Config(void)
@@ -35,12 +36,12 @@ void ser_Config(void)
 
 void ser_Write(char* bData)
 {
-	PortSends(0, (unsigned char*)bData, strlen(bData));
+	pal_serial_send(0, (unsigned char*)bData, strlen(bData));
 }
 
 int ser_ReadChar(char* buffer)
 {
-	unsigned char uRet = PortRecvs(0, (unsigned char*)buffer, 32, 1 MINUTES);
+	unsigned char uRet = pal_serial_recv(0, (unsigned char*)buffer, 32, 1 MINUTES);
 	if (uRet >= 0x00) {
 		if (uRet < 32)
 			buffer[uRet] = '\0';

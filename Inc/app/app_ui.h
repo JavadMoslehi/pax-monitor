@@ -43,7 +43,6 @@ bool ui_ChangeRecieptPaperHighlight(void);
 bool ui_displayString(int idsString);
 
 bool ui_changeConfirmationTransactionStatus(void);
-bool ui_Customer_fuel_getNozzleNumber();
 menu_result ui_ShowMenu(Menu* p);
 bool ui_GetManagerPinForDynamicPassword(char* szPin, int nField);
 bool pv_GetPinPrompt(char* szPin, int nLine1, int nLine2, char* amt);
@@ -153,9 +152,7 @@ void ui_ShowTransactionUnSuccessfull();
 void ui_ThisDeviceDoesNotSupport();
 bool ui_ChangeClaculatorStatus(void);
 void ui_showTerminalHasNoConfig();
-bool ui_businessSetting_fuelStation_enable(void);
 void ui_showApproximateSmartCardOrMobile(void);
-bool ui_getReferenceNumberForIsaco(char* outputReferenceNumber);
 
 char ui_ShowNotImplemented(void);
 bool ui_ChangeMerchantTelNumber(void);
@@ -221,14 +218,10 @@ bool ui_Merhant_QR_ChangeMobileNumbers(int index) ;
 bool ui_Merhant_QR_ChangeReceiptKind(void) ;
 bool ui_Customer_QR_ChangeMobileNumbers(int index, char *_MobileNumber) ;
 bool ui_Customer_QR_GetInvoiceNumber(char *_InvoiceNumber) ;
-bool ui_Customer_fuelStation_getNozzleNumber();
 bool ui_getMerchantIdAndTerminalIdFromUser(char* szTerminalID, char* szMerchantID, char bPass);
 
 
-bool ui_showIsacoInquiryDetails(char* factorId, char* amount);
 
-void ui_fuelStationRecord_display(FuelStationRecord *fuelStationRecord, int fuelStationRecordNumber, int totalFuelStationRecords);
-void ui_fueltransaction_display(Transaction *transaction);
 
 bool ui_kishLoverSecondMarket_doYouWantToUseFromYourCredit(const char* amt);
 
