@@ -92,8 +92,6 @@ bool customer_checkTransactionResult(Transaction* transaction);
 int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char* outputTrack2);
 
 
-CustomerResult cust_GasPurchase(int);
-CustomerResult cust_OilPurchase(int);
 CustomerResult customer_oil_getBalance(int);
 CustomerResult customer_oil_inquiery(int);
 
@@ -104,11 +102,7 @@ CustomerResult customer_directCharge(TopupType type, char * i_Amount, char * i_n
 CustomerResult cust_Nikookari(void);
 CustomerResult customer_bill_inquiry( Transaction* pti);
 int cust_ChangeAutoConnectionType(int bFlagConnect, int TryCount);
-CustomerResult cust_QR_Inquiry_Last_10Last(char Inquiry_Last_10Last);
-bool QR_LoadLastInquiry(struct TRANSACTION_QR_LAST_FILE* qr_tr);
-void QR_LastInquiry_F48_Parse_And_Print(char *_F48, char Inquiry_Last_10Last, char *_InvoiceNumber);
 int read_delimilator(char* begin, char* out, char delimitor, int skip);
-bool parse_Oil_Estelam_F48(char* data);
 bool _ShowTransactionSummary_OnUpDownKey(int nNumber, const char* szTerminalID);
 menu_result menu_RepTransScroll_Sale(const char* szTerminalID);
 menu_result menu_RepTransScroll_Charge(const char* szTerminalID);
@@ -120,8 +114,6 @@ int _GetNextPosition(int _CurPosition, char _TransKind);
 int _GetPriorPosition(int _CurPosition, char _TransKind);
 void _Print_RepScrollTransDetails( Transaction *tran_info);
 
-void parse_Gas_Movaze(char* data, int len, GAS_MOVAZE* out);
-void parse_Gas_Silandr(char* data, int len, GAS_SILANDR* out);
 
 
 CustomerResult customer_bakery_printCurrentTurnForCustomer();
@@ -146,7 +138,6 @@ void setSaleAndBalanceTpdu(char* tpdu);
 char* getSaleAndBalanceTpdu();
 
 
-CustomerResult customer_doSharing(void);
 //===============================================================================================
 
 #endif

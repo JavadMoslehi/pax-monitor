@@ -58,9 +58,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Customer.o \
             $(LOCOBJ)\DES.o \
             $(LOCOBJ)\pal_pax_display.o \
-            $(LOCOBJ)\ECR.o \
             $(LOCOBJ)\Iso8583Message.o \
-            $(LOCOBJ)\Iso8583bin.o \
             $(LOCOBJ)\Keyboard.o \
             $(LOCOBJ)\MagneticCardReader.o \
             $(LOCOBJ)\app_menu.o \
@@ -85,8 +83,6 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\PiccReader.o \
             $(LOCOBJ)\CommandApdu.o \
             $(LOCOBJ)\HardwareSpecification.o \
-            $(LOCOBJ)\SimorqCard.o \
-            $(LOCOBJ)\simorqTejaratPED.o \
             $(LOCOBJ)\DesfireEv1Card.o \
             $(LOCOBJ)\Kahroba.o \
             $(LOCOBJ)\Iso7816.o \
@@ -100,9 +96,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Tlv.o \
             $(LOCOBJ)\Emv.o \
             $(LOCOBJ)\Battery.o \
-            $(LOCOBJ)\TagCurrencyTypeAmount.o \
             $(LOCOBJ)\RgbColor.o \
-            $(LOCOBJ)\Merchant.o \
             $(LOCOBJ)\BusinessId.o \
             $(LOCOBJ)\IntervalDateTime.o \
             $(LOCOBJ)\Debug.o \
@@ -181,12 +175,8 @@ $(LOCOBJ)\DES.o: ".\Src\DES.c"
         $(GCC) ".\Src\DES.c" -o "$(LOCOBJ)\DES.o"
 $(LOCOBJ)\pal_pax_display.o: ".\Src\pal\pax\pal_pax_display.c"
         $(GCC) ".\Src\pal\pax\pal_pax_display.c" -o "$(LOCOBJ)\pal_pax_display.o"
-$(LOCOBJ)\ECR.o: ".\Src\ECR.c"
-        $(GCC) ".\Src\ECR.c" -o "$(LOCOBJ)\ECR.o"
 $(LOCOBJ)\Iso8583Message.o: ".\Src\Iso8583Message.c"
         $(GCC) ".\Src\Iso8583Message.c" -o "$(LOCOBJ)\Iso8583Message.o"
-$(LOCOBJ)\Iso8583bin.o: ".\Src\Iso8583bin.c"
-        $(GCC) ".\Src\Iso8583bin.c" -o "$(LOCOBJ)\Iso8583bin.o"
 $(LOCOBJ)\Keyboard.o: ".\Src\Keyboard.c"
         $(GCC) ".\Src\Keyboard.c" -o "$(LOCOBJ)\Keyboard.o"
 $(LOCOBJ)\MagneticCardReader.o: ".\Src\MagneticCardReader.c"
@@ -235,10 +225,6 @@ $(LOCOBJ)\CommandApdu.o: ".\Src\CommandApdu.c"
         $(GCC) ".\Src\CommandApdu.c" -o "$(LOCOBJ)\CommandApdu.o"
 $(LOCOBJ)\HardwareSpecification.o: ".\Src\HardwareSpecification.c"
         $(GCC) ".\Src\HardwareSpecification.c" -o "$(LOCOBJ)\HardwareSpecification.o"
-$(LOCOBJ)\SimorqCard.o: ".\Src\SimorqCard.c"
-        $(GCC) ".\Src\SimorqCard.c" -o "$(LOCOBJ)\SimorqCard.o"
-$(LOCOBJ)\simorqTejaratPED.o: ".\Src\simorqTejaratPED.c"
-        $(GCC) ".\Src\simorqTejaratPED.c" -o "$(LOCOBJ)\simorqTejaratPED.o"
 $(LOCOBJ)\DesfireEv1Card.o: ".\Src\DesfireEv1Card.c"
         $(GCC) ".\Src\DesfireEv1Card.c" -o "$(LOCOBJ)\DesfireEv1Card.o"
 $(LOCOBJ)\Kahroba.o: ".\Src\Kahroba.c"
@@ -265,12 +251,8 @@ $(LOCOBJ)\Emv.o: ".\Src\Emv.c"
         $(GCC) ".\Src\Emv.c" -o "$(LOCOBJ)\Emv.o"
 $(LOCOBJ)\Battery.o: ".\Src\Battery.c"
         $(GCC) ".\Src\Battery.c" -o "$(LOCOBJ)\Battery.o"
-$(LOCOBJ)\TagCurrencyTypeAmount.o: ".\Src\TagCurrencyTypeAmount.c"
-        $(GCC) ".\Src\TagCurrencyTypeAmount.c" -o "$(LOCOBJ)\TagCurrencyTypeAmount.o"
 $(LOCOBJ)\RgbColor.o: ".\Src\RgbColor.c"
         $(GCC) ".\Src\RgbColor.c" -o "$(LOCOBJ)\RgbColor.o"
-$(LOCOBJ)\Merchant.o: ".\Src\Merchant.c"
-        $(GCC) ".\Src\Merchant.c" -o "$(LOCOBJ)\Merchant.o"
 $(LOCOBJ)\BusinessId.o: ".\Src\BusinessId.c"
         $(GCC) ".\Src\BusinessId.c" -o "$(LOCOBJ)\BusinessId.o"
 $(LOCOBJ)\IntervalDateTime.o: ".\Src\IntervalDateTime.c"

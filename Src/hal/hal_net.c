@@ -1,6 +1,5 @@
 #include "Common.h"
 #include "pal/pal_serial.h"
-#include "ECR.h"
 #include "Display.h"
 #include "net.h"
 
@@ -703,86 +702,12 @@ void net_cleanup(void) {
  * 6. PC-POS / ECR Helpers (Deduplicated)
  * ========================================================================== */
 
-int net_ECR_pcposReset(void) {
-    if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_LAN) {
-        NetCloseSocket(netSock);
-        NetCloseSocket(newSocket);
-        netSock = -1;
-    }
-    (void)ecr_CloseSerial((unsigned char)terminalConfig.uECRPort);
-    if (ecr_OpenSerial((unsigned char)terminalConfig.uECRPort) != SUCCESSFULL) {
-        return FAIL;
-    }
-    return SUCCESSFULL;
-}
 
-int net_ECR_pcposResetLan(void) {
-    if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
-        (void)ecr_CloseSerial((unsigned char)terminalConfig.uECRPort);
-    }
-    NetCloseSocket(netSock);
-    NetCloseSocket(newSocket);
-    netSock = -1;
-    (void)ecr_LanInit();
-    return SUCCESSFULL;
-}
 
-int net_SerialSendData(BYTE *i_pbyData, DWORD i_dwDataLen) {
-    BYTE byRet;
-    pal_serial_reset((char)terminalConfig.uECRPort);
-    byRet = pal_serial_send((char)terminalConfig.uECRPort, i_pbyData, (unsigned short)i_dwDataLen);
-    if (byRet == SUCCESSFULL) {
-        while (pal_serial_tx_pending((char)terminalConfig.uECRPort) != 0) {
-        }
-        return SUCCESSFULL;
-    }
-    return FAIL;
-}
 
-static unsigned char net_resolveEcrPort(void) {
-    switch (terminalConfig.uECRPort) {
-    case COM1:    return 0;
-    case COM2:    return 1;
-    case COM_USB: return 11;
-    default:      return 0;
-    }
-}
 
-static int net_recvSerialBytes(unsigned char port, BYTE *dst, DWORD *outLen, DWORD maxLen) {
-    unsigned char byRet = SUCCESSFULL;
-    DWORD i;
-    for (i = 0; i < maxLen; ++i) {
-        byRet = pal_serial_recv_byte(port, dst + i, 1000);
-    }
-    *outLen = maxLen;
-    return (byRet == SUCCESSFULL) ? SUCCESSFULL : FAIL;
-}
 
-int net_SerialReceiveData(BYTE *o_pbyData, DWORD *o_pdwDataLen, DWORD i_dwMaxDataLen) {
-    if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
-        return net_recvSerialBytes(net_resolveEcrPort(), o_pbyData, o_pdwDataLen, i_dwMaxDataLen);
-    }
-    if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_LAN) {
-        int byRet = 0;
-        DWORD i;
-        for (i = 0; i < i_dwMaxDataLen; ++i) {
-            byRet = NetRecv(newSocket, o_pbyData + i, 1, 0);
-        }
-        *o_pdwDataLen = i_dwMaxDataLen;
-        return (byRet > 0) ? SUCCESSFULL : FAIL;
-    }
-    if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_PAND ||
-        terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_SAMAN ||
-        terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_KICCC ||
-        terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-        return net_recvSerialBytes(0, o_pbyData, o_pdwDataLen, i_dwMaxDataLen);
-    }
-    return SUCCESSFULL;
-}
 
-int net_ECR_ReceiveData_(BYTE *o_pbyData, DWORD *o_pdwDataLen, DWORD i_dwMaxDataLen) {
-    return net_SerialReceiveData(o_pbyData, o_pdwDataLen, i_dwMaxDataLen);
-}
 
 int net_LanCheck(void) {
     if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {

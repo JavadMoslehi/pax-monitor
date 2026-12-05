@@ -46,7 +46,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="Src\AppMain.c" />
-    <ClCompile Include="Src\BaseInfo.c" />
     <ClCompile Include="Src\Battery.c" />
     <ClCompile Include="Src\Bitmap.c" />
     <ClCompile Include="Src\BusinessId.c" />
@@ -55,7 +54,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\Common.c" />
     <ClCompile Include="Src\CommunicationPort.c" />
     <ClCompile Include="Src\Config.c" />
-    <ClCompile Include="Src\ContactLessCard.c" />
     <ClCompile Include="Src\Coordinate.c" />
     <ClCompile Include="Src\Customer.c" />
     <ClCompile Include="Src\DataType.c" />
@@ -63,7 +61,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\Debug.c" />
     <ClCompile Include="Src\DES.c" />
     <ClCompile Include="Src\DesfireEv1Card.c" />
-    <ClCompile Include="Src\ECR.c" />
     <ClCompile Include="Src\Emv.c" />
     <ClCompile Include="Src\Encoding.c" />
     <ClCompile Include="Src\EventManagement.c" />
@@ -95,21 +92,15 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\string\cstr.c" />
     <ClCompile Include="Src\hal\hal.c" />
     <ClCompile Include="Src\pal\pax\pal_pax.c" />
-    <ClCompile Include="Src\IccReader.c" />
     <ClCompile Include="Src\IntervalDateTime.c" />
     <ClCompile Include="Src\Iso14443.c" />
     <ClCompile Include="Src\Iso7816.c" />
-    <ClCompile Include="Src\Iso8583bin.c" />
     <ClCompile Include="Src\Iso8583Message.c" />
     <ClCompile Include="Src\Kahroba.c" />
     <ClCompile Include="Src\Keyboard.c" />
     <ClCompile Include="Src\Language.c" />
     <ClCompile Include="Src\Lcd.c" />
     <ClCompile Include="Src\MagneticCardReader.c" />
-    <ClCompile Include="Src\MainModuleExports.c" />
-    <ClCompile Include="Src\MainModuleGetJumpTables.c" />
-    <ClCompile Include="Src\Merchant.c" />
-    <ClCompile Include="Src\Message.c" />
     <ClCompile Include="Src\Messaging.c" />
     <ClCompile Include="Src\MonitorEcdBridge.c" />
     <ClCompile Include="Src\pal\pax\pal_pax_display.c" />
@@ -126,20 +117,11 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\iso8583\iso8583_engine.c" />
     <ClCompile Include="Src\iso8583\iso_dto.c" />
     <ClCompile Include="Src\tx\transaction_record.c" />
-    <ClCompile Include="Src\Ped.c" />
     <ClCompile Include="Src\PiccReader.c" />
-    <ClCompile Include="Src\QRCodePrint.c" />
     <ClCompile Include="Src\Reciept.c" />
     <ClCompile Include="Src\ResponseApdu.c" />
     <ClCompile Include="Src\RgbColor.c" />
-    <ClCompile Include="Src\Serial.c" />
-    <ClCompile Include="Src\Shift.c" />
-    <ClCompile Include="Src\SimorqCard.c" />
-    <ClCompile Include="Src\simorqTejaratPED.c" />
-    <ClCompile Include="Src\Smart.c" />
-    <ClCompile Include="Src\Ssa.c" />
     <ClCompile Include="Src\StringResource.c" />
-    <ClCompile Include="Src\TagCurrencyTypeAmount.c" />
     <ClCompile Include="Src\Terminal.c" />
     <ClCompile Include="Src\TerminalConfig.c" />
     <ClCompile Include="Src\Timer.c" />
@@ -154,7 +136,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\arabic_farsi_api.h" />
     <ClInclude Include="Inc\arabic_farsi_api_pars.h" />
     <ClInclude Include="Inc\BarcodePrint.h" />
-    <ClInclude Include="Inc\BaseInfo.h" />
     <ClInclude Include="Inc\Battery.h" />
     <ClInclude Include="Inc\Bitmap.h" />
     <ClInclude Include="Inc\BmpToLogo.h" />
@@ -164,7 +145,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\Common.h" />
     <ClInclude Include="Inc\CommunicationPort.h" />
     <ClInclude Include="Inc\Config.h" />
-    <ClInclude Include="Inc\ContactLessCard.h" />
     <ClInclude Include="Inc\Coordinate.h" />
     <ClInclude Include="Inc\crtdefs.h" />
     <ClInclude Include="Inc\Customer.h" />
@@ -174,7 +154,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\DES.h" />
     <ClInclude Include="Inc\DesfireEv1Card.h" />
     <ClInclude Include="Inc\Display.h" />
-    <ClInclude Include="Inc\ECR.h" />
     <ClInclude Include="Inc\Emv.h" />
     <ClInclude Include="Inc\Encoding.h" />
     <ClInclude Include="Inc\EventManagement.h" />
@@ -254,7 +233,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\IntervalDateTime.h" />
     <ClInclude Include="Inc\Iso14443.h" />
     <ClInclude Include="Inc\Iso7816.h" />
-    <ClInclude Include="Inc\Iso8583bin.h" />
     <ClInclude Include="Inc\Iso8583Message.h" />
     <ClInclude Include="Inc\iso8583\iso8583_engine.h" />
     <ClInclude Include="Inc\iso8583\iso_dto.h" />
@@ -266,12 +244,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\Lcd.h" />
     <ClInclude Include="Inc\Logo.h" />
     <ClInclude Include="Inc\MagneticCardReader.h" />
-    <ClInclude Include="Inc\MainModuleExports.h" />
-    <ClInclude Include="Inc\MainModuleUserExports.h" />
     <ClInclude Include="Inc\Menu.h" />
     <ClInclude Include="Inc\MenuTypes.h" />
-    <ClInclude Include="Inc\Merchant.h" />
-    <ClInclude Include="Inc\Message.h" />
     <ClInclude Include="Inc\Messaging.h" />
     <ClInclude Include="Inc\MonitorEcdBridge.h" />
     <ClInclude Include="Inc\net.h" />
@@ -283,25 +257,18 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\pal\pax\pal_pax_ui_ops.h" />
     <ClInclude Include="Inc\pal\pax\pal_pax_wifi.h" />
     <ClInclude Include="Inc\pal\pax\pal_pax_wireless.h" />
-    <ClInclude Include="Inc\Ped.h" />
     <ClInclude Include="Inc\PiccReader.h" />
     <ClInclude Include="Inc\PrimitiveTypes.h" />
     <ClInclude Include="Inc\Printer.h" />
     <ClInclude Include="Inc\pthread.h" />
-    <ClInclude Include="Inc\QRCodePrint.h" />
     <ClInclude Include="Inc\Reciept.h" />
     <ClInclude Include="Inc\ResponseApdu.h" />
     <ClInclude Include="Inc\RgbColor.h" />
-    <ClInclude Include="Inc\Serial.h" />
     <ClInclude Include="Inc\Shift.h" />
-    <ClInclude Include="Inc\SimorqCard.h" />
-    <ClInclude Include="Inc\simorqTejaratPED.h" />
     <ClInclude Include="Inc\Smart.h" />
-    <ClInclude Include="Inc\Ssa.h" />
     <ClInclude Include="Inc\ssl.h" />
     <ClInclude Include="Inc\sslapi.h" />
     <ClInclude Include="Inc\StringResource.h" />
-    <ClInclude Include="Inc\TagCurrencyTypeAmount.h" />
     <ClInclude Include="Inc\Terminal.h" />
     <ClInclude Include="Inc\TerminalConfig.h" />
     <ClInclude Include="Inc\time.h" />

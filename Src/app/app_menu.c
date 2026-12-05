@@ -443,61 +443,6 @@ menu_result menu_showCustomerMenuBeforeGettingCardTrack2() {
 	return menu_customer_showMenu();
 }
 //=================================================================================================================================
-menu_result menu_customer_doNormalSharing1(void) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing1()");
-#endif
-	_discountIndex = 1;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	customer_doSharing();
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNormalSharing2(void) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing2()");
-#endif
-	_discountIndex = 2;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	customer_doSharing();
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNormalSharing3(void) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing3()");
-#endif
-	_discountIndex = 3;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	customer_doSharing();
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNormalSharing4(void) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing4()");
-#endif
-	_discountIndex = 4;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	customer_doSharing();
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNormalSharing5(void) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
-	LOG_DBG(LOG_MOD_TERM_CHG, "menu_customer_doNormalSharing5()");
-#endif
-	_discountIndex = 5;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	customer_doSharing();
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
 //==================================================================================================
 menu_result menu_customer_purchaseCharity1(void) {
 	_CharityIndex = 1;
@@ -639,7 +584,6 @@ menu_result menu_customer_showMenu(void) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 #ifdef _PARMISS
 	if (!terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SALE_INDEX]) {
-		menu_createSubMenu(customerMenu, IDS_MENU_CUSTOMER_PURCHASE_PARMISS, menu_customer_purchaseParmiss, NULL);
 	}
 #else
 	if (terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SALE_INDEX] == MENU_STATUS_SALE_ACTIVE || terminalConfig.menuStatus[MENU_PRIVILEGE_OF_SALE_INDEX] == 3) {
@@ -810,91 +754,7 @@ cleanup:
 	return menuFunctionResult;
 }
 //==================================================================================================
-void merchant_Change_OilType(int ids) {
-	switch (ids) {
-	case IDS_GASOLINE://benzin
-		g_Oil_Type = OILTYPE_GASOLINE;
-		break;
-	case IDS_WHITEOIL://nftsefid
-		g_Oil_Type = OILTYPE_WHITEOIL;
-		break;
-	case IDS_FAMWHITEOIL://nftsefidkhanevar
-		g_Oil_Type = OILTYPE_FAMWHITEOIL;
-		break;
-	case IDS_FUELOIL://nftkoore
-		g_Oil_Type = OILTYPE_FUELOIL;
-		break;
-	case IDS_GASOIL://nftgas
-		g_Oil_Type = OILTYPE_GASOIL;
-		break;
-	case IDS_LIQGAS://gasmaye
-		g_Oil_Type = OILTYPE_LIQGAS;
-		break;
-	case IDS_FAMLIQGAS://gasmayekhanevar
-		g_Oil_Type = OILTYPE_FAMLIQGAS;
-		break;
-	case IDS_NON_SUBSIDIZED_LIQUEFIED_GAS:
-		g_Oil_Type = OIL_TYPE_NON_SUBSIDIZED_LIQUEFIED_GAS;
-		break;
-	case IDS_AUTOMOBILE_LIQUID_GAS: 
-		g_Oil_Type = OIL_TYPE_AUTOMATIVE_LIQUID_GAS;
-		break;
-
-	default:
-		g_Oil_Type = OILTYPE_UNKNOWN;
-		break;
-	}
-}
 //==================================================================================================
-bool menu_QRForMonoDevices(void) {
-	Menu* pMenu;
-
-	pMenu = menu_createMenu(IDS_MENU_CUSTOMER_SALE_QR, NULL, NULL);
-	{
-		menu_createSubMenu(pMenu, IDS_MENU_CUSTOMER_SALE_QR_RECEIPT_GENERATE, menu_QR_Generate, NULL);
-		menu_createSubMenu(pMenu, IDS_MENU_CUSTOMER_SALE_QR_INQUERY_LAST, menu_QR_Inquery_Last, NULL);
-		menu_createSubMenu(pMenu, IDS_MENU_CUSTOMER_SALE_QR_INQUERY_10LAST, menu_QR_Inquery_10Last, NULL);
-	}
-	ui_ShowMenu(pMenu);
-	menu_destroyMenu(pMenu);
-	return true;
-}
-menu_result menu_QRFOrColorDevices(void) {
-	menu_result ret = MENU_STAY;
-GoBack:
-	timer_start(&menuTimer);
-	screen_clear();
-	CLcdBgDrawImg(0, 0, "mnu_QR.jpg");
-
-	while (!timer_isTimedOut(&menuTimer)) {
-		char c = -1;
-		if (!(c = keyboard_getKey())) {
-			timer_createDelay(100);
-			continue;
-		}
-		switch (c) {
-		case KBD_KEY1:
-			ret = menu_QR_Generate();
-			if (ret == MENU_STAY)
-				goto GoBack;
-			break;
-		case KBD_KEY2:
-			ret = menu_QR_Inquery_Last();
-			if (ret == MENU_STAY)
-				goto GoBack;
-			break;
-		case KBD_KEY3:
-			ret = menu_QR_Inquery_10Last();			
-			if (ret == MENU_STAY)
-				goto GoBack;
-			break;
-
-		case KBD_CANCEL:
-			return ret;
-		}
-	}
-	return ret;
-}
 
 //===============================================================================================
 //added
@@ -1140,37 +1000,9 @@ menu_result menu_test(void) {
 	}
 }
 //===============================================================================================
-void menu_QR() {
-	switch (screen_isColor()) {
-	case true:
-		menu_QRFOrColorDevices();
-		break;
-	case false:
-		menu_QRForMonoDevices();
-		break;
-	default:
-		break;
-	}
-}
-menu_result menu_QR_Generate(void) {
-	cust_QR_Generate(false);
-	return MENU_STAY;
-}
-menu_result menu_QR_Inquery_Last(void) {
-	cust_QR_Inquiry_Last_10Last(1);
-	return MENU_STAY;
-}
-menu_result menu_QR_Inquery_10Last(void) {
-	cust_QR_Inquiry_Last_10Last(2);
-	return MENU_STAY;
-}
 //=============================================================================================================
 menu_result menu_customer_purchaseWithId(void) {
 	customer_purchase(true, false);
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_purchaseParmiss(void) {
-	cust_Purchase_Parmiss(false);
 	return MENU_EXIT_ALL;
 }
 menu_result menu_customer_purchaseNormal(void) {
@@ -1186,41 +1018,6 @@ menu_result menu_customer_getBalanceTermeCard(void) {
 }
 
 
-menu_result menu_customer_doNoorInstituteTashim1(void) {
-	_discountIndex = 1;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNoorInstituteTashim2(void) {
-	_discountIndex = 2;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNoorInstituteTashim3(void) {
-	_discountIndex = 3;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNoorInstituteTashim4(void) {
-	_discountIndex = 4;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
-menu_result menu_customer_doNoorInstituteTashim5(void) {
-	_discountIndex = 5;
-	_nOriginalAmount = 0;
-	_nMerchantAmt = 0;
-	_discountIndex = 0;
-	return MENU_EXIT_ALL;
-}
 
 
 
@@ -2731,58 +2528,6 @@ menu_result menu_ChangeConnectionTypeWifi_Shortkey(void) {
 	beh_ResetStatusBar();
 	return MENU_EXIT_ALL;
 }
-menu_result menu_ChangeECR_ConnectionTypeLan(void) {
-	merchant_ChangeECR_ConnectionType(IDS_MENU2_CONNECTION_TYPE_LAN);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_ConnectionTypeSerial_USB(void) {
-	merchant_ChangeECR_ConnectionType(IDS_PRINT_SERIAL_USB);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_ConnectionTypeSerial_RS232(void) {
-	merchant_ChangeECR_ConnectionType(IDS_PRINT_SERIAL_RS232);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_EXT_Device_Kiccc(void) {
-	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MENU_STAY;
-	}
-	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_KICCC);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_EXT_Device_Pand(void) {
-	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MENU_STAY;
-	}
-	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_PAND);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_EXT_Device_Saman(void) {
-	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MENU_STAY;
-	}
-	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_SAMAN);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_EXT_Device_RAHAN(void) {
-	if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_CALCULATOR_SHALL, IDS_BE_DISABLE);
-		return MENU_STAY;
-	}
-	merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_RAHAN);
-	return MENU_STAY;
-}
-menu_result menu_ChangeECR_EXT_Device_CALC(void) {
-	if (ui_ChangeClaculatorStatus()) {
-		terminalConfig_saveFile();
-	}
-
-	//merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_CALC);
-	return MENU_STAY;
-}
 menu_result menu_terminalConfig_ChangeHdlcTel1(void) {
 	terminal_terminalConfig_changeHdlcTel1();
 	return MENU_STAY;
@@ -3055,14 +2800,6 @@ int menu_terminalConfig_changeBusinessId(void) {
 	return MENU_STAY;
 }
 
-menu_result menu2_GetTashims(void) {
-	ManagementCenter m = m_managementCenter;//V2.3.61
-	terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-	m_managementCenter = m;//V2.3.61
-	//m_managementCenter.updateStatus = false;//V2.3.61
-	terminalConfig_saveFile();//V2.3.61
-	return MENU_STAY;
-}
 menu_result menu2_Connect2ManagementCode(void) {
 	if (terminal_loadManagement() == false) {
 		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
@@ -3371,7 +3108,6 @@ menu_result menu_merchant(void) {
 		{
 			Menu* calcMenu = menu_addSubI18n(merchantMenu, I18N_FA_EN("ماشین حساب", "Calculator"), NULL, NULL);
 			if (calcMenu) {
-				menu_addSubI18n(calcMenu, I18N_FA_EN("فعال‌سازی", "Enable Calculator"), menu_ChangeECR_EXT_Device_CALC, NULL);
 			}
 		}
 		break;
@@ -3386,10 +3122,7 @@ menu_result menu_merchant(void) {
 		if (qrSettingMenu) {
 			Menu* qrMobMenu = menu_addSubI18n(qrSettingMenu, I18N_FA_EN("شماره موبایل‌ها", "Mobile Numbers"), NULL, NULL);
 			if (qrMobMenu) {
-				menu_addSubI18n(qrMobMenu, I18N_FA_EN("شماره موبایل ۱", "Mobile Number 1"), menu_qr_changeMobileNumber1, NULL);
-				menu_addSubI18n(qrMobMenu, I18N_FA_EN("شماره موبایل ۲", "Mobile Number 2"), menu_qr_changeMobileNumber2, NULL);
 			}
-			menu_addSubI18n(qrSettingMenu, I18N_FA_EN("تولید شماره فاکتور", "Invoice Numbering"), menu_qr_changeGeneratingFactorNumberStatus, NULL);
 		}
 	}
 	if (0) {}
@@ -3405,57 +3138,8 @@ menu_result menu_merchant(void) {
 	return res;
 }
 //===============================================================================================================================================
-menu_result menu_qr_changeMobileNumber1(void) {
-	if (ui_Merhant_QR_ChangeMobileNumbers(1))
-		terminalConfig_saveFile();
-	return MENU_STAY;
-}
 
-menu_result menu_qr_changeMobileNumber2(void) {
-	if (ui_Merhant_QR_ChangeMobileNumbers(2))
-		terminalConfig_saveFile();
-	return MENU_STAY;
-}
-menu_result menu_qr_changeGeneratingFactorNumberStatus(void) {
-	ui_Merhant_QR_ChangeReceiptKind();
-	return MENU_STAY;
-}
 //===============================================================================================================================================
-menu_result menu2_Manager_ecr_ext_device(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerECR_EXT_Device;
-	pManagerECR_EXT_Device = menu_createMenu(IDS_EXT_DEVICE, NULL, NULL);
-	{
-		if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_KICCC) {
-			pManagerECR_EXT_Device->selected_index = 1;
-		}
-		else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_PAND) {
-			pManagerECR_EXT_Device->selected_index = 2;
-		}
-		else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_SAMAN) {
-			pManagerECR_EXT_Device->selected_index = 3;
-		}
-		else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_RAHAN) {
-			pManagerECR_EXT_Device->selected_index = 4;
-		}
-		//else if (terminalConfig.externalDevice == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
-		//	pManagerECR_EXT_Device->selected_index = 5;
-		//}
-		else {
-			pManagerECR_EXT_Device->selected_index = 1;
-		}
-
-		menu_createSubMenu(pManagerECR_EXT_Device, IDS_MENU2_DEVICE_TYPE_KICCC, menu_ChangeECR_EXT_Device_Kiccc, NULL);
-		menu_createSubMenu(pManagerECR_EXT_Device, IDS_MENU2_DEVICE_TYPE_PAND, menu_ChangeECR_EXT_Device_Pand, NULL);
-		menu_createSubMenu(pManagerECR_EXT_Device, IDS_MENU2_DEVICE_TYPE_SAMAN, menu_ChangeECR_EXT_Device_Saman, NULL);
-		menu_createSubMenu(pManagerECR_EXT_Device, IDS_MENU2_DEVICE_TYPE_RAHAN, menu_ChangeECR_EXT_Device_RAHAN, NULL);
-		//menu_createSubMenu(pManagerECR_EXT_Device, IDS_MENU2_DEVICE_TYPE_CALC, menu_ChangeECR_EXT_Device_CALC, NULL);
-
-		res = ui_ShowMenu(pManagerECR_EXT_Device);
-		menu_destroyMenu(pManagerECR_EXT_Device);
-	}
-	return res;
-}
 menu_result menu_supporter(void) {
 	if (strcmp(g_testUnitPassword, testUnitPassword) == 0) {
 		memset(g_testUnitPassword, 0, sizeof(g_testUnitPassword));
@@ -3510,7 +3194,6 @@ menu_result menu_support(void) {
 	menu_addSubI18n(managerMenu, I18N_FA_EN("پیکربندی",             "Terminal Config"),      menu2_Connect2Management, NULL);
 	menu_addSubI18n(managerMenu, I18N_FA_EN("تغییر پذیرنده",        "Change Merchant"),      menu_terminalConfig_changeBusinessId, NULL);
 	menu_addSubI18n(managerMenu, I18N_FA_EN("دریافت چند پذیرنده",   "Multi Merchant"),       menu2_Get_Multi_Merchant, NULL);
-	menu_addSubI18n(managerMenu, I18N_FA_EN("دریافت تسهیم",         "Get Sharing"),          menu2_GetTashims, NULL);
 #ifndef _CFG_TST
 	menu_addSubI18n(managerMenu, I18N_FA_EN("اتصال به TMS",         "Connect to TMS"),       menu2_Connect2TMS, NULL);
 #endif
@@ -3532,8 +3215,6 @@ menu_result menu_support(void) {
 			case DEVICE_MODEL_S80_COLOR_GPRS:
 			case DEVICE_MODEL_S58_COLOR:
 			case DEVICE_MODEL_S58_MONO:
-				menu_addSubI18n(otherSetting, I18N_FA_EN("دستگاه جانبی",     "External Device"),    menu2_Manager_ecr_ext_device, NULL);
-				menu_addSubI18n(otherSetting, I18N_FA_EN("نوع ارتباط ECR",   "ECR Connection"),     menu2_Manager_ecr_connectionType, NULL);
 				break;
 			default:
 				break;
@@ -3757,35 +3438,6 @@ menu_result menu2_Manager_connectionType(void) {
 	menu_destroyMenu(pManagerConnectionType);
 	return res;
 }
-menu_result menu2_Manager_ecr_connectionType(void) {
-	menu_result res = MENU_STAY;
-	Menu* pManagerECRConnectionType;
-
-	pManagerECRConnectionType = menu_createMenu(IDS_MENU2_ECR_CONNECTION_TYPE, NULL, NULL);
-	{
-		if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_LAN) {
-			pManagerECRConnectionType->selected_index = 3;
-		}
-		else if (terminalConfig.pcPosConnectionType == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
-			if (terminalConfig.uECRPort == COM_USB) {
-				pManagerECRConnectionType->selected_index = 1;
-			}
-			else {
-				pManagerECRConnectionType->selected_index = 2;
-			}
-		}
-		else {
-			pManagerECRConnectionType->selected_index = 1;
-		}
-		menu_createSubMenu(pManagerECRConnectionType, IDS_PRINT_SERIAL_USB, menu_ChangeECR_ConnectionTypeSerial_USB, NULL);
-		menu_createSubMenu(pManagerECRConnectionType, IDS_PRINT_SERIAL_RS232, menu_ChangeECR_ConnectionTypeSerial_RS232, NULL);
-		menu_createSubMenu(pManagerECRConnectionType, IDS_MENU2_CONNECTION_TYPE_LAN, menu_ChangeECR_ConnectionTypeLan, NULL);
-	}
-	//if
-	res = ui_ShowMenu(pManagerECRConnectionType);
-	menu_destroyMenu(pManagerECRConnectionType);
-	return res;
-}
 
 
 menu_result menu_shift_getReportCurrentShift(void) {
@@ -3876,291 +3528,6 @@ extern GAS_SILANDR  g_GasSilandrObj;
 extern OIL_INQUIRY  g_OilInquiryObj;
 
 //Gas==================================================
-menu_result menu_CustomerGas_Movaze1(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[0].id, strlen(g_GasMovazeObj.items[0].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze2(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[1].id, strlen(g_GasMovazeObj.items[1].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze3(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[2].id, strlen(g_GasMovazeObj.items[2].id));
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze4(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[3].id, strlen(g_GasMovazeObj.items[3].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze5(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[4].id, strlen(g_GasMovazeObj.items[4].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze6(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[5].id, strlen(g_GasMovazeObj.items[5].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze7(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[6].id, strlen(g_GasMovazeObj.items[6].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze8(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[7].id, strlen(g_GasMovazeObj.items[7].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze9(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[8].id, strlen(g_GasMovazeObj.items[8].id));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Movaze10(void) {
-	memset(&g_GasMovazeItemObj, 0, sizeof(GAS_MOVAZE_ITEM));
-	memcpy(g_GasMovazeItemObj.id, g_GasMovazeObj.items[9].id, strlen(g_GasMovazeObj.items[9].id));
-
-	return MENU_EXIT_ALL;
-}
-bool menu_gas_Movaze(void) {
-	bool ret = true;
-	g_Gas = true;
-	g_Silandr = false;
-	Menu* pMenuGasMovaze = menu_createMenu(ID_GAS_MOVAZE_LIST, NULL, NULL);
-	int i = 0;
-	//if (i + 1 <= g_GasMovazeObj.count) {
-	//	menu_createSubMenu(pMenu, -100 - 1, menu_CustomerGas_Movaze1, NULL);
-	//	i++;
-	//	if (i + 1 < g_GasMovazeObj.count) {
-	//		menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze2, NULL);
-	//		if (i + 1 < g_GasMovazeObj.count) {
-	//			i++;
-	//			menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze3, NULL);
-	//			if (i + 1 < g_GasMovazeObj.count) {
-	//				i++;
-	//				menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze4, NULL);
-	//				if (i + 1 < g_GasMovazeObj.count) {
-	//					i++;
-	//					menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze5, NULL);
-	//					if (i + 1 < g_GasMovazeObj.count) {
-	//						i++;
-	//						menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze6, NULL);
-	//						if (i + 1 < g_GasMovazeObj.count) {
-	//							i++;
-	//							menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze7, NULL);
-	//							if (i + 1 < g_GasMovazeObj.count) {
-	//								i++;
-	//								menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze8, NULL);
-	//								if (i + 1 < g_GasMovazeObj.count) {
-	//									i++;
-	//									menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze9, NULL);
-	//									if (i + 1 < g_GasMovazeObj.count) {
-	//										i++;
-	//										menu_createSubMenu(pMenu, -100 - (i + 1), menu_CustomerGas_Movaze10, NULL);
-	//									}
-	//								}
-	//							}
-	//						}
-	//					}
-	//				}
-	//			}
-	//		}
-	//	}
-	//}
-	if (i <= g_GasMovazeObj.count) {
-		menu_createSubMenu(pMenuGasMovaze, -100 - 1, menu_CustomerGas_Movaze1, NULL);
-		i++;
-		if (i < g_GasMovazeObj.count) {
-			menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze2, NULL);
-			if (i + 1 < g_GasMovazeObj.count) {
-				i++;
-				menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze3, NULL);
-				if (i < g_GasMovazeObj.count) {
-					i++;
-					menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze4, NULL);
-					if (i < g_GasMovazeObj.count) {
-						i++;
-						menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze5, NULL);
-						if (i < g_GasMovazeObj.count) {
-							i++;
-							menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze6, NULL);
-							if (i < g_GasMovazeObj.count) {
-								i++;
-								menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze7, NULL);
-								if (i < g_GasMovazeObj.count) {
-									i++;
-									menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze8, NULL);
-									if (i < g_GasMovazeObj.count) {
-										i++;
-										menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze9, NULL);
-										if (i < g_GasMovazeObj.count) {
-											i++;
-											menu_createSubMenu(pMenuGasMovaze, -100 - (i + 1), menu_CustomerGas_Movaze10, NULL);
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	menu_result res = ui_ShowMenu(pMenuGasMovaze);
-	menu_destroyMenu(pMenuGasMovaze);
-	if (res == MENU_STAY || (res == MENU_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut 
-		ret = false;
-	return ret;
-}
-menu_result menu_CustomerGas_Silandr1(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[0].id, strlen(g_GasSilandrObj.items[0].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[0].kg, strlen(g_GasSilandrObj.items[0].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[0].amount, strlen(g_GasSilandrObj.items[0].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr2(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[1].id, strlen(g_GasSilandrObj.items[1].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[1].kg, strlen(g_GasSilandrObj.items[1].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[1].amount, strlen(g_GasSilandrObj.items[1].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr3(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[2].id, strlen(g_GasSilandrObj.items[2].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[2].kg, strlen(g_GasSilandrObj.items[2].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[2].amount, strlen(g_GasSilandrObj.items[2].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr4(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[3].id, strlen(g_GasSilandrObj.items[3].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[3].kg, strlen(g_GasSilandrObj.items[3].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[3].amount, strlen(g_GasSilandrObj.items[3].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr5(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[4].id, strlen(g_GasSilandrObj.items[4].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[4].kg, strlen(g_GasSilandrObj.items[4].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[4].amount, strlen(g_GasSilandrObj.items[4].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr6(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[5].id, strlen(g_GasSilandrObj.items[5].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[5].kg, strlen(g_GasSilandrObj.items[5].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[5].amount, strlen(g_GasSilandrObj.items[5].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr7(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[6].id, strlen(g_GasSilandrObj.items[6].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[6].kg, strlen(g_GasSilandrObj.items[6].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[6].amount, strlen(g_GasSilandrObj.items[6].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr8(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[7].id, strlen(g_GasSilandrObj.items[7].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[7].kg, strlen(g_GasSilandrObj.items[7].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[7].amount, strlen(g_GasSilandrObj.items[7].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr9(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[8].id, strlen(g_GasSilandrObj.items[8].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[8].kg, strlen(g_GasSilandrObj.items[8].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[8].amount, strlen(g_GasSilandrObj.items[8].amount));
-
-	return MENU_EXIT_ALL;
-}
-menu_result menu_CustomerGas_Silandr10(void) {
-	memset(&g_GasSilandrItemObj, 0, sizeof(GAS_SILANDR_ITEM));
-	memcpy(g_GasSilandrItemObj.id, g_GasSilandrObj.items[9].id, strlen(g_GasSilandrObj.items[9].id));
-	memcpy(g_GasSilandrItemObj.kg, g_GasSilandrObj.items[9].kg, strlen(g_GasSilandrObj.items[9].kg));
-	memcpy(g_GasSilandrItemObj.amount, g_GasSilandrObj.items[9].amount, strlen(g_GasSilandrObj.items[9].amount));
-
-	return MENU_EXIT_ALL;
-}
-bool menu_gas_Silandr(void) {
-	bool ret = true;
-	menu_result res;
-	Menu* pMenuGasSilandr;
-	int i = 0;
-
-	g_Silandr = true;
-	g_Gas = false;
-
-	pMenuGasSilandr = menu_createMenu(ID_GAS_SILANDR_LIST, NULL, NULL);
-
-	if (i + 1 <= g_GasSilandrObj.count) {
-		menu_createSubMenu(pMenuGasSilandr, -100 - 1, menu_CustomerGas_Silandr1, NULL);
-		i++;
-		if (i + 1 < g_GasSilandrObj.count)
-			menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr2, NULL);
-		if (i + 1 < g_GasSilandrObj.count) {
-			i++;
-			menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr3, NULL);
-			if (i + 1 < g_GasSilandrObj.count) {
-				i++;
-				menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr4, NULL);
-				if (i + 1 < g_GasSilandrObj.count) {
-					i++;
-					menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr5, NULL);
-					if (i + 1 < g_GasSilandrObj.count) {
-						i++;
-						menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr6, NULL);
-						if (i + 1 < g_GasSilandrObj.count) {
-							i++;
-							menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr7, NULL);
-							if (i + 1 < g_GasSilandrObj.count) {
-								i++;
-								menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr8, NULL);
-								if (i + 1 < g_GasSilandrObj.count) {
-									i++;
-									menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr9, NULL);
-									if (i + 1 < g_GasSilandrObj.count) {
-										i++;
-										menu_createSubMenu(pMenuGasSilandr, -100 - (i + 1), menu_CustomerGas_Silandr10, NULL);
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-	res = ui_ShowMenu(pMenuGasSilandr);
-	menu_destroyMenu(pMenuGasSilandr);
-
-	if (res == MENU_STAY || (res == MENU_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut  
-		ret = false;
-	return ret;
-}
 menu_result menu_Silandri(void) {
 	g_nGasSaleType = 1;
 
@@ -4170,22 +3537,6 @@ menu_result menu_Balki(void) {
 	g_nGasSaleType = 2;
 
 	return MENU_EXIT_ALL;
-}
-bool menu_gas_SaleType(void) {
-	bool ret = true;
-	menu_result res;
-	Menu* pMenu;
-
-	pMenu = menu_createMenu(ID_GAS_SALE_TYPE, NULL, NULL);
-	{
-		menu_createSubMenu(pMenu, ID_GAS_SILANDRI, menu_Silandri, NULL);
-		menu_createSubMenu(pMenu, ID_GAS_BALKI, menu_Balki, NULL);
-	}
-	res = ui_ShowMenu(pMenu);
-	menu_destroyMenu(pMenu);
-	if (res == MENU_STAY || (res == MENU_EXIT_ALL && timer_isTimedOut(&menuTimer))) //Cancel && TimeOut  
-		ret = false;
-	return ret;
 }
 
 //============================================================================================================

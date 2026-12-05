@@ -99,9 +99,6 @@
     <ClCompile Include="Src\AppMain.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\BaseInfo.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\Battery.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -126,9 +123,6 @@
     <ClCompile Include="Src\Config.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\ContactLessCard.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\Coordinate.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -148,9 +142,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\DesfireEv1Card.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\ECR.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Emv.c">
@@ -246,9 +237,6 @@
     <ClCompile Include="Src\pal\pax\pal_pax.c">
       <Filter>Source Files\pal\pax</Filter>
     </ClCompile>
-    <ClCompile Include="Src\IccReader.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\IntervalDateTime.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -256,9 +244,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Iso7816.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Iso8583bin.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Iso8583Message.c">
@@ -277,18 +262,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\MagneticCardReader.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\MainModuleExports.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\MainModuleGetJumpTables.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Merchant.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Message.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Messaging.c">
@@ -339,13 +312,7 @@
     <ClCompile Include="Src\tx\transaction_record.c">
       <Filter>Source Files\tx</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Ped.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\PiccReader.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\QRCodePrint.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Reciept.c">
@@ -357,28 +324,7 @@
     <ClCompile Include="Src\RgbColor.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Serial.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Shift.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\SimorqCard.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\simorqTejaratPED.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Smart.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Ssa.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Src\StringResource.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\TagCurrencyTypeAmount.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Terminal.c">
@@ -419,9 +365,6 @@
     <ClInclude Include="Inc\BarcodePrint.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\BaseInfo.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Battery.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -449,9 +392,6 @@
     <ClInclude Include="Inc\Config.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\ContactLessCard.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Coordinate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -477,9 +417,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Display.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\ECR.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Emv.h">
@@ -719,9 +656,6 @@
     <ClInclude Include="Inc\Iso7816.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Iso8583bin.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Iso8583Message.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -755,22 +689,10 @@
     <ClInclude Include="Inc\MagneticCardReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\MainModuleExports.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\MainModuleUserExports.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Menu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\MenuTypes.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Merchant.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Message.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Messaging.h">
@@ -806,9 +728,6 @@
     <ClInclude Include="Inc\pal\pax\pal_pax_wireless.h">
       <Filter>Header Files\pal\pax</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Ped.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\PiccReader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -821,9 +740,6 @@
     <ClInclude Include="Inc\pthread.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\QRCodePrint.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Reciept.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -833,22 +749,10 @@
     <ClInclude Include="Inc\RgbColor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Serial.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Shift.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\SimorqCard.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\simorqTejaratPED.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\Smart.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Ssa.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\ssl.h">
@@ -858,9 +762,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\StringResource.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\TagCurrencyTypeAmount.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Terminal.h">

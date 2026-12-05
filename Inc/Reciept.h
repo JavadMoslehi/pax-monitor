@@ -1,6 +1,5 @@
 #ifndef _RECIEPT_H_
 #define _RECIEPT_H_
-#include "TagCurrencyTypeAmount.h"
 
 #include "TransactionTypes.h"
 #include "Shift.h"
@@ -19,7 +18,6 @@
 bool printform_printForce(bool bUI, bool bFeed);
 void printform_PrintHeader(const char* szTerminalID);
 void printer_PrintTransactionTitle(char* szText);
-void printform_Sukht_LastInquiry(char *_TerminalID, DateTime *_sDate, char *_Pan, char *_RRN, char *_TraceNumber, char *_Amount, char *_NazelNumber);
 void reciept_paper_printTitleOfChargeType(Transaction* transaction, int bSec);
 void printform_PrintChargeHelp(Transaction*);
 void printform_PrintChargeCode(Transaction*);
@@ -42,7 +40,6 @@ bool printform_PrintReceiptRemnent( Transaction*);
 bool reciept_paper_printTransaction( Transaction*, int nPrintNumber);
 bool printform_PrintTransactionFailed( Transaction*);
 bool printform_PrintPurchase( Transaction*, int nPrintNumber);
-bool printform_PrintPurchaseParmiss( Transaction* pTranInfo, int nPrintNumber);
 bool printform_PrintBalance( Transaction*);
 bool reciept_paper_printDirectCharge( Transaction*,int nPrintNumber);
 bool reciept_paper_printNormalCharge( Transaction*,int nPrintNumber);
@@ -65,7 +62,6 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 void reciept_paper_printTransactionAgain( Transaction* pTranInfo);
 void printform_Print72Hours( Transaction* pTranInfo);
 
-void printform_QrRecords(QrRecords inputQrRecords, char *_InvoiceNumber);
 
 void reciept_paper_printFactorNumberAndServiceCode(const  Transaction* pti);
 bool printform_printCurrentTurnOfBakery( Transaction* pTranInfo, int nPrintNumber);
@@ -87,10 +83,7 @@ void printform_PrePrint_Failed_parmiss( Transaction* pTranInfo);
 void printform_PrePrint_Failed_Charge( Transaction* pTranInfo);
 void printform_ChangeMerchant( Transaction* pTranInfo ,char* i_Merchant , char* i_TermId) ;
 void printform_DateTimeTerminal( Transaction*) ;
-int printform_QRGenerate( Transaction* pTranInfo) ;
-void printform_QR_LastInquiry(char *_TerminalID, DateTime*_sDate, char *_Pan, char *_RRN, char *_TraceNumber, char *_Amountt, char *_InvoiceNumber) ;
 void Print_RepScrollTransDetails( Transaction *tran_info) ;
-void printform_PrePrint_Failed_QR( Transaction* pTranInfo);
 
 
 

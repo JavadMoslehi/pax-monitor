@@ -570,7 +570,6 @@ int terminalConfig_loadConfig() {
 		terminalConfig.ReceiptSignLines = 12;
 		terminalConfig_setAutoChangeConnectionTypeStatus(false);
 		terminalConfig.merchantPassword = 0;
-		terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_MANUAL;
 
 		terminalConfig_setMerchantRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
 		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
@@ -615,7 +614,6 @@ int terminalConfig_loadConfig() {
 		terminalConfig.uECRPort = COM_USB;
 		terminalConfig.pcPosStatus = false;
 		terminalConfig.externalDevice = _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
-		strcpy(Attr, "115200,8,n,1");
 		strcpy(stxPCPOS, "02");
 		terminalConfig_saveFile();
 		//=========================================================================================================================
@@ -687,7 +685,6 @@ int terminalConfig_loadConfig() {
 			terminalConfig_setMinimumAmountForPrint(minimumAmountToPrint);
 			terminalConfig_setShiftStatus(false);
 			//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-			terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC;
 			strcpy(terminalConfig.netSetting.gprs.apn, "KICCC");
 			strcpy(terminalConfig.netSetting.gprs.hostIP, SERVER_IP_CSTR);
 			terminalConfig.netSetting.gprs.hostPort = SERVER_PORT_U16;
@@ -950,22 +947,7 @@ unsigned int terminalConfig_getDefaultForeGroundColor() {
 	return terminalConfig.defaultForeGroundColor;
 }
 //===============================================================================================================================================
-void terminalConfig_resumeCurrentPcPosStatus() {
-	// Resume Current PCPOS status
-	switch (terminalConfig.pcPosConnectionType) {
-	case PC_POS_CONNECTION_TYPE_IS_SERIAL:
-		if (ecr_OpenSerial((char)terminalConfig.uECRPort) == SUCCESSFULL) {
-			ecr_ConfigurateSerialPort((char)terminalConfig.uECRPort);
-		}
-		break;
-
-	case PC_POS_CONNECTION_TYPE_IS_LAN:
-		if (ecr_LanInit() != SUCCESSFULL) {
-			//DEBUG("Lan PCPOS Start Error");
-		}
-		break;
-	}
-}
+void terminalConfig_resumeCurrentPcPosStatus(void) {}
 //===============================================================================================================================================
 void terminalConfig_resetMainTerminalId() {
 	businessId_resetTerminalId(&terminalConfig.businessId.main);

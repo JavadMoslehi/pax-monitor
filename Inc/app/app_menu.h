@@ -81,7 +81,6 @@ menu_result menu_showCustomerMenuBeforeGettingCardTrack2(void);
 menu_result menu_ConnectionType(void);
 menu_result menu_customer_purchaseNormal(void);
 menu_result menu_customer_purchaseSubsidy(void);
-menu_result menu_customer_purchaseParmiss(void);
 menu_result menu_customer_payBill(void);
 menu_result menu_customer_getBalance(void);
 menu_result menu_customer_showMenu(void);
@@ -197,21 +196,14 @@ menu_result menu2_Manager_connectionType_ShortKey(void);
 menu_result menu_shift_getReportCurrentShift(void);
 menu_result menu_shift_getReports(void);
 
-menu_result menu2_Manager_ecr_connectionType(void);
 //menu_result menu_terminalConfig_changeBusinessId(void);
 int menu_terminalConfig_changeBusinessId(void);
 
 void Report_Trans_Scroll(void) ;
-menu_result menu_QRFOrColorDevices(void) ;
-menu_result menu_QR_Generate(void) ;
-menu_result menu_QR_Inquery_Last(void) ;
-menu_result menu_QR_Inquery_10Last(void) ;
 
 menu_result menu_qr_changeMobileNumber1(void) ;
 menu_result menu_qr_changeMobileNumber2(void) ;
 menu_result menu_qr_changeGeneratingFactorNumberStatus(void) ;
-bool menu_QRForMonoDevices(void);
-void menu_QR();
 bool menu_fixedAmount(void);
 bool menu_gas_Movaze(void);
 bool menu_gas_SaleType(void);
@@ -219,16 +211,6 @@ bool menu_gas_Silandr(void);
 
 menu_result menu_customer_jahadKala_sharingWithMultiBusinessId(void);
 
-menu_result menu_customer_doNormalSharing1(void);
-menu_result menu_customer_doNormalSharing2(void);
-menu_result menu_customer_doNormalSharing3(void);
-menu_result menu_customer_doNormalSharing4(void);
-menu_result menu_customer_doNormalSharing5(void);
-menu_result menu_customer_doNoorInstituteTashim1(void);
-menu_result menu_customer_doNoorInstituteTashim2(void);
-menu_result menu_customer_doNoorInstituteTashim3(void);
-menu_result menu_customer_doNoorInstituteTashim4(void);
-menu_result menu_customer_doNoorInstituteTashim5(void);
 
 
 

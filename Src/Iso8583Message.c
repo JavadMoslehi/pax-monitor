@@ -5148,8 +5148,6 @@ static int resPriData60_GAS(const byte *res) {
 
 
 	extern GAS_MOVAZE  g_GasMovazeObj;
-	parse_Gas_Movaze((char *)res + 2, strlen((char *)res + 2), &g_GasMovazeObj);
-
 	return len + _LEN_LLVAR;
 lblKO:
 	return -1;
@@ -5164,8 +5162,6 @@ static int resPriData63_GAS(const byte *res) {
 	CHECK(ret >= 0, lblKO);
 
 	extern GAS_SILANDR  g_GasSilandrObj;
-	parse_Gas_Silandr((char *)res + 2, strlen((char *)res + 2), &g_GasSilandrObj);
-
 	return len + _LEN_LLVAR;
 lblKO:
 	return -1;

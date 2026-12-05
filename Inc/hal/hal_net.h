@@ -78,12 +78,8 @@ void net_cleanup(void);
 void net_postDisconnect(void);
 void net_postDisconnect_new(void);
 
-int  net_ECR_SendData(unsigned char *i_pbyData, unsigned long *io_pdwDataLen);
-int  net_ECR_ReceiveData_(unsigned char *o_pbyData, unsigned long *o_pdwDataLen, unsigned long i_dwMaxDataLen);
 int  net_LanCheck(void);
 
-int  net_ECR_pcposReset(void);
-int  net_ECR_pcposResetLan(void);
 
 int  net_connectTcp(const char *ip, unsigned short port, bool bindLanIf);
 int  net_connectSsl(const char *ip, unsigned short port, bool initSsl);

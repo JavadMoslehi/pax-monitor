@@ -2,7 +2,25 @@
 #define _BUSINESSID_H
 
 
-#include "../Inc/Merchant.h"
+#include <stdio.h>
+#include <string.h>
+#include "hps/hps_fixed_str.h"
+#include <hps/hps_fixed_vec.h>
+#define MERCHANT_MAXIMUM_MERCHANT_ID_LENGTH            15
+#define MERCHANT_MAXIMUM_MERCHANT_NAME_LENGTH          32
+#define MERCHANT_MAXIMUM_MERCHANT_ADDRESS_LENGTH       32
+#define MERCHANT_MAXIMUM_MERCHANT_PHONE_NUMBER_LENGTH  18
+#define MERCHANT_MAXIMUM_MERCHANT_POSTAL_CODE_LENGTH   10
+typedef struct merchant_s {
+    hps_cstr_field(id, MERCHANT_MAXIMUM_MERCHANT_ID_LENGTH);
+    hps_cstr_field(name, MERCHANT_MAXIMUM_MERCHANT_NAME_LENGTH);
+    hps_cstr_field(address, MERCHANT_MAXIMUM_MERCHANT_ADDRESS_LENGTH);
+    hps_cstr_field(phoneNumber, MERCHANT_MAXIMUM_MERCHANT_PHONE_NUMBER_LENGTH);
+    hps_cstr_field(postalCode, MERCHANT_MAXIMUM_MERCHANT_POSTAL_CODE_LENGTH);
+} merchant_t;
+
+typedef merchant_t Merchant;
+
 
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------

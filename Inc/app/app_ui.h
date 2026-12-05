@@ -4,8 +4,6 @@
 #include "MenuTypes.h"
 #include "TransactionTypes.h"
 
-#define SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC 1
-#define SETTING_OF_QR_GENERATION_RECIEPT_KIND_MANUAL    2
 
 enum TEXT_ALIGNMENT {
     ALIGN_LEFT,
@@ -26,7 +24,6 @@ struct UI_PAGE {
 #include "ssl.h"
 #include "Wifi.h"
 #include "Customer.h"
-#include "ECR.h"
 #include "Utility.h"
 #include "net.h"
 #include "FontManagement.h"
@@ -82,7 +79,6 @@ bool ui_GetAlpha_Range(char *buffer, size_t minLen, size_t maxLen, int nLine, bo
 bool ui_GetBillID(char* buffer);
 void ui_showTryAfter15Minutes();
 bool ui_GetBillAmount(char* bufferID, char* bufferAmount);
-bool ui_ShowOilDetails( char* bufferAmount);
 bool ui_ShowBillDetails(char* bufferID, char* bufferAmount);
 void ui_ShowDoingTransaction(void);
 void ui_ShowDoingVerify(void);
@@ -214,10 +210,6 @@ bool ui_changeAutoMerchantReceipt(void);
 bool ui_changeCustomerReceipt(void);
 bool ui_ChangeBillSecReceipte(void);
 int ui_GetNumberofShift(char *);
-bool ui_Merhant_QR_ChangeMobileNumbers(int index) ;
-bool ui_Merhant_QR_ChangeReceiptKind(void) ;
-bool ui_Customer_QR_ChangeMobileNumbers(int index, char *_MobileNumber) ;
-bool ui_Customer_QR_GetInvoiceNumber(char *_InvoiceNumber) ;
 bool ui_getMerchantIdAndTerminalIdFromUser(char* szTerminalID, char* szMerchantID, char bPass);
 
 

@@ -10,7 +10,6 @@
 #include "../Inc/Utility.h"
 #include <arabic_farsi_api.h>
 #include "../Inc/wl.h"
-#include "../Inc/ECR.h"
 #include "../Inc/Smart.h"
 #include "../Inc/Terminal.h"
 //=================================================================================================================================
@@ -434,8 +433,6 @@ void beh_InitializeClasses() {
 
 
 int _nAlphaSec = -1;
-extern TAuth_Data gsAuth_Data;
-
 int eventManagement_detectHasTimersBeenTimedout(char* outputString, char* inputString) {
 	i18n_t f;
 	(timer_isTimedOut(&menuTimer)) ? (beh_ResetIdle()) : (NULL);
@@ -589,7 +586,7 @@ int eventManagement_detectMagneticCardSwipping(char* outputString, char* inputSt
 }
 int eventManagement_detectPcPos(char* outputString, char* inputString) {
 
-	return ecr_PCPOS();
+	return 0;
 }
 int eventManagement_detectkeyPressed(char* outputString, char* inputString) {
 	char keyPressedByUser = '\0';
@@ -606,136 +603,8 @@ int eventManagement_detectkeyPressed(char* outputString, char* inputString) {
 	return 0;
 }
 //main function
-int eventManagement_detectTimeToGettingSharing_1(char* outputString, char* inputString) {
-	LOG_MARK(LOG_MOD_EVENT);
-
-	DateTime dateTime = { 0 };
-	char dateTimeStringInFormatMMDDHHMM[8 + 1] = { 0 };
-	bool result;
-
-	memset(&dateTime, 0, sizeof(DateTime));
-	terminal_getDateTime(&dateTime);
-	sprintf(dateTimeStringInFormatMMDDHHMM,
-		"%02d%02d%02d%02d",
-		dateTime_getMonth(&dateTime),
-		dateTime_getDay(&dateTime),
-		dateTime_getHours(&dateTime),
-		dateTime_getMinutes(&dateTime));
-
-
-	//if (strcmp(szDate, m_managementCenter.monthDayHourMinuteStringOfLastConnection) != 0) {
-
-	if ((strlen(terminalConfig_getMainMerchantId()) != 0)) {
-		if (
-			(
-				(strncmp(dateTimeStringInFormatMMDDHHMM, m_managementCenter.monthDayHourMinuteStringOfLastConnection, 4) < 0)
-				)
-			||
-			(
-				(strncmp(dateTimeStringInFormatMMDDHHMM, m_managementCenter.monthDayHourMinuteStringOfLastConnection, 4) > 0)
-				&&
-				(strncmp(dateTimeStringInFormatMMDDHHMM + 4, m_managementCenter.monthDayHourMinuteStringOfLastConnection + 4, 4) >= 0)
-				)
-			) {
-			result = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-
-			if (terminalConfig_getSubLengthBusinessId() > 0) {
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-				m_managementCenter = m;//V2.3.61
-				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();//V2.3.61
-			}
-			if (terminalConfig.menuStatus[8] == 1) {
-
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-				m_managementCenter = m;//V2.3.61
-				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();//V2.3.61
-
-
-				//terminalConfig.menuStatus[8] = 0;
-			}
-			terminalConfig_saveFile();
-			if (result) {
-				pal_system_reboot();
-			}
-		}
-	}
-	//===========================================================================================================================================
-	return 0;
-}
 //2.314 version for p001 changes
-int eventManagement_detectTimeToGettingSharing(char* outputString, char* inputString) {
-	LOG_MARK(LOG_MOD_EVENT);
-	//Added by Moslehi on 1402/11/06 friday=========================================================================================================================
-	LOG_DBG(LOG_MOD_EVENT, "terminalConfig.configurationServer.todayTryCount: %d", terminalConfig.configurationServer.todayTryCount);
-	switch (terminal_hasBusinessId()) {
-	case false:
-		LOG_MARK(LOG_MOD_EVENT);
-		menu_terminalConfig_changeBusinessId();
-		LOG_MARK(LOG_MOD_EVENT);
-		break;
-	case true:
-		break;
-	}
-	//Added by Moslehi on 1402/11/06 friday=========================================================================================================================
-
-	DateTime dateTime = { 0 };
-	char dateTimeStringInFormatMMDDHHMM[8 + 1] = { 0 };
-	bool result;
-
-	memset(&dateTime, 0, sizeof(DateTime));
-	terminal_getDateTime(&dateTime);
-	sprintf(dateTimeStringInFormatMMDDHHMM,
-		"%02d%02d%02d%02d",
-		dateTime_getMonth(&dateTime),
-		dateTime_getDay(&dateTime),
-		dateTime_getHours(&dateTime),
-		dateTime_getMinutes(&dateTime));
-
-
-	//if (strcmp(szDate, m_managementCenter.monthDayHourMinuteStringOfLastConnection) != 0) {
-
-	if ((strlen(terminalConfig_getMainMerchantId()) != 0)) {
-		if (			(				(strncmp(dateTimeStringInFormatMMDDHHMM, m_managementCenter.monthDayHourMinuteStringOfLastConnection, 4) < 0)				)
-			||
-			(
-				(strncmp(dateTimeStringInFormatMMDDHHMM, m_managementCenter.monthDayHourMinuteStringOfLastConnection, 4) > 0)
-				&&
-				(strncmp(dateTimeStringInFormatMMDDHHMM + 4, m_managementCenter.monthDayHourMinuteStringOfLastConnection + 4, 4) >= 0)
-				)
-			) {
-			result = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-
-			if (terminalConfig_getSubLengthBusinessId() > 0) {
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-				m_managementCenter = m;//V2.3.61
-				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();//V2.3.61
-			}
-			if (terminalConfig.menuStatus[8] == 1) {
-
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-				m_managementCenter = m;//V2.3.61
-				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();//V2.3.61
-
-
-				//terminalConfig.menuStatus[8] = 0;
-			}
-			terminalConfig_saveFile();
-			if (result) {
-				pal_system_reboot();
-			}
-		}
-	}
-	//===========================================================================================================================================
-	return 0;
-}
+int eventManagement_detectTimeToGettingSharing(char* o, char* i) { (void)o; (void)i; return 0; }
 int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* outputString, char* inputString) {
 	LOG_DBG(LOG_MOD_TMS, "terminalConfig.configUpdateDateTime: %s", terminalConfig.configUpdateDateTime);
 	if (m_managementCenter.updateStatus) {
@@ -860,14 +729,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_1(char* outputString,
 			//m_managementCenter.updateStatus = false;//V2.3.61
 			terminalConfig_saveFile();//V2.3.61
 		}
-		if (terminalConfig.menuStatus[8] == MENU_STATUS_SHARING_ACTIVE) {
-			ManagementCenter m = m_managementCenter;//V2.3.61
-			terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-			m_managementCenter = m;
-			//m_managementCenter.updateStatus = false;//V2.3.61
-			terminalConfig_saveFile();
-			//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
-		}
+		if (0) {}
 		//=====================================================================================================================
 		DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
 		dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
@@ -916,14 +778,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_2(char* outputString,
 			//m_managementCenter.updateStatus = false;//V2.3.61
 			terminalConfig_saveFile();//V2.3.61
 		}
-		if (terminalConfig.menuStatus[8] == MENU_STATUS_SHARING_ACTIVE) {
-			ManagementCenter m = m_managementCenter;//V2.3.61
-			terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-			m_managementCenter = m;
-			//m_managementCenter.updateStatus = false;//V2.3.61
-			terminalConfig_saveFile();
-			//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
-		}
+		if (0) {}
 		//=====================================================================================================================
 		if (terminal_hasBusinessId()) {
 			DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
@@ -980,14 +835,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_33333333(char* output
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminalConfig_saveFile();//V2.3.61
 			}
-			if (terminalConfig.menuStatus[8] == MENU_STATUS_SHARING_ACTIVE) {
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-				m_managementCenter = m;
-				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();
-				//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
-			}
+			if (0) {}
 			//=====================================================================================================================
 			if (terminal_hasBusinessId()) {
 				DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
@@ -1153,15 +1001,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminalConfig_saveFile();//V2.3.61
 			}
-			if (terminalConfig.menuStatus[8] == MENU_STATUS_SHARING_ACTIVE) {
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-				LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
-				m_managementCenter = m;
-				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();
-				//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
-			}
+			if (0) {}
 			//=====================================================================================================================
 			if (ret) {
 				//DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
@@ -1249,7 +1089,6 @@ void keyPressed_detectKey(char character) {
 			ui_showTerminalHasNoConfig();
 		}
 		else {
-			menu_QR();
 		}
 	}break;
 	//========================================================================================================

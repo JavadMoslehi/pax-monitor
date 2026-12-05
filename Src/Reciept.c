@@ -1,11 +1,9 @@
+#include "../Inc/Common.h"
 #include "../Inc/Reciept.h"
 #include "pal/pal_system.h"
 #include "pal/pal_keyboard.h"
 #include "hps/hps_mempool.h"
-#define RECEIPT_QR_BMP_POOL_BYTES  (64u * 1024u)
-HPS_BUFFER_POOL_DEFINE(receipt_qr_bmp_pool, RECEIPT_QR_BMP_POOL_BYTES, 1u)
 //=============================================================================================================
-#include "../Inc/ECR.h"
 #include <arabic_farsi_api.h>
 //#include "../Inc/cnv_chr.h"
 #include "../Inc/FontManagement.h"
@@ -15,10 +13,6 @@ HPS_BUFFER_POOL_DEFINE(receipt_qr_bmp_pool, RECEIPT_QR_BMP_POOL_BYTES, 1u)
 
 int prePrintFlag = false;
 bool repscroll_HeaderMustPrint = false ;
-extern bool i_ECR_Falg;
-
-extern TAuth_Data gsAuth_Data;
-
 void reciept_paper_printSignalStrength() {
 	unsigned char signal = 5;
 	//int wifiSignal;
@@ -261,176 +255,6 @@ bool printform_printForce(bool bUI, bool bFeed) {
 	}
 	PrnInit();
 	return bRet;
-}
-void reciept_paper_printSubsidyAmount( Transaction* thisTransaction) {
-	unsigned long long totalAmountPayment = string_convertStringAsDecimalBaseToUnsignedLongLong(thisTransaction->amount);
-	unsigned long long sayeCreditAmountPayment = 0;
-	unsigned long long discountAmount = 0;
-	unsigned long long customerAmountPayment = 0;
-	//=============================================================================================================
-	TagCurrencyTypeAmount outputSubsidyDataArray[20] = { 0 };
-	int outputSubsidyDataArrayLength = 0;
-	tagCurrencyTypeAmount_parseHexStringToTagCurrencyTypeAmountArray(outputSubsidyDataArray, &outputSubsidyDataArrayLength, thisTransaction->field63,"KH26");
-	int i;
-	for (i = 0; i < outputSubsidyDataArrayLength; i++) {
-		char tag[4 + 1] = { 0 };
-		char amount[12 + 1] = { 0 };
-		tagCurrencyTypeAmount_getTag(&outputSubsidyDataArray[i], tag);
-		//=========================================================================================================================
-		if (string_compare(tag, "0043") == 0) {
-	tagCurrencyTypeAmount_getAmount(&outputSubsidyDataArray[i], amount);
-			sayeCreditAmountPayment = string_convertStringAsDecimalBaseToUnsignedLongLong(amount);
-			break;
-		}
-		//=========================================================================================================================
-		if (string_compare(tag, "0044") == 0) {
-			tagCurrencyTypeAmount_getAmount(&outputSubsidyDataArray[i], amount);
-			discountAmount = string_convertStringAsDecimalBaseToUnsignedLongLong(amount);
-			break;
-		}
-		//=========================================================================================================================
-	}
-	//=============================================================================================================
-	customerAmountPayment = totalAmountPayment - sayeCreditAmountPayment;
-	//=============================================================================================================
-	char stringOfTotalAmountPayment[12 + 1] = { 0 };
-	char stringOfSayeCreditAmountPayment[12 + 1] = { 0 };
-	char stringOfDiscountAmount[12 + 1] = { 0 };
-	char stringOfCustomerAmountPayment[12 + 1] = { 0 };
-	//=============================================================================================================
-	unsignedLongLong_convertToDecimalString(stringOfTotalAmountPayment, totalAmountPayment);
-	unsignedLongLong_convertToDecimalString(stringOfSayeCreditAmountPayment, sayeCreditAmountPayment);
-	unsignedLongLong_convertToDecimalString(stringOfDiscountAmount, discountAmount);
-	unsignedLongLong_convertToDecimalString(stringOfCustomerAmountPayment, customerAmountPayment);
-	//=============================================================================================================
-	terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF);
-	//=============================================================================================================
-	printform_PrintAmount(IDS_TOTAL_AMOUNT, stringOfTotalAmountPayment, 1);
-	printform_PrintAmount(IDS_DEDUCTION_FROM_SUBSIDY_CREDIT, stringOfSayeCreditAmountPayment, 1);
-	if (discountAmount != 0) {
-		printform_PrintAmount(IDS_DISCOUNT, stringOfDiscountAmount, 1);
-	}
-	printform_PrintAmount(IDS_YOUR_PAYMENT, stringOfCustomerAmountPayment, 1);
-	//=============================================================================================================
-	terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON);
-	//=============================================================================================================
-}
-void reciept_paper_printKishLoverSecondMarketAmount( Transaction* thisTransaction) {
-	terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF);
-	//=============================================================================================================
-	bool customerCreditStatus = false;
-	char customerCreditAmount[12 + 1] = { 0 };
-	pv_readParam3(thisTransaction->field48, 4, customerCreditAmount, '|');
-	
-	if (strcmp(customerCreditAmount, "0") == 0) {
-		customerCreditStatus = false;
-	}
-	else {
-		customerCreditStatus = true;
-	}
-	
-	//=============================================================================================================
-	char deductedAmount[12 + 1] = { 0 };
-	pv_readParam3(thisTransaction->field48, 6, deductedAmount, '|');
-	//=============================================================================================================
-	char usedCredit[12 + 1] = { 0 };
-	pv_readParam3(thisTransaction->field48, 7, usedCredit, '|');
-	unsigned long long usedCreditValue = string_convertStringAsDecimalBaseToUnsignedLongLong(usedCredit);
-	//=============================================================================================================
-	char remainingCredit[12 + 1] = { 0 };
-	pv_readParam3(thisTransaction->field48, 8, remainingCredit, '|');
-	//=============================================================================================================
-	char totalAmount[12 + 1] = { 0 };
-	if (usedCreditValue != 0) {
-		common_AddAmounts(deductedAmount, usedCredit, totalAmount);
-	}
-	unsigned long long totalAmountValue = string_convertStringAsDecimalBaseToUnsignedLongLong(totalAmount);
-
-	//=============================================================================================================
-#ifdef DEBUG_LEVEL_ON_PRINTER
-	LOG_DBG(LOG_MOD_RECEIPT, "deductedAmount: %s", (const char*)(deductedAmount));
-	LOG_DBG(LOG_MOD_RECEIPT, "usedCredit: %s", (const char*)(usedCredit));
-	LOG_DBG(LOG_MOD_RECEIPT, "remainingCredit: %s", (const char*)(remainingCredit));
-	LOG_DBG(LOG_MOD_RECEIPT, "totalAmount: %s", (const char*)(totalAmount));
-#endif
-	//=============================================================================================================
-
-	//=============================================================================================================
-	if (customerCreditStatus == true) {
-		if (totalAmountValue!=0) {
-			printform_PrintAmount(IDS_PRINT_WHOLE_AMOUNT, totalAmount, 1);
-		}
-		if (strcmp(deductedAmount, "0") != 0) {
-			printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, deductedAmount, 1);
-		}
-		if (strcmp(usedCredit, "0") != 0) {
-			printform_PrintAmount(IDS_USED_CREDIT, usedCredit, 1);
-		}
-		if (strcmp(remainingCredit, "0") != 0) {
-			printform_PrintAmount(IDS_REMAINING_CREDIT, remainingCredit, 1);
-		}
-	}
-	else {
-		if (strcmp(deductedAmount, "0") != 0) {
-			printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, deductedAmount, 1);
-		}
-	}
-	//=============================================================================================================
-	terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON);
-
-}
-void reciept_paper_printAmountOfBalanceInquiryWithField63( Transaction* thisTransaction) {
-	unsigned char highlightStatus;
-	unsigned long long realBalance = string_convertStringAsDecimalBaseToUnsignedLongLong(thisTransaction->amount);
-	unsigned long long accessableBalance = 0;
-	//=============================================================================================================
-	TagCurrencyTypeAmount tagCurrencyTypeAmountArray[20] = { 0 };
-	int outputTagCurrencyTypeAmountArrayLength = 0;
-	tagCurrencyTypeAmount_parseHexStringToTagCurrencyTypeAmountArray(tagCurrencyTypeAmountArray, &outputTagCurrencyTypeAmountArrayLength,thisTransaction->field63,"KH26");
-	int i;
-	for (i = 0; i < outputTagCurrencyTypeAmountArrayLength; i++) {
-		char tag[4 + 1] = { 0 };
-		char amount[12 + 1] = { 0 };
-		DEBUG(tag);
-		DEBUG(amount);
-		tagCurrencyTypeAmount_getTag(&tagCurrencyTypeAmountArray[i], tag);
-		//=========================================================================================================================
-		if (string_compare(tag, "0002") == 0) {
-			tagCurrencyTypeAmount_getAmount(&tagCurrencyTypeAmountArray[i], amount);
-			accessableBalance = string_convertStringAsDecimalBaseToUnsignedLongLong(amount);
-		}
-		//=========================================================================================================================
-		if (string_compare(tag, "0001") == 0) {
-			tagCurrencyTypeAmount_getAmount(&tagCurrencyTypeAmountArray[i], amount);
-			realBalance = string_convertStringAsDecimalBaseToUnsignedLongLong(amount);
-		}
-		//=========================================================================================================================
-	}
-	if (realBalance == 0 || accessableBalance == 0) {
-		printform_PrintAmount(IDS_PRINT_BALANCE, thisTransaction->balance, 2);
-	}
-	else {
-
-
-		//=============================================================================================================================
-		char stringOfRealBalance[12 + 1] = { 0 };
-		char stringOfAccessableBalance[12 + 1] = { 0 };
-		//=============================================================================================================================
-		unsignedLongLong_convertToDecimalString(stringOfRealBalance, realBalance);
-		unsignedLongLong_convertToDecimalString(stringOfAccessableBalance, accessableBalance);
-		//=============================================================================================================================
-		highlightStatus = terminalConfig_getPaperRecieptHighLightStatus();
-		terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON);
-		//=============================================================================================================================
-
-
-		printform_PrintAmount(IDS_REAL_BALANCE, stringOfRealBalance, 1);
-		printform_PrintAmount(IDS_ACCESSABLE_BALANCE, stringOfAccessableBalance, 1);
-
-		//=============================================================================================================================
-		terminalConfig_setPaperRecieptHighLightStatus(highlightStatus);
-		//=============================================================================================================================
-	}
 }
 void reciept_paper_printRrnAndTraceNumber(const Transaction* pti) {
 	char buffer[100] = { 0 };
@@ -1286,7 +1110,7 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 
 	case isoParmissSale:
 		LOG_MARK(LOG_MOD_PRINTER);
-		bRes = printform_PrintPurchaseParmiss(transaction, nPrintNumber);
+		bRes = false;
 		break;
 
 	case isoNormalCharge:
@@ -1356,137 +1180,6 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 	}
 	LOG_DBG(LOG_MOD_PRINTER, "bRes: %hhd", bRes);
 	return bRes;
-}
-bool printform_PrintPurchaseParmiss( Transaction* pTranInfo, int nPrintNumber) {
-	//int nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-	char buffer[64];
-	bool ret = false;
-	bool bNoAsk = false;
-
-	if (nPrintNumber == RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED) {
-		nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-		goto skipCust;
-	}
-	else if (nPrintNumber == RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING || RECIEPT_PAPER_IS_FOR_CUSTOMER) {
-		bNoAsk = true;
-		nPrintNumber = RECIEPT_PAPER_IS_FOR_CUSTOMER;
-	}
-
-	printform_PrintHeader(pTranInfo->terminalId);
-	for (; nPrintNumber < 2; nPrintNumber++) {
-		if (pv_IsPrintingHeader(pTranInfo)) {
-			//if (nPrintNumber == 1)
-
-			strcpy(buffer, stringsResource_getStringContent(IDS_PURCHASE_PARMISS));
-			strcat(buffer, " - ");
-			strcat(buffer, stringsResource_getStringContent(nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? IDS_CUSTOMER_RECEIPT : IDS_STORE_RECEIPT));
-			//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 7);
-			
-			//////TODO: Added by Moslehi for deleting highlighting
-			////printer_PrintLineRev(buffer);
-			//printer_PrintLine(buffer, 'C');
-			switch (terminalConfig_getPaperRecieptHighLightStatus()) {
-			case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON:
-				printer_PrintLineRev(buffer);
-				break;
-			case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF:
-				printer_PrintLine(buffer, 'C');
-				break;
-				
-			}
-
-			//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
-
-
-			reciept_paper_printTerminalId(pTranInfo);
-			if (strlen(pTranInfo->posId) != 0) {
-				printform_PrintField(IDS_POS_ID, pTranInfo->posId);
-			}
-			//reciept_paper_printMerchantId(pTranInfo);
-			reciept_paper_printCardNumber(pTranInfo);
-
-			//if (pTranInfo->cIsoMsgType == isoSalewID || ((_discountIndex > 0) && terminalConfig.sharings[_discountIndex - 1].ubWSaleID))
-			printform_PrintField(IDS_ENTER_FACTOR_NO, pTranInfo->FactorNo);
-			printform_PrintField(IDS_ENTER_CUSTOMER_NO, pTranInfo->CustomerId);
-			printform_PrintField(IDS_ENTER_USER_ID, pTranInfo->UserId);
-
-			reciept_paper_printRrnAndTraceNumber(pTranInfo);
-			reciept_paper_printDateTime(pTranInfo);
-			//printform_PrintResponseCode(pTranInfo);
-		}
-		if (pv_IsPrintingRemnent(pTranInfo)) {
-			if (_discountIndex > 0 && _nOriginalAmount > 0) {
-				int amtDis = _nOriginalAmount - atoi(pTranInfo->amount);
-
-				if (amtDis > 0) {
-					char sAmtDis[13];
-					sprintf(sAmtDis, "%012d", _nOriginalAmount);
-
-					printform_PrintAmount(IDS_PRINT_WHOLE_AMOUNT, sAmtDis, 0);
-					sprintf(sAmtDis, "%012d", amtDis);
-
-					printform_PrintAmount(IDS_PRINT_DISCOUNT_AMT, sAmtDis, 0);
-				}
-			}
-
-			if ((nPrintNumber == RECIEPT_PAPER_IS_FOR_MERCHANT) && _discountIndex > 0 && _nMerchantAmt > 0) {
-				char szAmt[13];
-				if (_nMerchantAmt > 0) {
-					char sAmtDis[12 + 1];
-
-					if (atoi(pTranInfo->amount) == _nOriginalAmount) {
-						sprintf(sAmtDis, "%012d", _nOriginalAmount);
-
-						printform_PrintAmount(IDS_PRINT_WHOLE_AMOUNT, sAmtDis, 0);
-					}
-					sprintf(sAmtDis, "%012d", _nMerchantAmt);
-
-					printform_PrintAmount(IDS_PRINT_SHARE_AMOUNT, sAmtDis, 0);
-				}
-				sprintf(szAmt, "%012d", atoi(pTranInfo->amount) - _nMerchantAmt);
-				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, szAmt, 1);
-			}
-			else if ((nPrintNumber != RECIEPT_PAPER_IS_FOR_MERCHANT) && (terminalConfig.reserved[17] == 0x01)) {
-				char amt[13];
-				common_AddAmounts(pTranInfo->amount, pTranInfo->balance, amt);
-				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, amt, 1);
-			}
-			else {
-				printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
-			}
-			printform_PrintResponseCode(pTranInfo);
-			printform_printBrandFooter();
-
-		}
-		else {
-			printform_PrintResponseCode(pTranInfo);
-			return true;
-			//return printform_printForce(false,false);
-		}
-		printform_printForce(false, false);
-
-		if (nPrintNumber == RECIEPT_PAPER_IS_FOR_MERCHANT) {
-			return true;
-		}
-		else {
-		skipCust:
-			if (terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED || bNoAsk)
-				return true;//goto sendtrans;
-			if (terminalConfig_getMerchantRecieptStatus()) {
-				timer_setTimeOut(&menuTimer, 5 SECONDS);
-			}
-			if (uiShowDialog(terminalConfig_getMerchantRecieptStatus() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, IDS_PRINT_STORE_RECEIPT_1, IDS_PRINT_STORE_RECEIPT_2)) {
-				pTranInfo->nPrintType = PRINT_TYPE_FULL;
-				timer_setTimeOut(&menuTimer, 15 SECONDS);
-				ret = false;
-			}
-			else {
-				timer_setTimeOut(&menuTimer, 15 SECONDS);
-				return true;
-			}
-		}
-	}
-	return ret;
 }
 //This is main function
 //bool printform_PrintPurchase_1(Transaction* pTranInfo, int nPrintNumber) {
@@ -2939,8 +2632,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 #ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 9");
 #endif
-			//printform_PrintAmount(IDS_PRINT_BALANCE, pTranInfo->balance, 2);
-			reciept_paper_printAmountOfBalanceInquiryWithField63(pTranInfo);
+			printform_PrintAmount(IDS_PRINT_BALANCE, pTranInfo->balance, 2);
 			break;
 		case isoTermeCardInquiry:
 #ifdef DEBUG_LEVEL_ON_PRINTER
@@ -3075,42 +2767,6 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 }
 //This is mainfunction for shortenning reciept paper
 
-void setOilBalanceTitle(char* buffer) {
-	switch (Tran_Oil_Info->oilType)
-	{
-	case OILTYPE_GASOLINE:	
-		sprintf(buffer, "%s", stringsResource_getStringContent(IDS_BALANCE_GASOLINE));
-		break;
-	case OILTYPE_FAMWHITEOIL:
-		sprintf(buffer, "%s", stringsResource_getStringContent(IDS_BALANCE_FAMWHITEOIL));
-		break;
-	case OILTYPE_GASOIL:	
-		sprintf(buffer, "%s",stringsResource_getStringContent(IDS_BALANCE_GASOIL));
-		break;
-	case OILTYPE_FUELOIL:	
-		sprintf(buffer, "%s", stringsResource_getStringContent(IDS_BALANCE_FUELOIL));
-		break;
-	case OILTYPE_WHITEOIL:	
-		sprintf(buffer, "%s",stringsResource_getStringContent(IDS_BALANCE_WHITEOIL));
-		break;
-	case OILTYPE_FAMLIQGAS:		
-		sprintf(buffer, "%s ", stringsResource_getStringContent(IDS_BALANCE_FAMLIQGAS));
-		break;
-	case OILTYPE_LIQGAS	:	
-		sprintf(buffer, "%s ", stringsResource_getStringContent(IDS_BALANCE_LIQGAS));
-		break;
-	case OIL_TYPE_NON_SUBSIDIZED_LIQUEFIED_GAS:
-		sprintf(buffer, "%s",stringsResource_getStringContent(IDS_BALANCE_NON_SUBSIDIZED_LIQUEFIED_GAS));
-		break;
-	case OIL_TYPE_AUTOMATIVE_LIQUID_GAS	:	
-		sprintf(buffer, "%s",stringsResource_getStringContent(IDS_BALANCE_AUTOMOBILE_LIQUID_GAS));
-		break;
-	default:
-		strcpy(buffer, stringsResource_getStringContent(IDS_MENU_CUSTOMER_OIL_BALANCE));
-		break;
-	}
-	
-}
 
 bool printform_PrintBalance(Transaction* pTranInfo) {
 	LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 1, pTranInfo->cIsoMsgType: %hhd", pTranInfo->cIsoMsgType);
@@ -3125,7 +2781,6 @@ bool printform_PrintBalance(Transaction* pTranInfo) {
 		switch (pTranInfo->cIsoMsgType) {
 		case isoOilBalance:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 3");
-			setOilBalanceTitle(buffer);
 			break;
 		case isoOilEstelam:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 4");
@@ -3867,18 +3522,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 			char buffer[256];
 			char buffer_hex[128] = { 0 };
 			int i = 0;
-			for (i = 0; i < atoi(gsAuth_Data.Auth_ADD_COUNT); i++) {
-				if (strlen(gsAuth_Data.Auth_ADD_DATA[i]) != 0) {
-					memset(buffer, 0, sizeof(buffer));
-					memset(buffer_hex, 0, sizeof(buffer_hex));
 
-					strcpy(buffer, gsAuth_Data.Auth_ADD_DATA[i]);
-					Hexstring_to_Hex(buffer, buffer_hex);
-					strTrimSpace(buffer_hex);
-					fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-					printer_PrintLine(buffer_hex, 'c');
-				}
-			}
 		}
 		//=========================================================================================================================
 
@@ -3886,7 +3530,6 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 			memset(buffer,0,sizeof(buffer));
 			memset(buffer_hex,0,sizeof(buffer_hex));
 
-			strcpy(buffer, gsAuth_Data.Auth_ADD_DATA_1);
 			//strTrimSpace(buffer);
 			Hexstring_to_Hex(buffer , buffer_hex);
 			strTrimSpace(buffer_hex);//
@@ -3894,16 +3537,7 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 			printer_PrintLine(buffer_hex, 'c');
 		}
 		if(bAddData_2){
-		if(strlen(gsAuth_Data.Auth_ADD_DATA_1) != 0){
-			memset(buffer,0,sizeof(buffer));
-			memset(buffer_hex,0,sizeof(buffer_hex));
-
-			strcpy(buffer, lpTran->addData_2);
-			Hexstring_to_Hex(buffer , buffer_hex);
-			//strTrimSpace(buffer_hex);
-			fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-			printer_PrintLine(buffer_hex, 'c');
-		}
+		if (0) {}
 		if(bAddData_3){
 			memset(buffer,0,sizeof(buffer));
 			memset(buffer_hex,0,sizeof(buffer_hex));
@@ -3949,7 +3583,6 @@ void reciept_paper_printTitleAndResponseCode(Transaction* transaction, int nPrin
 			}
 		}
 	}
-	memset((unsigned char*)&gsAuth_Data, 0, sizeof(TAuth_Data));
 }
 void printform_PrintResponseCode(Transaction* transaction) {
 
@@ -3999,18 +3632,7 @@ void printform_PrintResponseCode(Transaction* transaction) {
 
 		{
 			int i = 0;
-			for (i = 0; i < atoi(gsAuth_Data.Auth_ADD_COUNT); i++) {
-				if (strlen(gsAuth_Data.Auth_ADD_DATA[i]) != 0) {
-					memset(buffer, 0, sizeof(buffer));
-					memset(buffer_hex, 0, sizeof(buffer_hex));
 
-					strcpy(buffer, gsAuth_Data.Auth_ADD_DATA[i]);
-					Hexstring_to_Hex(buffer, buffer_hex);
-					strTrimSpace(buffer_hex);
-					fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-					printer_PrintLine(buffer_hex, 'c');
-				}
-			}
 		}
 
 
@@ -4018,7 +3640,6 @@ void printform_PrintResponseCode(Transaction* transaction) {
 			memset(buffer,0,sizeof(buffer));
 			memset(buffer_hex,0,sizeof(buffer_hex));
 
-			strcpy(buffer, gsAuth_Data.Auth_ADD_DATA_1);
 			//strTrimSpace(buffer);
 			Hexstring_to_Hex(buffer , buffer_hex);
 			strTrimSpace(buffer_hex);//
@@ -4026,16 +3647,7 @@ void printform_PrintResponseCode(Transaction* transaction) {
 			printer_PrintLine(buffer_hex, 'c');
 		}
 		if(bAddData_2){
-		if(strlen(gsAuth_Data.Auth_ADD_DATA_1) != 0){
-			memset(buffer,0,sizeof(buffer));
-			memset(buffer_hex,0,sizeof(buffer_hex));
-
-			strcpy(buffer, lpTran->addData_2);
-			Hexstring_to_Hex(buffer , buffer_hex);
-			//strTrimSpace(buffer_hex);
-			fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-			printer_PrintLine(buffer_hex, 'c');
-		}
+		if (0) {}
 		if(bAddData_3){
 			memset(buffer,0,sizeof(buffer));
 			memset(buffer_hex,0,sizeof(buffer_hex));
@@ -4089,7 +3701,6 @@ void printform_PrintResponseCode(Transaction* transaction) {
 		//	}
 		//}
 	}
-	memset((unsigned char*)&gsAuth_Data, 0, sizeof(TAuth_Data));
 }
 
 bool printform_PrintReceiptHeader(Transaction* lpTran) {
@@ -4348,7 +3959,6 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 	switch (transaction->cIsoMsgType) {
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
-		reciept_paper_printKishLoverSecondMarketAmount(transaction);
 		break;
 	default:
 		printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, transaction->amount, 0);
@@ -5063,7 +4673,6 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 			printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
 		}
 		else if (pTranInfo->cIsoMsgType == isoKishLoverSecondMarketFinancial) {
-			reciept_paper_printKishLoverSecondMarketAmount(pTranInfo);
 		}
 		{
 			char value[32] = { 0 };
@@ -5477,81 +5086,6 @@ void printform_PrePrint(Transaction* lpTran) {
 	printform_printForce(false, false);
 	prePrintFlag = true;
 }
-void printform_PrePrint_Failed_QR( Transaction* pTranInfo) {
-	char szTemp[64] = { 0 };
-	char buffer[64];
-
-	strcpy(buffer, stringsResource_getStringContent(IDS_PRINT_QR_GENERATE_FAIL));
-	printer_PrintLineRev(buffer);
-
-	strcpy(szTemp, pTranInfo->terminalId);
-	fontManagement_arabic_convertStringToPaxPS(szTemp, -1, 0);
-	printform_PrintField(IDS_TERMINAL_ID, szTemp);
-	//reciept_paper_printMerchantId(pTranInfo);
-	reciept_paper_printRrnAndTraceNumber(pTranInfo);
-	printform_PrintField(IDS_FACTOR_NUMBER, Tran_QR_Info->QR_InvoiceNumber);
-
-	if (pTranInfo->communicationError) {
-		sprintf(buffer, "***%s***", stringsResource_getStringContent(IDS_TRAN_ERR_UNSUCESSFULL_CONNECTIN));
-		printer_PrintLine(buffer, 'c');
-	}
-	else
-		printform_PrintResponseCode(pTranInfo);
-
-
-	printform_printBrandFooter();
-	printform_printForce(false, false);
-}
-void printform_PrePrint_Failed_parmiss( Transaction* pTranInfo) {
-	char szTemp[64] = { 0 };
-	char buffer[64];
-
-	if (!prePrintFlag)
-		return;
-
-	strcpy(buffer, stringsResource_getStringContent(IDS_PURCHASE_PARMISS));
-
-	strcat(buffer, " - ");
-	strcat(buffer, stringsResource_getStringContent(IDS_CUSTOMER_RECEIPT));
-	//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 7);
-	printer_PrintLineRev(buffer);
-	printer_PrintLine(buffer, 'C');
-	//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
-
-	strcpy(szTemp, pTranInfo->terminalId);
-	fontManagement_arabic_convertStringToPaxPS(szTemp, -1, 0);
-	printform_PrintField(IDS_TERMINAL_ID, szTemp);
-
-	reciept_paper_printCardNumber(pTranInfo);
-
-	printform_PrintField(IDS_ENTER_FACTOR_NO, pTranInfo->FactorNo);
-	printform_PrintField(IDS_ENTER_CUSTOMER_NO, pTranInfo->CustomerId);
-	printform_PrintField(IDS_ENTER_USER_ID, pTranInfo->UserId);
-
-	reciept_paper_printRrnAndTraceNumber(pTranInfo);
-	reciept_paper_printDateTime(pTranInfo);
-
-	if (pTranInfo->actionCode == 0) {
-		printform_PrintResponseCode(pTranInfo);
-	}
-	else {
-		if (pTranInfo->communicationError) {
-			sprintf(buffer, "***%s***", stringsResource_getStringContent(IDS_TRAN_ERR_UNSUCESSFULL_CONNECTIN));
-			printer_PrintLine(buffer, 'c');
-		}
-		else
-			printform_PrintResponseCode(pTranInfo);
-	}
-
-	if (i_ECR_Falg) {
-		BYTE o_ErrorNo[4] = { 0 };
-		strcpy((char *)o_ErrorNo, "-1");
-		ecr_SendError(o_ErrorNo);
-	}
-
-	printform_printBrandFooter();
-	printform_printForce(false, false);
-}
 void printform_PrePrint_Failed(Transaction* pTranInfo, int nShift) { //Check for printing without amount bug
 #ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 1");
@@ -5761,11 +5295,7 @@ void printform_PrePrint_Failed(Transaction* pTranInfo, int nShift) { //Check for
 	printer_PrintLine(buffer, 'c');
 	
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (i_ECR_Falg) {
-		unsigned char o_ErrorNo[4] = { 0 };
-		strcpy((char *)o_ErrorNo, "-1");
-		ecr_SendError(o_ErrorNo);
-	}
+	if (0) {}
 
 
 	switch (pTranInfo->cIsoMsgType) {
@@ -5844,11 +5374,7 @@ void printform_PrePrint_Failed_Charge(Transaction* pTranInfo) {
 		}
 	}
 
-	if (i_ECR_Falg) {
-		unsigned char o_ErrorNo[4] = { 0 };
-		strcpy((char*)o_ErrorNo, "-1");
-		ecr_SendError(o_ErrorNo);
-	}
+	if (0) {}
 	printform_printBrandFooter();
 	printform_printForce(false, false);
 }
@@ -5914,486 +5440,9 @@ void printform_DateTimeTerminal( Transaction* pTranInfo) {
 	printform_PrintField(IDS_PRINT_DATE_TIME_TERMINALID, szTemp);
 }
 //=========================================================================================================================
-int printform_QRGenerate( Transaction* pTranInfo) {
-	//printform_QRGenerate....
-	BITMAP_T _ptBitmap;
-	ST_LCD_INFO _lcdinfo;
-	int QR_Width = 0, QR_Height = 0;
-	char szTemp[64];
-	unsigned char _KeyPressed = 0xFF;
-	int ret = 0;
-
-	memset(&_ptBitmap, 0, sizeof(BITMAP_T));
-	memset(&_lcdinfo, 0, sizeof(ST_LCD_INFO));
-
-	if (deviceModel != DEVICE_MODEL_S80_MONO && deviceModel != DEVICE_MODEL_S80_MONO_GPRS) {
-		CLcdGetInfo(&_lcdinfo);
-
-		{
-			size_t qrBytes = (size_t)(_lcdinfo.width * _lcdinfo.height * sizeof(int));
-			if (qrBytes > RECEIPT_QR_BMP_POOL_BYTES) qrBytes = RECEIPT_QR_BMP_POOL_BYTES;
-			_ptBitmap.data = (unsigned char *)receipt_qr_bmp_pool_malloc(qrBytes);
-			_ptBitmap.size = (int)qrBytes;
-		}
-
-		ret = GetQRCode(Tran_QR_Info->_F61, strlen(Tran_QR_Info->_F61), 4, 0, &_ptBitmap) == 0 ? 1 : 0;
-		if (ret) {//OK Generate QR
-			
-			
-			//if (deviceModel == DEVICE_MODEL_D210 || deviceModel == DEVICE_MODEL_S910_COLOR || deviceModel == DEVICE_MODEL_S80_COLOR) {
-			//	screen_clear();
-			//	CLcdBgDrawImg(0, 0, "Print_Cancel.jpg");
-			//}
-			switch (screen_isColor()) {
-			case true:
-				screen_clear();
-				CLcdBgDrawImg(0, 0, "Print_Cancel.jpg");
-				break;
-			case false:
-				break;
-			}
-
-
-
-
-			QR_Width = _ptBitmap.width;
-			QR_Height = _ptBitmap.height;
-			ret = DrawBarcode((_lcdinfo.width - QR_Width) / 2, 5, &_ptBitmap) == 0 ? 1 : 0;
-		}
-		(void)receipt_qr_bmp_pool_free_ptr(_ptBitmap.data);
-	}
-
-	if (!ret) {
-		showMessageBox(IDS_QR_GENERATE_FAIL, 0, MB_ERROR, TOP, DIALOG_SHOW_ANY_KEY);
-		return(0);
-	}
-
-	_KeyPressed = pal_keyboard_get_key();
-
-	if (_KeyPressed == KEYCANCEL)
-		return(1);
-
-	if (_KeyPressed == KEYENTER) {
-		printform_PrintHeader(pTranInfo->terminalId);
-		reciept_paper_printTerminalId(pTranInfo);
-		if (strlen(pTranInfo->posId) != 0) {
-			printform_PrintField(IDS_POS_ID, pTranInfo->posId);
-		}
-
-		reciept_paper_printDateTime(pTranInfo);
-
-		memset(szTemp, 0, sizeof(szTemp));
-		sprintf(szTemp, "*** %s ***", stringsResource_getStringContent(IDS_PRINT_QR_GENERATE_OK));
-		printer_PrintLine(szTemp, 'C');
-
-		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
-		printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, pTranInfo->amount, 1);
-		// fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 9);
-
-		 //printform_PrintSolidLine() ;
-
-		printform_PrintField(IDS_FACTOR_NUMBER, Tran_QR_Info->QR_InvoiceNumber);
-
-		printer_feedPrintingPaper(8);
-		printer_setLeftBoundaryCharacter((380 - 210) / 2);
-		ret = PrnQRCode(Tran_QR_Info->_F61, strlen(Tran_QR_Info->_F61), 4, 4) == 0 ? 1 : 0;
-		printer_setLeftBoundaryCharacter(0);
-		printer_feedPrintingPaper(8);
-
-		//printform_PrintSolidLine() ;
-
-		printer_feedPrintingPaper(3);
-
-		printform_printBrandFooter();
-
-		if (ret)
-			ret = printform_printForce(false, false);
-	}
-	return(ret);
-}
-//=========================================================================================================================
-void printform_QR_LastInquiry(char *_TerminalID, DateTime *_sDate, char *_Pan, char *_RRN, char *_TraceNumber, char *_Amount, char *_InvoiceNumber) {
-	//printform_QR_LastInquiry....
-	int ret = 0;
-	char szTemp[64];
-	char szTerminalID_Trimed[9] = { 0 };
-	char szTraceNumber_Trimed[7] = { 0 };
-
-	strcpy(szTerminalID_Trimed, _TerminalID);
-	common_trimLeft(szTerminalID_Trimed, '0');
-
-	strcpy(szTraceNumber_Trimed, _TraceNumber);
-	common_trimLeft(szTraceNumber_Trimed, '0');
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-
-	printform_PrintHeader(_TerminalID);
-
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "%s/%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", szTerminalID_Trimed, _sDate->hour, _sDate->minutes, _sDate->day, _sDate->month, _sDate->year);
-	fontManagement_arabic_convertStringToPaxPS(szTemp, -1, 0);
-	printform_PrintField(IDS_PRINT_DATE_TIME_TERMINALID, szTemp);
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-
-	reciept_paper_printStringOfCardNumber(_Pan);
-
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "%s / %s", szTraceNumber_Trimed, _RRN);
-	printform_PrintField(IDS_TRACE_NUMBER, szTemp);
-
-	if (strlen(_InvoiceNumber) > 0)
-		printform_PrintField(IDS_FACTOR_NUMBER, _InvoiceNumber);
-
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "*** %s ***", stringsResource_getStringContent(IDS_PRINT_QR_SALE_OK));
-	printer_PrintLine(szTemp, 'C');
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
-	printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, _Amount, 1);
-	// fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 9);
-
-	printer_feedPrintingPaper(3);
-
-	printform_printBrandFooter();
-
-	printform_printForce(false, false);
-}
-void printform_QrRecords(QrRecords inputQrRecords, char *_InvoiceNumber) {
-
-#ifdef DEBUG_LEVEL_ON_PRINTER
-	LOG_DBG(LOG_MOD_RECEIPT, "Entrance to printform_QrRecords() ");
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.terminalId: %s", (const char*)(inputQrRecords.terminalId));
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.amount: %s", (const char*)(inputQrRecords.amount));
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.traceNumber: %s", (const char*)(inputQrRecords.traceNumber));
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.referenceNumber: %s", (const char*)(inputQrRecords.referenceNumber));
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.pan: %s", (const char*)(inputQrRecords.pan));
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.dateTime: %s", (const char*)(inputQrRecords.dateTime));
-	LOG_DBG(LOG_MOD_RECEIPT, "inputQrRecords.paymentType: %s", (const char*)(inputQrRecords.paymentType));
-#endif 
-
-	int ret = 0;
-	char szTemp[64];
-	char szTerminalID_Trimed[8 + 1] = { 0 };
-	char szTraceNumber_Trimed[6 + 1] = { 0 };
-	////========================================================================================================
-
-
-	////strcpy(szTerminalID_Trimed, _TerminalID);
-	//strcpy(szTerminalID_Trimed, inputQrRecords.terminalId);
-	//common_trimLeft(szTerminalID_Trimed, '0');
-	////========================================================================================================
-
-
-	////strcpy(szTraceNumber_Trimed, _TraceNumber);
-	//strcpy(szTraceNumber_Trimed, inputQrRecords.traceNumber);
-	//common_trimLeft(szTraceNumber_Trimed, '0');
-	//========================================================================================================
-
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-	//========================================================================================================
-
-
-	{
-		char buffer[256] = { 0 };
-		char tmp1[100] = { 0 };
-		char tmp2[100] = { 0 };
-
-		int nField = -1;
-
-
-		switch ((terminalConfig_getSubLengthBusinessId() > 0)) {
-		case true:
-		{
-			strcpy(tmp2, terminalConfig_getMerchantName(terminalConfig_getMainTerminalId()));
-			strTrimSpace(tmp2);
-			fontManagement_arabic_convertStringToPaxPS(tmp2, -1, 1);
-
-
-
-			if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId())) {
-
-				strcpy(tmp1, terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId()));
-				strTrimSpace(tmp1);
-				fontManagement_arabic_convertStringToPaxPS(tmp1, -1, 0);
-
-				if ((strlen(tmp2) + strlen(tmp1)) < 30) {
-					sprintf(buffer, "%s-%s", tmp2, tmp1);
-				}
-				else {
-					sprintf(buffer, "%s", tmp2);
-				}
-			}
-			else {
-
-				char temporary[100] = { 0 };
-				strcpy(temporary, terminalConfig_getMainMerchantPhoneNumber());
-				strTrimSpace(temporary);
-				fontManagement_arabic_convertStringToPaxPS(temporary, -1, 0);
-
-
-
-
-				if ((strlen(tmp2) + strlen(temporary)) < 30) {
-
-					sprintf(buffer, "%s-%s", tmp2, temporary);
-				}
-				else {
-					sprintf(buffer, "%s", tmp2);
-				}
-			}
-			//===============================================================================================
-			printer_PrintLine(buffer, 'C');
-			//===============================================================================================
-			if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId())) {
-				if ((strlen(tmp2) + strlen(tmp1)) >= 30) {
-					strcpy(buffer, terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId()));
-					fontManagement_arabic_convertStringToPaxPS(buffer, -1, 0);
-					nField = IDS_PRINT_MERCHANT_PHONE;
-				}
-			}
-			else if (*terminalConfig_getMerchantPostalCode(terminalConfig_getMainTerminalId())) {
-				strcpy(buffer, terminalConfig_getMerchantPostalCode(terminalConfig_getMainTerminalId()));
-				fontManagement_arabic_convertStringToPaxPS(buffer, -1, 0);
-				nField = IDS_PRINT_MERCHANT_ZIP;
-			}
-			if (nField != -1) {
-				printform_PrintField(nField, buffer);
-			}
-		}
-		break;
-
-		case false:
-		{
-			strcpy(buffer, terminalConfig_getMainMerchantName());
-			fontManagement_arabic_convertStringToPaxPS(buffer, -1, 1);
-			printer_PrintLine(buffer, 'C');
-
-			strcpy(tmp2, terminalConfig_getMerchantName(terminalConfig_getMainTerminalId()));
-			strTrimSpace(tmp2);
-			fontManagement_arabic_convertStringToPaxPS(tmp2, -1, 1);
-
-			if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId())) {
-				strcpy(tmp1, terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId()));
-				strTrimSpace(tmp1);
-				fontManagement_arabic_convertStringToPaxPS(tmp1, -1, 0);
-
-				if ((strlen(tmp2) + strlen(tmp1)) < 30) {
-					sprintf(buffer, "%s-%s", tmp2, tmp1);
-				}
-				else {
-					sprintf(buffer, "%s", tmp2);
-				}
-			}
-			else {
-				sprintf(buffer, "%s", tmp2);
-			}
-			//===============================================================================================
-			printer_PrintLine(buffer, 'C');
-			//===============================================================================================
-			if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId())) {
-				if ((strlen(tmp2) + strlen(tmp1)) >= 30) {
-					strcpy(buffer, terminalConfig_getMerchantPhoneNumber(terminalConfig_getMainTerminalId()));
-					fontManagement_arabic_convertStringToPaxPS(buffer, -1, 0);
-					nField = IDS_PRINT_MERCHANT_PHONE;
-				}
-			}
-			else if (*terminalConfig_getMerchantPostalCode(terminalConfig_getMainTerminalId())) {
-				strcpy(buffer, terminalConfig_getMerchantPostalCode(terminalConfig_getMainTerminalId()));
-				fontManagement_arabic_convertStringToPaxPS(buffer, -1, 0);
-				nField = IDS_PRINT_MERCHANT_ZIP;
-			}
-			else if (*terminalConfig_getMerchantAdderss(terminalConfig_getMainTerminalId())) {
-				strcpy(buffer, terminalConfig_getMerchantAdderss(terminalConfig_getMainTerminalId()));
-				fontManagement_arabic_convertStringToPaxPS(buffer, -1, 1);
-				nField = IDS_PRINT_MERCHANT_ADDRESS;
-			}
-			if (nField != -1) {
-				printform_PrintField(nField, buffer);
-			}
-		}
-		break;
-		}
-	}
-	//========================================================================================================
-
-
-	{
-		//print TerminalId
-		char szTermId[64] = { 0 };
-		char szTemp[64] = { 0 };
-		strcpy(szTermId, inputQrRecords.terminalId);
-		strcpy(szTemp, szTermId);
-		fontManagement_arabic_convertStringToPaxPS(szTemp, -1, 0);
-		printform_PrintField(IDS_TERMINAL_ID, szTemp);
-	}
-
-	//========================================================================================================
-
-
-	reciept_paper_printStringOfCardNumber(inputQrRecords.pan);
-
-	//========================================================================================================
-
-
-	//========================================================================================================
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "%s/%s", inputQrRecords.traceNumber, inputQrRecords.referenceNumber);
-	printform_PrintField(IDS_TRACE_NUMBER, szTemp);
-	//========================================================================================================
-
-
-		DateTime gregorianDateTime;
-		DateTime solarDateTime;
-		
-	
-		{
-			char year[4 + 1] = { 0 };
-			char month[2 + 1] = { 0 };
-			char day[2 + 1] = { 0 };
-			char hour[2 + 1] = { 0 };
-			char minute[2 + 1] = { 0 };
-			char second[2 + 1] = { 0 };
-			strcpy(year, common_SubString(year, inputQrRecords.dateTime, 0, 4));
-			strcpy(month, common_SubString(month, inputQrRecords.dateTime, 4, 2));
-			strcpy(day, common_SubString(day, inputQrRecords.dateTime, 6, 2));
-			strcpy(hour, common_SubString(hour, inputQrRecords.dateTime, 8, 2));
-			strcpy(minute, common_SubString(minute, inputQrRecords.dateTime, 10, 2));
-			strcpy(second, common_SubString(second, inputQrRecords.dateTime, 12, 2));
-		
-			gregorianDateTime.year = (short int)atoi(year);
-			gregorianDateTime.month = (char)atoi(month);
-			gregorianDateTime.day = (char)atoi(day);
-			gregorianDateTime.hour = (char)atoi(hour);
-			gregorianDateTime.minutes = (char)atoi(minute);
-			gregorianDateTime.seconds = (char)atoi(second);
-		}
-		dateTime_convertDateFromGregorianToPersian(&solarDateTime,&gregorianDateTime);
-
-
-
-		char buffer[256] = { 0 };
-		char szTime[64] = { 0 };
-		char szDate[64] = { 0 };
-		int len;
-		int len2;
-		int len3;
-
-		sprintf(szTime, "%2.2d:%2.2d", gregorianDateTime.hour, gregorianDateTime.minutes);
-		sprintf(szDate, "%2.2d/%2.2d/%4.4d", solarDateTime.day, solarDateTime.month, solarDateTime.year);
-		len = printer_arabic_getStringWidthBasedOnCurrentPrinterFont((unsigned char *)szDate);
-		len2 = printer_arabic_getStringWidthBasedOnCurrentPrinterFont((unsigned char *)szTime);
-		len3 = printer_arabic_getStringWidthBasedOnCurrentPrinterFont((unsigned char *)"\x20");
-
-		strcpy(buffer, szDate);
-		while (len + len2 + len3 < 380) {
-			strcat(buffer, "\x20");
-			len += len3;
-		}
-		strcat(buffer, szTime);
-
-		printer_PrintLine(buffer, 'C');
-
-	//=========================================================================================================
-
-	//========================================================================================================
-		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-	//========================================================================================================
-
-
-
-	//=========================================================================================================
-
-	//print response ?
-
-	//========================================================================================================
-	if (strlen(_InvoiceNumber) > 0)
-		printform_PrintField(IDS_FACTOR_NUMBER, _InvoiceNumber);
-	//========================================================================================================
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
-	printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, inputQrRecords.amount, 1);
-	// fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 9);
-	//========================================================================================================
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "*** %s ***", stringsResource_getStringContent(IDS_PRINT_QR_SALE_OK));
-	printer_PrintLine(szTemp, 'C');
-	//========================================================================================================
-	printer_feedPrintingPaper(3);
-	//========================================================================================================
-	printform_printBrandFooter();
-	//========================================================================================================
-	printform_printForce(false, false);
-	//========================================================================================================
-}
 //=========================================================================================================================
 //=========================================================================================================================
-void printform_Sukht_LastInquiry(char *_TerminalID, DateTime *_sDate, char *_Pan, char *_RRN, char *_TraceNumber, char *_Amount, char *_NazelNumber) {
-
-
-
-
-	//printform_QR_LastInquiry....
-	int ret = 0;
-	char szTemp[64];
-	char szTerminalID_Trimed[9] = { 0 };
-	char szTraceNumber_Trimed[7] = { 0 };
-
-	strcpy(szTerminalID_Trimed, _TerminalID);
-	common_trimLeft(szTerminalID_Trimed, '0');
-
-	strcpy(szTraceNumber_Trimed, _TraceNumber);
-	common_trimLeft(szTraceNumber_Trimed, '0');
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-
-	printform_PrintHeader(_TerminalID);
-
-
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "%s/%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", szTerminalID_Trimed, _sDate->hour, _sDate->minutes, _sDate->day, _sDate->month, _sDate->year);
-	fontManagement_arabic_convertStringToPaxPS(szTemp, -1, 0);
-	printform_PrintField(IDS_PRINT_DATE_TIME_TERMINALID, szTemp);
-
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-
-	reciept_paper_printStringOfCardNumber(_Pan);
-
-
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "%s / %s", szTraceNumber_Trimed, _RRN);
-	printform_PrintField(IDS_TRACE_NUMBER, szTemp);
-
-
-	if (strlen(_NazelNumber) > 0) {
-
-		printform_PrintField(IDS_NAZEL_NUMBER, _NazelNumber);
-	}
-
-	memset(szTemp, 0, sizeof(szTemp));
-	sprintf(szTemp, "*** %s ***", stringsResource_getStringContent(IDS_PRINT_QR_SALE_OK));
-	printer_PrintLine(szTemp, 'C');
-
-
-
-	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 8);
-	printform_PrintAmount(IDS_PRINT_AMOUNT_RIAL, _Amount, 1);
-	// fontManagement_arabic_selectPrinterFont(printerFontFileHandle, 9);
-
-
-	printer_feedPrintingPaper(3);
-
-
-	printform_printBrandFooter();
-
-
-
-	printform_printForce(false, false);
-
-
-
-}
+//=========================================================================================================================
 //=========================================================================================================================
 void Print_RepScrollTransDetails(Transaction* tran_info) {
 	//Print_RepScrollTransDetails ...

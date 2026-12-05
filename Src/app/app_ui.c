@@ -2,7 +2,9 @@
 #include "pal/pal_system.h"
 #include "pal/pal_timer.h"
 
-extern TAuth_Data gsAuth_Data;
+static char ipGet[17];
+static char maskGet[17];
+static char gwGet[17];
 #define TRANS_AMT_TITLE "\x20\x3a\x28\xf1\x91\xfe\xa4\x29\x20\xe6\xf3\x93\xf5"
 bool pv_GetPinPrompt(char* szPin, int nLine1, int nLine2, char* amt) {
 	char szEnteredPin[5] = { 0 };
@@ -2519,48 +2521,6 @@ bool ui_GetBillAmount(char* bufferID, char* bufferAmount) {
 		}
 		return false;
 	}
-}
-bool ui_ShowOilDetails(char* bufferAmount) {
-	char buffer[64], szAmount[13] = { 0 }, buff2[32] = { 0 };
-	int messageFeild = 0;
-	char* p = bufferAmount;
-
-	screen_clear();
-
-	while (*p == '0') p++;
-	strcpy(buffer, *p ? p : "0");
-	common_ThousandsGroup(buffer, buff2);
-	sprintf(buffer, "%s %s ", stringsResource_getStringContent(IDS_CUSTOMER_BILLPAYMENT_AMOUNT), buff2);
-
-	strcat(buffer, stringsResource_getStringContent(IDS_CUSTOMER_BILLPAYMENT_RIAL));
-	showMessageBox(IDS_MENU_OIL_SALE, 0, NULL, UNKHOWN, NULL);
-	ui_ShowTextWithAlignment(2, ALIGN_CENTER, buffer);
-	ui_ShowTextWithAlignment(3, ALIGN_CENTER, stringsResource_getStringContent(IDS_CUSTOMER_BILLPAYMENT_AGREE));
-
-	switch (screen_isColor()) {
-	case true:
-		bmp_DrawBgImage(0, 0, "Question.jpg");
-		break;
-	case false:
-		screen_arabicFont_setReverseMode(1, 1);
-		screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_CAUTION));
-		dmgShowImage(Question_Image, 0, 0, 0, 0);
-		screen_arabicFont_setReverseMode(0, 0);
-		break;
-	}
-
-	keyboard_clearBuffer();
-	timer_start(&menuTimer);
-	while (!timer_isTimedOut(&menuTimer)) {
-		switch (keyboard_getKey()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_createDelay(100);
-	}
-	return false;
 }
 ui_showBillPaymentType(char* billID, int nline) {
 
@@ -5369,13 +5329,13 @@ bool ui_Merhant_QR_ChangeReceiptKind(void) {
 	screen_clear();
 	showMessageBox(IDS_MENU_MERCHANT_QR_SETTINGS_RECEIPTGENERATION_SETTINGS_SMALLCAPTION, 0, NULL, UNKHOWN, NULL);
 	sprintf(buffer1, "%d - %s", 1, stringsResource_getStringContent(IDS_MENU_MERCHANT_QR_SETTINGS_RECEIPTGENERATION_SETTINGS_AUTO));
-	if (terminalConfig.qr.generationReceiptKind == SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC)
+	if (0)
 		displayShowTextHightlight(2, 0, buffer1);
 	else
 		displayShowText(2, 0, buffer1);
 
 	sprintf(buffer2, "%d - %s", 2, stringsResource_getStringContent(IDS_MENU_MERCHANT_QR_SETTINGS_RECEIPTGENERATION_SETTINGS_MANUAL));
-	if (terminalConfig.qr.generationReceiptKind == SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC)
+	if (0)
 		displayShowText(3, 0, buffer2);
 	else
 		displayShowTextHightlight(3, 0, buffer2);
@@ -5391,10 +5351,8 @@ bool ui_Merhant_QR_ChangeReceiptKind(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC;
 			return true;
 		case KBD_KEY2:
-			terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_MANUAL;
 			return true;
 
 		case KBD_DOWN:
@@ -5417,10 +5375,8 @@ bool ui_Merhant_QR_ChangeReceiptKind(void) {
 
 		case KBD_ENTER:
 			if (lineSelect == 1) {
-				terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_AUTOMATIC;
 			}
 			else if (lineSelect == 2) {
-				terminalConfig.qr.generationReceiptKind = SETTING_OF_QR_GENERATION_RECIEPT_KIND_MANUAL;
 			}
 			return true;
 
@@ -6990,12 +6946,10 @@ bool ui_ChangeClaculatorStatus(void) { //FARROKHI-pinpad
 
 		switch (c) {
 		case KBD_KEY1://mikhad calculator ro gheyre faal kone
-			merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_KICCC);//terminalConfig.byECR_EXT_Device == _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
 			return true;
 
 		case KBD_KEY2://mikhad calculator ro gheyre gheyre faal kone
 			
-			merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_CALC);//terminalConfig.byECR_EXT_Device == _MI2_ECR_EXT_DEVICE_TYPE_CALC;
 			return true;
 
 		case KBD_DOWN:
@@ -7019,10 +6973,8 @@ bool ui_ChangeClaculatorStatus(void) { //FARROKHI-pinpad
 
 		case KBD_ENTER:
 			if (lineSelect == 1) {//if (lineSelect == 2) {
-				merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_KICCC);//terminalConfig.byECR_EXT_Device == _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
 			}
 			else if (lineSelect == 2) {//else if (lineSelect == 3) {
-				merchant_ChangeECR_EXT_Device(IDS_MENU2_DEVICE_TYPE_CALC);//terminalConfig.byECR_EXT_Device == _MI2_ECR_EXT_DEVICE_TYPE_CALC;
 			}
 			return true;
 		case KBD_CANCEL:

@@ -100,9 +100,6 @@ bool terminal_connectToTms(void);
 void merchant_ChangeReceiptSignLines(int ids) ;
 
 int merchant_ChangeConnectionType(int ids);
-void merchant_ChangeECR_ConnectionType(int ids);
-void merchant_ChangeECR_EXT_Device(int ids);
-void merchant_Change_OilType(int ids); 
 
 void merchant_ChangeLanHostIP(void);
 void merchant_ChangeLanPortNo(void);
@@ -139,7 +136,6 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDate, DateTime* sTime, DateTime* eTime, bool bOnlySale, const char* szTerminalID);
 int merchant_ShowLastTransactionSummary( Transaction* pTranInfo);
 void merchant_Print_Cnn_Settings(void);
-bool terminal_getSharingConfig(void);
 bool terminal_connectToGetMultiMerchantConfig(void);
 
 

@@ -38,7 +38,6 @@
 #include "../Inc/Terminal.h"
 #include "../Inc/Comm.h"
 #include "../Inc/DES.h"
-#include "../Inc/Iso8583bin.h"
 //#include "../Inc/BaseInfo.h"
 #include "../Inc/Iso8583Message.h"
 //#include "../Inc//wl.h"

@@ -1,4 +1,21 @@
 #include "../Inc/BusinessId.h"
+
+static void merchant_resetId(Merchant* m)          { if (m) memset(m->id, 0, sizeof(m->id)); }
+static void merchant_resetName(Merchant* m)        { if (m) memset(m->name, 0, sizeof(m->name)); }
+static void merchant_resetAddress(Merchant* m)     { if (m) memset(m->address, 0, sizeof(m->address)); }
+static void merchant_resetPhoneNumber(Merchant* m) { if (m) memset(m->phoneNumber, 0, sizeof(m->phoneNumber)); }
+static void merchant_resetPostalcode(Merchant* m)  { if (m) memset(m->postalCode, 0, sizeof(m->postalCode)); }
+static void merchant_setId(Merchant* m, char* v)          { if (m && v) { memset(m->id, 0, sizeof(m->id)); strncpy(m->id, v, MERCHANT_MAXIMUM_MERCHANT_ID_LENGTH); } }
+static char* merchant_getId(Merchant* m)                  { return m ? m->id : NULL; }
+static void merchant_setName(Merchant* m, char* v)        { if (m && v) { memset(m->name, 0, sizeof(m->name)); strncpy(m->name, v, MERCHANT_MAXIMUM_MERCHANT_NAME_LENGTH); } }
+static char* merchant_getName(Merchant* m)                { return m ? m->name : NULL; }
+static void merchant_setAddress(Merchant* m, char* v)     { if (m && v) { memset(m->address, 0, sizeof(m->address)); strncpy(m->address, v, MERCHANT_MAXIMUM_MERCHANT_ADDRESS_LENGTH); } }
+static char* merchant_getAddress(Merchant* m)             { return m ? m->address : NULL; }
+static void merchant_setPhoneNumber(Merchant* m, char* v) { if (m && v) { memset(m->phoneNumber, 0, sizeof(m->phoneNumber)); strncpy(m->phoneNumber, v, MERCHANT_MAXIMUM_MERCHANT_PHONE_NUMBER_LENGTH); } }
+static char* merchant_getPhoneNumber(Merchant* m)         { return m ? m->phoneNumber : NULL; }
+static void merchant_setPostalCode(Merchant* m, char* v)  { if (m && v) { memset(m->postalCode, 0, sizeof(m->postalCode)); strncpy(m->postalCode, v, MERCHANT_MAXIMUM_MERCHANT_POSTAL_CODE_LENGTH); } }
+static char* merchant_getPostalCode(Merchant* m)          { return m ? m->postalCode : NULL; }
+
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 void businessId_resetTerminalId(BusinessId* thisBusinessId) {
 	memset(thisBusinessId->terminalId, 0, sizeof(thisBusinessId->terminalId));
