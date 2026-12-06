@@ -84,8 +84,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\string\cstr.c" />
     <ClCompile Include="Src\hal\hal.c" />
     <ClCompile Include="Src\pal\pax\pal_pax.c" />
-    <ClCompile Include="Src\IntervalDateTime.c" />
-    <ClCompile Include="Src\Iso14443.c" />
+<ClCompile Include="Src\Iso14443.c" />
     <ClCompile Include="Src\Iso7816.c" />
     <ClCompile Include="Src\Iso8583Message.c" />
     <ClCompile Include="Src\Kahroba.c" />
@@ -121,7 +120,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\terminal\terminal_queue.c" />
     <ClCompile Include="Src\TerminalConfig.c" />
     <ClCompile Include="Src\Timer.c" />
-    <ClCompile Include="Src\Tlv.c" />
+    <ClCompile Include="Src\tlv\ber_tlv.c" />
     <ClCompile Include="Src\tms.c" />
     <ClCompile Include="Src\TmsCommunicationParameters.c" />
     <ClCompile Include="Src\Transaction.c" />
@@ -220,8 +219,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hps\hps_policy.h" />
     <ClInclude Include="Inc\IccReader.h" />
     <ClInclude Include="Inc\images.h" />
-    <ClInclude Include="Inc\IntervalDateTime.h" />
-    <ClInclude Include="Inc\Iso14443.h" />
+<ClInclude Include="Inc\Iso14443.h" />
     <ClInclude Include="Inc\Iso7816.h" />
     <ClInclude Include="Inc\Iso8583Message.h" />
     <ClInclude Include="Inc\iso8583\iso8583_engine.h" />
@@ -262,7 +260,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\TerminalConfig.h" />
     <ClInclude Include="Inc\time.h" />
     <ClInclude Include="Inc\Timer.h" />
-    <ClInclude Include="Inc\Tlv.h" />
+    <ClInclude Include="Inc\tlv\ber_tlv.h" />
     <ClInclude Include="Inc\tms.h" />
     <ClInclude Include="Inc\TmsCommunicationParameters.h" />
     <ClInclude Include="Inc\Transaction.h" />

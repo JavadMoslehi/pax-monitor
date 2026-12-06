@@ -23,24 +23,29 @@ enum {
     MENU_BATCH_IN_PAGE_FOR_MONITOR = 4,
 };
 
+
 typedef struct menu_s {
-    //-------------------------------------------------------------------
-    i18n_text_t i18n_title;
-    bool has_i18n_title;
-    app_Lang_t rendered_lang;
-    //-------------------------------------------------------------------
-    i18n_t i18n;
-    //-------------------------------------------------------------------
+    i18n_t          i18n;
     hps_cstr_field(title, MENU_TITLE_LENGTH);
     menu_action_fn_t action;
     menu_guard_fn_t  guard;
-
     int             selected_index;
     int             top_index;
-    //-------------------------------------------------------------------
     hps_vec_field(submenu, struct menu_s*, MENU_MAXIMUM_NUMBER_OF_SUB_MENU);
-    //-------------------------------------------------------------------
 } menu_t;
+typedef menu_t Menu;
+
+/* Menu Initializer Macros for Simplicity */
+#define MENU_I18N_INIT(fa_txt_, en_txt_)  { .fa = (fa_txt_), .en = (en_txt_) }
+#define MENU_INIT(fa_title_, en_title_, act_, grd_) \
+    { \
+        .i18n = MENU_I18N_INIT(fa_title_, en_title_), \
+        .action = (act_), \
+        .guard = (grd_), \
+        .selected_index = 0, \
+        .top_index = 0 \
+    }
+
 typedef menu_t Menu;
 
 

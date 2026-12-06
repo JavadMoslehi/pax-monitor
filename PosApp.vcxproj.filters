@@ -213,10 +213,7 @@
     <ClCompile Include="Src\pal\pax\pal_pax.c">
       <Filter>Source Files\pal\pax</Filter>
     </ClCompile>
-    <ClCompile Include="Src\IntervalDateTime.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Iso14443.c">
+<ClCompile Include="Src\Iso14443.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Iso7816.c">
@@ -309,7 +306,7 @@
     <ClCompile Include="Src\Timer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Tlv.c">
+    <ClCompile Include="Src\tlv\ber_tlv.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\tms.c">
@@ -596,10 +593,7 @@
     <ClInclude Include="Inc\images.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\IntervalDateTime.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Iso14443.h">
+<ClInclude Include="Inc\Iso14443.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Iso7816.h">
@@ -722,7 +716,7 @@
     <ClInclude Include="Inc\Timer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Tlv.h">
+    <ClInclude Include="Inc\tlv\ber_tlv.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\tms.h">

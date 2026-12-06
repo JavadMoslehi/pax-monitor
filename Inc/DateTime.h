@@ -305,4 +305,21 @@ static inline void dateTime_copyTime(DateTime *dst, const DateTime *const src) {
 }
 #endif
 
+
+typedef struct {
+    DateTime start;
+    DateTime end;
+} IntervalDateTime;
+
+static inline void intervalDateTime_setStart(IntervalDateTime *iv, short y, char m, char d, char h, char min, char s, char wd) {
+    if (!iv) return;
+    dateTime_setYear(&iv->start, y); dateTime_setMonth(&iv->start, m); dateTime_setDay(&iv->start, d);
+    dateTime_setHours(&iv->start, h); dateTime_setMinutes(&iv->start, min); dateTime_setSecond(&iv->start, s); dateTime_setWeekDay(&iv->start, wd);
+}
+static inline void intervalDateTime_setEnd(IntervalDateTime *iv, short y, char m, char d, char h, char min, char s, char wd) {
+    if (!iv) return;
+    dateTime_setYear(&iv->end, y); dateTime_setMonth(&iv->end, m); dateTime_setDay(&iv->end, d);
+    dateTime_setHours(&iv->end, h); dateTime_setMinutes(&iv->end, min); dateTime_setSecond(&iv->end, s); dateTime_setWeekDay(&iv->end, wd);
+}
+
 #endif /* _DATE_TIME_H */

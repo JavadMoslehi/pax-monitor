@@ -1317,26 +1317,18 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 //				char szTemp[20] = { 0 };
 //
 //				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
-//					oilType = GetNameOilTran(Tran_Gas_Info->oilType);
-//					if (Tran_Gas_Info->nGasSaleType == 1) {		//cylinder
-//						strcpy(szText, Tran_Gas_Info->nOil);
 //						strcat(szText, "\x20");
 //						strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 //						strcat(szText, "\x20\x20");
-//						sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 //						strcat(szText, szTemp);
 //						strcat(szText, "\x20");
 //						strcat(szText, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 //					}
-//					else if (Tran_Gas_Info->nGasSaleType == 2) {//Bulk
-//						strcpy(szText, Tran_Gas_Info->nOil);
 //						strcat(szText, "\x20");
 //						strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 //					}
 //				}
 //				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
-//					oilType = GetNameOilTran(Tran_Oil_Info->oilType);
-//					strcpy(szText, Tran_Oil_Info->nOil);
 //					strcat(szText, "\x20\x20");
 //					strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
 //				}
@@ -1646,26 +1638,18 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 				char szTemp[20] = { 0 };
 
 				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
-					oilType = GetNameOilTran(Tran_Gas_Info->oilType);
-					if (Tran_Gas_Info->nGasSaleType == 1) {		//cylinder
-						strcpy(szText, Tran_Gas_Info->nOil);
 						strcat(szText, "\x20");
 						strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 						strcat(szText, "\x20\x20");
-						sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 						strcat(szText, szTemp);
 						strcat(szText, "\x20");
 						strcat(szText, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 					}
-					else if (Tran_Gas_Info->nGasSaleType == 2) {//Bulk
-						strcpy(szText, Tran_Gas_Info->nOil);
 						strcat(szText, "\x20");
 						strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 					}
 				}
 				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
-					oilType = GetNameOilTran(Tran_Oil_Info->oilType);
-					strcpy(szText, Tran_Oil_Info->nOil);
 					strcat(szText, "\x20\x20");
 					strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
 				}
@@ -2011,26 +1995,18 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 				char szTemp[20] = { 0 };
 
 				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
-					oilType = GetNameOilTran(Tran_Gas_Info->oilType);
-					if (Tran_Gas_Info->nGasSaleType == 1) {		//cylinder
-						strcpy(szText, Tran_Gas_Info->nOil);
 						strcat(szText, "\x20");
 						strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 						strcat(szText, "\x20\x20");
-						sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 						strcat(szText, szTemp);
 						strcat(szText, "\x20");
 						strcat(szText, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 					}
-					else if (Tran_Gas_Info->nGasSaleType == 2) {//Bulk
-						strcpy(szText, Tran_Gas_Info->nOil);
 						strcat(szText, "\x20");
 						strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 					}
 				}
 				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
-					oilType = GetNameOilTran(Tran_Oil_Info->oilType);
-					strcpy(szText, Tran_Oil_Info->nOil);
 					strcat(szText, "\x20\x20");
 					strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
 				}
@@ -2692,27 +2668,18 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 			char szText[128] = { 0 };
 			char szTemp[20] = { 0 };
 
-			if (Tran_Gas_Info->nGasSaleType != 0) {//Gas 
-				oilType = GetNameOilTran(Tran_Gas_Info->oilType);
-				if (Tran_Gas_Info->nGasSaleType == 1) {//cylinder
-					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 					strcat(szText, "\x20\x20");
-					sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 					strcat(szText, szTemp);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 				}
-				else if (Tran_Gas_Info->nGasSaleType == 2) {//Bulk
-					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 				}
 			}
 			else {//Oil			
-				oilType = GetNameOilTran(Tran_Oil_Info->oilType);
-				strcpy(szText, Tran_Oil_Info->nOil);
 				strcat(szText, "\x20");
 				strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
 			}
@@ -2880,27 +2847,18 @@ bool printform_PrintBalance(Transaction* pTranInfo) {
 			char szText[128] = { 0 };
 			char szTemp[20] = { 0 };
 
-			if (Tran_Gas_Info->nGasSaleType != 0) {//Gas 
-				oilType = GetNameOilTran(Tran_Gas_Info->oilType);
-				if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_SILADR) {//cylinder
-					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 					strcat(szText, "\x20\x20");
-					sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 					strcat(szText, szTemp);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 				}
-				else if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_BULK) {//Bulk
-					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 				}
 			}
 			else {//Oil			
-				oilType = GetNameOilTran(Tran_Oil_Info->oilType);
-				strcpy(szText, Tran_Oil_Info->nOil);
 				strcat(szText, "\x20");
 				strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
 			}
@@ -3944,13 +3902,11 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 		char szTemp[20] = { 0 };
 
 		if (transaction->cIsoMsgType == isoSale) {//Gas 
-			oilType = GetNameOilTran(atoi(transaction->szPeymentCount));
 			if (atoi(transaction->billId) == 1) {//cylinder
 				strcpy(szText, transaction->saleId);
 				strcat(szText, "\x20");
 				strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 				strcat(szText, "\x20\x20");
-				//sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 				//strcat(szText, szTemp);
 				strcat(szText, transaction->payId);
 				strcat(szText, "\x20");
@@ -3963,7 +3919,6 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 			}
 		}
 		else if (transaction->cIsoMsgType == isoSale) {//Oil
-			oilType = GetNameOilTran(atoi(transaction->szPeymentCount));
 			strcpy(szText, transaction->saleId);
 			strcat(szText, "\x20\x20");
 			strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
@@ -4323,13 +4278,11 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 			char szTemp[20] = { 0 };
 
 			if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
-				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				if (atoi(pTranInfo->billId) == 1) {	//cylinder
 					strcpy(szText, pTranInfo->saleId);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 					strcat(szText, "\x20\x20");
-					//sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 					//strcat(szText, szTemp);
 					strcat(szText, pTranInfo->payId);
 					strcat(szText, "\x20");
@@ -4342,7 +4295,6 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 				}
 			}
 			else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
-				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				strcpy(szText, pTranInfo->saleId);
 				strcat(szText, "\x20\x20");
 				strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
@@ -4471,13 +4423,11 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 			char szTemp[20] = { 0 };
 
 			if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
-				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				if (atoi(pTranInfo->billId) == 1) {	//cylinder
 					strcpy(szText, pTranInfo->saleId);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 					strcat(szText, "\x20\x20");
-					//sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 					//strcat(szText, szTemp);
 					strcat(szText, pTranInfo->payId);
 					strcat(szText, "\x20");
@@ -4490,7 +4440,6 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 				}
 			}
 			else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
-				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				strcpy(szText, pTranInfo->saleId);
 				strcat(szText, "\x20\x20");
 				strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));

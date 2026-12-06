@@ -1107,13 +1107,7 @@ bool ui_GetVolum(char* pVolum, int in_Type) {
 
 	keyboard_clearBuffer();
 	screen_clear();
-	if (in_Type == TYPE_GAS) {
-		if (Tran_Gas_Info->nGasSaleType == 1)//silandri
-			szTitle = TR("تعداد سیلندر را وارد کنید", "Enter Cylinder Count");
-		else if (Tran_Gas_Info->nGasSaleType == 2)//balki
-			szTitle = TR("وزن(کیلوگرم) را وارد کنید", "Enter Weight (kg)");
-	}
-	else {
+	{
 		szTitle = TR("مقدار را وارد کنید", "Enter Volume");
 	}
 	switch (screen_isColor()) {
@@ -4781,37 +4775,27 @@ bool ui_ShowBalance(const Transaction* transaction) {
 			char szText[128] = { 0 };
 			char szTemp[20] = { 0 };
 
-			if (Tran_Gas_Info->nGasSaleType != 0) {//Gas 
-				oilType = GetNameOilTran(Tran_Gas_Info->oilType);
-				if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_SILADR) { //cylinder
 					LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 14");
-					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرمی", "Silandr"));
 					strcat(szText, "\x20\x20");
-					sprintf(szTemp, "%d", Tran_Gas_Info->nGasSlandrKG);
 					strcat(szText, szTemp);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 				}
-				else if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_BULK) {//Bulk
 					LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 15");
-					strcpy(szText, Tran_Gas_Info->nOil);
 					strcat(szText, "\x20");
 					strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 				}
 			}
 			else {//Oil
 				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 16");
-				oilType = GetNameOilTran(Tran_Oil_Info->oilType);
-				strcpy(szText, Tran_Oil_Info->nOil);
 				strcat(szText, "\x20");
 				strcat(szText, TR_CP1256("مرجع خرید سوخت", "Liter"));
 			}
 			strcat(szText, "\x20\x20");
 			strcat(szText, fontManagement_utf8ToPaxPSRing(oilType));
 
-			if (Tran_Gas_Info->oilType == OILTYPE_FAMLIQGAS && Tran_Gas_Info->nGasSaleType == 1) {//too large for one line
 				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 17");
 				screen_showStringOnCenter(1, szText); //not suitable for  DEVICE_MODEL_S90_MONO DEVICE_MODEL_S80_MONO and DEVICE_MODEL_OTHERS
 			}

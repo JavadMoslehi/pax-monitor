@@ -1,4 +1,4 @@
-#ifndef HPS_LANGUAGE_H
+﻿#ifndef HPS_LANGUAGE_H
 #define HPS_LANGUAGE_H
 
 /*
@@ -62,7 +62,7 @@ const char *lang_pick(const char *fa_utf8, const char *en_utf8);
 typedef struct i18n_s {
     i18n_text_t text;
     bool has_text;
-    app_Lang_t rendered_lang;
+    app_Lang_t ;
 } i18n_t;
 
 #ifdef __cplusplus

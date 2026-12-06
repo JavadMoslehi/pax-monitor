@@ -534,7 +534,6 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 		break;
 	}
 
-	//cust_GenerateAndSetRRNForTransaction(&tran_info);//tran_GenerateAndSetRRN(&Tran_Gas_Info);
 
 	if (!terminalConfig_printHasCondition(&transaction)) {
 		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);

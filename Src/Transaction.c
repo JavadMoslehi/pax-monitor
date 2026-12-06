@@ -1,9 +1,6 @@
 ﻿#include "../Inc/Transaction.h"
 #include "pal/pal_system.h"
 
-Transaction_QR_Info  *Tran_QR_Info = NULL;
-TRANSACTION_OIL_INFO *Tran_Oil_Info = NULL;
-TRANSACTION_GAS_INFO *Tran_Gas_Info = NULL;
 //==================================================================================================
 int transaction_reset(Transaction* thisTransaction) {
 	if (thisTransaction == NULL) {
@@ -1620,45 +1617,7 @@ int common_GetResValue(int nProcessCode) {
 		return TR("را بکشید", "TR("منو", "Menu")"); //for next use
 	}
 }
-int GetNameOilTran(int Type) {
-	int oilType;
-	char szText[32] = { 0 };
-	//DEBUG("type3");
-	//DEBUGDWORD(Tran_Oil_Info->oilType);
-	switch (Type)	{
-	case OILTYPE_GASOLINE:
-		oilType = TR("حجم سوخت(لیتر):", "Gasoline");
-		break;
-	case OILTYPE_WHITEOIL:
-		oilType = TR("بنزین", "Kerosene");
-		break;
-	case OILTYPE_FAMWHITEOIL:
-		oilType = TR("نفت سفید", "Famwhiteoil");
-		break;
-	case OILTYPE_FUELOIL:
-		oilType = TR("نفت سفید خانوار", "Fuel Oil");
-		break;
-	case OILTYPE_GASOIL:
-		oilType = TR("بالکی", "Gasoil");
-		break;
-	case OILTYPE_LIQGAS:
-		oilType = TR("نفت کوره", "Liquefied Gas");
-		break;
-	case OILTYPE_FAMLIQGAS:
-		oilType = TR("گاز مایع", "Famliqgas");
-		break;
-	case OIL_TYPE_NON_SUBSIDIZED_LIQUEFIED_GAS:
-		oilType = TR("عدم تعریف کد پایانه یا کد فروشندگی", "Non Subsidized Liquefied Gas");
-		break;
-	case OIL_TYPE_AUTOMATIVE_LIQUID_GAS:
-		oilType = TR("گاز مایع غیر یارانه ای", "Automobile Liquid Gas");
-		break;
-	default:
-		oilType = TR("سیمکارت فعال راعوض کنید", "Unknown Issuer");
-		break;
-	}
-	return oilType;
-}
+
 int common_GenerateRandomNumber(int floor, int ceil, DateTime transactionDateTime) {
 	int systemTime = (int)(transactionDateTime.year + transactionDateTime.month + transactionDateTime.day + transactionDateTime.hour + transactionDateTime.minutes + transactionDateTime.seconds);
 	srand((unsigned int)systemTime);

@@ -24,17 +24,6 @@
 #define TYPE_GAS 2
 #define _DEF_MERCH_ID   "222490000460"
 
-typedef struct {
-    char terminalId[8 + 1];
-    char amount[12 + 1];
-    char traceNumber[6 + 1];
-    char referenceNumber[12 + 1];
-    char pan[16 + 1];
-    char dateTime[14 + 1];
-    char paymentType[1 + 1];
-} QrRecords;
-
-
 typedef enum {
     OPERATOR_INVALID,
     OPERATOR_MTN,
@@ -128,52 +117,5 @@ typedef struct {
     int           piccStatus;
     char          posId[12 + 1];
 } Transaction;
-
-typedef struct {
-    char QR_MobileNumber1[MAXIMUM_NUMBER_OF_MOBILE_NUMBER + 1];
-    char QR_MobileNumber2[MAXIMUM_NUMBER_OF_MOBILE_NUMBER + 1];
-    char QR_InvoiceNumber[16 + 1];
-    char _F48[1024];
-    char _F61[256];
-} Transaction_QR_Info;
-
-
-typedef struct {
-    int status;
-    int currentTurn;
-    int printingTurnStatus;
-} TurningRatings;
-
-typedef struct TRANSACTION_OIL_INFO {
-    int  oilType;
-    char nOil[12 + 1];
-    char szOilRrn[12 + 1];
-    char _F48[1024];
-} TRANSACTION_OIL_INFO;
-
-typedef struct TRANSACTION_GAS_INFO {
-    int  oilType;
-    char nOil[12 + 1];
-    char szOilRrn[12 + 1];
-    int  nGasSaleType;
-    int  nGas_Movaze_Id;
-    int  nGasSlandrId;
-    int  nGasSlandrKG;
-    char nGasSlandrAmount[13];
-} TRANSACTION_GAS_INFO;
-
-struct TRANSACTION_QR_LAST_FILE {
-    char InvoiceNumber[16 + 1];
-};
-
-struct TransactionDetail {
-    int           ProcessCode;
-    int           Count;
-    unsigned long nAmount;
-};
-
-extern Transaction_QR_Info  *Tran_QR_Info;
-extern TRANSACTION_OIL_INFO *Tran_Oil_Info;
-extern TRANSACTION_GAS_INFO *Tran_Gas_Info;
 
 #endif /* _TRANSACTION_TYPES_H */

@@ -90,12 +90,11 @@ $(LOCOBJ)\pal_pax_ssl.o \
 $(LOCOBJ)\Lcd.o \
 $(LOCOBJ)\Coordinate.o \
             $(LOCOBJ)\ResponseApdu.o \
-$(LOCOBJ)\Tlv.o \
+$(LOCOBJ)\ber_tlv.o \
             $(LOCOBJ)\Emv.o \
             $(LOCOBJ)\Battery.o \
             $(LOCOBJ)\RgbColor.o \
-$(LOCOBJ)\IntervalDateTime.o \
-            $(LOCOBJ)\Debug.o \
+$(LOCOBJ)\Debug.o \
             $(LOCOBJ)\TmsCommunicationParameters.o \
             $(LOCOBJ)\hps_bcd.o \
             $(LOCOBJ)\hps_containers.o \
@@ -225,16 +224,14 @@ $(LOCOBJ)\Coordinate.o: ".\Src\Coordinate.c"
         $(GCC) ".\Src\Coordinate.c" -o "$(LOCOBJ)\Coordinate.o"
 $(LOCOBJ)\ResponseApdu.o: ".\Src\ResponseApdu.c"
         $(GCC) ".\Src\ResponseApdu.c" -o "$(LOCOBJ)\ResponseApdu.o"
-$(LOCOBJ)\Tlv.o: ".\Src\Tlv.c"
-        $(GCC) ".\Src\Tlv.c" -o "$(LOCOBJ)\Tlv.o"
+$(LOCOBJ)\ber_tlv.o: ".\Src\tlv\ber_tlv.c"
+        $(GCC) ".\Src\tlv\ber_tlv.c" -o "$(LOCOBJ)\ber_tlv.o"
 $(LOCOBJ)\Emv.o: ".\Src\Emv.c"
         $(GCC) ".\Src\Emv.c" -o "$(LOCOBJ)\Emv.o"
 $(LOCOBJ)\Battery.o: ".\Src\Battery.c"
         $(GCC) ".\Src\Battery.c" -o "$(LOCOBJ)\Battery.o"
 $(LOCOBJ)\RgbColor.o: ".\Src\RgbColor.c"
         $(GCC) ".\Src\RgbColor.c" -o "$(LOCOBJ)\RgbColor.o"
-$(LOCOBJ)\IntervalDateTime.o: ".\Src\IntervalDateTime.c"
-        $(GCC) ".\Src\IntervalDateTime.c" -o "$(LOCOBJ)\IntervalDateTime.o"
 $(LOCOBJ)\Debug.o: ".\Src\Debug.c"
         $(GCC) ".\Src\Debug.c" -o "$(LOCOBJ)\Debug.o"
 $(LOCOBJ)\TmsCommunicationParameters.o: ".\Src\TmsCommunicationParameters.c"

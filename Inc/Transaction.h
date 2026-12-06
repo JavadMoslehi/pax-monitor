@@ -109,7 +109,6 @@ bool common_CheckBillID_new(char* Bbuffer);
 bool common_CheckBillAmount_new(char* bufferID, char* bufferAmount);
 bool common_CheckNationalCode(const char* p);
 int common_GetResValue(int nProcessCode);
-int GetNameOilTran(int Type);
 int common_GenerateRandomNumber(int floor, int ceil, DateTime transactionDateTime);
 
 
