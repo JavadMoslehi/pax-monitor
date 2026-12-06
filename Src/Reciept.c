@@ -17,15 +17,11 @@ void reciept_paper_printSignalStrength() {
 	unsigned char signal = 5;
 	//int wifiSignal;
 	char Result[64];
-
 	strcpy(Result, TR_CP1256("شارژ باتری تکمیل است", "Connection Strength"));
-	switch (terminalConfig_getConnectionType())
-	{
+	switch (terminalConfig_getConnectionType())	{
 	case CONNECTION_TYPE_GPRS:
-
 		WlGetSignal(&signal);
-		switch (signal)
-		{
+		switch (signal)		{
 		case 0x00:
 			strcat(Result, "5");
 			printer_PrintLine(Result, 'C');
@@ -82,15 +78,14 @@ void reciept_paper_printSignalStrength() {
 
 
 }
-void reciept_paper_printBatteryStatus(void){
+void reciept_paper_printBatteryStatus(void) {
 
 	char BatteryLevel[64];
 	unsigned char batteryStatus;
 
 	strcpy(BatteryLevel, TR_CP1256("تست کارت غیر تماسی: ", "Battery Level"));
 	batteryStatus = pal_system_battery_level();
-	switch (batteryStatus)
-	{
+	switch (batteryStatus) {
 	case 0:
 		strcat(BatteryLevel, TR_CP1256("دستگاه فاقدپیکربندی است", "Err1 Low Battery"));
 		strcat(BatteryLevel, TR_CP1256("باتری پایانه ", "Err1 Low Battery"));
@@ -120,8 +115,6 @@ void reciept_paper_printBatteryStatus(void){
 	default:
 		break;
 	}
-
-
 }
 void reciept_paper_printConnectionType(void) {
 	char conectionType[128];

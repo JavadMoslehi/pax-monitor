@@ -71,22 +71,24 @@ typedef struct transaction_record_s {
     int32_t        comm_error;
     int16_t        shift_id;
     bool           reversed;
+    
+    
+    hps_cstr_field(terminal_id, TX_REC_TERMINAL_ID_LEN);
+    hps_cstr_field(merchant_id, TX_REC_MERCHANT_ID_LEN);
+    hps_cstr_field(masked_pan, TX_REC_MASKED_PAN_LEN);
 
-    char           terminal_id[TX_REC_TERMINAL_ID_LEN + 1];
-    char           merchant_id[TX_REC_MERCHANT_ID_LEN + 1];
-    char           masked_pan[TX_REC_MASKED_PAN_LEN + 1];
+    hps_cstr_field(amount, TX_REC_AMOUNT_LEN);
+    hps_cstr_field(balance, TX_REC_BALANCE_LEN);
 
-    char           amount[TX_REC_AMOUNT_LEN + 1];
-    char           balance[TX_REC_BALANCE_LEN + 1];
+    hps_cstr_field(rrn, TX_REC_RRN_LEN);
+    hps_cstr_field(auth_code, TX_REC_AUTH_CODE_LEN);
+    hps_cstr_field(response_code, TX_REC_RESPONSE_CODE_LEN);
 
-    char           rrn[TX_REC_RRN_LEN + 1];
-    char           auth_code[TX_REC_AUTH_CODE_LEN + 1];
-    char           response_code[TX_REC_RESPONSE_CODE_LEN + 1];
 
-    char           bill_id[TX_REC_BILL_ID_LEN + 1];
-    char           pay_id[TX_REC_PAY_ID_LEN + 1];
-    char           sale_id[TX_REC_SALE_ID_LEN + 1];
-    char           voucher_serial[TX_REC_VOUCHER_SERIAL_LEN + 1];
+    hps_cstr_field(bill_id, TX_REC_BILL_ID_LEN);
+    hps_cstr_field(pay_id, TX_REC_PAY_ID_LEN);
+    hps_cstr_field(sale_id, TX_REC_SALE_ID_LEN);
+    hps_cstr_field(voucher_serial, TX_REC_VOUCHER_SERIAL_LEN);
 
     hps_datetime_t gregorian_dt;
     hps_datetime_t solar_dt;

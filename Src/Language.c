@@ -75,9 +75,13 @@ const char *lang_resolve(const i18n_text_t *item) {
 
 const char *lang_pick(const char *fa_utf8, const char *en_utf8) {
     if (g_current_lang == LANG_EN) {
-        if (en_utf8 && en_utf8[0] != '\0') return en_utf8;
-        return fa_utf8 ? fa_utf8 : "";
+        if (en_utf8 && en_utf8[0] != '\0') {
+            return en_utf8;
+        }
+        return fa_utf8 ? fa_utf8 : "" ;
     }
-    if (fa_utf8 && fa_utf8[0] != '\0') return fa_utf8;
+    if (fa_utf8 && fa_utf8[0] != '\0') {
+        return fa_utf8;
+    }
     return en_utf8 ? en_utf8 : "";
 }
