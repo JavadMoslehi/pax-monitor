@@ -1,4 +1,4 @@
-#include "../Inc/Common.h"
+﻿#include "../Inc/Common.h"
 #include "../Inc/Reciept.h"
 #include "pal/pal_system.h"
 #include "pal/pal_keyboard.h"
@@ -394,7 +394,7 @@ void printform_PrintCurrentDateTime(void) {
 }
 void printform_PrintLineResource(const char* szTextUtf8, char Align) {
 	char cpBuf[128] = { 0 };
-	if (!szTextUtf8 || szTextUtf8[0] == ' ') return;
+	if (!szTextUtf8 || szTextUtf8[0] == '') return;
 	fontManagement_utf8ToPaxPS(szTextUtf8, cpBuf, sizeof(cpBuf));
 	printer_PrintLine(cpBuf, Align);
 }
@@ -410,8 +410,8 @@ void printform_PrintField2(const char* szFieldNameUtf8, char *szData) {
     int nFieldNameLength, nDataLength;
     char cpField[96] = { 0 };
     const char *szFieldName = "";
-    char cColon = (szFieldNameUtf8 == NULL || szFieldNameUtf8[0] == ' ') ? ' ' : ':';
-    if (szFieldNameUtf8 && szFieldNameUtf8[0] != ' ') { fontManagement_utf8ToPaxPS(szFieldNameUtf8, cpField, sizeof(cpField)); szFieldName = cpField; }
+    char cColon = (szFieldNameUtf8 == NULL || szFieldNameUtf8[0] == '') ? ' ' : ':';
+    if (szFieldNameUtf8 && szFieldNameUtf8[0] != '') { fontManagement_utf8ToPaxPS(szFieldNameUtf8, cpField, sizeof(cpField)); szFieldName = cpField; }
     nFieldNameLength = strlen(szFieldName);
 	nDataLength = strlen(szData);
     if ((nFieldNameLength + nDataLength + 1) > printer_getLengthWidth()) {

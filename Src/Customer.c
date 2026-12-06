@@ -1,4 +1,4 @@
-#include "../Inc/Customer.h"
+﻿#include "../Inc/Customer.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_magcard.h"

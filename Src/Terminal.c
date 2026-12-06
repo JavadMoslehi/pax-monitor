@@ -1,4 +1,4 @@
-#include "../Inc/Terminal.h"
+﻿#include "../Inc/Terminal.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
 #include "hps/hps_mempool.h"

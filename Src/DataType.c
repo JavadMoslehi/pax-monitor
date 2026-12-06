@@ -1,4 +1,4 @@
-#include "../Inc/DataType.h"
+ï»¿#include "../Inc/DataType.h"
 #include "hps/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(datatype_buf_pool, 512u, 8u)
 #include"../Inc/Debug.h"
@@ -3467,13 +3467,13 @@ int string_findIndexOfFirstSubCharacter(char* thisString, char subCharacter) {
 //=================================================================================================================================
 //=========================================================================================================================================
 bool string_isEmpty(const char* const thisString) {
-	if (thisString == NULL) {  //(thisString == NULL) checks if the pointer is a null pointer (for ensuring it’s a valid pointer to continue).
+	if (thisString == NULL) {  //(thisString == NULL) checks if the pointer is a null pointer (for ensuring itâ€™s a valid pointer to continue).
 		return true;           // string is null, in other word string is not valid pointer and it should not continue because program has unknown behavior, potentially crash
 	}
 	if (*thisString == '\0') {  //(*thisString == '\0') checks if the first character is the null-terminator (an empty string would start with a '\0').
 		return true;            // The string has content
 	}
-	// If you’re checking for a non-empty string, it’s important to check for NULL first because dereferencing a NULL pointer (which would happen in the *p check) would lead to undefined behavior, potentially crashing your program.
+	// If youâ€™re checking for a non-empty string, itâ€™s important to check for NULL first because dereferencing a NULL pointer (which would happen in the *p check) would lead to undefined behavior, potentially crashing your program.
 	return false;  // The string is not empty or not NULL
 }
 //=========================================================================================================================================

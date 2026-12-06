@@ -1,4 +1,4 @@
-/****************************************************************************
+ï»¿/****************************************************************************
  Name        : zoombmp.h
  Author      : daichong
  Copyright   : PAX Computer Technology(Shenzhen) CO., LTD
@@ -53,75 +53,75 @@ extern "C" {
 
 /************************************************************** functions declaration ****************************************************/
 /*****************************************************************************************************************************************
-*º¯ÊıÃû³Æ£º BMPZoom(const char *pszSrcBmp, float fxZoomRatio, float fyZoomRatio, const char* pszDstBmp)
-*º¯Êı²ÎÊı£º 
-			Param[in]: const char * pszSrcBmp   Ô´bmpÍ¼ÏñµÄÂ·¾¶ºÍÃû³Æ
-					   float fxZoomRatio      Ë®Æ½·½ÏòËõ·Å±ÈÀı
-					   float fyZoomRatio      ÊúÖ±·½ÏòËõ·Å±ÈÀı
-			Param[out]:const char * pszDstBmp   ´æ·ÅÄ¿µÄbmpÍ¼ÏñµÄÂ·¾¶ºÍÃû³Æ
+*Ø›Â¯Øªâ€Ø£Ã»Â³Ø¦Â£Ø› BMPZoom(const char *pszSrcBmp, float fxZoomRatio, float fyZoomRatio, const char* pszDstBmp)
+*Ø›Â¯Øªâ€Â²Ø®Øªâ€Â£Ø› 
+			Param[in]: const char * pszSrcBmp   Ø´Â´bmpØ­Â¼Ø¯ÙŒÂµØ¤Ø¢Â·Â¾Â¶Ø›Ø­Ø£Ã»Â³Ø¦
+					   float fxZoomRatio      Ø«Â®Ø¦Â½Â·Â½Ø¯ÙØ«ÙÂ·Ø¥Â±Ø¨Ûâ€
+					   float fyZoomRatio      ØªÙ’Ø¶Â±Â·Â½Ø¯ÙØ«ÙÂ·Ø¥Â±Ø¨Ûâ€
+			Param[out]:const char * pszDstBmp   Â´ÙˆÂ·Ø¥Ø¤ØŸÂµØ¤bmpØ­Â¼Ø¯ÙŒÂµØ¤Ø¢Â·Â¾Â¶Ø›Ø­Ø£Ã»Â³Ø¦
 			
-*º¯Êı·µ»ØÖµ:0Îª³É¹¦ <0 Ê§°Ü
-*º¯ÊıÃèÊö£º ´«ÈëÍ¼Æ¬±ä»¯±ÈÀıÏµÊı²ÎÊıFXZOOMRATIOºÍFYZOOMRATIO ÊµÏÖÍ¼Æ¬·Å´óËõĞ¡
+*Ø›Â¯Øªâ€Â·ÂµÂ»Ø·Ø¶Âµ:0Ø®Ú¾Â³Ø©Â¹Â¦ <0 ØªÂ§Â°Ù€
+*Ø›Â¯Øªâ€Ø£Ã¨ØªÙÂ£Ø› Â´Â«Ø¨Ã«Ø­Â¼Ø¦Â¬Â±Ù†Â»Â¯Â±Ø¨Ûâ€Ø¯ÂµØªâ€Â²Ø®Øªâ€FXZOOMRATIOØ›Ø­FYZOOMRATIO ØªÂµØ¯Ø¶Ø­Â¼Ø¦Â¬Â·Ø¥Â´ÙØ«ÙØ°ØŒ
 *
 *****************************************************************************************************************************************/
 int BMPZoom(const char *pszSrcBmp, float fxZoomRatio, float fyZoomRatio, const char* pszDstBmp);
 
 /*****************************************************************************************************************************************
-*º¯ÊıÃû³Æ£º BMPZoomInt(const char *pszSrcBmp, int iXZoomRatio, int iYZoomRatio, const char* pszDstBmp)
-*º¯Êı²ÎÊı£º 
-			Param[in]: const char * pszSrcBmp   Ô´bmpÍ¼ÏñµÄÂ·¾¶ºÍÃû³Æ
-					   int iXZoomRatio      	Ë®Æ½·½ÏòËõ·Å±ÈÀı*1000
-					   int iYZoomRatio      	ÊúÖ±·½ÏòËõ·Å±ÈÀı*1000
-			Param[out]:const char * pszDstBmp   ´æ·ÅÄ¿µÄbmpÍ¼ÏñµÄÂ·¾¶ºÍÃû³Æ
+*Ø›Â¯Øªâ€Ø£Ã»Â³Ø¦Â£Ø› BMPZoomInt(const char *pszSrcBmp, int iXZoomRatio, int iYZoomRatio, const char* pszDstBmp)
+*Ø›Â¯Øªâ€Â²Ø®Øªâ€Â£Ø› 
+			Param[in]: const char * pszSrcBmp   Ø´Â´bmpØ­Â¼Ø¯ÙŒÂµØ¤Ø¢Â·Â¾Â¶Ø›Ø­Ø£Ã»Â³Ø¦
+					   int iXZoomRatio      	Ø«Â®Ø¦Â½Â·Â½Ø¯ÙØ«ÙÂ·Ø¥Â±Ø¨Ûâ€*1000
+					   int iYZoomRatio      	ØªÙ’Ø¶Â±Â·Â½Ø¯ÙØ«ÙÂ·Ø¥Â±Ø¨Ûâ€*1000
+			Param[out]:const char * pszDstBmp   Â´ÙˆÂ·Ø¥Ø¤ØŸÂµØ¤bmpØ­Â¼Ø¯ÙŒÂµØ¤Ø¢Â·Â¾Â¶Ø›Ø­Ø£Ã»Â³Ø¦
 			
-*º¯Êı·µ»ØÖµ:0Îª³É¹¦ <0 Ê§°Ü
-*º¯ÊıÃèÊö£º ´«ÈëÍ¼Æ¬±ä»¯±ÈÀıÏµÊı²ÎÊıFXZOOMRATIOºÍFYZOOMRATIO ÊµÏÖÍ¼Æ¬·Å´óËõĞ¡
-* MonitorÏµÍ³¶ÔfloatÖ§³Ö²»Ì«ºÃ£¬°ÑËõ·Å±ÈÀı·Å´ó1000±¶¸ÄÎªÕûĞÍ×÷Îª²ÎÊı£¬Ö÷ÒªÊÇÕë¶ÔMonitorÏµÍ³
+*Ø›Â¯Øªâ€Â·ÂµÂ»Ø·Ø¶Âµ:0Ø®Ú¾Â³Ø©Â¹Â¦ <0 ØªÂ§Â°Ù€
+*Ø›Â¯Øªâ€Ø£Ã¨ØªÙÂ£Ø› Â´Â«Ø¨Ã«Ø­Â¼Ø¦Â¬Â±Ù†Â»Â¯Â±Ø¨Ûâ€Ø¯ÂµØªâ€Â²Ø®Øªâ€FXZOOMRATIOØ›Ø­FYZOOMRATIO ØªÂµØ¯Ø¶Ø­Â¼Ø¦Â¬Â·Ø¥Â´ÙØ«ÙØ°ØŒ
+* MonitorØ¯ÂµØ­Â³Â¶Ø´floatØ¶Â§Â³Ø¶Â²Â»Ø¬Â«Ø›Ø£Â£Â¬Â°Ø±Ø«ÙÂ·Ø¥Â±Ø¨Ûâ€Â·Ø¥Â´Ù1000Â±Â¶Â¸Ø¤Ø®Ú¾ØµÃ»Ø°Ø­Ã—Ã·Ø®Ú¾Â²Ø®Øªâ€Â£Â¬Ø¶Ã·Ø²Ú¾ØªØ§ØµÃ«Â¶Ø´MonitorØ¯ÂµØ­Â³
 *****************************************************************************************************************************************/
 int BMPZoomInt(const char *pszSrcBmp, int iXZoomRatio, int iYZoomRatio, const char* pszDstBmp);
 
 
 
 /******************************************************************************************************************
-*º¯ÊıÃû³Æ£º BMPIntercept(const char *pszSrcBmp, long lxReserved, long lyReserved, const char* pszDstBmp)
-*º¯Êı²ÎÊı£º 
-			Param[in]: const char* pszSrcBmp  Ô´bmpÍ¼ÏñµÄÂ·¾¶ºÍÃû³Æ
-					   long lxReserved        ½ØÈ¡bmpºóË®Æ½·½ÏòÔ¤Áô¿Õ°×´óĞ¡,×î´ó1024
-					   long lyReserved		  ½ØÈ¡bmpºóÊúÖ±·½ÏòÔ¤Áô¿Õ°×´óĞ¡,×î´ó1024
-			Param[out]:const char* pszDstBmp  ´æ·ÅÄ¿µÄbmpÍ¼ÏñµÄÂ·¾¶ºÍÃû³Æ
-*º¯Êı·µ»ØÖµ:0Îª³É¹¦ <0 Ê§°Ü
-*º¯ÊıÃèÊö£º ´«ÈëÍ¼Æ¬,ÊµÏÖÍ¼Æ¬µÄ½ØÈ¡£¬±£ÁôÓĞÍ¼Ïñ²¿·ÖÓëÔ¤Áô¿Õ°×²¿·Ö
+*Ø›Â¯Øªâ€Ø£Ã»Â³Ø¦Â£Ø› BMPIntercept(const char *pszSrcBmp, long lxReserved, long lyReserved, const char* pszDstBmp)
+*Ø›Â¯Øªâ€Â²Ø®Øªâ€Â£Ø› 
+			Param[in]: const char* pszSrcBmp  Ø´Â´bmpØ­Â¼Ø¯ÙŒÂµØ¤Ø¢Â·Â¾Â¶Ø›Ø­Ø£Ã»Â³Ø¦
+					   long lxReserved        Â½Ø·Ø¨ØŒbmpØ›ÙØ«Â®Ø¦Â½Â·Â½Ø¯ÙØ´Â¤Ø¡Ã´ØŸØµÂ°Ã—Â´ÙØ°ØŒ,Ã—Ã®Â´Ù1024
+					   long lyReserved		  Â½Ø·Ø¨ØŒbmpØ›ÙØªÙ’Ø¶Â±Â·Â½Ø¯ÙØ´Â¤Ø¡Ã´ØŸØµÂ°Ã—Â´ÙØ°ØŒ,Ã—Ã®Â´Ù1024
+			Param[out]:const char* pszDstBmp  Â´ÙˆÂ·Ø¥Ø¤ØŸÂµØ¤bmpØ­Â¼Ø¯ÙŒÂµØ¤Ø¢Â·Â¾Â¶Ø›Ø­Ø£Ã»Â³Ø¦
+*Ø›Â¯Øªâ€Â·ÂµÂ»Ø·Ø¶Âµ:0Ø®Ú¾Â³Ø©Â¹Â¦ <0 ØªÂ§Â°Ù€
+*Ø›Â¯Øªâ€Ø£Ã¨ØªÙÂ£Ø› Â´Â«Ø¨Ã«Ø­Â¼Ø¦Â¬,ØªÂµØ¯Ø¶Ø­Â¼Ø¦Â¬ÂµØ¤Â½Ø·Ø¨ØŒÂ£Â¬Â±Â£Ø¡Ã´Ø³Ø°Ø­Â¼Ø¯ÙŒÂ²ØŸÂ·Ø¶Ø³Ã«Ø´Â¤Ø¡Ã´ØŸØµÂ°Ã—Â²ØŸÂ·Ø¶
 *
 *****************************************************************************************************************/
 int BMPIntercept(const char *pszSrcBmp, unsigned long lxReserved, unsigned long lyReserved, const char* pszDstBmp);
 
 
 /**************************************************************************************************
-Ô­ĞÍ: int BMPMerge(char *pszBackgroundBmp, char *pszForegroundBmp, char *pszDstBmp, int iXOffset, int iYOffset)
-¹¦ÄÜ: Á½¸öBMPÎÄ¼şºÏ²¢ÔÚÒ»Æğ£¬±³¾°É«BMPÎÄ¼şÔÚµ×²ã£¬Ç°¾°É«BMPÎÄ¼şÔÚÉÏ²ã
-Èë²Î: pszBackgroundBmp--×÷Îª±³¾°É«µÄBMPÎÄ¼şÃû
-      pszForegroundBmp--×÷ÎªÇ°¾°É«µÄBMPÎÄ¼şÃû
-	  pszDstBmp--Êä³öµÄÄ¿±êÎÄ¼şÃû
-	  iXOffset--Ç°¾°É«BMPÏà¶Ô±³¾°É«BMPÎÄ¼şµÄX·½ÏòÆ«ÒÆÁ¿
-	  iYOffset--Ç°¾°É«BMPÏà¶Ô±³¾°É«BMPÎÄ¼şµÄY·½ÏòÆ«ÒÆÁ¿
-³ö²Î: ÎŞ
-·µ»Ø: 0--³É¹¦
-      <0--Ê§°Ü
-±¸×¢: 
+Ø´Â­Ø°Ø­: int BMPMerge(char *pszBackgroundBmp, char *pszForegroundBmp, char *pszDstBmp, int iXOffset, int iYOffset)
+Â¹Â¦Ø¤Ù€: Ø¡Â½Â¸ÙBMPØ®Ø¤Â¼â€Ø›Ø¯Â²Â¢Ø´Ø¹Ø²Â»Ø¦Ù‹Â£Â¬Â±Â³Â¾Â°Ø©Â«BMPØ®Ø¤Â¼â€Ø´Ø¹ÂµÃ—Â²Ù…Â£Â¬Ø§Â°Â¾Â°Ø©Â«BMPØ®Ø¤Â¼â€Ø´Ø¹Ø©Ø¯Â²Ù…
+Ø¨Ã«Â²Ø®: pszBackgroundBmp--Ã—Ã·Ø®Ú¾Â±Â³Â¾Â°Ø©Â«ÂµØ¤BMPØ®Ø¤Â¼â€Ø£Ã»
+      pszForegroundBmp--Ã—Ã·Ø®Ú¾Ø§Â°Â¾Â°Ø©Â«ÂµØ¤BMPØ®Ø¤Â¼â€Ø£Ã»
+	  pszDstBmp--ØªÙ†Â³ÙÂµØ¤Ø¤ØŸÂ±ÃªØ®Ø¤Â¼â€Ø£Ã»
+	  iXOffset--Ø§Â°Â¾Â°Ø©Â«BMPØ¯Ã Â¶Ø´Â±Â³Â¾Â°Ø©Â«BMPØ®Ø¤Â¼â€ÂµØ¤XÂ·Â½Ø¯ÙØ¦Â«Ø²Ø¦Ø¡ØŸ
+	  iYOffset--Ø§Â°Â¾Â°Ø©Â«BMPØ¯Ã Â¶Ø´Â±Â³Â¾Â°Ø©Â«BMPØ®Ø¤Â¼â€ÂµØ¤YÂ·Â½Ø¯ÙØ¦Â«Ø²Ø¦Ø¡ØŸ
+Â³ÙÂ²Ø®: Ø®Ù‚
+Â·ÂµÂ»Ø·: 0--Â³Ø©Â¹Â¦
+      <0--ØªÂ§Â°Ù€
+Â±Â¸Ã—Â¢: 
 **************************************************************************************************/
 int BMPMerge(char *pszBackgroundBmp, char *pszForegroundBmp, char *pszDstBmp, int iXOffset, int iYOffset);
 
 
 /**************************************************************************************************
-Ô­ĞÍ: int BMPGetInfo(char *pszBmpFile, int *piWidth, int *piHeight, int *piBitCount)
-¹¦ÄÜ: »ñÈ¡BMPÎÄ¼şµÄÒ»Ğ©ĞÅÏ¢£¬Èç³¤£¬¿íµÈ
-Èë²Î: pszBmpFile--BMPÎÄ¼şÃû
-³ö²Î: piWidth--¿í¶È
-      piHeight--¸ß¶È
-      piBitCount--ÏñËØÎ»Êı
-·µ»Ø: 0--³É¹¦
-      <0--Ê§°Ü
-±¸×¢: 
+Ø´Â­Ø°Ø­: int BMPGetInfo(char *pszBmpFile, int *piWidth, int *piHeight, int *piBitCount)
+Â¹Â¦Ø¤Ù€: Â»ÙŒØ¨ØŒBMPØ®Ø¤Â¼â€ÂµØ¤Ø²Â»Ø°Â©Ø°Ø¥Ø¯Â¢Â£Â¬Ø¨Ã§Â³Â¤Â£Â¬ØŸÙŠÂµØ¨
+Ø¨Ã«Â²Ø®: pszBmpFile--BMPØ®Ø¤Â¼â€Ø£Ã»
+Â³ÙÂ²Ø®: piWidth--ØŸÙŠÂ¶Ø¨
+      piHeight--Â¸ÙƒÂ¶Ø¨
+      piBitCount--Ø¯ÙŒØ«Ø·Ø®Â»Øªâ€
+Â·ÂµÂ»Ø·: 0--Â³Ø©Â¹Â¦
+      <0--ØªÂ§Â°Ù€
+Â±Â¸Ã—Â¢: 
 **************************************************************************************************/
 int BMPGetInfo(char *pszBmpFile, int *piWidth, int *piHeight, int *piBitCount);
 
@@ -129,14 +129,14 @@ int BMPGetInfo(char *pszBmpFile, int *piWidth, int *piHeight, int *piBitCount);
 
 
 /**************************************************************************************************
-Ô­ĞÍ: int BMPBinProcess(char *pszSrcBmp, char *pszDstBmp)
-¹¦ÄÜ: ½«²ÊÉ«BMP×ª»»ÎªºÚ°×BMP£¬½øĞĞ¶şÖµ»¯´¦Àí
-Èë²Î: pszSrcBmp--²ÊÉ«BMP
-      pszDstBmp--ºÚ°×BMP
-³ö²Î: ÎŞ
-·µ»Ø: 0--³É¹¦
-      <0--Ê§°Ü
-±¸×¢: 
+Ø´Â­Ø°Ø­: int BMPBinProcess(char *pszSrcBmp, char *pszDstBmp)
+Â¹Â¦Ø¤Ù€: Â½Â«Â²ØªØ©Â«BMPÃ—Ú¾Â»Â»Ø®Ú¾Ø›Ø¹Â°Ã—BMPÂ£Â¬Â½Ù‘Ø°Ø°Â¶â€Ø¶ÂµÂ»Â¯Â´Â¦ÛÙŠ
+Ø¨Ã«Â²Ø®: pszSrcBmp--Â²ØªØ©Â«BMP
+      pszDstBmp--Ø›Ø¹Â°Ã—BMP
+Â³ÙÂ²Ø®: Ø®Ù‚
+Â·ÂµÂ»Ø·: 0--Â³Ø©Â¹Â¦
+      <0--ØªÂ§Â°Ù€
+Â±Â¸Ã—Â¢: 
 **************************************************************************************************/
 int BMPBinProcess(char *pszSrcBmp, char *pszDstBmp);
 

@@ -66,7 +66,9 @@ char *fontManagement_utf8ToPaxPSRing(const char *utf8) {
     char *buf = s_ring[s_slot & 7u];
     s_slot = (s_slot + 1u) & 7u;
     buf[0] = '\0';
-    if (!utf8 || utf8[0] == '\0') return buf;
+    if (!utf8 || utf8[0] == '\0') {
+        return buf;
+    }
     font_utf8_to_pax_ps(utf8, buf, (uint32_t)sizeof(s_ring[0]));
     return buf;
 }

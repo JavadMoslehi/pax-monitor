@@ -1,4 +1,4 @@
-#include "Common.h"
+﻿#include "Common.h"
 #include "pal/pal_serial.h"
 #include "Display.h"
 #include "net.h"

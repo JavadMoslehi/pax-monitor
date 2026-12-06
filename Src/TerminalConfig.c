@@ -1,4 +1,4 @@
-#include "../Inc/TerminalConfig.h"
+﻿#include "../Inc/TerminalConfig.h"
 #include "pal/pal_system.h"
 //=========================================================================================================================
 #include "../Inc/Common.h"

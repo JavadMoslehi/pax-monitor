@@ -1,4 +1,4 @@
-/*
+ï»¿/*
  *  SSL API 
  *  Author: jhsun
  *  Date: 2007-6-20
@@ -15,7 +15,7 @@
  *  091022 sunJH
  *     1. Added self-signed error code
  *  091221 sunJH
- *     1. Added SslDecodePem, SslDecodeCertPubkey, SslDecodePrivKey interface£»
+ *     1. Added SslDecodePem, SslDecodeCertPubkey, SslDecodePrivKey interfaceÂ£Â»
  *  161103 lvjianyi
  *     1. Added SslCheckServerSubjectCN
  *  170522 qiaojx
@@ -69,7 +69,7 @@ extern "C" {
 #define ERR_SSL_SELF_SIGN  (31+ERR_SSL_BASE)/* Self-signed certificate is forbidden */
 #define ERR_SSL_ILLEGAL_PARA  (32+ERR_SSL_BASE)/* Parameter of receive package is illegal */
 #define ERR_SSL_NO_CLIENT_CERT (33+ERR_SSL_BASE) /* Server requested the certificate, but there is no local certificate */
-#define ERR_SSL_VERIFY (34+ERR_SSL_BASE) /* Server verifies the client ¡®VERIFY¡¯ information error */
+#define ERR_SSL_VERIFY (34+ERR_SSL_BASE) /* Server verifies the client ØŒÂ®VERIFYØŒÂ¯ information error */
 #define ERR_SSL_FUN_PARA (35+ERR_SSL_BASE)/* Invalid parameter */
 #define ERR_SSL_NO_CMD (36+ERR_SSL_BASE)/* No corresponding command when setting the parameters */
 #define ERR_SSL_NO_SERVER_CERT (40+ERR_SSL_BASE)/* Unable to get server certificate */
@@ -273,7 +273,7 @@ typedef struct system_time
 **/
 typedef enum 
 {
-	CERT_BAD = 1,  /* Certificate format that can¡¯t be identified*/
+	CERT_BAD = 1,  /* Certificate format that canØŒÂ¯t be identified*/
 	CERT_TIME,     /* The certificateis expired */
 	CERT_CRL,      /* The certificatehas been revoked */
 	CERT_SIGN,     /* The certificate signingis invalid */
