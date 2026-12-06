@@ -1,12 +1,12 @@
 #ifndef _NET_H__INCLUDED
 #define _NET_H__INCLUDED
 
-#include "PrimitiveTypes.h"
-#include "TransactionTypes.h"
+#include "app/primitive_types.h"
+#include "app/transaction_types.h"
 #include "hps/hps_net.h"
-#include "wl.h"
-#include "ssl.h"
-#include "Wifi.h"
+#include "pal/pax/sdk/wl.h"
+#include "pal/pax/sdk/ssl.h"
+#include "pal/pax/sdk/Wifi.h"
 
 #ifdef __cplusplus
 extern "C" {

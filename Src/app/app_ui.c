@@ -1,4 +1,4 @@
-﻿#include "UI.h"
+﻿#include "pal/pax/sdk/UI.h"
 #include "pal/pal_system.h"
 #include "pal/pal_timer.h"
 
@@ -4823,7 +4823,7 @@ bool ui_ShowBalance(const Transaction* transaction) {
 }
 
 
-#include <arabic_farsi_api.h>
+#include "pal/pax/sdk/arabic_farsi_api.h"
 void ui_ShowAbout() {
 	if (font_specialDeviceModel()) {
 		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
@@ -5112,7 +5112,7 @@ void ui_ShowNoSimCard() {
 	uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("سیمکارت دوم", "Error No SIM Card"), TR("سیمکارت وجود ندارد", "Error No SIM Card"), TR("سیمکارت را وارد کنید یا", "Error No SIM Card"));
 }
 
-#include <arabic_farsi_api.h>
+#include "pal/pax/sdk/arabic_farsi_api.h"
 
 //This function has been defined by Moslehi
 bool ui_displayString(const char* idsString) {

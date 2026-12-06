@@ -1,10 +1,10 @@
-﻿#include "Terminal.h"
+﻿#include "app/terminal.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_clock.h"
 #include "hps/hps_mempool.h"
-#include "Encoding.h"
-#include "MonitorEcdBridge.h"
+
+#include "protocol/monitor_ecd_bridge.h"
 
 HPS_BUFFER_POOL_DEFINE(term_hex_pool, 512u, 4u)
 

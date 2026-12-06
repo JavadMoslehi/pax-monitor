@@ -3,7 +3,7 @@
 
 
 #include <posapi.h>
-#include "PrimitiveTypes.h"
+#include "app/primitive_types.h"
 
 
 #define  STATIC_IP								1

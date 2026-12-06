@@ -1,0 +1,106 @@
+#ifndef _CUSTOMER_H_
+#define _CUSTOMER_H_
+
+#include "app/primitive_types.h"
+#include "config/terminal_config.h"
+
+
+
+
+
+
+
+
+
+typedef enum {
+	PICC_NOT_OK,
+	PICC_OK,
+	PICC_NOT_EXIST,
+	PICC_CANCELED,
+}piccTest;
+
+
+
+typedef enum {
+	CUSTOMER_OK,
+	CUSTOMER_NOK,
+	CUSTOMER_FAIL
+} CustomerResult;
+
+
+////-------------------------------------------------------------------------------------------------------------
+//typedef struct {
+//	struct {
+//		char track2[38];
+//		char plainTextPin1[4 + 1];
+//		char cipherTextPin1[16 + 1];
+//	} magneticCard;
+//	
+//
+//} Customer;
+//Customer customer;
+////-------------------------------------------------------------------------------------------------------------
+char customer_magneticCard_track2[38];
+char customer_magneticCard_plainedTextPin1[4 + 1];
+char customer_magneticCard_cipheredTextPin1[16 + 1];
+//-------------------------------------------------------------------------------------------------------------
+void cust_CustomerReset(void);
+
+bool cust_CheckPrinterPaper(void);
+void customer_initializeTransaction(Transaction* transaction, char isoMessageType);
+bool customer_checkTransactionResult(Transaction* transaction);
+
+
+
+int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char* outputTrack2);
+
+
+CustomerResult customer_oil_getBalance(int);
+CustomerResult customer_oil_inquiery(int);
+
+
+CustomerResult customer_account_getBalance(void);
+CustomerResult customer_normalCharge(Operator, unsigned long amount);
+CustomerResult customer_directCharge(TopupType type, char * i_Amount, char * i_nMobileNo, Operator i_OperatorType);
+CustomerResult cust_Nikookari(void);
+CustomerResult customer_bill_inquiry( Transaction* pti);
+int cust_ChangeAutoConnectionType(int bFlagConnect, int TryCount);
+int read_delimilator(char* begin, char* out, char delimitor, int skip);
+bool _ShowTransactionSummary_OnUpDownKey(int nNumber, const char* szTerminalID);
+menu_result menu_RepTransScroll_Sale(const char* szTerminalID);
+menu_result menu_RepTransScroll_Charge(const char* szTerminalID);
+menu_result menu_RepTransScroll_Bill(const char* szTerminalID);
+menu_result menu_RepTransScroll_All(const char* szTerminalID);
+void menu_RepTransScroll(char _Transkind, int _TransCount, const char* szTerminalID);
+void _PrintDetailsOnScreen( Transaction* tran_info, char *_szTempTitle, int _TransCount, int _Counter);
+int _GetNextPosition(int _CurPosition, char _TransKind);
+int _GetPriorPosition(int _CurPosition, char _TransKind);
+void _Print_RepScrollTransDetails( Transaction *tran_info);
+
+
+
+CustomerResult customer_bakery_printCurrentTurnForCustomer();
+CustomerResult customer_turning_printCurrentTurnForCustomer();
+bool cust_isThisCardTrack2ForNoorInstitute(char* inputTrack2);
+bool cust_CheckShiftLimit(const char* szTerminalID);
+
+
+
+
+CustomerResult customer_termeCard_getBalance(void);
+CustomerResult customer_contactLessTransaction();
+
+//----------------------------------------------------------------------------------------------
+
+
+
+
+void setSaleAndBalanceTpdu(char* tpdu);
+char* getSaleAndBalanceTpdu();
+
+
+//===============================================================================================
+
+#endif
+
+

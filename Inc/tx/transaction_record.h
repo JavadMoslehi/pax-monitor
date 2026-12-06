@@ -1,3 +1,4 @@
+#include "hps/hps_fixed_str.h"
 #ifndef TX_TRANSACTION_RECORD_H
 #define TX_TRANSACTION_RECORD_H
 

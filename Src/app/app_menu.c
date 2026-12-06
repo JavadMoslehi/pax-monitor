@@ -1,5 +1,5 @@
 ﻿
-#include "Menu.h"
+#include "app/menu.h"
 #include "pal/pal_system.h"
 #include "hps/hps_containers.h"
 
@@ -3505,13 +3505,6 @@ menu_result menu_CustomerMarket0(void) {
 	return MENU_EXIT_ALL;
 }
 //Gas==================================================
-menu_result menu_Silandri(void) {
-return MENU_EXIT_ALL;
-}
-menu_result menu_Balki(void) {
-return MENU_EXIT_ALL;
-}
-
 //============================================================================================================
 //============================================================================================================
 menu_result menu_customer_businessTurning_turnToCustomer() {

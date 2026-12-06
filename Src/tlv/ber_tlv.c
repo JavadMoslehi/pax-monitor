@@ -1,5 +1,5 @@
 #include "tlv/ber_tlv.h"
-#include "Debug.h"
+#include "app/debug.h"
 #include "hps/hps_mempool.h"
 
 HPS_MEMPOOL_DEFINE(ber_tlv_node_pool, ber_tlv_t, 32u)

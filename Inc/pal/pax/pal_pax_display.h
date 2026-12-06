@@ -1,8 +1,8 @@
 #ifndef __DISPLAY_H__
 #define __DISPLAY_H__
 
-#include "PrimitiveTypes.h"
-#include "MenuTypes.h"
+#include "app/primitive_types.h"
+#include "app/menu_types.h"
 
 #ifdef __cplusplus
 extern "C" {

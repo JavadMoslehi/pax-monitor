@@ -2,8 +2,8 @@
 #define _FILE_MANAGEMENT_H
 
 #include <posapi.h>
-#include "PrimitiveTypes.h"
-#include "TransactionTypes.h"
+#include "app/primitive_types.h"
+#include "app/transaction_types.h"
 
 #ifdef __cplusplus
 extern "C" {

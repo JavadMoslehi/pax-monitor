@@ -1,4 +1,4 @@
-#include "Printer.h"
+#include "receipt/printer.h"
 
 char m_PrintText[5 * 1024];
 

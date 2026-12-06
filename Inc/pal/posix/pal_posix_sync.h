@@ -1,7 +1,7 @@
 #ifndef PAL_POSIX_SYNC_H
 #define PAL_POSIX_SYNC_H
 
-#include <pthread.h>
+#include "pal/pax/sdk/pthread.h"
 #include "hps/hps_sync.h"
 
 #ifdef __cplusplus

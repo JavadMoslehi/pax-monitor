@@ -10,7 +10,7 @@
 #include <posapi.h>
 #include "pal/pal_system.h"
 
-#include "../Inc/EventManagement.h"
+#include "app/event_management.h"
 #include "pal/pax/pal_pax.h"
 
 
