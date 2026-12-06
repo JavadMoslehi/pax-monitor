@@ -282,3 +282,5 @@ char* harwareSpecification_getSerialNumber(HardwareSpecification* thisHardwareSp
 //	//==============================================================================================
 //	return terminal;
 //}
+
+int deviceModel = 0;

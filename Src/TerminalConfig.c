@@ -1,7 +1,41 @@
 ﻿#include "../Inc/TerminalConfig.h"
 #include "pal/pal_system.h"
 //=========================================================================================================================
-#include "../Inc/Common.h"
+#include "PrimitiveTypes.h"
+#include "hps/string/cstr.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "merchant/business_id.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Display.h"
+#include "MagneticCardReader.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
+#include "FileManagement.h"
+#include "Bitmap.h"
+#include "Menu.h"
+#include "Customer.h"
+#include "UI.h"
+#include "Messaging.h"
+#include "Transaction.h"
+#include "Reciept.h"
+#include "Terminal.h"
+#include "hal/hal_net.h"
+#include "DES.h"
+#include "Iso8583Message.h"
+#include "TerminalConfig.h"
+#include "BarcodePrint.h"
+#include "pal/pal_serial.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
+#include "HardwareSpecification.h"
+#include "Version.h"
 
 Shift mainShift;
 Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
@@ -1537,12 +1571,12 @@ bool terminalConfig_printHasCondition(Transaction* transaction) {
 	bool result = false;
 	switch (transaction->cIsoMsgType) {
 	case isoSale:
-	case isoSubsidy:
+	case isoSale:
 	case isoSalewID:
-	case isoTermeCardFinancial:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
-	case isoParmissSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		uint64_t transactionAmount = string_convertStringAsDecimalBaseToUnsignedLongLong(transaction->amount);
 		char minimumAmount[12 + 1] = { 0 };
@@ -1554,7 +1588,7 @@ bool terminalConfig_printHasCondition(Transaction* transaction) {
 		LOG_MARK(LOG_MOD_CUSTOMER);
 	}
 	break;
-	case isoEmvFinancial:
+	case isoSale:
 		result = true;
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		break;
@@ -1667,7 +1701,6 @@ DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber_1(Da
 	uint8_t second = atoi(secondString);
 	dateTime_setSecond(thisLocalDateTime, second);
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "result thisLocalDateTime: ", thisLocalDateTime);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
@@ -1678,7 +1711,6 @@ DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(Date
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
 	//===============================================================================================================================
-	dateTime_debug(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, thisLocalDateTime);
 	//===============================================================================================================================
 	uint8_t _6LastDigitsOfSerialNumber[6 + 1] = { 0 };
 	strncpy(_6LastDigitsOfSerialNumber, serialNumber + strlen(serialNumber) - 6,		6);
@@ -1755,7 +1787,6 @@ DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(Date
 	dateTime_setMinutes(thisLocalDateTime, minute);
 	dateTime_setSecond(thisLocalDateTime, second);
 	//===============================================================================================================================
-	dateTime_debug(DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE, __FILE__, __func__, __LINE__, NULL, thisLocalDateTime);
 
 	//===============================================================================================================================
 
@@ -1767,11 +1798,9 @@ bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime_1() {
 		result = true;
 		DateTime dt = { 0 };
 		terminal_getDateTime(&dt);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__,__func__,__LINE__, "dt: ", &dt);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
 		terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&dt, serialNumber);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "dt: ", &dt);
 		terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
 		//terminalConfig_setTodayDownloadingStatus(true);
 		//terminalConfig_setTryCount(3);
@@ -1785,11 +1814,9 @@ bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime() {
 		result = true;
 		DateTime currentDateTime = { 0 };
 		terminal_getDateTime(&currentDateTime);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
 		terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&currentDateTime, serialNumber);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
 		terminalConfig_configurationServer_setLastConnectionDateTime(&currentDateTime);
 		//terminalConfig_setTodayDownloadingStatus(true);
 		//terminalConfig_setTryCount(3);
@@ -1801,19 +1828,15 @@ bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime() {
 bool terminalConfig_configurationServer_setNextDateTimeToSchedule() {
 	DateTime nextDateTime = { 0 };
 	terminal_getDateTime(&nextDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "nextDateTime: ", &nextDateTime);
 	uint8_t serialNumber[32 + 1] = { 0 };
 	pal_system_read_sn(serialNumber);
 	terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&nextDateTime, serialNumber);
 	terminalConfig_configurationServer_setLastConnectionDateTime(&nextDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "nextDateTime: ", &nextDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "terminalConfig_configurationServer_getLastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//terminalConfig_setTodayDownloadingStatus(true);
 	//terminalConfig_setTryCount(3);
 	terminalConfig_saveFile();
 }
 bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateTime, bool firstTimeStatus) {
-	//debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
 	//bool result = (
 	//	//terminal_hasBusinessId()
 	//	//&&
@@ -1823,7 +1846,6 @@ bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateT
 	//		:
 	//		(memcmp(currentDateTime, terminalConfig_configurationServer_getLastConnectionDateTime(), sizeof(DateTime)) > 0))
 	//	);
-	//debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, "result: %s", string_boolalpha(result));
 	//return result;
 
 	bool result = false;
@@ -1871,3 +1893,6 @@ void terminalConfig_tmsServer_setTodayTryCount(uint8_t todayTryCount) {
 uint8_t terminalConfig_tmsServer_getTodayTryCount() {
 	return terminalConfig.tmsServer.todayTryCount;
 }
+
+ManagementCenter m_managementCenter;
+char stxPCPOS[3] = { 0 };

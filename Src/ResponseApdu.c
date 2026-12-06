@@ -1,6 +1,6 @@
-#include "../Inc/ResponseApdu.h"
+﻿#include "../Inc/ResponseApdu.h"
 //============================================================================================================
-#include "../Inc/CommunicationPort.h"
+#include "pal/pal_serial.h"
 #include "hps/hps_mempool.h"
 HPS_MEMPOOL_DEFINE(rsp_apdu_pool, ResponseApdu, 8u)
 //============================================================================================================

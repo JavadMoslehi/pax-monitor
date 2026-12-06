@@ -2,7 +2,41 @@
 #define _TRANSACTION_H
 //==================================================================================================
 #include "../Inc/net.h"
-#include "../Inc/Common.h"
+#include "PrimitiveTypes.h"
+#include "hps/string/cstr.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "merchant/business_id.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Display.h"
+#include "MagneticCardReader.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
+#include "FileManagement.h"
+#include "Bitmap.h"
+#include "Menu.h"
+#include "Customer.h"
+#include "UI.h"
+#include "Messaging.h"
+#include "Transaction.h"
+#include "Reciept.h"
+#include "Terminal.h"
+#include "hal/hal_net.h"
+#include "DES.h"
+#include "Iso8583Message.h"
+#include "TerminalConfig.h"
+#include "BarcodePrint.h"
+#include "pal/pal_serial.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
+#include "HardwareSpecification.h"
+#include "Version.h"
 #include "TransactionTypes.h"
 #include "tx/transaction_record.h"
 //==================================================================================================
@@ -61,5 +95,33 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction);
 
 void transaction_to_record(const Transaction *legacy, transaction_record_t *out_rec);
 void transaction_from_record(const transaction_record_t *rec, Transaction *out_legacy);
+
+
+/* Financial amount & bill validation helpers */
+void common_ConvertAmount2String(unsigned long amount, char* szText);
+void common_ConvertString2Amount(char* szText, unsigned long* pAmount);
+void common_ThousandsGroup(char* szInput, char* szOutput);
+void common_AddAmounts(const char* amt1, const char* amt2, char* output);
+void common_AddAmounts_Report(const char* amt1, const char* amt2, char* output);
+bool common_CheckBillID(char* Bbuffer);
+bool common_CheckBillAmount(char* bufferID, char* bufferAmount);
+bool common_CheckBillID_new(char* Bbuffer);
+bool common_CheckBillAmount_new(char* bufferID, char* bufferAmount);
+bool common_CheckNationalCode(const char* p);
+int common_GetResValue(int nProcessCode);
+int GetNameOilTran(int Type);
+int common_GenerateRandomNumber(int floor, int ceil, DateTime transactionDateTime);
+
+
+extern int  _CharityIndex;
+extern int  _CharityParentIndex;
+extern int  _discountIndex;
+extern int  _nOriginalAmount;
+extern int  _nMerchantAmt;
+extern char fixedAmount[12 + 1];
+extern bool fixedOtherAmount;
+extern int  prePrintFlag;
+
+bool transaction_saveToDefaultFile(Transaction *thisTransaction, const char *filename);
 
 #endif

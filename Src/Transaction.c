@@ -159,159 +159,38 @@ int transaction_setReferenceNumber(Transaction* thisTransaction, char* inputRefe
 }
 //================================================================================================================================
 static void transaction_debugIsoMessageType(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->cIsoMsgType: %d", (int)(thisTransaction->cIsoMsgType));
-#endif
 }
 static void transaction_debugMessageTypeId(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->messageTypeId: %d", (int)(thisTransaction->messageTypeId));
-#endif
 }
 static void transaction_debugProcessCode(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->processCode: %d", (int)(thisTransaction->processCode));
-#endif
 }
 static void transaction_debugTrack2(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->track2: %s", (const char*)(thisTransaction->track2));
-#endif
 }
 static void transaction_debugEncryptedPin1(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->encryptedPin1: %s", (const char*)(thisTransaction->encryptedPin1));
-#endif
 }
 static void transaction_debugMerchantId(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->merchantId: %s", (const char*)(thisTransaction->merchantId));
-#endif
 }
 static void transaction_debugTerminalId(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->terminalId: %s", (const char*)(thisTransaction->terminalId));
-#endif
 }
 static void transaction_debugAmount(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->amount: %s", (const char*)(thisTransaction->amount));
-#endif
 }
 static void transaction_debugReferenceNumber(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->referenceNumber: %s", (const char*)(thisTransaction->referenceNumber));
-#endif
 }
 static void transaction_debugTraceNumber(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->traceNumber: %d", (int)(thisTransaction->traceNumber));
-#endif
 }
 static void transaction_debugSolarDateTime(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	char dateTime[14 + sizeof("/") + sizeof("/") + sizeof("-") + sizeof(":") + sizeof(":") + 1] = { 0 };
-	sprintf(dateTime,
-		"%4d/%02d/%02d-%02d:%02d:%02d",
-		thisTransaction->solarDateTime.year,
-		thisTransaction->solarDateTime.month,
-		thisTransaction->solarDateTime.day,
-		thisTransaction->solarDateTime.hour,
-		thisTransaction->solarDateTime.minutes,
-		thisTransaction->solarDateTime.seconds);
-	LOG_DBG(LOG_MOD_TXN, "transaction->solarDateTime: %s", (const char*)(dateTime));
-#endif
 }
 static void transaction_debugGregorianDateTime(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	char dateTime[14 + sizeof("/") + sizeof("/") + sizeof("-") + sizeof(":") + sizeof(":") + 1] = { 0 };
-	memset(dateTime, NULL, sizeof(dateTime));
-	sprintf(dateTime,
-		"%4d/%02d/%02d-%02d:%02d:%02d",
-		thisTransaction->gregorianDateTime.year,
-		thisTransaction->gregorianDateTime.month,
-		thisTransaction->gregorianDateTime.day,
-		thisTransaction->gregorianDateTime.hour,
-		thisTransaction->gregorianDateTime.minutes,
-		thisTransaction->gregorianDateTime.seconds);
-	LOG_DBG(LOG_MOD_TXN, "transaction->gregorianDateTime: %s", (const char*)(dateTime));
-#endif
 }
 static void transaction_debugActionCode(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->actionCode: %d", (int)(thisTransaction->actionCode));
-#endif
 }
 static void transaction_debugCommunicationError(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION	
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->communicationError: %d", (int)(thisTransaction->communicationError));
-#endif
 }
 static void transaction_debugField46(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION	
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->field46: %s", (const char*)(thisTransaction->field46));
-#endif
 }
 static void transaction_debugField48(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION	
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->field48: %s", (const char*)(thisTransaction->field48));
-#endif
 }
 static void transaction_debugField55(Transaction* thisTransaction) {
-#ifdef DEBUG_LEVEL_ON_TRANSACTION
-	if (thisTransaction == NULL) {
-		return;
-	}
-	LOG_DBG(LOG_MOD_TXN, "transaction->field55: %s", (const char*)(thisTransaction->field55));
-#endif
 }
 
 void transaction_debug(Transaction* thisTransaction) {
@@ -413,8 +292,8 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 	case isoReversal:
 	case isoVerify:
 
-	case isoEmvReversal:
-	case isoEmvVerify:
+	case isoSale:
+	case isoSale:
 
 	case isoReversalCharge:
 	case isoVerifyCharge:
@@ -423,11 +302,11 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 	case isoManagement:
 
 
-	case isoKishLoverFirstMarketReversal:
-	case isoKishLoverFirstMarketVerify:
+	case isoSale:
+	case isoSale:
 
-	case isoKishLoverSecondMarketReversal:
-	case isoKishLoverSecondMarketVerify:
+	case isoSale:
+	case isoSale:
 		LOG_MARK(LOG_MOD_TXN);
 		return true;
 
@@ -444,16 +323,16 @@ bool transaction_saveInLastTransactionFile(Transaction* thisTransaction) {
 	switch (thisTransaction->cIsoMsgType) {
 	case isoSale:
 	case isoSalewID:
-	case isoParmissSale:
+	case isoSale:
 
-	case isoEmvFinancial:
+	case isoSale:
 
 	case isoNormalCharge:
 	case isoDirectCharge:
 
 
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
 		LOG_MARK(LOG_MOD_TXN);
 		break;
 
@@ -542,21 +421,21 @@ FirstLine:
 			switch (transaction->cIsoMsgType) {
 			case isoSale:
 			case isoSalewID:
-			case isoParmissSale:
+			case isoSale:
 
-			case isoSubsidy://this is like isoSale for 0220 and 0400 completely 
+			case isoSale://this is like isoSale for 0220 and 0400 completely 
 
-			case isoEmvFinancial:
+			case isoSale:
 
 
 			case isoNormalCharge:
 			case isoDirectCharge:
 
 
-			case isoTermeCardFinancial:
+			case isoSale:
 
-			case isoKishLoverFirstMarketFinancial:
-			case isoKishLoverSecondMarketFinancial:
+			case isoSale:
+			case isoSale:
 				LOG_DBG(LOG_MOD_TXN, "12");
 				break;
 
@@ -632,13 +511,13 @@ bool transaction_isSuccessful(Transaction* thisTransaction) {
 	case isoVerify:
 	case isoReversal:
 
-	case isoEmvVerify:
-	case isoEmvReversal:
+	case isoSale:
+	case isoSale:
 
-	case isoKishLoverFirstMarketReversal:
-	case isoKishLoverFirstMarketVerify:
-	case isoKishLoverSecondMarketReversal:
-	case isoKishLoverSecondMarketVerify:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 
 	//case isoVerifyCharge:
 	//case isoReversalCharge:
@@ -710,9 +589,9 @@ char* transaction_getCardNumber(Transaction* thisTransaction, char* outputCardNu
 	int nEqIndex;
 	char deleimnatorCharacter;
 	switch (thisTransaction->cIsoMsgType) {
-	case isoEmvFinancial:
-	case isoEmvVerify:
-	case isoEmvReversal:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		deleimnatorCharacter = 'D';
 		break;
 	default:
@@ -977,15 +856,15 @@ bool transaction_confirmationOfFinancial_send(const Transaction* inputFinancialT
 		//case isoNormalCharge:
 		//	confirmationOfInputFinancialTransaction.cIsoMsgType = isoVerifyCharge;
 		//	break;
-	case isoKishLoverFirstMarketFinancial:
-		confirmationOfInputFinancialTransaction.cIsoMsgType = isoKishLoverFirstMarketVerify;
+	case isoSale:
+		confirmationOfInputFinancialTransaction.cIsoMsgType = isoSale;
 		break;
 
-	case isoKishLoverSecondMarketFinancial:
-		confirmationOfInputFinancialTransaction.cIsoMsgType = isoKishLoverSecondMarketVerify;
+	case isoSale:
+		confirmationOfInputFinancialTransaction.cIsoMsgType = isoSale;
 		break;
-	case isoEmvFinancial:
-		confirmationOfInputFinancialTransaction.cIsoMsgType = isoEmvVerify;
+	case isoSale:
+		confirmationOfInputFinancialTransaction.cIsoMsgType = isoSale;
 		break;
 
 	default:
@@ -1091,19 +970,19 @@ bool transaction_correctionOfFinancial_send(const Transaction* inputFinancialTra
 	//	correctionOfInputFinancialTransaction.cIsoMsgType = isoReversalCharge;
 	//	break;
 
-	case isoKishLoverFirstMarketFinancial:
-		correctionOfInputFinancialTransaction.cIsoMsgType = isoKishLoverFirstMarketReversal;
+	case isoSale:
+		correctionOfInputFinancialTransaction.cIsoMsgType = isoSale;
 		break;
 
-	case isoKishLoverSecondMarketFinancial:
-		correctionOfInputFinancialTransaction.cIsoMsgType = isoKishLoverSecondMarketReversal;
+	case isoSale:
+		correctionOfInputFinancialTransaction.cIsoMsgType = isoSale;
 		break;
 
-	case isoEmvFinancial:
-		correctionOfInputFinancialTransaction.cIsoMsgType = isoEmvReversal;
+	case isoSale:
+		correctionOfInputFinancialTransaction.cIsoMsgType = isoSale;
 		break;
 	
-	case isoSubsidy:
+	case isoSale:
 	default:
 		correctionOfInputFinancialTransaction.cIsoMsgType = isoReversal;
 		break;
@@ -1150,14 +1029,14 @@ bool transaction_shouldBeSendConfirmationOfTransaction(Transaction* thisTransact
 	//switch (thisTransaction->cIsoMsgType) {
 	//case isoSale:
 	//case isoSalewID:
-	//case isoParmissSale:
+	//case isoSale:
 	//case isoIsacoFinancial:
-	//case isoSubsidy:
+	//case isoSale:
 	//
-	//case isoOilSale:
-	//case isoGasSale:
+	//case isoSale:
+	//case isoSale:
 	//
-	////case isoTermeCardFinancial:
+	////case isoSale:
 	////case isoNormalCharge:
 	//	return true;
 	//}
@@ -1167,13 +1046,13 @@ bool transaction_shouldBeSendCorrectionOfTransaction(Transaction* thisTransactio
 	//switch (thisTransaction->cIsoMsgType) {
 	//case isoSale:
 	//case isoSalewID:
-	//case isoParmissSale:
+	//case isoSale:
 	//case isoIsacoFinancial:
-	//case isoSubsidy:
-	//case isoOilSale:
-	//case isoGasSale:
+	//case isoSale:
+	//case isoSale:
+	//case isoSale:
 	//
-	//	//case isoTermeCardFinancial:
+	//	//case isoSale:
 	//	//case isoNormalCharge:
 	//	return true;
 	//}
@@ -1184,15 +1063,15 @@ bool transaction_shouldItBeReversed(Transaction* thisTransaction) {
 	//=====================================================================================================================
 	switch (thisTransaction->cIsoMsgType) {
 	case isoSale:
-	case isoEmvFinancial:
+	case isoSale:
 	case isoSalewID:
-	case isoOilSale:
-	case isoGasSale:
-	case isoParmissSale:
-	//case isoTermeCardFinancial:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	//case isoSale:
 	//case isoNormalCharge:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
 		break;
 	default:
 		return false;
@@ -1263,13 +1142,13 @@ bool transaction_isFinancialType(Transaction* transaction) {
 	switch (transaction->cIsoMsgType) {
 	//case isoSale:
 	//case isoSalewID:
-	//case isoSubsidy:
+	//case isoSale:
 	//case isoIsacoFinancial:
 	//case isoIsacoVerify://This must be here, Do not delete it
-	//case isoOilSale:
-	//case isoGasSale:
-	//case isoParmissSale:
-	//case isoTermeCardFinancial:
+	//case isoSale:
+	//case isoSale:
+	//case isoSale:
+	//case isoSale:
 	//case isoFuelFinancial:
 	////these are from if with || operator
 		//-----------------------------------------------------------------------------
@@ -1278,14 +1157,14 @@ bool transaction_isFinancialType(Transaction* transaction) {
 	case isoBillPayment://Added
 	case isoNormalCharge://Added
 	case isoDirectCharge://Added
-	case isoParmissSale:
-	case isoOilSale:
-	case isoGasSale:
-	case isoTermeCardFinancial:
-	case isoEmvFinancial:
-	case isoSubsidy:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		return true;
 
 	default:
@@ -1359,12 +1238,12 @@ void transaction_sendConfirmationBeforeReciept(Transaction* transaction) {
 	{
 		switch (transaction->cIsoMsgType) {
 		case isoSale:
-		case isoEmvFinancial:
+		case isoSale:
 		case isoSalewID:
-		case isoParmissSale:
-		case isoSubsidy:
-		case isoKishLoverFirstMarketFinancial:
-		case isoKishLoverSecondMarketFinancial:
+		case isoSale:
+		case isoSale:
+		case isoSale:
+		case isoSale:
 			terminal_confirmationOfFinancial_send(transaction);
 			break;
 		case isoNormalCharge:
@@ -1376,13 +1255,13 @@ void transaction_sendConfirmationBeforeReciept(Transaction* transaction) {
 	{
 		switch (transaction->cIsoMsgType) {
 		case isoSale:
-		case isoEmvFinancial:
+		case isoSale:
 		case isoSalewID:
-		case isoParmissSale:
-		case isoSubsidy:
+		case isoSale:
+		case isoSale:
 		case isoNormalCharge:
-		case isoKishLoverFirstMarketFinancial:
-		case isoKishLoverSecondMarketFinancial:
+		case isoSale:
+		case isoSale:
 			break;
 		}
 	}
@@ -1395,13 +1274,13 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 	{
 		switch (transaction->cIsoMsgType) {
 		case isoSale:
-		case isoEmvFinancial:
+		case isoSale:
 		case isoSalewID:
-		case isoParmissSale:
-		case isoSubsidy:
+		case isoSale:
+		case isoSale:
 		case isoNormalCharge:
-		case isoKishLoverFirstMarketFinancial:
-		case isoKishLoverSecondMarketFinancial:
+		case isoSale:
+		case isoSale:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 		default:
@@ -1414,12 +1293,12 @@ void transaction_sendConfirmationAfterReciept(Transaction* transaction) {
 	{
 		switch (transaction->cIsoMsgType) {
 		case isoSale:
-		case isoEmvFinancial:
+		case isoSale:
 		case isoSalewID:
-		case isoParmissSale:
-		case isoSubsidy:
-		case isoKishLoverFirstMarketFinancial:
-		case isoKishLoverSecondMarketFinancial:
+		case isoSale:
+		case isoSale:
+		case isoSale:
+		case isoSale:
 		case isoNormalCharge:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			terminal_confirmationOfFinancial_send(transaction);
@@ -1492,3 +1371,326 @@ void transaction_from_record(const transaction_record_t *rec, Transaction *out_l
 	strncpy(out_legacy->saleId,          rec->sale_id,        MAXIMUM_NUMBER_OF_SALE_ID);
 	strncpy(out_legacy->serialCode,      rec->voucher_serial, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
 }
+
+/* Financial amount & bill validation helpers */
+#define MAX_LEN 20
+
+void common_ConvertAmount2String(unsigned long amount, char* szText) {
+    char szTemp[30] = {0};
+    int nTempIndex = 28;
+    szTemp[nTempIndex] = '0';
+    do {
+        szTemp[nTempIndex] = (amount % 10) + '0';
+        nTempIndex--;
+        amount /= 10;
+	} while (amount);
+    strcpy(szText, szTemp + nTempIndex + 1);
+}
+void common_ConvertString2Amount(char* szText, unsigned long* pAmount) {
+    *pAmount = 0;
+    while(*szText) {
+        *pAmount *= 10;
+        *pAmount += *szText - '0';
+        ++szText;
+    }
+}
+void common_ThousandsGroup(char* szInput, char* szOutput) {
+	int nIndex = strlen(szInput) % 3;
+	strcpy(szOutput, "");
+	while (1) {
+		if (nIndex) {
+			strncat(szOutput, szInput, nIndex);
+			szInput += nIndex;
+			if (*szInput == '\0') {
+				break;
+			}
+			strcat(szOutput, ",");
+			szOutput += nIndex + 1;
+		}
+		nIndex = 3;
+	}
+}
+void common_AddAmounts(const char* inputAmount1, const char* inputAmount2, char* output) {
+	int i;
+	int nLastTen = 0;
+	char amount1[12 + 1];
+	char amount2[12 + 1];
+	int len1 = strlen(inputAmount1);
+	int len2 = strlen(inputAmount2);
+
+	strcpy(amount1, "000000000000");
+	strcpy(amount2, "000000000000");
+
+	strncpy(amount1 + (strlen(amount1) - len1), inputAmount1, len1);
+	strncpy(amount2 + (strlen(amount2) - len2), inputAmount2, len2);
+
+	for (i = 0; i < 12; i++) {
+		int nT = (amount1[11 - i] - '0') + (amount2[11 - i] - '0') + nLastTen;
+		output[11 - i] = nT%10 + '0';
+		nLastTen = nT/10;
+	}
+	output[12] = '\0';
+
+}
+void common_AddAmounts_Report(const char* amt1, const char* amt2, char* output) {
+	int i, nLastTen = 0;
+	char tmp1[MAX_LEN] = { 0 };
+	char tmp2[MAX_LEN] = { 0 };
+	int len1 = strlen(amt1);
+	int len2 = strlen(amt2);
+
+	for (i = 0; i < MAX_LEN - len1; i++) {
+		tmp1[i] = '0';
+	}
+	for (i = 0; i < MAX_LEN - len2; i++) {
+		tmp2[i] = '0';
+	}
+
+	strncpy(tmp1 + (MAX_LEN - len1), amt1, len1);
+	strncpy(tmp2 + (MAX_LEN - len2), amt2, len2);
+
+	for (i = 0; i < MAX_LEN; i++) {
+		int nT = (tmp1[MAX_LEN - 1 - i] - '0') + (tmp2[MAX_LEN - 1 - i] - '0') + nLastTen;
+		output[MAX_LEN - 1 - i] = nT % 10 + '0';
+		nLastTen = nT / 10;
+	}
+	output[MAX_LEN + 1] = '\0';
+}
+bool common_CheckBillID(char* Bbuffer) {
+	int i;
+	int j = 1;
+	int Sum = 0;
+	for (i = 11; i >= 0; i--) {
+        j++;
+        if(j>7)
+			j=2;
+		{
+            Sum +=  (Bbuffer[i] - 48) * j ;
+        }
+    }
+    Sum = Sum % 11 ;
+    
+	if (Sum == 1 || Sum == 0) {
+        Sum = 0 ;
+    } else {
+		Sum = 11 - Sum;
+	}
+	if (Sum == Bbuffer[12] - 48) {
+        return true;
+    }
+    return false;
+}
+bool common_CheckBillAmount(char* bufferID, char* bufferAmount) {
+	char Fullbill[34] = { 0 };
+	char bufferAmountTrim[17] = { 0 };
+	int i;
+	int j = 1;
+	int Sum = 0;
+
+	strcpy(bufferAmountTrim, bufferAmount);
+	common_trimLeft(bufferAmountTrim, '0');
+	strcat(Fullbill, bufferID);
+	strcat(Fullbill, bufferAmountTrim);
+
+	for (i = 10; i >= 0; i--) {
+		j++;
+		if (j > 7) j = 2; {
+			Sum += (bufferAmount[i] - 48)* j;
+		}
+	}
+	Sum = Sum % 11;
+	if (Sum == 1 || Sum == 0) {
+		Sum = 0;
+	}
+	else {
+		Sum = 11 - Sum;
+	}
+
+	if (Sum != bufferAmount[11] - 48) {
+		return false;
+	}
+	j = 1; Sum = 0;
+	/* Ta inja Hamechi OK ! */
+	for (i = strlen(Fullbill) - 2; i >= 0; i--) {
+		j++;
+		if (j > 7) j = 2; {
+			Sum += (Fullbill[i] - 48)* j;
+		}
+	}
+	Sum = Sum % 11;
+	if (Sum == 1 || Sum == 0) {
+		Sum = 0;
+	}
+	else {
+		Sum = 11 - Sum;
+	}
+	if (Sum != Fullbill[strlen(Fullbill) - 1] - 48) {
+		return false;
+	}
+	return true;
+}
+bool common_CheckBillID_new(char* Bbuffer) {
+	char szTmp[128] = { 0 };
+	char szDigit[128] = { 0 };
+	int nCheckDigit = 0;
+	int i = 0, nCoef = 0;
+	int dCalc = 0;
+
+	if (strlen(Bbuffer) == 0)
+	{
+		return false;
+	}
+
+	if ((szTmp[0] = Bbuffer[strlen(Bbuffer) - 1]) == 0x00)
+	{
+		return false;
+	}
+
+	nCheckDigit = atoi(szTmp);
+	memcpy(szDigit, Bbuffer, strlen(Bbuffer) - 1);
+	dCalc = 0;
+	for (i = strlen(szDigit) - 1, nCoef = 2; i >= 0; --i, ++nCoef)
+	{
+		dCalc += (szDigit[i] - 0x30) * nCoef;
+		if (nCoef == 7)
+			nCoef = 1;
+	}
+
+	dCalc = dCalc % 11;
+	dCalc = (dCalc < 2) ? 0 : 11 - dCalc;
+
+	if (dCalc != nCheckDigit)
+	{
+		return false;
+	}
+	return true;
+}
+bool common_CheckBillAmount_new(char* bufferID, char* bufferAmount) {
+	char lpszSub[128], * pTemp, szMain[256];
+
+	strcpy(lpszSub, bufferID);
+	pTemp = lpszSub;
+	while (*pTemp == '0')
+		pTemp++;
+	strcpy(szMain, pTemp);
+
+	strcpy(lpszSub, bufferAmount);
+
+	pTemp = lpszSub;
+	while (*pTemp == '0')
+		pTemp++;
+
+	strcat(szMain, pTemp);
+	if (common_CheckBillID_new(szMain))
+	{
+		return true;
+	}
+
+	return false;
+}
+bool common_CheckNationalCode(const char* p) {
+	char buffer[] = "0000000000";
+	int i, reminder, sum = 0;
+
+	if (strlen(p) != 10) {
+		return false;
+	}
+	memcpy(buffer + 10 - strlen(p), p, strlen(p));
+	reminder = (buffer[9] - '0');
+
+	for (i = 0; i < 9; i++) {
+		sum += (buffer[i] - '0')*(10 - i);
+	}
+
+	sum = (sum % 11);
+
+	if (sum < 2 && sum == reminder)
+		return true;
+	return (sum + reminder == 11);
+}
+int common_GetResValue(int nProcessCode) {
+	switch (nProcessCode) {
+	case 0:
+		return IDS_return TR("مشتری", "Customer Purchase");
+	case 310000:
+		return TR("شماره پایانه", "Customer Balance");
+	case 170000:
+		return TR("انجام گردید", "Customer Mobile Top-Up");
+	default:
+		return TR("را بکشید", "TR("منو", "Menu")"); //for next use
+	}
+}
+int GetNameOilTran(int Type) {
+	int oilType;
+	char szText[32] = { 0 };
+	//DEBUG("type3");
+	//DEBUGDWORD(Tran_Oil_Info->oilType);
+	switch (Type)	{
+	case OILTYPE_GASOLINE:
+		oilType = TR("حجم سوخت(لیتر):", "Gasoline");
+		break;
+	case OILTYPE_WHITEOIL:
+		oilType = TR("بنزین", "Kerosene");
+		break;
+	case OILTYPE_FAMWHITEOIL:
+		oilType = TR("نفت سفید", "Famwhiteoil");
+		break;
+	case OILTYPE_FUELOIL:
+		oilType = TR("نفت سفید خانوار", "Fuel Oil");
+		break;
+	case OILTYPE_GASOIL:
+		oilType = TR("بالکی", "Gasoil");
+		break;
+	case OILTYPE_LIQGAS:
+		oilType = TR("نفت کوره", "Liquefied Gas");
+		break;
+	case OILTYPE_FAMLIQGAS:
+		oilType = TR("گاز مایع", "Famliqgas");
+		break;
+	case OIL_TYPE_NON_SUBSIDIZED_LIQUEFIED_GAS:
+		oilType = TR("عدم تعریف کد پایانه یا کد فروشندگی", "Non Subsidized Liquefied Gas");
+		break;
+	case OIL_TYPE_AUTOMATIVE_LIQUID_GAS:
+		oilType = TR("گاز مایع غیر یارانه ای", "Automobile Liquid Gas");
+		break;
+	default:
+		oilType = TR("سیمکارت فعال راعوض کنید", "Unknown Issuer");
+		break;
+	}
+	return oilType;
+}
+int common_GenerateRandomNumber(int floor, int ceil, DateTime transactionDateTime) {
+	int systemTime = (int)(transactionDateTime.year + transactionDateTime.month + transactionDateTime.day + transactionDateTime.hour + transactionDateTime.minutes + transactionDateTime.seconds);
+	srand((unsigned int)systemTime);
+	return (floor + (rand() % ceil));
+}
+
+int _CharityIndex = 0;
+int _CharityParentIndex = 0;
+int _discountIndex = 0;
+int _nOriginalAmount = 0;
+int _nMerchantAmt = 0;
+char fixedAmount[12 + 1] = { 0 };
+bool fixedOtherAmount = false;
+int prePrintFlag = 0;
+
+
+bool transaction_saveToDefaultFile(Transaction *thisTransaction, const char *filename) {
+    FileManagement *fileManagement = NULL;
+    bool bRes = false;
+    if (!thisTransaction || !filename) return false;
+    fileManagement = fileManagement_openFile(filename);
+    if (fileManagement == NULL) {
+        fileManagement = fileManagement_createFile(filename);
+    }
+    if (fileManagement) {
+        if (fileManagement_saveTransactionObjectWithoutPassword(fileManagement, thisTransaction)) {
+            fileManagement_closeFile(fileManagement);
+            bRes = true;
+        } else {
+            fileManagement_closeFile(fileManagement);
+        }
+    }
+    return bRes;
+}
+

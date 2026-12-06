@@ -105,37 +105,16 @@
     <ClCompile Include="Src\Bitmap.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\BusinessId.c">
+<ClCompile Include="Src\CommandApdu.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Comm.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\CommandApdu.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Common.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\CommunicationPort.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Config.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Coordinate.c">
+<ClCompile Include="Src\Coordinate.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\Customer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\DataType.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\DateTime.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Debug.c">
+<ClCompile Include="Src\Debug.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\DES.c">
@@ -153,10 +132,7 @@
     <ClCompile Include="Src\EventManagement.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\FontManagement.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\hal\hal_net.c">
+<ClCompile Include="Src\hal\hal_net.c">
       <Filter>Source Files\hal</Filter>
     </ClCompile>
     <ClCompile Include="Src\HardwareSpecification.c">
@@ -371,37 +347,16 @@
     <ClInclude Include="Inc\BmpToLogo.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\BusinessId.h">
+<ClInclude Include="Inc\CommandApdu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Comm.h">
+<ClInclude Include="Inc\Coordinate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\CommandApdu.h">
+<ClInclude Include="Inc\Customer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\Common.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\CommunicationPort.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Config.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Coordinate.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\crtdefs.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Customer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\DataType.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\DateTime.h">
+<ClInclude Include="Inc\DateTime.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\Debug.h">
@@ -431,10 +386,7 @@
     <ClInclude Include="Inc\Font.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\FontManagement.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\hal_display.h">
+<ClInclude Include="Inc\hal\hal_display.h">
       <Filter>Header Files\hal</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal_font.h">

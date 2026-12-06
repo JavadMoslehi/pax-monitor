@@ -3,7 +3,7 @@
 
 #include "PrimitiveTypes.h"
 #include "DateTime.h"
-#include "BusinessId.h"
+#include "merchant/business_id.h"
 
 #define SHIFT_BATCH_ERROR_BASE				0
 #define	PE_SHIFT_INVALID_SHIFT_NO			SHIFT_BATCH_ERROR_BASE + 1

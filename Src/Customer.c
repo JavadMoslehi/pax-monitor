@@ -6,13 +6,48 @@
 HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
 #include "pal/pal_timer.h"
 //=============================================================================
-#include "../Inc/Common.h"
+#include "PrimitiveTypes.h"
+#include "hps/string/cstr.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "merchant/business_id.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Display.h"
+#include "MagneticCardReader.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
+#include "FileManagement.h"
+#include "Bitmap.h"
+#include "Menu.h"
+#include "Customer.h"
+#include "UI.h"
+#include "Messaging.h"
+#include "Transaction.h"
+#include "Reciept.h"
+#include "Terminal.h"
+#include "hal/hal_net.h"
+#include "DES.h"
+#include "Iso8583Message.h"
+#include "TerminalConfig.h"
+#include "BarcodePrint.h"
+#include "pal/pal_serial.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
+#include "HardwareSpecification.h"
+#include "Version.h"
 #include "../Inc/net.h"
 #include "../Inc/EventManagement.h"
 #include "../Inc/Utility.h"
 #include "../Inc/Wifi.h"
 #include "../Inc/wl.h"
-#include "../Inc/FontManagement.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
 #include "../Inc/FileManagement.h"
 #include <arabic_farsi_api.h>
 #include "../Inc/Reciept.h"
@@ -21,11 +56,6 @@ HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
 //=============================================================================
 unsigned char hasBeenEnteredPin1ByPos;
 
-extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
-extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
-extern GAS_MOVAZE  g_GasMovazeObj;
-extern GAS_SILANDR  g_GasSilandrObj;
-extern OIL_INQUIRY  g_OilInquiryObj;
 //=============================================================================================================
 extern bool repscroll_HeaderMustPrint ;//defined in PrintForm....(F.F.)
 //=============================================================================================================
@@ -35,490 +65,6 @@ int _Rep_Trans_Scroll_ChargeCount;
 int _Rep_Trans_Scroll_BillCount;
 char _Rep_Trans_Scroll_Positions[100];
 //=============================================================================================================
-char pinpadRecieveData[256];
-//=============================================================================================================
-int pinpadCommunication_receiveData(const char* szSend, int nTimeout, int nField, bool bSec, const char* amt, bool bPos) {
-	char amount[12 + 1] = { 0 };
-	int ret = 0;
-	char* p = pinpadRecieveData;
-	int cBuff = 0;
-	char keyPressedOnPosByUser;
-	//char szAmount[13] = { 0 };
-	//strcpy(szAmount, amt);
-
-	
-	
-	hasBeenEnteredPin1ByPos = false;
-	//v4.3.1-PF990610
-	if (bPos && (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS)) {//swipe card on pos && simultaneous pin
-		//ret = ui_GetPin(customer_magneticCard_plainedTextPin1, nField, bSec, amt);
-		char szEnteredPin[4 + 1] = { 0 };
-		char szDisplayPin[4 + 1] = { 0 };
-		char buffer[32] = { 0 };
-		char bufferAmt[16 + 1] = { 0 };
-
-		Timer timer;
-		int nPinLength;
-		int i;
-		//char c;
-
-
-
-		int nL = 0;
-		int PPret;
-
-		int nLine1 = TR("مبلغ (ریال):", "Please Enter PIN");
-		int nLine2 = bSec ? TR("لطفا رمز خودرا واردکنید", "Please Enter PIN") : -1;
-
-		timer_setTimerNumber(&timer, 0);
-		timer_setTimeOut(&timer, 25 SECONDS);
-		timer_start(&timer);
-
-		keyboard_clearBuffer();
-		screen_clear();
-		if (nLine1 == TR("مبلغ (ریال):", "Please Enter PIN")) {
-			if (nLine2 != -1) {
-				screen_arabicFont_setReverseMode(1, 1);
-				screen_showStringOnCenter(0, TR_CP1256("خرید شارژ", "Print Balance Wage"));
-				screen_arabicFont_setReverseMode(0, 1);
-			} /* else {
-			  screen_arabicFont_setReverseMode(1, 1);
-			  displayShowText(0, 0, TR_CP1256("نامعتبر است", "Response Code Reversal Balance Is Invalid 13"));
-			  screen_arabicFont_setReverseMode(0, 1);
-			  }
-			  */
-			strcpy(amount, amt);
-			if (amount) {
-				char* p = amount;
-				char tmp[32] = { 0 };
-				strcpy(buffer, TR_CP1256("مبلغ (ریال): ", "Amount (Rial): "));
-				/* already CP1256 */
-				while (*p == '0') p++;
-				strcpy(bufferAmt, ((*p) ? p : "0"));
-				common_ThousandsGroup(bufferAmt, tmp);
-
-				if ((int)(strlen(buffer) + strlen(tmp)) < screen_getRowHeight()) {
-					strcat(buffer, tmp);
-				}
-				else {
-					memset(buffer, 0, sizeof(buffer));
-					strcpy(buffer, tmp);
-					strcat(buffer, TR_CP1256("شهرداری", "Customer Bill Payment Rial"));
-				}
-
-				switch (screen_isColor()) {
-				case true:
-
-					fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT));
-					screen_arabicFont_setReverseMode(1, 1);
-					screen_showStringOnCenter(0, buffer);
-					screen_arabicFont_setReverseMode(0, 1);
-	
-					fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-					break;
-				case false:
-					screen_arabicFont_setReverseMode(1, 1);
-					screen_showStringOnCenter(0, buffer);
-					screen_arabicFont_setReverseMode(0, 1);
-					break;
-				}
-			}
-
-
-			displayShowText(1, 0, TR_CP1256("ورود مبلغ(ریال)", "Enter PIN"));
-
-			screen_arabicFont_setReverseMode(1, 1);
-			switch (screen_isColor()) {
-			case true:
-				screen_showStringOnCenter(4, TR_CP1256("کارمزد موجودی 0441 ریال", "Enter PIN By Customer"));
-				break;
-			case false:
-				screen_showStringOnCenter(3, TR_CP1256("کارمزد موجودی 0441 ریال", "Enter PIN By Customer"));
-				break;
-			}
-			screen_arabicFont_setReverseMode(0, 1);
-			nL = 2;
-		}
-
-
-
-
-
-
-		//kbmute(1);
-		while (!timer_isTimedOut(&timer)) {
-			memset(szDisplayPin, ' ', sizeof(szDisplayPin));
-			if ((nPinLength = strlen(szEnteredPin)) == 4) {
-				memset(szDisplayPin, '*', 4);
-			}
-			else {
-				//szDisplayPin[0] = '_';
-				for (i = 1; i <= nPinLength; i++) {
-					szDisplayPin[i] = '*';
-				}
-			}
-			szDisplayPin[4] = '\0';
-
-			ScrClrRect(0, nL * ((screen_getRowHeight() - screen_getRowHeight() / 6) / 2), 320, (nL + 1) * ((screen_getRowHeight() - screen_getRowHeight() / 6) / 2));
-			displayGetTextCenter(nL, szDisplayPin);
-			
-			
-			while (!(keyPressedOnPosByUser = keyboard_getKey())) {
-				if (timer_isTimedOut(&timer)) {
-					return false;
-				}
-
-				//=====================================================================================================
-				///////////PinPad
-				PPret = pal_serial_recv(PINPAD, p + cBuff, 256 - cBuff, 100);
-				if (PPret < 0) {
-					////khata dar bargharariye ertebat
-					//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("لغو عملیات توسط کاربر", "Pp Error Connection Failed"));
-					//return 0;
-				}
-				else if (PPret == 0) {
-					//break;
-				}
-				else {
-					if (cBuff == 0) {
-						while (*p != '\x02') {
-							p++;
-							PPret--;
-							if (PPret == 0) {
-								break;
-							}
-						}
-					}
-					if (PPret > 0) {
-						cBuff += PPret;
-						if (strchr(p, '\x04')) {
-							goto cleanupPinPad;
-						}
-					}
-				}
-				//////////////////
-				//timer_createDelay(100);
-				continue;
-			}
-
-			if (keyPressedOnPosByUser != NULL) {
-				hasBeenEnteredPin1ByPos = true;
-			}
-
-			switch (keyPressedOnPosByUser) {
-			case KBD_KEY0:case KBD_KEY1:case KBD_KEY2:case KBD_KEY3:case KBD_KEY4:
-			case KBD_KEY5:case KBD_KEY6:case KBD_KEY7:case KBD_KEY8:case KBD_KEY9:
-				if (nPinLength < 4) {
-					szEnteredPin[nPinLength] = keyPressedOnPosByUser - KBD_KEY0 + '0';
-					szEnteredPin[nPinLength + 1] = '\0';
-				}
-				break;
-			case KBD_ENTER:
-				if (nPinLength == 4) {
-					strcpy(customer_magneticCard_plainedTextPin1, szEnteredPin);
-					return true;
-				}
-				break;
-			case KBD_CLEAR:
-				if (nPinLength > 0) {
-					szEnteredPin[nPinLength - 1] = '\0';
-				}
-				break;
-			case KBD_CANCEL:
-				return false;
-				// case KBD_TIMEOUT:
-				// return false;
-			}
-		}
-	}
-	else {
-
-
-		while (nTimeout-- > 0) {
-			ret = pal_serial_recv(PINPAD, p + cBuff, 256 - cBuff, 1000); //300
-																   /////////////////////////
-																   //test
-																   /*
-																   {
-																   char buff[2048] = { 0 };
-																   bin2hex(buff, p, strlen(p));
-																   DEBUG("Received");
-																   DEBUGDWORD(ret);
-																   DEBUGDWORD(strlen(p));
-																   DEBUG(buff);
-																   //DEBUG_RS232(buff);
-																   }
-																   */
-																   /////////////////////////
-
-																   //DEBUGDWORD(ret);
-			if (ret < 0) {
-				if (ret == -255) {
-					continue;
-				}
-				uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("لغو عملیات توسط کاربر", "Pp Error Connection Failed"));
-				return 0;
-			}
-			else if (ret == 0) {
-				//break;
-			}
-			else {
-				if (cBuff == 0) {
-					while (*p != '\x02') {
-						p++;
-						ret--;
-						if (ret == 0)
-							break;
-					}
-				}
-				if (ret > 0) {
-					cBuff += ret;
-					if (strchr(p, '\x04')) {
-						goto cleanupPinPad;
-					}
-				}
-			}
-		}
-	}
-
-
-
-
-
-
-
-
-	/////////////////////////////////
-	/*
-	//test
-	#ifdef _DEBUG_ON_RS232
-	{
-	char buff[2048] = { 0 };
-	DEBUG("Received");
-	DEBUGDWORD(strlen(p));
-	bin2hex(buff, p, strlen(p));
-	DEBUG_RS232(buff);
-	}
-	#endif
-	*/
-	/////////////////////////////////
-
-cleanupPinPad:
-	if (cBuff == 0 || (*p != '\x02') || 0 == strchr(p + 1, '\x04')) {
-		cBuff = 0;
-		memset(pinpadRecieveData, 0, 256);
-		return 0;
-	}
-
-	//if (!terminalConfig_getKeyBeepStatus())
-	//kbmute(0);
-
-	return (*szSend == *pinpadRecieveData);
-
-//cleanupPos:
-	cBuff = 0;
-	memset(pinpadRecieveData, 0, 256);
-	//if (!terminalConfig_getKeyBeepStatus())
-	//kbmute(0);
-
-	//send Cancel to PP
-	{
-
-	}
-	//
-	return ret;
-}
-int pinpadCommunication_sendData(const char *sendingDataArray, int sendingDataArrayLength) {
-	int ret;
-	pal_serial_open(PINPAD, "115200,8,n,1"); 
-	if ((ret = pal_serial_send(PINPAD,(unsigned char *)sendingDataArray, (unsigned short)sendingDataArrayLength)) == (-1)) {
-		if ((ret = pal_serial_open(PINPAD, "115200,8,n,1")) != 0) {
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("لغو عملیات توسط کاربر", "Pp Error Connection Failed"));
-			return false;
-		}
-		if (0 >= (ret = pal_serial_send(PINPAD,(unsigned char *)sendingDataArray, (unsigned short)sendingDataArrayLength))) {
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("لغو عملیات توسط کاربر", "Pp Error Connection Failed"));
-			return false;
-		}
-		DEBUG("protSends err");
-		DEBUGDWORD(ret);
-	} else if (ret != 0) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("لغو عملیات توسط کاربر", "Pp Error Connection Failed"));
-		return false;
-	}
-	return true;
-}
-unsigned char pinpadCommunication_isPinpadExists() {
-	char tmpBuffer[1024] = { 0 };
-	int nTimeout;
-
-	screen_clear();
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("خاموش شود", "In Searching Pinpad")/*TR("پین پد اشتباه است", "Wait For Pinpad")*/);
-
-
-
-	strcpy(tmpBuffer, "\x02\x45\x43\x48\x4F\x04"/*ECHO Command*/);
-	if (!pinpadCommunication_sendData(tmpBuffer, 6)) {
-
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-		return false;
-	}
-
-
-
-	//v4.3.1-PF990610
-	nTimeout = 6;
-	memset(pinpadRecieveData, 0, 256);
-	if (!pinpadCommunication_receiveData(tmpBuffer, nTimeout, false, false, NULL, false)) {
-
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-		return false;
-	}
-
-
-
-
-	if (strncmp("OK", pinpadRecieveData + 1, 2)) {
-
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-		return false;
-	}
-
-
-	return true;
-}
-int pinpadCommunication_getPinBlock(const char* amt, const char* szPAN, int nField, bool bSec) {
-	char buffer[1024];
-	char tmpBuffer[1024] = { 0 };
-	int nTimeout;
-	int ret;
-	char* p;
-	memset(buffer, 0, sizeof(buffer));
-	buffer[0] = '\x02';
-	sprintf(buffer + 1, "PINPAD*3*0*%s*%s*%d", amt ? amt : "000000000000", szPAN, strlen(szPAN));
-	//sprintf(buffer + 1, "PINPAD*3*0*%s*%s*%d*%d", amt ? amt : "000000000000", szPAN, strlen(szPAN), timeout * 10);
-	buffer[strlen(buffer)] = '\x04';
-	
-	screen_clear();
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("پین پد اشتباه است", "Wait For Pinpad"));
-
-	//strcpy(tmpBuffer, "\x02\x45\x43\x48\x4F\x04"/*ECHO Command*/);
-	//if (!pinpadCommunication_sendData(tmpBuffer, 6)) {
-	//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-	//	return false;
-	//}
-	////v4.3.1-PF990610
-	//nTimeout = 6;
-	//memset(pinpadRecieveData, 0, 256);
-	//if (!pinpadCommunication_receiveData(tmpBuffer, nTimeout, nField, bSec, amt, false)) {
-	//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-	//	return false;
-	//}
-	//if (strncmp("OK", pinpadRecieveData + 1, 2)) {
-	//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-	//	return false;
-	//}
-
-	////FARROKHI-pinpad
-	///*
-	//ret = pinpadCommunication_sendData(buffer, strlen(buffer), 20);
-	//if(ret == 2)
-	//{
-	//return 2;
-	//}
-	//else if(!ret)
-	//{
-	//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("پین پد در دسترس نیست", "Operation Failed"));
-	//return 0;
-	//}
-	//*/
-
-
-
-	//v4.3.1-PF990610
-	if (!pinpadCommunication_sendData(buffer, strlen(buffer))) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("درانتظار پاسخ از پین پد", "Pinpad Not Found"));
-		return false;
-	}
-
-
-	nTimeout = 60;
-	memset(pinpadRecieveData, 0, 256);
-	ret = pinpadCommunication_receiveData(buffer, nTimeout, nField, bSec, amt, true);
-
-
-
-
-	if (ret == 2) {//Pos Pin receive Successful
-		memset(customer_magneticCard_cipheredTextPin1, 0, sizeof(customer_magneticCard_cipheredTextPin1));
-		return true;
-	}
-	else if (ret < 0) { //Pos Pin receive Failed
-		return false;
-	}
-	else if (ret == 1) {//PP receive Successful
-						////TODO: This line has been commented by Moslehi
-						//memset(customer_magneticCard_plainedTextPin1, 0, sizeof(customer_magneticCard_plainedTextPin1));
-
-
-		if (hasBeenEnteredPin1ByPos == true) {
-			memset(buffer, 0, sizeof(buffer));
-			memset(customer_magneticCard_cipheredTextPin1, 0, sizeof(customer_magneticCard_cipheredTextPin1));
-			return true;
-		}
-		else {
-			;
-		}
-	}
-	else if (ret == 0) { //PP receive Failed
-						 ////TODO: Added by Moslehi, This beloow line must will be commented
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("پین پد در دسترس نیست", "Operation Failed"));
-		return false;
-	}
-
-	/*
-	if (!pinpadCommunication_sendData(buffer, strlen(buffer), 20, nField, bSec, amt)) {
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("پین پد در دسترس نیست", "Operation Failed"));
-	return 0;
-	}
-	*/
-
-	//v4.0.1
-	//DEBUG(pinpadRecieveData);
-	if (strncmp(pinpadRecieveData + 1, "0000000000000000", 16) == 0) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("پاسخی دریافت نشد", "Pinpad Customer Cancel")); //TR("پین پد در دسترس نیست", "Operation Failed")
-		return false;
-	}
-	else if (strncmp(pinpadRecieveData + 1, "1111111111111111", 16) == 0) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("ترازو پند", "Pp Card Reading Error"));
-		return false;
-	}
-
-
-
-	p = pinpadRecieveData + 1;
-
-	{
-		char* pCust = customer_magneticCard_track2;
-
-		int index = 37;
-
-		memset(customer_magneticCard_track2, 0, sizeof(customer_magneticCard_track2));
-
-		while (*p != '*' && index-- > 0)
-			* pCust++ = *p++;
-	}
-	if (*p != '*') {
-		return false;
-	}
-
-	memset(customer_magneticCard_cipheredTextPin1, 0, sizeof(customer_magneticCard_cipheredTextPin1));
-	strncpy(customer_magneticCard_cipheredTextPin1, p + 1, 16);
-
-	return true;
-}
-//=============================================================================================================
-//=================================================================================================
 char* cust_GenerateAndSetRRNForTransaction(Transaction *transaction) {
 	char* referenceNumber = (char *)cust_rrn_pool_malloc(sizeof(char) * (12 + 1));
 	//=============================================================================================
@@ -679,9 +225,7 @@ void cust_CustomerReset(void) {
 bool cust_GetPin(bool bSec, char* amt) { //Reworked //v2.2.30-PF990624
 	bool ret = true;
 	//   return ui_GetPin(customer_plainedPin1, bSec, amt);
-	switch (terminalConfig.reserved[15]) {
-	case SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE:
-	{
+	
 		if (!strlen(customer_magneticCard_track2)) {
 			magneticCardReader_reset();
 			ui_ShowSwipeMagnet();
@@ -690,84 +234,7 @@ bool cust_GetPin(bool bSec, char* amt) { //Reworked //v2.2.30-PF990624
 			}
 		}
 		ret = ui_GetPin(customer_magneticCard_plainedTextPin1, bSec, amt);
-	}
-	break;
-	case SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE:
-	{
-		if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE
-			&&
-			terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-
-			if (!strlen(customer_magneticCard_track2)) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					return false;
-				}
-			}
-			//Pin-Pad
-			if (!pinpadCommunication_getPinBlock(amt, customer_magneticCard_track2, false, bSec)) {
-				ret = false;
-			}
-			
-			if (!strlen(customer_magneticCard_plainedTextPin1)) {
-				if (!strlen(customer_magneticCard_cipheredTextPin1) || !strcmp(customer_magneticCard_track2, "0")) {
-					if (ret != false)
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("ورود همزمان رمز", "Pinpad Data Wrong"), TR("اطلاعات دریافتی از", "Pinpad Data Wrong"));
-					ret = false;
-				}
-			}
-			//pthread_cond_broadcast(&_cond);
-		}
-		//==========================================================================================
-		else if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-			if (strlen(customer_magneticCard_track2) == 0) {
-				strcpy(customer_magneticCard_track2, "0");
-			}
-			//Pin-Pad
-			if (!pinpadCommunication_getPinBlock(amt, customer_magneticCard_track2, false, bSec)) {
-				ret = false;
-			}
-
-			if (!strlen(customer_magneticCard_plainedTextPin1)) {
-				if (!strlen(customer_magneticCard_cipheredTextPin1) || !strcmp(customer_magneticCard_track2, "0")) {
-					if (ret != false)
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("ورود همزمان رمز", "Pinpad Data Wrong"), TR("اطلاعات دریافتی از", "Pinpad Data Wrong"));
-					ret = false;
-				}
-			}
-			//pthread_cond_broadcast(&_cond);
-		}
-		//==========================================================================================
-		else if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-			if (!strlen(customer_magneticCard_track2)) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					return false;
-				}
-			}
-			//Pin-Pad
-			if (!pinpadCommunication_getPinBlock(amt, customer_magneticCard_track2, false, bSec)) {
-				ret = false;
-			}
-			if (!strlen(customer_magneticCard_plainedTextPin1)) {//v4.3.1-PF990610		
-				if (!strlen(customer_magneticCard_cipheredTextPin1) || !strcmp(customer_magneticCard_track2, "0")) { //v4.0.1
-					if (ret != false) //v4.0.5-PF981226
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("ورود همزمان رمز", "Pinpad Data Wrong"), TR("اطلاعات دریافتی از", "Pinpad Data Wrong"));
-					ret = false;
-				}
-			}
-			//pthread_cond_broadcast(&_cond);
-		}
-		//==========================================================================================
-		else if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-			//Poshtibani nemishavad
-			ret = false;
-		}
-	}
-	break;
-	}
+	
 
 
 	return ret;
@@ -776,8 +243,7 @@ bool cust_GetPin(bool bSec, char* amt) { //Reworked //v2.2.30-PF990624
 bool cust_GetPinForKahroba(Transaction* thisTransaction, bool bSec, char* amt) {
 	bool ret = true;
 	//   return ui_GetPin(customer_plainedPin1, bSec, amt);
-	switch (terminalConfig.reserved[15]) {
-	case SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE:
+	
 		if (!strlen(customer_magneticCard_track2)) {
 			LOG_MARK(LOG_MOD_CARD);
 			//magneticCardReader_reset();
@@ -813,89 +279,11 @@ bool cust_GetPinForKahroba(Transaction* thisTransaction, bool bSec, char* amt) {
 
 		//if (transaction_isKahroba(thisTransaction) && transaction_kahroba_getPinRequirement(thisTransaction)) {
 		//	ret = ui_GetPin(customer_magneticCard_plainedTextPin1, bSec, amt);
-		//	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %s", string_boolalpha(ret));
 		//}
 		//else {
 		//	ret = ui_GetPin(customer_magneticCard_plainedTextPin1, bSec, amt);
-		//	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL, "ret: %s", string_boolalpha(ret));
 		//}
-		break;
-	case SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE:
-	{
-		if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE
-			&&
-			terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-
-			if (!strlen(customer_magneticCard_track2)) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					return false;
-				}
-			}
-			//Pin-Pad
-			if (!pinpadCommunication_getPinBlock(amt, customer_magneticCard_track2, false, bSec)) {
-				ret = false;
-			}
-
-			if (!strlen(customer_magneticCard_plainedTextPin1)) {
-				if (!strlen(customer_magneticCard_cipheredTextPin1) || !strcmp(customer_magneticCard_track2, "0")) {
-					if (ret != false)
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("ورود همزمان رمز", "Pinpad Data Wrong"), TR("اطلاعات دریافتی از", "Pinpad Data Wrong"));
-					ret = false;
-				}
-			}
-			//pthread_cond_broadcast(&_cond);
-		}
-		//==========================================================================================
-		else if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-			if (strlen(customer_magneticCard_track2) == 0) {
-				strcpy(customer_magneticCard_track2, "0");
-			}
-			//Pin-Pad
-			if (!pinpadCommunication_getPinBlock(amt, customer_magneticCard_track2, false, bSec)) {
-				ret = false;
-			}
-
-			if (!strlen(customer_magneticCard_plainedTextPin1)) {
-				if (!strlen(customer_magneticCard_cipheredTextPin1) || !strcmp(customer_magneticCard_track2, "0")) {
-					if (ret != false)
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("ورود همزمان رمز", "Pinpad Data Wrong"), TR("اطلاعات دریافتی از", "Pinpad Data Wrong"));
-					ret = false;
-				}
-			}
-			//pthread_cond_broadcast(&_cond);
-		}
-		//==========================================================================================
-		else if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-			if (!strlen(customer_magneticCard_track2)) {
-				magneticCardReader_reset();
-				ui_ShowSwipeMagnet();
-				if (!magneticCardReader_read(customer_magneticCard_track2)) {
-					return false;
-				}
-			}
-			//Pin-Pad
-			if (!pinpadCommunication_getPinBlock(amt, customer_magneticCard_track2, false, bSec)) {
-				ret = false;
-			}
-			if (!strlen(customer_magneticCard_plainedTextPin1)) {//v4.3.1-PF990610		
-				if (!strlen(customer_magneticCard_cipheredTextPin1) || !strcmp(customer_magneticCard_track2, "0")) { //v4.0.1
-					if (ret != false) //v4.0.5-PF981226
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("ورود همزمان رمز", "Pinpad Data Wrong"), TR("اطلاعات دریافتی از", "Pinpad Data Wrong"));
-					ret = false;
-				}
-			}
-			//pthread_cond_broadcast(&_cond);
-		}
-		//==========================================================================================
-		else if (terminalConfig.reserved[19] == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE && terminalConfig.reserved[20] == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-			//Poshtibani nemishavad
-			ret = false;
-		}
-	}
-	break;
-	}
+		
 	return ret;
 }
 
@@ -930,7 +318,7 @@ void customer_initializeTransaction(Transaction* transaction, char cIsoMsgType) 
 
 
 	switch (transaction->cIsoMsgType) {
-	case isoEmvFinancial:
+	case isoSale:
 	case isoSale:
 	case isoSalewID:
 		break;
@@ -1139,7 +527,7 @@ CustomerResult customer_purchase(bool bWID, bool bPcPos) {
 
 	switch (transaction_isKahroba(&transaction)) {
 	case true:
-		customer_initializeTransaction(&transaction, isoEmvFinancial);
+		customer_initializeTransaction(&transaction, isoSale);
 		break;
 	case false:
 		customer_initializeTransaction(&transaction, bWID ? isoSalewID : isoSale);
@@ -1324,7 +712,7 @@ CustomerResult customer_termeCard_getBalance(void) {
 	}
 
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("چاپ شود", "Processing Transaction"), TR("در حال انجام", "Processing Transaction"));
-	customer_initializeTransaction(&transaction, isoTermeCardInquiry);
+	customer_initializeTransaction(&transaction, isoSale);
 	//cust_GenerateAndSetRRNForTransaction(&transaction);
 
 	transaction_send(&transaction, bConnect);
@@ -2035,7 +1423,6 @@ int customer_tapKahrobaOrSwipeMagneticCard(Transaction* outputTransaction, char*
 			return result;
 		}
 		if (piccReader && (result = iso14443_detectPicc(mode, cardType, serialNumber, cardLogicalChannel, detailedError)) == 0) {
-			//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,  __func__,__LINE__, NULL, "result of detecting picc: %d", result);
 			if ((result = kahroba_transmit(outputTransaction)) == 0) {
 				result = 0;
 				if (piccReader) {
@@ -2114,25 +1501,20 @@ CustomerResult customer_contactLessTransaction() {
 	//timer_start(timer_timer(&timer, 0, 10 SECONDS));
 	//while (!timer_isTimedOut(&timer)) {
 	//	if (iso14443_detectPicc(mode, cardType, serialNumber, cardLogicalChannel, detailedError) == PICC_RESPONSE_SUCCESSFULLY_DETECTED) {
-	//		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__,__LINE__, "customer_contactLessTransaction() 2", NULL);
 	//		break;
 	//	}
 	//	if (keyboard_isPressedCancleKey()) {//if cancel is pressed just return
-	//		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "customer_contactLessTransaction() 3", NULL);
 	//		timer_createDelay(100 MILISECONDS);
 	//		return (ret = CUSTOMER_OK);
 	//	}
 	//}
-	//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "customer_contactLessTransaction() 4", NULL);
 	////----------------------------------------------------------------------------------------------------
 	//timer_start(&timer);
 	//while (!timer_isTimedOut(&timer)) {
 	//	if (kahroba_transmit(&transaction) == 0) {
-	//		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "customer_contactLessTransaction() 5", NULL);
 	//		status = true;
 	//		break;
 	//	}
-	//	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "customer_contactLessTransaction() 6", NULL);
 	//}
 
 
@@ -2220,7 +1602,7 @@ CustomerResult customer_contactLessTransaction() {
 	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 15");
 	//----------------------------------------------------------------------------------------------------
 	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("چاپ شود", "Processing Transaction"), TR("در حال انجام", "Processing Transaction"));
-	customer_initializeTransaction(&transaction, isoEmvFinancial);
+	customer_initializeTransaction(&transaction, isoSale);
 	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 16");
 	if (!terminalConfig_printHasCondition(&transaction)) {
 		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 17");
@@ -2390,24 +1772,22 @@ bool customer_checkTransactionResult(Transaction* transaction) {
 	case isoReversal:
 	case isoVerify:
 
-	case isoEmvReversal:
-	case isoEmvVerify:
+	case isoSale:
+	case isoSale:
 
-	case isoKishLoverFirstMarketReversal:
-	case isoKishLoverFirstMarketVerify:
-	case isoKishLoverSecondMarketReversal:
-	case isoKishLoverSecondMarketVerify:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		//case isoReversalCharge:
 		//case isoVerifyCharge:
 	default:
-		//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 		bRevVer = false;
 	break;
 	}
 	//================================================================================================
 	if (bRevVer) {
 		if (transaction_isSuccessful(transaction)) {
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 			showMessageBox(TR("صادرکننده", "Transaction Successful"), NULL, MB_SUCCESSFULL, TOP, NULL);
 			transaction_setOkLastTransaction();
 			//---------------------------------------------------------------------------------------------------------------------
@@ -2416,7 +1796,6 @@ bool customer_checkTransactionResult(Transaction* transaction) {
 			//---------------------------------------------------------------------------------------------------------------------
 		}
 		else {
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 
 			displayBeepNotOk();
 			//showMessageBox(NULL, TR("پیگیری/مرجع", "Tran Error Unsucessfull Operation"), MB_ERROR, TOP, NULL);
@@ -2438,43 +1817,19 @@ bool customer_checkTransactionResult(Transaction* transaction) {
 
 	//TODO: this if else expression is that oil transaction has no support for pinpad(either card swipe or get pin 1)
 	switch (transaction->cIsoMsgType) {
-	case isoOilInq:
-	case isoOilBalance:
-	case isoOilSale:
-	case isoOilEstelam:
-	case isoGasMenu:
-	case isoGasAmount:
-	case isoGasSale:
-		//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		break;
 		//-------------------------------------------------------------------------------------------------------------------------
 	default:
 	{
-		//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 
-		if (terminalConfig.reserved[15] == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			char sendBuff[256];
-			memset(sendBuff, 0, sizeof(sendBuff));
-			if (transaction->communicationError) {
-				sprintf(sendBuff + 1, "RESCODE*-1");
-				//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			else if (transaction->actionCode == 0 && (transaction->cIsoMsgType == isoBalanceInquiry || transaction->cIsoMsgType == isoOilBalance)) {//#MRF_981122 //PF_asan
-				sprintf(sendBuff + 1, "BALANCE*%s", transaction->balance);
-				//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-			else {
-				sprintf(sendBuff + 1, "RESCODE*%02d", transaction->actionCode);
-				//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-			}
-
-			sendBuff[0] = '\x02';
-			sendBuff[strlen(sendBuff)] = '\x04';
-
-			pal_serial_send(PINPAD, sendBuff, (unsigned short)strlen(sendBuff));
-			pal_serial_close(PINPAD);
-		}
+		
 	}
 	break;
 	}
@@ -2488,27 +1843,22 @@ continue0220Transaction:
 
 		//if (transactionTruthStatus == true || (lpTran->cIsoMsgType == (-999)&&lpTran->actionCode == 0)) {
 		pal_system_beep_freq(4, 200);
-		if ((transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoOilSale || transaction->cIsoMsgType == isoParmissSale || transaction->cIsoMsgType == isoGasSale)
+		if ((transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale)
 			&&
 			(terminalConfig.reserved[17] == 0x01)) {//with Bonus(Anaam)
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 
 			char amt[12 + 1] = { 0 };
 			strcpy(amt, transaction->amount);
 			common_AddAmounts(amt, transaction->balance, transaction->amount);
 			if (_CharityIndex == 0 || _CharityParentIndex == 0) {
-				//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 				merchant_SaveAllTransaction(transaction);
 			}
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 			strcpy(transaction->amount, amt);
 		}
 		else {
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 			if (transaction->testStatus == false) {
 				if (_CharityIndex == 0 || _CharityParentIndex == 0) {
 					merchant_SaveAllTransaction(transaction);
-					//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 				}
 			}
 		}
@@ -2519,69 +1869,53 @@ continue0220Transaction:
 		//-------------------------------------------------------------------------------------------------------------------------
 		switch (transaction->cIsoMsgType) {
 		case isoBalanceInquiry:
-		case isoOilBalance:
-		case isoOilEstelam:
-		case isoTermeCardInquiry:
+		case isoSale:
+		case isoSale:
+		case isoSale:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 			//---------------------------------------------------------------------------------------------------------------------
 		default:
 		{
-			//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 			if (_CharityParentIndex == 1) {
-				//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 				showMessageBox(TR("گزارش شیفت با شماره", "Transaction Successful Nikookari"), NULL, MB_SUCCESSFULL, TOP, NULL);
 			}
 			else {
-				//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 				switch (transaction_isFinancialType(transaction)) {
 				case true:
 				{
-					//debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 					//---------------------------------------------------------------------------------------------------------
 					switch (terminalConfig_getCustomerRecieptStatus()) {
 					case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
 					{
 						LOG_MARK(LOG_MOD_CUSTOMER);
 						//-----------------------------------------------------------------------------------------------------
-						if (transaction->cIsoMsgType != isoEmvFinancial) {
+						if (transaction->cIsoMsgType != isoSale) {
 							reciept_demo_showTransaction(transaction);
 						}
 						LOG_MARK(LOG_MOD_CUSTOMER);
 						//-----------------------------------------------------------------------------------------------------
 						//for (timer_start(&menuTimer); (timer_isTimedOut(&menuTimer) == false); NULL) {
-						//	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//	isTimeout = true;
 						//	char keyPressedByUser = -1;
-						//	if (transaction->cIsoMsgType == isoEmvFinancial) {
+						//	if (transaction->cIsoMsgType == isoSale) {
 						//		keyPressedByUser = KBD_ENTER;
-						//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//	}
 						//	else {
-						//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//		if (!(keyPressedByUser = keyboard_getKey())) {
-						//			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//			timer_createDelay(100);
 						//			continue;
-						//			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//		}
-						//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//	}
-						//	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//	switch (terminalConfig_getCustomerRecieptStatus()) {
 						//	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING:
 						//	{
-						//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//		if (terminalConfig_printHasCondition(transaction)) {
-						//			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						// 
 						//			if (keyPressedByUser == KBD_ENTER) {
-						//				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//				if (printer_isExsitPaper() == false) {
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					uiShowDialog(DIALOG_CANCEL_OK, 2, TR("گزارش صد تراکنش آخر", "There Is No Paper"), TR("کاغذ وجود ندارد", "Insert The Roll Of Paper"));
 						//					if (printer_isExsitPaper() == true) {
-						//						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//						//=====================================================================================
 						//						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("این دستگاه پشتیبانی نمی کند", "Printing Receipt For Customer"));
 						//						//====================================================================
@@ -2597,21 +1931,15 @@ continue0220Transaction:
 						//					}
 						//				}
 						//				else {
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("این دستگاه پشتیبانی نمی کند", "Printing Receipt For Customer"));
 						//					//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("این دستگاه پشتیبانی نمی کند", "Printing Receipt For Customer"));
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					//====================================================================
 						//					reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					//=========================================================================================
 						//					transaction_sendConfirmationAfterReciept(transaction);
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					//=========================================================================================
 						//					if (!transaction->testStatus) {
-						//						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//						reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
-						//						debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					}
 						//					//=========================================================================================
 						// 
@@ -2624,16 +1952,11 @@ continue0220Transaction:
 						//	break;
 						//	case SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING:
 						//	{
-						//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
-						//		transaction->cIsoMsgType == isoEmvFinancial ? (keyPressedByUser = KBD_ENTER) : NULL;
-						//		debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
+						//		transaction->cIsoMsgType == isoSale ? (keyPressedByUser = KBD_ENTER) : NULL;
 						//		if (keyPressedByUser == KBD_ENTER) {
-						//			debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//			if (printer_isExsitPaper() == false) {
-						//				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//				uiShowDialog(DIALOG_CANCEL_OK, 2, TR("گزارش صد تراکنش آخر", "There Is No Paper"), TR("کاغذ وجود ندارد", "Insert The Roll Of Paper"));
 						//				if (printer_isExsitPaper() == true) {
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					//=====================================================================================
 						//					uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("این دستگاه پشتیبانی نمی کند", "Printing Receipt For Customer"));
 						//					//=====================================================================================
@@ -2645,25 +1968,20 @@ continue0220Transaction:
 						//						reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 						//					}
 						//					//=====================================================================================
-						//					debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//					return true;
 						//				}
 						//			}
 						//			else {
-						//				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//				//=========================================================================================
 						//				uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("این دستگاه پشتیبانی نمی کند", "Printing Receipt For Customer"));
 						//				//=========================================================================================
 						//				reciept_paper_printTransaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 						//				//=========================================================================================
-						//				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//				transaction_sendConfirmationAfterReciept(transaction);
-						//				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//				//=========================================================================================
 						//				if (!transaction->testStatus) {
 						//					reciept_showSecondTransaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 						//				}
-						//				debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, NULL, NULL);
 						//				//=========================================================================================
 						//				return true;
 						//			}
@@ -2680,12 +1998,11 @@ continue0220Transaction:
 
 
 							//if (!(keyPressedByUser = keyboard_getKey())) {
-							//	debug_sendToPort(DEBUG_LEVEL_ON_CUSTOMER_VALUE, __FILE__, __func__, __LINE__, "waiting to enter key", NULL);
 							//	timer_createDelay(100);
 							//	continue;
 							//}
 
-							if (transaction->cIsoMsgType == isoEmvFinancial) {
+							if (transaction->cIsoMsgType == isoSale) {
 								keyPressedByUser = KBD_ENTER;
 							} else if(!(keyPressedByUser = keyboard_getKey())) {
 								LOG_DBG(LOG_MOD_CUSTOMER, "waiting to enter key");
@@ -2952,9 +2269,9 @@ continue0220Transaction:
 			break;
 		case false:
 			LOG_MARK(LOG_MOD_CUSTOMER);
-			if (transaction->cIsoMsgType != isoOilSale
+			if (transaction->cIsoMsgType != isoSale
 				&&
-				transaction->cIsoMsgType != isoGasSale
+				transaction->cIsoMsgType != isoSale
 				&&
 				transaction->cIsoMsgType != (-999)
 				//Added by Moslehi for isoFuel must not be saved in last transaction
@@ -3005,7 +2322,7 @@ continue0220Transaction:
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
 		switch (transaction->cIsoMsgType) {
-		case isoQRGenerate:
+		case isoSale:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			if (bPrint) {
 				LOG_MARK(LOG_MOD_CUSTOMER);
@@ -3266,8 +2583,8 @@ void menu_RepTransScroll(char _Transkind, int _TransCount, const char* szTermina
 		switch (tran_info.cIsoMsgType) {
 		case isoSale:
 		case isoSalewID:
-		case isoParmissSale:
-		case isoSubsidy:
+		case isoSale:
+		case isoSale:
 		{
 			if (_Transkind == 'S' || _Transkind == 'A') {
 				memset(_szTempTitle, 0, sizeof(_szTempTitle));
@@ -3337,8 +2654,8 @@ void menu_RepTransScroll(char _Transkind, int _TransCount, const char* szTermina
 		}
 		break;
 
-		case isoOilSale:
-		case isoGasSale:
+		case isoSale:
+		case isoSale:
 		{
 			if (_Transkind == 'A') {
 				memset(_szTempTitle, 0, sizeof(_szTempTitle));
@@ -3545,8 +2862,8 @@ bool _ShowTransactionSummary_OnUpDownKey(int nNumber, const char* szTerminalID) 
 		switch (tran_info.cIsoMsgType) {
 		case isoSale:
 		case isoSalewID:
-		case isoParmissSale:
-		case isoSubsidy:
+		case isoSale:
+		case isoSale:
 		{
 			_Rep_Trans_Scroll_Positions[_Rep_Trans_Scroll_AllCount - 1] = 'S';
 			_Rep_Trans_Scroll_SaleCount++;
@@ -3572,8 +2889,8 @@ bool _ShowTransactionSummary_OnUpDownKey(int nNumber, const char* szTerminalID) 
 			common_AddAmounts(tran_info.amount, amttmp, _BillTotal);
 		}
 							 break;
-		case isoOilSale:
-		case isoGasSale:
+		case isoSale:
+		case isoSale:
 		{
 			memset(amttmp, 0, sizeof(amttmp));
 			strcpy(amttmp, _OilTotal);

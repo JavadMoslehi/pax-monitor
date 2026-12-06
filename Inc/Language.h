@@ -53,6 +53,10 @@ const char *lang_pick(const char *fa_utf8, const char *en_utf8);
 #  define TR(fa_str_, en_str_) lang_pick((fa_str_), (en_str_))
 #endif
 
+#ifndef TR_CP1256
+#  define TR_CP1256(fa_str_, en_str_) fontManagement_utf8ToPaxPSRing(TR((fa_str_), (en_str_)))
+#endif
+
 
 
 typedef struct i18n_s {

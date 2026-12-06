@@ -4,7 +4,7 @@
 
 #include "../Inc/Iso7816.h"
 #include "../Inc/Iso14443.h"
-#include "../Inc/CommunicationPort.h"
+#include "pal/pal_serial.h"
 #include "../Inc/Tlv.h"
 #include "../Inc/Emv.h"
 

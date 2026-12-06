@@ -51,11 +51,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\EventManagement.o \
             $(LOCOBJ)\Bitmap.o \
             $(LOCOBJ)\pal_pax_font.o \
-            $(LOCOBJ)\FontManagement.o \
-            $(LOCOBJ)\Comm.o \
-            $(LOCOBJ)\Common.o \
-            $(LOCOBJ)\Config.o \
-            $(LOCOBJ)\Customer.o \
+$(LOCOBJ)\Customer.o \
             $(LOCOBJ)\DES.o \
             $(LOCOBJ)\pal_pax_display.o \
             $(LOCOBJ)\Iso8583Message.o \
@@ -63,6 +59,11 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\MagneticCardReader.o \
             $(LOCOBJ)\app_menu.o \
             $(LOCOBJ)\Terminal.o \
+	$(LOCOBJ)\business_id.o \
+	$(LOCOBJ)\terminal_reports.o \
+	$(LOCOBJ)\terminal_shifts.o \
+	$(LOCOBJ)\terminal_management.o \
+	$(LOCOBJ)\terminal_queue.o \
             $(LOCOBJ)\TerminalConfig.o \
             $(LOCOBJ)\Messaging.o \
             $(LOCOBJ)\hal_net.o \
@@ -86,18 +87,14 @@ $(LOCOBJ)\pal_pax_ssl.o \
             $(LOCOBJ)\Kahroba.o \
             $(LOCOBJ)\Iso7816.o \
             $(LOCOBJ)\Iso14443.o \
-            $(LOCOBJ)\DateTime.o \
-            $(LOCOBJ)\Lcd.o \
-            $(LOCOBJ)\CommunicationPort.o \
-            $(LOCOBJ)\Coordinate.o \
+$(LOCOBJ)\Lcd.o \
+$(LOCOBJ)\Coordinate.o \
             $(LOCOBJ)\ResponseApdu.o \
-            $(LOCOBJ)\DataType.o \
-            $(LOCOBJ)\Tlv.o \
+$(LOCOBJ)\Tlv.o \
             $(LOCOBJ)\Emv.o \
             $(LOCOBJ)\Battery.o \
             $(LOCOBJ)\RgbColor.o \
-            $(LOCOBJ)\BusinessId.o \
-            $(LOCOBJ)\IntervalDateTime.o \
+$(LOCOBJ)\IntervalDateTime.o \
             $(LOCOBJ)\Debug.o \
             $(LOCOBJ)\TmsCommunicationParameters.o \
             $(LOCOBJ)\hps_bcd.o \
@@ -160,14 +157,6 @@ $(LOCOBJ)\Bitmap.o: ".\Src\Bitmap.c"
         $(GCC) ".\Src\Bitmap.c" -o "$(LOCOBJ)\Bitmap.o"
 $(LOCOBJ)\pal_pax_font.o: ".\Src\pal\pax\pal_pax_font.c"
         $(GCC) ".\Src\pal\pax\pal_pax_font.c" -o "$(LOCOBJ)\pal_pax_font.o"
-$(LOCOBJ)\FontManagement.o: ".\Src\FontManagement.c"
-        $(GCC) ".\Src\FontManagement.c" -o "$(LOCOBJ)\FontManagement.o"
-$(LOCOBJ)\Comm.o: ".\Src\Comm.c"
-        $(GCC) ".\Src\Comm.c" -o "$(LOCOBJ)\Comm.o"
-$(LOCOBJ)\Common.o: ".\Src\Common.c"
-        $(GCC) ".\Src\Common.c" -o "$(LOCOBJ)\Common.o"
-$(LOCOBJ)\Config.o: ".\Src\Config.c"
-        $(GCC) ".\Src\Config.c" -o "$(LOCOBJ)\Config.o"
 $(LOCOBJ)\Customer.o: ".\Src\Customer.c"
         $(GCC) ".\Src\Customer.c" -o "$(LOCOBJ)\Customer.o"
 $(LOCOBJ)\DES.o: ".\Src\DES.c"
@@ -230,18 +219,12 @@ $(LOCOBJ)\Iso7816.o: ".\Src\Iso7816.c"
         $(GCC) ".\Src\Iso7816.c" -o "$(LOCOBJ)\Iso7816.o"
 $(LOCOBJ)\Iso14443.o: ".\Src\Iso14443.c"
         $(GCC) ".\Src\Iso14443.c" -o "$(LOCOBJ)\Iso14443.o"
-$(LOCOBJ)\DateTime.o: ".\Src\DateTime.c"
-        $(GCC) ".\Src\DateTime.c" -o "$(LOCOBJ)\DateTime.o"
 $(LOCOBJ)\Lcd.o: ".\Src\Lcd.c"
         $(GCC) ".\Src\Lcd.c" -o "$(LOCOBJ)\Lcd.o"
-$(LOCOBJ)\CommunicationPort.o: ".\Src\CommunicationPort.c"
-        $(GCC) ".\Src\CommunicationPort.c" -o "$(LOCOBJ)\CommunicationPort.o"
 $(LOCOBJ)\Coordinate.o: ".\Src\Coordinate.c"
         $(GCC) ".\Src\Coordinate.c" -o "$(LOCOBJ)\Coordinate.o"
 $(LOCOBJ)\ResponseApdu.o: ".\Src\ResponseApdu.c"
         $(GCC) ".\Src\ResponseApdu.c" -o "$(LOCOBJ)\ResponseApdu.o"
-$(LOCOBJ)\DataType.o: ".\Src\DataType.c"
-        $(GCC) ".\Src\DataType.c" -o "$(LOCOBJ)\DataType.o"
 $(LOCOBJ)\Tlv.o: ".\Src\Tlv.c"
         $(GCC) ".\Src\Tlv.c" -o "$(LOCOBJ)\Tlv.o"
 $(LOCOBJ)\Emv.o: ".\Src\Emv.c"
@@ -250,8 +233,6 @@ $(LOCOBJ)\Battery.o: ".\Src\Battery.c"
         $(GCC) ".\Src\Battery.c" -o "$(LOCOBJ)\Battery.o"
 $(LOCOBJ)\RgbColor.o: ".\Src\RgbColor.c"
         $(GCC) ".\Src\RgbColor.c" -o "$(LOCOBJ)\RgbColor.o"
-$(LOCOBJ)\BusinessId.o: ".\Src\BusinessId.c"
-        $(GCC) ".\Src\BusinessId.c" -o "$(LOCOBJ)\BusinessId.o"
 $(LOCOBJ)\IntervalDateTime.o: ".\Src\IntervalDateTime.c"
         $(GCC) ".\Src\IntervalDateTime.c" -o "$(LOCOBJ)\IntervalDateTime.o"
 $(LOCOBJ)\Debug.o: ".\Src\Debug.c"
@@ -336,3 +317,14 @@ clean:
 	del /q $(LOCOBJ)\$(NAME).map
 	del /q $(LOCOBJ)\$(NAME).sys
 	del /q $(LOCOBJ)\$(NAME)($(VERSION)).bin
+
+$(LOCOBJ)\business_id.o: ".\Src\merchant\business_id.c"
+	$(GCC) ".\Src\merchant\business_id.c" -o "$(LOCOBJ)\business_id.o"
+$(LOCOBJ)\terminal_reports.o: ".\Src\terminal\terminal_reports.c"
+	$(GCC) ".\Src\terminal\terminal_reports.c" -o "$(LOCOBJ)\terminal_reports.o"
+$(LOCOBJ)\terminal_shifts.o: ".\Src\terminal\terminal_shifts.c"
+	$(GCC) ".\Src\terminal\terminal_shifts.c" -o "$(LOCOBJ)\terminal_shifts.o"
+$(LOCOBJ)\terminal_management.o: ".\Src\terminal\terminal_management.c"
+	$(GCC) ".\Src\terminal\terminal_management.c" -o "$(LOCOBJ)\terminal_management.o"
+$(LOCOBJ)\terminal_queue.o: ".\Src\terminal\terminal_queue.c"
+	$(GCC) ".\Src\terminal\terminal_queue.c" -o "$(LOCOBJ)\terminal_queue.o"

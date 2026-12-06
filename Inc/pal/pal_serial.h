@@ -7,6 +7,38 @@
 
 #include "hps/hps_common.h"
 
+#include <posapi.h>
+
+#define PORT_COM1               0
+#define PORT_COM2               1
+#define PORT_RS_485             RS485
+#define PORT_PINPAD             PINPAD
+#define PORT_IC                 IC_COMMPORT
+#define PORT_USB_DEV            COM_USB
+
+#define PORT_BAUDRATE_000600    600
+#define PORT_BAUDRATE_001200    1200
+#define PORT_BAUDRATE_002400    2400
+#define PORT_BAUDRATE_004800    4800
+#define PORT_BAUDRATE_009600    9600
+#define PORT_BAUDRATE_014400    14400
+#define PORT_BAUDRATE_019200    19200
+#define PORT_BAUDRATE_028800    28800
+#define PORT_BAUDRATE_038400    38400
+#define PORT_BAUDRATE_057600    57600
+#define PORT_BAUDRATE_115200    115200
+#define PORT_BAUDRATE_230400    230400
+
+#define PORT_DATA_BIT_5         5
+#define PORT_DATA_BIT_6         6
+#define PORT_DATA_BIT_7         7
+#define PORT_DATA_BIT_8         8
+#define PORT_DATA_PARITY_METHOD_7 7
+#define PORT_DATA_PARITY_METHOD_8 8
+#define PORT_PARITY_METHOD_NO   'n'
+#define PORT_STOP_BIT_1         1
+
+
 #ifdef __cplusplus
 extern "C" {
 #endif

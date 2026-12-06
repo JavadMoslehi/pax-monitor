@@ -1,4 +1,38 @@
-﻿#include "../Inc/Common.h"
+﻿#include "PrimitiveTypes.h"
+#include "hps/string/cstr.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "merchant/business_id.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Display.h"
+#include "MagneticCardReader.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
+#include "FileManagement.h"
+#include "Bitmap.h"
+#include "Menu.h"
+#include "Customer.h"
+#include "UI.h"
+#include "Messaging.h"
+#include "Transaction.h"
+#include "Reciept.h"
+#include "Terminal.h"
+#include "hal/hal_net.h"
+#include "DES.h"
+#include "Iso8583Message.h"
+#include "TerminalConfig.h"
+#include "BarcodePrint.h"
+#include "pal/pal_serial.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
+#include "HardwareSpecification.h"
+#include "Version.h"
 #include "../Inc/Reciept.h"
 #include "pal/pal_system.h"
 #include "pal/pal_keyboard.h"
@@ -6,7 +40,8 @@
 //=============================================================================================================
 #include <arabic_farsi_api.h>
 //#include "../Inc/cnv_chr.h"
-#include "../Inc/FontManagement.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
 
 
 
@@ -919,7 +954,7 @@ void reciept_paper_printCardNumber(Transaction *transaction) {
 	int len2;
 	int len3;
 	
-	if (transaction_isKahroba(transaction) && transaction->cIsoMsgType == isoEmvFinancial) {
+	if (transaction_isKahroba(transaction) && transaction->cIsoMsgType == isoSale) {
 
 		//strncat(szTemp, transaction->kahroba.last4DigitsOfPan, strlen(transaction->kahroba.last4DigitsOfPan));
 		strncat(szTemp, transaction_kahroba_getLast4DigitsOfPan(transaction), 4);
@@ -1087,21 +1122,21 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 		reciept_paper_printAccountBalance(transaction);
 		break;
 		//case isoBalanceInquiry:
-	case isoOilBalance:
-	case isoOilEstelam:
-	case isoTermeCardInquiry:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = printform_PrintBalance(transaction);
 		break;
 	case isoSale:
-	case isoEmvFinancial:
-	case isoSubsidy:
+	case isoSale:
+	case isoSale:
 	case isoSalewID:
-	case isoOilSale:
-	case isoGasSale:
-	case isoTermeCardFinancial:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		if (transaction->actionCode == 0 && !transaction->communicationError) {
 			LOG_MARK(LOG_MOD_PRINTER);
 			bRes = printform_PrintPurchase_successful(transaction, nPrintNumber);
@@ -1112,7 +1147,7 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 		}
 		break;
 
-	case isoParmissSale:
+	case isoSale:
 		LOG_MARK(LOG_MOD_PRINTER);
 		bRes = false;
 		break;
@@ -1216,10 +1251,10 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 //				strcpy(buffer, buf);
 //			}
 //			else {
-//				if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+//				if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 //					strcpy(buffer, TR_CP1256("گاز مایع خانوار", "Oil Sale"));
 //				}
-//				else if (pTranInfo->cIsoMsgType == isoTermeCardFinancial) {
+//				else if (pTranInfo->cIsoMsgType == isoSale) {
 //					strcpy(buffer, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
 //				}
 //				else {
@@ -1276,12 +1311,12 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 //			//=====================================================================================================================
 //			reciept_paper_printRrnAndTraceNumber(pTranInfo);
 //			//=====================================================================================================================
-//			if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+//			if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 //				const char* oilType = NULL;
 //				char szText[128] = { 0 };
 //				char szTemp[20] = { 0 };
 //
-//				if (pTranInfo->cIsoMsgType == isoGasSale) {//Gas 
+//				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
 //					oilType = GetNameOilTran(Tran_Gas_Info->oilType);
 //					if (Tran_Gas_Info->nGasSaleType == 1) {		//cylinder
 //						strcpy(szText, Tran_Gas_Info->nOil);
@@ -1299,7 +1334,7 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 //						strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 //					}
 //				}
-//				else if (pTranInfo->cIsoMsgType == isoOilSale) {//Oil
+//				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
 //					oilType = GetNameOilTran(Tran_Oil_Info->oilType);
 //					strcpy(szText, Tran_Oil_Info->nOil);
 //					strcat(szText, "\x20\x20");
@@ -1308,7 +1343,7 @@ bool reciept_paper_printTransaction(Transaction* transaction, int nPrintNumber) 
 //				strcat(szText, "\x20\x20");
 //				strcat(szText, fontManagement_utf8ToPaxPSRing(oilType));
 //
-//				if (pTranInfo->cIsoMsgType == isoOilSale) {
+//				if (pTranInfo->cIsoMsgType == isoSale) {
 //					if (strlen(pTranInfo->balance) > 0) {
 //						strcat(szText, "\x20");
 //						strcat(szText, "-");
@@ -1443,11 +1478,11 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 	char result[256] = { 0 };
 	if (0) {}
 	else {
-		if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+		if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 			strcpy(buffer, TR_CP1256("گاز مایع خانوار", "Oil Sale"));
 			LOG_MARK(LOG_MOD_PRINTER);
 		}
-		else if (pTranInfo->cIsoMsgType == isoTermeCardFinancial) {
+		else if (pTranInfo->cIsoMsgType == isoSale) {
 			strcpy(buffer, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
 			LOG_MARK(LOG_MOD_PRINTER);
 		}
@@ -1463,7 +1498,7 @@ void reciept_printTransTypeAndOwnerAndResult(Transaction* pTranInfo ,int nPrintN
 			//}
 			if (0) {}
 			else if (0) {}
-			else if (pTranInfo->cIsoMsgType == isoEmvFinancial) {
+			else if (pTranInfo->cIsoMsgType == isoSale) {
 				strcpy(buffer, TR_CP1256("ارتباط با مرکز مقدور نمیباشد", "Purchase With Emv"));
 			}
 			else if (0) {}
@@ -1604,13 +1639,13 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 			reciept_paper_printRrnAndTraceNumber(pTranInfo);
 			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
-			if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+			if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 				LOG_MARK(LOG_MOD_PRINTER);
 				const char* oilType = NULL;
 				char szText[128] = { 0 };
 				char szTemp[20] = { 0 };
 
-				if (pTranInfo->cIsoMsgType == isoGasSale) {//Gas 
+				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
 					oilType = GetNameOilTran(Tran_Gas_Info->oilType);
 					if (Tran_Gas_Info->nGasSaleType == 1) {		//cylinder
 						strcpy(szText, Tran_Gas_Info->nOil);
@@ -1628,7 +1663,7 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 						strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 					}
 				}
-				else if (pTranInfo->cIsoMsgType == isoOilSale) {//Oil
+				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
 					oilType = GetNameOilTran(Tran_Oil_Info->oilType);
 					strcpy(szText, Tran_Oil_Info->nOil);
 					strcat(szText, "\x20\x20");
@@ -1637,7 +1672,7 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 				strcat(szText, "\x20\x20");
 				strcat(szText, fontManagement_utf8ToPaxPSRing(oilType));
 
-				if (pTranInfo->cIsoMsgType == isoOilSale) {
+				if (pTranInfo->cIsoMsgType == isoSale) {
 					if (strlen(pTranInfo->balance) > 0) {
 						strcat(szText, "\x20");
 						strcat(szText, "-");
@@ -1696,7 +1731,7 @@ bool printform_PrintPurchase_successful(Transaction* pTranInfo, int nPrintNumber
 				}
 			}
 			//=====================================================================================================================
-			if (transaction_isKahroba(pTranInfo) && pTranInfo->cIsoMsgType == isoEmvFinancial) {
+			if (transaction_isKahroba(pTranInfo) && pTranInfo->cIsoMsgType == isoSale) {
 				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintField(TR("کریپتوگرام", "Kahroba Application Label"), pTranInfo->kahroba.applicationLable);
 				printform_PrintField(TR("کد کارتخوان", "Kahroba Application"), pTranInfo->kahroba.applicationId);
@@ -1847,11 +1882,11 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 			}
 			if (0) {}
 			else {
-				if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+				if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 					strcpy(buffer, TR_CP1256("گاز مایع خانوار", "Oil Sale"));
 					LOG_MARK(LOG_MOD_PRINTER);
 				}
-				else if (pTranInfo->cIsoMsgType == isoTermeCardFinancial) {
+				else if (pTranInfo->cIsoMsgType == isoSale) {
 					strcpy(buffer, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
 					LOG_MARK(LOG_MOD_PRINTER);
 				}
@@ -1867,7 +1902,7 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 					//}
 					if (0) {}
 					else if (0) {}
-					else if (pTranInfo->cIsoMsgType == isoEmvFinancial) {
+					else if (pTranInfo->cIsoMsgType == isoSale) {
 						strcpy(buffer, TR_CP1256("ارتباط با مرکز مقدور نمیباشد", "Purchase With Emv"));
 					}
 					else if (0) {}
@@ -1969,13 +2004,13 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 			reciept_paper_printRrnAndTraceNumber(pTranInfo);
 			LOG_MARK(LOG_MOD_PRINTER);
 			//=====================================================================================================================
-			if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+			if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 				LOG_MARK(LOG_MOD_PRINTER);
 				const char* oilType = NULL;
 				char szText[128] = { 0 };
 				char szTemp[20] = { 0 };
 
-				if (pTranInfo->cIsoMsgType == isoGasSale) {//Gas 
+				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
 					oilType = GetNameOilTran(Tran_Gas_Info->oilType);
 					if (Tran_Gas_Info->nGasSaleType == 1) {		//cylinder
 						strcpy(szText, Tran_Gas_Info->nOil);
@@ -1993,7 +2028,7 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 						strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 					}
 				}
-				else if (pTranInfo->cIsoMsgType == isoOilSale) {//Oil
+				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
 					oilType = GetNameOilTran(Tran_Oil_Info->oilType);
 					strcpy(szText, Tran_Oil_Info->nOil);
 					strcat(szText, "\x20\x20");
@@ -2002,7 +2037,7 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 				strcat(szText, "\x20\x20");
 				strcat(szText, fontManagement_utf8ToPaxPSRing(oilType));
 
-				if (pTranInfo->cIsoMsgType == isoOilSale) {
+				if (pTranInfo->cIsoMsgType == isoSale) {
 					if (strlen(pTranInfo->balance) > 0) {
 						strcat(szText, "\x20");
 						strcat(szText, "-");
@@ -2072,7 +2107,7 @@ bool printform_PrintPurchase(Transaction* pTranInfo, int nPrintNumber) {
 				}
 			}
 			//=====================================================================================================================
-			if (transaction_isKahroba(pTranInfo) && pTranInfo->cIsoMsgType == isoEmvFinancial) {
+			if (transaction_isKahroba(pTranInfo) && pTranInfo->cIsoMsgType == isoSale) {
 				LOG_MARK(LOG_MOD_PRINTER);
 				printform_PrintField(TR("کریپتوگرام", "Kahroba Application Label"), pTranInfo->kahroba.applicationLable);
 				printform_PrintField(TR("کد کارتخوان", "Kahroba Application"), pTranInfo->kahroba.applicationId);
@@ -2548,13 +2583,13 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 
 
 		//switch (pTranInfo->cIsoMsgType)	{
-		//case isoOilBalance:
+		//case isoSale:
 		//	strcpy(buffer, TR_CP1256("خرید سوخت", "Customer Oil Balance"));
 		//	break;
-		//case isoOilEstelam:
+		//case isoSale:
 		//	strcpy(buffer, TR_CP1256("استعلام خرید", "Customer Oil Estelam"));
 		//	break;
-		//case isoTermeCardInquiry:
+		//case isoSale:
 		//	strcpy(buffer, TR_CP1256("خرید(ترمه)", "Balance Terme"));
 		//	break;
 		//default:
@@ -2636,19 +2671,19 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 #endif
 			printform_PrintAmount(TR("با تشکر", "Print Balance"), pTranInfo->balance, 2);
 			break;
-		case isoTermeCardInquiry:
+		case isoSale:
 #ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 10");
 #endif
 			printform_PrintAmount(TR("با تشکر", "Print Balance"), pTranInfo->balance, 2);
 			break;
-		case isoOilBalance:
+		case isoSale:
 #ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 11");
 #endif
 			printform_PrintVolum(TR("موجودی (کیلوگرم):", "Print Balance Volum"), pTranInfo->balance, 2);
 			break;
-		case isoOilEstelam:
+		case isoSale:
 		{
 #ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 12");
@@ -2730,7 +2765,7 @@ bool reciept_paper_printAccountBalance(Transaction* pTranInfo) {
 		//=========================================================================================================================
 		switch (pTranInfo->cIsoMsgType) {
 		case isoBalanceInquiry:
-		case isoTermeCardInquiry:
+		case isoSale:
 			printer_PrintLine(TR_CP1256("خرید شارژ", "Print Balance Wage"), 'C');
 #ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 15");
@@ -2781,14 +2816,14 @@ bool printform_PrintBalance(Transaction* pTranInfo) {
 	if (pv_IsPrintingHeader(pTranInfo)) {
 		LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 2");
 		switch (pTranInfo->cIsoMsgType) {
-		case isoOilBalance:
+		case isoSale:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 3");
 			break;
-		case isoOilEstelam:
+		case isoSale:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 4");
 			strcpy(buffer, TR_CP1256("استعلام خرید", "Customer Oil Estelam"));
 			break;
-		case isoTermeCardInquiry:
+		case isoSale:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 5");
 			strcpy(buffer, TR_CP1256("خرید(ترمه)", "Balance Terme"));
 			break;
@@ -2833,13 +2868,13 @@ bool printform_PrintBalance(Transaction* pTranInfo) {
 	if (pv_IsPrintingRemnent(pTranInfo)) {
 		switch (pTranInfo->cIsoMsgType) {
 		case isoBalanceInquiry:
-		case isoTermeCardInquiry:
+		case isoSale:
 			printform_PrintAmount(TR("با تشکر", "Print Balance"), pTranInfo->balance, 2);
 			break;
-		case isoOilBalance:
+		case isoSale:
 			printform_PrintVolum(TR("موجودی (کیلوگرم):", "Print Balance Volum"), pTranInfo->balance, 2);
 			break;
-		case isoOilEstelam:
+		case isoSale:
 		{
 			const char* oilType = NULL;
 			char szText[128] = { 0 };
@@ -2896,7 +2931,7 @@ bool printform_PrintBalance(Transaction* pTranInfo) {
 
 		switch (pTranInfo->cIsoMsgType) {
 		case isoBalanceInquiry:
-		case isoTermeCardInquiry:
+		case isoSale:
 			printer_PrintLine(TR_CP1256("خرید شارژ", "Print Balance Wage"), 'C');
 			break;
 		}
@@ -3671,12 +3706,12 @@ void printform_PrintResponseCode(Transaction* transaction) {
 
 		switch (transaction->cIsoMsgType)
 		{
-		case isoOilInq:
-		case isoOilBalance:
-		case isoOilSale:
-		case isoOilEstelam:
-		case isoGasMenu:
-		case isoGasSale:
+		case isoSale:
+		case isoSale:
+		case isoSale:
+		case isoSale:
+		case isoSale:
+		case isoSale:
 			break;
 		default:
 		if ((szErrorMsg = msg_GetErrorMessage2(transaction->actionCode)) != NULL) {
@@ -3804,8 +3839,8 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 	char buffer[32];
 	switch (transaction->cIsoMsgType) {
 	case isoSale:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
 		//printer_PrintLineRev(TR_CP1256("مشتری", "Customer Purchase"));
 		////printer_PrintLine(TR_CP1256("مشتری", "Customer Purchase"), 'C');
 		printer_PrintTransactionTitle(TR_CP1256("مشتری", "Customer Purchase"));
@@ -3815,8 +3850,8 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 		}
 		//reciept_paper_printMerchantId(tran_info);
 		break;
-	case isoOilSale:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
 		//printer_PrintLineRev(TR_CP1256("گاز مایع خانوار", "Oil Sale"));
 		////printer_PrintLine(TR_CP1256("مشتری", "Customer Purchase"), 'C');
 		printer_PrintTransactionTitle(TR_CP1256("گاز مایع خانوار", "Oil Sale"));
@@ -3839,7 +3874,7 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 		}
 		//reciept_paper_printMerchantId(tran_info);
 		break;
-	case isoParmissSale:
+	case isoSale:
 		//printer_PrintLineRev(TR_CP1256("کد موزع", "Purchase Parmiss"));
 		////printer_PrintLine(TR_CP1256("کد موزع", "Purchase Parmiss"), 'C');
 		printer_PrintTransactionTitle(TR_CP1256("کد موزع", "Purchase Parmiss"));
@@ -3893,7 +3928,7 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 			}
 		}
 	}
-	else if (transaction->cIsoMsgType == isoParmissSale) {
+	else if (transaction->cIsoMsgType == isoSale) {
 		printform_PrintField(TR("سرویس پرداخت", "Enter Factor No"), transaction->FactorNo);
 		printform_PrintField(TR("شماره فاکتور", "Enter Customer No"), transaction->CustomerId);
 		printform_PrintField(TR("کد مشتری", "Enter User"), transaction->UserId);
@@ -3903,12 +3938,12 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 	sprintf(buffer, "%d / %s", transaction->traceNumber, transaction->referenceNumber);
 	printform_PrintField(TR("تراکنش موفق", "Trace Number"), buffer);
 	//------------------------------------------------------------------------------------------------------------------
-	if (transaction->cIsoMsgType == isoOilSale || transaction->cIsoMsgType == isoGasSale) {
+	if (transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale) {
 		const char* oilType = NULL;
 		char szText[128] = { 0 };
 		char szTemp[20] = { 0 };
 
-		if (transaction->cIsoMsgType == isoGasSale) {//Gas 
+		if (transaction->cIsoMsgType == isoSale) {//Gas 
 			oilType = GetNameOilTran(atoi(transaction->szPeymentCount));
 			if (atoi(transaction->billId) == 1) {//cylinder
 				strcpy(szText, transaction->saleId);
@@ -3927,7 +3962,7 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 				strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 			}
 		}
-		else if (transaction->cIsoMsgType == isoOilSale) {//Oil
+		else if (transaction->cIsoMsgType == isoSale) {//Oil
 			oilType = GetNameOilTran(atoi(transaction->szPeymentCount));
 			strcpy(szText, transaction->saleId);
 			strcat(szText, "\x20\x20");
@@ -3959,8 +3994,8 @@ void printform_PrintPrintSettlemnet2(Transaction* transaction) {
 	
 	//printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), transaction->amount, 0);
 	switch (transaction->cIsoMsgType) {
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
 		break;
 	default:
 		printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), transaction->amount, 0);
@@ -4220,17 +4255,17 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 	break;
 	case isoSale:
 	case isoSalewID:
-	case isoParmissSale:
-	case isoSubsidy:
-	case isoOilSale:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 		printform_PrintHeader(pTranInfo->terminalId);
-		//if (pTranInfo->cIsoMsgType == isoParmissSale) {
+		//if (pTranInfo->cIsoMsgType == isoSale) {
 		//	strcpy(buffer, TR_CP1256("کد موزع", "Purchase Parmiss"));
 		//}
-		//else if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+		//else if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 		//	strcpy(buffer, TR_CP1256("گاز مایع خانوار", "Oil Sale"));
 		//}
 		//else {
@@ -4273,7 +4308,7 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 			}
 
 		}
-		else if (pTranInfo->cIsoMsgType == isoParmissSale) {
+		else if (pTranInfo->cIsoMsgType == isoSale) {
 			printform_PrintField(TR("سرویس پرداخت", "Enter Factor No"), pTranInfo->FactorNo);
 			printform_PrintField(TR("شماره فاکتور", "Enter Customer No"), pTranInfo->CustomerId);
 			printform_PrintField(TR("کد مشتری", "Enter User"), pTranInfo->UserId);
@@ -4282,12 +4317,12 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 		reciept_paper_printRrnAndTraceNumber(pTranInfo);
 		//reciept_paper_printDateTime(pTranInfo);
 		reciept_printTransTypeAndOwnerAndResult(pTranInfo,-2);
-		if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+		if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 			const char* oilType = NULL;
 			char szText[128] = { 0 };
 			char szTemp[20] = { 0 };
 
-			if (pTranInfo->cIsoMsgType == isoGasSale) {//Gas 
+			if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
 				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				if (atoi(pTranInfo->billId) == 1) {	//cylinder
 					strcpy(szText, pTranInfo->saleId);
@@ -4306,7 +4341,7 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 					strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 				}
 			}
-			else if (pTranInfo->cIsoMsgType == isoOilSale) {//Oil
+			else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
 				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				strcpy(szText, pTranInfo->saleId);
 				strcat(szText, "\x20\x20");
@@ -4361,17 +4396,17 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 	break;
 
 		//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-	case isoTermeCardFinancial:
+	case isoSale:
 	{
 		printform_PrintHeader(pTranInfo->terminalId);
 
 		switch (pTranInfo->cIsoMsgType) {
-		case isoParmissSale:
+		case isoSale:
 			strcpy(buffer, TR_CP1256("کد موزع", "Purchase Parmiss"));
 			break;
-		case isoOilSale:
-		case isoGasSale:
-		case isoTermeCardFinancial:
+		case isoSale:
+		case isoSale:
+		case isoSale:
 			strcpy(buffer, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
 			break;
 		default:
@@ -4421,7 +4456,7 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 			}
 
 		}
-		else if (pTranInfo->cIsoMsgType == isoParmissSale) {
+		else if (pTranInfo->cIsoMsgType == isoSale) {
 			printform_PrintField(TR("سرویس پرداخت", "Enter Factor No"), pTranInfo->FactorNo);
 			printform_PrintField(TR("شماره فاکتور", "Enter Customer No"), pTranInfo->CustomerId);
 			printform_PrintField(TR("کد مشتری", "Enter User"), pTranInfo->UserId);
@@ -4430,12 +4465,12 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 		reciept_paper_printRrnAndTraceNumber(pTranInfo);
 		reciept_paper_printDateTime(pTranInfo);
 
-		if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+		if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 			const char* oilType = NULL;
 			char szText[128] = { 0 };
 			char szTemp[20] = { 0 };
 
-			if (pTranInfo->cIsoMsgType == isoGasSale) {//Gas 
+			if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
 				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				if (atoi(pTranInfo->billId) == 1) {	//cylinder
 					strcpy(szText, pTranInfo->saleId);
@@ -4454,7 +4489,7 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 					strcat(szText, TR_CP1256("لیست سیلندر", "Kilogram"));
 				}
 			}
-			else if (pTranInfo->cIsoMsgType == isoOilSale) {//Oil
+			else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
 				oilType = GetNameOilTran(atoi(pTranInfo->szPeymentCount));
 				strcpy(szText, pTranInfo->saleId);
 				strcat(szText, "\x20\x20");
@@ -4478,7 +4513,7 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 	}
 	break;
 
-	case isoEmvFinancial:
+	case isoSale:
 	{
 		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 		printform_PrintHeader(pTranInfo->terminalId);
@@ -4506,22 +4541,22 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 		printform_printForce(false, false);
 	}
 		break;
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
 	{
 		printform_PrintHeader(pTranInfo->terminalId);
 
 		switch (pTranInfo->cIsoMsgType) {
-		case isoParmissSale:
+		case isoSale:
 			strcpy(buffer, TR_CP1256("کد موزع", "Purchase Parmiss"));
 			break;
-		case isoOilSale:
-		case isoGasSale:
-		case isoTermeCardFinancial:
+		case isoSale:
+		case isoSale:
+		case isoSale:
 			strcpy(buffer, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
 			break;
-		case isoKishLoverFirstMarketFinancial:
-		case isoKishLoverSecondMarketFinancial:
+		case isoSale:
+		case isoSale:
 			strcpy(buffer, TR_CP1256("مشتری", "Customer Purchase"));
 			break;
 		default:
@@ -4552,10 +4587,10 @@ void reciept_paper_printTransactionAgain(Transaction* pTranInfo) {
 		reciept_paper_printCardNumber(pTranInfo);
 		reciept_paper_printRrnAndTraceNumber(pTranInfo);
 		reciept_paper_printDateTime(pTranInfo);
-		if (pTranInfo->cIsoMsgType == isoKishLoverFirstMarketFinancial) {
+		if (pTranInfo->cIsoMsgType == isoSale) {
 			printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), pTranInfo->amount, 1);
 		}
-		else if (pTranInfo->cIsoMsgType == isoKishLoverSecondMarketFinancial) {
+		else if (pTranInfo->cIsoMsgType == isoSale) {
 		}
 		{
 			char value[32] = { 0 };
@@ -4581,7 +4616,7 @@ void printform_Print72Hours(Transaction* transaction) {
 	switch (transaction->cIsoMsgType) {
 
 
-	case isoTermeCardFinancial:
+	case isoSale:
 		break;
 	default:
 		printer_PrintLine(buffer, 'c');
@@ -4590,8 +4625,8 @@ void printform_Print72Hours(Transaction* transaction) {
 
 	//=============================================================================================================================
 	switch (transaction->cIsoMsgType) {
-	case isoOilSale:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
 		strcpy(buffer, TR_CP1256("همچنین می توانید با استفاده از کد مرجع چاپ شده بر روی رسید از طریق استعلام خرید سوخت از خرید خود اطمینان حاصل فرمایید", "You may verify your fuel purchase using the printed reference number."));
 		/* already CP1256 */
 		printer_PrintLine(buffer, 'c');
@@ -5039,7 +5074,7 @@ void printform_PrePrint_Failed(Transaction* pTranInfo, int nShift) { //Check for
 	else {
 		if (0) {}
 		else {
-			if (pTranInfo->cIsoMsgType == isoOilSale || pTranInfo->cIsoMsgType == isoGasSale) {
+			if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
 				strcpy(buffer, TR_CP1256("گاز مایع خانوار", "Oil Sale"));
 			}
 			else if (pTranInfo->cIsoMsgType == (-999)) {
@@ -5730,15 +5765,15 @@ void getTransTypeToPrint(Transaction *pTranInfo, char *output) {
 
 	switch (pTranInfo->cIsoMsgType) {
 	case isoSale:
-	case isoEmvFinancial:
-	case isoSubsidy:
+	case isoSale:
+	case isoSale:
 	case isoSalewID:
-	case isoOilSale:
-	case isoGasSale:
-	case isoTermeCardFinancial:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
-	case isoParmissSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	case isoBillPayment:
 	case isoBillPaymentInq:
 		strncpy(output, TR_CP1256("شارژ", "Repscroll Selecttranskind Bill"), 63u);

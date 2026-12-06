@@ -1,7 +1,7 @@
 #ifndef _TLV_H
 #define _TLV_H
 //==================================================================================================
-#include "../Inc/DataType.h"
+#include "hps/string/cstr.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdbool.h>

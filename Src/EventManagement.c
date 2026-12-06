@@ -1,10 +1,46 @@
-﻿#include "../Inc/EventManagement.h"
+﻿unsigned long m_hMainHandle = 0;
+#include "../Inc/EventManagement.h"
 #include "pal/pal_system.h"
 //=============================================================================================================================================
 
-#include "../Inc/Common.h"
+#include "PrimitiveTypes.h"
+#include "hps/string/cstr.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "merchant/business_id.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Display.h"
+#include "MagneticCardReader.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
+#include "FileManagement.h"
+#include "Bitmap.h"
+#include "Menu.h"
+#include "Customer.h"
+#include "UI.h"
+#include "Messaging.h"
+#include "Transaction.h"
+#include "Reciept.h"
+#include "Terminal.h"
+#include "hal/hal_net.h"
+#include "DES.h"
+#include "Iso8583Message.h"
+#include "TerminalConfig.h"
+#include "BarcodePrint.h"
+#include "pal/pal_serial.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
+#include "HardwareSpecification.h"
+#include "Version.h"
 
-#include "../Inc/FontManagement.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
 #include "../Inc/net.h"
 #include "../Inc/Wifi.h"
 #include "../Inc/Utility.h"
@@ -260,7 +296,6 @@ void eventManagement_manageAllEvents() {
 	//case true:
 	//{
 	//	unsigned char result = iso14443_openPiccReader();
-	//	debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, NULL, "iso14443_openPiccReader(): %hhd", result);
 	//	////result = piccReader_setupParameters('r', piccReaderParameters);
 	//	////communicationPort_usb_int_sendAsDecimal("result of setting up parameters picc reader: ", result, ", ");
 	//	
@@ -292,7 +327,6 @@ void eventManagement_manageAllEvents() {
 		eventManagement_detectTimeToDownloadApplication(NULL, NULL);
 		//if (m_managementCenter.updateStatus) {
 		//	bool resultOfConnectingToTms = (terminal_connectToTmsAndDownloadingAndInstalling());
-		//	debug_sendToPort(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, NULL, "resultOfConnectingToTms: %s", string_boolalpha(resultOfConnectingToTms));
 		//	terminal_saveManagement();
 		//	terminalConfig_saveFile();
 		//}
@@ -528,19 +562,16 @@ int eventManagement_detectTimeToSendingReverseTransaction(char* outputString, ch
 //int eventManagement_detectContactlessDevice(char* outputString, char* inputString) {
 //	int result = -1;
 //	if (thisDevice.hasContactlessReader && ((result = iso14443_openPiccReader()) == 0)) {
-//		//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, NULL, "result of opening picc reader: %d", result);
 //		unsigned char mode = 0;
 //		unsigned char* cardType = NULL;
 //		unsigned char* serialNumber = NULL;
 //		unsigned char* cardLogicalChannel = NULL;
 //		unsigned char* detailedError = NULL;
 //		if ((result = iso14443_detectPicc(mode, cardType, serialNumber, cardLogicalChannel, detailedError)) == 0) {
-//			debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, NULL, "result of detecting picc: %d", result);
 //			//screen_setBackLight(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
 //			customer_contactLessTransaction();
 //		}
 //		iso14443_closePiccReader();
-//		//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, "closing picc reader", NULL);
 //	}
 //	//===========================================================================================================================================
 //	return (int)result;
@@ -619,7 +650,6 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* ou
 			dateTime_getHours(&currentDateTime),
 			dateTime_getMinutes(&currentDateTime),
 			dateTime_getSecond(&currentDateTime));
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, &terminalConfig.configUpdateDateTime);
 #ifndef _CFG_TST
 		if ((*terminalConfig.configUpdateDateTime == '\0') || (strcmp(dateTime, terminalConfig.configUpdateDateTime) >= 0)) {
 			bool bRes = terminal_connectToTms();
@@ -633,7 +663,6 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* ou
 				}
 				LOG_MARK(LOG_MOD_TMS);
 				dateTime_setHours(&currentDateTime, dateTime_getHours(&currentDateTime) + 4);//currentDateTime.hour += 4;
-				dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, &terminalConfig.configUpdateDateTime);
 
 				if (dateTime_getHours(&currentDateTime) > 23) {
 					dateTime_setHours(&currentDateTime, dateTime_getHours(&currentDateTime) - 24);//currentDateTime.hour -= 24;
@@ -647,7 +676,6 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* ou
 						}
 					}
 				}
-				dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, &currentDateTime);
 				sprintf(terminalConfig.configUpdateDateTime,
 					"%02d%02d%02d%02d%02d%02d",
 					dateTime_getYear(&currentDateTime) - 2000,
@@ -656,7 +684,6 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_1(char* ou
 					dateTime_getHours(&currentDateTime),
 					dateTime_getMinutes(&currentDateTime),
 					dateTime_getSecond(&currentDateTime));
-				dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, NULL, &terminalConfig.configUpdateDateTime);
 				terminalConfig_saveFile();
 			}
 		}
@@ -670,10 +697,8 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_2(char* ou
 		DateTime localDateTimeToConnectToTms = { 0 };
 		terminal_getDateTime(&localDateTimeToConnectToTms);
 		terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		terminalConfig_saveFile();
 	}
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", terminalConfig_getLocalDateTimeToConnectToTms());
 	if (tms_isItTimeToConnecToTmsForDownloading(terminalConfig_getLocalDateTimeToConnectToTms())) {
 		//----------------------------------------------------------------------------------------------------------------------------------------------------		
 		bool todayTmsRemoteDownloadStatus = terminal_connectToTmsAndDownloadingAndInstalling();
@@ -689,8 +714,6 @@ int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter_2(char* ou
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		terminalConfig_saveFile();
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "local: ", &local);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", terminalConfig_getLocalDateTimeToConnectToTms());
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 	}
 	//===========================================================================================================================================
@@ -711,8 +734,6 @@ int eventManagement_detectTimeConnectToConfigurationServer_1(char* outputString,
 	//--------------------------------------------------------------------------------------------------------------------
 	DateTime currentDateTime = { 0 };
 	terminal_getDateTime(&currentDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//--------------------------------------------------------------------------------------------------------------------
 	if ((result = terminalConfig_configurationServer_isItTimeToConnect(&currentDateTime, firstTimeStatus)) == true) {
 		int ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
@@ -753,8 +774,6 @@ int eventManagement_detectTimeConnectToConfigurationServer_2(char* outputString,
 	//--------------------------------------------------------------------------------------------------------------------
 	DateTime currentDateTime = { 0 };
 	terminal_getDateTime(&currentDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//--------------------------------------------------------------------------------------------------------------------
 	bool firstTimeStatus = terminalConfig_configurationServer_isTheFirstTime();
 	//--------------------------------------------------------------------------------------------------------------------
@@ -799,11 +818,8 @@ int eventManagement_detectTimeConnectToConfigurationServer_33333333(char* output
 	//--------------------------------------------------------------------------------------------------------------------
 	DateTime currentDateTime = { 0 };
 	terminal_getDateTime(&currentDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//--------------------------------------------------------------------------------------------------------------------
 	terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//--------------------------------------------------------------------------------------------------------------------
 	switch (terminal_hasBusinessId()) {
 	case false:
@@ -947,11 +963,8 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 	bool result = false;
 	//DateTime currentDateTime = { 0 };
 	//terminal_getDateTime(&currentDateTime);
-	//dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
-	//dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	////--------------------------------------------------------------------------------------------------------------------
 	//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
-	//dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 	//--------------------------------------------------------------------------------------------------------------------
 	switch (terminal_hasBusinessId()) {
 	case false: {
@@ -981,9 +994,7 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 		//--------------------------------------------------------------------------------------------------------------------
 		DateTime currentDateTime = { 0 };
 		terminal_getDateTime(&currentDateTime);
-		dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
 		//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
-		dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 		if ((result = terminalConfig_configurationServer_isItTimeToConnect(&currentDateTime, firstTimeStatus)) == true) {
 			int ret = terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 			LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
@@ -1007,13 +1018,11 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 				//DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
 				//dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
 				//terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
-				//dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 
 
 				terminalConfig_configurationServer_setNextDateTimeToSchedule();
 				terminalConfig_configurationServer_setNeedToConnectToday(false);
-				dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
 				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 			}
 			//=====================================================================================================================

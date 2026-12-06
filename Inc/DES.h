@@ -2,7 +2,41 @@
 #define __DES_H__
 
 #include "PrimitiveTypes.h"
-#include "../Inc/Common.h"
+#include "PrimitiveTypes.h"
+#include "hps/string/cstr.h"
+#include "DateTime.h"
+#include "Timer.h"
+#include "Battery.h"
+#include "RgbColor.h"
+#include "merchant/business_id.h"
+#include "TransactionTypes.h"
+#include "MenuTypes.h"
+#include "Keyboard.h"
+#include "Display.h"
+#include "MagneticCardReader.h"
+#include "Printer.h"
+#include "Smart.h"
+#include "PiccReader.h"
+#include "Shift.h"
+#include "FileManagement.h"
+#include "Bitmap.h"
+#include "Menu.h"
+#include "Customer.h"
+#include "UI.h"
+#include "Messaging.h"
+#include "Transaction.h"
+#include "Reciept.h"
+#include "Terminal.h"
+#include "hal/hal_net.h"
+#include "DES.h"
+#include "Iso8583Message.h"
+#include "TerminalConfig.h"
+#include "BarcodePrint.h"
+#include "pal/pal_serial.h"
+#include "pal/pax/pal_pax_font.h"
+#include "Language.h"
+#include "HardwareSpecification.h"
+#include "Version.h"
 
 void pv_x_or(unsigned char* entre1,unsigned char* entre2,unsigned char* sortie);
 void pv_compress(unsigned char* target,unsigned char* source);
@@ -50,6 +84,14 @@ void des_encrypt_pf(unsigned char* plainText, unsigned char* key, unsigned char*
 void des_decrypt_pf(unsigned char* cipherText_Hex, unsigned char* key, unsigned char* plainText, bool PAD);
 void des_decrypt_pf_full(char* _cipher ,char* _key ,char* _fulltext , bool PAD);
 void des_encrypt_pf_full(char* _fulltext ,char* _key, char* _cipher , bool PAD);
+
+
+/* PIN block encryption & hex conversion helpers */
+void common_EncryptPin(Transaction* pTranInfo);
+char common_IntToHex(int num);
+int common_HexToInt(char c);
+void common_HexStringToBinary(char* input, char* output, int inputlength);
+void Hexstring_to_Hex(char* hexString, char* hex);
 
 #endif
 

@@ -89,47 +89,47 @@ static tPmfRecord dftPmf[] = {
 	//=================================================================================================================================================================================================================================
 	{isoDirectCharge,		"Direct Top-Up",	"930000",	"0200",	"0210",	"3,4,11,12,13,22,24,25,35,41,42,48,52,61,62,63",	"3,4,11,12,13,24,37,38,39,41,42,60"				}, //isoDirectCharge
 	//=================================================================================================================================================================================================================================
-	{isoParmissSale,		"Parmiss Sale",			"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,60,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoParmissSale
+	{isoSale,		"Parmiss Sale",			"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,60,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoSale
 	//=================================================================================================================================================================================================================================
-	{isoOilInq,				"Fuel Purchase",								"330000",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,22,24,25,35,37,39,41,42,48,52,62,63"	}, //isoOilInq 
-	{isoOilBalance,			"Fuel Balance",						"340000",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,22,24,25,35,37,39,41,42,48,52,62,63"	}, //isoOilBalance
-	{isoOilSale,			"Purchase",													"170005",	"0200",	"0210",	"3,4,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,12,13,24,37,38,39,41,42"				}, //isoOilSale 
-	{isoOilEstelam,			"Purchase Inquiry",						"190007",	"0100",	"0110",	"3,11,22,24,25,35,41,42,48,52",						"3,4,11,22,24,25,35,37,39,41,42,48,52"			}, //isoOilEstelam 
-	{isoGasMenu,			"Fuel Purchase",								"190004",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,52,63",					"3,4,11,22,24,25,35,37,39,41,42,52,63"			},
-	{isoGasAmount,			"Fuel Purchase",								"190038",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,22,24,25,35,37,39,41,42,52"			},
-	{isoGasSale,			"Purchase",													"190004",	"0200",	"0210",	"3,4,11,22,24,25,35,37,41,42,48,52",				"3,4,11,12,13,24,37,38,39,41,42,46"				}, //isoGasSale 
+	{isoSale,				"Fuel Purchase",								"330000",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,22,24,25,35,37,39,41,42,48,52,62,63"	}, //isoSale 
+	{isoSale,			"Fuel Balance",						"340000",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,22,24,25,35,37,39,41,42,48,52,62,63"	}, //isoSale
+	{isoSale,			"Purchase",													"170005",	"0200",	"0210",	"3,4,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,12,13,24,37,38,39,41,42"				}, //isoSale 
+	{isoSale,			"Purchase Inquiry",						"190007",	"0100",	"0110",	"3,11,22,24,25,35,41,42,48,52",						"3,4,11,22,24,25,35,37,39,41,42,48,52"			}, //isoSale 
+	{isoSale,			"Fuel Purchase",								"190004",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,52,63",					"3,4,11,22,24,25,35,37,39,41,42,52,63"			},
+	{isoSale,			"Fuel Purchase",								"190038",	"0100",	"0110",	"3,11,22,24,25,35,37,41,42,48,52,63",				"3,4,11,22,24,25,35,37,39,41,42,52"			},
+	{isoSale,			"Purchase",													"190004",	"0200",	"0210",	"3,4,11,22,24,25,35,37,41,42,48,52",				"3,4,11,12,13,24,37,38,39,41,42,46"				}, //isoSale 
 	//=================================================================================================================================================================================================================================
-	{isoQRGenerate,			"QR Purchase",							"999001",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48,61"				}, //isoQRGenerate
-	{isoQRLastInquiry,		"Last Inquiry",							"999002",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48"					}, //isoQRLastInquiry
-	{isoQR10LastInquiry,	"Last 10 Inquiry",				"999003",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48"					}, //isoQR10LastInquiry
+	{isoSale,			"QR Purchase",							"999001",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48,61"				}, //isoSale
+	{isoSale,		"Last Inquiry",							"999002",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48"					}, //isoSale
+	{isoSale,	"Last 10 Inquiry",				"999003",	"0100",	"0110",	"2,3,4,11,12,13,37,41,42,48",						"2,3,4,11,12,13,37,39,41,42,48"					}, //isoSale
 	//=================================================================================================================================================================================================================================
 	//{(-999),		"Purchase",													"170002",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,4,11,12,13,22,24,25,38,39,41"				}, //(-999)
 	//{(-999),		"Verify",										"170002",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //(-999)
 	//=================================================================================================================================================================================================================================
 	//=================================================================================================================================================================================================================================
 	//=================================================================================================================================================================================================================================
-	{ isoTermeCardInquiry,	"Balance Inquiry",						"100023",	"0100",	"0110",	"3,11,12,13,22,24,25,35,41,42,48,52",					"3,4,11,12,13,24,37,38,39,41" }, //isoBalanceTermeh
-	{ isoTermeCardFinancial,"Purchase",													"100022",	"0200",	"0210",	"3,4,11,12,13,22,24,25,35,41,42,48,52,62,63",			"3,4,11,12,13,22,24,25,38,39,41" }, //isoSaleTermeh
+	{ isoSale,	"Balance Inquiry",						"100023",	"0100",	"0110",	"3,11,12,13,22,24,25,35,41,42,48,52",					"3,4,11,12,13,24,37,38,39,41" }, //isoBalanceTermeh
+	{ isoSale,"Purchase",													"100022",	"0200",	"0210",	"3,4,11,12,13,22,24,25,35,41,42,48,52,62,63",			"3,4,11,12,13,22,24,25,38,39,41" }, //isoSaleTermeh
 	//=================================================================================================================================================================================================================================
-	{isoEmvFinancial,		"Purchase",												"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,55,56,61,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41,63"		}, //isoEmv
-	{isoEmvVerify,			"Verify",									"000000",	"0220",	"0230",	"2,3,4,11,12,13,14,22,24,25,37,38,41,42,44,55,61,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"			}, //isoVerify
-	{isoEmvReversal,		"Reversal",														"000000",	"0400",	"0410",	"2,3,4,11,14,22,24,25,41,42,55,56,62",						"3,4,11,12,13,24,37,38,39,41"				}, //isoReversal	
+	{isoSale,		"Purchase",												"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,55,56,61,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41,63"		}, //isoEmv
+	{isoSale,			"Verify",									"000000",	"0220",	"0230",	"2,3,4,11,12,13,14,22,24,25,37,38,41,42,44,55,61,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"			}, //isoVerify
+	{isoSale,		"Reversal",														"000000",	"0400",	"0410",	"2,3,4,11,14,22,24,25,41,42,55,56,62",						"3,4,11,12,13,24,37,38,39,41"				}, //isoReversal	
 	//=================================================================================================================================================================================================================================
-	{isoSubsidy,				"Purchase",												"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoSale
+	{isoSale,				"Purchase",												"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoSale
 	//=================================================================================================================================================================================================================================
-	{isoKishLoverFirstMarketFinancial,	"Purchase",										"190034",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,4,11,12,13,22,24,25,35,37,39,41,42,48,52,62,63"				}, //isoSaleOfKishLoverFirstMarket
-	{isoKishLoverFirstMarketVerify,		"Verify",							"190034",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoKishLoverFirstMarketVerify
-	{isoKishLoverFirstMarketReversal,	"Reversal",												"190034",	"0400",	"0410",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,11,12,13,24,39,41"							}, //isoKishLoverFirstMarketReversal
+	{isoSale,	"Purchase",										"190034",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,4,11,12,13,22,24,25,35,37,39,41,42,48,52,62,63"				}, //isoSaleOfKishLoverFirstMarket
+	{isoSale,		"Verify",							"190034",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoSale
+	{isoSale,	"Reversal",												"190034",	"0400",	"0410",	"3,4,11,22,24,25,35,41,42,48,52,62,63",				"3,11,12,13,24,39,41"							}, //isoSale
 	//=================================================================================================================================================================================================================================
-	{isoKishLoverSecondMarketInquiery,	"Inquiry",								"190034",	"0100",	"0110",	"3,7,11,12,13,35,41,42,48",							"3,7,11,12,13,35,37,39,41,42,48"						}, //isoKishLoverSecondMarketInquiery
+	{isoSale,	"Inquiry",								"190034",	"0100",	"0110",	"3,7,11,12,13,35,41,42,48",							"3,7,11,12,13,35,37,39,41,42,48"						}, //isoSale
 	//3,4,7,11,12,13,35,37,39,41,42,48
 	//0011 0010 0011 1000 0000 0000 0000 0000 0010 1010 1100 0001 0000 0000 0000 0000
-	{isoKishLoverSecondMarketFinancial,	"Purchase",										"190034",	"0200",	"0210",	"3,4,7,11,12,13,22,24,25,35,41,42,48,52,62,63",				"3,4,7,11,12,13,22,24,25,37,38,39,41,48"				}, //isoKishLoverSecondMarketFinancial
-	{isoKishLoverSecondMarketVerify,	"Verify",							"190034",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoKishLoverSecondMarketVerify
-	{isoKishLoverSecondMarketReversal,	"Reversal",												"190034",	"0400",	"0410",	"3,4,7,11,12,13,22,24,25,35,41,42,48,52,62,63",				"3,4,7,11,12,13,24,39,41"							}, //isoKishLoverSecondMarketReversal
+	{isoSale,	"Purchase",										"190034",	"0200",	"0210",	"3,4,7,11,12,13,22,24,25,35,41,42,48,52,62,63",				"3,4,7,11,12,13,22,24,25,37,38,39,41,48"				}, //isoSale
+	{isoSale,	"Verify",							"190034",	"0220",	"0230",	"3,4,11,12,13,22,24,25,35,37,38,41,42,48,52,62,63",	"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoSale
+	{isoSale,	"Reversal",												"190034",	"0400",	"0410",	"3,4,7,11,12,13,22,24,25,35,41,42,48,52,62,63",				"3,4,7,11,12,13,24,39,41"							}, //isoSale
 	//=================================================================================================================================================================================================================================
 	//request: 3 7 11 12 13 22 24 25 35 41 42 48 61 62(age darim) 63
-	{isoKishLoverFirstMarketInquiry,	"Inquiry",								"190035",	"0100",	"0110",	"3,7,11,12,13,35,41,42,48",							"3,7,11,12,13,35,37,39,41,42,48"						}, //isoKishLoverSecondMarketInquiery
+	{isoSale,	"Inquiry",								"190035",	"0100",	"0110",	"3,7,11,12,13,35,41,42,48",							"3,7,11,12,13,35,37,39,41,42,48"						}, //isoSale
 	//=================================================================================================================================================================================================================================
 };
 
@@ -1178,13 +1178,13 @@ static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transact
 
 
 
-	if ((m_trn == isoSale || m_trn == isoParmissSale || m_trn == isoOilSale || m_trn == isoGasSale) && (_discountIndex > 0 || strlen(transaction->field46) > 0)) {//v2.2.30-PF990622
+	if ((m_trn == isoSale || m_trn == isoSale || m_trn == isoSale || m_trn == isoSale) && (_discountIndex > 0 || strlen(transaction->field46) > 0)) {//v2.2.30-PF990622
 		bitOn(bmp, 46);
 	}
 	else if ((m_trn == isoVerify || m_trn == isoReversal) && transaction->field46[0] > 0) {
 		bitOn(bmp, 46);
 	}
-	else if (m_trn == isoEmvFinancial && transaction_kahroba_getPinRequirement(transaction) == false) {
+	else if (m_trn == isoSale && transaction_kahroba_getPinRequirement(transaction) == false) {
 		bitOff(bmp, 52);
 	}
 
@@ -1193,7 +1193,6 @@ static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transact
 	//{
 	//	if (transaction_isKahroba(transaction) && (transaction_kahroba_getPinRequirement(transaction) == false)) {
 	//		unsignedChar_setBitValueTo0(&bmp[6], 3);//bit 52 should be set to 0 because pinRequirement is false
-	//		debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, "in bit map field 52 set to 0 because pinRequirement is false", NULL);
 	//	}
 	//}
 
@@ -1219,7 +1218,7 @@ lblKO:
 static int reqPan(Iso8583Message* req, const Transaction* transaction) {
 	unsigned char pan[16 + 1] = { 0 };
 	VERIFY(req);
-	if (transaction->cIsoMsgType == isoQRGenerate) {
+	if (transaction->cIsoMsgType == isoSale) {
 		strcpy((char*)pan, "5022291073773838");
 	}
 	else {
@@ -1274,7 +1273,7 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
-	else if (m_trn == isoGasSale) {
+	else if (m_trn == isoSale) {
 		char szBuffer[7] = { 0 };
 		if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_SILADR) {//silandri
 			strcpy(szBuffer, "170004");
@@ -1288,7 +1287,7 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//Added by Moslehi
-	else if (m_trn == isoGasAmount) {
+	else if (m_trn == isoSale) {
 		char szBuffer[7] = { 0 };
 		if (Tran_Gas_Info->nGasSaleType == OIL_SALE_TYPE_SILADR) {//silandri
 			strcpy(szBuffer, "190038");
@@ -1302,7 +1301,7 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//Added by Moslehi
-	else if (m_trn == isoOilBalance &&
+	else if (m_trn == isoSale &&
 		(
 		Tran_Oil_Info->oilType == OILTYPE_FAMLIQGAS						||
 		Tran_Oil_Info->oilType == OILTYPE_LIQGAS						||
@@ -1319,14 +1318,14 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 	else if (0) {}
 	else if (0) {}
 	else if (0) {}
-	else if (m_trn == isoTermeCardInquiry ) {
+	else if (m_trn == isoSale ) {
 		char szBuffer[6 + 1] = { 0 };
 		strcpy(szBuffer, "100023");
 		pti->processCode = 100023;
 		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
-	else if (m_trn == isoTermeCardFinancial) {
+	else if (m_trn == isoSale) {
 		char szBuffer[6 + 1] = { 0 };
 		strcpy(szBuffer, "100022");
 		pti->processCode = 100022;
@@ -1334,19 +1333,19 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (
-		m_trn == isoKishLoverFirstMarketFinancial
+		m_trn == isoSale
 		||
-		m_trn == isoKishLoverFirstMarketVerify
+		m_trn == isoSale
 		||
-		m_trn == isoKishLoverFirstMarketReversal
+		m_trn == isoSale
 		||
-		m_trn == isoKishLoverSecondMarketInquiery
+		m_trn == isoSale
 		||
-		m_trn == isoKishLoverSecondMarketFinancial
+		m_trn == isoSale
 		||
-		m_trn == isoKishLoverSecondMarketVerify 
+		m_trn == isoSale 
 		||
-		m_trn == isoKishLoverSecondMarketReversal
+		m_trn == isoSale
 		) {
 		char szBuffer[6 + 1] = { 0 };
 		strcpy(szBuffer, "190034");
@@ -1354,7 +1353,7 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
-	else if (m_trn == isoKishLoverFirstMarketInquiry) {
+	else if (m_trn == isoSale) {
 		char szBuffer[6 + 1] = { 0 };
 		strcpy(szBuffer, "190035");
 		pti->processCode = 190035;
@@ -1365,7 +1364,7 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 	
 
 
-	else {//for isoSubsidy
+	else {//for isoSale
 		if (terminalConfig.reserved[17] == 0x02 && m_trn == isoSale) {
 			char szBuffer[6 + 1] = { 0 };
 			strcpy(szBuffer, "500000");
@@ -1428,7 +1427,7 @@ static int reqCurrentDateTime(Iso8583Message *req, const Transaction* pti) {
 	char dateTime[_LEN_FIELD7 + 1] = { 0 };
 	unsigned char date[size + 1] = { 0 };
 	switch (pti->cIsoMsgType) {
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
 		strcpy(dateTime, pti->field07);
 		break;
 	default:
@@ -1660,9 +1659,9 @@ static int reqEntryMode(Iso8583Message* req, const Transaction* transaction) {
 	 */
 	posEntMod[0] = 0x00;
 	switch (transaction->cIsoMsgType) {
-	case isoEmvFinancial:
-	case isoEmvVerify:
-	case isoEmvReversal:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		//posEntMod[1] = 0x71;
 		
 		switch (transaction_kahroba_getPinRequirement(transaction)) {
@@ -1731,7 +1730,7 @@ static int reqNii(Iso8583Message *req) {
 		nii[0] = terminalConfig.transactionSetting.tpdu.billPayment[1];
 		nii[1] = terminalConfig.transactionSetting.tpdu.billPayment[2];
 	}
-	else {//for isoSubsidy		
+	else {//for isoSale		
 		nii[0] = terminalConfig.transactionSetting.tpdu.saleAndBalance[1];
 		nii[1] = terminalConfig.transactionSetting.tpdu.saleAndBalance[2];
 	}
@@ -1758,7 +1757,7 @@ static int reqConditionCode(Iso8583Message *req, Transaction* thisTransaction) {
 	VERIFY(req);
 	//cndCode[0] = 0x00;// pos condition code is always 0
 	switch (thisTransaction->cIsoMsgType) {
-	case isoEmvVerify:
+	case isoSale:
 		cndCode[0] = 0x06;
 		break;
 	default:
@@ -1797,10 +1796,10 @@ static int reqTrack2(Iso8583Message* req, const Transaction* transaction) {
 
 
 
-	if (strlen(transaction->track2) <= 16 && (m_trn == isoBillPaymentInq/* || m_trn == isoOilInq*/)) {
+	if (strlen(transaction->track2) <= 16 && (m_trn == isoBillPaymentInq/* || m_trn == isoSale*/)) {
 		strcpy(trk2, "6219861021588636=20101002330771772454");
 	}
-	else if (transaction->cIsoMsgType == isoEmvFinancial || transaction->cIsoMsgType == isoEmvVerify || transaction->cIsoMsgType == isoEmvReversal) {
+	else if (transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale) {
 		strncpy(trk2, transaction->track2, _LEN_TRACK2);
 	}
 	else {
@@ -1813,9 +1812,9 @@ static int reqTrack2(Iso8583Message* req, const Transaction* transaction) {
 	LOG_DBG(LOG_MOD_ISO, "reqTrack2() 4, trk2: %s", trk2);
 
 	switch (transaction->cIsoMsgType) {
-	case isoEmvFinancial:
-	case isoEmvVerify:
-	case isoEmvReversal:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		//ptr = strchr(trk2, 'D');
 		break;
 	default:
@@ -1957,9 +1956,9 @@ static int reqTerminalID(Iso8583Message *req, char *termID) {
 	else if (
 		m_trn == isoVerify || m_trn == isoReversal
 		||
-		m_trn == isoKishLoverFirstMarketVerify || m_trn == isoKishLoverFirstMarketReversal
+		m_trn == isoSale || m_trn == isoSale
 		||
-		m_trn == isoKishLoverSecondMarketVerify || m_trn == isoKishLoverSecondMarketReversal
+		m_trn == isoSale || m_trn == isoSale
 		) {
 		//strcpy(terminalID, termID);//danger
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
@@ -2031,9 +2030,9 @@ static int reqMerchantID(Iso8583Message *req, char *reqMerchantID) {
 	}
 	else if (m_trn == isoVerify || m_trn == isoReversal
 		||
-		m_trn == isoKishLoverFirstMarketVerify || m_trn == isoKishLoverFirstMarketReversal
+		m_trn == isoSale || m_trn == isoSale
 		||
-		m_trn == isoKishLoverSecondMarketVerify || m_trn == isoKishLoverSecondMarketReversal
+		m_trn == isoSale || m_trn == isoSale
 		) {
 		//strcpy(merchantID, reqMerchantID);//danger
 		if (_CharityIndex > 0 && _CharityParentIndex > 0) {
@@ -2086,10 +2085,8 @@ static int reqField44(Iso8583Message* req, Transaction* thisTransaction) {
 //	CHECK(ret >= 0, lblKO);
 //	
 //	memcpy(field44, "\x30\x30", strlen("\x30\x30"));
-//	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, "reqField44() ", "field44: %s", field44);
 //
 //	ret = iso8583Message_append(req, (unsigned char*)field44, _LEN_FIELD44);
-//	debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, NULL, "ret: %d", ret);
 //	CHECK(ret >= 0, lblKO);
 //	
 //#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
@@ -2111,7 +2108,6 @@ static int reqField44(Iso8583Message* req, Transaction* thisTransaction) {
 	//char temp[2 + 1] = { 0 };
 	//strcpy(temp, "00");
 	//bin2hex(field44, temp, 2);
-	//debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, "reqField44() ", "field44: %s", field44);
 
 	ret = iso8583Message_append(req, (unsigned char*)field44, _LEN_FIELD44);
 	LOG_DBG(LOG_MOD_ISO, "ret: %d", ret);
@@ -2219,7 +2215,7 @@ static int reqInvoiceNumber(Iso8583Message* iso8583Message, const Transaction* t
 
 	
 	switch (transaction->cIsoMsgType) {
-	case isoEmvFinancial:
+	case isoSale:
 	{
 		sprintf(invNum, "%d", transaction->traceNumber);
 		fmtPad((char*)invNum, -_LEN_INVNUM, 0x30);
@@ -2296,7 +2292,7 @@ static int reqPriData46(Iso8583Message* req, int amt, const char* szSaleID, char
 	if (m_trn == isoVerify  || m_trn == isoReversal) {
 		memset(tmp, 0, sizeof(tmp));
 		strcpy(tmp, szF46);
-	} else if (m_trn == isoSale || m_trn == isoOilSale || m_trn == isoGasSale) {
+	} else if (m_trn == isoSale || m_trn == isoSale || m_trn == isoSale) {
 		int i;
 		int uAll = 0;
 		int amts[9];
@@ -2351,7 +2347,7 @@ static int reqPriData46(Iso8583Message* req, int amt, const char* szSaleID, char
 			strcpy(szF46, tmp);
 		}
 	}
-	/*else if (m_trn == isoParmissSale) 
+	/*else if (m_trn == isoSale) 
 	{
 		char tmp[128]={0};
 		int ret;
@@ -2412,7 +2408,7 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 
 	iso8583Message_initialize(&bAd, dAd, 256);
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoQRGenerate) {
+	if (pti->cIsoMsgType == isoSale) {
 		char _tmp[17];
 
 		memset(_tmp, 0, sizeof(_tmp));
@@ -2448,7 +2444,7 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoQRLastInquiry) {
+	if (pti->cIsoMsgType == isoSale) {
 		char _tmp[17];
 
 		memset(_tmp, 0, sizeof(_tmp));
@@ -2464,7 +2460,7 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoQR10LastInquiry) {
+	if (pti->cIsoMsgType == isoSale) {
 		char _tmp[3];
 		memset(_tmp, 0, sizeof(_tmp));
 		strcpy(_tmp, "2|");
@@ -2484,17 +2480,17 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoOilInq ||
-		pti->cIsoMsgType == isoOilSale ||
-		pti->cIsoMsgType == isoGasSale ||
-		pti->cIsoMsgType == isoOilBalance ||
-		pti->cIsoMsgType == isoOilEstelam) {
+	if (pti->cIsoMsgType == isoSale ||
+		pti->cIsoMsgType == isoSale ||
+		pti->cIsoMsgType == isoSale ||
+		pti->cIsoMsgType == isoSale ||
+		pti->cIsoMsgType == isoSale) {
 		char _tmp[128] = { 0 };
 		static char KH50_Buff[128] = { 0 };
 		char szTemp[50] = { 0 };
 		char szOilRrn[13] = { 0 };
 
-		if (pti->cIsoMsgType == isoGasSale) {
+		if (pti->cIsoMsgType == isoSale) {
 			strcpy(szOilRrn, Tran_Gas_Info->szOilRrn);
 		}
 		else {
@@ -2502,10 +2498,10 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 		}
 		ret = fmtPad(szOilRrn, -12, '0');
 
-		if (pti->cIsoMsgType == isoOilInq || pti->cIsoMsgType == isoOilSale) {
+		if (pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale) {
 			sprintf(szTemp, "%d|%s|%s", Tran_Oil_Info->oilType, Tran_Oil_Info->nOil, szOilRrn);
 		}
-		else if (pti->cIsoMsgType == isoGasSale)		{
+		else if (pti->cIsoMsgType == isoSale)		{
 			if (Tran_Gas_Info->nGasSaleType == 1){//silandri
 				sprintf(szTemp, "C|%d|%s|%d|%s|%d|%d|%s", Tran_Gas_Info->nGasSlandrKG, Tran_Gas_Info->nGasSlandrAmount, Tran_Gas_Info->nGasSlandrId, Tran_Gas_Info->nOil,
 					Tran_Gas_Info->oilType, Tran_Gas_Info->nGas_Movaze_Id, szOilRrn);
@@ -2514,10 +2510,10 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 				sprintf(szTemp, "B|%s|%d|%d|%s", Tran_Gas_Info->nOil, Tran_Gas_Info->nGas_Movaze_Id, Tran_Gas_Info->oilType, szOilRrn);
 			}
 		}
-		else if (pti->cIsoMsgType == isoOilBalance) {
+		else if (pti->cIsoMsgType == isoSale) {
 			sprintf(szTemp, "%d|0|%s", Tran_Oil_Info->oilType, szOilRrn);
 		}
-		else if (pti->cIsoMsgType == isoOilEstelam) {
+		else if (pti->cIsoMsgType == isoSale) {
 			sprintf(szTemp, "%d|%s", Tran_Oil_Info->oilType, szOilRrn);
 		}
 
@@ -2542,7 +2538,7 @@ static int reqPriData48_1(Iso8583Message* req,  Transaction* pti) {
 	//=========================================================================================================
 	if (0) {}
 	//=========================================================================================================
-	if (pti->cIsoMsgType == isoTermeCardInquiry || pti->cIsoMsgType == isoTermeCardFinancial) {
+	if (pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale) {
 		char temporary[256 + 1];
 		memset(temporary, 0, sizeof(temporary));
 		//---------------------------------------
@@ -2635,7 +2631,7 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 	iso8583Message_initialize(&bAd, dAd, 256);
 	//=========================================================================================================
 	switch (pti->cIsoMsgType) {
-	case isoQRGenerate:
+	case isoSale:
 	{
 		char _tmp[17];
 
@@ -2672,7 +2668,7 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoQRLastInquiry:
+	case isoSale:
 	{
 		char _tmp[17];
 
@@ -2689,7 +2685,7 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoQR10LastInquiry:
+	case isoSale:
 	{
 		char _tmp[3];
 		memset(_tmp, 0, sizeof(_tmp));
@@ -2706,23 +2702,23 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoOilInq :
-	case isoOilSale:
-	case isoGasAmount:
-	case isoGasSale:
-	case isoOilBalance:
-	case isoOilEstelam:
+	case isoSale :
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		char _tmp[128] = { 0 };
 		static char KH50_Buff[128] = { 0 };
 		char szTemp[50] = { 0 };
 		char szOilRrn[13] = { 0 };
 
-		if (pti->cIsoMsgType == isoGasSale) {
+		if (pti->cIsoMsgType == isoSale) {
 			strcpy(szOilRrn, Tran_Gas_Info->szOilRrn);
 		}
 		//Added by Moslehi
-		else if (pti->cIsoMsgType == isoGasAmount) {
+		else if (pti->cIsoMsgType == isoSale) {
 			strcpy(szOilRrn, Tran_Gas_Info->szOilRrn);
 		}
 		//Added by Moslehi
@@ -2731,10 +2727,10 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		}
 		ret = fmtPad(szOilRrn, -12, '0');
 
-		if (pti->cIsoMsgType == isoOilInq || pti->cIsoMsgType == isoOilSale) {
+		if (pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale) {
 			sprintf(szTemp, "%d|%s|%s", Tran_Oil_Info->oilType, Tran_Oil_Info->nOil, szOilRrn);
 		}
-		else if (pti->cIsoMsgType == isoGasSale) {
+		else if (pti->cIsoMsgType == isoSale) {
 			if (Tran_Gas_Info->nGasSaleType == 1) {//silandri
 				sprintf(szTemp, "C|%d|%s|%d|%s|%d|%d|%s", Tran_Gas_Info->nGasSlandrKG, Tran_Gas_Info->nGasSlandrAmount, Tran_Gas_Info->nGasSlandrId, Tran_Gas_Info->nOil,
 					Tran_Gas_Info->oilType, Tran_Gas_Info->nGas_Movaze_Id, szOilRrn);
@@ -2744,7 +2740,7 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 			}
 		}
 		//Added by Moslehi
-		else if (pti->cIsoMsgType == isoGasAmount) {
+		else if (pti->cIsoMsgType == isoSale) {
 			if (Tran_Gas_Info->nGasSaleType == 1) {//silandri
 				sprintf(szTemp, "C|%d|%s|%d|%s|%d|%d|%s", Tran_Gas_Info->nGasSlandrKG, Tran_Gas_Info->nGasSlandrAmount, Tran_Gas_Info->nGasSlandrId, Tran_Gas_Info->nOil,
 					Tran_Gas_Info->oilType, Tran_Gas_Info->nGas_Movaze_Id, szOilRrn);
@@ -2754,10 +2750,10 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 			}
 		}
 		//Added by Moslehi
-		else if (pti->cIsoMsgType == isoOilBalance) {
+		else if (pti->cIsoMsgType == isoSale) {
 			sprintf(szTemp, "%d|0|%s", Tran_Oil_Info->oilType, szOilRrn);
 		}
-		else if (pti->cIsoMsgType == isoOilEstelam) {
+		else if (pti->cIsoMsgType == isoSale) {
 			sprintf(szTemp, "%d|%s", Tran_Oil_Info->oilType, szOilRrn);
 		}
 
@@ -2772,10 +2768,10 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoKishLoverFirstMarketVerify:
-	case isoKishLoverSecondMarketFinancial:
-	case isoKishLoverSecondMarketVerify:
-	case isoKishLoverSecondMarketReversal:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		char temporary[256 + 1];
 		memset(temporary, 0, sizeof(temporary));
@@ -2786,8 +2782,8 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoTermeCardInquiry:
-	case isoTermeCardFinancial:
+	case isoSale:
+	case isoSale:
 	{
 		char temporary[256 + 1];
 		memset(temporary, 0, sizeof(temporary));
@@ -2806,9 +2802,9 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverFirstMarketReversal:
-	case isoKishLoverSecondMarketInquiery:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		char temporary[256 + 1];
 		memset(temporary, 0, sizeof(temporary));
@@ -2819,7 +2815,7 @@ static int reqPriData48(Iso8583Message* req, Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoKishLoverFirstMarketInquiry:
+	case isoSale:
 	{
 		char temporary[256 + 1];
 		memset(temporary, 0, sizeof(temporary));
@@ -3042,14 +3038,10 @@ static int reqPriData56(Iso8583Message* req, Transaction* transaction) {
 	//char field56Temp[_LEN_FIELD56 + 1] = { 0 };
 	//memset(field56Temp, 0, sizeof(field56Temp));
 	//memset(field56Temp, ' ', sizeof(field56Temp) - 1);
-	//debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, NULL, "field56Temp: %s", field56Temp);
-	//debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, NULL, "field56Temp length: %d", strlen(field56Temp));
 
 	//char field56[_LEN_FIELD56] = { 0 };
 	//memset(field56, 0, sizeof(field56));
 	//bin2hex((unsigned char*)field56, field56Temp, _LEN_FIELD56);
-	//debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, NULL, "filed56: %s", field56);
-	//debug_sendToPort(DEBUG_LEVEL_ON_ISO8583_VALUE, __FILE__,__func__, __LINE__, NULL, "filed56 length: %d", strlen(field56));
 	//ret = iso8583Message_append(req, (unsigned char*)field56, strlen(field56));
 
 	ret = iso8583Message_append(req, (unsigned char*)"                             ", strlen("                             "));
@@ -3157,7 +3149,7 @@ static int reqPriData60(Iso8583Message* req, Transaction* pti) {
 
 
 	}
-	else if (m_trn == isoParmissSale) {
+	else if (m_trn == isoSale) {
 		char tmp[128] = { 0 };
 		int ret;
 		byte len[_LEN_LLLVAR + 1];
@@ -3230,8 +3222,8 @@ static int reqPriData61(Iso8583Message* req, const Transaction* pti) {
 	break;
 	//=============================================================================================================================
 
-	case isoEmvFinancial:
-	case isoEmvVerify:
+	case isoSale:
+	case isoSale:
 	{
 		char field61[8] = { 0 };
 		ret = num2bcd(len, 8, _LEN_LLVAR);
@@ -3310,16 +3302,16 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 	memset(tmp, 0, sizeof(tmp));
 	iso8583Message_initialize(&bAd, dAd, sizeof(tmp));
 
-	//if (m_trn != isoOilInq && m_trn != isoOilBalance && m_trn != isoOilSale && m_trn != isoGasSale && m_trn != isoGasMenu) {
+	//if (m_trn != isoSale && m_trn != isoSale && m_trn != isoSale && m_trn != isoSale && m_trn != isoSale) {
 	//	iso8583Message_append(&bAd, "99", strlen("99"));
 	//}
 	switch (m_trn) {
-	case isoOilInq:
-	case isoOilBalance:
-	case isoOilSale:
-	case isoGasMenu:
-	case isoGasAmount:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		break;
 		//---------------------
 	default:
@@ -3330,10 +3322,10 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 
 	switch (m_trn) {
 	case isoVerify:
-	case isoEmvVerify:
+	case isoSale:
 	case isoVerifyCharge:
-	case isoKishLoverFirstMarketVerify:
-	case isoKishLoverSecondMarketVerify:
+	case isoSale:
+	case isoSale:
 	{
 		strcpy(tmp, "KH060000");
 		getTrmSerNo(tmp + strlen(tmp));
@@ -3382,18 +3374,18 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 	}
 	break;
 	case isoSale:
-	case isoSubsidy:
-	case isoEmvFinancial:
+	case isoSale:
+	case isoSale:
 	case isoSalewID:
-	case isoParmissSale:
+	case isoSale:
 	case isoNormalCharge:
 	case isoReversalCharge:
 	case isoReversal:
-	case isoEmvReversal:
+	case isoSale:
 	case isoDirectCharge:
-	case isoTermeCardFinancial:
-	case isoKishLoverFirstMarketFinancial:
-	case isoKishLoverSecondMarketFinancial:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		strcpy(tmp, "KH060000");
 		getTrmSerNo(tmp + strlen(tmp));
@@ -3482,7 +3474,7 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 		//========================================================================================================================
 
 		switch (m_trn) {
-		case isoSubsidy:
+		case isoSale:
 			if (0) {}
 			break;
 		}
@@ -3621,7 +3613,7 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 		CHECK(ret >= 0, lblKO);
 	}
 	break;
-	case isoGasMenu:
+	case isoSale:
 	{
 		char szTemp[5] = { 0 };
 		byte len[_LEN_LLVAR + 1];
@@ -3640,10 +3632,10 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 		return 0;
 	}
 	break;
-	case isoOilInq:
-	case isoOilBalance:
-	case isoOilSale:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		static char KH50_Buff[250] = { 0 };
 		char szTemp[50] = { 0 };
@@ -3651,9 +3643,9 @@ static int reqPriData63(Iso8583Message* req,  Transaction* pti) {
 		DEBUG("nOil");
 		DEBUGDWORD(Tran_Oil_Info->nOil);
 		//if (strlen(Tran_Oil_Info->nOil) == 0) //Balance
-		if (m_trn == isoOilBalance)
+		if (m_trn == isoSale)
 			sprintf(szTemp, "%d|0|%s", Tran_Oil_Info->oilType, Tran_Oil_Info->szOilRrn);
-		else if (m_trn == isoGasSale)
+		else if (m_trn == isoSale)
 			sprintf(szTemp, "%d|%s|%s", Tran_Gas_Info->oilType, Tran_Gas_Info->nOil, Tran_Gas_Info->szOilRrn);
 		else
 			sprintf(szTemp, "%d|%s|%s", Tran_Oil_Info->oilType, Tran_Oil_Info->nOil, Tran_Oil_Info->szOilRrn);
@@ -3963,9 +3955,9 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 #endif
 				if (
 					(m_trn == isoSale ||
-					m_trn == isoOilSale ||
-					m_trn == isoGasSale ||
-					m_trn == isoParmissSale ||
+					m_trn == isoSale ||
+					m_trn == isoSale ||
+					m_trn == isoSale ||
 					m_trn == isoVerify ||
 					m_trn == isoReversal) && terminalConfig.reserved[17] == 0x01) {
 					char amt[12 + 1];
@@ -3973,7 +3965,7 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 					ret = reqAmount(iso8583Message, amt);
 					CHECK(ret >= 0, lblKO);
 				}
-				else if (m_trn == isoKishLoverSecondMarketVerify) {
+				else if (m_trn == isoSale) {
 					ret = reqAmount(iso8583Message, transaction->balance);
 					CHECK(ret >= 0, lblKO);
 				}
@@ -4059,13 +4051,13 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 				//prtS("-->37");
 				//#endif
 
-				//if (transaction->cIsoMsgType == isoQRGenerate || transaction->cIsoMsgType == isoQRLastInquiry || transaction->cIsoMsgType == isoQR10LastInquiry) {
+				//if (transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale) {
 				//	byte _tmp[12 + 1];
 				//	strcpy((char *)_tmp, "123456789012\0") ;
 				//	ret = iso8583Message_append(iso8583Message, (byte *)_tmp, strlen((char *)_tmp));
 				//	CHECK(ret >= 0, lblKO);
 				//}
-				//else if (transaction->cIsoMsgType == isoOilInq || transaction->cIsoMsgType == isoOilSale || transaction->cIsoMsgType == isoOilBalance) {
+				//else if (transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale) {
 				//
 				//	byte _tmp[12 + 1];
 				//	strcpy((char*)_tmp, Tran_Oil_Info->szOilRrn);
@@ -4074,7 +4066,7 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 				//	ret = iso8583Message_append(iso8583Message, (byte*)_tmp, strlen((char*)_tmp));
 				//	CHECK(ret >= 0, lblKO);
 				//}
-				//else if (transaction->cIsoMsgType == isoGasMenu || transaction->cIsoMsgType == isoGasSale) {
+				//else if (transaction->cIsoMsgType == isoSale || transaction->cIsoMsgType == isoSale) {
 				//	byte _tmp[12 + 1];
 				//	strcpy((char *)_tmp, Tran_Gas_Info->szOilRrn);
 				//	ret = fmtPad((char *)_tmp, -12, '0');
@@ -4091,9 +4083,9 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 
 
 				switch (transaction->cIsoMsgType) {
-				case isoQRGenerate:
-				case isoQRLastInquiry:
-				case isoQR10LastInquiry:
+				case isoSale:
+				case isoSale:
+				case isoSale:
 				default:
 				{
 					ret = reqRetRefNum(iso8583Message, transaction->referenceNumber);
@@ -4401,10 +4393,10 @@ static int resPan(const byte *res, char* _track2Data, int _IsoMsgType) {
 	char track2Pan[_LEN_PAN + 1] = { 0 };
 	char res_Pan[_LEN_PAN + 1];
 
-	if (_IsoMsgType == isoQRGenerate) {
+	if (_IsoMsgType == isoSale) {
 		strcpy((char*)track2Pan, "5022291073773838");
 	}
-	else if (_IsoMsgType == isoEmvFinancial) {
+	else if (_IsoMsgType == isoSale) {
 		common_extractEmvCardNumber((char*)_track2Data, (char*)track2Pan);
 	}
 	else {
@@ -4911,9 +4903,9 @@ static int resTerminalID(const byte *res, char * termId) {
 	}
 	else if (m_trn == isoVerify || m_trn == isoReversal
 		||
-		m_trn == isoKishLoverFirstMarketVerify || m_trn == isoKishLoverFirstMarketReversal
+		m_trn == isoSale || m_trn == isoSale
 		||
-		m_trn == isoKishLoverSecondMarketVerify || m_trn == isoKishLoverSecondMarketReversal
+		m_trn == isoSale || m_trn == isoSale
 		) {
 		strcpy((char*)terminalID, termId);
 	}
@@ -4978,10 +4970,10 @@ static int resMerchantID(const byte *res, char * merchantId) {
 
 	case isoVerify:
 	case isoReversal:
-	case isoKishLoverFirstMarketVerify:
-	case isoKishLoverFirstMarketReversal:
-	case isoKishLoverSecondMarketVerify:
-	case isoKishLoverSecondMarketReversal:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		strcpy((char*)merchantID, merchantId);
 		break;
 
@@ -5147,8 +5139,7 @@ static int resPriData60_GAS(const byte *res) {
 	CHECK(ret >= 0, lblKO);
 
 
-	extern GAS_MOVAZE  g_GasMovazeObj;
-	return len + _LEN_LLVAR;
+return len + _LEN_LLVAR;
 lblKO:
 	return -1;
 }
@@ -5161,8 +5152,7 @@ static int resPriData63_GAS(const byte *res) {
 	ret = bcd2num(lenAd, &len, _LEN_LLVAR);
 	CHECK(ret >= 0, lblKO);
 
-	extern GAS_SILANDR  g_GasSilandrObj;
-	return len + _LEN_LLVAR;
+return len + _LEN_LLVAR;
 lblKO:
 	return -1;
 }
@@ -5213,7 +5203,7 @@ static int resPriData62(const byte *res, Transaction* pti) {
 
 	VERIFY(res);
 
-	if (m_trn == isoOilInq) {
+	if (m_trn == isoSale) {
 		char blnce[13] = { 0 };
 
 		memcpy(lenAd, res, _LEN_LLVAR);
@@ -5471,18 +5461,18 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				CHECK(len >= _LEN_AMT, lblKO);
 				switch (m_trn) {
 				case isoBalanceInquiry:
-				case isoOilBalance:
-					//case isoOilEstelam:
-				case isoTermeCardInquiry:
-				case isoKishLoverSecondMarketFinancial:
+				case isoSale:
+					//case isoSale:
+				case isoSale:
+				case isoSale:
 					ret = resAmount(res, transaction->balance);
 					break;
 
 				case isoBillPaymentInq:
-				case isoOilInq:
-				case isoGasMenu:
-				case isoGasAmount:
-				case isoKishLoverSecondMarketInquiery:
+				case isoSale:
+				case isoSale:
+				case isoSale:
+				case isoSale:
 					ret = resAmount(res, transaction->amount);
 					break;
 				case isoNormalCharge:
@@ -5645,21 +5635,21 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 #endif
 
 				switch (transaction->cIsoMsgType) {
-				case isoQRGenerate:
-				case isoQRLastInquiry:
-				case isoQR10LastInquiry:
+				case isoSale:
+				case isoSale:
+				case isoSale:
 					ret = resPriData48(res, Tran_QR_Info->_F48);
 					break;
-				case isoOilInq:
-				case isoOilEstelam:
-				case isoOilBalance:
+				case isoSale:
+				case isoSale:
+				case isoSale:
 					ret = resPriData48(res, Tran_Oil_Info->_F48);
 					break;
 
-				case isoTermeCardFinancial:
-				case isoKishLoverFirstMarketFinancial:
-				case isoKishLoverSecondMarketInquiery:
-				case isoKishLoverSecondMarketFinancial:
+				case isoSale:
+				case isoSale:
+				case isoSale:
+				case isoSale:
 					ret = resPriData48(res, transaction->field48);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 					LOG_DBG(LOG_MOD_ISO, "field 48 response: %s", (const char*)(transaction->field48));
@@ -5673,12 +5663,12 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 
 
 
-				//if (pti->cIsoMsgType == isoQRGenerate || pti->cIsoMsgType == isoQRLastInquiry || pti->cIsoMsgType == isoQR10LastInquiry) {
+				//if (pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale) {
 				//	ret = resPriData48(res, Tran_QR_Info->_F48);
 				//}
 				//else if (pti->cIsoMsgType == (-999)) {
 				//}
-				//else if (/*pti->cIsoMsgType == isoOilSale || */pti->cIsoMsgType == isoOilInq || pti->cIsoMsgType == isoOilEstelam || pti->cIsoMsgType == isoOilBalance) {
+				//else if (/*pti->cIsoMsgType == isoSale || */pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale || pti->cIsoMsgType == isoSale) {
 				//	ret = resPriData48(res, Tran_Oil_Info->_F48);
 				//}
 				//else if (pti->cIsoMsgType == (-999) || pti->cIsoMsgType == (-999)) {
@@ -5709,7 +5699,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 				//else if (pti->cIsoMsgType == (-999) || pti->cIsoMsgType == (-999)) {
 				//	ret = resPriData48(res, pti->field48);
 				//}
-				//else if (pti->cIsoMsgType == isoTermeCardFinancial) {
+				//else if (pti->cIsoMsgType == isoSale) {
 				//	ret = resPriData48(res, pti->field48);
 				//}
 				//else {
@@ -5750,7 +5740,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 #ifdef _Debug_PRT_RES_
 				prtS("<--60");
 #endif
-				if (m_trn == isoGasMenu) {
+				if (m_trn == isoSale) {
 					ret = resPriData60_GAS(res);
 				}
 				else {
@@ -5764,7 +5754,7 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 #ifdef _Debug_PRT_RES_
 				prtS("<--61");
 #endif
-				if (transaction->cIsoMsgType == isoQRGenerate) {
+				if (transaction->cIsoMsgType == isoSale) {
 					ret = resPriData61_QR(res, Tran_QR_Info->_F61);
 				}
 				else {
@@ -5777,10 +5767,10 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 #ifdef _Debug_PRT_RES_
 				prtS("<--62");
 #endif
-				if (m_trn != isoOilBalance &&
-					/*&& m_trn != isoOilInq &&*/
-					m_trn != isoOilEstelam &&
-					m_trn != isoGasMenu) {
+				if (m_trn != isoSale &&
+					/*&& m_trn != isoSale &&*/
+					m_trn != isoSale &&
+					m_trn != isoSale) {
 					ret = resPriData62(res, transaction);
 					CHECK(ret >= 0, lblKO);
 				}
@@ -5792,8 +5782,8 @@ int iso8583Message_unpackMessage(const unsigned char* res, int len, Transaction*
 #ifdef _Debug_PRT_RES_
 				prtS("<--63");
 #endif
-				if (m_trn != isoOilBalance && m_trn != isoOilInq && m_trn != isoOilEstelam) {
-					if (m_trn == isoGasMenu) {
+				if (m_trn != isoSale && m_trn != isoSale && m_trn != isoSale) {
+					if (m_trn == isoSale) {
 						ret = resPriData63_GAS(res);
 					}
 					else {

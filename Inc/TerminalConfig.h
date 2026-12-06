@@ -25,7 +25,7 @@ typedef struct {
 #include "../Inc/HardwareSpecification.h"
 
 
-#include "../Inc/BusinessId.h"
+#include "merchant/business_id.h"
 
 
 #include <string.h>
@@ -608,6 +608,29 @@ DateTime* terminalConfig_tmsServer_getLastConnectingDateTime();
 void terminalConfig_tmsServer_setTodayTryCount(uint8_t todayTryCount);
 uint8_t terminalConfig_tmsServer_getTodayTryCount();
 
+
+
+typedef struct ManagementCenter {
+    char tpdu[5];
+    char transactionTelephone[16];
+    char transactionIp[16 + 1];
+    char transactionPort[5 + 1];
+    char response[800];
+    char tmpMinAmount[12 + 1];
+    unsigned char updateStatus;
+    char tmsTelephone[16 + 1];
+    char tmsIp[16 + 1];
+    unsigned short tmsPort;
+    char tmsUsername[16 + 1];
+    char tmsPassword[16 + 1];
+    char monthDayHourMinuteStringOfLastConnection[8 + 1];
+    DateTime lastConnet;
+    char managementCode[12];
+    char advertisingText[192];
+} ManagementCenter;
+
+extern ManagementCenter m_managementCenter;
+extern char stxPCPOS[3];
 
 #endif
 

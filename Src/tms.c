@@ -51,12 +51,10 @@ bool tms_isItTimeToConnecToTmsForDownloading_1() {
 }
 void tms_changeHourTo7AmTo9Pm(DateTime* localDateTimeToConnectToTms) {	
 	if (!localDateTimeToConnectToTms || tms_isHourInBetween7AmTo9Pm(localDateTimeToConnectToTms)) {
-		localDateTimeToConnectToTms ? dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", localDateTimeToConnectToTms) : NULL;
 		return;
 	}
 	dateTime_getHours(localDateTimeToConnectToTms) > 21 ? dateTime_setHours(localDateTimeToConnectToTms, dateTime_getHours(localDateTimeToConnectToTms) - 14) : NULL;
 	dateTime_getHours(localDateTimeToConnectToTms) < 7 ? dateTime_setHours(localDateTimeToConnectToTms, dateTime_getHours(localDateTimeToConnectToTms) + 14) : NULL;
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", localDateTimeToConnectToTms);
 }
 bool tms_isItTimeToConnecToTmsForDownloading() {
 	DateTime currentDateTime = { 0 };
@@ -80,7 +78,6 @@ DateTime* tms_changeNextDateTimeToSchedule_1(DateTime* const thisLocalDateTime, 
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "thisLocalDateTime: ", thisLocalDateTime);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	uint8_t _5LastDigitsOfSerialNumber[5 + 1];
 	strncpy(_5LastDigitsOfSerialNumber, serialNumber + strlen(serialNumber) - 5, 5);
@@ -102,16 +99,12 @@ DateTime* tms_changeNextDateTimeToSchedule_1(DateTime* const thisLocalDateTime, 
 	dateTime_setSecond(thisLocalDateTime, (dateTime_getSecond(thisLocalDateTime) + second) % 59);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	int i = 0;
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "Before while, thisLocalDateTime: ", thisLocalDateTime);
 	while (!tms_isHourInDistanceOfGettingUpdateTms(thisLocalDateTime)) {
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "At while 1, thisLocalDateTime: ", thisLocalDateTime);
 		dateTime_setHours(thisLocalDateTime, dateTime_getHours(thisLocalDateTime) + 1);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "At while 2, thisLocalDateTime: ", thisLocalDateTime);
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	todayTmsStatusRemoteDownload ? dateTime_setDay(thisLocalDateTime, dateTime_getDay(thisLocalDateTime) + 1) : NULL;
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "result thisLocalDateTime: ", thisLocalDateTime);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
@@ -145,50 +138,41 @@ DateTime* tms_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, 
 	uint8_t second = atoi(secondString);
 	dateTime_setSecond(thisLocalDateTime, second);
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "result thisLocalDateTime: ", thisLocalDateTime);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
 void tms_ifItIsNeedItShouldBeSetDateTimeToConnectToTms_1() {
 	//if (tms_isTheFirstTime()) {
-	//	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "the first time to connect to tms", NULL);
 	//	DateTime localDateTimeToConnectToTms = { 0 };
 	//	terminal_getDateTime(&localDateTimeToConnectToTms);
 	//	terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
-	//	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "the first time to connect to tms, localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 	//	terminalConfig_saveFile();
 	//}
 
 	if (tms_isTheFirstTime()) {
 		DateTime localDateTimeToConnectToTms = { 0 };
 		terminal_getDateTime(&localDateTimeToConnectToTms);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
 		tms_changeNextDateTimeToSchedule(&localDateTimeToConnectToTms, serialNumber, false);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
 		terminalConfig_saveFile();
 	}
 }
 void tms_ifItIsNeedItShouldBeSetDateTimeToConnectToTms() {
 	//if (tms_isTheFirstTime()) {
-	//	debug_sendToPort(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "the first time to connect to tms", NULL);
 	//	DateTime localDateTimeToConnectToTms = { 0 };
 	//	terminal_getDateTime(&localDateTimeToConnectToTms);
 	//	terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
-	//	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "the first time to connect to tms, localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 	//	terminalConfig_saveFile();
 	//}
 
 	if (tms_isTheFirstTime()) {
 		DateTime localDateTimeToConnectToTms = { 0 };
 		terminal_getDateTime(&localDateTimeToConnectToTms);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
 		tms_setOnlyTimeBasedOnSerialNumber(&localDateTimeToConnectToTms, serialNumber);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", &localDateTimeToConnectToTms);
 		terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
 		//terminalConfig_setTodayDownloadingStatus(true);
 		//terminalConfig_setTryCount(3);
@@ -200,7 +184,6 @@ DateTime* tms_changeNextDateTimeToSchedule(DateTime* const thisLocalDateTime, ui
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "thisLocalDateTime: ", thisLocalDateTime);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	uint8_t _5LastDigitsOfSerialNumber[5 + 1];
 	strncpy(_5LastDigitsOfSerialNumber, serialNumber + strlen(serialNumber) - 5, 5);
@@ -222,16 +205,12 @@ DateTime* tms_changeNextDateTimeToSchedule(DateTime* const thisLocalDateTime, ui
 	dateTime_setSecond(thisLocalDateTime, (dateTime_getSecond(thisLocalDateTime) + second) % 59);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	int i = 0;
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "Before while, thisLocalDateTime: ", thisLocalDateTime);
 	while (!tms_isHourInDistanceOfGettingUpdateTms(thisLocalDateTime)) {
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "At while 1, thisLocalDateTime: ", thisLocalDateTime);
 		dateTime_setHours(thisLocalDateTime, dateTime_getHours(thisLocalDateTime) + 1);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "At while 2, thisLocalDateTime: ", thisLocalDateTime);
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	todayTmsRemoteDownloadStatus ? dateTime_setDay(thisLocalDateTime, dateTime_getDay(thisLocalDateTime) + 1) : NULL;
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "result thisLocalDateTime: ", thisLocalDateTime);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
@@ -280,10 +259,8 @@ int tms_connect(bool testStatus) {
 	case false:
 		tms_ifItIsNeedItShouldBeSetDateTimeToConnectToTms();
 		//--------------------------------------------------------------------------------------------------------------------
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", terminalConfig_getLocalDateTimeToConnectToTms());
 		DateTime currentDateTime = { 0 };
 		terminal_getDateTime(&currentDateTime);
-		dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "currentDateTime: ", &currentDateTime);
 		//--------------------------------------------------------------------------------------------------------------------
 		if (tms_isItTimeToConnecToTmsForDownloading(terminalConfig_getLocalDateTimeToConnectToTms())) {
 			result = terminal_connectToTmsAndDownloadingAndInstalling();
@@ -292,8 +269,6 @@ int tms_connect(bool testStatus) {
 			terminalConfig_setLocalDateTimeToConnectToTms(&local);
 			terminalConfig_saveFile();
 			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
-			dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "local: ", &local);
-			dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", terminalConfig_getLocalDateTimeToConnectToTms());
 		}
 		break;
 	}

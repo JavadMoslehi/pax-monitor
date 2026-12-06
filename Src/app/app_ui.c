@@ -1994,12 +1994,12 @@ bool ui_ShowTransactionError2(Transaction* trans, int bPrint) {
 	int nError = trans->actionCode;
 	int nMessage;
 	switch (trans->cIsoMsgType)	{
-	case isoOilInq:
-	case isoOilBalance:
-	case isoOilSale:
-	case isoOilEstelam:
-	case isoGasMenu:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		szMessage = msg_GetErrorMessage2(nError);
 		if (nMessage == TR("تراکنش اصلاحیه", "Tran Error Unknown Error")) {
 			szMessage = msg_GetErrorMessage2(nError);
@@ -2047,12 +2047,12 @@ bool ui_showTransactionErrorWithTimeout(Transaction* thisTransaction, bool print
 	int nError = thisTransaction->actionCode;
 	int nMessage;
 	switch (thisTransaction->cIsoMsgType) {
-	case isoOilInq:
-	case isoOilBalance:
-	case isoOilSale:
-	case isoOilEstelam:
-	case isoGasMenu:
-	case isoGasSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 		szMessage = msg_GetErrorMessage2(nError);
 		if (nMessage == TR("تراکنش اصلاحیه", "Tran Error Unknown Error")) {
 			szMessage = msg_GetErrorMessage2(nError);
@@ -4706,10 +4706,10 @@ bool ui_ShowBalance(const Transaction* transaction) {
 	bool result = false;
 	switch (transaction->cIsoMsgType) {
 	case isoBalanceInquiry:
-	case isoOilBalance:
-	case isoOilEstelam:
-	case isoGasAmount:
-	case isoTermeCardInquiry:
+	case isoSale:
+	case isoSale:
+	case isoSale:
+	case isoSale:
 	{
 		LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 2");
 		char buffer[64] = { 0 };
@@ -4717,11 +4717,11 @@ bool ui_ShowBalance(const Transaction* transaction) {
 		//-----------------------------------------------------------------------------------------------------------------------------
 		screen_clear();
 		//----------------------------------------------title----------------------------------------------------------------------
-		if (transaction->cIsoMsgType == isoOilBalance) {
+		if (transaction->cIsoMsgType == isoSale) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 3");
 			showMessageBox(TR("سوخت", "Show Balance Volum"), NULL, NULL, UNKHOWN, NULL);
 		}
-		else if (transaction->cIsoMsgType == isoOilEstelam) {
+		else if (transaction->cIsoMsgType == isoSale) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 4");
 			//showMessageBox(TR("استعلام خرید", "Customer Oil Estelam"), NULL, NULL, UNKHOWN, NULL);
 			showMessageBox(TR("حذف تراکنش ها می باشد", "Customer Estelam"), NULL, NULL, UNKHOWN, NULL);
@@ -4742,11 +4742,11 @@ bool ui_ShowBalance(const Transaction* transaction) {
 			screen_showStringOnCenter(0, TR_CP1256("ورود رمز:", "Notice"));
 			dmgShowImage(Question_Image, 0, 0, 0, 0);
 			screen_arabicFont_setReverseMode(0, 0);
-			if (transaction->cIsoMsgType == isoOilBalance) {
+			if (transaction->cIsoMsgType == isoSale) {
 				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 8");
 				screen_showStringOnCenter(1, TR_CP1256("سوخت", "Show Balance Volum"));
 			}
-			else if (transaction->cIsoMsgType == isoOilEstelam) {
+			else if (transaction->cIsoMsgType == isoSale) {
 				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 9");
 				char szText[32] = { 0 }; strcpy(szText, TR_CP1256("خرید موفق", "Purchase Successful"));
 				/* already CP1256 */
@@ -4765,17 +4765,17 @@ bool ui_ShowBalance(const Transaction* transaction) {
 		}
 		strcpy(buffer, *p ? p : "0");
 
-		if (transaction->cIsoMsgType == isoBalanceInquiry || transaction->cIsoMsgType == isoTermeCardInquiry) {
+		if (transaction->cIsoMsgType == isoBalanceInquiry || transaction->cIsoMsgType == isoSale) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 11");
 			common_ThousandsGroup(buffer, buff2);
 		}
-		else if (transaction->cIsoMsgType == isoOilBalance) {
+		else if (transaction->cIsoMsgType == isoSale) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 12");
 			strcpy(buff2, buffer);
 		}
 
 
-		if (transaction->cIsoMsgType == isoOilEstelam) {
+		if (transaction->cIsoMsgType == isoSale) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 13");
 			const char* oilType = NULL;
 			char szText[128] = { 0 };
@@ -6786,7 +6786,7 @@ bool ui_ChangeGetPinRemotely(void) { //FARROKHI-pinpad
 		}
 		case KBD_KEY2:
 		{
-			if (pinpadCommunication_isPinpadExists() == true) {
+			if (false) {
 				terminalConfig.reserved[15] = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE;
 				terminalConfig_saveFile();
 				return true;
@@ -6865,7 +6865,7 @@ bool ui_ChangeGetPinRemotely(void) { //FARROKHI-pinpad
 				terminalConfig.reserved[20] = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
 			}
 			else if (lineSelect == 2) {//else if (lineSelect == 3) {
-				if (pinpadCommunication_isPinpadExists() == true) {
+				if (false) {
 					terminalConfig.reserved[15] = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE;
 				}
 			}

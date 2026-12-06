@@ -149,7 +149,6 @@ void emv_generateApplicationCryptogram_getCommandApdu(CommandApdu* outputCommand
 	int tlvsLength = 0;
 	//================================================================================================================
 	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvsLength, inputArray, inputArrayLength);
-	tlvArray_debug(DEBUG_LEVEL_ON_KAHROBA_VALUE,__FILE__,__func__,__LINE__, tlvs, tlvsLength);
 	//================================================================================================================
 	unsigned char dateTimeString[20 + 1] = { 0 };
 	//dateTime_toString(&inputTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
@@ -207,7 +206,6 @@ void emv_generateApplicationCryptogram_getCommandApdu(CommandApdu* outputCommand
 		tlv_setValue(&tlvs[i], data, dataLength);
 	}
 	//================================================================================================================
-		tlvArray_debug(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, tlvs, tlvsLength);
 	//================================================================================================================
 	unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
 	unsigned short dataLength = 0;
@@ -264,3 +262,34 @@ void emv_cvm_result() {
 	//debug_Integer(CTL_Struct.PinRequired, TRUE);
 }
 
+
+int int_generateRandomNumber(unsigned int inputFloor, unsigned int inputCeil) {
+	DateTime gregorianDateTime;
+	DateTime solarDateTime;
+	terminal_getDateTime(&gregorianDateTime);
+	dateTime_convertDateFromGregorianToPersian(&solarDateTime, &gregorianDateTime);
+	srand((unsigned int)dateTime_generateRandomNumberFromThisTime(&solarDateTime));
+	//============================================================================================================================================
+	if (inputFloor == inputCeil) {
+		if (inputFloor < 0) {
+			inputFloor = 0;
+		}
+		else if (0 < inputFloor && inputFloor < 0xFFFFFFFF) {
+			;
+		}
+		else if (inputFloor > 0xFFFFFFFF) {
+			inputFloor = 0xFFFFFFFF;
+		}
+		if (inputCeil < 0) {
+			inputCeil = 0;
+		}
+		else if (0 < inputCeil && inputCeil < 0xFFFFFFFF) {
+			;
+		}
+		else if (inputCeil > 0xFFFFFFFF) {
+			inputCeil = 0xFFFFFFFF;
+		}
+	}
+	//============================================================================================================================================
+	return ((rand() % (inputCeil - inputFloor)) + inputFloor);
+}

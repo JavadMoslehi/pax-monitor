@@ -255,8 +255,6 @@ void tlv_child_reset(Tlv* thisTlv) {
 		bool mustBeFreeMemory = false;
 		(thisTlv->numberOfChild > 0) ? (mustBeFreeMemory = true) : (mustBeFreeMemory = false);
 		int32_t count = (mustBeFreeMemory ? thisTlv->numberOfChild : TLV_MAXIMUM_LENGTH_OF_CHILD);
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_reset() 1, ", "mustBeFreeMemory: %s", BOOL_ALPHA(mustBeFreeMemory));
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_reset() 2, ", "count: %d", count);
 		for (i = 0; i < count; i++) {
 			if (mustBeFreeMemory) { (void)tlv_node_pool_free(thisTlv->child[i]); }
 			thisTlv->child[i] = NULL;
@@ -269,37 +267,26 @@ void tlv_child_reset_2(Tlv* thisTlv) {
 	if (thisTlv) {
 		int32_t i;
 		for (i = 0; i < TLV_MAXIMUM_LENGTH_OF_CHILD; i++) {
-//			debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_reset() 1, ", "i: %d", i);
 			thisTlv->child[i] = NULL;
 		}
 		thisTlv->numberOfChild = 0;
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_reset() 2", NULL);
 	}
 }
 Tlv* tlv_new() {
 	Tlv* tlv = (Tlv*)tlv_node_pool_malloc(sizeof(Tlv));
-//	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_new() 1", NULL);
 	if (!tlv) {
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_new() 2", NULL);
 		return NULL;
 	}
-//	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_new() 3", NULL);
 	tlv->numberOfChild = 0;
 	tlv_reset(tlv);
 	//tlv_child_reset(tlv);
-//	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_new() 4", NULL);
 	return tlv;
 }
 void tlv_delete(Tlv* thisTlv) {
-//	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 1", NULL);
 	if (thisTlv) {
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 2", NULL);
 		tlv_reset(thisTlv);
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 3", NULL);
 		(void)tlv_node_pool_free(thisTlv);
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 4", NULL);
 	}
-//	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_delete() 5", NULL);
 }
 uint8_t tlv_hasChild(Tlv* thisTlv) {
 	if (thisTlv != NULL) {
@@ -376,16 +363,11 @@ void tlv_child_setTlv(Tlv* thisTlv, uint16_t inputTag, uint8_t inputValue[], uin
 	}
 }
 void tlv_child_delete(Tlv* thisTlv) {
-//	debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_delete() 1", NULL);
 	if (thisTlv) {
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_delete() 2", NULL);
 		int32_t i;
 		for (i = 0; i < thisTlv->numberOfChild; i++) {
-//			debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_delete() 3", NULL);
 			tlv_delete(thisTlv->child[i]);
-//			debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_delete() 4", NULL);
 		}
-//		debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_delete() 5", NULL);
 	}
 }
 //TODO: this version must be fixed
@@ -430,33 +412,25 @@ void tlv_convertUnsignedCharArrayAsTlvToPrimitiveTlv(Tlv* thisTlv, uint8_t input
 }
 int32_t tlv_parseUnsingedCharArrayAsTlvs(Tlv outputTlv[], int32_t* outputTlvLength, uint8_t inputArrayAsTlv[], int32_t inputArrayAsTlvLength) {
 	int32_t tlvs = tlv_howManyTlvsIsExistInUnsignedCharArrayAsTlv(inputArrayAsTlv, inputArrayAsTlvLength);
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 2", NULL);
 	int32_t i;
 	for (i = 0; i < tlvs; i++) {
 		uint8_t outputTlvArray[TLV_MAXIMUM_LENGTH_OF_VALUE] = { 0 };
 		uint16_t outputTlvArrayLength = 0;
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 3", NULL);
 		tlv_getIndexOfTlvInUnsignedCharArrayAsTlv(outputTlvArray, &outputTlvArrayLength, inputArrayAsTlv, inputArrayAsTlvLength, i);
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 4", NULL);
 		{
 			uint16_t tag = 0;
 			uint8_t value[TLV_MAXIMUM_LENGTH_OF_VALUE] = { 0 };
 			uint16_t valueLength = 0;
 			tlv_getTagLengthValueFromUnsignedCharArrayAsTlv(&tag, value, &valueLength, outputTlvArray, outputTlvArrayLength);
-			//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 5", NULL);
 			tlv_setTlv(&outputTlv[i], tag, value, valueLength);
-			//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 6", NULL);
 		}
 		if (tlv_hasChild(&outputTlv[i]) == true) {
-			//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 7 tag ", "0x%02hX %s %s", tlv_getTag(&outputTlv[i]), "is constructed", "and must be parsed");
 			tlv_child_parse(&outputTlv[i]);
 		}
 		else {
-			//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 8 tag ", "0x%02hX %s", tlv_getTag(&outputTlv[i]), "is not constructed");
 		}
 	}
 	*outputTlvLength = tlvs;
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_parseUnsingedCharArrayAsTlvs() 9 ", "tlvs: %d", tlvs);
 
 
 	////this below function must be uncommented, because it do debug operation for total tlv and it is long, it has been uncommented
@@ -490,29 +464,22 @@ void tlvArray_debug(bool debugLevel, const char* thisFile, const char* thisFunct
 	}
 }
 void tlv_child_parse(Tlv* thisTlv) {
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_parse() 1", NULL);
 	int32_t childTlvs = tlv_howManyTlvsIsExistInUnsignedCharArrayAsTlv(thisTlv->value, thisTlv->length);
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_parse() 2, ", "childTlvs: %d", childTlvs);
 	int32_t j;
 	for (j = 0; j < childTlvs; j++) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_parse() 3, ", "j: %d", j);
 		uint16_t childTag = 0;
 		uint8_t childOutputTlvArray[TLV_MAXIMUM_LENGTH_OF_VALUE] = { 0 };
 		uint16_t  childOutputTlvArrayLength = 0;
 		tlv_getIndexOfTlvInUnsignedCharArrayAsTlv(childOutputTlvArray, &childOutputTlvArrayLength, thisTlv->value, thisTlv->length, j);
-		//debug_uint8Array_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_parse() 4 {", childOutputTlvArray, childOutputTlvArrayLength, "}");
 		{
 			uint16_t tag = 0;
 			uint8_t value[TLV_MAXIMUM_LENGTH_OF_VALUE] = { 0 };
 			uint16_t valueLength = 0;
 			tlv_getTagLengthValueFromUnsignedCharArrayAsTlv(&tag, value, &valueLength, childOutputTlvArray, childOutputTlvArrayLength);
 			tlv_child_setTlv(thisTlv, tag, value, valueLength);
-			//tlv_debug(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, thisTlv);
 		}
 		if (tlv_hasChild(thisTlv->child[j]) == true) {
-			//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_parse() 5, start of parsing child with ", "index: %d", j);
 			tlv_child_parse(thisTlv->child[j]);
-			//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_child_parse() 6, end of parsing child with ", "index: %d", j);
 		}
 	}
 }
@@ -544,37 +511,27 @@ bool tlv_findTag(Tlv* thisTlv, Tlv* outputTlv, uint16_t  inputTag) {
 	return false;
 }
 void tlv_findTagsListFromThisUnsignedCharArrayAsTlv(Tlv outputTlvs[], int32_t* outputTlvsLength, uint8_t inputTlvArray[], int32_t inputTlvArrayLength, uint16_t  inputTagsArray[], int32_t inputTagsArrayLength) {
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 1", NULL);
 	int32_t numberOfoutputTlvs = 0;
 	if (!inputTlvArray) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 2", NULL);
 		*outputTlvsLength = 0;
 		return;
 	}
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 3", NULL);
 	if (inputTlvArrayLength == 0) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 4", NULL);
 		*outputTlvsLength = 0;
 		return;
 	}
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 5", NULL);
 	//================================================================================================================
 	if (!inputTagsArray) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 6", NULL);
 		*outputTlvsLength = 0;
 		return;
 	}
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 7", NULL);
 	if (inputTagsArrayLength == 0) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 8", NULL);
 		*outputTlvsLength = 0;
 		return;
 	}
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 9", NULL);
 
 	//================================================================================================================
 	if (!outputTlvs) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 10", NULL);
 		*outputTlvsLength = 0;
 		return;
 	}
@@ -582,33 +539,24 @@ void tlv_findTagsListFromThisUnsignedCharArrayAsTlv(Tlv outputTlvs[], int32_t* o
 #define TLV_ARRAY_MAXIMUM_LENGTH	100//const int32_t outputParsedTlvsMaximumLength = 100;
 	//================================================================================================================
 	Tlv* outputParsedTlvs = tlvArray_new(TLV_ARRAY_MAXIMUM_LENGTH);//Tlv outputParsedTlvs[TLV_ARRAY_MAXIMUM_LENGTH] = {0};
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 11", NULL);
 	int32_t outputParsedTlvsLength = 0;
 	if (!outputParsedTlvs) {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 12", NULL);
 		return;
 	}
 	else {
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 13", NULL);
 		tlvArray_reset(outputParsedTlvs, TLV_ARRAY_MAXIMUM_LENGTH);
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 14", NULL);
 		//============================================================================================================
 		tlv_parseUnsingedCharArrayAsTlvs(outputParsedTlvs, &outputParsedTlvsLength, inputTlvArray, inputTlvArrayLength);
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 15", NULL);
 		int32_t i;
 		int32_t j;
 		for (i = 0; i < outputParsedTlvsLength; i++) {
 			for (j = 0; j < inputTagsArrayLength; j++) {
 				Tlv foundTlv = { 0 };
-				//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 16, ", "i: %d, j: %d", i, j);
-				//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 17, ", "inputTagsArray[%d]: %hX", j, inputTagsArray[j]);
 				switch (tlv_findTag(&outputParsedTlvs[i], &foundTlv, inputTagsArray[j])) {
 				case true:
-					//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 18, Found ", NULL);
 					outputTlvs[numberOfoutputTlvs++] = foundTlv;//memcpy(&outputTlvs[numberOfoutputTlvs++], &foundTlv, sizeof(foundTlv));
 					break;
 				case false:
-					//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 19, Not Found", NULL);
 					break;
 				}
 			}
@@ -617,10 +565,8 @@ void tlv_findTagsListFromThisUnsignedCharArrayAsTlv(Tlv outputTlvs[], int32_t* o
 		//free(outputParsedTlvs);
 		
 		tlvArray_delete(outputParsedTlvs, TLV_ARRAY_MAXIMUM_LENGTH);
-		//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 20", NULL);
 		*outputTlvsLength = numberOfoutputTlvs;
 	}
-	//debug_sendToPort(DEBUG_LEVEL_ON_TLV_VALUE, __FILE__, __LINE__, "tlv_findTagsListFromThisUnsignedCharArrayAsTlv() 21, ", "numberOfoutputTlvs: %d", numberOfoutputTlvs);
 }
 int8_t* tlv_convertToHexString(Tlv* thisTlv, int8_t* outputHexString) {
 	//if (thisTlv != NULL) {

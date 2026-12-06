@@ -110,11 +110,11 @@ static txn_op_type_t map_monitor_op(const Transaction *tr) {
     case isoBalanceInquiry:  return TXN_OP_BALANCE_INQUIRY;
     case isoSale:
     case isoSalewID:
-    case isoEmvFinancial:    return TXN_OP_PURCHASE;
+    case isoSale:    return TXN_OP_PURCHASE;
     case isoVerify:
-    case isoEmvVerify:       return TXN_OP_PURCHASE_CONFIRM;
+    case isoSale:       return TXN_OP_PURCHASE_CONFIRM;
     case isoReversal:
-    case isoEmvReversal:     return TXN_OP_PURCHASE_REVERSAL;
+    case isoSale:     return TXN_OP_PURCHASE_REVERSAL;
     case isoDirectCharge:    return TXN_OP_TOPUP;
     case isoNormalCharge:    return TXN_OP_VOUCHER;
     case isoVerifyCharge:    return (tr->saleId[0] == '0' && tr->saleId[1] == '9')

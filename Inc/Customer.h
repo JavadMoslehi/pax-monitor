@@ -12,9 +12,6 @@
 
 
 
-#define GAS_MOVAZE_MAX 10
-#define GAS_SILANDR_MAX 10
-
 typedef enum {
 	PICC_NOT_OK,
 	PICC_OK,
@@ -29,40 +26,6 @@ typedef enum {
 	CUSTOMER_NOK,
 	CUSTOMER_FAIL
 } CustomerResult;
-
-
-typedef struct {
-	char name[70];
-	char  id[3];
-} GAS_MOVAZE_ITEM;
-
-typedef struct {
-	int count;
-	GAS_MOVAZE_ITEM items[GAS_MOVAZE_MAX];
-} GAS_MOVAZE;
-
-typedef struct {
-	int oilType;
-	int oil_Litr;
-} OIL_INQUIRY;
-
-typedef struct {
-	char  kg[3];
-	char  id[3];
-	char  amount[13];
-} GAS_SILANDR_ITEM;
-
-typedef struct {
-	int count;
-	GAS_SILANDR_ITEM items[GAS_SILANDR_MAX];
-} GAS_SILANDR;
-
-
-
-
-
-
-
 
 
 ////-------------------------------------------------------------------------------------------------------------
@@ -118,8 +81,6 @@ void _Print_RepScrollTransDetails( Transaction *tran_info);
 
 CustomerResult customer_bakery_printCurrentTurnForCustomer();
 CustomerResult customer_turning_printCurrentTurnForCustomer();
-unsigned char pinpadCommunication_isPinpadExists();
-
 bool cust_isThisCardTrack2ForNoorInstitute(char* inputTrack2);
 bool cust_CheckShiftLimit(const char* szTerminalID);
 

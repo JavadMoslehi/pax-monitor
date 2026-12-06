@@ -135,8 +135,6 @@ int kahroba_transmit(Transaction* transaction) {
 				//sprintf(tagString, "%X", tlv_getTag(&tlvsListForField55[i]));
 				//sprintf(lengthString, "%X", tlv_getLength(&tlvsListForField55[i]));
 				//transaction_setField56(transaction, hexString + strlen(tagString) + strlen(lengthString));
-				//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__,__LINE__, NULL, "hexString: %s", hexString);
-				//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__,__func__, __LINE__, NULL, "transaction->field56: %s", transaction->field56);
 
 
 				//transaction_setField56(transaction, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
@@ -327,7 +325,6 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 				unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
 				tlv_getValue(foundTlv, outputArray, &outputArrayLength);
 				unsignedCharArray_convertToHexString(transaction->kahroba.bin, outputArray, outputArrayLength);
-				//debug_sendToPort(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, NULL,
 				//	"transaction_kahroba_getBin(transaction): %s",
 				//	transaction_kahroba_getBin(transaction));
 			}
@@ -364,7 +361,6 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 			//tlvArray_debug(outputTlvArray, outputTlvArrayLength);
 			tlv_reset(foundTlv);
 			tlvArray_findFirstElementByTag(foundTlv, outputTlvArray, outputArrayLength, EMV_TAG_APPLICATION_FILE_LOCATOR);
-			tlv_debug(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, foundTlv);
 		}
 		else {
 			return -3;
@@ -377,7 +373,6 @@ int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transac
 		unsigned char afl[100] = { 0 };
 		unsigned short aflLength = 0;
 		tlv_getValue(foundTlv, afl, &aflLength);
-		tlv_debug(DEBUG_LEVEL_ON_KAHROBA_VALUE, __FILE__, __func__, __LINE__, foundTlv);
 #ifdef DEBUG_LEVEL_ON_KAHROBA
 		LOG_HEX(LOG_MOD_CARD, "{AFL: ", afl, aflLength);
 #endif

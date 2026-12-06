@@ -235,29 +235,6 @@ void debug_sendToPort(bool debugLevel, const char* thisFile, const char* thisFun
 /* ============================================================================
  * 6. Legacy Module Value Aliases (for dateTime_debug / tlv_debug / old #ifdefs)
  * ============================================================================ */
-#define DEBUG_LEVEL_ON_BATTERY_VALUE           log_is_enabled(LOG_MOD_BATTERY,   LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_NET_VALUE               log_is_enabled(LOG_MOD_NET,       LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_WIFI_VALUE              log_is_enabled(LOG_MOD_WIFI,      LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_NET_WIRELESS_VALUE      log_is_enabled(LOG_MOD_GPRS,      LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_NET_SSL_VALUE           log_is_enabled(LOG_MOD_SSL,       LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_PICC_READER_VALUE       log_is_enabled(LOG_MOD_CARD,      LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_KAHROBA_VALUE           log_is_enabled(LOG_MOD_CARD,      LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_ISO8583_VALUE           log_is_enabled(LOG_MOD_ISO,       LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_RECIEPT_VALUE           log_is_enabled(LOG_MOD_RECEIPT,   LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_DEMO_RECIEPT_VALUE      log_is_enabled(LOG_MOD_DEMO_RCPT, LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_PAPER_RECIEPT_VALUE     log_is_enabled(LOG_MOD_RECEIPT,   LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_TRANSACTION_VALUE       log_is_enabled(LOG_MOD_TXN,       LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_CUSTOMER_VALUE          log_is_enabled(LOG_MOD_CUSTOMER,  LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_PRINTER_VALUE           log_is_enabled(LOG_MOD_PRINTER,   LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_TERMINAL_CHANGING_VALUE log_is_enabled(LOG_MOD_TERM_CHG,  LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_DO_MANAGEMENT_VALUE     log_is_enabled(LOG_MOD_MGMT,      LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_TMS_VALUE               log_is_enabled(LOG_MOD_TMS,       LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_FILE_MANAGEMENT_VALUE   log_is_enabled(LOG_MOD_FILE,      LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_DATE_TIME_VALUE         log_is_enabled(LOG_MOD_TERMINAL,  LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_TERMINAL_CONFIG_VALUE   log_is_enabled(LOG_MOD_CONFIG,    LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE  log_is_enabled(LOG_MOD_EVENT,     LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_TERMINAL_VALUE          log_is_enabled(LOG_MOD_TERMINAL,  LOG_LVL_DBG)
-#define DEBUG_LEVEL_ON_TLV_VALUE               log_is_enabled(LOG_MOD_TLV,       LOG_LVL_DBG)
 
 #ifdef __cplusplus
 }

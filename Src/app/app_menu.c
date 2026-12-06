@@ -346,24 +346,12 @@ Menu* menu_createMenu(const char* title, menu_action_fn_t action, menu_guard_fn_
 		fontManagement_arabic_convertStringToPaxPS(menu->title, -1, 1);
 	}
 	else if ((-120) <= code && code <= (-100)) {
-		extern GAS_MOVAZE  g_GasMovazeObj;
-		extern GAS_SILANDR  g_GasSilandrObj;
-		if (g_Gas) {
-			fontManagement_utf8ToPaxPS(g_GasMovazeObj.items[-100 - (int)code - 1].name, menu->title, sizeof(menu->title));
-		}
-		else if (g_Silandr) {
-			char tmpUtf8[48] = { 0 };
-			sprintf(tmpUtf8, "%s %s", g_GasSilandrObj.items[-100 - (int)code - 1].kg, TR("کیلوگرم", "kg"));
-			fontManagement_utf8ToPaxPS(tmpUtf8, menu->title, sizeof(menu->title));
-		}
-		else {
-			char amount_market[12 + 1] = { 0 };
-			char szDisplayNumber[32] = { 0 };
-			char tmpUtf8[48] = { 0 };
-			common_ThousandsGroup(amount_market, szDisplayNumber);
-			sprintf(tmpUtf8, "%s %s", szDisplayNumber, TR("ریال", "Rial"));
-			fontManagement_utf8ToPaxPS(tmpUtf8, menu->title, sizeof(menu->title));
-		}
+		char amount_market[12 + 1] = { 0 };
+		char szDisplayNumber[32] = { 0 };
+		char tmpUtf8[48] = { 0 };
+		common_ThousandsGroup(amount_market, szDisplayNumber);
+		sprintf(tmpUtf8, "%s %s", szDisplayNumber, TR("ریال", "Rial"));
+		fontManagement_utf8ToPaxPS(tmpUtf8, menu->title, sizeof(menu->title));
 	}
 	else if (title != NULL) {
 		fontManagement_utf8ToPaxPS(title, menu->title, sizeof(menu->title));
@@ -3516,22 +3504,12 @@ menu_result menu_CustomerMarket0(void) {
 
 	return MENU_EXIT_ALL;
 }
-extern GAS_MOVAZE_ITEM  g_GasMovazeItemObj;
-extern GAS_SILANDR_ITEM  g_GasSilandrItemObj;
-extern GAS_MOVAZE  g_GasMovazeObj;
-extern GAS_SILANDR  g_GasSilandrObj;
-extern OIL_INQUIRY  g_OilInquiryObj;
-
 //Gas==================================================
 menu_result menu_Silandri(void) {
-	g_nGasSaleType = 1;
-
-	return MENU_EXIT_ALL;
+return MENU_EXIT_ALL;
 }
 menu_result menu_Balki(void) {
-	g_nGasSaleType = 2;
-
-	return MENU_EXIT_ALL;
+return MENU_EXIT_ALL;
 }
 
 //============================================================================================================

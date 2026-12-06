@@ -18,7 +18,6 @@
 #ifndef _INC_TIME
 #define _INC_TIME
 
-#include <crtdefs.h>
 
 #if !defined (_WIN32)
 #error ERROR: Only Win32 target supported!

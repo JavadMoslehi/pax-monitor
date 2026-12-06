@@ -1,4 +1,4 @@
-
+﻿
 #include "../Inc/DES.h"
 #include "hps/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(des_expand_pool, 2048u, 2u)
@@ -938,3 +938,156 @@ void des_encrypt_pf_full(char* _fulltext, char* _key, char* _cipher, bool PAD) {
 }
 
 
+
+/* PIN block encryption & hex helpers */
+
+char common_IntToHex(int num) {
+    char sz[2] = {0};
+    sprintf(sz, "%1.1X", num);
+    return sz[0];
+}
+int common_HexToInt(char c) {
+    if (c >= 'A' && c <= 'F') {
+        return (c + 10) - 'A';
+    }
+    else if (c >= 'a' && c <= 'f') {
+        return (c + 10) - 'a';
+    }
+    else {
+        return c - '0';
+    }
+}
+void common_HexStringToBinary(char* input, char* output, int inputlength) {
+	int i;
+	for (i = 0; i < inputlength; i += 2) {
+		output[i >> 1] = (common_HexToInt(input[i]) << 4) | common_HexToInt(input[i + 1]);
+	}
+}
+void Hexstring_to_Hex(char* hexString, char* hex) {
+	char temp[20 + 1] = { 0 };   //(maximum len of additional data)/2
+	char* s = hexString;
+	char* p = temp;
+	int i;
+	int len;
+	int it;
+	int il;
+
+	DEBUG(hexString);
+	len = strlen(hexString);
+	//DEBUg();
+	//Hexstring to char Hex array
+	for (i = 0; i < len / 2 /*sizeof(temp)/sizeof(*temp)*/; i++) {
+		sscanf(s, "%2hhx", &temp[i]);
+		s += 2;
+	}
+
+	//DEBUG("Convert");
+
+	{
+		/*
+		char buff[1024];
+		char slen[2], slencnv[8];
+		//slen[0] = ((char*)&temp)[1];
+		//slen[1] = ((char*)&temp)[0];
+		bin2hex(slencnv, (byte*)slen, 2);
+		PrnStr("%s\n", slencnv);
+		bin2hex(buff, req->ptr, req->pos);
+		*/
+		//printform_PrePrint();
+		//printform_PrintHeader();
+		//strcpy(buffer, TR_CP1256("موجودی سوخت", "Device Type Rahan"));
+		//printform_PrintField(TR("تغییر بستر ارتباطی", "Trace"), hex);
+		//printer_PrintLine(temp, 'C');
+	}
+
+
+	//FIXING ��
+	il = strlen(p);
+	if (il > 40) {  //24
+		il = 40; //24
+	}
+
+	for (it = 0; it < il; it++) {
+		if (p[it] == 0xf2) {
+			int it2;
+			for (it2 = il; it2 > it; it2--) {
+				p[it2] = p[it2 - 1];
+			}
+			p[it] = 0x91;
+			p[++it] = 0xf3;
+			il++;
+		}
+	}
+	//DEBUG("len");
+	//DEBUGDWORD(il);
+	//DEBUG("to hex");
+	//DEBUG(p);
+
+	memcpy(hex, p, il);
+}
+void common_EncryptPin(Transaction* pTranInfo) {
+	char szF[16 + 1] = { 0 };
+	char szTemp[16 + 1] = { 0 };
+	char szCardNumber[19 + 1] = { 0 };
+	char szPanToXor[16 + 1] = { 0 };
+	char *sep = NULL;
+	unsigned char bPan;
+	unsigned char bPin;
+	int i;
+	int pinLen;
+	int keyLen;
+
+	if (!pTranInfo) return;
+	if (pTranInfo->cIsoMsgType == isoManagement ||
+		pTranInfo->cIsoMsgType == isoVerify ||
+		pTranInfo->cIsoMsgType == isoReversal ||
+		pTranInfo->cIsoMsgType == isoVerifyCharge ||
+		pTranInfo->cIsoMsgType == isoReversalCharge ||
+		pTranInfo->cIsoMsgType == isoSale ||
+		pTranInfo->cIsoMsgType == isoSale) {
+		return;
+	}
+
+	pinLen = (int)strlen(pTranInfo->encryptedPin1);
+	if (pinLen == 0 || pinLen >= 16) return;
+
+	sep = strchr(pTranInfo->track2, '=');
+	if (!sep) sep = strchr(pTranInfo->track2, 'D');
+	if (!sep) return;
+
+	memset(szF, 'F', 16);
+	szF[16 - (pinLen + 2)] = '\0';
+	sprintf(szTemp, "%02d%s%s", pinLen, pTranInfo->encryptedPin1, szF);
+	strcpy(pTranInfo->encryptedPin1, szTemp);
+
+	if ((sep - pTranInfo->track2) > 19 || (sep - pTranInfo->track2) < 13) return;
+	strncpy(szCardNumber, pTranInfo->track2, (size_t)(sep - pTranInfo->track2));
+	szCardNumber[sep - pTranInfo->track2] = '\0';
+
+	strcpy(szPanToXor, "0000");
+	strncat(szPanToXor, szCardNumber + strlen(szCardNumber) - 13, 12);
+
+	for (i = 0; i < 16; i += 2) {
+		bPin = (unsigned char)((common_HexToInt(pTranInfo->encryptedPin1[i]) << 4) |
+		                       (common_HexToInt(pTranInfo->encryptedPin1[i + 1]) & 0x0F));
+		bPan = (unsigned char)((common_HexToInt(szPanToXor[i]) << 4) |
+		                       (common_HexToInt(szPanToXor[i + 1]) & 0x0F));
+		bPin ^= bPan;
+		pTranInfo->encryptedPin1[i]     = common_IntToHex(bPin >> 4);
+		pTranInfo->encryptedPin1[i + 1] = common_IntToHex(bPin & 0x0F);
+	}
+
+	keyLen = (int)strlen(terminalConfig.transactionSetting.pinBlockKey);
+	if (keyLen > 16) {
+		char k1[16 + 1] = { 0 };
+		char k2[16 + 1] = { 0 };
+		strncpy(k1, terminalConfig.transactionSetting.pinBlockKey, 16);
+		strncpy(k2, terminalConfig.transactionSetting.pinBlockKey + 16, 16);
+		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k1);
+		des_Decrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k2);
+		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k1);
+	} else {
+		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1,
+		             (unsigned char *)terminalConfig.transactionSetting.pinBlockKey);
+	}
+}

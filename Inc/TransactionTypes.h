@@ -20,6 +20,8 @@
 #define _DEF_APN        "KICCC"
 #define _DEF_TERMINALID "03005709"
 #define _DEF_VOUCHERID  "03005706"
+#define TYPE_OIL 1
+#define TYPE_GAS 2
 #define _DEF_MERCH_ID   "222490000460"
 
 typedef struct {
