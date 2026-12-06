@@ -803,13 +803,13 @@ bool transaction_confirmationOfFinancial_send_withCahnge(const Transaction* inpu
 	if (bConnect == true) {
 		if (!net_preconnect(bChangeConnection)) {
 			m_ForceDisconnect = true;
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_ForceDisconnect = true;
 			net_disconnect();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 	}
@@ -901,13 +901,13 @@ bool transaction_correctionOfFinancial_send_withCahnge(const Transaction* inputF
 	if (bConnect) {
 		if (!net_preconnect(bChangeConnection)) {
 			m_ForceDisconnect = true;
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_ForceDisconnect = true;
 			net_disconnect();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 	}
@@ -1011,13 +1011,13 @@ bool transaction_confirmationOfFinancial_send(const Transaction* inputFinancialT
 	if (bConnect == true) {
 		if (!net_preconnect(bChangeConnection)) {
 			m_ForceDisconnect = true;
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_ForceDisconnect = true;
 			net_disconnect();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 	}
@@ -1115,13 +1115,13 @@ bool transaction_correctionOfFinancial_send(const Transaction* inputFinancialTra
 	if (bConnect) {
 		if (!net_preconnect(bChangeConnection)) {
 			m_ForceDisconnect = true;
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_ForceDisconnect = true;
 			net_disconnect();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 			return false;
 		}
 	}
@@ -1230,12 +1230,12 @@ Transaction* transaction_getLastTransaction(Transaction* outputTransaction) {
 
 	file = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (file == NULL) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return NULL;
 	}
 
 	if (!fileManagement_seekInFile(file, 0, FILE_SEEK_FROM_END)) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		fileManagement_closeFile(file);
 		return NULL;
 	}
@@ -1243,7 +1243,7 @@ Transaction* transaction_getLastTransaction(Transaction* outputTransaction) {
 	if (pv_merchant_ReceiveTransaction2(file, &transaction, 0, 0)) {
 		//if (merchant_ShowLastTransactionSummary(&transaction)) {
 		//reciept_paper_printTransactionAgain(transaction);
-		////uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MERCHANT_REPORTSUCCSESS1, IDS_MERCHANT_REPORTSUCCSESS2);
+		////uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
 
 
 		// outputTransaction = transaction;
@@ -1252,7 +1252,7 @@ Transaction* transaction_getLastTransaction(Transaction* outputTransaction) {
 		//}
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 	}
 	fileManagement_closeFile(file);
 

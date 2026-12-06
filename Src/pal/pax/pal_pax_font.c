@@ -203,6 +203,8 @@ void font_toggle_display_density(void) {
     }
 }
 
+uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap);
+
 static const font_ops_t s_font_ops = {
     font_init,
     font_deinit,
@@ -317,5 +319,52 @@ uint32_t font_utf8_to_pax_ps(const char *utf8, char *outCp1256, uint32_t outCap)
 		i += 1u;
 	}
 	outCp1256[o] = '\0';
+	return o;
+}
+
+uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap) {
+	unsigned int i = 0u, o = 0u;
+	if (!cp1256 || !outUtf8 || outCap == 0u) return 0u;
+	while (cp1256[i] != '\0') {
+		unsigned char b = (unsigned char)cp1256[i++];
+		unsigned int cp = 0u;
+		if (b < 0x80u) {
+			if ((o + 1u) >= outCap) break;
+			outUtf8[o++] = (char)b;
+			continue;
+		}
+		switch (b) {
+		case 0x81u: cp = 0x067Eu; break; case 0x8Du: cp = 0x0686u; break;
+		case 0x8Eu: cp = 0x0698u; break; case 0x90u: cp = 0x06AFu; break;
+		case 0x98u: case 0xAAu: case 0xDFu: cp = 0x06A9u; break;
+		case 0xA1u: cp = 0x060Cu; break; case 0xBAu: cp = 0x061Bu; break;
+		case 0xBFu: cp = 0x061Fu; break; case 0xC1u: cp = 0x0621u; break;
+		case 0xC2u: cp = 0x0622u; break; case 0xC3u: cp = 0x0623u; break;
+		case 0xC4u: cp = 0x0624u; break; case 0xC5u: cp = 0x0625u; break;
+		case 0xC6u: cp = 0x0626u; break; case 0xC7u: cp = 0x0627u; break;
+		case 0xC8u: cp = 0x0628u; break; case 0xC9u: cp = 0x0629u; break;
+		case 0xCAu: cp = 0x062Au; break; case 0xCBu: cp = 0x062Bu; break;
+		case 0xCCu: cp = 0x062Cu; break; case 0xCDu: cp = 0x062Du; break;
+		case 0xCEu: cp = 0x062Eu; break; case 0xCFu: cp = 0x062Fu; break;
+		case 0xD0u: cp = 0x0630u; break; case 0xD1u: cp = 0x0631u; break;
+		case 0xD2u: cp = 0x0632u; break; case 0xD3u: cp = 0x0633u; break;
+		case 0xD4u: cp = 0x0634u; break; case 0xD5u: cp = 0x0635u; break;
+		case 0xD6u: cp = 0x0636u; break; case 0xD8u: cp = 0x0637u; break;
+		case 0xD9u: cp = 0x0638u; break; case 0xDAu: cp = 0x0639u; break;
+		case 0xDBu: cp = 0x063Au; break; case 0xDDu: cp = 0x0641u; break;
+		case 0xDEu: cp = 0x0642u; break; case 0xE1u: cp = 0x0644u; break;
+		case 0xE3u: cp = 0x0645u; break; case 0xE4u: cp = 0x0646u; break;
+		case 0xE5u: cp = 0x0647u; break; case 0xE6u: cp = 0x0648u; break;
+		case 0xECu: case 0xEDu: cp = 0x06CCu; break;
+		default:
+			if ((o + 1u) >= outCap) { outUtf8[o] = '\0'; return o; }
+			outUtf8[o++] = '?';
+			continue;
+		}
+		if ((o + 2u) >= outCap) break;
+		outUtf8[o++] = (char)(0xC0u | ((cp >> 6) & 0x1Fu));
+		outUtf8[o++] = (char)(0x80u | (cp & 0x3Fu));
+	}
+	outUtf8[o] = '\0';
 	return o;
 }

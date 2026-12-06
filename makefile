@@ -68,8 +68,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hal_net.o \
             $(LOCOBJ)\pal_pax_printer.o \
             $(LOCOBJ)\Reciept.o \
-            $(LOCOBJ)\StringResource.o \
-            $(LOCOBJ)\pal_pax_ssl.o \
+$(LOCOBJ)\pal_pax_ssl.o \
             $(LOCOBJ)\pal_pax_storage.o \
             $(LOCOBJ)\Timer.o \
             $(LOCOBJ)\tms.o \
@@ -195,8 +194,6 @@ $(LOCOBJ)\pal_pax_printer.o: ".\Src\pal\pax\pal_pax_printer.c"
         $(GCC) ".\Src\pal\pax\pal_pax_printer.c" -o "$(LOCOBJ)\pal_pax_printer.o"
 $(LOCOBJ)\Reciept.o: ".\Src\Reciept.c"
         $(GCC) ".\Src\Reciept.c" -o "$(LOCOBJ)\Reciept.o"
-$(LOCOBJ)\StringResource.o: ".\Src\StringResource.c"
-        $(GCC) ".\Src\StringResource.c" -o "$(LOCOBJ)\StringResource.o"
 $(LOCOBJ)\pal_pax_ssl.o: ".\Src\pal\pax\pal_pax_ssl.c"
         $(GCC) ".\Src\pal\pax\pal_pax_ssl.c" -o "$(LOCOBJ)\pal_pax_ssl.o"
 $(LOCOBJ)\pal_pax_storage.o: ".\Src\pal\pax\pal_pax_storage.c"

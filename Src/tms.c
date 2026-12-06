@@ -291,7 +291,7 @@ int tms_connect(bool testStatus) {
 			dateTime_setDay(&local, dateTime_getDay(&local) + 1);
 			terminalConfig_setLocalDateTimeToConnectToTms(&local);
 			terminalConfig_saveFile();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TMS_CONNETING_TOMMOROW, IDS_TMS_HAS_BEEN_SET);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 			dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "local: ", &local);
 			dateTime_debug(DEBUG_LEVEL_ON_TMS_VALUE, __FILE__, __func__, __LINE__, "localDateTimeToConnectToTms: ", terminalConfig_getLocalDateTimeToConnectToTms());
 		}

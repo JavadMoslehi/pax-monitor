@@ -46,7 +46,12 @@ bool lang_is_persian(void);
 bool lang_is_english(void);
 const char *lang_code(app_Lang_t lang);
 const char *lang_native_name(app_Lang_t lang);
-const char *lang_resolve(const i18n_text_t*item);
+const char *lang_resolve(const i18n_text_t *item);
+const char *lang_pick(const char *fa_utf8, const char *en_utf8);
+
+#ifndef TR
+#  define TR(fa_str_, en_str_) lang_pick((fa_str_), (en_str_))
+#endif
 
 
 

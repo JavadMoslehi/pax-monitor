@@ -30,7 +30,6 @@
 #include "../Inc/Timer.h"
 #include "../Inc/Menu.h"
 #include "../Inc/Customer.h"
-#include "../Inc/StringResource.h"
 #include "../Inc/UI.h"
 #include "../Inc/Messaging.h"
 #include "../Inc/Transaction.h"
@@ -330,7 +329,6 @@ extern bool g_simCard;
 
 extern int prePrintFlag;
 
-extern unsigned char nMerchantIndex;
 //=========================================================================================================================
 
 
@@ -384,6 +382,9 @@ void _StrRev(char *_InStr, char *_OutStr);
 
 char* string_splitStringByCharacterAndIndex(char* outputString, char* inputString, int index, char sepratorCharacter);
 void common_AddAmounts_Report(const char* amt1, const char* amt2, char* output);
+const char* card_getIssuerBankNameUtf8(const char* szBin);
+const char* card_getIssuerBankNameCp1256(const char* szBin);
+
 #endif
 
 

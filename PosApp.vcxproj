@@ -121,8 +121,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\Reciept.c" />
     <ClCompile Include="Src\ResponseApdu.c" />
     <ClCompile Include="Src\RgbColor.c" />
-    <ClCompile Include="Src\StringResource.c" />
-    <ClCompile Include="Src\Terminal.c" />
+<ClCompile Include="Src\Terminal.c" />
     <ClCompile Include="Src\TerminalConfig.c" />
     <ClCompile Include="Src\Timer.c" />
     <ClCompile Include="Src\Tlv.c" />
@@ -268,8 +267,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\Smart.h" />
     <ClInclude Include="Inc\ssl.h" />
     <ClInclude Include="Inc\sslapi.h" />
-    <ClInclude Include="Inc\StringResource.h" />
-    <ClInclude Include="Inc\Terminal.h" />
+<ClInclude Include="Inc\Terminal.h" />
     <ClInclude Include="Inc\TerminalConfig.h" />
     <ClInclude Include="Inc\time.h" />
     <ClInclude Include="Inc\Timer.h" />

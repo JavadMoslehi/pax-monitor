@@ -324,10 +324,7 @@
     <ClCompile Include="Src\RgbColor.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\StringResource.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Terminal.c">
+<ClCompile Include="Src\Terminal.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\TerminalConfig.c">
@@ -761,10 +758,7 @@
     <ClInclude Include="Inc\sslapi.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\StringResource.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\Terminal.h">
+<ClInclude Include="Inc\Terminal.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\TerminalConfig.h">

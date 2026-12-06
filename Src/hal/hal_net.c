@@ -62,7 +62,7 @@ static bool net_buildDialString(char *szTel, size_t cap) {
         sprintf(szTel, "%s.", terminalConfig.netSetting.hdlc.telephoneNumber2);
         return true;
     }
-    uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
+    uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
     return false;
 }
 
@@ -97,7 +97,7 @@ int mdm_dial(void) {
     }
 
     LOG_DBG(LOG_MOD_NET, "mdm_dial failed: ucRet=%hhx", ucRet);
-    uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_MENU2_CAN_NOT_CONNECT);
+    uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
     return false;
 }
 
@@ -265,7 +265,7 @@ int net_connect(void) {
         unsigned char ucRet = 0xFF;
         int tries = 0;
         LOG_DBG(LOG_MOD_NET, "net_connect() 4");
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2);
+        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
         while (tries++ < 600) {
             ucRet = ModemCheck();
             if (ucRet == 0x0a) {
@@ -361,7 +361,7 @@ int net_connectSsl(const char *ip, unsigned short port, bool initSsl) {
         return -1;
     }
     if (initSsl) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
+        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
         ssl_Init();
     }
     LOG_INFO(LOG_MOD_SSL, "SSL connecting to %s:%u", ip, (unsigned int)port);
@@ -507,7 +507,7 @@ int eth_send(Transaction *pti, int flag_ShowTitle) {
     }
 
     if (flag_ShowTitle) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_SEND_DATA1, IDS_COM_SEND_DATA2);
+        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
     }
     if (net_sendFramed(_netSock, proto, sendingBuffer, iso8583Message.currentPosition) < 0) {
         pti->communicationError = COMM_ERR_SENDINGFAILED;
@@ -520,7 +520,7 @@ int eth_send(Transaction *pti, int flag_ShowTitle) {
     transaction_saveInLastTransactionFile(pti);
 
     if (flag_ShowTitle) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_RECEIVING_DATA1, IDS_COM_RECEIVING_DATA2);
+        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
     }
     ret = net_recvFramed(_netSock, proto, recievingBuffer, sizeof(recievingBuffer));
     if (ret < 2) {
@@ -556,7 +556,7 @@ static int net_sendHdlc(Transaction *transaction, bool showUi) {
     }
 
     if (showUi) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_SEND_DATA1, IDS_COM_SEND_DATA2);
+        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
     }
     if (!mdm_send(bBuff, b.currentPosition)) {
         transaction->communicationError = COMM_ERR_SENDINGFAILED;
@@ -569,7 +569,7 @@ static int net_sendHdlc(Transaction *transaction, bool showUi) {
     transaction_saveInLastTransactionFile(transaction);
 
     if (showUi) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_RECEIVING_DATA1, IDS_COM_RECEIVING_DATA2);
+        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
     }
     if (!mdm_recv(bBuffRes, &uSize)) {
         transaction->communicationError = COMM_ERR_RECEIVEERROR;
@@ -616,7 +616,7 @@ int net_send(Transaction *transaction) {
         ret = eth_send(transaction, true);
         break;
     default:
-        uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CONNTYPE_UNKHOWN);
+        uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("است آیا تمایل دارید", "Conntype Unkhown"));
         display_gif_stop(gifNo);
         return false;
     }

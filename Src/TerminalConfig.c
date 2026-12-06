@@ -520,7 +520,7 @@ bool terminalConfig_initialize() {
 	printer_arabicFont_initialize();
 	//=========================================================================================================================
 	if (deviceModel == DEVICE_MODEL_UNKNOWN ) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_UMKHOWN_DEVICE);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("بازه تاریخ اشتباه است", "Unknown Device"));
 		return 0;
 	}
 	return 1;

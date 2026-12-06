@@ -204,7 +204,7 @@ void eventManagement_manageAllEvents() {
 		printer_arabicFont_initialize();
 		//=========================================================================================================================
 		if (deviceModel == DEVICE_MODEL_UNKNOWN || thisDevice.model == DEVICE_MODEL_UNKNOWN) {
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_UMKHOWN_DEVICE);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("بازه تاریخ اشتباه است", "Unknown Device"));
 			return;
 		}
 		//=========================================================================================================================
@@ -216,7 +216,7 @@ void eventManagement_manageAllEvents() {
 	//===========================================================================================================================================
 	terminalConfig_loadAllShifts();
 	//===========================================================================================================================================
-	showMessageBox(IDS_PLEASE_WAIT, IDS_SYSTEM_LOADING, MB_LOADING, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
 	//===========================================================================================================================================
 	if (!net_init()) {
 		// BUGGY: Handle Error
@@ -470,7 +470,7 @@ int eventManagement_detectHasTimersBeenTimedout(char* outputString, char* inputS
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S90_MONO:case DEVICE_MODEL_S90_COLOR:
 		case DEVICE_MODEL_S910_COLOR:case DEVICE_MODEL_S910_MONO:
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 3, IDS_SYSTEM_SLEEP_MSG, IDS_SYSTEM_SLEEP_MSG_2, IDS_SYSTEM_SLEEP_MSG_3);
+			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 3, TR("گزارش تغییر شیفت", "System Sleep Msg"), TR("در حال ذخیره انرژی", "System Sleep Msg"), TR("برای شروع کلیدی", "System Sleep Msg"));
 			break;
 		}
 		//============================================================================================================================================
@@ -518,7 +518,7 @@ int eventManagement_detectTimeToSendingReverseTransaction(char* outputString, ch
 				timer_setTimeOut(&transactionReverseTimer, 30000);
 			}
 			timer_start(&transactionReverseTimer);
-			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 		}
 		beh_ResetIdle();
 	}
@@ -734,7 +734,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_1(char* outputString,
 		DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
 		dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
 		terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TMS_CONNETING_TOMMOROW, IDS_TMS_HAS_BEEN_SET);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 		//=====================================================================================================================
 		terminalConfig_saveFile();
 		//=====================================================================================================================
@@ -784,7 +784,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_2(char* outputString,
 			DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
 			dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
 			terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TMS_CONNETING_TOMMOROW, IDS_TMS_HAS_BEEN_SET);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 		}
 		//=====================================================================================================================
 		terminalConfig_saveFile();
@@ -841,7 +841,7 @@ int eventManagement_detectTimeConnectToConfigurationServer_33333333(char* output
 				DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
 				dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
 				terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
-				uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TMS_CONNETING_TOMMOROW, IDS_TMS_HAS_BEEN_SET);
+				uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 			}
 			//=====================================================================================================================
 			terminalConfig_saveFile();
@@ -1008,13 +1008,13 @@ int eventManagement_detectTimeConnectToConfigurationServer(char* outputString, c
 				//dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
 				//terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
 				//dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
-				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_TMS_CONNETING_TOMMOROW, IDS_TMS_HAS_BEEN_SET);
+				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 
 
 				terminalConfig_configurationServer_setNextDateTimeToSchedule();
 				terminalConfig_configurationServer_setNeedToConnectToday(false);
 				dateTime_debug(DEBUG_LEVEL_ON_EVENT_MANAGEMENT_VALUE, __FILE__, __func__, __LINE__, "lastConnectionDateTime: ", terminalConfig_configurationServer_getLastConnectionDateTime());
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_TMS_CONNETING_TOMMOROW, IDS_TMS_HAS_BEEN_SET);
+				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 			}
 			//=====================================================================================================================
 			terminalConfig_saveFile();
@@ -1095,7 +1095,7 @@ void keyPressed_detectKey(char character) {
 	case KEYUP:{
 		switch (screen_isColor()) {
 		case true:{
-			if (menu_CheckTerminalPassword(IDS_SHOW_TRANSACTIONS)) {
+			if (menu_CheckTerminalPassword(TR("شیفت غیر فعال میباشد", "Show Transactions"))) {
 				Report_Trans_Scroll();
 			}
 		}break;
@@ -1107,7 +1107,7 @@ void keyPressed_detectKey(char character) {
 		switch (screen_isColor()) {
 		case true:
 		{
-			if (menu_CheckTerminalPassword(IDS_MENU2_MERCHANT_REPORTS_LASTTRANSACTION)) {
+			if (menu_CheckTerminalPassword(TR("بر اساس تاریخ", "Merchant Reports Last Transaction"))) {
 				 terminal_showTransactionLast();
 			}
 		}
@@ -1138,7 +1138,7 @@ void keyPressed_detectKey(char character) {
 		if (terminal_hasBusinessId()) {
 			if (!net_preconnect(true)) {
 				if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-					showMessageBox(IDS_MENU2_CAN_NOT_CONNECT, 0, MB_WARRNING, TOP, NULL);
+					showMessageBox(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_WARRNING, TOP, NULL);
 					timer_start(&menuTimer);
 					while (!(keyboard_getKey())) {
 						if (timer_isTimedOut(&menuTimer)) {
@@ -1150,7 +1150,7 @@ void keyPressed_detectKey(char character) {
 					net_postDisconnect();
 				}
 				else if (terminalConfig_getConnectionType() != CONNECTION_TYPE_WIFI) {
-					uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? IDS_ERROR_NO_LINE_FOUND : IDS_ERROR_NO_NETWORK_FOUND);
+					uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 				}
 				net_postDisconnect();
 			}
@@ -1163,7 +1163,7 @@ void keyPressed_detectKey(char character) {
 	//========================================================================================================
 	case KEY1:
 	{
-		if (menu_CheckManagerDynamicPassword(IDS_MENU_PRINTCNNSETTINGS)) {
+		if (menu_CheckManagerDynamicPassword(TR("پشتیبان", "Printcnnsettings"))) {
 			merchant_Print_Cnn_Settings();
 		}
 	}
@@ -1171,7 +1171,7 @@ void keyPressed_detectKey(char character) {
 	//========================================================================================================
 	case KEY2:
 	{
-		if (menu_CheckTerminalPassword(IDS_MENU2_CONNECTION_TYPE)) {
+		if (menu_CheckTerminalPassword(TR("شیفت جدید آغاز شد", "Connection Type"))) {
 			switch (deviceModel) {
 			case DEVICE_MODEL_D210_COLOR:
 			case DEVICE_MODEL_S910_COLOR:
@@ -1211,7 +1211,7 @@ void keyPressed_detectKey(char character) {
 	//========================================================================================================
 	case KEY4:
 	{
-		if (menu_CheckTerminalPassword(IDS_MENU2_MERCHANT_REPORTS)) {
+		if (menu_CheckTerminalPassword(TR("تراکنشها", "Merchant Reports"))) {
 			menu_transaction_showReportsMenu();
 		}
 	}
@@ -1219,7 +1219,7 @@ void keyPressed_detectKey(char character) {
 	//========================================================================================================
 	case KEY5:
 	{
-		if (menu_CheckTerminalPassword(IDS_MERCHANT_REPORTTOTALLY_CURRENTDATE)) {
+		if (menu_CheckTerminalPassword(TR("گزارش سرجمع کل", "Merchant Reporttotally Currentdate"))) {
 			terminal_showTransactionTotally_CurrentDate();
 			//terminal_showTransactionTotally();
 		}
@@ -1229,7 +1229,7 @@ void keyPressed_detectKey(char character) {
 	case KEY6:
 	{
 		char nfield[32];
-		sprintf(nfield, "%d", IDS_MENU2_CHANGE_MERCHANT);
+		sprintf(nfield, "%d", TR("تنظیمات اولیه", "Change Merchant"));
 		if (menu_CheckManagerStaticPassword(nfield)) {
 			if (strcmp(nfield, "0852") == 0) {
 				menu_test();
@@ -1322,7 +1322,7 @@ int onSleepWifi(void) {
 	strcpy((char*)aps.Ssid, s_wifi_conn.ssid);
 
 	if (strlen((char*)aps.Ssid) == 0) {
-		showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
+		showMessageBox(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
 		WifiClose();
 		return false;
 	}
@@ -1342,7 +1342,7 @@ int onSleepWifi(void) {
 	iRet = WifiConnect(&aps, &WifiParam);
 	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 2, iRet: %d", iRet);
 	if (iRet != SUCCESSFULL) {
-		showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
+		showMessageBox(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
 		WifiClose();
 		return false;
 	}

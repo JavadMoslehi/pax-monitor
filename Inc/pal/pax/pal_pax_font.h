@@ -40,6 +40,7 @@ typedef struct font_ops_s {
     void     (*str_to_ascii)(char *text, int32_t len, bool reverse);
     void     (*str_to_pax_ps)(char *text, int32_t len, bool reverse);
     uint32_t (*utf8_to_pax_ps)(const char *utf8, char *out_cp1256, uint32_t out_cap);
+    uint32_t (*pax_ps_to_utf8)(const char *cp1256, char *out_utf8, uint32_t out_cap);
 } font_ops_t;
 
 const font_ops_t *font_ops_get(void);
@@ -57,6 +58,7 @@ char     font_char_to_pax_ps(char c);
 void     font_str_to_ascii(char *text, int32_t len, bool reverse);
 void     font_str_to_pax_ps(char *text, int32_t len, bool reverse);
 uint32_t font_utf8_to_pax_ps(const char *utf8, char *out_cp1256, uint32_t out_cap);
+uint32_t font_pax_ps_to_utf8(const char *cp1256, char *out_utf8, uint32_t out_cap);
 
 extern uint32_t g_display_font_handle;
 extern uint32_t g_printer_font_handle;

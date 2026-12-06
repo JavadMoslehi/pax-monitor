@@ -63,7 +63,7 @@ void merchant_WifiSearch(void) {
 	memset(&wifiConnectionConfig, 0, sizeof(wifiConnectionConfig));
 
 	screen_clear();
-	showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, NULL/*MB_LOADING*/, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("رمز وای فای :", "Connecting WiFi"), NULL/*MB_LOADING*/, BOTTOM, NULL);
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
 
 	if (strlen(terminalConfig.netSetting.wifi.ssid) == 0) {
@@ -76,7 +76,7 @@ void merchant_WifiSearch(void) {
 
 	if (!isEmptyParam) {
 		unsigned char userPessedKey = NONE_KEY;
-		if (uiShowDialog(DIALOG_OK_CANCEL, 2, IDS_MENU2_WIFI_SEARCH_AGAIN1, IDS_MENU2_WIFI_SEARCH_AGAIN2)) {
+		if (uiShowDialog(DIALOG_OK_CANCEL, 2, TR("تنظیمات وای فای", "WiFi Search Again"), TR("عدم ارتباط با وای فای", "WiFi Search Again"))) {
 			firstTimeFlag = true;
 		}
 		else {
@@ -386,7 +386,7 @@ void merchant_ShowTransactionByFactorNumber(void) {
 	Transaction tran_info;
 	int FactorNum = ui_GetFactorNumber();
 	if (pv_FindTransactionByFactorNumber(FactorNum, &tran_info)) {
-		if (FactorNum != -1 && ui_GetShamsiDate(&dtGerg, IDS_PLEASE_ENTER_INVOICE_DATE1, IDS_PLEASE_ENTER_INVOICE_DATE2)) {
+		if (FactorNum != -1 && ui_GetShamsiDate(&dtGerg, TR("سرویس غیر فعال", "Please Enter Invoice Date"), TR("تاریخ فاکتور را", "Please Enter Invoice Date"))) {
 			if (pv_FindTransaction(FactorNum, &dtGerg, &tran_info)) {
 				if (tran_info.processCode == 0 && tran_info.messageTypeId == 200) {
 					tran_info.nPrintType = PRINT_TYPE_FULL;
@@ -650,14 +650,14 @@ void terminal_showTransactionsbyNumber(void) {
 	fileManagement = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!fileManagement) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		fileManagement_closeFile(fileManagement);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
@@ -665,7 +665,7 @@ void terminal_showTransactionsbyNumber(void) {
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MERCHANT_REPORTNUMBER);
+	printform_PrintReportDateHeader2(&tran_info, TR("تعداد تراکنشها", "Merchant Reportnumber"));
 	{
 		char sDatePr[64];
 		DateTime dt1;
@@ -675,7 +675,7 @@ void terminal_showTransactionsbyNumber(void) {
 		dateTime_convertDateFromGregorianToPersian(&dt2, &dt1);
 
 		sprintf(sDatePr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_PrintField(IDS_PRINT_CURRENT_DATE, sDatePr);
+		printform_PrintField(TR("را فشار دهید", "Print Current Date"), sDatePr);
 	}
 
 	//strcpy(amttotal, "000000000000");
@@ -686,7 +686,7 @@ void terminal_showTransactionsbyNumber(void) {
 	memset(weighTotal_B, 0, sizeof(weighTotal_B));
 	LOG_MARK(LOG_MOD_TERMINAL);
 
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	while ((ret = pv_merchant_ReceiveTransaction2(fileManagement, &tran_info, 0, 0)) > 0) {
 		bCheck = true;
 		if (bSummary == 0x01) {
@@ -774,40 +774,40 @@ void terminal_showTransactionsbyNumber(void) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		char sTmp[32];
 
-		printer_PrintLineRev(stringsResource_getStringContent(IDS_MERCHANT_DATETIME_TOTALREPORT));
+		printer_PrintLineRev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
 		printform_PrintSolidLine();
 
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 
 		if (nCounter[4] > 0) {
 			printform_PrintSolidLine();
-			printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+			printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 
 			if (strlen(volumeTotal) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_VOLUME, volumeTotal, 0);
+				printform_PrintVolum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volumeTotal, 0);
 			if (strlen(weighTotal_C) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_CYLINDER, weighTotal_C, 0);
+				printform_PrintVolum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weighTotal_C, 0);
 			if (strlen(weighTotal_B) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_BULK, weighTotal_B, 0);
+				printform_PrintVolum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weighTotal_B, 0);
 		}
 
 		printform_PrintSerialandVersion();
@@ -821,8 +821,8 @@ void terminal_showTransactionsbyNumber(void) {
 	}
 	else {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -884,23 +884,23 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 	fileManagement = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!fileManagement) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		fileManagement_closeFile(fileManagement);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	//print header
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(transaction.terminalId, szTerminalID);
 	strcpy(transaction.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&transaction, IDS_MERCHANT_REPORTTOTALLY_CURRENTDATE);
+	printform_PrintReportDateHeader2(&transaction, TR("گزارش سرجمع کل", "Merchant Reporttotally Currentdate"));
 
 	printform_PrintCurrentDateTime();
 
@@ -1011,36 +1011,36 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 		char sTmp[32];
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
+		printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 
 		if (nCounter[4] > 0) {
 			if (strlen(volumeTotal) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_VOLUME, volumeTotal, 0);
+				printform_PrintVolum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volumeTotal, 0);
 			if (strlen(weighTotal_C) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_CYLINDER, weighTotal_C, 0);
+				printform_PrintVolum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weighTotal_C, 0);
 			if (strlen(weighTotal_B) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_BULK, weighTotal_B, 0);
+				printform_PrintVolum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weighTotal_B, 0);
 		}
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGE_AMOUNTS, amttotal_charge, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل قبض", "Reports All Charge Amounts"), amttotal_charge, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_BILL_AMOUNTS, amttotal_bill, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
+		printform_PrintAmount(TR("گزارش شیفتها", "Reports All Bill Amounts"), amttotal_bill, 0);
 
 		printform_PrintSerialandVersion();
 
@@ -1052,8 +1052,8 @@ void terminal_showTransactionTotally_CurrentDate(void) {
 	}
 	else {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 	LOG_MARK(LOG_MOD_TERMINAL);
@@ -1090,31 +1090,31 @@ void terminal_showTransactionTotally(void) { //in Date Time report
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(reportTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 
 	//print header
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MERCHANT_REPORTTOTALLY);
+	printform_PrintReportDateHeader2(&tran_info, TR("لغو توسط کاربر", "Merchant Reporttotally"));
 	{
 		char sDatePr[64] = { 0 };
 		char sTimePr[64] = { 0 };
 		printer_arabic_setReverseModePrinting(1, 1);
-		sprintf(sDatePr, "%02d/%02d/%04d \x20\x97\x91\x20 %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
+		sprintf(sDatePr, "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		printer_PrintLine(sDatePr, 'C');
 
-		sprintf(sTimePr, "%02d:%02d \x20\x97\x91\x20 %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+		sprintf(sTimePr, "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
 		fontManagement_arabic_convertStringToPaxPS(sTimePr, -1, 0);
 		printer_PrintLine(sTimePr, 'C');
 		printer_arabic_setReverseModePrinting(0, 0);
@@ -1227,36 +1227,36 @@ void terminal_showTransactionTotally(void) { //in Date Time report
 		char sTmp[32];
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
+		printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 
 		if (nCounter[4] > 0) {
 			if (strlen(volumeTotal) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_VOLUME, volumeTotal, 0);
+				printform_PrintVolum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volumeTotal, 0);
 			if (strlen(weighTotal_C) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_CYLINDER, weighTotal_C, 0);
+				printform_PrintVolum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weighTotal_C, 0);
 			if (strlen(weighTotal_B) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_BULK, weighTotal_B, 0);
+				printform_PrintVolum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weighTotal_B, 0);
 		}
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGE_AMOUNTS, amttotal_charge, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل قبض", "Reports All Charge Amounts"), amttotal_charge, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_BILL_AMOUNTS, amttotal_bill, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
+		printform_PrintAmount(TR("گزارش شیفتها", "Reports All Bill Amounts"), amttotal_bill, 0);
 
 		printform_PrintSerialandVersion();
 
@@ -1269,8 +1269,8 @@ void terminal_showTransactionTotally(void) { //in Date Time report
 
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 	
@@ -1320,22 +1320,22 @@ void terminal_showTransactionsAll(bool bJustPrint) {
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	//print header
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MENU2_REPORTS_TRANSACTIONS_ALL);
+	printform_PrintReportDateHeader2(&tran_info, TR("چاپ تراکنش ها", "Reports Transactions All"));
 
 	printform_PrintCurrentDateTime();
 
@@ -1447,36 +1447,36 @@ void terminal_showTransactionsAll(bool bJustPrint) {
 		char sTmp[32];
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
+		printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 
 		if (nCounter[4] > 0) {
 			if (strlen(volumeTotal) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_VOLUME, volumeTotal, 0);
+				printform_PrintVolum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volumeTotal, 0);
 			if (strlen(weighTotal_C) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_CYLINDER, weighTotal_C, 0);
+				printform_PrintVolum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weighTotal_C, 0);
 			if (strlen(weighTotal_B) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_BULK, weighTotal_B, 0);
+				printform_PrintVolum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weighTotal_B, 0);
 		}
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGE_AMOUNTS, amttotal_charge, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل قبض", "Reports All Charge Amounts"), amttotal_charge, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_BILL_AMOUNTS, amttotal_bill, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
+		printform_PrintAmount(TR("گزارش شیفتها", "Reports All Bill Amounts"), amttotal_bill, 0);
 
 		printform_PrintSerialandVersion();
 
@@ -1488,8 +1488,8 @@ void terminal_showTransactionsAll(bool bJustPrint) {
 
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -1524,13 +1524,13 @@ int terminal_checkTransactionbySaleID(char* szSaleID) {
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 
@@ -1623,7 +1623,7 @@ void terminal_showTransactionbyTrace(void) {
 	traceNo = atoi(buffer);
 	transaction.bSecondaryPrint = false;
 
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	//for (i = 0; i < (1/*Main and charge*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT); i++) {
 	
 	for (i = 0; i < 1/*Main and Charge*/ + terminalConfig_getSubLengthBusinessId(); i++) {
@@ -1672,7 +1672,7 @@ void terminal_showTransactionbyTrace(void) {
 		fileManagement_closeFile(fileManagement);
 	}
 	screen_clear();
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+	uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 	return;
 }
 void terminal_showTransactionbyReference(void) {
@@ -1688,7 +1688,7 @@ void terminal_showTransactionbyReference(void) {
 	tran_info.bSecondaryPrint = false;
 
 
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	for (i = 0; i < 1/*Main and Charge*/ + terminalConfig_getSubLengthBusinessId(); i++) {
 		char* p;
 		if (
@@ -1715,7 +1715,7 @@ void terminal_showTransactionbyReference(void) {
 		}
 
 		if (!fileManagement_seekInFile(fileManagment, 0, FILE_SEEK_FROM_END)) {
-			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 			fileManagement_closeFile(fileManagment);
 			continue;
 		}
@@ -1737,7 +1737,7 @@ void terminal_showTransactionbyReference(void) {
 		}
 		fileManagement_closeFile(fileManagment);
 	}
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+	uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 	return;
 }
 
@@ -1788,7 +1788,7 @@ void terminal_showTransactionLast(void) {
 	else {
 		LOG_MARK(LOG_MOD_TERMINAL);
 
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 	}
 	LOG_MARK(LOG_MOD_TERMINAL);
 
@@ -1815,9 +1815,9 @@ void terminal_showTransactionbyDate(void) {
 	}
 
 	tran_info.bSecondaryPrint = false;
-	if (!ui_GetShamsiDate(&startDate, IDS_NULL, IDS_MERCHANT_REPORTSARTDATE))
+	if (!ui_GetShamsiDate(&startDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش", "Merchant Reportsartdate")))
 		return;
-	if (!ui_GetShamsiDate(&endDate, IDS_NULL, IDS_MERCHANT_REPORTENDDATE))
+	if (!ui_GetShamsiDate(&endDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از تاریخ", "Merchant Reportenddate")))
 		return;
 
 	screen_clear();
@@ -1829,12 +1829,12 @@ void terminal_showTransactionbyDate(void) {
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		fileManagement_closeFile(pFs);
 		goto Cleanup;
 	}
@@ -1843,7 +1843,7 @@ void terminal_showTransactionbyDate(void) {
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MERCHANT_REPORTDATE);
+	printform_PrintReportDateHeader2(&tran_info, TR("گزارش تا تاریخ", "Merchant Reportdate"));
 	//strcpy(amttotal, "000000000000");
 	memset(amttotal, 0, sizeof(amttotal));
 	memset(amttotalOil, 0, sizeof(amttotalOil));
@@ -1854,7 +1854,7 @@ void terminal_showTransactionbyDate(void) {
 		char sDatePr[64];
 		DateTime dt1, dt2;
 
-		sprintf(sDatePr, "%02d/%02d/%04d \x97\x91 %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
+		sprintf(sDatePr, "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
 		printer_arabic_setReverseModePrinting(1, 1);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		printer_PrintLine(sDatePr, 'C');
@@ -1864,7 +1864,7 @@ void terminal_showTransactionbyDate(void) {
 		dateTime_convertDateFromGregorianToPersian(&dt2,&dt1);
 
 		sprintf(sDatePr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_PrintField(IDS_PRINT_CURRENT_DATE, sDatePr);
+		printform_PrintField(TR("را فشار دهید", "Print Current Date"), sDatePr);
 	}
 
 	while ((ret = pv_merchant_ReceiveTransaction2(pFs, &tran_info, &startDate, &endDate)) > 0) {
@@ -1947,40 +1947,40 @@ void terminal_showTransactionbyDate(void) {
 	if (bCheck) {
 		char sTmp[32];
 
-		printer_PrintLineRev(stringsResource_getStringContent(IDS_MERCHANT_DATETIME_TOTALREPORT));
+		printer_PrintLineRev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
 		printform_PrintSolidLine();
 
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 
 		if (nCounter[4] > 0) {
 			printform_PrintSolidLine();
-			printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+			printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 
 			if (strlen(volumeTotal) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_VOLUME, volumeTotal, 0);
+				printform_PrintVolum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volumeTotal, 0);
 			if (strlen(weighTotal_C) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_CYLINDER, weighTotal_C, 0);
+				printform_PrintVolum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weighTotal_C, 0);
 			if (strlen(weighTotal_B) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_BULK, weighTotal_B, 0);
+				printform_PrintVolum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weighTotal_B, 0);
 		}
 
 		printer_printShaparakLogo(0);
@@ -1990,8 +1990,8 @@ void terminal_showTransactionbyDate(void) {
 		printform_printForce(false, false);
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -2030,22 +2030,22 @@ void terminal_showDateTimeTransaction(void) {
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(reportTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	//memset(nCounter, 0, sizeof(int) * 4);
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MERCHANT_REPORTDATETIME);
+	printform_PrintReportDateHeader2(&tran_info, TR("بر اساس تاریخ-ساعت", "Merchant Reportdatetime"));
 
 	//strcpy(amttotal, "000000000000");
 	memset(amttotal, 0, sizeof(amttotal));
@@ -2057,11 +2057,11 @@ void terminal_showDateTimeTransaction(void) {
 		char sDatePr[64] = { 0 };
 		char sTimePr[64] = { 0 };
 		printer_arabic_setReverseModePrinting(1, 1);
-		sprintf(sDatePr, "%02d/%02d/%04d \x20\x97\x91\x20 %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
+		sprintf(sDatePr, "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		printer_PrintLine(sDatePr, 'C');
 
-		sprintf(sTimePr, "%02d:%02d \x20\x97\x91\x20 %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+		sprintf(sTimePr, "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
 		fontManagement_arabic_convertStringToPaxPS(sTimePr, -1, 0);
 		printer_PrintLine(sTimePr, 'C');
 		printer_arabic_setReverseModePrinting(0, 0);
@@ -2156,41 +2156,41 @@ void terminal_showDateTimeTransaction(void) {
 	if (bCheck) {
 		char sTmp[32];
 
-		printer_PrintLineRev(stringsResource_getStringContent(IDS_MERCHANT_DATETIME_TOTALREPORT));
+		printer_PrintLineRev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
 		printform_PrintSolidLine();
 
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 
 
 		if (nCounter[4] > 0) {
 			printform_PrintSolidLine();
-			printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+			printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 
 			if (strlen(volumeTotal) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_VOLUME, volumeTotal, 0);
+				printform_PrintVolum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volumeTotal, 0);
 			if (strlen(weighTotal_C) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_CYLINDER, weighTotal_C, 0);
+				printform_PrintVolum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weighTotal_C, 0);
 			if (strlen(weighTotal_B) > 0)
-				printform_PrintVolum(IDS_REPORTS_ALL_WEIGHT_BULK, weighTotal_B, 0);
+				printform_PrintVolum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weighTotal_B, 0);
 		}
 
 		printform_PrintSerialandVersion();
@@ -2204,8 +2204,8 @@ void terminal_showDateTimeTransaction(void) {
 
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -2240,14 +2240,14 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
 
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 	{
@@ -2261,7 +2261,7 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 		}
 		if (tran_info.nShift != nShift) {
 			fileManagement_closeFile(pFs);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 			return -2;
 		}
 		memset(&tran_info, 0, sizeof( Transaction));
@@ -2398,8 +2398,8 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 			char tmpCount[16];
 
 			sprintf(tmpCount, "% 4u", nCounter[1]);
-			strcpy(sTmp, "\xa1\xa4\xfe\xa2");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("خرید", "Purchase"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpCount);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -2426,8 +2426,8 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 			char tmpCount[16];
 
 			sprintf(tmpCount, "% 4u", nCounter[3]);
-			strcpy(sTmp, "\xec\x93\xad");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("قبض", "Bill"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpCount);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -2452,8 +2452,8 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 			char tmpCount[16];
 
 			sprintf(tmpCount, "% 4u", nCounter[2]);
-			strcpy(sTmp, "\xaa\x91\xa4\xa6");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("شارژ", "Charge"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpCount);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -2505,9 +2505,9 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 				strcpy(sTmp, "");
 			}
 			else {
-				strcpy(sTmp, "\x9b\xf5\xe2\x20\xa1\xa4\xfe\xa2\xfb\x91");
+				strcpy(sTmp, TR_CP1256("جمع خریدها", "Total Purchases"));
 			}
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			/* already CP1256 */
 
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmp);
@@ -2535,10 +2535,10 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 				nSpaces = 0;
 				memset(tmp, 0, sizeof(tmp));
 
-				strcpy(tmp, "\xe4\xa2\xf4\x20\x9d\x91\x94");
-				strcpy(sTmp, "\x9d\x91\x94");
-				fontManagement_arabic_convertStringToPaxPS(tmp, -1, 0);
-				fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+				strcpy(tmp, TR_CP1256("عدم چاپ", "Not Printed"));
+				strcpy(sTmp, TR_CP1256("چاپ", "Printed"));
+				/* already CP1256 */
+				/* already CP1256 */
 
 				nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 				nNo = screen_arabicFont_getStringWidth((uchar*)tmp);
@@ -2593,7 +2593,7 @@ int terminal_showTransactionSummary(int nNumber, DateTime* sDate, DateTime* eDat
 		//------------------------------------------------------------------------------------------------------------
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 	return 0;
@@ -2621,14 +2621,14 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 	//=============================================================================================================================
 	fileManagement = fileManagement_openFile((char*)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!fileManagement) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 	//=============================================================================================================================
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(fileManagement);
 
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 	//=============================================================================================================================
@@ -2637,7 +2637,7 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 	memset(nCounter, 0, sizeof(nCounter));
 	//strcpy(amttotal, "000000000000");
 	memset(amttotal, 0, sizeof(amttotal));
-	showMessageBox(IDS_PLEASE_WAIT, IDS_CALCULATING, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("پایانه/شیفت/زمان", "Calculating"), NULL, BOTTOM, NULL);
 	//=============================================================================================================================
 	if (sTime == NULL && eTime == NULL) {
 		while ((ret = pv_merchant_ReceiveTransaction2(fileManagement, &transaction, 0, 0)) > 0) {
@@ -2772,8 +2772,8 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 			char tmpCount[16];
 
 			sprintf(tmpCount, "% 4u", nCounter[1]);
-			strcpy(sTmp, "\xa1\xa4\xfe\xa2");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("خرید", "Purchase"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpCount);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -2799,8 +2799,8 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 			char tmpCount[16];
 
 			sprintf(tmpCount, "% 4u", nCounter[3]);
-			strcpy(sTmp, "\xec\x93\xad");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("قبض", "Bill"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpCount);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -2826,8 +2826,8 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 			char tmpCount[16];
 
 			sprintf(tmpCount, "% 4u", nCounter[2]);
-			strcpy(sTmp, "\xaa\x91\xa4\xa6");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("شارژ", "Charge"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpCount);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -2877,9 +2877,9 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 				strcpy(sTmp, "");
 			}
 			else {
-			    strcpy(sTmp, "\x9b\xf5\xe2\x20\xa1\xa4\xfe\xa2\xfb\x91");
+			    strcpy(sTmp, TR_CP1256("جمع خریدها", "Total Purchases"));
 			}
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			/* already CP1256 */
 
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmp);
@@ -2908,10 +2908,10 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 			int nSpaces = 0;
 			char tmp[16];
 
-			strcpy(tmp, "\xe4\xa2\xf4\x20\x9d\x91\x94");
-			strcpy(sTmp, "\x9d\x91\x94");
-			fontManagement_arabic_convertStringToPaxPS(tmp, -1, 0);
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(tmp, TR_CP1256("عدم چاپ", "Not Printed"));
+			strcpy(sTmp, TR_CP1256("چاپ", "Printed"));
+			/* already CP1256 */
+			/* already CP1256 */
 
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmp);
@@ -2965,7 +2965,7 @@ int terminal_shifts_showTransactionSummary(int nNumber, DateTime* sDate, DateTim
 		//-------------------------------------------------------------------------------------------------------------------------
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return -2;
 	}
 	return 0;
@@ -3019,7 +3019,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 			memset(title, 0, sizeof(title));
-			strcpy(title, stringsResource_getStringContent(transaction->cIsoMsgType == isoDirectCharge ? IDS_PRINT_DIRECT_CHARGE_PURCHASE : IDS_PRINT_CHARGE_PURCHASE));
+			strcpy(title, fontManagement_utf8ToPaxPSRing(transaction->cIsoMsgType == isoDirectCharge ? TR("رمز تغییر نیافت", "Print Direct Charge Purchase") : TR("نحوه شارژ:   #رمز*141*", "Print Charge Purchase")));
 			screen_showStringOnCenter(line, title);
 			line++;
 			break;
@@ -3038,11 +3038,11 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 
 			if (transaction->cIsoMsgType == isoDirectCharge) {
 				memcpy(tmpValue, transaction->saleId, 11);
-				strcpy(sTmp, stringsResource_getStringContent(IDS_CHARGE_MOBILE_NO_2));
+				strcpy(sTmp, TR_CP1256("خرید شارژ مستقیم", "Charge Mobile No"));
 			}
 			else if (transaction->cIsoMsgType == isoNormalCharge) {
 				memcpy(tmpValue, transaction->serialCode, strlen(transaction->serialCode));
-				strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_CHARGE_SERIAL));
+				strcpy(sTmp, TR_CP1256("رمز شارژ", "Print Charge Serial"));
 			}
 
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
@@ -3077,13 +3077,13 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	case isoOilSale:
 	case isoGasSale:
 	{
-		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE));
+		strcpy(title, TR_CP1256("مشتری", "Customer Purchase"));
 	}
 	break;
 
 	case isoTermeCardFinancial:
 	{
-		strcpy(title, stringsResource_getStringContent(IDS_PURCHASE_TERME));
+		strcpy(title, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
 	}
 	break;
 
@@ -3095,11 +3095,11 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 		if (transaction->cIsoMsgType != isoParmissSale) {
 			if (0) {}
 			else {
-				strcpy(title, stringsResource_getStringContent(transaction->cIsoMsgType == isoSale ? IDS_MENU_CUSTOMER_PURCHASE : IDS_MENU2_CUSTOMER_SALEWID));
+				strcpy(title, fontManagement_utf8ToPaxPSRing(transaction->cIsoMsgType == isoSale ? TR("مشتری", "Customer Purchase") : TR("شناسه پرداخت:", "Customer Sale with ID")));
 			}
 		}
 		else {
-			strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE_PARMISS));
+			strcpy(title, TR_CP1256("عدم ارتباط با مرکز", "Customer Purchase Parmiss"));
 		}
 		screen_showStringOnCenter(line, title);
 		line++;
@@ -3119,7 +3119,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 					memcpy(tmpValue, transaction->saleId, strlen(transaction->saleId));
 				}
 
-				strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_SALEID_NUMBER));
+				strcpy(sTmp, TR_CP1256("خرید با شناسه", "Print Sale ID Number"));
 
 				if (strlen(tmpValue) <= 15) {
 					nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
@@ -3161,7 +3161,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 
 	case isoBillPayment:
 	{
-		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_BILLPAYMENT));
+		strcpy(title, TR_CP1256("همراه اول", "Customer Bill Payment"));
 		screen_showStringOnCenter(line, title);
 		line++;
 
@@ -3174,7 +3174,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 			char tmpValue[16] = { 0 };
 
 			memcpy(tmpValue, transaction->billId, strlen(transaction->billId));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_BILLID));
+			strcpy(sTmp, TR_CP1256("شماره خطا", "Print Billid"));
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -3198,7 +3198,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 			char tmpValue[16] = { 0 };
 
 			memcpy(tmpValue, transaction->payId, strlen(transaction->payId));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_BILLAMOUNT));
+			strcpy(sTmp, TR_CP1256("شماره تلفن پشتیبانی", "Print Billamount"));
 			int nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
 			int nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
 			int nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
@@ -3216,13 +3216,13 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 
 	case isoKishLoverFirstMarketFinancial:
 	case isoKishLoverSecondMarketFinancial:
-		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE));
+		strcpy(title, TR_CP1256("مشتری", "Customer Purchase"));
 		screen_showStringOnCenter(line, title);
 		line++;
 		break;
 
 	case isoEmvFinancial:		
-		strcpy(title, stringsResource_getStringContent(IDS_PURCHASE_WITH_EMV));
+		strcpy(title, TR_CP1256("ارتباط با مرکز مقدور نمیباشد", "Purchase With Emv"));
 		screen_showStringOnCenter(line, title);
 		line++;
 		break;
@@ -3250,8 +3250,8 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 			char tmpValue[16] = { 0 };
 
 			sprintf(tmpValue, "%d", transaction->traceNumber);
-			strcpy(sTmp, "\xa9\x20\x95\xfe\xf0\xfe\xa4\xfd");
-			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+			strcpy(sTmp, TR_CP1256("ش پیگیری", "Trace No"));
+			/* already CP1256 */
 			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
 			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
@@ -3289,8 +3289,8 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 	//			char tmpValue[16] = { 0 };
 	//
 	//			sprintf(tmpValue, "%d", transaction->traceNumber);
-	//			strcpy(sTmp, "\xa9\x20\x95\xfe\xf0\xfe\xa4\xfd");
-	//			fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+	//			strcpy(sTmp, TR_CP1256("ش پیگیری", "Trace No"));
+	//			/* already CP1256 */
 	//			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 	//			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
 	//			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -3336,13 +3336,13 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 				strncat(tmpValue, transaction_kahroba_getLast4DigitsOfPan(transaction), 4);
 				strcat(tmpValue, "**");
 				strncat(tmpValue, transaction_kahroba_getBin(transaction), 6);
-				strcpy(szTemp2, stringsResource_getCardIssuerBankStringContent(transaction_kahroba_getBin(transaction)));
+				strcpy(szTemp2, card_getIssuerBankNameCp1256(transaction_kahroba_getBin(transaction)));
 			}
 			else {
 				strncat(tmpValue, transaction->track2 + 12, 4);
 				strcat(tmpValue, "**");
 				strncat(tmpValue, transaction->track2, 6);
-				strcpy(szTemp2, stringsResource_getCardIssuerBankStringContent(transaction->track2));
+				strcpy(szTemp2, card_getIssuerBankNameCp1256(transaction->track2));
 			}
 
 			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD));
@@ -3400,7 +3400,7 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 			strcpy(sTmp, "");
 		}
 		else {
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_AMOUNT_RIAL));
+			strcpy(sTmp, TR_CP1256("شماره مرجع", "Print Amount Rial"));
 		}
 		
 		nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
@@ -3424,10 +3424,10 @@ int merchant_ShowLastTransactionSummary(Transaction* transaction) {//terminal_sh
 		int nSpaces = 0;
 		char tmp[16];
 
-		strcpy(tmp, "\xe4\xa2\xf4\x20\x9d\x91\x94");
-		strcpy(sTmp, "\x9d\x91\x94");
-		fontManagement_arabic_convertStringToPaxPS(tmp, -1, 0);
-		fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+		strcpy(tmp, TR_CP1256("عدم چاپ", "Not Printed"));
+		strcpy(sTmp, TR_CP1256("چاپ", "Printed"));
+		/* already CP1256 */
+		/* already CP1256 */
 
 		nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
 		nNo = screen_arabicFont_getStringWidth((unsigned char*)tmp);
@@ -3525,7 +3525,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 			memset(title, 0, sizeof(title));
-			strcpy(title, stringsResource_getStringContent(pTranInfo->cIsoMsgType == isoDirectCharge ? IDS_PRINT_DIRECT_CHARGE_PURCHASE : IDS_PRINT_CHARGE_PURCHASE));
+			strcpy(title, fontManagement_utf8ToPaxPSRing(pTranInfo->cIsoMsgType == isoDirectCharge ? TR("رمز تغییر نیافت", "Print Direct Charge Purchase") : TR("نحوه شارژ:   #رمز*141*", "Print Charge Purchase")));
 			screen_showStringOnCenter(line, title);
 			line++;
 			break;
@@ -3542,11 +3542,11 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 
 			if (pTranInfo->cIsoMsgType == isoDirectCharge) {
 				memcpy(tmpValue, pTranInfo->saleId, 11);
-				strcpy(sTmp, stringsResource_getStringContent(IDS_CHARGE_MOBILE_NO_2));
+				strcpy(sTmp, TR_CP1256("خرید شارژ مستقیم", "Charge Mobile No"));
 			}
 			else if (pTranInfo->cIsoMsgType == isoNormalCharge) {
 				memcpy(tmpValue, pTranInfo->serialCode, strlen(pTranInfo->serialCode));
-				strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_CHARGE_SERIAL));
+				strcpy(sTmp, TR_CP1256("رمز شارژ", "Print Charge Serial"));
 			}
 
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
@@ -3582,7 +3582,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 	case isoOilSale:
 	case isoGasSale:
 	{
-		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_PURCHASE));
+		strcpy(title, TR_CP1256("مشتری", "Customer Purchase"));
 	}
 	break;
 
@@ -3592,7 +3592,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 
 	case isoBillPayment:
 	{
-		strcpy(title, stringsResource_getStringContent(IDS_MENU_CUSTOMER_BILLPAYMENT));
+		strcpy(title, TR_CP1256("همراه اول", "Customer Bill Payment"));
 		screen_showStringOnCenter(line, title);
 		line++;
 
@@ -3605,7 +3605,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 			char tmpValue[16] = { 0 };
 
 			memcpy(tmpValue, pTranInfo->billId, strlen(pTranInfo->billId));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_BILLID));
+			strcpy(sTmp, TR_CP1256("شماره خطا", "Print Billid"));
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -3630,7 +3630,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 			char tmpValue[16] = { 0 };
 
 			memcpy(tmpValue, pTranInfo->payId, strlen(pTranInfo->payId));
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_BILLAMOUNT));
+			strcpy(sTmp, TR_CP1256("شماره تلفن پشتیبانی", "Print Billamount"));
 			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
 			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -3669,8 +3669,8 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 					char tmpValue[16] = { 0 };
 
 					sprintf(tmpValue, "%d", pTranInfo->traceNumber);
-					strcpy(sTmp, "\xa9\x20\x95\xfe\xf0\xfe\xa4\xfd");
-					fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+					strcpy(sTmp, TR_CP1256("ش پیگیری", "Trace No"));
+					/* already CP1256 */
 					nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 					nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
 					nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
@@ -3709,7 +3709,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 			strcat(tmpValue, "**");
 			strncat(tmpValue, pTranInfo->track2, 6);
 
-			strcpy(szTemp2, stringsResource_getCardIssuerBankStringContent(pTranInfo->track2));
+			strcpy(szTemp2, card_getIssuerBankNameCp1256(pTranInfo->track2));
 
 			nYes = screen_arabicFont_getStringWidth((uchar*)szTemp2);
 			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
@@ -3763,7 +3763,7 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 			strcpy(sTmp, "");
 		}
 		else {
-			strcpy(sTmp, stringsResource_getStringContent(IDS_PRINT_AMOUNT_RIAL));
+			strcpy(sTmp, TR_CP1256("شماره مرجع", "Print Amount Rial"));
 		}
 		nYes = screen_arabicFont_getStringWidth((unsigned char *)sTmp);
 		nNo = screen_arabicFont_getStringWidth((unsigned char *)tmpValue);
@@ -3788,10 +3788,10 @@ int merchant_ShowLastTransactionSummaryAndGetConfirm(Transaction* pTranInfo) {
 		int nSpaces = 0;
 		char tmp[16];
 
-		strcpy(tmp, "\xe4\xa2\xf4\x20\x97\x91\xfe\xfe\xa2");
-		strcpy(sTmp,     "\x97\x91\xfe\xfe\xa2");
-		fontManagement_arabic_convertStringToPaxPS(tmp, -1, 0);
-		fontManagement_arabic_convertStringToPaxPS(sTmp, -1, 0);
+		strcpy(tmp, TR_CP1256("عدم تایید", "Not Verified"));
+		strcpy(sTmp,     TR_CP1256("تایید", "Verified"));
+		/* already CP1256 */
+		/* already CP1256 */
 
 		nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 		nNo = screen_arabicFont_getStringWidth((uchar*)tmp);
@@ -3858,26 +3858,26 @@ void merchant_ShowTransactionColumn(unsigned char bByRef) {
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(reportTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		goto Cleanup;
 	}
 
 	//memset(nCounter, 0, sizeof(int) * 4);
-	showMessageBox(IDS_PLEASE_WAIT, IDS_IN_PROGRESS, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
 	if (!bByRef) {
-		printform_PrintReportDateHeader2(&tran_info, IDS_PRINT_COLUMN_REPORT_HEADER);
+		printform_PrintReportDateHeader2(&tran_info, TR("تایید میشود", "Print Summary Report Header"));
 	}
 	else {
-		printform_PrintReportDateHeader2(&tran_info, IDS_PRINT_COLUMN_REPORT_HEADER_REF);
+		printform_PrintReportDateHeader2(&tran_info, TR("ارتباط برقرار نمی باشد", "Print Summary Report Header Ref"));
 	}
 	{
 		DateTime dt1;
@@ -3885,11 +3885,11 @@ void merchant_ShowTransactionColumn(unsigned char bByRef) {
 		char sDatePr[64] = { 0 };
 		char sTimePr[64] = { 0 };
 		printer_arabic_setReverseModePrinting(1, 1);
-		sprintf(sDatePr, "%02d/%02d/%04d \x20\x97\x91\x20 %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
+		sprintf(sDatePr, "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		printer_PrintLine(sDatePr, 'C');
 
-		sprintf(sTimePr, "%02d:%02d \x20\x97\x91\x20 %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+		sprintf(sTimePr, "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
 		fontManagement_arabic_convertStringToPaxPS(sTimePr, -1, 0);
 		printer_PrintLine(sTimePr, 'C');
 		printer_arabic_setReverseModePrinting(0, 0);
@@ -3898,7 +3898,7 @@ void merchant_ShowTransactionColumn(unsigned char bByRef) {
 		dateTime_convertDateFromGregorianToPersian(&dt2,&dt1);
 
 		sprintf(sDatePr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_PrintField(IDS_PRINT_CURRENT_DATE, sDatePr);
+		printform_PrintField(TR("را فشار دهید", "Print Current Date"), sDatePr);
 	}
 
 	while ((ret = pv_merchant_ReceiveTransactionDateTime(pFs, &tran_info, &reportStartDate, &reportEndDate, &reportStartTime, &reportEndTime)) > 0) {
@@ -3975,14 +3975,14 @@ void merchant_ShowTransactionColumn(unsigned char bByRef) {
 	if (bCheck) {
 		char sTmp[32];
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 
 		if (nCounter[4] > 0) {
 			printform_PrintSolidLine();
 			sprintf(sTmp, "%u", nCounter[4]);
-			printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
-			printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+			printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
+			printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 		}
 
 		printform_PrintSerialandVersion();
@@ -3995,8 +3995,8 @@ void merchant_ShowTransactionColumn(unsigned char bByRef) {
 		printform_printForce(false, false);
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 Cleanup:
@@ -4119,7 +4119,7 @@ void merchant_ChangeMerchantAddress(void) {
 void terminal_changeConnectionAPN(void) {
 	if (ui_ChangeConnectionAPN()) {
 		terminalConfig_saveFile();
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
+		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
 		net_cleanup();
 		net_init();
 	}
@@ -4159,22 +4159,22 @@ void merchant_ChangeShowTransaction(int index) {
 
 	switch (index) {
 	case 0:
-		id = IDS_MENU_CUSTOMER_PURCHASE;
+		id = TR("مشتری", "Customer Purchase");
 		break;
 	case 1:
-		id = IDS_MENU_CUSTOMER_BALANCE;
+		id = TR("شماره پایانه", "Customer Balance");
 		break;
 	case 2:
-		id = IDS_MENU_CUSTOMER_BILLPAYMENT;
+		id = TR("همراه اول", "Customer Bill Payment");
 		break;
 	case 3:
-		id = IDS_MENU_CUSTOMER_MOBILE_TOPUP;
+		id = TR("انجام گردید", "Customer Mobile Top-Up");
 		break;
 	case 4:
 		if (0)
-			id = IDS_MENU2_CUSTOMER_PAYMENT_SERVICE;
+			id = TR("یکشنبه", "Customer Payment Service");
 		else
-			id = IDS_MENU2_CUSTOMER_SALEWID;
+			id = TR("شناسه پرداخت:", "Customer Sale with ID");
 		break;
 	default:
 		return;
@@ -4188,7 +4188,7 @@ void merchant_ChangeActiveSIM(void) {
 		terminalConfig_saveFile();
 
 
-		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_SYSTEM_LOADING, IDS_PLEASE_WAIT);
+		uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
 		net_cleanup();
 		net_init();
 	}
@@ -4234,26 +4234,26 @@ void merchant_ChangeShift(void) {
 
 	if (0 >= (bSummary = terminal_showTransactionSummary(nNumber, 0, 0, 0, 0, 1, szTerminalID, nShift))) {
 		if (bSummary <= 0) {
-			if (!uiShowDialog(DIALOG_CANCEL_OK, 1, IDS_SHOW_PROCEED_WITH_SHIFT_CHANGE)) {
+			if (!uiShowDialog(DIALOG_CANCEL_OK, 1, TR("ادامه میدهید", "Show Proceed With Shift Change"))) {
 				return;
 			}
 		}
 
 		if (merchant_AddNewShift(szTerminalID))
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CHANGE_SHIFT_DONE);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("تغییر شیفت", "Change Shift Done"));
 		return;
 	}
 	tran_info.bSecondaryPrint = false;
 	//fileManagement = fileManagement_openFile(BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS);
 	fileManagement = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!fileManagement) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(fileManagement);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 
@@ -4270,20 +4270,20 @@ void merchant_ChangeShift(void) {
 		}
 		if (tran_info.nShift != nShift) {
 			fileManagement_closeFile(fileManagement);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 			return;
 		}
 		memset(&tran_info, 0, sizeof(Transaction));
 		fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END);
 	}
 
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_WHILE_PRINTING_TRANSACTIONS);
+	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("آیا رسید انعام", "While Printing Transactions"));
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_PRINT_CHANGE_SHIFT_REPORT_HEADER);
+	printform_PrintReportDateHeader2(&tran_info, TR("گزارش ستونی خریدها", "Print Change Shift Report Header"));
 	printform_PrintCurrentDateTime();
 	{
 		char buffer[32];
@@ -4292,8 +4292,8 @@ void merchant_ChangeShift(void) {
 		char szTime[64];
 		char szDate[64];
 
-		sprintf(buffer, "\xaa\xf5\x91\xa4\xf9\x20\xaa\xfe\xea\x96\x3a %u", nShift);
-		fontManagement_arabic_convertStringToPaxPS(buffer, -1, 0);
+		snprintf(buffer, sizeof(buffer), "%s %u", TR_CP1256("شماره شیفت:", "Shift Number:"), nShift);
+		/* already CP1256 */
 		printer_PrintLine(buffer, 'C');
 
 
@@ -4305,7 +4305,7 @@ void merchant_ChangeShift(void) {
 		strcat(buffer, "\x20\x20\x20");
 		strcat(buffer, szDate);
 
-		printform_PrintField(IDS_SHIFT_DATE_START, buffer);
+		printform_PrintField(TR("تعداد کل شیفتها", "Shift Date Start"), buffer);
 	}
 
 
@@ -4362,33 +4362,33 @@ void merchant_ChangeShift(void) {
 	{
 		char sTmp[32];
 
-		printer_PrintLineRev(stringsResource_getStringContent(IDS_MERCHANT_DATETIME_TOTALREPORT));
+		printer_PrintLineRev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
 		printform_PrintSolidLine();
 
 
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 		if (nCounter[4] > 0) {
 			printform_PrintSolidLine();
-			printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+			printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 		}
 
 		printer_printShaparakLogo(0);
@@ -4400,13 +4400,13 @@ void merchant_ChangeShift(void) {
 	}
 
 	if (nCounter[0] > 0) {
-		if (!uiShowDialog(DIALOG_CANCEL_OK, 1, IDS_SHOW_PROCEED_WITH_SHIFT_CHANGE)) {
+		if (!uiShowDialog(DIALOG_CANCEL_OK, 1, TR("ادامه میدهید", "Show Proceed With Shift Change"))) {
 			return;
 		}
 	}
 
 	if (merchant_AddNewShift(szTerminalID))
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CHANGE_SHIFT_DONE);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("تغییر شیفت", "Change Shift Done"));
 }
 void merchant_ResetCurrentShiftReport(void) {
 	int nCounter[5];
@@ -4449,12 +4449,12 @@ void merchant_ResetCurrentShiftReport(void) {
 
 
 		if (bSummary < 0) { //No Transaction Found
-			if (!uiShowDialog(DIALOG_CANCEL_OK, 1, IDS_SHOW_PROCEED_WITH_SHIFT_RESET)) {
+			if (!uiShowDialog(DIALOG_CANCEL_OK, 1, TR("حذف همه شیفتها", "Show Proceed With Shift Reset"))) {
 				return;
 			}
 		}
 		else if (bSummary == 0) { //cancel Print
-			if (!uiShowDialog(DIALOG_CANCEL_OK, 3, IDS_SHOW_CONTINUE_RESET_CURRENT_SHIFT_1, IDS_SHOW_CONTINUE_RESET_CURRENT_SHIFT_2, IDS_SHOW_CONTINUE_RESET_SHIFTS_3)) {
+			if (!uiShowDialog(DIALOG_CANCEL_OK, 3, TR("آغاز شد", "Show Continue Reset Current Shift"), TR("تمام تراکنش های", "Show Continue Reset Current Shift"), TR("و شیفتها را پاک میکند", "Show Continue Reset Shifts"))) {
 				return;
 			}
 			goto Reset;
@@ -4467,13 +4467,13 @@ void merchant_ResetCurrentShiftReport(void) {
 	if (!fileManagement) {
 
 
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(fileManagement);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 
@@ -4489,20 +4489,20 @@ void merchant_ResetCurrentShiftReport(void) {
 		}
 		if (tran_info.nShift != nShift) {
 			fileManagement_closeFile(fileManagement);
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 			return;
 		}
 		memset(&tran_info, 0, sizeof( Transaction));
 		fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END);
 	}
 
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, IDS_WHILE_PRINTING_TRANSACTIONS);
+	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("آیا رسید انعام", "While Printing Transactions"));
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	memset(nCounter, 0, sizeof(nCounter));
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_PRINT_CHANGE_SHIFT_REPORT_HEADER);
+	printform_PrintReportDateHeader2(&tran_info, TR("گزارش ستونی خریدها", "Print Change Shift Report Header"));
 	printform_PrintCurrentDateTime();
 	{
 		char buffer[32];
@@ -4510,8 +4510,8 @@ void merchant_ResetCurrentShiftReport(void) {
 		DateTime dt;
 		char szTime[64], szDate[64];
 
-		sprintf(buffer, "\xaa\xf5\x91\xa4\xf9\x20\xaa\xfe\xea\x96\x3a %u", nShift);
-		fontManagement_arabic_convertStringToPaxPS(buffer, -1, 0);
+		snprintf(buffer, sizeof(buffer), "%s %u", TR_CP1256("شماره شیفت:", "Shift Number:"), nShift);
+		/* already CP1256 */
 		printer_PrintLine(buffer, 'C');
 
 		sprintf(szTime, "%2.2d:%2.2d", terminalConfig_getMerchantCurrentShift(szTerminalID)->startGregorianDateTime.hour, terminalConfig_getMerchantCurrentShift(szTerminalID)->startGregorianDateTime.minutes);
@@ -4522,7 +4522,7 @@ void merchant_ResetCurrentShiftReport(void) {
 		strcat(buffer, "\x20\x20\x20");
 		strcat(buffer, szDate);
 
-		printform_PrintField(IDS_SHIFT_DATE_START, buffer);
+		printform_PrintField(TR("تعداد کل شیفتها", "Shift Date Start"), buffer);
 	}
 
 
@@ -4579,32 +4579,32 @@ void merchant_ResetCurrentShiftReport(void) {
 	{
 		char sTmp[32];
 
-		printer_PrintLineRev(stringsResource_getStringContent(IDS_MERCHANT_DATETIME_TOTALREPORT));
+		printer_PrintLineRev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
 
 		sprintf(sTmp, "%u", nCounter[0]);
-		printform_PrintAmount(IDS_REPORTS_ALL_TRANSACTIONS, sTmp, 0);
+		printform_PrintAmount(TR("جستجو با شماره مرجع", "Reports All Transactions"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[1]);
-		printform_PrintAmount(IDS_REPORTS_ALL_SALES, sTmp, 0);
+		printform_PrintAmount(TR("تعداد کل تراکنشها", "Reports All Sales"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[4]);
-		printform_PrintAmount(IDS_REPORTS_ALL_OIL, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل سوخت", "Reports All Oil"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[2]);
-		printform_PrintAmount(IDS_REPORTS_ALL_CHARGES, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید", "Reports All Charges"), sTmp, 0);
 		printform_PrintSolidLine();
 
 		sprintf(sTmp, "%u", nCounter[3]);
-		printform_PrintAmount(IDS_REPORTS_ALL_BIILPAYMENTS, sTmp, 0);
+		printform_PrintAmount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), sTmp, 0);
 		printform_PrintSolidLine();
 
-		printform_PrintAmount(IDS_REPORTS_ALL_SALE_AMOUNTS, amttotal, 0);
+		printform_PrintAmount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
 		if (nCounter[4] > 0) {
 			printform_PrintSolidLine();
-			printform_PrintAmount(IDS_REPORTS_ALL_OILSALE_AMOUNTS, amttotalOil, 0);
+			printform_PrintAmount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotalOil, 0);
 		}
 
 		printer_printShaparakLogo(0);
@@ -4615,13 +4615,13 @@ void merchant_ResetCurrentShiftReport(void) {
 	}
 
 	if (nCounter[0] > 0) {
-		if (!uiShowDialog(DIALOG_CANCEL_OK, 3, IDS_SHOW_CONTINUE_RESET_CURRENT_SHIFT_1, IDS_SHOW_CONTINUE_RESET_CURRENT_SHIFT_2, IDS_SHOW_CONTINUE_RESET_SHIFTS_3)) {
+		if (!uiShowDialog(DIALOG_CANCEL_OK, 3, TR("آغاز شد", "Show Continue Reset Current Shift"), TR("تمام تراکنش های", "Show Continue Reset Current Shift"), TR("و شیفتها را پاک میکند", "Show Continue Reset Shifts"))) {
 			return;
 		}
 	}
 Reset:
 	if (merchant_ResetCurrentShift(szTerminalID)) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_RESET_SHIFT_DONE_1, IDS_RESET_SHIFT_DONE_2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("شیفت جاری ریست شود", "Reset Shift Done"), TR("شیفت جاری از نو", "Reset Shift Done"));
 	}
 }
 //==================================================================================================
@@ -4634,10 +4634,10 @@ bool terminal_connectToTms(void) {
 		if ((nRet = tms_remoteDownload()) == 0) {
 			m_managementCenter.updateStatus = false;
 			terminal_saveManagement();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_TMS_OPERATION_SUCCEEDED);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
 			pal_system_reboot();
 		}
-		else if (!uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_TMS_OPERATION_FAILED, IDS_TRYAGAIN)) {
+		else if (!uiShowDialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
 			break;
 		}
 	}
@@ -4659,7 +4659,7 @@ bool terminal_connectToTmsAndDownloadingAndInstalling(void) {
 			m_managementCenter.updateStatus = false;
 			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
 			terminal_saveManagement();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_TMS_OPERATION_SUCCEEDED);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
 			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 			pal_system_reboot();
 			break;
@@ -4674,7 +4674,7 @@ bool terminal_connectToTmsAndDownloadingAndInstalling(void) {
 			break;
 
 		default:
-			if (!uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_TMS_OPERATION_FAILED, IDS_TRYAGAIN)) {
+			if (!uiShowDialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
 				LOG_MARK(LOG_MOD_TMS);
 				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
 				tryNumber = 0;
@@ -4688,22 +4688,22 @@ bool terminal_connectToTmsAndDownloadingAndInstalling(void) {
 	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
 	return result;
 }
-void merchant_ChangeReceiptSignLines(int ids) {
-	switch (ids) {
-	case IDS_MENU2_RECEIPT_SIGN_4LINE:
+void merchant_ChangeReceiptSignLines(int lines) {
+	switch (lines) {
+	case 4:
 		if (terminalConfig.ReceiptSignLines == 4)
 			return;
 
 		terminalConfig.ReceiptSignLines = 4;
 		terminalConfig_saveFile();
 		break;
-	case IDS_MENU2_RECEIPT_SIGN_8LINE:
+	case 8:
 		if (terminalConfig.ReceiptSignLines == 8)
 			return;
 
 		terminalConfig.ReceiptSignLines = 8;
 		break;
-	case IDS_MENU2_RECEIPT_SIGN_12LINE:
+	case 12:
 		if (terminalConfig.ReceiptSignLines == 12)
 			return;
 
@@ -4717,34 +4717,33 @@ void merchant_ChangeReceiptSignLines(int ids) {
 
 	terminalConfig_saveFile();
 }
-int merchant_ChangeConnectionType(int ids) {
+int merchant_ChangeConnectionType(int connType) {
 	int ret = -1;
-	switch (ids) {
-	//==============================================================================================================
-	case IDS_MENU2_CONNECTION_TYPE_MODEM:
+	switch (connType) {
+	case CONNECTION_TYPE_HDLC:
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC)
 			return ret;
 		terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED1, ids, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه", "LAN") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
 		terminalConfig_saveFile();
 
 		net_init();
 		break;
 	//==============================================================================================================
-	case IDS_MENU2_CONNECTION_TYPE_LAN:
+	case CONNECTION_TYPE_LAN:
 	{
 		int returnValue;
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN)
 			return ret;
 
 		terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED1, ids, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه", "LAN") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
 		terminalConfig_saveFile();
 		returnValue = net_init();
 	}
 	break;
 	//==============================================================================================================
-	case IDS_MENU2_CONNECTION_TYPE_WIFI:
+	case CONNECTION_TYPE_WIFI:
 	{
 		int ret1 = -1;
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
@@ -4760,23 +4759,23 @@ int merchant_ChangeConnectionType(int ids) {
 		}
 		else {
 			m_ForceDisconnect = true;
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED1, ids, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED2);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه", "LAN") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
 		}
 	}
 	break;
 	//==============================================================================================================
-	case IDS_MENU2_CONNECTION_TYPE_GPRS:
+	case CONNECTION_TYPE_GPRS:
 	{
 		int ret1 = -1;
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS)
 			return ret;
 
-		if (uiShowDialog(DIALOG_CANCEL_OK, 1, IDS_ASK_POWEROFF)) {
+		if (uiShowDialog(DIALOG_CANCEL_OK, 1, TR("چاپ رسید دوم", "Ask Poweroff"))) {
 			terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
-			screen_showStringOnCenter(2, stringsResource_getStringContent(IDS_PLEASE_WAIT));
+			screen_showStringOnCenter(2, TR_CP1256("در حال بارگذاری ...", "Please Wait"));
 			terminalConfig_saveFile();
 			m_ForceDisconnect = true;
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED1, ids, IDS_CHANGE_CONNECTION_TYPE_SUCCEEDED2);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه", "LAN") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
 			pal_system_reboot();//PowerOff();
 		}
 		else {
@@ -4794,7 +4793,7 @@ int merchant_ChangeConnectionType(int ids) {
 		case DEVICE_MODEL_S90_MONO:
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
-			ids = IDS_MENU2_CONNECTION_TYPE_GPRS;
+			ids = TR("تلفن", "Connection Type GPRS");
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
 				return ret;
 			}
@@ -4804,7 +4803,7 @@ int merchant_ChangeConnectionType(int ids) {
 		case DEVICE_MODEL_S80_COLOR:
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
-			ids = IDS_MENU2_CONNECTION_TYPE_LAN;
+			ids = TR("جی پی آر اس", "Connection Type LAN");
 			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
 				return ret;
 			}
@@ -5929,7 +5928,7 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 	LOG_INFO(LOG_MOD_TERM_CHG, "0800 Config start: connType=%d ssl=%d sim=%d dst=%s:%s",
 	         (int)terminalConfig_getConnectionType(), terminalConfig_getSslStatus() ? 1 : 0,
 	         g_simCard ? 1 : 0, m_managementCenter.transactionIp, m_managementCenter.transactionPort);
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2);
+	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
 	if (!net_preconnect(false)) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "0800 Config aborted: net_preconnect() failed (connType=%d, g_simCard=%d)",
 		        (int)terminalConfig_getConnectionType(), g_simCard ? 1 : 0);
@@ -5952,7 +5951,7 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 		net_disconnect();
 		_netConnect2Management = 0;
 		net_postDisconnect();
-		showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		showMessageBox(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		return false;
 	}
 	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 OK: TID='%s' MID='%s'", trInfo.terminalId, trInfo.merchantId);
@@ -5974,7 +5973,7 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 		net_disconnect();
 		_netConnect2Management = 0;
 		net_postDisconnect();
-		showMessageBox(IDS_ERR_ADD_DATA, 0, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		showMessageBox(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		return false;
 	}
 	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 OK: Working keys saved!");
@@ -5983,7 +5982,7 @@ int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
 	_netConnect2Management = 0;
 	net_postDisconnect();
 	terminalConfig_saveFile();
-	showMessageBox(IDS_TRANSACTION_SUCCESSFULL, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
+	showMessageBox(TR("صادرکننده", "Transaction Successful"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
 }
 
@@ -6020,7 +6019,7 @@ void terminal_saveManagement(void) {
 void merchant_ResetAppAll(void) {
 	transaction_setOkLastTransaction();
 	m_ForceDisconnect = true;
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_TRANSACTION_SUCCESSFULL);
+	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("صادرکننده", "Transaction Successful"));
 }
 void merchant_Print_Cnn_Settings(void) {
 	char szBuffer[1000 + 1];
@@ -6628,41 +6627,41 @@ void merchant_ShowShiftsbyDate(void) {
 	//	merchant_LoadCurrentShift(szTerminalID);
 	//}
 
-	if (!ui_GetShamsiDate(&startDate, IDS_NULL, IDS_MERCHANT_REPORTSARTDATE))
+	if (!ui_GetShamsiDate(&startDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش", "Merchant Reportsartdate")))
 		return;
 
-	if (!ui_GetShamsiDate(&endDate, IDS_NULL, IDS_MERCHANT_REPORTENDDATE))
+	if (!ui_GetShamsiDate(&endDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از تاریخ", "Merchant Reportenddate")))
 		return;
 
 	dateTime_convertDateToString(&startDate, sdate);
 	dateTime_convertDateToString(&endDate, edate);
 	if (strncmp(sdate, edate, 8) > 0) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_WRONG_DATE);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("آیا دستگاه خاموش شود", "Wrong Date"));
 		return;
 	}
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getMerchantShiftsFileName(szTerminalID));
 	if (!pFs) {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_1");
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
 		return;
 	}
 
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_2");
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
 		return;
 	}
 	nCounter = 0;
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MERCHANT_SHIFT_REPORT);
+	printform_PrintReportDateHeader2(&tran_info, TR("فایل شیفت یافت نشد", "Merchant Shift Report"));
 	{
 		char sDatePr[64], sUserPr[64] = { 0 };
 		DateTime dt1, dt2;
 
-		sprintf(sDatePr, "%02d/%02d/%04d \x97\x91 %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
+		sprintf(sDatePr, "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		printer_PrintLine(sDatePr, 'C');
 
@@ -6670,7 +6669,7 @@ void merchant_ShowShiftsbyDate(void) {
 		dateTime_convertDateFromGregorianToPersian(&dt2,&dt1);
 
 		sprintf(sDatePr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_PrintField(IDS_PRINT_CURRENT_DATE, sDatePr);
+		printform_PrintField(TR("را فشار دهید", "Print Current Date"), sDatePr);
 	}
 	strcpy(amttotal, "000000000000");
 	while ((ret = pv_merchant_ReceiveShift_AllUsers(pFs, &Shift_info, &startDate, &endDate, terminalConfig_getMerchantCurrentShift(szTerminalID))) > 0) {
@@ -6688,19 +6687,19 @@ void merchant_ShowShiftsbyDate(void) {
 	if (bCheck) {
 		char sTmp[13];
 		sprintf(sTmp, "%u", nCounter);
-		printform_PrintAmount(IDS_REPORTS_ALL_SHIFTS, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل شارژ", "Reports All Shifts"), sTmp, 0);
 
 		printer_printShaparakLogo(0);
 
 		printform_printForce(true, false);
 		printer_printShaparakLogo(true);
 		printform_printForce(false, false);
-		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MERCHANT_REPORTSUCCSESS1, IDS_MERCHANT_REPORTSUCCSESS2);
+		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
 	}
 	else {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_3");
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 	PrnInit();
@@ -6746,21 +6745,21 @@ void merchant_ShowShiftsbyNumber(int flag, const char* szTerminal, const char* s
 	fileManagement = fileManagement_openFile((char*)terminalConfig_getMerchantShiftsFileName(szTerminalID));
 	if (!fileManagement) {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_4");
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
 		return;
 	}
 
 	if (!fileManagement_seekInFile(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(fileManagement);
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_5");
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
 		return;
 	}
 	nCounter = 0;
 	if (flag == 0)
-		title = IDS_MERCHANT_SHIFT_NUMB_REPORT;
+		title = TR("گزارش شیفت جاری", "Merchant Shift Numb Report");
 	else if (flag == 1)
-		title = IDS_MERCHANT_CURRENT_SHIFT_REPORT;
+		title = TR("شیفت های قبلی", "Merchant Current Shift Report");
 
 
 
@@ -6779,7 +6778,7 @@ void merchant_ShowShiftsbyNumber(int flag, const char* szTerminal, const char* s
 				dateTime_convertDateFromGregorianToPersian(&dt2, &dt1);
 
 				sprintf(sPr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-				printform_PrintField(IDS_PRINT_CURRENT_DATE, sPr);
+				printform_PrintField(TR("را فشار دهید", "Print Current Date"), sPr);
 
 			}
 			bCheck = true;
@@ -6795,16 +6794,16 @@ void merchant_ShowShiftsbyNumber(int flag, const char* szTerminal, const char* s
 	if (bCheck) {
 		char sTmp[13];
 		sprintf(sTmp, "%u", nCounter);
-		printform_PrintAmount(IDS_REPORTS_ALL_SHIFTS, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل شارژ", "Reports All Shifts"), sTmp, 0);
 		printer_printShaparakLogo(0);
 
 		printform_printForce(true, false);
 		printer_printShaparakLogo(true);
 		printform_printForce(false, false);
-		//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MERCHANT_REPORTSUCCSESS1, IDS_MERCHANT_REPORTSUCCSESS2);
+		//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
 	}
 	else {
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
     }
 	PrnInit();
 	fileManagement_closeFile(fileManagement);
@@ -6860,31 +6859,31 @@ void merchant_ShowShiftsAll(void) {
 	if (!ui_getMerchantIdAndTerminalIdFromUser(szTerminalID, szMerchantID, 0x00)) {
 		return;
 	}
-	showMessageBox(IDS_PLEASE_WAIT, IDS_CALCULATING, NULL, BOTTOM, NULL);
+	showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("پایانه/شیفت/زمان", "Calculating"), NULL, BOTTOM, NULL);
 	if (!merchant_LoadShift(szTerminalID, 1, &sh))  //load first shift into sh //BUG: if called after open file, somehow this function affects file position!
 		goto Reset;
 
 	//Check for any Transcaction
 	pFs = fileManagement_openFile((char *)terminalConfig_getAllTransactionsFileName(szTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_TRANSACTION_NOT_FOUND1, IDS_TRANSACTION_NOT_FOUND2);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
 		return;
 	}
 	fileManagement_closeFile(pFs);
 
 	pFs = fileManagement_openFile((char *)terminalConfig_getMerchantShiftsFileName(szTerminalID));
 	if (!pFs) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
 		goto Reset;
 	}
 	if (!fileManagement_seekInFile(pFs, 0, FILE_SEEK_FROM_END)) {
 		fileManagement_closeFile(pFs);
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
 		goto Reset;
 	}
 
@@ -6892,7 +6891,7 @@ void merchant_ShowShiftsAll(void) {
 	nCounter = 0;
 	strcpy(tran_info.terminalId, szTerminalID);
 	strcpy(tran_info.merchantId, szMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, IDS_MERCHANT_SHIFT_REPORT);
+	printform_PrintReportDateHeader2(&tran_info, TR("فایل شیفت یافت نشد", "Merchant Shift Report"));
 	{
 
 		/////////////////////
@@ -6919,15 +6918,15 @@ void merchant_ShowShiftsAll(void) {
 		endDate.month = dt2.month;
 		endDate.day = dt2.day;
 
-		//sprintf(sDatePr, "%04d/%02d/%02d \x97\x91 %04d/%02d/%02d", startDate.Year, startDate.Month, startDate.Day, endDate.Year, endDate.Month, endDate.Day);
-		sprintf(sDatePr, "%02d:%02d  %02d/%02d/%02d  \x20\x97\x91\x20  %02d:%02d  %02d/%02d/%02d", startDate.hour, startDate.minutes, startDate.day,
+		//sprintf(sDatePr, "%04d/%02d/%02d - %04d/%02d/%02d", startDate.Year, startDate.Month, startDate.Day, endDate.Year, endDate.Month, endDate.Day);
+		sprintf(sDatePr, "%02d:%02d  %02d/%02d/%02d     %02d:%02d  %02d/%02d/%02d", startDate.hour, startDate.minutes, startDate.day,
 			startDate.month, startDate.year % 100, endDate.hour, endDate.minutes, endDate.day, endDate.month, endDate.year % 100);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		//printer_PrintLine(sDatePr, 'C');
 		printer_PrintLine(sDatePr, 'C');
 
 		/*
-		sprintf(sDatePr, "%02d/%02d/%04d \x97\x91 %02d/%02d/%04d", startDate.Day, startDate.Month, startDate.Year, endDate.Day, endDate.Month, endDate.Year);
+		sprintf(sDatePr, "%02d/%02d/%04d - %02d/%02d/%04d", startDate.Day, startDate.Month, startDate.Year, endDate.Day, endDate.Month, endDate.Year);
 		fontManagement_arabic_convertStringToPaxPS(sDatePr, -1, 0);
 		printer_PrintLine(sDatePr, 'C');
 
@@ -6935,7 +6934,7 @@ void merchant_ShowShiftsAll(void) {
 		dateTime_convertDateFromGregorianToPersian(&dt2, &dt1);
 
 		sprintf(sDatePr, "%02d/%02d/%04d", dt2.Day, dt2.Month, dt2.Year);
-		printform_PrintField(IDS_PRINT_CURRENT_DATE, sDatePr);
+		printform_PrintField(TR("را فشار دهید", "Print Current Date"), sDatePr);
 		*/
 	}
 	strcpy(amttotal, "000000000000");
@@ -6955,18 +6954,18 @@ void merchant_ShowShiftsAll(void) {
 	if (bCheck) {
 		char sTmp[13];
 		sprintf(sTmp, "%u", nCounter);
-		printform_PrintAmount(IDS_REPORTS_ALL_SHIFTS, sTmp, 0);
+		printform_PrintAmount(TR("مبلغ کل شارژ", "Reports All Shifts"), sTmp, 0);
 
 		printer_printShaparakLogo(0);
 
 		printform_printForce(true, false);
 		printer_printShaparakLogo(true);
 		printform_printForce(false, false);
-		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, IDS_MERCHANT_REPORTSUCCSESS1, IDS_MERCHANT_REPORTSUCCSESS2);
+		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
 	}
 	else {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_ERR_SHIFT_FILE_NOT_FOUND);
-		printform_PrintLineResource(IDS_MERCHANT_REPORTDATE_NOTFOUND, 'C');
+		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("گزارش شیفتها", "Error Shift File Not Found"));
+		printform_PrintLineResource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
 		//printform_printForce(true,true);
 	}
 	fileManagement_closeFile(pFs);
@@ -7022,15 +7021,15 @@ void merchant_ShowCurrentShift(void) {
 
 	screen_clear();
 
-	strcpy(msg_ShiftType, stringsResource_getStringContent(IDS_MENU2_MERCHANT_SHIFT));
+	strcpy(msg_ShiftType, TR_CP1256("عدم ارسال پاسخ تراکنش", "Merchant Shift"));
 	strcat(msg_ShiftType, "\x20");
 
-	strcat(msg_ShiftType, stringsResource_getStringContent(IDS_MENU2_SHIFT_NORMAL));
-	sprintf(msg_ShiftNo, "%s : %d", stringsResource_getStringContent(IDS_MENU2_SHIFT_NO), terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber);
+	strcat(msg_ShiftType, TR_CP1256("ارتباط وای فای یافت نشد", "Shift Normal"));
+	sprintf(msg_ShiftNo, "%s : %d", TR_CP1256("شیفت جاری", "Shift No"), terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber);
 
 	switch (screen_isColor()) {
 	case true:
-		sprintf(msg_ShiftStart, "%s : %s", stringsResource_getStringContent(IDS_SHIFT_DATE_START), buffer);
+		sprintf(msg_ShiftStart, "%s : %s", TR_CP1256("تعداد کل شیفتها", "Shift Date Start"), buffer);
 		break;
 	case false:
 		sprintf(msg_ShiftStart, "%s", buffer);
@@ -7040,11 +7039,11 @@ void merchant_ShowCurrentShift(void) {
 
 
 
-	displayShowTextTitle(stringsResource_getStringContent(IDS_MENU2_CURRENT_SHIFT));
+	displayShowTextTitle(TR_CP1256("پرداخت قبض", "Current Shift"));
 	//screen_showStringOnCenter(2 , msg_ShiftType);
 	screen_showStringOnCenter(1, msg_ShiftNo);
 	screen_showStringOnCenter(2, msg_ShiftStart);
-	screen_showStringOnCenter(3, stringsResource_getStringContent(IDS_PRINT_STORE_RECEIPT_2));
+	screen_showStringOnCenter(3, TR_CP1256("آیا رسید فروشگاه", "Print Merchant Receipt"));
 
 	switch (screen_isColor()) {
 	case true:
@@ -7062,12 +7061,12 @@ void merchant_ShowCurrentShift(void) {
 	
 	
 		screen_arabicFont_setReverseMode(1, 1);
-		screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_CAUTION));
+		screen_showStringOnCenter(0, TR_CP1256("ورود رمز:", "Notice"));
 		dmgShowImage(Question_Image, 0, 0, 0, 0);
 		screen_arabicFont_setReverseMode(0, 0);
 	
-		strcpy(yes, "\xf9\xf3\x93");
-		strcpy(no, "\xa4\xfe\xa1");
+		strcpy(yes, TR_CP1256("بله", "Yes"));
+		strcpy(no, TR_CP1256("خیر", "No"));
 	
 		fontManagement_arabic_convertStringToPaxPS(yes, -1, 1);
 		fontManagement_arabic_convertStringToPaxPS(no, -1, 1);
@@ -7309,7 +7308,7 @@ void terminal_shifts_reset(bool bWrnng, const char* terminalID) {
 	if (*terminalID == '\0')
 		return;
 	if (bWrnng)
-		bContinue = uiShowDialog(DIALOG_CANCEL_OK, 3, IDS_SHOW_CONTINUE_RESET_SHIFTS, IDS_SHOW_CONTINUE_RESET_SHIFTS_2, IDS_SHOW_CONTINUE_RESET_SHIFTS_3);
+		bContinue = uiShowDialog(DIALOG_CANCEL_OK, 3, TR("ریست شیفت", "Show Continue Reset Shifts"), TR("حذف شیفتها تمامی تراکنش", "Show Continue Reset Shifts"), TR("و شیفتها را پاک میکند", "Show Continue Reset Shifts"));
 	if (bContinue == true) {
 		FileManagement* fileManagement;		
 		FileManagement* transFile;		
@@ -7337,7 +7336,7 @@ void terminal_shifts_reset(bool bWrnng, const char* terminalID) {
 			fileManagement_writeInFile(fileManagement, terminalConfig_getMerchantCurrentShift(terminalID), sizeof(Shift));
 			fileManagement_closeFile(fileManagement);
 			if (bWrnng)
-				uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CHANGE_SHIFT_DONE);
+				uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("تغییر شیفت", "Change Shift Done"));
 		}
 		//////////////////////////////////////////////////////////////////
 	}
@@ -7357,9 +7356,9 @@ void terminal_shifts_resetShiftsReports(bool inputboolean) {
 	}
 
 	if (inputboolean == true)
-		reportStatus = uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_TRANSACTIONS_REPORT, IDS_PRINT_STORE_RECEIPT_2);
+		reportStatus = uiShowDialog(DIALOG_CANCEL_OK, 2, TR("چاپ رسید از گزارشات", "Transactions Report"), TR("آیا رسید فروشگاه", "Print Merchant Receipt"));
 	else
-		reportStatus = uiShowDialog(DIALOG_CANCEL_OK, 2, IDS_MERCHANT_SHIFT_REPORT, IDS_PRINT_STORE_RECEIPT_2);
+		reportStatus = uiShowDialog(DIALOG_CANCEL_OK, 2, TR("فایل شیفت یافت نشد", "Merchant Shift Report"), TR("آیا رسید فروشگاه", "Print Merchant Receipt"));
 	//if (reportStatus) {
 	//	if (!inputboolean)
 	//		merchant_ShowShiftsAll();
@@ -7388,9 +7387,7 @@ void terminal_shifts_resetShiftsReports(bool inputboolean) {
 	PrnInit();
 	if (!uiShowDialog(DIALOG_CANCEL_OK,
 		3,
-		inputboolean ? IDS_SHOW_CONTINUE_RESET_TRANSACTIONS : IDS_SHOW_CONTINUE_RESET_SHIFTS,
-		terminalConfig_getShiftStatus() ? IDS_SHOW_CONTINUE_RESET_SHIFTS_2 : -1,
-		IDS_SHOW_CONTINUE_RESET_SHIFTS_3)) {
+		inputboolean ? TR("بازه زمانی وارد شده", "Show Continue Reset Transactions") : TR("ریست شیفت", "Show Continue Reset Shifts"), terminalConfig_getShiftStatus() ? TR("حذف شیفتها تمامی تراکنش", "Show Continue Reset Shifts") : -1, TR("و شیفتها را پاک میکند", "Show Continue Reset Shifts"))) {
 		;
 		////This added by Moslehi for testing
 		//return;
@@ -7398,7 +7395,7 @@ void terminal_shifts_resetShiftsReports(bool inputboolean) {
 	else {
 		terminal_shifts_reset(false, szTerminalID);
 		if (terminalConfig_getShiftStatus() == true) {
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, IDS_CHANGE_SHIFT_DONE);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("تغییر شیفت", "Change Shift Done"));
 		}
 
 	}
@@ -7412,7 +7409,7 @@ int	merchant_ResetPass(int flag_Type) {
 		terminalConfig.merchantPassword = 0;
 	terminalConfig_saveFile();
 
-	showMessageBox(IDS_ENTER_TERMINAL_PIN1, IDS_CHANGE_SHIFT_TYPE_SUCCEEDED2, NULL/*MB_SUCCESSFULL*/, BOTTOM, DIALOG_SHOW_ANY_KEY);
+	showMessageBox(TR("مغایرت مانده سرفصل", "Enter Terminal PIN"), TR("نوع شیفت به ", "Change Shift Type Succeeded"), NULL/*MB_SUCCESSFULL*/, BOTTOM, DIALOG_SHOW_ANY_KEY);
 
 	return SUCCESSFULL;
 }
@@ -7430,7 +7427,7 @@ int merchant_ChangePass(int flag_Type) {
 		if (flag_Type == 1) {
 			terminalConfig.merchantPassword = atol(lpszNewPIN);
 			terminalConfig_saveFile();
-			showMessageBox(IDS_CHANGE_SHIFT_CHANGE_PIN_SUCCEEDED, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
+			showMessageBox(TR("کاربری تعریف نشده.", "Change Shift Change PIN Succeeded"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 			//keyboard_waitForPressingKey();
 			return SUCCESSFULL;
 		}
@@ -7445,12 +7442,12 @@ int merchant_ChangePass(int flag_Type) {
 				terminalConfig.supportSetting.staticPassword = atol(lpszNewConfirmPIN);
 				terminalConfig_saveFile();
 
-				showMessageBox(IDS_CHANGE_SHIFT_CHANGE_PIN_SUCCEEDED, 0, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
+				showMessageBox(TR("کاربری تعریف نشده.", "Change Shift Change PIN Succeeded"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 				//keyboard_waitForPressingKey();
 				return SUCCESSFULL;
 			}
 			else {
-				showMessageBox(IDS_WARRNING, IDS_SHIFT_USER_BADPIN, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
+				showMessageBox(TR("توجه", "Warning"), TR("کاربر مورد نظر یافت نشد", "Shift User Badpin"), MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
 				//keyboard_waitForPressingKey();
 			}
 		}
@@ -7495,14 +7492,14 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 			case 0:
 			//case 8://danger
 			//case 16:
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_DOING1, IDS_MERCHANT_VERIFY_DOING2);
+				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
 				if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
 					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_SUCCESS1, IDS_MERCHANT_VERIFY_SUCCESS2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 				}
 				else {
 					//DateTime dt;
-					uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_VERIFY_NOT_DONE);
+					uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 					//terminal_getDateTime(&dt);
 					//if (transaction.gregorianDateTime.day != dt.day
 					//	&&
@@ -7525,16 +7522,16 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 			//case isoNormalCharge:
 			//case isoDirectCharge:
 
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
+				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
 				if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 				}
 				else {
 
 					//DateTime dt;
-					uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
+					uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 					//terminal_getDateTime(&dt);
 					//
 					//if (transaction.gregorianDateTime.day != dt.day
@@ -7591,13 +7588,13 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 			case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 				//case 8://danger
 				//case 16:
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_DOING1, IDS_MERCHANT_VERIFY_DOING2);
+				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
 				if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
 					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_SUCCESS1, IDS_MERCHANT_VERIFY_SUCCESS2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 				}
 				else {
-					uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_VERIFY_NOT_DONE);
+					uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 					if (transaction.gregorianDateTime.day != currentDateTime.day
 						&&
 						transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -7625,17 +7622,17 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
 #endif
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
+				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
 				if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 				}
 				else {
-					uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
+					uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
@@ -7819,13 +7816,13 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 					//if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_DOING1, IDS_MERCHANT_VERIFY_DOING2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
 					if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
 						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_SUCCESS1, IDS_MERCHANT_VERIFY_SUCCESS2);
+						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_VERIFY_NOT_DONE);
+						uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -7856,17 +7853,17 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
 #endif
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
 					if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
+						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
+						uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
@@ -7898,13 +7895,13 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_DOING1, IDS_MERCHANT_VERIFY_DOING2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
 					if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
 						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_VERIFY_SUCCESS1, IDS_MERCHANT_VERIFY_SUCCESS2);
+						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_VERIFY_NOT_DONE);
+						uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -7934,17 +7931,17 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
 #endif
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_DOING1, IDS_MERCHANT_REVERSAL_DOING2);
+					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
 					if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_MERCHANT_REVERSAL_SUCCESS1, IDS_MERCHANT_REVERSAL_SUCCESS2);
+						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 2, IDS_MERCHANT_REVERSAL_NOT_DONE, IDS_RESPONSE_CODE_TRANSACTION_NOT_DONE_SUCCESSFUL_93_90_2);
-						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, IDS_MERCHANT_REVERSAL_NOT_DONE);
+						uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
@@ -8113,33 +8110,33 @@ int terminal_piccDetector() {
 			if (result == PICC_RESPONSE_SUCCESSFULLY_DETECTED) {
 				screen_clear();
 				pal_system_beep();
-				screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_PICC_DETECTED));
+				screen_showStringOnCenter(1, TR_CP1256("فاقد ماژول غیر تماسی", "Picc Detected"));
 				//for delying
 				ui_getConfirmFromUser(time);
 				return PICC_OK;
 			}
 			else if (result == PICC_RESPONSE_INTERFACE_CHIP_DOES_NOT_EXIST_OR_ANORMAL) {
 				screen_clear();
-				screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_PICC_NOT_DETECTED));
+				screen_showStringOnCenter(1, TR_CP1256("لغو توسط کاربر", "Picc Not Detected"));
 				ui_getConfirmFromUser(time);
 				return PICC_NOT_OK;
 			}
 			else if (keyboard_isPressedCancleKey()) { //if cancel is pressed just return
 				//timer_createDelay(100 MILISECONDS);
 				screen_clear();
-				screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_PICC_CANCELED));
+				screen_showStringOnCenter(1, TR_CP1256("شناسایی موفق", "Picc Canceled"));
 				ui_getConfirmFromUser(time);
 				return PICC_CANCELED;
 			}
 		}
 		screen_clear();
-		screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_PICC_NOT_DETECTED));
+		screen_showStringOnCenter(1, TR_CP1256("لغو توسط کاربر", "Picc Not Detected"));
 		ui_getConfirmFromUser(time);
 		return PICC_NOT_OK;
 		break;
 	case false:
 		screen_clear();
-		screen_showStringOnCenter(1, stringsResource_getStringContent(IDS_PICC_NOT_EXIST));
+		screen_showStringOnCenter(1, TR_CP1256(" کارت خود را مقابل دستگاه بگیرید", "Picc Not Exist"));
 		ui_getConfirmFromUser(time);
 		return PICC_NOT_EXIST;
 	default:

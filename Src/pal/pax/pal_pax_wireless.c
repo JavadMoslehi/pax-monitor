@@ -25,7 +25,7 @@ int wl_Init(const char* sSIMPIN) {
 		}
 		else if (ret == -209) {
 			LOG_ERR(LOG_MOD_GPRS, "No SIM card detected (ret=-209) -> g_simCard=false");
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, IDS_ERROR_NO_SIMCARD_1, IDS_ERROR_NO_SIMCARD_2, IDS_ERROR_NO_SIMCARD_3);
+			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("سیمکارت دوم", "Error No SIM Card"), TR("سیمکارت وجود ندارد", "Error No SIM Card"), TR("سیمکارت را وارد کنید یا", "Error No SIM Card"));
 			g_simCard = false;
 			return -1;
 		}
@@ -59,11 +59,9 @@ bool wl_Check(void) {
 		if (ret == -202) {
 			char buffer[64];
 			screen_clear();
-			strcpy(buffer, "\xa2\xaa\xf7\x20\x90\xa2\xfe\x95\x20\xf6\x97\xf7\x8d");
-			fontManagement_arabic_convertStringToPaxPS(buffer, -1, 1);
+			strcpy(buffer, TR_CP1256("آنتن پیدا نشد", "No Signal"));
 			screen_showStringOnCenter(0, buffer);
-			strcpy(buffer, "\xa2\xa2\x9b\xf5\x20\xfd\xa5\x90\xa2\xf7\x90\x20\xf9\x90\xa4");
-			fontManagement_arabic_convertStringToPaxPS(buffer, -1, 1);
+			strcpy(buffer, TR_CP1256("راه اندازی مجدد", "Restarting"));
 			screen_showStringOnCenter(2, buffer);
 			pal_timer_delay_ms(5000u);
 			Reboot();
@@ -98,7 +96,7 @@ void wl_Disconnect(void) {
 
 int wl_Connect(void) {
 	int gifNo = 0;
-	gifNo = showMessageBox(IDS_COM_CONNECTING_DATA1, IDS_COM_CONNECTING_DATA2, MB_WAITING, BOTTOM, NULL);
+	gifNo = showMessageBox(TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"), MB_WAITING, BOTTOM, NULL);
 
 	wl_Disconnect();
 
@@ -155,7 +153,7 @@ error:
 	{
 		LOG_MARK(LOG_MOD_GPRS);
 		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI || terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-			showMessageBox(IDS_MENU2_CAN_NOT_CONNECT, 0, MB_ERROR, TOP, NULL);
+			showMessageBox(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_ERROR, TOP, NULL);
 			{
 				char ch;
 				Timer ts;
@@ -202,7 +200,7 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 	
 		//----------------------------------------------------------
 		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_SEND_DATA1, IDS_COM_SEND_DATA2);
+			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
 		if ((ret = ssl_Send((char*)sendingBuffer, iso8583Message.currentPosition + 2)) < 0) {
 			transaction->communicationError = COMM_ERR_SENDINGFAILED;
@@ -218,7 +216,7 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 
 		//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<============================================
 		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_RECEIVING_DATA1, IDS_COM_RECEIVING_DATA2);
+			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
 		}
 
 		//if (0 > (ret = ssl_Recv((char*)bBuffRes, 512))) {
@@ -233,7 +231,7 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 	else {
 		//---------------------------------------------------------------
 		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_SEND_DATA1, IDS_COM_SEND_DATA2);
+			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
 		if (NetSend(_netSock, (char*)sendingBuffer, iso8583Message.currentPosition + 2, 0) < 0) {
 
@@ -250,7 +248,7 @@ int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
 		transaction_saveInLastTransactionFile(transaction);
 		//---------------------------------------------------------------
 		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, IDS_COM_RECEIVING_DATA1, IDS_COM_RECEIVING_DATA2);
+			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
 		}
 
 		//if (0 > NetRecv(_netSock, (char*)bBuffRes, 512, 0)) {

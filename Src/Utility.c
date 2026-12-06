@@ -318,7 +318,13 @@ int	dmgShowImage(unsigned char* i_pbyImageData, unsigned long i_dwImageWidth, un
 	return SUCCESSFULL;
 }
 
-int showMessageBox(int i_Title, int i_Message, unsigned char i_byMessageType, IconPosition icon_position, int nDlgType) {
+int showMessageBox(const char* szTitle, const char* szMessage, unsigned char i_byMessageType, IconPosition icon_position, int nDlgType) {
+	char cpTitle[96] = { 0 };
+	char cpMessage[96] = { 0 };
+	const char *pTitleCp = "";
+	const char *pMsgCp = NULL;
+	if (szTitle && szTitle[0] != '\0') { fontManagement_utf8ToPaxPS(szTitle, cpTitle, sizeof(cpTitle)); pTitleCp = cpTitle; }
+	if (szMessage && szMessage[0] != '\0') { fontManagement_utf8ToPaxPS(szMessage, cpMessage, sizeof(cpMessage)); pMsgCp = cpMessage; }
 	int nWidth = 0;
 	int nHeight = 0;
 
@@ -330,37 +336,37 @@ int showMessageBox(int i_Title, int i_Message, unsigned char i_byMessageType, Ic
 	if (icon_position == TOP) {
 		switch (screen_isColor()) {
 		case true:
-			screen_showStringOnCenter(3, stringsResource_getStringContent(i_Title));
-			if (i_Message != 0) {
-				screen_showStringOnCenter(4, stringsResource_getStringContent(i_Message));
+			screen_showStringOnCenter(3, (char*)pTitleCp);
+			if (pMsgCp != NULL) {
+				screen_showStringOnCenter(4, (char*)pMsgCp);
 			}
 			break;
 		case false:
 			////TODO: This below line added by Moslehi======================================
-			//screen_showStringOnCenter(2, stringsResource_getStringContent(i_Title));
-			screen_showStringOnCenter(1, stringsResource_getStringContent(i_Title));
+			//screen_showStringOnCenter(2, (char*)pTitleCp);
+			screen_showStringOnCenter(1, (char*)pTitleCp);
 			////============================================================================
-			if (i_Message != 0) {
-				screen_showStringOnCenter(2, stringsResource_getStringContent(i_Message));
+			if (pMsgCp != NULL) {
+				screen_showStringOnCenter(2, (char*)pMsgCp);
 			}
 			break;
 		}
 	}
 	else if (icon_position == BOTTOM) {
-		screen_showStringOnCenter(0, stringsResource_getStringContent(i_Title));
-		if (i_Message != 0) {
-			screen_showStringOnCenter(1, stringsResource_getStringContent(i_Message));
+		screen_showStringOnCenter(0, (char*)pTitleCp);
+		if (pMsgCp != NULL) {
+			screen_showStringOnCenter(1, (char*)pMsgCp);
 		}
 	}
 	else if (icon_position == UNKHOWN) {
-		showMessaegeCaption(stringsResource_getStringContent(i_Title));
-		if (i_Message != 0) {
+		showMessaegeCaption((char*)pTitleCp);
+		if (pMsgCp != NULL) {
 			switch (screen_isColor()) {
 			case true:
-				screen_showStringOnCenter(2, stringsResource_getStringContent(i_Message));
+				screen_showStringOnCenter(2, (char*)pMsgCp);
 				break;
 			case false:
-				screen_showStringOnCenter(1, stringsResource_getStringContent(i_Message));
+				screen_showStringOnCenter(1, (char*)pMsgCp);
 				break;
 			}
 		}
@@ -372,7 +378,7 @@ int showMessageBox(int i_Title, int i_Message, unsigned char i_byMessageType, Ic
 			bmp_DrawIconImage("ok.jpg", 0);
 			break;
 		case false:
-			screen_showStringOnCenter(1, stringsResource_getStringContent(i_Title));
+			screen_showStringOnCenter(1, (char*)pTitleCp);
 			dmgShowImage(sSuccess, (nWidth / 2) - 14, nHeight, 55, 4);
 			break;
 		}
@@ -384,7 +390,7 @@ int showMessageBox(int i_Title, int i_Message, unsigned char i_byMessageType, Ic
 			bmp_DrawIconImage("icon_tran_ok.jpg", 0);
 			break;
 		case false:
-			screen_showStringOnCenter(1, stringsResource_getStringContent(i_Title));
+			screen_showStringOnCenter(1, (char*)pTitleCp);
 			dmgShowImage(sSuccess, (nWidth / 2) - 14, nHeight, 55, 4);
 			break;
 		}
@@ -407,7 +413,7 @@ int showMessageBox(int i_Title, int i_Message, unsigned char i_byMessageType, Ic
 			break;
 		case false:
 			screen_arabicFont_setReverseMode(1, 1);
-			screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_WARRNING));
+			screen_showStringOnCenter(0, TR_CP1256("توجه", "Warning"));
 			dmgShowImage(Cancle_Image, 0, 0, 0, 0);
 			screen_arabicFont_setReverseMode(0, 0);
 			break;
@@ -421,7 +427,7 @@ int showMessageBox(int i_Title, int i_Message, unsigned char i_byMessageType, Ic
 			break;
 		case false:
 			screen_arabicFont_setReverseMode(1, 1);
-			screen_showStringOnCenter(0, stringsResource_getStringContent(IDS_WARRNING));
+			screen_showStringOnCenter(0, TR_CP1256("توجه", "Warning"));
 			dmgShowImage(Cancle_Image, 0, 0, 0, 0);
 			screen_arabicFont_setReverseMode(0, 0);
 			break;
@@ -804,7 +810,7 @@ void convertUtf8ToIranSystemEncoding(unsigned char* inputUtf8String, unsigned ch
 			else
 				iranSystemStringTemporary[counterOfIranSystemStringTemporary - 1] = 0xF1;
 			/*}
-			else{//��
+			else{//لا
 				_IranSysTemp[_IranSysCounter - 1] = 0xF2 ;
 				stridx += 2 ;
 

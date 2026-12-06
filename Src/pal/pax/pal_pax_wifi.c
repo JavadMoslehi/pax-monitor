@@ -357,7 +357,7 @@ int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig,
 
     wifi_closeWifiModule();
     if (wifi_openWifiModule() != 0) {
-        showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        showMessageBox(TR("توجه", "Warning"), TR("کاربری", "Connection WiFi Not Found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
         wifi_closeWifiModule();
         return FAIL;
     }
@@ -365,11 +365,11 @@ int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig,
     if (firstTimeFlag == true) {
         int apCount;
         screen_clear();
-        gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTION_WIFI_SEARCH, 0, BOTTOM, 0);
+        gifNo = showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("وای فای", "Connection WiFi Search"), 0, BOTTOM, 0);
         apCount = wifi_scan(apList, 32);
         display_gif_stop(gifNo);
         if (apCount <= 0) {
-            showMessageBox(IDS_WARRNING, IDS_MENU2_CONNECTION_WIFI_NOT_FOUND, MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+            showMessageBox(TR("توجه", "Warning"), TR("کاربری", "Connection WiFi Not Found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
             wifi_closeWifiModule();
             return FAIL;
         }
@@ -386,7 +386,7 @@ int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig,
                 return FAIL;
             }
             screen_clear();
-            gifNo = showMessageBox(IDS_PLEASE_WAIT, IDS_MENU2_CONNECTING_WIFI, 0, BOTTOM, 0);
+            gifNo = showMessageBox(TR("در حال بارگذاری ...", "Please Wait"), TR("رمز وای فای :", "Connecting WiFi"), 0, BOTTOM, 0);
         }
     } else if (thisWifiConnectionConfig) {
         strncpy(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
@@ -399,7 +399,7 @@ int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig,
     if (ret != 0) {
         LOG_ERR(LOG_MOD_WIFI, "WifiConnect failed: ret=%d ssid='%s'", ret, apList[selectedIdx].Ssid);
         display_gif_stop(gifNo);
-        showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        showMessageBox(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
         wifi_closeWifiModule();
         return FAIL;
     }
@@ -409,7 +409,7 @@ int wifi_searchNetwork(WifiConnectionConfig *thisWifiConnectionConfig,
     display_gif_stop(gifNo);
     if (ret < 0) {
         screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-        showMessageBox(IDS_MENU2_CAN_NOT_CONNECT_WIFI, 0, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        showMessageBox(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
         wifi_closeWifiModule();
         return FAIL;
     }

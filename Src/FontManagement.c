@@ -55,3 +55,18 @@ void fontManagement_arabic_cleanUp(void) {
 void fontManagement_arabic_changeD210Font(void) {
     font_toggle_display_density();
 }
+
+unsigned int fontManagement_paxPsToUtf8(const char *cp1256, char *outUtf8, unsigned int outCap) {
+    return (unsigned int)font_pax_ps_to_utf8(cp1256, outUtf8, (uint32_t)outCap);
+}
+
+char *fontManagement_utf8ToPaxPSRing(const char *utf8) {
+    static char s_ring[8][128];
+    static unsigned int s_slot = 0u;
+    char *buf = s_ring[s_slot & 7u];
+    s_slot = (s_slot + 1u) & 7u;
+    buf[0] = '\0';
+    if (!utf8 || utf8[0] == '\0') return buf;
+    font_utf8_to_pax_ps(utf8, buf, (uint32_t)sizeof(s_ring[0]));
+    return buf;
+}

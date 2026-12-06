@@ -2,6 +2,7 @@
 #define _FONT_MANAGEMENT_H_
 
 #include "Font.h"
+#include "Language.h"
 
 #define FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT      FONT_SIZE_08
 #define FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT      FONT_SIZE_12
@@ -44,6 +45,12 @@ char          fontManagement_arabic_convertCharacterToPaxPS(char c);
 void          fontManagement_arabic_convertStringToAscii(char *szText, int nLen, int bRev);
 void          fontManagement_arabic_convertStringToPaxPS(char *szText, int nLen, int bRev);
 unsigned int  fontManagement_utf8ToPaxPS(const char *utf8, char *outCp1256, unsigned int outCap);
+unsigned int  fontManagement_paxPsToUtf8(const char *cp1256, char *outUtf8, unsigned int outCap);
+char         *fontManagement_utf8ToPaxPSRing(const char *utf8);
+
+#ifndef TR_CP1256
+#  define TR_CP1256(fa_str_, en_str_) fontManagement_utf8ToPaxPSRing(TR((fa_str_), (en_str_)))
+#endif
 void          fontManagement_arabic_selectFont(int bScr, int nNewIndex);
 int           fontManagement_arabic_initialize(void);
 void          fontManagement_arabic_cleanUp(void);
