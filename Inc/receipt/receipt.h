@@ -1,4 +1,4 @@
-﻿
+
 /*
  * Reciept.h -- Layered Receipt & Printing Architecture
  * 

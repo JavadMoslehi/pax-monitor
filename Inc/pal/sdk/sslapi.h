@@ -1,4 +1,4 @@
-﻿/*
+/*
  *  SSL API 
  *  Author: jhsun
  *  Date: 2007-6-20

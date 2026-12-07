@@ -1,4 +1,4 @@
-﻿#include "pal/sdk/Font.h"
+#include "pal/sdk/Font.h"
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"

@@ -1,4 +1,4 @@
-﻿#ifndef HPS_LANGUAGE_H
+#ifndef HPS_LANGUAGE_H
 #define HPS_LANGUAGE_H
 
 /*

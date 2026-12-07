@@ -1,4 +1,4 @@
-﻿#include "pal/sdk/UI.h"
+#include "pal/sdk/UI.h"
 #include "pal/pal_system.h"
 #include "pal/pal_timer.h"
 

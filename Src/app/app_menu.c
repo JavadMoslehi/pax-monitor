@@ -1,4 +1,4 @@
-﻿
+
 #include "app/menu.h"
 #include "pal/pal_system.h"
 #include "hps/container/hps_containers.h"

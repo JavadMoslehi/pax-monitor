@@ -1,4 +1,4 @@
-﻿#include "config/terminal_config.h"
+#include "config/terminal_config.h"
 #include "pal/pal_system.h"
 //=========================================================================================================================
 #include "app/primitive_types.h"

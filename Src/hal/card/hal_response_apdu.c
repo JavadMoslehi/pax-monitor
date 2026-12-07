@@ -1,4 +1,4 @@
-﻿#include "hal/card/hal_response_apdu.h"
+#include "hal/card/hal_response_apdu.h"
 //============================================================================================================
 #include "pal/pal_serial.h"
 #include "hps/memory/hps_mempool.h"

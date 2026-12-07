@@ -1,4 +1,4 @@
-﻿#include "app/transaction.h"
+#include "app/transaction.h"
 #include "pal/pal_system.h"
 #include "hps/memory/hps_memory.h"
 

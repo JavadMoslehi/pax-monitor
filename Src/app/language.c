@@ -1,4 +1,4 @@
-﻿#include "app/language.h"
+#include "app/language.h"
 
 typedef struct {
     const char *code;

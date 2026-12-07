@@ -1,4 +1,4 @@
-﻿#include "protocol/tms.h"
+#include "protocol/tms.h"
 #include "pal/pal_system.h"
 
 

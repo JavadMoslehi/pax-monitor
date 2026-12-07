@@ -1,4 +1,4 @@
-﻿#ifndef _DATE_TIME_H
+#ifndef _DATE_TIME_H
 #define _DATE_TIME_H
 
 /*

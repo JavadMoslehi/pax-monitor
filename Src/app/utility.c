@@ -1,4 +1,4 @@
-﻿#include "app/utility.h"
+#include "app/utility.h"
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"

@@ -1,4 +1,4 @@
-﻿#include "hal/card/hal_magcard_reader.h"
+#include "hal/card/hal_magcard_reader.h"
 #include "pal/pal_magcard.h"
 
 

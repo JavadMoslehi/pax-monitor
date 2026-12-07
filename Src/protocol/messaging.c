@@ -1,4 +1,4 @@
-﻿#include "protocol/messaging.h"
+#include "protocol/messaging.h"
 #include "hal/hal_net.h"
 #include "app/language.h"
 #include <stddef.h>

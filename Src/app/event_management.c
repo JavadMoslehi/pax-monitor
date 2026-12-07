@@ -1,4 +1,4 @@
-﻿unsigned long m_h_main_handle = 0;
+unsigned long m_h_main_handle = 0;
 #include "app/event_management.h"
 #include "pal/pal_system.h"
 //=============================================================================================================================================
