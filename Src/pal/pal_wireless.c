@@ -42,9 +42,9 @@
 
 int _netSock = -1;
 
-int wl_Init(const char* sSIMPIN) {
+int wl_init(const char* sSIMPIN) {
 	int ret;
-	g_simCard = true;
+	g_sim_card = true;
 
 	WlPppLogout();
 	WlSelSim(0);
@@ -59,8 +59,8 @@ int wl_Init(const char* sSIMPIN) {
 		}
 		else if (ret == -209) {
 			LOG_ERR(LOG_MOD_GPRS, "No SIM card detected (ret=-209) -> g_simCard=false");
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("سیمکارت دوم", "Error No SIM Card"), TR("سیمکارت وجود ندارد", "Error No SIM Card"), TR("سیمکارت را وارد کنید یا", "Error No SIM Card"));
-			g_simCard = false;
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("سیمکارت دوم", "Error No SIM Card"), TR("سیمکارت وجود ندارد", "Error No SIM Card"), TR("سیمکارت را وارد کنید یا", "Error No SIM Card"));
+			g_sim_card = false;
 			return -1;
 		}
 		else {
@@ -83,11 +83,11 @@ int wl_Init(const char* sSIMPIN) {
 #include "pal/pal_font.h"
 #include "app/language.h"
 
-bool wl_Check(void) {
+bool wl_check(void) {
 	int ret;
 
 	while (1 == (ret = WlPppCheck())) {
-		timer_createDelay(100);
+		timer_create_delay(100);
 	}
 
 	if (ret < 0) {
@@ -95,28 +95,28 @@ bool wl_Check(void) {
 			char buffer[64];
 			screen_clear();
 			strcpy(buffer, TR_CP1256("آنتن پیدا نشد", "No Signal"));
-			screen_showStringOnCenter(0, buffer);
+			screen_show_string_on_center(0, buffer);
 			strcpy(buffer, TR_CP1256("راه اندازی مجدد", "Restarting"));
-			screen_showStringOnCenter(2, buffer);
+			screen_show_string_on_center(2, buffer);
 			pal_timer_delay_ms(5000u);
 			Reboot();
 		}
-		return (wl_Init("") == 0);
+		return (wl_init("") == 0);
 	}
 	return true;
 }
 
-void wl_Disconnect(void) {
+void wl_disconnect(void) {
 
 
-	if (terminalConfig_getSslStatus()) {
+	if (terminal_config_get_ssl_status()) {
 		//set timeout for ssl connect speed
-		if (m_ForceDisconnect) {
+		if (m_force_disconnect) {
 			ssl_disconnect();
-			m_ForceDisconnect = false;
+			m_force_disconnect = false;
 		}
 		else {
-			if (timer_isTimedOut(&sslDisconnectTimer)) {
+			if (timer_is_timed_out(&sslDisconnectTimer)) {
 				ssl_disconnect();
 				timer_start(&sslDisconnectTimer);
 			}
@@ -129,35 +129,35 @@ void wl_Disconnect(void) {
 	}
 }
 
-int wl_Connect(void) {
-	int gifNo = 0;
-	gifNo = showMessageBox(TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"), MB_WAITING, BOTTOM, NULL);
+int wl_connect(void) {
+	int gif_no = 0;
+	gif_no = show_message_box(TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"), MB_WAITING, BOTTOM, NULL);
 
-	wl_Disconnect();
+	wl_disconnect();
 
-	switch (terminalConfig_getConnectionType()) {
+	switch (terminal_config_get_connection_type()) {
 	case CONNECTION_TYPE_WIFI: {
-		char wIp[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
-		int rRoute = RouteSetDefault(WIFI_ROUTE_NUM);
-		int rDev = NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
-		if ((rDev != 0 || wIp[0] == '\0' || strcmp(wIp, "0.0.0.0") == 0) &&
-		    terminalConfig.netSetting.wifi.dhcpFlag == DHCP_IP) {
+		char w_ip[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
+		int r_route = RouteSetDefault(WIFI_ROUTE_NUM);
+		int r_dev = NetDevGet(WIFI_ROUTE_NUM, w_ip, wMask, wGw, wDns);
+		if ((r_dev != 0 || w_ip[0] == '\0' || strcmp(w_ip, "0.0.0.0") == 0) &&
+		    terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) {
 			int t = 0;
 			DhcpStart();
 			while (t++ < 20) {
-				timer_createDelay(150);
-				memset(wIp, 0, sizeof(wIp));
-				rDev = NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
-				if (rDev == 0 && wIp[0] != '\0' && strcmp(wIp, "0.0.0.0") != 0) {
+				timer_create_delay(150);
+				memset(w_ip, 0, sizeof(w_ip));
+				r_dev = NetDevGet(WIFI_ROUTE_NUM, w_ip, wMask, wGw, wDns);
+				if (r_dev == 0 && w_ip[0] != '\0' && strcmp(w_ip, "0.0.0.0") != 0) {
 					break;
 				}
 			}
 		}
 		LOG_INFO(LOG_MOD_WIFI, "wl_Connect WiFi: route=%d dev=%d ip=%s gw=%s",
-		         rRoute, rDev, wIp, wGw);
-		if (rDev != 0 || wIp[0] == '\0' || strcmp(wIp, "0.0.0.0") == 0) {
+		         r_route, r_dev, w_ip, wGw);
+		if (r_dev != 0 || w_ip[0] == '\0' || strcmp(w_ip, "0.0.0.0") == 0) {
 			LOG_ERR(LOG_MOD_WIFI, "wl_Connect aborted: WiFi has no valid IP");
-			display_gif_stop(gifNo);
+			display_gif_stop(gif_no);
 			goto error;
 		}
 		break;
@@ -172,147 +172,147 @@ int wl_Connect(void) {
 	}
 	//==================================================================================================
 	{
-		const char* dstIp = _netConnect2Management ? m_managementCenter.transactionIp : terminalConfig.netSetting.gprs.hostIP;
-		unsigned short dstPort = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transactionPort) : terminalConfig.netSetting.gprs.hostPort;
-		NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
-		if (net_connectEndpoint(dstIp, dstPort, proto, false, false) != 0) {
-			display_gif_stop(gifNo);
+		const char* dst_ip = _netConnect2Management ? m_managementCenter.transaction_ip : terminalConfig.netSetting.gprs.host_ip;
+		unsigned short dst_port = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transaction_port) : terminalConfig.netSetting.gprs.host_port;
+		net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
+		if (net_connect_endpoint(dst_ip, dst_port, proto, false, false) != 0) {
+			display_gif_stop(gif_no);
 			goto error;
 		}
 	}
 	LOG_MARK(LOG_MOD_GPRS);
-	display_gif_stop(gifNo);
+	display_gif_stop(gif_no);
 	return 0;
 
 error:
 	{
 		LOG_MARK(LOG_MOD_GPRS);
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI || terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-			showMessageBox(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_ERROR, TOP, NULL);
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI || terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+			show_message_box(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_ERROR, TOP, NULL);
 			{
 				char ch;
 				Timer ts;
 				LOG_MARK(LOG_MOD_GPRS);
-				timer_setTimerNumber(&ts, 0);
-				timer_setTimeOut(&ts, 10 SECONDS);
+				timer_set_timer_number(&ts, 0);
+				timer_set_time_out(&ts, 10 SECONDS);
 				timer_start(&ts);
-				while (!(ch = keyboard_getKey())) {
-					if (timer_isTimedOut(&ts))
+				while (!(ch = keyboard_get_key())) {
+					if (timer_is_timed_out(&ts))
 						break;
-					timer_createDelay(100);
+					timer_create_delay(100);
 					continue;
 				}
 				timer_start(&ts);
 			}
 		}
 		LOG_MARK(LOG_MOD_GPRS);
-		display_gif_stop(gifNo);
+		display_gif_stop(gif_no);
 		return -1;
 	}
 }
 
-int wl_SendTransaction(Transaction* transaction, int flag_ShowTitle) {
-	Iso8583Message iso8583Message = { 0 };
-	unsigned char sendingBuffer[1024] = { 0 };
-	unsigned char recievingBuffer[1024] = { 0 };
+int wl_send_transaction(Transaction* transaction, int flag_show_title) {
+	iso8583_message iso8583Message = { 0 };
+	unsigned char sending_buffer[1024] = { 0 };
+	unsigned char recieving_buffer[1024] = { 0 };
 	int ret = 0;
 
-	memset(recievingBuffer, 0, sizeof(recievingBuffer));
-	memset(sendingBuffer, 0, sizeof(sendingBuffer));
+	memset(recieving_buffer, 0, sizeof(recieving_buffer));
+	memset(sending_buffer, 0, sizeof(sending_buffer));
 
 	////iso8583Message_initialize(&b, bBuff + 2, 512);
-	iso8583Message_initialize(&iso8583Message, sendingBuffer + 2, sizeof(sendingBuffer) - 2);
+	iso8583_message_initialize(&iso8583Message, sending_buffer + 2, sizeof(sending_buffer) - 2);
 
-	if ((ret = iso8583Message_packMessage(&iso8583Message, transaction)) < 0) {
+	if ((ret = iso8583_message_pack_message(&iso8583Message, transaction)) < 0) {
 		return false;
 	}
 
-	sendingBuffer[0] = ((char *)&iso8583Message.currentPosition)[1];
-	sendingBuffer[1] = ((char *)&iso8583Message.currentPosition)[0];
+	sending_buffer[0] = ((char *)&iso8583Message.current_position)[1];
+	sending_buffer[1] = ((char *)&iso8583Message.current_position)[0];
 	
 
-	if (terminalConfig_getSslStatus() == true) {
+	if (terminal_config_get_ssl_status() == true) {
 	
 		//----------------------------------------------------------
-		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+		if (flag_show_title) {
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
-		if ((ret = ssl_Send((char*)sendingBuffer, iso8583Message.currentPosition + 2)) < 0) {
-			transaction->communicationError = COMM_ERR_SENDINGFAILED;
-			switch (transaction->cIsoMsgType) {
+		if ((ret = ssl_send((char*)sending_buffer, iso8583Message.current_position + 2)) < 0) {
+			transaction->communication_error = COMM_ERR_SENDINGFAILED;
+			switch (transaction->c_iso_msg_type) {
 }
 
 			return false;
 		}
-		transaction->communicationError = COMM_ERR_RECEIVEERROR;
-		switch (transaction->cIsoMsgType) {
+		transaction->communication_error = COMM_ERR_RECEIVEERROR;
+		switch (transaction->c_iso_msg_type) {
 }
-		transaction_saveInLastTransactionFile(transaction);
+		transaction_save_in_last_transaction_file(transaction);
 
 		//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<============================================
-		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+		if (flag_show_title) {
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
 		}
 
 		//if (0 > (ret = ssl_Recv((char*)bBuffRes, 512))) {
-		if ((ret = ssl_Recv((char*)recievingBuffer, 1024)) < 0) {
+		if ((ret = ssl_recv((char*)recieving_buffer, 1024)) < 0) {
 
 			/*DEBUG("rec.....fail");
 			DEBUGDWORD(ret);*/
-			transaction->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
+			transaction->communication_error = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 			return false;
 		}
 	} 
 	else {
 		//---------------------------------------------------------------
-		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+		if (flag_show_title) {
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
-		if (NetSend(_netSock, (char*)sendingBuffer, iso8583Message.currentPosition + 2, 0) < 0) {
+		if (NetSend(_netSock, (char*)sending_buffer, iso8583Message.current_position + 2, 0) < 0) {
 
-			transaction->communicationError = COMM_ERR_SENDINGFAILED;
+			transaction->communication_error = COMM_ERR_SENDINGFAILED;
 			
-			switch (transaction->cIsoMsgType) {
+			switch (transaction->c_iso_msg_type) {
 }
 
 			return false;
 		}
-		transaction->communicationError = COMM_ERR_RECEIVEERROR;
-		switch (transaction->cIsoMsgType) {
+		transaction->communication_error = COMM_ERR_RECEIVEERROR;
+		switch (transaction->c_iso_msg_type) {
 }
-		transaction_saveInLastTransactionFile(transaction);
+		transaction_save_in_last_transaction_file(transaction);
 		//---------------------------------------------------------------
-		if (flag_ShowTitle) {
-			uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+		if (flag_show_title) {
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
 		}
 
 		//if (0 > NetRecv(_netSock, (char*)bBuffRes, 512, 0)) {
-		if ((ret = net_recvFramedTcp(_netSock, recievingBuffer, sizeof(recievingBuffer))) < 0) {
-			transaction->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
+		if ((ret = net_recv_framed_tcp(_netSock, recieving_buffer, sizeof(recieving_buffer))) < 0) {
+			transaction->communication_error = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
 			return false;
 		}
 	}
 
 
-	transaction->communicationError = 0;
+	transaction->communication_error = 0;
 	
-	iso8583Message_reset(&iso8583Message);
-	((char*)&iso8583Message.currentPosition)[1] = recievingBuffer[0];
-	((char*)&iso8583Message.currentPosition)[0] = recievingBuffer[1];
+	iso8583_message_reset(&iso8583Message);
+	((char*)&iso8583Message.current_position)[1] = recieving_buffer[0];
+	((char*)&iso8583Message.current_position)[0] = recieving_buffer[1];
 
-	if (iso8583Message.currentPosition > 1000) {
-		transaction->communicationError = COMM_ERR_NOTIMPLEMENTED;
+	if (iso8583Message.current_position > 1000) {
+		transaction->communication_error = COMM_ERR_NOTIMPLEMENTED;
 		return false;
 	}
-	memcpy(iso8583Message.data, (recievingBuffer + 2), iso8583Message.currentPosition);
-	if (0 > (ret = iso8583Message_unpackMessage(iso8583Message.data, iso8583Message.currentPosition, transaction))) {
+	memcpy(iso8583Message.data, (recieving_buffer + 2), iso8583Message.current_position);
+	if (0 > (ret = iso8583_message_unpack_message(iso8583Message.data, iso8583Message.current_position, transaction))) {
 		return false;
 	}
 	return true;
 }
 
-void wl_Cleanup(void) {
-	wl_Disconnect();
+void wl_cleanup(void) {
+	wl_disconnect();
 	WlPppLogout();
 }
 

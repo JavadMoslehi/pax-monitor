@@ -163,20 +163,20 @@ typedef enum {
 extern "C" {
 #endif
 
-unsigned int rgbColor_getRGB(unsigned char redValue, unsigned char greenValue, unsigned char blueValue);
-unsigned int rgbColor_getORGB(unsigned char opacityValue, unsigned char redValue, unsigned char greenValue, unsigned char blueValue);
+unsigned int rgb_color_get_rgb(unsigned char red_value, unsigned char green_value, unsigned char blue_value);
+unsigned int rgb_color_get_orgb(unsigned char opacity_value, unsigned char red_value, unsigned char green_value, unsigned char blue_value);
 /* ================================================================================================================================= */
-unsigned int rgbColor_getColor(unsigned char opacityValue, unsigned int inputRgbColor);
+unsigned int rgb_color_get_color(unsigned char opacity_value, unsigned int input_rgb_color);
 /* ================================================================================================================================= */
-int rgbColor_setOpacity(unsigned int* thisRgbColor, unsigned char opacityValue);
-int rgbColor_setRed(unsigned int* thisRgbColor, unsigned char redValue);
-int rgbColor_setGreen(unsigned int* thisRgbColor, unsigned char greenValue);
-int rgbColor_setBlue(unsigned int* thisRgbColor, unsigned char blueValue);
+int rgb_color_set_opacity(unsigned int* thisRgbColor, unsigned char opacity_value);
+int rgb_color_set_red(unsigned int* thisRgbColor, unsigned char red_value);
+int rgb_color_set_green(unsigned int* thisRgbColor, unsigned char green_value);
+int rgb_color_set_blue(unsigned int* thisRgbColor, unsigned char blue_value);
 /* ================================================================================================================================= */
-int rgbColor_getOpacity(unsigned int* thisRgbColor, unsigned char* outputOpacity);
-int rgbColor_getRed(unsigned int* thisRgbColor, unsigned char* outputRed);
-int rgbColor_getGreen(unsigned int* thisRgbColor, unsigned char* outputGreen);
-int rgbColor_getBlue(unsigned int* thisRgbColor, unsigned char* outputBlue);
+int rgb_color_get_opacity(unsigned int* thisRgbColor, unsigned char* outputOpacity);
+int rgb_color_get_red(unsigned int* thisRgbColor, unsigned char* outputRed);
+int rgb_color_get_green(unsigned int* thisRgbColor, unsigned char* outputGreen);
+int rgb_color_get_blue(unsigned int* thisRgbColor, unsigned char* outputBlue);
 /* ================================================================================================================================= */
 
 /* ================================================================================================================================= */

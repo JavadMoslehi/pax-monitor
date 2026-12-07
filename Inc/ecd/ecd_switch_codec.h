@@ -1,7 +1,7 @@
 #ifndef ECD_SWITCH_CODEC_H
 #define ECD_SWITCH_CODEC_H
 
-#include "iso8583/iso8583_engine.h"
+#include "hps/iso8583/iso8583_engine.h"
 #include "ecd/ecd_transaction_dto.h"
 
 #ifdef __cplusplus

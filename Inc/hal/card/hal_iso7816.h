@@ -9,16 +9,16 @@
 #define	ISO_7816_COMMAND_APDU_INSTRUCTION_GET_PROCESSING_OPTIONS				0xA8
 #define	ISO_7816_COMMAND_APDU_INSTRUCTION_GENERATE_APPLICATION_CRYPTOGRAM		0xAE
 //====================================================================================================================
-CommandApdu* iso7816_createCommandApduCase1(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2);
-CommandApdu* iso7816_createCommandApduCase2(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputEpilogueDataLength);
-CommandApdu* iso7816_createCommandApduCase3(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData);
-CommandApdu* iso7816_createCommandApduCase4(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData, unsigned short inputEpilogueDataLength);
-void iso7816_resetCommandApdu(CommandApdu* thisResponseApdu);
-void iso7816_resetResponseApdu(ResponseApdu* thisResponseApdu);
-char* iso7816_getDescriptionOfResponseApdu(ResponseApdu* thisResponseApdu, char* outputString);
-void iso7816_parseResponseApdu(ResponseApdu* inputResponseApdu, unsigned short* outputDataLength, unsigned char* outputData, unsigned char* outputSw1, unsigned char* outputSw2);
-bool iso7816_isOkResponseApdu(ResponseApdu* thisResponseApdu);
-void iso7816_debugApdu(CommandApdu *commandApdu, ResponseApdu * responseApdu);
+command_apdu* iso7816_create_command_apdu_case1(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2);
+command_apdu* iso7816_create_command_apdu_case2(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_epilogue_data_length);
+command_apdu* iso7816_create_command_apdu_case3(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData);
+command_apdu* iso7816_create_command_apdu_case4(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData, unsigned short input_epilogue_data_length);
+void iso7816_reset_command_apdu(command_apdu* thisResponseApdu);
+void iso7816_reset_response_apdu(response_apdu* thisResponseApdu);
+char* iso7816_get_description_of_response_apdu(response_apdu* thisResponseApdu, char* output_string);
+void iso7816_parse_response_apdu(response_apdu* inputResponseApdu, unsigned short* outputDataLength, unsigned char* output_data, unsigned char* outputSw1, unsigned char* outputSw2);
+bool iso7816_is_ok_response_apdu(response_apdu* thisResponseApdu);
+void iso7816_debug_apdu(command_apdu *commandApdu, response_apdu * responseApdu);
 //============================================================================================================
 #endif // _ISO7816_H
 

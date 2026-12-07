@@ -45,7 +45,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <NMakeIncludeSearchPath>$(ProjectDir)Inc;$(ProjectDir);C:\PaxPayPro2014\include;C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;C:\PaxPayPro2014\build\gcc410\include;C:\PaxPayPro2014\build\gcc410\arm-elf\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
   </PropertyGroup>
   <ItemGroup>
-    <ClCompile Include="Src\AppMain.c" />
+    <ClCompile Include="Src\app_main.c" />
     <ClCompile Include="Src\__head.c" />
     <ClCompile Include="Src\app\app_menu.c" />
     <ClCompile Include="Src\app\app_ui.c" />
@@ -81,6 +81,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\encoding\hps_bcd.c" />
     <ClCompile Include="Src\pal\pal_bitmap.c" />
     <ClCompile Include="Src\hps\container\hps_fixed_vec.c" />
+    <ClCompile Include="Src\hps\geometry\coordinate.c" />
     <ClCompile Include="Src\hps\string\hps_fixed_str.c" />
     <ClCompile Include="Src\hps\base\hps_policy.c" />
     <ClCompile Include="Src\hps\time\hps_datetime.c" />
@@ -99,7 +100,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\container\hash_map.c" />
     <ClCompile Include="Src\hps\container\hash_map_result.c" />
     <ClCompile Include="Src\hps\string\cstr.c" />
-    <ClCompile Include="Src\iso8583\iso8583_engine.c" />
+    <ClCompile Include="Src\hps\iso8583\iso8583_engine.c" />
     <ClCompile Include="Src\iso8583\iso_dto.c" />
     <ClCompile Include="Src\merchant\business_id.c" />
     <ClCompile Include="Src\pal\pal_display.c" />
@@ -129,7 +130,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\terminal\terminal_queue.c" />
     <ClCompile Include="Src\terminal\terminal_reports.c" />
     <ClCompile Include="Src\terminal\terminal_shifts.c" />
-    <ClCompile Include="Src\tlv\ber_tlv.c" />
+    <ClCompile Include="Src\tlv\ber_tlv_debug.c" />
+    <ClCompile Include="Src\hps\tlv\ber_tlv.c" />
     <ClCompile Include="Src\tx\transaction_record.c" />
   </ItemGroup>
   <ItemGroup>
@@ -186,6 +188,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hps\string\hps_fixed_str.h" />
     <ClInclude Include="Inc\hps\container\hps_fixed_vec.h" />
     <ClInclude Include="Inc\hps\geometry\coordinate.h" />
+    <ClInclude Include="Inc\hps\geometry\size.h" />
     <ClInclude Include="Inc\hps\log\hps_log.h" />
     <ClInclude Include="Inc\hps\memory\hps_mempool.h" />
     <ClInclude Include="Inc\hps\memory\hps_memory.h" />
@@ -232,8 +235,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hps\enum\traits.h" />
     <ClInclude Include="Inc\hps\string\ascii.h" />
     <ClInclude Include="Inc\hps\string\cstr.h" />
-    <ClInclude Include="Inc\iso8583\iso8583_engine.h" />
-    <ClInclude Include="Inc\iso8583\iso8583_types.h" />
+    <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h" />
+    <ClInclude Include="Inc\hps\iso8583\iso8583_types.h" />
     <ClInclude Include="Inc\iso8583\iso_dto.h" />
     <ClInclude Include="Inc\merchant\business_id.h" />
     <ClInclude Include="Inc\merchant\merchant.h" />
@@ -279,6 +282,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\protocol\tms_comm_params.h" />
     <ClInclude Include="Inc\receipt\printer.h" />
     <ClInclude Include="Inc\receipt\receipt.h" />
+    <ClInclude Include="Inc\hps\tlv\ber_tlv.h" />
     <ClInclude Include="Inc\tlv\ber_tlv.h" />
     <ClInclude Include="Inc\tx\transaction_record.h" />
     <ClInclude Include="Src\hps\cache\cache_internal.h" />
@@ -286,7 +290,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
   <ItemGroup>
     <None Include="makefile" />
     <None Include="Inc\hps\README.md" />
-    <None Include="Inc\hps\memory\detail\hps_memory_bytes.inc" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

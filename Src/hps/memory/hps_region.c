@@ -37,7 +37,7 @@ static hps_status check_region(const void *handle, size_t handle_size,
     return HPS_OK;
 }
 
-static void write_block(HpsPool *pool, size_t offset, size_t span, size_t requested)
+static void write_block(hps_pool_t *pool, size_t offset, size_t span, size_t requested)
 {
     pool_block block;
     block.span = span;
@@ -45,7 +45,7 @@ static void write_block(HpsPool *pool, size_t offset, size_t span, size_t reques
     hps_memcpy(pool->buffer + offset, &block, sizeof(block));
 }
 
-static bool read_block(const HpsPool *pool, size_t offset, pool_block *block)
+static bool read_block(const hps_pool_t *pool, size_t offset, pool_block *block)
 {
     size_t remaining = pool->capacity - offset;
     if (remaining < MIN_SPAN) return false;
@@ -56,7 +56,7 @@ static bool read_block(const HpsPool *pool, size_t offset, pool_block *block)
 }
 
 /* capacity is a multiple of the alignment. This precheck bounds both additions. */
-static size_t required_span(const HpsPool *pool, size_t size)
+static size_t required_span(const hps_pool_t *pool, size_t size)
 {
     if (!pool || !pool->buffer || pool->capacity < MIN_SPAN ||
         size == 0u || size > pool->capacity - HEADER_BYTES)
@@ -64,7 +64,7 @@ static size_t required_span(const HpsPool *pool, size_t size)
     return HEADER_BYTES + ((size - 1u) / HPS_POOL_ALIGNMENT + 1u) * HPS_POOL_ALIGNMENT;
 }
 
-hps_status hps_pool_init(HpsPool *pool, void *buffer, size_t capacity)
+hps_status hps_pool_init(hps_pool_t *pool, void *buffer, size_t capacity)
 {
     size_t padding;
     hps_status status = check_region(pool, sizeof(*pool), buffer, capacity);
@@ -81,7 +81,7 @@ hps_status hps_pool_init(HpsPool *pool, void *buffer, size_t capacity)
     return HPS_OK;
 }
 
-static void reserve_block(HpsPool *pool, size_t offset, size_t available,
+static void reserve_block(hps_pool_t *pool, size_t offset, size_t available,
                           size_t required, size_t requested)
 {
     size_t tail = available - required;
@@ -92,7 +92,7 @@ static void reserve_block(HpsPool *pool, size_t offset, size_t available,
     write_block(pool, offset, available, requested);
 }
 
-void *hps_pool_malloc(HpsPool *pool, size_t size)
+void *hps_pool_malloc(hps_pool_t *pool, size_t size)
 {
     pool_block block;
     size_t offset;
@@ -108,7 +108,7 @@ void *hps_pool_malloc(HpsPool *pool, size_t size)
     return NULL;
 }
 
-void *hps_pool_calloc(HpsPool *pool, size_t count, size_t size)
+void *hps_pool_calloc(hps_pool_t *pool, size_t count, size_t size)
 {
     void *p;
     size_t total;
@@ -121,7 +121,7 @@ void *hps_pool_calloc(HpsPool *pool, size_t count, size_t size)
 
 /* Only a live block's exact payload address is accepted, even when caller data
  * happens to resemble an allocation header. capacity marks a missing predecessor. */
-static hps_status locate(const HpsPool *pool, const void *ptr, size_t *offset,
+static hps_status locate(const hps_pool_t *pool, const void *ptr, size_t *offset,
                          size_t *previous, pool_block *block)
 {
     *previous = pool->capacity;
@@ -134,7 +134,7 @@ static hps_status locate(const HpsPool *pool, const void *ptr, size_t *offset,
     return HPS_ERR_INVALID_ARG;
 }
 
-static bool include_free_successor(const HpsPool *pool, size_t offset, size_t *span)
+static bool include_free_successor(const hps_pool_t *pool, size_t offset, size_t *span)
 {
     size_t next = offset + *span;
     pool_block neighbor;
@@ -144,7 +144,7 @@ static bool include_free_successor(const HpsPool *pool, size_t offset, size_t *s
     return true;
 }
 
-hps_status hps_pool_free(HpsPool *pool, void *ptr)
+hps_status hps_pool_free(hps_pool_t *pool, void *ptr)
 {
     size_t offset, previous;
     pool_block block, left;
@@ -166,7 +166,7 @@ hps_status hps_pool_free(HpsPool *pool, void *ptr)
     return HPS_OK;
 }
 
-void *hps_pool_realloc(HpsPool *pool, void *ptr, size_t new_size)
+void *hps_pool_realloc(hps_pool_t *pool, void *ptr, size_t new_size)
 {
     size_t offset, previous, required;
     pool_block block;
@@ -195,7 +195,7 @@ void *hps_pool_realloc(HpsPool *pool, void *ptr, size_t new_size)
     return replacement;
 }
 
-hps_status hps_arena_init(HpsArena *arena, void *buffer, size_t capacity)
+hps_status hps_arena_init(hps_arena_t *arena, void *buffer, size_t capacity)
 {
     hps_status status = check_region(arena, sizeof(*arena), buffer, capacity);
     if (status != HPS_OK) return status;
@@ -205,7 +205,7 @@ hps_status hps_arena_init(HpsArena *arena, void *buffer, size_t capacity)
     return HPS_OK;
 }
 
-void *hps_arena_alloc(HpsArena *arena, size_t size, size_t alignment)
+void *hps_arena_alloc(hps_arena_t *arena, size_t size, size_t alignment)
 {
     size_t padding, remaining;
     unsigned char *start;
@@ -220,7 +220,7 @@ void *hps_arena_alloc(HpsArena *arena, size_t size, size_t alignment)
     return start + padding;
 }
 
-void hps_arena_reset(HpsArena *arena)
+void hps_arena_reset(hps_arena_t *arena)
 {
     if (arena) arena->used = 0u;
 }

@@ -14,9 +14,9 @@ typedef enum {
 	BATTERY_LEVEL_IS_100_PERCENT_AND_IS_CHARGING_BY_EXTERNAL_RESOURCE = 6,
 } BatteryLevel;
 //=================================================================================================================================
-int battery_getLevel();
-unsigned char battery_isReadyForTransaction();
-unsigned char battery_isReadyForPrinter();
+int battery_get_level();
+unsigned char battery_is_ready_for_transaction();
+unsigned char battery_is_ready_for_printer();
 //=================================================================================================================================
 #endif // !_BATTERY_H
 

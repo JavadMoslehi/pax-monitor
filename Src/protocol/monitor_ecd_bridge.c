@@ -6,13 +6,13 @@
 #include "crypto/des.h"
 #include "hal/device/hal_hw_spec.h"
 #include "hps/container/hps_containers.h"
-#include "iso8583/iso8583_engine.h"
+#include "hps/iso8583/iso8583_engine.h"
 #include "ecd/ecd_transaction_dto.h"
 #include "ecd/ecd_switch_codec.h"
 #include <string.h>
 #include <stdlib.h>
 
-extern void calcualteMacData(unsigned char *_ResultMac, unsigned char *_Data, int _DataLen, unsigned char *_Key);
+extern void calculate_mac_data(unsigned char *_result_mac, unsigned char *_Data, int _data_len, unsigned char *_Key);
 
 static int  g_last_tx_stan = 0;
 static int  g_last_rx_stan = 0;
@@ -56,13 +56,13 @@ void monitor_ecd_3des_decrypt_hex32(const char *enc_hex32, const char *key_hex32
     memcpy(blk1, enc_hex32, 16);
     memcpy(blk2, enc_hex32 + 16, 16);
 
-    des_Decrypte((unsigned char *)blk1, (unsigned char *)k1);
-    des_Encrypte((unsigned char *)blk1, (unsigned char *)k2);
-    des_Decrypte((unsigned char *)blk1, (unsigned char *)k1);
+    des_decrypte((unsigned char *)blk1, (unsigned char *)k1);
+    des_encrypte((unsigned char *)blk1, (unsigned char *)k2);
+    des_decrypte((unsigned char *)blk1, (unsigned char *)k1);
 
-    des_Decrypte((unsigned char *)blk2, (unsigned char *)k1);
-    des_Encrypte((unsigned char *)blk2, (unsigned char *)k2);
-    des_Decrypte((unsigned char *)blk2, (unsigned char *)k1);
+    des_decrypte((unsigned char *)blk2, (unsigned char *)k1);
+    des_encrypte((unsigned char *)blk2, (unsigned char *)k2);
+    des_decrypte((unsigned char *)blk2, (unsigned char *)k1);
 
     memcpy(out_plain_hex32, blk1, 16);
     memcpy(out_plain_hex32 + 16, blk2, 16);
@@ -84,9 +84,9 @@ static bool monitor_ecd_mac_cb(const iso_u8_t *data, size_t data_len, iso_u8_t o
     memset(key_bin, 0, sizeof(key_bin));
 
     if (op == TXN_OP_GET_TERMINAL_INFO || op == TXN_OP_GET_TERMINAL_KEYS) {
-        terminalConfig_getTestKey(key_hex, sizeof(key_hex));
+        terminal_config_get_test_key(key_hex, sizeof(key_hex));
     } else {
-        terminalConfig_getMacKey(key_hex, sizeof(key_hex));
+        terminal_config_get_mac_key(key_hex, sizeof(key_hex));
     }
     if (strlen(key_hex) < 32) {
         strcpy(key_hex, "1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
@@ -96,7 +96,7 @@ static bool monitor_ecd_mac_cb(const iso_u8_t *data, size_t data_len, iso_u8_t o
         return false;
     }
 
-    calcualteMacData(out_mac, (unsigned char *)data, (int)data_len, key_bin);
+    calculate_mac_data(out_mac, (unsigned char *)data, (int)data_len, key_bin);
 
     hps_secure_zero(key_hex, sizeof(key_hex));
     hps_secure_zero(key_bin, sizeof(key_bin));
@@ -104,9 +104,9 @@ static bool monitor_ecd_mac_cb(const iso_u8_t *data, size_t data_len, iso_u8_t o
 }
 
 static txn_op_type_t map_monitor_op(const Transaction *tr) {
-    switch (tr->cIsoMsgType) {
+    switch (tr->c_iso_msg_type) {
     case isoManagement:
-        return (tr->processCode == ECD_MGMT_PROC_GET_KEYS)
+        return (tr->process_code == ECD_MGMT_PROC_GET_KEYS)
                ? TXN_OP_GET_TERMINAL_KEYS : TXN_OP_GET_TERMINAL_INFO;
     case isoBalanceInquiry:  return TXN_OP_BALANCE_INQUIRY;
     case isoSale:
@@ -127,7 +127,7 @@ static txn_op_type_t map_monitor_op(const Transaction *tr) {
     }
 }
 
-static const char *map_operator_code(Operator op) {
+static const char *map_operator_code(operator op) {
     switch (op) {
     case OPERATOR_MCI: return "0091";
     case OPERATOR_MTN: return "0935";
@@ -136,7 +136,7 @@ static const char *map_operator_code(Operator op) {
     }
 }
 
-int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
+int monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr) {
     transaction_dto_t dto;
     iso_u8_t wire_buf[1024];
     size_t wire_len = 0;
@@ -156,8 +156,8 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
     ecd_nii_set(&dto.nii, "129");
     ecd_app_info_set(&dto.app_info, "BPS3.18");
     ecd_device_info_set(&dto.device_info, "0021PAX S90");
-    if (terminalConfig.netSetting.lan.localIP[0] != '\0') {
-        ecd_ip_addr_set(&dto.terminal_ip, terminalConfig.netSetting.lan.localIP);
+    if (terminalConfig.netSetting.lan.local_ip[0] != '\0') {
+        ecd_ip_addr_set(&dto.terminal_ip, terminalConfig.netSetting.lan.local_ip);
     } else {
         ecd_ip_addr_set(&dto.terminal_ip, "192.168.1.50");
     }
@@ -165,7 +165,7 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
     pal_system_read_sn(sn_raw);
     ecd_serial_number_set(&dto.serial_number, (const char *)sn_raw);
 
-    tid_cfg = terminalConfig_getMainTerminalId();
+    tid_cfg = terminal_config_get_main_terminal_id();
     if (tr->terminalId[0] != '\0') {
         ecd_terminal_id_set(&dto.terminal_id, tr->terminalId);
     } else if (tid_cfg && tid_cfg[0] != '\0') {
@@ -173,10 +173,10 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
         strncpy(tr->terminalId, tid_cfg, sizeof(tr->terminalId) - 1);
     }
 
-    if (tr->traceNumber <= 0) {
-        tr->traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
+    if (tr->trace_number <= 0) {
+        tr->trace_number = ++terminalConfig.transactionSetting.current_trace_number;
     }
-    dto.stan = (iso_u32_t)tr->traceNumber;
+    dto.stan = (iso_u32_t)tr->trace_number;
 
     /* DateTime fields in Inc/DateTime.h: year, month, day, hour, minutes, seconds */
     write_2d(&dt_buf[0], (int)tr->gregorianDateTime.hour);
@@ -204,8 +204,8 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
         }
     }
 
-    if (strlen(tr->encryptedPin1) == 16) {
-        if (iso_hex_to_bin(tr->encryptedPin1, 16, pin_bin, 8) == 8) {
+    if (strlen(tr->encrypted_pin1) == 16) {
+        if (iso_hex_to_bin(tr->encrypted_pin1, 16, pin_bin, 8) == 8) {
             if (ecd_pin_block_set_exact(&dto.pin_block, pin_bin, 8) == HPS_OK) {
                 dto.has_pin_block = true;
             }
@@ -214,7 +214,7 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
     }
 
     if (tr->amount[0] != '\0')          ecd_amount_set(&dto.amount, tr->amount);
-    if (tr->referenceNumber[0] != '\0') ecd_rrn_set(&dto.rrn, tr->referenceNumber);
+    if (tr->reference_number[0] != '\0') ecd_rrn_set(&dto.rrn, tr->reference_number);
     if (tr->billId[0] != '\0')          ecd_bill_id_set(&dto.bill_id, tr->billId);
     if (tr->payId[0] != '\0')           ecd_pay_id_set(&dto.pay_id, tr->payId);
     if (tr->saleId[0] != '\0')          ecd_mobile_number_set(&dto.mobile_number, tr->saleId);
@@ -231,25 +231,25 @@ int monitor_ecd_packMessage(Iso8583Message *msg, Transaction *tr) {
     LOG_HEX(LOG_MOD_ECD, "TX ECD", wire_buf, wire_len);
 
     /* net.c / wl.c prepend the 2-byte length themselves, so copy payload starting at wire_buf + 2 */
-    if (wire_len <= 2 || (wire_len - 2) > msg->numberOfBytesInData) {
+    if (wire_len <= 2 || (wire_len - 2) > msg->number_of_bytes_in_data) {
         txndto_clear_sensitive(&dto);
         return -1;
     }
 
     memcpy(msg->data, wire_buf + 2, wire_len - 2);
-    msg->currentPosition = (unsigned short)(wire_len - 2);
-    msg->numberOfBytesInData = msg->currentPosition;
+    msg->current_position = (unsigned short)(wire_len - 2);
+    msg->number_of_bytes_in_data = msg->current_position;
 
-    g_last_tx_stan = tr->traceNumber;
+    g_last_tx_stan = tr->trace_number;
     strncpy(g_last_tx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
     g_last_tx_tid[8] = '\0';
     g_last_tx_is_info = (op == TXN_OP_GET_TERMINAL_INFO);
 
     txndto_clear_sensitive(&dto);
-    return (int)msg->currentPosition;
+    return (int)msg->current_position;
 }
 
-int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr) {
+int monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *tr) {
     transaction_dto_t dto;
     txn_op_type_t op;
     char test_key[33];
@@ -272,10 +272,10 @@ int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr
                      ? atoi((char *)ecd_response_code_cstr(&dto.response_code)) : -1;
 
     if (!ecd_rrn_is_empty(&dto.rrn)) {
-        strncpy(tr->referenceNumber, ecd_rrn_cstr(&dto.rrn), sizeof(tr->referenceNumber) - 1);
+        strncpy(tr->reference_number, ecd_rrn_cstr(&dto.rrn), sizeof(tr->reference_number) - 1);
     }
     if (!ecd_auth_code_is_empty(&dto.auth_code)) {
-        strncpy(tr->szAutIdRes, ecd_auth_code_cstr(&dto.auth_code), sizeof(tr->szAutIdRes) - 1);
+        strncpy(tr->sz_aut_id_res, ecd_auth_code_cstr(&dto.auth_code), sizeof(tr->sz_aut_id_res) - 1);
     }
     if (!ecd_terminal_id_is_empty(&dto.terminal_id)) {
         strncpy(tr->terminalId, ecd_terminal_id_cstr(&dto.terminal_id), sizeof(tr->terminalId) - 1);
@@ -287,10 +287,10 @@ int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr
         strncpy(tr->balance, ecd_balance_cstr(&dto.avail_balance), sizeof(tr->balance) - 1);
     }
     if (!ecd_voucher_code_is_empty(&dto.out_voucher_serial)) {
-        strncpy(tr->serialCode, ecd_voucher_code_cstr(&dto.out_voucher_serial), sizeof(tr->serialCode) - 1);
+        strncpy(tr->serial_code, ecd_voucher_code_cstr(&dto.out_voucher_serial), sizeof(tr->serial_code) - 1);
     }
     if (!ecd_voucher_code_is_empty(&dto.out_voucher_pin)) {
-        strncpy(tr->chargeCode, ecd_voucher_code_cstr(&dto.out_voucher_pin), sizeof(tr->chargeCode) - 1);
+        strncpy(tr->charge_code, ecd_voucher_code_cstr(&dto.out_voucher_pin), sizeof(tr->charge_code) - 1);
     }
     if (!ecd_raw_de48_is_empty(&dto.raw_de48)) {
         size_t copy_n = ecd_raw_de48_len(&dto.raw_de48);
@@ -299,65 +299,65 @@ int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr
         tr->field48[copy_n] = '\0';
     }
 
-    g_last_rx_stan = tr->traceNumber;
+    g_last_rx_stan = tr->trace_number;
     strncpy(g_last_rx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
     g_last_rx_tid[8] = '\0';
 
     /* Step 1 (995): Persist Terminal ID, Merchant ID & Merchant Info (matches Tianyu TabariSwitch.c) */
     if (tr->actionCode == 0 && op == TXN_OP_GET_TERMINAL_INFO) {
         if (!ecd_terminal_id_is_empty(&dto.terminal_id)) {
-            terminalConfig_setMainTerminalId((char *)ecd_terminal_id_cstr(&dto.terminal_id));
+            terminal_config_set_main_terminal_id((char *)ecd_terminal_id_cstr(&dto.terminal_id));
         }
         if (!ecd_merchant_id_is_empty(&dto.merchant_id)) {
-            terminalConfig_setMainMerchantId((char *)ecd_merchant_id_cstr(&dto.merchant_id));
+            terminal_config_set_main_merchant_id((char *)ecd_merchant_id_cstr(&dto.merchant_id));
         }
         if (!ecd_merchant_name_is_empty(&dto.out_merchant_name)) {
-            terminalConfig_setMainMerchantName((char *)ecd_merchant_name_cstr(&dto.out_merchant_name));
+            terminal_config_set_main_merchant_name((char *)ecd_merchant_name_cstr(&dto.out_merchant_name));
         }
         if (!ecd_merchant_phone_is_empty(&dto.out_merchant_phone)) {
-            terminalConfig_setMainMerchantPhoneNumber((char *)ecd_merchant_phone_cstr(&dto.out_merchant_phone));
+            terminal_config_set_main_merchant_phone_number((char *)ecd_merchant_phone_cstr(&dto.out_merchant_phone));
         }
         if (!ecd_postal_code_is_empty(&dto.out_postal_code)) {
-            terminalConfig_setMainMerchantPostalCode((char *)ecd_postal_code_cstr(&dto.out_postal_code));
+            terminal_config_set_main_merchant_postal_code((char *)ecd_postal_code_cstr(&dto.out_postal_code));
         }
 #ifdef ECD_APPLY_HOST_IP_FROM_0810
         if (!ecd_ip_addr_is_empty(&dto.out_switch_ip)) {
-            strcpy(terminalConfig.netSetting.gprs.hostIP, ecd_ip_addr_cstr(&dto.out_switch_ip));
-            strcpy(terminalConfig.netSetting.lan.hostIP,  ecd_ip_addr_cstr(&dto.out_switch_ip));
+            strcpy(terminalConfig.netSetting.gprs.host_ip, ecd_ip_addr_cstr(&dto.out_switch_ip));
+            strcpy(terminalConfig.netSetting.lan.host_ip,  ecd_ip_addr_cstr(&dto.out_switch_ip));
         }
         if (!ecd_switch_port_is_empty(&dto.out_switch_port)) {
             unsigned short p = (unsigned short)atoi(ecd_switch_port_cstr(&dto.out_switch_port));
             if (p > 0) {
-                terminalConfig.netSetting.gprs.hostPort = p;
-                terminalConfig.netSetting.lan.hostPort  = p;
+                terminalConfig.netSetting.gprs.host_port = p;
+                terminalConfig.netSetting.lan.host_port  = p;
             }
         }
 #endif
-        terminalConfig_saveFile();
+        terminal_config_save_file();
     } else if (tr->actionCode == 0 && op == TXN_OP_GET_TERMINAL_KEYS) {
         /* Step 2 (996): 3DES decrypt tags 45/46/47 using testKey (1C1C...1C) */
         memset(test_key, 0, sizeof(test_key));
         memset(plain_key, 0, sizeof(plain_key));
-        terminalConfig_getTestKey(test_key, sizeof(test_key));
+        terminal_config_get_test_key(test_key, sizeof(test_key));
         if (strlen(test_key) < 32) {
             strcpy(test_key, "1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
         }
 
         if (ecd_key_hex_len(&dto.out_mac_key_hex) == 32u) {
             monitor_ecd_3des_decrypt_hex32(ecd_key_hex_cstr(&dto.out_mac_key_hex), test_key, plain_key);
-            terminalConfig_setMacKey(plain_key);
+            terminal_config_set_mac_key(plain_key);
         }
         if (ecd_key_hex_len(&dto.out_pin_key_hex) == 32u) {
             monitor_ecd_3des_decrypt_hex32(ecd_key_hex_cstr(&dto.out_pin_key_hex), test_key, plain_key);
-            terminalConfig_setPinBlockKey(plain_key);
+            terminal_config_set_pin_block_key(plain_key);
         }
         if (ecd_key_hex_len(&dto.out_data_key_hex) == 32u) {
             monitor_ecd_3des_decrypt_hex32(ecd_key_hex_cstr(&dto.out_data_key_hex), test_key, plain_key);
-            terminalConfig_setDataKey(plain_key);
+            terminal_config_set_data_key(plain_key);
         }
         hps_secure_zero(test_key, sizeof(test_key));
         hps_secure_zero(plain_key, sizeof(plain_key));
-        terminalConfig_saveFile();
+        terminal_config_save_file();
     }
 
     txndto_clear_keys(&dto);
@@ -365,7 +365,7 @@ int monitor_ecd_unpackMessage(const unsigned char *res, int len, Transaction *tr
     return 0;
 }
 
-bool monitor_ecd_isMatchingResponse(void) {
+bool monitor_ecd_is_matching_response(void) {
     if (g_last_tx_is_info) {
         return (g_last_tx_stan == g_last_rx_stan);
     }

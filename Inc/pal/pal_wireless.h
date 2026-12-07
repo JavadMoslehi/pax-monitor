@@ -4,12 +4,12 @@
 
 
 
-int		wl_Init(const char* sSIMPIN);
-int		wl_SendTransaction(Transaction* transaction, int flag_ShowTitle);
-void	wl_Cleanup(void);
+int		wl_init(const char* sSIMPIN);
+int		wl_send_transaction(Transaction* transaction, int flag_show_title);
+void	wl_cleanup(void);
 
-int wl_Connect(void);
-void wl_Disconnect(void);
-bool wl_Check(void);
+int wl_connect(void);
+void wl_disconnect(void);
+bool wl_check(void);
 
 #endif

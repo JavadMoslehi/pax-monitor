@@ -43,42 +43,42 @@
 #define CONTINUE                         4
 
 typedef struct {
-	char     shiftCode[3 + 1];
-	short    shiftNumber;
+	char     shift_code[3 + 1];
+	short    shift_number;
 	DateTime startGregorianDateTime;
 	DateTime endGregorianDateTime;
-	int      numberOfTotalTransactions;
-	int      numberOfPurchaseTransactions;
-	int      numberOfChargeTransactions;
-	int      numberOfBillTransactions;
-	char     amountOfPurchaseTransactions[12 + 1];
-	char     amountOfChargeTransactions[12 + 1];
-	char     amountOfBillTransactions[12 + 1];
+	int      number_of_total_transactions;
+	int      number_of_purchase_transactions;
+	int      number_of_charge_transactions;
+	int      number_of_bill_transactions;
+	char     amount_of_purchase_transactions[12 + 1];
+	char     amount_of_charge_transactions[12 + 1];
+	char     amount_of_bill_transactions[12 + 1];
 } Shift;
 extern Shift mainShift;
 extern Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 
 typedef  struct  tagShiftBatchhInfo
 {
-	uint32_t	m_dwShiftNo;
-	char	m_szDate1[8+1];
-	char	m_szTime1[6+1];
-	char	m_szDate2[8+1];
-	char	m_szTime2[6+1];
-	char    m_szUserID[10+1];
-	int	    m_byShiftType;//normal : m_byShiftType = 0 ,normal : user = 1, Automatic : m_byShiftType = 2
+	uint32_t	m_dw_shift_no;
+	char	m_sz_date1[8+1];
+	char	m_sz_time1[6+1];
+	char	m_sz_date2[8+1];
+	char	m_sz_time2[6+1];
+	char    m_sz_user_id[10+1];
+	int	    m_by_shift_type;//normal : m_byShiftType = 0 ,normal : user = 1, Automatic : m_byShiftType = 2
 
-}ShiftBatchhInfo;
+}shift_batchh_info;
 
 
 
 typedef  struct  tagShiftAutoInfo
 {
-	uint32_t	m_dwShiftNo;
-	char	m_szTime1[6+1];
-	char	m_szTime2[6+1];
+	uint32_t	m_dw_shift_no;
+	char	m_sz_time1[6+1];
+	char	m_sz_time2[6+1];
 
-}ShiftAutoInfo;
+}shift_auto_info;
 
 //int		sh_CreateNewShift(void);
 //int		sh_StartCurrentShift(void);

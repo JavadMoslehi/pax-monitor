@@ -11,7 +11,7 @@
 
 typedef struct {
 	unsigned short timeout;
-	unsigned char timerNumber;
+	unsigned char timer_number;
 } Timer;
 //=============================================================================================================
 Timer pcPosSendingDataTimer;
@@ -23,17 +23,17 @@ Timer menuTimer;
 Timer emvPollinCardTimer;
 //=============================================================================================================
 Timer* timer_reset(Timer* thisTimer);
-void timer_setTimerNumber(Timer* thisTimer, unsigned char timerNumber);
-unsigned char timer_getTimerNumber(Timer* thisTimer);
-void timer_setTimeOut(Timer* thisTimer, unsigned short timeout);
-Timer* timer_timer(Timer* thisTimer, unsigned char timerNumber, unsigned short timeout);
-unsigned short timer_getTimeOut(Timer* thisTimer);
+void timer_set_timer_number(Timer* thisTimer, unsigned char timer_number);
+unsigned char timer_get_timer_number(Timer* thisTimer);
+void timer_set_time_out(Timer* thisTimer, unsigned short timeout);
+Timer* timer_timer(Timer* thisTimer, unsigned char timer_number, unsigned short timeout);
+unsigned short timer_get_time_out(Timer* thisTimer);
 void timer_start(Timer* thisTimer);
-bool timer_isTimedOut(Timer* thisTimer);
-void timer_createDelay(unsigned short howlongOnMilliSeconds);
-unsigned int timer_getThisTime();
+bool timer_is_timed_out(Timer* thisTimer);
+void timer_create_delay(unsigned short howlong_on_milli_seconds);
+unsigned int timer_get_this_time();
 //=============================================================================================================
-void timer_initializeTimers();
+void timer_initialize_timers();
 //=============================================================================================================
 #endif
 

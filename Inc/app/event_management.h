@@ -11,36 +11,36 @@
 //===============================================================================================================================================
 typedef struct {
 	unsigned char model;
-	unsigned char hasContactlessReader;
-	unsigned char hasContactReader;
-} Device;
-Device thisDevice;
+	unsigned char has_contactless_reader;
+	unsigned char has_contact_reader;
+} device;
+device thisDevice;
 //===============================================================================================================================================
-void beh_InitializeDevice(void);
-void beh_UninitializeDevice(void);
-void beh_InitializeClasses(void);
-void keyPressed_detectKey(char);
-void beh_ResetStatusBar(void); 
-void beh_ResetIdle(void);
-void beh_ResetMenu(void);
-void beh_ShowMenu(bool Index) ;
-void beh_showmenuCard() ;
-void beh_FeedPaper(void);
-int onSleepWifi(void);
+void beh_initialize_device(void);
+void beh_uninitialize_device(void);
+void beh_initialize_classes(void);
+void key_pressed_detect_key(char);
+void beh_reset_status_bar(void); 
+void beh_reset_idle(void);
+void beh_reset_menu(void);
+void beh_show_menu(bool Index) ;
+void beh_showmenu_card() ;
+void beh_feed_paper(void);
+int on_sleep_wifi(void);
 
 //===============================================================================================================================================
-void eventManagement_manageAllEvents(void);
-int eventManagement_detectHasTimersBeenTimedout(char* outputString, char* inputString);
-int eventManagement_detectTimeToSendingReverseTransaction(char* outputString, char* inputString);
-int eventManagement_detectContactlessDevice(char* outputString, char* inputString);
-int eventManagement_detectMagneticCardSwipping(char* outputString, char* inputString);
-int eventManagement_detectPcPos(char* outputString, char* inputString);
-int eventManagement_detectkeyPressed(char* outputString, char* inputString);
-int eventManagement_detectTimeToGettingSharing(char* outputString, char* inputString);
-int eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter(char* outputString, char* inputString);
+void event_management_manage_all_events(void);
+int event_management_detect_has_timers_been_timedout(char* output_string, char* input_string);
+int event_management_detect_time_to_sending_reverse_transaction(char* output_string, char* input_string);
+int event_management_detect_contactless_device(char* output_string, char* input_string);
+int event_management_detect_magnetic_card_swipping(char* output_string, char* input_string);
+int event_management_detect_pc_pos(char* output_string, char* input_string);
+int event_management_detectkey_pressed(char* output_string, char* input_string);
+int event_management_detect_time_to_getting_sharing(char* output_string, char* input_string);
+int event_management_detect_time_to_get_updating_config_from_management_center(char* output_string, char* input_string);
 
 
-int eventManagement_detectIsItTimeToSleepMode(char* const outputString, const char* const inputString);
+int event_management_detect_is_it_time_to_sleep_mode(char* const output_string, const char* const input_string);
 
 //===============================================================================================================================================
 #endif

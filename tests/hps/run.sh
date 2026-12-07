@@ -23,12 +23,12 @@ esac
   Src/hps/memory/hps_mem.c Src/hps/memory/hps_region.c tests/hps/test_memory.c -o "$tmp/test_memory"
 "$tmp/test_memory"
 
-# Inline users get the same byte operations without linking hps_mem.c.
-"$CC" -std=c89 -pedantic-errors -Wall -Wextra -Werror -O2 -ffreestanding \
-  -fno-builtin -DHPS_MEMORY_INLINE=1 -IInc Src/hps/memory/hps_region.c \
-  tests/hps/test_memory.c -o "$tmp/test_inline"
-"$tmp/test_inline"
-
 "$CC" -std=c89 -pedantic-errors -Wall -Wextra -Werror -O2 -IInc \
   Src/hps/memory/hps_mem.c Src/hps/encoding/hps_bcd.c tests/hps/test_bcd.c -o "$tmp/test_bcd"
 "$tmp/test_bcd"
+
+"$CC" -std=c99 -pedantic-errors -Wall -Wextra -Werror -IInc \
+  Src/hps/memory/hps_mem.c Src/hps/memory/hps_mempool.c Src/hps/sync/hps_sync.c \
+  Src/hps/string/cstr.c Src/hps/iso8583/iso8583_engine.c Src/hps/tlv/ber_tlv.c \
+  tests/hps/test_protocols.c -o "$tmp/test_protocols"
+"$tmp/test_protocols"

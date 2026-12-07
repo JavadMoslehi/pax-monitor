@@ -38,25 +38,25 @@
 #include "pal/sdk/net.h"
 
 int _netConnect2Management = 0;
-int _netTempDial = 0;
+int _net_temp_dial = 0;
 
 /* ==========================================================================
  * 1. Internal DRY Helpers
  * ========================================================================== */
 
-static void net_saveSpecialTransaction(Transaction *tr) { (void)tr; }
+static void net_save_special_transaction(Transaction *tr) { (void)tr; }
 
-static bool net_setupLan(void) {
-    bool bDhcp = (strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0);
+static bool net_setup_lan(void) {
+    bool bDhcp = (strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0);
     if (bDhcp) {
         if (DhcpStart() < 0) {
             return false;
         }
     } else {
         DhcpStop();
-        if (EthSet(terminalConfig.netSetting.lan.localIP,
-                   terminalConfig.netSetting.lan.subNetworkMask,
-                   terminalConfig.netSetting.lan.broadcastIpAddress, 0) != 0) {
+        if (EthSet(terminalConfig.netSetting.lan.local_ip,
+                   terminalConfig.netSetting.lan.sub_network_mask,
+                   terminalConfig.netSetting.lan.broadcast_ip_address, 0) != 0) {
             return false;
         }
     }
@@ -66,37 +66,37 @@ static bool net_setupLan(void) {
         }
         return false;
     }
-    if (terminalConfig_getSslStatus()) {
-        ssl_Init();
+    if (terminal_config_get_ssl_status()) {
+        ssl_init();
     }
     return true;
 }
 
-static bool net_buildDialString(char *szTel, size_t cap) {
-    memset(szTel, 0, cap);
+static bool net_build_dial_string(char *sz_tel, size_t cap) {
+    memset(sz_tel, 0, cap);
     if (_netConnect2Management) {
-        if (*m_managementCenter.transactionTelephone) {
-            sprintf(szTel, "%s%s.", m_managementCenter.managementCode, m_managementCenter.transactionTelephone);
+        if (*m_managementCenter.transaction_telephone) {
+            sprintf(sz_tel, "%s%s.", m_managementCenter.management_code, m_managementCenter.transaction_telephone);
             return true;
         }
         return false;
     }
-    if (*(terminalConfig.netSetting.hdlc.telephoneNumber1) &&
-        *(terminalConfig.netSetting.hdlc.telephoneNumber2)) {
-        sprintf(szTel, "%s;%s.",
-                terminalConfig.netSetting.hdlc.telephoneNumber1,
-                terminalConfig.netSetting.hdlc.telephoneNumber2);
+    if (*(terminalConfig.netSetting.hdlc.telephone_number1) &&
+        *(terminalConfig.netSetting.hdlc.telephone_number2)) {
+        sprintf(sz_tel, "%s;%s.",
+                terminalConfig.netSetting.hdlc.telephone_number1,
+                terminalConfig.netSetting.hdlc.telephone_number2);
         return true;
     }
-    if (*(terminalConfig.netSetting.hdlc.telephoneNumber1)) {
-        sprintf(szTel, "%s.", terminalConfig.netSetting.hdlc.telephoneNumber1);
+    if (*(terminalConfig.netSetting.hdlc.telephone_number1)) {
+        sprintf(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number1);
         return true;
     }
-    if (*(terminalConfig.netSetting.hdlc.telephoneNumber2)) {
-        sprintf(szTel, "%s.", terminalConfig.netSetting.hdlc.telephoneNumber2);
+    if (*(terminalConfig.netSetting.hdlc.telephone_number2)) {
+        sprintf(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number2);
         return true;
     }
-    uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
     return false;
 }
 
@@ -105,11 +105,11 @@ static bool net_buildDialString(char *szTel, size_t cap) {
  * ========================================================================== */
 
 int mdm_dial(void) {
-    unsigned char ucRet;
-    char szTel[32];
+    unsigned char uc_ret;
+    char sz_tel[32];
     COMM_PARA para;
 
-    if (!net_buildDialString(szTel, sizeof(szTel))) {
+    if (!net_build_dial_string(sz_tel, sizeof(sz_tel))) {
         return false;
     }
 
@@ -121,30 +121,30 @@ int mdm_dial(void) {
     default:   para.SSETUP = 0x43; break;
     }
 
-    ucRet = ModemDial(&para, (unsigned char *)szTel, 0);
-    LOG_DBG(LOG_MOD_NET, "ModemDial() ucRet: %hhx", ucRet);
-    if (ucRet == 0 || ucRet == 0x0a) {
-        timer_createDelay(100);
-        ucRet = ModemCheck();
-        LOG_DBG(LOG_MOD_NET, "ModemCheck() ucRet: %hhx", ucRet);
-        return (ucRet == 0 || ucRet == 0x0a);
+    uc_ret = ModemDial(&para, (unsigned char *)sz_tel, 0);
+    LOG_DBG(LOG_MOD_NET, "ModemDial() ucRet: %hhx", uc_ret);
+    if (uc_ret == 0 || uc_ret == 0x0a) {
+        timer_create_delay(100);
+        uc_ret = ModemCheck();
+        LOG_DBG(LOG_MOD_NET, "ModemCheck() ucRet: %hhx", uc_ret);
+        return (uc_ret == 0 || uc_ret == 0x0a);
     }
 
-    LOG_DBG(LOG_MOD_NET, "mdm_dial failed: ucRet=%hhx", ucRet);
-    uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
+    LOG_DBG(LOG_MOD_NET, "mdm_dial failed: ucRet=%hhx", uc_ret);
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
     return false;
 }
 
-int mdm_send(unsigned char *pData, int len) {
-    return (ModemTxd(pData, len) == 0);
+int mdm_send(unsigned char *p_data, int len) {
+    return (ModemTxd(p_data, len) == 0);
 }
 
-int mdm_recv(unsigned char *buffer, unsigned short *pBuffLen) {
-    unsigned char ucRet;
-    while ((ucRet = ModemRxd(buffer, pBuffLen)) == 0x0c) {
-        timer_createDelay(100);
+int mdm_recv(unsigned char *buffer, unsigned short *p_buff_len) {
+    unsigned char uc_ret;
+    while ((uc_ret = ModemRxd(buffer, p_buff_len)) == 0x0c) {
+        timer_create_delay(100);
     }
-    return (ucRet == 0);
+    return (uc_ret == 0);
 }
 
 void mdm_hangup(void) {
@@ -157,27 +157,27 @@ void mdm_hangup(void) {
  * ========================================================================== */
 
 int net_init(void) {
-    switch (terminalConfig_getConnectionType()) {
-    case CONNECTION_TYPE_GPRS: return wl_Init("");
-    case CONNECTION_TYPE_WIFI: return wifi_initializeWifi(true, false);
+    switch (terminal_config_get_connection_type()) {
+    case CONNECTION_TYPE_GPRS: return wl_init("");
+    case CONNECTION_TYPE_WIFI: return wifi_initialize_wifi(true, false);
     case CONNECTION_TYPE_HDLC: return true;
-    case CONNECTION_TYPE_LAN:  return net_setupLan();
+    case CONNECTION_TYPE_LAN:  return net_setup_lan();
     default:                   return false;
     }
 }
 
-int net_Refresh(void) {
-    switch (terminalConfig_getConnectionType()) {
-    case CONNECTION_TYPE_GPRS: return wl_Init("");
-    case CONNECTION_TYPE_WIFI: return wifi_refreshWifi(true, false);
+int net_refresh(void) {
+    switch (terminal_config_get_connection_type()) {
+    case CONNECTION_TYPE_GPRS: return wl_init("");
+    case CONNECTION_TYPE_WIFI: return wifi_refresh_wifi(true, false);
     case CONNECTION_TYPE_HDLC: return true;
-    case CONNECTION_TYPE_LAN:  return net_setupLan();
+    case CONNECTION_TYPE_LAN:  return net_setup_lan();
     default:                   return false;
     }
 }
 
-int net_preconnect(bool bChangeConnection) {
-    unsigned char connType = terminalConfig_getConnectionType();
+int net_preconnect(bool b_change_connection) {
+    unsigned char connType = terminal_config_get_connection_type();
     int tryCount = 3;
 
     LOG_DBG(LOG_MOD_NET, "net_preconnect() 1");
@@ -185,13 +185,13 @@ int net_preconnect(bool bChangeConnection) {
     case DEVICE_MODEL_S910_COLOR:
     case DEVICE_MODEL_S910_MONO:
     case DEVICE_MODEL_D210_COLOR:
-        bChangeConnection = false;
+        b_change_connection = false;
         LOG_DBG(LOG_MOD_NET, "net_preconnect() 2");
         break;
     default:
         break;
     }
-    if (!bChangeConnection) {
+    if (!b_change_connection) {
         LOG_DBG(LOG_MOD_NET, "net_preconnect() 3");
         tryCount = 1;
     }
@@ -221,14 +221,14 @@ int net_preconnect(bool bChangeConnection) {
     case CONNECTION_TYPE_WIFI:
         LOG_DBG(LOG_MOD_NET, "net_preconnect() 11");
         RouteSetDefault(WIFI_ROUTE_NUM);
-        if (wifi_isEstablishedNetwork() != SUCCESSFULL) {
+        if (wifi_is_established_network() != SUCCESSFULL) {
             LOG_DBG(LOG_MOD_NET, "net_preconnect() 12");
-            if (wifi_initializeWifi(false, false) == 0) {
+            if (wifi_initialize_wifi(false, false) == 0) {
                 LOG_DBG(LOG_MOD_NET, "net_preconnect() 13");
                 return true;
             }
             LOG_DBG(LOG_MOD_NET, "net_preconnect() 14");
-            if (cust_ChangeAutoConnectionType(false, tryCount) != 1) {
+            if (cust_change_auto_connection_type(false, tryCount) != 1) {
                 LOG_DBG(LOG_MOD_NET, "net_preconnect() 15");
                 return false;
             }
@@ -240,23 +240,23 @@ int net_preconnect(bool bChangeConnection) {
 
     case CONNECTION_TYPE_GPRS: {
         int ret;
-        if (!g_simCard) {
+        if (!g_sim_card) {
             LOG_DBG(LOG_MOD_NET, "net_preconnect() 4");
             return false;
         }
         ret = RouteSetDefault(GPRS_ROUTE_NUM);
         LOG_DBG(LOG_MOD_NET, "net_preconnect() 18, ret: %d", ret);
-        if (terminalConfig_getAutoChangeConnectionTypeStatus()) {
+        if (terminal_config_get_auto_change_connection_type_status()) {
             LOG_DBG(LOG_MOD_NET, "net_preconnect() 19");
             while ((ret = WlPppCheck()) == 1) {
                 LOG_DBG(LOG_MOD_NET, "net_preconnect() 20");
-                timer_createDelay(100);
+                timer_create_delay(100);
             }
             if (ret == 0) {
                 LOG_DBG(LOG_MOD_NET, "net_preconnect() 21");
                 return true;
             }
-            ret = cust_ChangeAutoConnectionType(false, tryCount);
+            ret = cust_change_auto_connection_type(false, tryCount);
             LOG_DBG(LOG_MOD_NET, "net_preconnect() 22 ret: %d", ret);
             if (ret == -1) {
                 LOG_DBG(LOG_MOD_NET, "net_preconnect() 23");
@@ -276,16 +276,16 @@ int net_preconnect(bool bChangeConnection) {
 }
 
 int net_connect(void) {
-    unsigned char connType = terminalConfig_getConnectionType();
+    unsigned char connType = terminal_config_get_connection_type();
 
     LOG_DBG(LOG_MOD_NET, "net_connect() 1");
-    if (connType == CONNECTION_TYPE_GPRS && !g_simCard) {
+    if (connType == CONNECTION_TYPE_GPRS && !g_sim_card) {
         LOG_DBG(LOG_MOD_NET, "net_connect() 2");
         return false;
     }
     if (connType != CONNECTION_TYPE_GPRS &&
         connType != CONNECTION_TYPE_WIFI &&
-        _netTempDial) {
+        _net_temp_dial) {
         connType = CONNECTION_TYPE_HDLC;
     }
 
@@ -293,34 +293,34 @@ int net_connect(void) {
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
         LOG_DBG(LOG_MOD_NET, "net_connect() 3");
-        return (wl_Connect() == 0);
+        return (wl_connect() == 0);
 
     case CONNECTION_TYPE_HDLC: {
-        unsigned char ucRet = 0xFF;
+        unsigned char uc_ret = 0xFF;
         int tries = 0;
         LOG_DBG(LOG_MOD_NET, "net_connect() 4");
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
         while (tries++ < 600) {
-            ucRet = ModemCheck();
-            if (ucRet == 0x0a) {
-                timer_createDelay(100);
+            uc_ret = ModemCheck();
+            if (uc_ret == 0x0a) {
+                timer_create_delay(100);
                 continue;
             }
             break;
         }
-        LOG_DBG(LOG_MOD_NET, "net_connect() 8, ucRet: %hhx", ucRet);
-        return (ucRet == 0);
+        LOG_DBG(LOG_MOD_NET, "net_connect() 8, ucRet: %hhx", uc_ret);
+        return (uc_ret == 0);
     }
 
     case CONNECTION_TYPE_LAN: {
-        const char *dstIp = _netConnect2Management
-            ? m_managementCenter.transactionIp
-            : terminalConfig.netSetting.lan.hostIP;
-        unsigned short dstPort = _netConnect2Management
-            ? (unsigned short)atoi(m_managementCenter.transactionPort)
-            : terminalConfig.netSetting.lan.hostPort;
-        NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
-        if (net_connectEndpoint(dstIp, dstPort, proto, true, _netConnect2Management != 0) != 0) {
+        const char *dst_ip = _netConnect2Management
+            ? m_managementCenter.transaction_ip
+            : terminalConfig.netSetting.lan.host_ip;
+        unsigned short dst_port = _netConnect2Management
+            ? (unsigned short)atoi(m_managementCenter.transaction_port)
+            : terminalConfig.netSetting.lan.host_port;
+        net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
+        if (net_connect_endpoint(dst_ip, dst_port, proto, true, _netConnect2Management != 0) != 0) {
             return false;
         }
         break;
@@ -338,7 +338,7 @@ int net_connect(void) {
  * 4. Low-Level TCP / SSL Endpoint & Framed I/O (Backed by `hps_net`)
  * ========================================================================== */
 
-int net_connectTcp(const char *ip, unsigned short port, bool bindLanIf) {
+int net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf) {
     NET_SOCKADDR saddr;
     int ret;
 
@@ -363,14 +363,14 @@ int net_connectTcp(const char *ip, unsigned short port, bool bindLanIf) {
             _netSock = -1;
             return ret;
         }
-    } else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-        char wIp[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
-        int rRoute = RouteSetDefault(WIFI_ROUTE_NUM);
-        int rDev = NetDevGet(WIFI_ROUTE_NUM, wIp, wMask, wGw, wDns);
-        int rPingGw = (wGw[0] != '\0') ? NetPing(wGw, 1000, 32) : -99;
-        int rPingSrv = NetPing((char *)ip, 1000, 32);
+    } else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+        char w_ip[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
+        int r_route = RouteSetDefault(WIFI_ROUTE_NUM);
+        int r_dev = NetDevGet(WIFI_ROUTE_NUM, w_ip, wMask, wGw, wDns);
+        int r_ping_gw = (wGw[0] != '\0') ? NetPing(wGw, 1000, 32) : -99;
+        int r_ping_srv = NetPing((char *)ip, 1000, 32);
         LOG_INFO(LOG_MOD_WIFI, "WiFi net: route=%d dev=%d ip=%s gw=%s pingGw=%d pingSrv=%d",
-                 rRoute, rDev, wIp, wGw, rPingGw, rPingSrv);
+                 r_route, r_dev, w_ip, wGw, r_ping_gw, r_ping_srv);
     }
 
     ret = NetConnect(_netSock, &saddr, sizeof(saddr));
@@ -388,18 +388,18 @@ int net_connectTcp(const char *ip, unsigned short port, bool bindLanIf) {
     return 0;
 }
 
-int net_connectSsl(const char *ip, unsigned short port, bool initSsl) {
+int net_connect_ssl(const char *ip, unsigned short port, bool initSsl) {
     int sret;
     if (!ip || ip[0] == '\0' || port == 0) {
         LOG_ERR(LOG_MOD_SSL, "SSL invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
         return -1;
     }
     if (initSsl) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
-        ssl_Init();
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
+        ssl_init();
     }
     LOG_INFO(LOG_MOD_SSL, "SSL connecting to %s:%u", ip, (unsigned int)port);
-    sret = ssl_Connect((char *)ip, (short)port);
+    sret = ssl_connect((char *)ip, (short)port);
     if (sret < 0) {
         LOG_ERR(LOG_MOD_SSL, "ssl_Connect(%s:%u) failed: ret=%d", ip, (unsigned int)port, sret);
         return -1;
@@ -408,27 +408,27 @@ int net_connectSsl(const char *ip, unsigned short port, bool initSsl) {
     return 0;
 }
 
-int net_connectEndpoint(const char *ip, unsigned short port, NetTransportProto proto,
+int net_connect_endpoint(const char *ip, unsigned short port, net_transport_proto proto,
                         bool bindLanIf, bool initSsl) {
     LOG_INFO(LOG_MOD_NET, "Endpoint %s:%u proto=%s",
              ip ? ip : "", (unsigned int)port,
              (proto == NET_PROTO_SSL) ? "SSL" : "TCP");
     return (proto == NET_PROTO_SSL)
-        ? net_connectSsl(ip, port, initSsl)
-        : net_connectTcp(ip, port, bindLanIf);
+        ? net_connect_ssl(ip, port, initSsl)
+        : net_connect_tcp(ip, port, bindLanIf);
 }
 
 int net_connect_to_endpoint(const net_endpoint_t *endpnt) {
     if (!endpnt) return -1;
-    return net_connectEndpoint(endpnt->ip, endpnt->port, endpnt->proto,
+    return net_connect_endpoint(endpnt->ip, endpnt->port, endpnt->proto,
                                endpnt->bind_lan_if, endpnt->init_ssl);
 }
 
-int net_sendRaw(int sock, NetTransportProto proto, const unsigned char *data, int len) {
+int net_send_raw(int sock, net_transport_proto proto, const unsigned char *data, int len) {
     int sent = 0;
     if (!data || len <= 0) return -1;
     if (proto == NET_PROTO_SSL) {
-        int r = ssl_Send((char *)data, len);
+        int r = ssl_send((char *)data, len);
         if (r < 0) {
             LOG_ERR(LOG_MOD_SSL, "ssl_Send failed: ret=%d len=%d", r, len);
             return r;
@@ -446,30 +446,30 @@ int net_sendRaw(int sock, NetTransportProto proto, const unsigned char *data, in
     return sent;
 }
 
-int net_recvRaw(int sock, NetTransportProto proto, unsigned char *buf, int maxBuf) {
+int net_recv_raw(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf) {
     if (!buf || maxBuf <= 0) return -1;
     if (proto == NET_PROTO_SSL) {
-        return ssl_Recv((char *)buf, maxBuf);
+        return ssl_recv((char *)buf, maxBuf);
     }
     return NetRecv(sock, (char *)buf, maxBuf, 0);
 }
 
-int net_sendFramed(int sock, NetTransportProto proto, const unsigned char *payload, int payloadLen) {
+int net_send_framed(int sock, net_transport_proto proto, const unsigned char *payload, int payloadLen) {
     unsigned char frame[1024];
-    int totalLen = payloadLen + 2;
-    if (!payload || payloadLen <= 0 || totalLen > (int)sizeof(frame)) {
+    int total_len = payloadLen + 2;
+    if (!payload || payloadLen <= 0 || total_len > (int)sizeof(frame)) {
         LOG_ERR(LOG_MOD_NET, "Invalid framed send len=%d", payloadLen);
         return -1;
     }
     frame[0] = (unsigned char)((payloadLen >> 8) & 0xFF);
     frame[1] = (unsigned char)(payloadLen & 0xFF);
     memcpy(frame + 2, payload, (size_t)payloadLen);
-    if (net_sendRaw(sock, proto, frame, totalLen) < 0) {
+    if (net_send_raw(sock, proto, frame, total_len) < 0) {
         return -1;
     }
     LOG_INFO(LOG_MOD_NET, "%s send framed OK: %d bytes (payload=%d)",
-             (proto == NET_PROTO_SSL) ? "SSL" : "TCP", totalLen, payloadLen);
-    return totalLen;
+             (proto == NET_PROTO_SSL) ? "SSL" : "TCP", total_len, payloadLen);
+    return total_len;
 }
 
 int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
@@ -503,19 +503,19 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     return got;
 }
 
-int net_recvFramedTcp(int sock, unsigned char *buf, int maxBuf) {
+int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     return net_recv_framed_tcp(sock, buf, maxBuf);
 }
 
 static int net_recv_framed_ssl(unsigned char *buf, int maxBuf) {
-    int r = ssl_Recv((char *)buf, maxBuf);
+    int r = ssl_recv((char *)buf, maxBuf);
     if (r < 0) {
         LOG_ERR(LOG_MOD_SSL, "SSL recv framed failed: ret=%d", r);
     }
     return r;
 }
 
-int net_recvFramed(int sock, NetTransportProto proto, unsigned char *buf, int maxBuf) {
+int net_recv_framed(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf) {
     return (proto == NET_PROTO_SSL)
         ? net_recv_framed_ssl(buf, maxBuf)
         : net_recv_framed_tcp(sock, buf, maxBuf);
@@ -525,158 +525,158 @@ int net_recvFramed(int sock, NetTransportProto proto, unsigned char *buf, int ma
  * 5. Transaction Send / Receive (Unified DRY Paths for LAN, HDLC & Wireless)
  * ========================================================================== */
 
-int eth_send(Transaction *pti, int flag_ShowTitle) {
-    Iso8583Message iso8583Message;
-    unsigned char sendingBuffer[1024];
-    unsigned char recievingBuffer[1024];
-    NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
+int eth_send(Transaction *pti, int flag_show_title) {
+    iso8583_message iso8583Message;
+    unsigned char sending_buffer[1024];
+    unsigned char recieving_buffer[1024];
+    net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
     int ret;
-    int rxLen;
+    int rx_len;
 
     LOG_DBG(LOG_MOD_NET, "eth_send() 1");
-    iso8583Message_initialize(&iso8583Message, sendingBuffer, sizeof(sendingBuffer));
-    if (iso8583Message_packMessage(&iso8583Message, pti) < 0) {
+    iso8583_message_initialize(&iso8583Message, sending_buffer, sizeof(sending_buffer));
+    if (iso8583_message_pack_message(&iso8583Message, pti) < 0) {
         LOG_DBG(LOG_MOD_NET, "eth_send() 3");
         return false;
     }
 
-    if (flag_ShowTitle) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+    if (flag_show_title) {
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
     }
-    if (net_sendFramed(_netSock, proto, sendingBuffer, iso8583Message.currentPosition) < 0) {
-        pti->communicationError = COMM_ERR_SENDINGFAILED;
-        net_saveSpecialTransaction(pti);
+    if (net_send_framed(_netSock, proto, sending_buffer, iso8583Message.current_position) < 0) {
+        pti->communication_error = COMM_ERR_SENDINGFAILED;
+        net_save_special_transaction(pti);
         return false;
     }
 
-    pti->communicationError = COMM_ERR_RECEIVEERROR;
-    net_saveSpecialTransaction(pti);
-    transaction_saveInLastTransactionFile(pti);
+    pti->communication_error = COMM_ERR_RECEIVEERROR;
+    net_save_special_transaction(pti);
+    transaction_save_in_last_transaction_file(pti);
 
-    if (flag_ShowTitle) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+    if (flag_show_title) {
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
     }
-    ret = net_recvFramed(_netSock, proto, recievingBuffer, sizeof(recievingBuffer));
+    ret = net_recv_framed(_netSock, proto, recieving_buffer, sizeof(recieving_buffer));
     if (ret < 2) {
-        pti->communicationError = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
+        pti->communication_error = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
         return false;
     }
 
-    pti->communicationError = 0;
-    rxLen = (((int)recievingBuffer[0]) << 8) | (int)recievingBuffer[1];
-    if (rxLen <= 0 || rxLen > 1000) {
-        pti->communicationError = COMM_ERR_NOTIMPLEMENTED;
+    pti->communication_error = 0;
+    rx_len = (((int)recieving_buffer[0]) << 8) | (int)recieving_buffer[1];
+    if (rx_len <= 0 || rx_len > 1000) {
+        pti->communication_error = COMM_ERR_NOTIMPLEMENTED;
         return false;
     }
 
-    iso8583Message_reset(&iso8583Message);
-    memcpy(iso8583Message.data, recievingBuffer + 2, (size_t)rxLen);
-    if (iso8583Message_unpackMessage(iso8583Message.data, rxLen, pti) < 0) {
-        pti->communicationError = COMM_ERR_BADFORMAT;
+    iso8583_message_reset(&iso8583Message);
+    memcpy(iso8583Message.data, recieving_buffer + 2, (size_t)rx_len);
+    if (iso8583_message_unpack_message(iso8583Message.data, rx_len, pti) < 0) {
+        pti->communication_error = COMM_ERR_BADFORMAT;
         return false;
     }
     return true;
 }
 
-static int net_sendHdlc(Transaction *transaction, bool showUi) {
-    Iso8583Message b;
-    byte bBuff[512];
+static int net_send_hdlc(Transaction *transaction, bool show_ui) {
+    iso8583_message b;
+    byte b_buff[512];
     byte bBuffRes[512];
-    unsigned short uSize = sizeof(bBuffRes);
+    unsigned short u_size = sizeof(bBuffRes);
 
-    iso8583Message_initialize(&b, bBuff, sizeof(bBuff));
-    if (iso8583Message_packMessage(&b, transaction) < 0) {
+    iso8583_message_initialize(&b, b_buff, sizeof(b_buff));
+    if (iso8583_message_pack_message(&b, transaction) < 0) {
         return false;
     }
 
-    if (showUi) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+    if (show_ui) {
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
     }
-    if (!mdm_send(bBuff, b.currentPosition)) {
-        transaction->communicationError = COMM_ERR_SENDINGFAILED;
-        net_saveSpecialTransaction(transaction);
+    if (!mdm_send(b_buff, b.current_position)) {
+        transaction->communication_error = COMM_ERR_SENDINGFAILED;
+        net_save_special_transaction(transaction);
         return false;
     }
 
-    transaction->communicationError = COMM_ERR_RECEIVEERROR;
-    net_saveSpecialTransaction(transaction);
-    transaction_saveInLastTransactionFile(transaction);
+    transaction->communication_error = COMM_ERR_RECEIVEERROR;
+    net_save_special_transaction(transaction);
+    transaction_save_in_last_transaction_file(transaction);
 
-    if (showUi) {
-        uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+    if (show_ui) {
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
     }
-    if (!mdm_recv(bBuffRes, &uSize)) {
-        transaction->communicationError = COMM_ERR_RECEIVEERROR;
+    if (!mdm_recv(bBuffRes, &u_size)) {
+        transaction->communication_error = COMM_ERR_RECEIVEERROR;
         return false;
     }
-    transaction->communicationError = 0;
+    transaction->communication_error = 0;
 
-    if (uSize > sizeof(bBuffRes)) {
-        transaction->communicationError = COMM_ERR_NOTIMPLEMENTED;
+    if (u_size > sizeof(bBuffRes)) {
+        transaction->communication_error = COMM_ERR_NOTIMPLEMENTED;
         return false;
     }
-    if (iso8583Message_unpackMessage(bBuffRes, uSize, transaction) < 0) {
-        transaction->communicationError = COMM_ERR_BADFORMAT;
+    if (iso8583_message_unpack_message(bBuffRes, u_size, transaction) < 0) {
+        transaction->communication_error = COMM_ERR_BADFORMAT;
         return false;
     }
     return true;
 }
 
 int net_send(Transaction *transaction) {
-    unsigned char connType = terminalConfig_getConnectionType();
-    int nWidth = 0;
-    int nHeight = 0;
-    int gifNo;
+    unsigned char connType = terminal_config_get_connection_type();
+    int n_width = 0;
+    int n_height = 0;
+    int gif_no;
     int ret = false;
 
     if (connType != CONNECTION_TYPE_GPRS &&
         connType != CONNECTION_TYPE_WIFI &&
-        _netTempDial) {
+        _net_temp_dial) {
         connType = CONNECTION_TYPE_HDLC;
     }
 
-    ScrGetLcdSize(&nWidth, &nHeight);
-    gifNo = display_gif_start(nWidth - 40, nHeight + 30, "waitting_green.gif");
+    ScrGetLcdSize(&n_width, &n_height);
+    gif_no = display_gif_start(n_width - 40, n_height + 30, "waitting_green.gif");
 
     switch (connType) {
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
-        ret = wl_SendTransaction(transaction, true);
+        ret = wl_send_transaction(transaction, true);
         break;
     case CONNECTION_TYPE_HDLC:
-        ret = net_sendHdlc(transaction, true);
+        ret = net_send_hdlc(transaction, true);
         break;
     case CONNECTION_TYPE_LAN:
         ret = eth_send(transaction, true);
         break;
     default:
-        uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("است آیا تمایل دارید", "Conntype Unkhown"));
-        display_gif_stop(gifNo);
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("است آیا تمایل دارید", "Conntype Unkhown"));
+        display_gif_stop(gif_no);
         return false;
     }
 
-    display_gif_stop(gifNo);
-    if (isThisRecievingTransactionForThisSendingTransaction() == false) {
+    display_gif_stop(gif_no);
+    if (is_this_recieving_transaction_for_this_sending_transaction() == false) {
         return false;
     }
     return ret;
 }
 
-int net_send_inBackground(Transaction *pti) {
-    unsigned char connType = terminalConfig_getConnectionType();
+int net_send_in_background(Transaction *pti) {
+    unsigned char connType = terminal_config_get_connection_type();
 
     if (connType != CONNECTION_TYPE_GPRS &&
         connType != CONNECTION_TYPE_WIFI &&
-        _netTempDial) {
+        _net_temp_dial) {
         connType = CONNECTION_TYPE_HDLC;
     }
 
     switch (connType) {
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
-        return wl_SendTransaction(pti, false);
+        return wl_send_transaction(pti, false);
     case CONNECTION_TYPE_HDLC:
-        return net_sendHdlc(pti, false);
+        return net_send_hdlc(pti, false);
     case CONNECTION_TYPE_LAN:
         return eth_send(pti, false);
     default:
@@ -685,9 +685,9 @@ int net_send_inBackground(Transaction *pti) {
 }
 
 void net_disconnect(void) {
-    unsigned char connType = _netTempDial
+    unsigned char connType = _net_temp_dial
         ? CONNECTION_TYPE_HDLC
-        : terminalConfig_getConnectionType();
+        : terminal_config_get_connection_type();
 
     LOG_DBG(LOG_MOD_NET, "net_disconnect() 1");
     switch (connType) {
@@ -698,11 +698,11 @@ void net_disconnect(void) {
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
         LOG_DBG(LOG_MOD_NET, "net_disconnect() 3");
-        wl_Disconnect();
+        wl_disconnect();
         break;
     case CONNECTION_TYPE_LAN:
         LOG_DBG(LOG_MOD_NET, "net_disconnect() 4");
-        wl_Disconnect();
+        wl_disconnect();
         break;
     default:
         break;
@@ -710,26 +710,26 @@ void net_disconnect(void) {
     LOG_DBG(LOG_MOD_NET, "net_disconnect() 5");
 }
 
-void net_postDisconnect(void) {
+void net_post_disconnect(void) {
     LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 1");
-    if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC || _netTempDial) {
+    if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC || _net_temp_dial) {
         LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 2");
         (void)ModemReset();
         LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 4");
         mdm_hangup();
-        _netTempDial = 0;
+        _net_temp_dial = 0;
     }
     LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 5");
 }
 
-void net_postDisconnect_new(void) {
+void net_post_disconnect_new(void) {
     (void)ModemReset();
     mdm_hangup();
-    _netTempDial = 0;
+    _net_temp_dial = 0;
 }
 
 void net_cleanup(void) {
-    wl_Cleanup();
+    wl_cleanup();
 }
 
 /* ==========================================================================
@@ -743,8 +743,8 @@ void net_cleanup(void) {
 
 
 
-int net_LanCheck(void) {
-    if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
+int net_lan_check(void) {
+    if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
         long state = 0;
         if (EthGet(0, 0, 0, 0, &state) != 0) {
             return false;
@@ -771,7 +771,7 @@ static hps_net_status_t pal_hps_net_preconnect(bool allow_fallback, void *ctx) {
 static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
                                          hps_net_handle_t *out_handle,
                                          void *ctx) {
-    NetTransportProto proto;
+    net_transport_proto proto;
     bool bindLan;
     bool initSsl;
     int ret;
@@ -782,7 +782,7 @@ static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
     bindLan = ((ep->flags & HPS_NET_FLAG_BIND_IF) != 0u);
     initSsl = ((ep->flags & HPS_NET_FLAG_INIT_TLS) != 0u);
 
-    ret = net_connectEndpoint(ep->host, ep->port, proto, bindLan, initSsl);
+    ret = net_connect_endpoint(ep->host, ep->port, proto, bindLan, initSsl);
     if (ret != 0) {
         return (ret == -13) ? HPS_NET_ERR_TIMEOUT : HPS_NET_ERR_CONNECT;
     }
@@ -792,7 +792,7 @@ static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
 
 static void pal_hps_net_close(hps_net_handle_t handle, void *ctx) {
     (void)ctx;
-    if (terminalConfig_getSslStatus() && handle == (hps_net_handle_t)handleOfSslSocket) {
+    if (terminal_config_get_ssl_status() && handle == (hps_net_handle_t)handleOfSslSocket) {
         ssl_disconnect();
     } else if (handle >= 0) {
         NetCloseSocket((int)handle);
@@ -803,19 +803,19 @@ static void pal_hps_net_close(hps_net_handle_t handle, void *ctx) {
 }
 
 static int32_t pal_hps_net_send_some(hps_net_handle_t handle, const uint8_t *data, size_t len, void *ctx) {
-    NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
+    net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
     (void)ctx;
     if (proto == NET_PROTO_SSL) {
-        return (int32_t)ssl_Send((char *)data, (int)len);
+        return (int32_t)ssl_send((char *)data, (int)len);
     }
     return (int32_t)NetSend((int)handle, (char *)data, (int)len, 0);
 }
 
 static int32_t pal_hps_net_recv_some(hps_net_handle_t handle, uint8_t *buf, size_t cap, void *ctx) {
-    NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
+    net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
     (void)ctx;
     if (proto == NET_PROTO_SSL) {
-        return (int32_t)ssl_Recv((char *)buf, (int)cap);
+        return (int32_t)ssl_recv((char *)buf, (int)cap);
     }
     return (int32_t)NetRecv((int)handle, (char *)buf, (int)cap, 0);
 }
@@ -846,26 +846,26 @@ static void    net_if_disconnect(void)                { net_disconnect(); }
 static void    net_if_cleanup(void)                   { net_cleanup(); }
 
 static int32_t net_if_connect_tcp(const char *ip, uint16_t port, bool bind_lan) {
-    return (int32_t)net_connectTcp(ip, (unsigned short)port, bind_lan);
+    return (int32_t)net_connect_tcp(ip, (unsigned short)port, bind_lan);
 }
 static int32_t net_if_connect_ssl(const char *ip, uint16_t port, bool init_ssl) {
-    return (int32_t)net_connectSsl(ip, (unsigned short)port, init_ssl);
+    return (int32_t)net_connect_ssl(ip, (unsigned short)port, init_ssl);
 }
-static int32_t net_if_connect_endpoint(const char *ip, uint16_t port, NetTransportProto proto,
+static int32_t net_if_connect_endpoint(const char *ip, uint16_t port, net_transport_proto proto,
                                        bool bind_lan, bool init_ssl) {
-    return (int32_t)net_connectEndpoint(ip, (unsigned short)port, proto, bind_lan, init_ssl);
+    return (int32_t)net_connect_endpoint(ip, (unsigned short)port, proto, bind_lan, init_ssl);
 }
-static int32_t net_if_send_raw(net_socket_t sock, NetTransportProto proto, const uint8_t *data, int32_t len) {
-    return (int32_t)net_sendRaw((int)sock, proto, (const unsigned char *)data, (int)len);
+static int32_t net_if_send_raw(net_socket_t sock, net_transport_proto proto, const uint8_t *data, int32_t len) {
+    return (int32_t)net_send_raw((int)sock, proto, (const unsigned char *)data, (int)len);
 }
-static int32_t net_if_recv_raw(net_socket_t sock, NetTransportProto proto, uint8_t *buf, int32_t max_buf) {
-    return (int32_t)net_recvRaw((int)sock, proto, (unsigned char *)buf, (int)max_buf);
+static int32_t net_if_recv_raw(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf) {
+    return (int32_t)net_recv_raw((int)sock, proto, (unsigned char *)buf, (int)max_buf);
 }
-static int32_t net_if_send_framed(net_socket_t sock, NetTransportProto proto, const uint8_t *payload, int32_t len) {
-    return (int32_t)net_sendFramed((int)sock, proto, (const unsigned char *)payload, (int)len);
+static int32_t net_if_send_framed(net_socket_t sock, net_transport_proto proto, const uint8_t *payload, int32_t len) {
+    return (int32_t)net_send_framed((int)sock, proto, (const unsigned char *)payload, (int)len);
 }
-static int32_t net_if_recv_framed(net_socket_t sock, NetTransportProto proto, uint8_t *buf, int32_t max_buf) {
-    return (int32_t)net_recvFramed((int)sock, proto, (unsigned char *)buf, (int)max_buf);
+static int32_t net_if_recv_framed(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf) {
+    return (int32_t)net_recv_framed((int)sock, proto, (unsigned char *)buf, (int)max_buf);
 }
 
 static const network_ops_t s_network_ops = {
@@ -887,8 +887,8 @@ const network_ops_t *network_ops_get(void) {
     return &s_network_ops;
 }
 
-bool g_simCard = true;
-bool m_AutoChangeConnection = false;
-bool m_ForceDisconnect = false;
-int netSock = -1;
-int newSocket = -1;
+bool g_sim_card = true;
+bool m_auto_change_connection = false;
+bool m_force_disconnect = false;
+int net_sock = -1;
+int new_socket = -1;

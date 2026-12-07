@@ -35,7 +35,7 @@ int event_main(ST_EVENT_MSG *msg) {
 /* Application entry point */
 int main(int argc, char* argv[]) {
 	pal_register_hal();
-	eventManagement_manageAllEvents();
+	event_management_manage_all_events();
 	
 	return 0;
 }

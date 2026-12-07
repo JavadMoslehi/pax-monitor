@@ -1,7 +1,7 @@
 #ifndef ECD_TLV_H
 #define ECD_TLV_H
 
-#include "iso8583/iso8583_types.h"
+#include "hps/iso8583/iso8583_types.h"
 
 #ifdef __cplusplus
 extern "C" {

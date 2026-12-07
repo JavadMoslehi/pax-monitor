@@ -4,7 +4,7 @@
 HPS_BUFFER_POOL_DEFINE(des_expand_pool, 2048u, 2u)
 HPS_BUFFER_POOL_DEFINE(des_block_pool, 16u, 16u)
 
-unsigned char Tab_InitialTr[64] = {
+unsigned char tab_initial_tr[64] = {
    58 , 50 , 42 , 34 , 26 , 18 , 10 ,  2,
    60 , 52 , 44 , 36 , 28 , 20 , 12 ,  4,
    62 , 54 , 46 , 38 , 30 , 22 , 14 ,  6,
@@ -15,7 +15,7 @@ unsigned char Tab_InitialTr[64] = {
    63 , 55 , 47 , 39 , 31 , 23 , 15 ,  7
 };
 
-unsigned char Tab_FinalTr[64]   =  {
+unsigned char tab_final_tr[64]   =  {
    40 ,  8 , 48 , 16 , 56 , 24 , 64 , 32 ,
    39 ,  7 , 47 , 15 , 55 , 23 , 63 , 31 ,
    38 ,  6 , 46 , 14 , 54 , 22 , 62 , 30 ,
@@ -26,7 +26,7 @@ unsigned char Tab_FinalTr[64]   =  {
    33 ,  1 , 41 ,  9 , 49 , 17 , 57 , 25
 };
 
-unsigned char Tab_Swap[64]      = {
+unsigned char tab_swap[64]      = {
    33 , 34 , 35 , 36 , 37 , 38 , 39 , 40 ,
    41 , 42 , 43 , 44 , 45 , 46 , 47 , 48 ,
    49 , 50 , 51 , 52 , 53 , 54 , 55 , 56 ,
@@ -36,7 +36,7 @@ unsigned char Tab_Swap[64]      = {
    17 , 18 , 19 , 20 , 21 , 22 , 23 , 24 ,
    25 , 26 , 27 , 28 , 29 , 30 , 31 , 32    };
 
-unsigned char Tab_KeyTr1[64]    = {
+unsigned char tab_key_tr1[64]    = {
    57 , 49 , 41 , 33 , 25 , 17 ,  9 ,  1 ,
    58 , 50 , 42 , 34 , 26 , 18 , 10 ,  2 ,
    59 , 51 , 43 , 35 , 27 , 19 , 11 ,  3 ,
@@ -47,7 +47,7 @@ unsigned char Tab_KeyTr1[64]    = {
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0    
 };
 
-unsigned char Tab_KeyTr2[64]    = {
+unsigned char tab_key_tr2[64]    = {
    14 , 17 , 11 , 24 ,  1 ,  5 ,  3 , 28 ,
    15 ,  6 , 21 , 10 , 23 , 19 , 12 ,  4 ,
    26 ,  8 , 16 ,  7 , 27 , 20 , 13 ,  2 ,
@@ -57,7 +57,7 @@ unsigned char Tab_KeyTr2[64]    = {
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0    };
 
-unsigned char Tab_Etr[64]       = {
+unsigned char tab_etr[64]       = {
    32 ,  1 ,  2 ,  3 ,  4 ,  5 ,  4 ,  5 ,
    6 ,  7 ,  8 ,  9 ,  8 ,  9 , 10 , 11 ,
    12 , 13 , 12 , 13 , 14 , 15 , 16 , 17 ,
@@ -67,7 +67,7 @@ unsigned char Tab_Etr[64]       = {
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0    };
 
-unsigned char Tab_Ptr[64]       = {
+unsigned char tab_ptr[64]       = {
    16 ,  7 , 20 , 21 , 29 , 12 , 28 , 17 ,
    1 , 15 , 23 , 26 ,  5 , 18 , 31 , 10 ,
    2 ,  8 , 24 , 14 , 32 , 27 ,  3 ,  9 ,
@@ -77,7 +77,7 @@ unsigned char Tab_Ptr[64]       = {
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,
    0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0 ,  0    };
 
-unsigned char Tab_S[512]        = {
+unsigned char tab_s[512]        = {
    14 ,  4 , 13 ,  1 ,  2 , 15 , 11 ,  8 ,  3 , 10 ,
    6 , 12 ,  5 ,  9 ,  0 ,  7 ,  0 , 15 ,  7 ,  4 ,
    14 ,  2 , 13 ,  1 , 10 ,  6 , 12 , 11 ,  9 ,  5 ,
@@ -131,7 +131,7 @@ unsigned char Tab_S[512]        = {
    4 , 10 ,  8 , 13 , 15 , 12 ,  9 ,  0 ,  3 ,  5 ,
    6 , 11                                            };
 
-unsigned char Tab_Rots[16] = {
+unsigned char tab_rots[16] = {
    1 ,  1 ,  2 ,  2 ,  2 ,  2 ,  2 ,  2 ,
    1 ,  2 ,  2 ,  2 ,  2 ,  2 ,  2 ,  1
 };
@@ -139,11 +139,11 @@ unsigned char Tab_Rots[16] = {
 
 unsigned char S[8][64];
 
-unsigned char Rots[16+1];
+unsigned char rots[16+1];
 
-unsigned char I_Key[16][64];
+unsigned char i_key[16][64];
 
-unsigned char Rn[32 + 1];
+unsigned char rn[32 + 1];
 unsigned char Ln[32 + 1];
 
 void pv_compress(unsigned char *target, unsigned char * source) {
@@ -200,7 +200,7 @@ int pv_odd(int x) {
 /*       ByteBin(c,s) remplit le deuxieme argument qui est une chaine */
 /*       par la representation binaire du premier argument            */
 /**********************************************************************/
-int pv_ByteBin(unsigned char c, unsigned char s[9]) {
+int pv_byte_bin(unsigned char c, unsigned char s[9]) {
 	unsigned char i;
 	s[8] = 0;
 	for (i = 0; i < 8; ++i) {
@@ -215,7 +215,7 @@ int pv_ByteBin(unsigned char c, unsigned char s[9]) {
 /*                  representant un nombre binaire                    */
 /**********************************************************************/
 
-unsigned char pv_BinByte(unsigned char s[9]) {
+unsigned char pv_bin_byte(unsigned char s[9]) {
 	unsigned char i, r = 0;
 
 	for (i = 0; i < 8; ++i)
@@ -242,16 +242,16 @@ unsigned char pv_pos(unsigned char s[], unsigned char c) {
 /*       HexaByte(s) convertit en decimal la chaine de caracteres s   */
 /*                  representant un nombre hexadecimal                */
 /**********************************************************************/
-unsigned char pv_HexaByte(unsigned char s[3]) {
-	unsigned char Hexa[17];
+unsigned char pv_hexa_byte(unsigned char s[3]) {
+	unsigned char hexa[17];
 
-	strcpy((char *)Hexa, "0123456789ABCDEF");
-	return((unsigned char)16 * (pv_pos(Hexa, s[0])) + (pv_pos(Hexa, s[1])));
+	strcpy((char *)hexa, "0123456789ABCDEF");
+	return((unsigned char)16 * (pv_pos(hexa, s[0])) + (pv_pos(hexa, s[1])));
 }
 
 /**********************************************************************/
 
-int pv_Transpose(unsigned char Data[64 + 1], unsigned char T[64 + 1], int n) {
+int pv_transpose(unsigned char Data[64 + 1], unsigned char T[64 + 1], int n) {
 	unsigned char X[64 + 1];
 	int i;
 	memcpy(X, Data, 64);
@@ -261,7 +261,7 @@ int pv_Transpose(unsigned char Data[64 + 1], unsigned char T[64 + 1], int n) {
 
 /**********************************************************************/
 
-int pv_Rotate(unsigned char Key[64 + 1]) {
+int pv_rotate(unsigned char Key[64 + 1]) {
 	unsigned char i, x;
 	x = Key[0];
 	for (i = 0; i < 55; i++) Key[i] = Key[i + 1];
@@ -272,49 +272,49 @@ int pv_Rotate(unsigned char Key[64 + 1]) {
 
 /**********************************************************************/
 
-int pv_Calcul_I_Key(unsigned char xKey[64 + 1]) {
+int pv_calcul_i_key(unsigned char x_key[64 + 1]) {
 	unsigned char Key[64 + 1];
 	unsigned char i, j;
 
-	memcpy(Key, xKey, 64);
+	memcpy(Key, x_key, 64);
 	for (i = 0; i <= 15; ++i) {
-		for (j = 1; j <= Rots[i]; ++j)
-			pv_Rotate(Key);
-		memcpy(I_Key[i], Key, 64);
-		pv_Transpose(I_Key[i], Tab_KeyTr2, 48);
+		for (j = 1; j <= rots[i]; ++j)
+			pv_rotate(Key);
+		memcpy(i_key[i], Key, 64);
+		pv_transpose(i_key[i], tab_key_tr2, 48);
 	}
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_Split(unsigned char Rn[32 + 1], unsigned char Ln[32 + 1], unsigned char A[64 + 1]) {
+int pv_split(unsigned char rn[32 + 1], unsigned char Ln[32 + 1], unsigned char A[64 + 1]) {
 	unsigned char i;
 
 	for (i = 0; i < 32; ++i)   Ln[i] = A[i];
-	for (i = 32; i < 64; ++i)  Rn[i - 32] = A[i];
+	for (i = 32; i < 64; ++i)  rn[i - 32] = A[i];
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_Expand(unsigned char A[64 + 1], unsigned char Rn[32 + 1], unsigned char Ln[32 + 1]) {
+int pv_expand(unsigned char A[64 + 1], unsigned char rn[32 + 1], unsigned char Ln[32 + 1]) {
 	unsigned char i;
 
 	for (i = 0; i < 32; ++i)   A[i] = Ln[i];
-	for (i = 32; i < 64; ++i)  A[i] = Rn[i - 32];
+	for (i = 32; i < 64; ++i)  A[i] = rn[i - 32];
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_F(int i, unsigned char RnLn[32+1], unsigned char X[64+1])
+int pv_f(int i, unsigned char rn_ln[32+1], unsigned char X[64+1])
 {
    unsigned char E[64+1], IKey[64+1], Y[64+1], R, K, J, JJ;
 
-   for(JJ=0;JJ<32;++JJ) E[JJ] = RnLn[JJ];
-   pv_Transpose ( E , Tab_Etr , 48 );
-   memcpy( IKey , I_Key[i] , 64 );
+   for(JJ=0;JJ<32;++JJ) E[JJ] = rn_ln[JJ];
+   pv_transpose ( E , tab_etr , 48 );
+   memcpy( IKey , i_key[i] , 64 );
    for (J = 0; J < 48; ++J) 
 	   Y[J] = ((E[J] + IKey[J]) == 1);
    for(K=1;K<=8;++K) {
@@ -326,13 +326,13 @@ int pv_F(int i, unsigned char RnLn[32+1], unsigned char X[64+1])
 		X [4 * K - 2] = ( pv_odd ( S [K-1][R-1] >> 1 ));
 		X [4 * K - 1] = ( pv_odd ( S [K-1][R-1]      ));
    }
-   pv_Transpose(X, Tab_Ptr, 32);
+   pv_transpose(X, tab_ptr, 32);
    return(0);
 }
 
 /**********************************************************************/
 
-int pv_Binary(unsigned char VarDecR[8 + 1], unsigned char ArrayBinR[64 + 1]) {
+int pv_binary(unsigned char var_dec_r[8 + 1], unsigned char array_bin_r[64 + 1]) {
 	unsigned char i;
 	unsigned char j;
 	unsigned char k;
@@ -340,9 +340,9 @@ int pv_Binary(unsigned char VarDecR[8 + 1], unsigned char ArrayBinR[64 + 1]) {
 
 	k = 0;
 	for (i = 0; i < 8; ++i) {
-		pv_ByteBin(VarDecR[i], S);
+		pv_byte_bin(var_dec_r[i], S);
 		for (j = 0; j < 8; ++j) {
-			ArrayBinR[k] = S[j] - 48;
+			array_bin_r[k] = S[j] - 48;
 			++k;
 		}
 	}
@@ -351,7 +351,7 @@ int pv_Binary(unsigned char VarDecR[8 + 1], unsigned char ArrayBinR[64 + 1]) {
 
 /**********************************************************************/
 
-int pv_Binary_1(unsigned char ArrayBinR[64 + 1], unsigned char VarDecR[8 + 1]) {
+int pv_binary_1(unsigned char array_bin_r[64 + 1], unsigned char var_dec_r[8 + 1]) {
 	unsigned char i;
 	unsigned char j;
 	unsigned char k;
@@ -361,17 +361,17 @@ int pv_Binary_1(unsigned char ArrayBinR[64 + 1], unsigned char VarDecR[8 + 1]) {
 	for (i = 0; i < 8; ++i) {
 		S[8] = 0;
 		for (j = 0; j < 8; ++j) {
-			S[j] = ArrayBinR[k] + 48;
+			S[j] = array_bin_r[k] + 48;
 			++k;
 		}
-		VarDecR[i] = pv_BinByte(S);
+		var_dec_r[i] = pv_bin_byte(S);
 	}
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_HexaDecimal(unsigned char VarDecR[8 + 1], unsigned char VarHexR[16 + 1]) {
+int pv_hexa_decimal(unsigned char var_dec_r[8 + 1], unsigned char var_hex_r[16 + 1]) {
 	unsigned char Arr[16 + 1];
 	unsigned char i;
 	unsigned char temp;
@@ -379,100 +379,100 @@ int pv_HexaDecimal(unsigned char VarDecR[8 + 1], unsigned char VarHexR[16 + 1]) 
 	strcpy((char *)Arr, "0123456789ABCDEF");
 	
 	for (i = 0; i < 8; ++i) {
-		VarHexR[i * 2 + 0] = Arr[VarDecR[i] >> 4]; /* Div */
-		temp = VarDecR[i];
-		VarHexR[i * 2 + 1] = Arr[temp - 16 * (temp >> 4)]; /* Mod */
+		var_hex_r[i * 2 + 0] = Arr[var_dec_r[i] >> 4]; /* Div */
+		temp = var_dec_r[i];
+		var_hex_r[i * 2 + 1] = Arr[temp - 16 * (temp >> 4)]; /* Mod */
 	}
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_HexaDecimal_1(unsigned char VarHexR[16 + 1], unsigned char VarDecR[8 + 1]) {
+int pv_hexa_decimal_1(unsigned char var_hex_r[16 + 1], unsigned char var_dec_r[8 + 1]) {
 	unsigned char i;
-	unsigned char TempStr[3];
+	unsigned char temp_str[3];
 
 	for (i = 0; i < 8; ++i) {
 
-		TempStr[0] = VarHexR[i * 2 + 0];
-		TempStr[1] = VarHexR[i * 2 + 1];
-		TempStr[2] = '\0';
-		VarDecR[i] = pv_HexaByte(TempStr);
+		temp_str[0] = var_hex_r[i * 2 + 0];
+		temp_str[1] = var_hex_r[i * 2 + 1];
+		temp_str[2] = '\0';
+		var_dec_r[i] = pv_hexa_byte(temp_str);
 	}
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_DES_Bin(int Funct, unsigned char PlainText[64 + 1], unsigned char Key[64 + 1], unsigned char CipherText[64 + 1]) {
+int pv_des_bin(int funct, unsigned char plain_text[64 + 1], unsigned char Key[64 + 1], unsigned char cipher_text[64 + 1]) {
 	unsigned char cmpt;
 	unsigned char i;
 	unsigned char j;
 	unsigned char A[64 + 1];
 	//unsigned char  B[64+1];
 	unsigned char X[64 + 1];
-	unsigned char Buff[32 + 1];
+	unsigned char buff[32 + 1];
 
-	memcpy(S, Tab_S, 512);
-	memcpy(Rots, Tab_Rots, 16);
-	memcpy(A, PlainText, 64);
-	pv_Transpose(A, Tab_InitialTr, 64);
-	pv_Transpose(Key, Tab_KeyTr1, 56);
-	pv_Calcul_I_Key(Key);
-	pv_Split(Rn, Ln, A);
+	memcpy(S, tab_s, 512);
+	memcpy(rots, tab_rots, 16);
+	memcpy(A, plain_text, 64);
+	pv_transpose(A, tab_initial_tr, 64);
+	pv_transpose(Key, tab_key_tr1, 56);
+	pv_calcul_i_key(Key);
+	pv_split(rn, Ln, A);
 	cmpt = 0;
-	if (Funct == -1)
+	if (funct == -1)
 		i = 15;
 	else i = 0;
 	while (cmpt < 16) {
-		memcpy(Buff, Rn, 32);
-		pv_F(i, Rn, X);
-		for (j = 0; j < 32; ++j) Rn[j] = ((Ln[j] + X[j]) == 1);
-		memcpy(Ln, Buff, 32);
+		memcpy(buff, rn, 32);
+		pv_f(i, rn, X);
+		for (j = 0; j < 32; ++j) rn[j] = ((Ln[j] + X[j]) == 1);
+		memcpy(Ln, buff, 32);
 		++cmpt;
-		if (Funct == -1)
+		if (funct == -1)
 			--i;
 		else ++i;
 	}
-	pv_Expand(A, Rn, Ln);
-	pv_Transpose(A, Tab_Swap, 64);
-	pv_Transpose(A, Tab_FinalTr, 64);
-	memcpy(CipherText, A, 64);
+	pv_expand(A, rn, Ln);
+	pv_transpose(A, tab_swap, 64);
+	pv_transpose(A, tab_final_tr, 64);
+	memcpy(cipher_text, A, 64);
 	return (0);
 }
 
 /**********************************************************************/
 
-int pv_DES_Chr(int Funct, unsigned char PlainText[8 + 1], unsigned char Key[8 + 1], unsigned char CipherText[8 + 1]) {
+int pv_des_chr(int funct, unsigned char plain_text[8 + 1], unsigned char Key[8 + 1], unsigned char cipher_text[8 + 1]) {
 	unsigned char P[64 + 1];
 	unsigned char K[64 + 1];
 	unsigned char C[64 + 1];
 
-	pv_Binary(PlainText, P);
-	pv_Binary(Key, K);
-	pv_DES_Bin(Funct, P, K, C);
-	pv_Binary_1(C, CipherText);
+	pv_binary(plain_text, P);
+	pv_binary(Key, K);
+	pv_des_bin(funct, P, K, C);
+	pv_binary_1(C, cipher_text);
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_DES_Hex(int  Funct, unsigned char PlainText[16 + 1], unsigned char Key[16 + 1], unsigned char CipherText[16 + 1]) {
+int pv_des_hex(int  funct, unsigned char plain_text[16 + 1], unsigned char Key[16 + 1], unsigned char cipher_text[16 + 1]) {
 	unsigned char P[8 + 1];
 	unsigned char K[8 + 1];
 	unsigned char C[8 + 1];
 
-	pv_HexaDecimal_1(PlainText, P);
+	pv_hexa_decimal_1(plain_text, P);
 
-	pv_HexaDecimal_1(Key, K);
-	pv_DES_Chr(Funct, P, K, C);
-	pv_HexaDecimal(C, CipherText);
+	pv_hexa_decimal_1(Key, K);
+	pv_des_chr(funct, P, K, C);
+	pv_hexa_decimal(C, cipher_text);
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_DES(int Funct, unsigned char Format, unsigned char PlainText[64 + 1], unsigned char Key[64 + 1], unsigned char CipherText[64 + 1]) {
+int pv_des(int funct, unsigned char Format, unsigned char plain_text[64 + 1], unsigned char Key[64 + 1], unsigned char cipher_text[64 + 1]) {
 	/* ^ B = Binary      */
 	/*   H = Hexadecimal */
 	/*   C = Character   */
@@ -480,14 +480,14 @@ int pv_DES(int Funct, unsigned char Format, unsigned char PlainText[64 + 1], uns
 	switch (Format) {
 	case 'H':
 	case 'h':
-		pv_DES_Hex(Funct, PlainText, Key, CipherText);
+		pv_des_hex(funct, plain_text, Key, cipher_text);
 		break;
 	case 'B':
 	case 'b':
-		pv_DES_Bin(Funct, PlainText, Key, CipherText);
+		pv_des_bin(funct, plain_text, Key, cipher_text);
 		break;
 	default:
-		pv_DES_Chr(Funct, PlainText, Key, CipherText);
+		pv_des_chr(funct, plain_text, Key, cipher_text);
 	}
 	return(0);
 }
@@ -496,55 +496,55 @@ int pv_DES(int Funct, unsigned char Format, unsigned char PlainText[64 + 1], uns
 
 /**********************************************************************/
 
-int pv_Decrypt_hex(unsigned char Source[], unsigned char Key[]) {
-	pv_DES(-1, 'H', Source, Key, Source);
+int pv_decrypt_hex(unsigned char Source[], unsigned char Key[]) {
+	pv_des(-1, 'H', Source, Key, Source);
 	return(0);
 }
 
-int pv_Encrypte_hex(unsigned char Source[], unsigned char Key[]) {
-	pv_DES(1, 'H', Source, Key, Source);
-	return(0);
-}
-
-/**********************************************************************/
-
-int des_Encrypte(unsigned char Source[], unsigned char Key[]) {
-	pv_DES(1, 'H', Source, Key, Source);
-	return(0);
-}
-
-int des_Decrypte(unsigned char Source[], unsigned char Key[]) {
-	pv_DES(-1, 'H', Source, Key, Source);
+int pv_encrypte_hex(unsigned char Source[], unsigned char Key[]) {
+	pv_des(1, 'H', Source, Key, Source);
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_KCV_hex(unsigned char Source[]) {
-	unsigned char T_Key[16];
+int des_encrypte(unsigned char Source[], unsigned char Key[]) {
+	pv_des(1, 'H', Source, Key, Source);
+	return(0);
+}
 
-	memset(T_Key, '0', 16);
-	pv_DES(1, 'H', Source, T_Key, Source);
+int des_decrypte(unsigned char Source[], unsigned char Key[]) {
+	pv_des(-1, 'H', Source, Key, Source);
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_KCV(unsigned char Source[]) {
-	unsigned char T_Key[8];
+int pv_kcv_hex(unsigned char Source[]) {
+	unsigned char t_key[16];
 
-	memset(T_Key, 0, 8);
-	pv_DES(1, 'C', Source, T_Key, Source);
+	memset(t_key, '0', 16);
+	pv_des(1, 'H', Source, t_key, Source);
 	return(0);
 }
 
 /**********************************************************************/
 
-int pv_KCV_1(unsigned char *Source) {
-	unsigned char T_Key[8];
+int pv_kcv(unsigned char Source[]) {
+	unsigned char t_key[8];
 
-	memset(T_Key, 0, 8);
-	pv_DES(-1, 'C', Source, T_Key, Source);
+	memset(t_key, 0, 8);
+	pv_des(1, 'C', Source, t_key, Source);
+	return(0);
+}
+
+/**********************************************************************/
+
+int pv_kcv_1(unsigned char *Source) {
+	unsigned char t_key[8];
+
+	memset(t_key, 0, 8);
+	pv_des(-1, 'C', Source, t_key, Source);
 	return(0);
 }
 
@@ -633,7 +633,7 @@ void pv_numeric_extract(char *entree, char *sortie) {
 	}
 }
 
-bool pv_CalculateMac(unsigned char* tak_lmk, int data_len, unsigned char* data, unsigned char* error_code, unsigned char* mac) {
+bool pv_calculate_mac(unsigned char* tak_lmk, int data_len, unsigned char* data, unsigned char* error_code, unsigned char* mac) {
 	unsigned char*   expanded_data = (unsigned char*)des_expand_pool_malloc(2048u);
 	unsigned char*   lmk = (unsigned char*)des_block_pool_malloc(16u);
 	unsigned char*   tak = (unsigned char*)des_block_pool_malloc(16u);
@@ -670,7 +670,7 @@ bool pv_CalculateMac(unsigned char* tak_lmk, int data_len, unsigned char* data, 
 
 	/* STEP 1 : ENCRYPTION DES 16 PREMIERS BYTES */
 	memcpy(entree1, expanded_data, (data_len * 2 < 16 ? data_len * 2 : 16));
-	pv_DES(1, 'H', entree1, tak, sortie1);
+	pv_des(1, 'H', entree1, tak, sortie1);
 	memcpy(entree1, sortie1, 16);
 
 	for (cpt = 16; cpt < data_len * 2; cpt += 16) {
@@ -684,7 +684,7 @@ bool pv_CalculateMac(unsigned char* tak_lmk, int data_len, unsigned char* data, 
 		pv_x_or(entree1, entree2, sortie1);
 
 		/* STEP 3 : ENCRYPTION DU RESULTAT */
-		pv_DES(1, 'H', sortie1, tak, sortie2);
+		pv_des(1, 'H', sortie1, tak, sortie2);
 
 		memcpy(entree1, sortie2, 16);
 
@@ -727,49 +727,49 @@ void des_encrypt_pf(unsigned char* plainText, unsigned char* key, unsigned char*
 	unsigned char k[8 + 1];
 	//unsigned char ct[8+1];
 
-	unsigned char pt_Hex[16 + 1];
-	unsigned char k_Hex[16 + 1];
-	unsigned char ct_Hex[16 + 1];
+	unsigned char pt_hex[16 + 1];
+	unsigned char k_hex[16 + 1];
+	unsigned char ct_hex[16 + 1];
 
 	memcpy(pt, plainText, 8);
 	memcpy(k, key, 8);
 	len = strlen((char*)plainText);
 
-	pv_HexaDecimal(pt, pt_Hex);  //source to Hex
-	pv_HexaDecimal(k, k_Hex);	  //key to Hex
+	pv_hexa_decimal(pt, pt_hex);  //source to Hex
+	pv_hexa_decimal(k, k_hex);	  //key to Hex
 
 	if (PAD) {
 		switch (len) {
 		case 0:
-			memcpy(&pt_Hex[0], "0808080808080808", 16);
+			memcpy(&pt_hex[0], "0808080808080808", 16);
 			break;
 		case 1:
-			memcpy(&pt_Hex[2], "07070707070707", 14);
+			memcpy(&pt_hex[2], "07070707070707", 14);
 			break;
 		case 2:
-			memcpy(&pt_Hex[4], "060606060606", 12);
+			memcpy(&pt_hex[4], "060606060606", 12);
 			break;
 		case 3:
-			memcpy(&pt_Hex[6], "0505050505", 10);
+			memcpy(&pt_hex[6], "0505050505", 10);
 			break;
 		case 4:
-			memcpy(&pt_Hex[8], "04040404", 8);
+			memcpy(&pt_hex[8], "04040404", 8);
 			break;
 		case 5:
-			memcpy(&pt_Hex[10], "030303", 6);
+			memcpy(&pt_hex[10], "030303", 6);
 			break;
 		case 6:
-			memcpy(&pt_Hex[12], "0202", 4);
+			memcpy(&pt_hex[12], "0202", 4);
 			break;
 		case 7:
-			memcpy(&pt_Hex[14], "01", 2);
+			memcpy(&pt_hex[14], "01", 2);
 			break;
 		}
 	}
 
-	pv_DES_Hex(1, pt_Hex, k_Hex, ct_Hex);  //ENCRYPTION
+	pv_des_hex(1, pt_hex, k_hex, ct_hex);  //ENCRYPTION
 
-	memcpy(cipherText_Hex, ct_Hex, 16);
+	memcpy(cipherText_Hex, ct_hex, 16);
 }
 //DECRYPT 16byte hex//
 void des_decrypt_pf(unsigned char* cipherText_Hex, unsigned char* key, unsigned char* plainText, bool PAD) { //HEX cipher to ASCII plainText
@@ -781,24 +781,24 @@ void des_decrypt_pf(unsigned char* cipherText_Hex, unsigned char* key, unsigned 
 	unsigned char k[8 + 1];
 	//unsigned char ct[8+1];
 
-	unsigned char pt_Hex[16 + 1];
-	unsigned char k_Hex[16 + 1];
-	unsigned char ct_Hex[16 + 1];
+	unsigned char pt_hex[16 + 1];
+	unsigned char k_hex[16 + 1];
+	unsigned char ct_hex[16 + 1];
 
-	memcpy(ct_Hex, cipherText_Hex, 16);
+	memcpy(ct_hex, cipherText_Hex, 16);
 	memcpy(k, key, 8);
-	memset(pt_Hex, 0, sizeof(pt_Hex));
+	memset(pt_hex, 0, sizeof(pt_hex));
 
 
-	for (i = 0; i < strlen((char*)ct_Hex); i++) //to uppercase
-		ct_Hex[i] = toupper(ct_Hex[i]);
+	for (i = 0; i < strlen((char*)ct_hex); i++) //to uppercase
+		ct_hex[i] = toupper(ct_hex[i]);
 
-	pv_HexaDecimal(k, k_Hex);	  //key to Hex
+	pv_hexa_decimal(k, k_hex);	  //key to Hex
 
-	pv_DES_Hex(-1, ct_Hex, k_Hex, pt_Hex);  //DECRYPTION
+	pv_des_hex(-1, ct_hex, k_hex, pt_hex);  //DECRYPTION
 
 	if (PAD) {
-		memcpy(&padrmv[0], &pt_Hex[14], 2);
+		memcpy(&padrmv[0], &pt_hex[14], 2);
 
 		if (!strcmp(padrmv, "01"))
 			len = 7;
@@ -822,7 +822,7 @@ void des_decrypt_pf(unsigned char* cipherText_Hex, unsigned char* key, unsigned 
 	else
 		len = 8;
 
-	pv_HexaDecimal_1(pt_Hex, pt);  //source to Ascii
+	pv_hexa_decimal_1(pt_hex, pt);  //source to Ascii
 
 	memcpy(plainText, pt, len);
 }
@@ -830,7 +830,7 @@ void des_decrypt_pf(unsigned char* cipherText_Hex, unsigned char* key, unsigned 
 void des_decrypt_pf_full(char* _cipher, char* _key, char* _fulltext, bool PAD) {//HEX cipher to ASCII plainText
 	int i = 0;
 	int len;
-	int nPt;
+	int n_pt;
 	char plaintext[8 + 1] = { 0 };
 	char ciphertext[16] = { 0 };
 	char* p;
@@ -849,8 +849,8 @@ void des_decrypt_pf_full(char* _cipher, char* _key, char* _fulltext, bool PAD) {
 	if (len > 16) {
 		p = cipher;
 
-		nPt = len / 16;
-		while (nPt != 0) {
+		n_pt = len / 16;
+		while (n_pt != 0) {
 			for (i = 0; i < 16; i++)
 				ciphertext[i] = *p++;
 
@@ -866,7 +866,7 @@ void des_decrypt_pf_full(char* _cipher, char* _key, char* _fulltext, bool PAD) {
 			*/
 			strcat(fulltext, plaintext);
 
-			nPt--;
+			n_pt--;
 		}
 	}
 	else
@@ -882,7 +882,7 @@ void des_encrypt_pf_full(char* _fulltext, char* _key, char* _cipher, bool PAD) {
 	int i = 0;
 	int j = 0;
 	int len , clen;
-	int nPt;
+	int n_pt;
 	char fulltext[4096] = { 0 }; //1024
 	char key[8 + 1] = { 0 };
 	char cipher[4096] = { 0 };//1024
@@ -901,15 +901,15 @@ void des_encrypt_pf_full(char* _fulltext, char* _key, char* _cipher, bool PAD) {
 		p = fulltext;
 
 		if (len % 8 == 0) {
-			nPt = len / 8;
+			n_pt = len / 8;
 		}
 		else {
-			nPt = len / 8 + 1;
+			n_pt = len / 8 + 1;
 		}
 
-		clen = 16 * (nPt);
+		clen = 16 * (n_pt);
 		
-		while (nPt != 0) {
+		while (n_pt != 0) {
 			for (i = 0; i < 8; i++) {
 				plaintext[i] = *p++;
 			}
@@ -925,7 +925,7 @@ void des_encrypt_pf_full(char* _fulltext, char* _key, char* _cipher, bool PAD) {
 			DEBUG(test);
 			*/
 			j += 16;
-			nPt--;
+			n_pt--;
 		}
 	} else {
 		des_encrypt_pf((unsigned char *)fulltext, (unsigned char *)key, (unsigned char *)cipher, PAD);
@@ -941,12 +941,12 @@ void des_encrypt_pf_full(char* _fulltext, char* _key, char* _cipher, bool PAD) {
 
 /* PIN block encryption & hex helpers */
 
-char common_IntToHex(int num) {
+char common_int_to_hex(int num) {
     char sz[2] = {0};
     sprintf(sz, "%1.1X", num);
     return sz[0];
 }
-int common_HexToInt(char c) {
+int common_hex_to_int(char c) {
     if (c >= 'A' && c <= 'F') {
         return (c + 10) - 'A';
     }
@@ -957,23 +957,23 @@ int common_HexToInt(char c) {
         return c - '0';
     }
 }
-void common_HexStringToBinary(char* input, char* output, int inputlength) {
+void common_hex_string_to_binary(char* input, char* output, int inputlength) {
 	int i;
 	for (i = 0; i < inputlength; i += 2) {
-		output[i >> 1] = (common_HexToInt(input[i]) << 4) | common_HexToInt(input[i + 1]);
+		output[i >> 1] = (common_hex_to_int(input[i]) << 4) | common_hex_to_int(input[i + 1]);
 	}
 }
-void Hexstring_to_Hex(char* hexString, char* hex) {
+void hexstring_to_hex(char* hex_string, char* hex) {
 	char temp[20 + 1] = { 0 };   //(maximum len of additional data)/2
-	char* s = hexString;
+	char* s = hex_string;
 	char* p = temp;
 	int i;
 	int len;
 	int it;
 	int il;
 
-	DEBUG(hexString);
-	len = strlen(hexString);
+	DEBUG(hex_string);
+	len = strlen(hex_string);
 	//DEBUg();
 	//Hexstring to char Hex array
 	for (i = 0; i < len / 2 /*sizeof(temp)/sizeof(*temp)*/; i++) {
@@ -1025,69 +1025,69 @@ void Hexstring_to_Hex(char* hexString, char* hex) {
 
 	memcpy(hex, p, il);
 }
-void common_EncryptPin(Transaction* pTranInfo) {
-	char szF[16 + 1] = { 0 };
-	char szTemp[16 + 1] = { 0 };
-	char szCardNumber[19 + 1] = { 0 };
-	char szPanToXor[16 + 1] = { 0 };
+void common_encrypt_pin(Transaction* pTranInfo) {
+	char sz_f[16 + 1] = { 0 };
+	char sz_temp[16 + 1] = { 0 };
+	char sz_card_number[19 + 1] = { 0 };
+	char sz_pan_to_xor[16 + 1] = { 0 };
 	char *sep = NULL;
-	unsigned char bPan;
-	unsigned char bPin;
+	unsigned char b_pan;
+	unsigned char b_pin;
 	int i;
-	int pinLen;
+	int pin_len;
 	int keyLen;
 
 	if (!pTranInfo) return;
-	if (pTranInfo->cIsoMsgType == isoManagement ||
-		pTranInfo->cIsoMsgType == isoVerify ||
-		pTranInfo->cIsoMsgType == isoReversal ||
-		pTranInfo->cIsoMsgType == isoVerifyCharge ||
-		pTranInfo->cIsoMsgType == isoReversalCharge ||
-		pTranInfo->cIsoMsgType == isoSale ||
-		pTranInfo->cIsoMsgType == isoSale) {
+	if (pTranInfo->c_iso_msg_type == isoManagement ||
+		pTranInfo->c_iso_msg_type == isoVerify ||
+		pTranInfo->c_iso_msg_type == isoReversal ||
+		pTranInfo->c_iso_msg_type == isoVerifyCharge ||
+		pTranInfo->c_iso_msg_type == isoReversalCharge ||
+		pTranInfo->c_iso_msg_type == isoSale ||
+		pTranInfo->c_iso_msg_type == isoSale) {
 		return;
 	}
 
-	pinLen = (int)strlen(pTranInfo->encryptedPin1);
-	if (pinLen == 0 || pinLen >= 16) return;
+	pin_len = (int)strlen(pTranInfo->encrypted_pin1);
+	if (pin_len == 0 || pin_len >= 16) return;
 
 	sep = strchr(pTranInfo->track2, '=');
 	if (!sep) sep = strchr(pTranInfo->track2, 'D');
 	if (!sep) return;
 
-	memset(szF, 'F', 16);
-	szF[16 - (pinLen + 2)] = '\0';
-	sprintf(szTemp, "%02d%s%s", pinLen, pTranInfo->encryptedPin1, szF);
-	strcpy(pTranInfo->encryptedPin1, szTemp);
+	memset(sz_f, 'F', 16);
+	sz_f[16 - (pin_len + 2)] = '\0';
+	sprintf(sz_temp, "%02d%s%s", pin_len, pTranInfo->encrypted_pin1, sz_f);
+	strcpy(pTranInfo->encrypted_pin1, sz_temp);
 
 	if ((sep - pTranInfo->track2) > 19 || (sep - pTranInfo->track2) < 13) return;
-	strncpy(szCardNumber, pTranInfo->track2, (size_t)(sep - pTranInfo->track2));
-	szCardNumber[sep - pTranInfo->track2] = '\0';
+	strncpy(sz_card_number, pTranInfo->track2, (size_t)(sep - pTranInfo->track2));
+	sz_card_number[sep - pTranInfo->track2] = '\0';
 
-	strcpy(szPanToXor, "0000");
-	strncat(szPanToXor, szCardNumber + strlen(szCardNumber) - 13, 12);
+	strcpy(sz_pan_to_xor, "0000");
+	strncat(sz_pan_to_xor, sz_card_number + strlen(sz_card_number) - 13, 12);
 
 	for (i = 0; i < 16; i += 2) {
-		bPin = (unsigned char)((common_HexToInt(pTranInfo->encryptedPin1[i]) << 4) |
-		                       (common_HexToInt(pTranInfo->encryptedPin1[i + 1]) & 0x0F));
-		bPan = (unsigned char)((common_HexToInt(szPanToXor[i]) << 4) |
-		                       (common_HexToInt(szPanToXor[i + 1]) & 0x0F));
-		bPin ^= bPan;
-		pTranInfo->encryptedPin1[i]     = common_IntToHex(bPin >> 4);
-		pTranInfo->encryptedPin1[i + 1] = common_IntToHex(bPin & 0x0F);
+		b_pin = (unsigned char)((common_hex_to_int(pTranInfo->encrypted_pin1[i]) << 4) |
+		                       (common_hex_to_int(pTranInfo->encrypted_pin1[i + 1]) & 0x0F));
+		b_pan = (unsigned char)((common_hex_to_int(sz_pan_to_xor[i]) << 4) |
+		                       (common_hex_to_int(sz_pan_to_xor[i + 1]) & 0x0F));
+		b_pin ^= b_pan;
+		pTranInfo->encrypted_pin1[i]     = common_int_to_hex(b_pin >> 4);
+		pTranInfo->encrypted_pin1[i + 1] = common_int_to_hex(b_pin & 0x0F);
 	}
 
-	keyLen = (int)strlen(terminalConfig.transactionSetting.pinBlockKey);
+	keyLen = (int)strlen(terminalConfig.transactionSetting.pin_block_key);
 	if (keyLen > 16) {
 		char k1[16 + 1] = { 0 };
 		char k2[16 + 1] = { 0 };
-		strncpy(k1, terminalConfig.transactionSetting.pinBlockKey, 16);
-		strncpy(k2, terminalConfig.transactionSetting.pinBlockKey + 16, 16);
-		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k1);
-		des_Decrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k2);
-		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1, (unsigned char *)k1);
+		strncpy(k1, terminalConfig.transactionSetting.pin_block_key, 16);
+		strncpy(k2, terminalConfig.transactionSetting.pin_block_key + 16, 16);
+		des_encrypte((unsigned char *)pTranInfo->encrypted_pin1, (unsigned char *)k1);
+		des_decrypte((unsigned char *)pTranInfo->encrypted_pin1, (unsigned char *)k2);
+		des_encrypte((unsigned char *)pTranInfo->encrypted_pin1, (unsigned char *)k1);
 	} else {
-		des_Encrypte((unsigned char *)pTranInfo->encryptedPin1,
-		             (unsigned char *)terminalConfig.transactionSetting.pinBlockKey);
+		des_encrypte((unsigned char *)pTranInfo->encrypted_pin1,
+		             (unsigned char *)terminalConfig.transactionSetting.pin_block_key);
 	}
 }

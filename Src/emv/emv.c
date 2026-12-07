@@ -1,236 +1,236 @@
 #include "emv/emv.h"
 //====================================================================================================================
-void emv_selectMasterFile_getCommandApdu(CommandApdu* outputCommandApdu) {
-	iso14443_createCommandApduCase2(outputCommandApdu, ISO_7816_COMMAND_APDU_CLASS, ISO_7816_COMMAND_APDU_INSTRUCTION_SELECT_FILE,
+void emv_select_master_file_get_command_apdu(command_apdu* outputCommandApdu) {
+	iso14443_create_command_apdu_case2(outputCommandApdu, ISO_7816_COMMAND_APDU_CLASS, ISO_7816_COMMAND_APDU_INSTRUCTION_SELECT_FILE,
 		0x04, 0x00, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
 }
 //====================================================================================================================
-void emv_selectFileByName_getCommandApdu(CommandApdu* outputCommandApdu, char* inputStringOfFileName) {
-	unsigned char outputArray[512] = { 0 };
-	int outputArrayLength = 0;
-	unsignedCharArray_reset(outputArray, ARRAY_LENGTH(outputArray));
-	string_convertAsciiStringToUnsignedCharArray(outputArray, &outputArrayLength, inputStringOfFileName);
-	iso14443_createCommandApduCase4(outputCommandApdu,
+void emv_select_file_by_name_get_command_apdu(command_apdu* outputCommandApdu, char* inputStringOfFileName) {
+	unsigned char output_array[512] = { 0 };
+	int output_array_length = 0;
+	unsigned_char_array_reset(output_array, ARRAY_LENGTH(output_array));
+	string_convert_ascii_string_to_unsigned_char_array(output_array, &output_array_length, inputStringOfFileName);
+	iso14443_create_command_apdu_case4(outputCommandApdu,
 		ISO_7816_COMMAND_APDU_CLASS,
 		ISO_7816_COMMAND_APDU_INSTRUCTION_SELECT_FILE,
 		0x04,
 		0x00,
-		outputArrayLength,
-		outputArray,
+		output_array_length,
+		output_array,
 		RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
 }
 //====================================================================================================================
-void emv_selectApplicationByAid_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputApplicationAid[], unsigned short inputApplicationAidLength) {
-	iso14443_createCommandApduCase4(outputCommandApdu, ISO_7816_COMMAND_APDU_CLASS,
+void emv_select_application_by_aid_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_application_aid[], unsigned short input_application_aid_length) {
+	iso14443_create_command_apdu_case4(outputCommandApdu, ISO_7816_COMMAND_APDU_CLASS,
 		ISO_7816_COMMAND_APDU_INSTRUCTION_SELECT_FILE, 0x04, 0x00,
-		inputApplicationAidLength, inputApplicationAid, (unsigned short)RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
+		input_application_aid_length, input_application_aid, (unsigned short)RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
 }
 //====================================================================================================================
-void emv_getProcessingOption_getTlvs(Tlv outputTlvsOfPdol[], int* outputTlvsOfPdolLength, unsigned char inputArray[], int inputArrayLength) {
-	tlv_parseUnsingedCharArrayAsTls(outputTlvsOfPdol, outputTlvsOfPdolLength, inputArray, inputArrayLength);
+void emv_get_processing_option_get_tlvs(Tlv outputTlvsOfPdol[], int* outputTlvsOfPdolLength, unsigned char input_array[], int input_array_length) {
+	tlv_parseUnsingedCharArrayAsTls(outputTlvsOfPdol, outputTlvsOfPdolLength, input_array, input_array_length);
 }
 
 //void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength) {
-void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform) {
+void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform) {
 	int i;
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-	LOG_HEX(LOG_MOD_CARD, "{ pdol: ", inputArray, inputArrayLength);
+	LOG_HEX(LOG_MOD_CARD, "{ pdol: ", input_array, input_array_length);
 #endif
 	//================================================================================================================
 #define TLV_ARRAY_LENGTH_MAXIMUM	20
 	Tlv *tlvs = tlvArray_new(TLV_ARRAY_LENGTH_MAXIMUM);//Tlv tlvs[20] = { 0 };
 	if (tlvs == NULL) {
-		commandApdu_reset(outputCommandApdu);
+		command_apdu_reset(outputCommandApdu);
 		return;
 	}
-	int tlvsLength = 0;	
+	int tlvs_length = 0;	
 	//================================================================================================================
-	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvsLength, inputArray, inputArrayLength);
+	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvs_length, input_array, input_array_length);
 	//================================================================================================================
-	for (i = 0; i < tlvsLength; i++) {
+	for (i = 0; i < tlvs_length; i++) {
 		unsigned char data[512] = { 0 };
-		int dataLength = 0;
+		int data_length = 0;
 
 		switch (tlv_getTag(&tlvs[i])) {
 		case EMV_TAG_CARD_DATA_OBJECT_LIST:
 		case 0x9FF0:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TERMINAL_TRANSACTION_PROCESSING_INFORMATION);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TERMINAL_TRANSACTION_PROCESSING_INFORMATION);
 			break;
 		case EMV_TAG_AMOUNT_AUTHORISED:
 			//string_convertHexStringToUnsignedCharArray(data, &dataLength, EMV_VALUE_AMOUNT_AUTHORISED);
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)inputAmountThatItShouldBeAuthorisedByContactlessPaltform);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)inputAmountThatItShouldBeAuthorisedByContactlessPaltform);
 			break;
 		case EMV_TAG_TRANSACTION_CURRENCY_CODE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TRANSACTION_CURRENCY_CODE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TRANSACTION_CURRENCY_CODE);
 			break;
 		case EMV_TAG_TERMINAL_COUNTRY_CODE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TERMINAL_COUNTRY_CODE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TERMINAL_COUNTRY_CODE);
 			break;
 		case EMV_TAG_TERMINAL_TYPE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TERMINAL_TYPE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TERMINAL_TYPE);
 			break;
 		case EMV_TAG_TRANSACTION_TYPE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TRANSACTION_TYPE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TRANSACTION_TYPE);
 			break;
 		}
-		tlv_setValue(&tlvs[i], data, dataLength);
+		tlv_setValue(&tlvs[i], data, data_length);
 	}
 	//================================================================================================================
 	unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
-	int dataLength = 0;
+	int data_length = 0;
 	//================================================================================================================
-	if (inputArrayLength == 0 || inputArray == NULL) {
+	if (input_array_length == 0 || input_array == NULL) {
 		unsigned char temporary[] = { 0x80, 0x00 };
 		memmove(data, temporary, ARRAY_LENGTH(temporary));
-		dataLength = ARRAY_LENGTH(temporary);
+		data_length = ARRAY_LENGTH(temporary);
 	}
 	else {
 		//------------------------------------------------------------------------------------------------------------		
-		for (i = 0; i < tlvsLength; i++) {
+		for (i = 0; i < tlvs_length; i++) {
 			unsigned char temporary[512] = { 0 };
-			unsigned short temporaryLength = 0;
-			tlv_getValue(&tlvs[i], temporary, &temporaryLength);
-			memmove(data + dataLength, temporary, temporaryLength);
-			dataLength += temporaryLength;
+			unsigned short temporary_length = 0;
+			tlv_getValue(&tlvs[i], temporary, &temporary_length);
+			memmove(data + data_length, temporary, temporary_length);
+			data_length += temporary_length;
 		}
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, dataLength);
+		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, data_length);
 #endif
 		//------------------------------------------------------------------------------------------------------------
-		memmove(data + unsignedLongLong_getNumberOfByteOfValue(dataLength), data, dataLength);
-		memmove(data, &dataLength, unsignedLongLong_getNumberOfByteOfValue(dataLength));
-		dataLength += unsignedLongLong_getNumberOfByteOfValue(dataLength);
+		memmove(data + unsigned_long_long_get_number_of_byte_of_value(data_length), data, data_length);
+		memmove(data, &data_length, unsigned_long_long_get_number_of_byte_of_value(data_length));
+		data_length += unsigned_long_long_get_number_of_byte_of_value(data_length);
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, dataLength);
+		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, data_length);
 #endif
 		//------------------------------------------------------------------------------------------------------------
-		memmove(data + unsignedLongLong_getNumberOfByteOfValue(EMV_TAG_COMMAND_TEMPLATE), data, dataLength);
-		switch (unsignedLongLong_getNumberOfByteOfValue(EMV_TAG_COMMAND_TEMPLATE)) {
+		memmove(data + unsigned_long_long_get_number_of_byte_of_value(EMV_TAG_COMMAND_TEMPLATE), data, data_length);
+		switch (unsigned_long_long_get_number_of_byte_of_value(EMV_TAG_COMMAND_TEMPLATE)) {
 		case 1:
 			data[0] = EMV_TAG_COMMAND_TEMPLATE;
 			break;
 		case 2:
-			unsignedCharArray_setUnsignedShortAtIndex(data, ARRAY_LENGTH(data), dataLength, EMV_TAG_COMMAND_TEMPLATE);
+			unsigned_char_array_set_unsigned_short_at_index(data, ARRAY_LENGTH(data), data_length, EMV_TAG_COMMAND_TEMPLATE);
 			break;
 		case 4:
-			unsignedCharArray_setUnsignedIntAtIndex(data, ARRAY_LENGTH(data), dataLength, EMV_TAG_COMMAND_TEMPLATE);//this have bug for extended tag
+			unsigned_char_array_set_unsigned_int_at_index(data, ARRAY_LENGTH(data), data_length, EMV_TAG_COMMAND_TEMPLATE);//this have bug for extended tag
 			break;
 		case 8:
-			unsignedCharArray_setUnsignedLongLongAtIndex(data, ARRAY_LENGTH(data), dataLength, EMV_TAG_COMMAND_TEMPLATE);//this have bug for extended tag
+			unsigned_char_array_set_unsigned_long_long_at_index(data, ARRAY_LENGTH(data), data_length, EMV_TAG_COMMAND_TEMPLATE);//this have bug for extended tag
 			break;
 		}
-		dataLength += unsignedLongLong_getNumberOfByteOfValue(EMV_TAG_COMMAND_TEMPLATE);//This is for tag extended
+		data_length += unsigned_long_long_get_number_of_byte_of_value(EMV_TAG_COMMAND_TEMPLATE);//This is for tag extended
 #ifdef DEBUG_LEVEL_ON_KAHROBA
-		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, dataLength);
+		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, data_length);
 #endif
 		//------------------------------------------------------------------------------------------------------------
 	}
 	//================================================================================================================
-	iso14443_createCommandApduCase4(outputCommandApdu, 0x80,
-		ISO_7816_COMMAND_APDU_INSTRUCTION_GET_PROCESSING_OPTIONS, 0x00, 0x00, dataLength, data, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
+	iso14443_create_command_apdu_case4(outputCommandApdu, 0x80,
+		ISO_7816_COMMAND_APDU_INSTRUCTION_GET_PROCESSING_OPTIONS, 0x00, 0x00, data_length, data, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
 	//================================================================================================================
 	tlvArray_delete(tlvs, TLV_ARRAY_LENGTH_MAXIMUM);
 }
 //====================================================================================================================
-void emv_readRecord_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char recordNumber) {
-	iso14443_createCommandApduCase2(outputCommandApdu, ISO_7816_COMMAND_APDU_CLASS,
-		ISO_7816_COMMAND_APDU_INSTRUCTION_READ_RECORD, recordNumber, 0x0C, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
+void emv_read_record_get_command_apdu(command_apdu* outputCommandApdu, unsigned char record_number) {
+	iso14443_create_command_apdu_case2(outputCommandApdu, ISO_7816_COMMAND_APDU_CLASS,
+		ISO_7816_COMMAND_APDU_INSTRUCTION_READ_RECORD, record_number, 0x0C, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
 }
 //====================================================================================================================
-void emv_generateApplicationCryptogram_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength, Transaction* inputTransaction) {
+void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, Transaction* inputTransaction) {
 	int i;
 	//================================================================================================================
-	const int tlvArrayLengthMaximum = 20;
-	Tlv* tlvs = tlvArray_new(tlvArrayLengthMaximum);//Tlv tlvs[20] = { 0 };
+	const int tlv_array_length_maximum = 20;
+	Tlv* tlvs = tlvArray_new(tlv_array_length_maximum);//Tlv tlvs[20] = { 0 };
 	if (tlvs == NULL) {
-		commandApdu_reset(outputCommandApdu);
+		command_apdu_reset(outputCommandApdu);
 		return;
 	}
-	int tlvsLength = 0;
+	int tlvs_length = 0;
 	//================================================================================================================
-	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvsLength, inputArray, inputArrayLength);
+	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvs_length, input_array, input_array_length);
 	//================================================================================================================
-	unsigned char dateTimeString[20 + 1] = { 0 };
+	unsigned char date_time_string[20 + 1] = { 0 };
 	//dateTime_toString(&inputTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
-	dateTime_toString(&inputTransaction->gregorianDateTime, (char*)dateTimeString, sizeof(dateTimeString));
-	unsigned char dateString[6 + 1] = { 0 };
-	string_substringFromIndexToLength((char*)dateString, (char*)dateTimeString, 2, 6);
-	unsigned char timeString[6 + 1] = { 0 };
-	string_subStringFromIndex((char*)timeString, (char*)dateTimeString, 8);
+	date_time_to_string(&inputTransaction->gregorianDateTime, (char*)date_time_string, sizeof(date_time_string));
+	unsigned char date_string[6 + 1] = { 0 };
+	string_substring_from_index_to_length((char*)date_string, (char*)date_time_string, 2, 6);
+	unsigned char time_string[6 + 1] = { 0 };
+	string_sub_string_from_index((char*)time_string, (char*)date_time_string, 8);
 	//================================================================================================================
 
 	//these values must be found in future from Mrs Amini
-	for (i = 0; i < tlvsLength; i++) {
+	for (i = 0; i < tlvs_length; i++) {
 		unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
-		int dataLength = 0;
+		int data_length = 0;
 		switch (tlv_getTag(&tlvs[i])) {
 		case EMV_TAG_AMOUNT_AUTHORISED:
 			//string_convertHexStringToUnsignedCharArray(data, &dataLength, EMV_VALUE_AMOUNT_AUTHORISED);
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)inputTransaction->amount);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)inputTransaction->amount);
 			break;
 		case EMV_TAG_AMOUNT_OTHER:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_AMOUNT_OTHER);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_AMOUNT_OTHER);
 			break;
 		case EMV_TAG_TERMINAL_COUNTRY_CODE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TERMINAL_COUNTRY_CODE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TERMINAL_COUNTRY_CODE);
 			break;
 		case EMV_TAG_TERMINAL_VERIFICATION_RESULT://?????
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TERMINAL_VERIFICATION_RESULT);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TERMINAL_VERIFICATION_RESULT);
 			break;
 		case EMV_TAG_TRANSACTION_CURRENCY_CODE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TRANSACTION_CURRENCY_CODE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TRANSACTION_CURRENCY_CODE);
 			break;
 		case EMV_TAG_TRANSACTION_DATE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, dateString);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, date_string);
 			break;
 		case EMV_TAG_TRANSACTION_TIME:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, timeString);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, time_string);
 			break;
 		case EMV_TAG_TRANSACTION_TYPE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_TRANSACTION_TYPE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TRANSACTION_TYPE);
 			break;
 		case EMV_TAG_UNPREDICTABLE_NUMBER: 
-			unsignedInt_convertToHexString(inputTransaction->kahroba.randomNumber,int_generateRandomNumber(1000000000, 9999999999));
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, inputTransaction->kahroba.randomNumber);
+			unsigned_int_convert_to_hex_string(inputTransaction->kahroba.random_number,int_generate_random_number(1000000000, 9999999999));
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, inputTransaction->kahroba.random_number);
 			break;
 		case EMV_TAG_TERMINAL_TYPE:
-			string_convertHexStringToUnsignedCharArray(data, &dataLength,(unsigned char*)EMV_VALUE_TERMINAL_TYPE);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length,(unsigned char*)EMV_VALUE_TERMINAL_TYPE);
 			break;
 		case EMV_TAG_CARD_HOLDER_VERIFICATION_RESULT://?????
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_CARD_HOLDER_VERIFICATION_RESULT);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_CARD_HOLDER_VERIFICATION_RESULT);
 			break;
 		case EMV_TAG_MERCHANT_NAME_AND_LOCATION://?????
-			string_convertHexStringToUnsignedCharArray(data, &dataLength, (unsigned char*)EMV_VALUE_MERCHANT_NAME_AND_LOCATION);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_MERCHANT_NAME_AND_LOCATION);
 			break;
 		}
-		tlv_setValue(&tlvs[i], data, dataLength);
+		tlv_setValue(&tlvs[i], data, data_length);
 	}
 	//================================================================================================================
 	//================================================================================================================
 	unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
-	unsigned short dataLength = 0;
-	for (i = 0; i < tlvsLength; i++) {
+	unsigned short data_length = 0;
+	for (i = 0; i < tlvs_length; i++) {
 		unsigned char output[512] = { 0 };
-		unsigned short outputLength = 0;
-		tlv_getValue(&tlvs[i], output, &outputLength);
-		memmove(data + dataLength, output, outputLength);
-		dataLength += outputLength;
+		unsigned short output_length = 0;
+		tlv_getValue(&tlvs[i], output, &output_length);
+		memmove(data + data_length, output, output_length);
+		data_length += output_length;
 	}
 //#ifdef DEBUG_LEVEL_ON_KAHROBA
 //	communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("emv_generateApplicationCryptogram_getCommandApdu() {data: ", data, dataLength, "}, ");
 //#endif
 	//================================================================================================================
-	iso14443_createCommandApduCase4(
+	iso14443_create_command_apdu_case4(
 		outputCommandApdu,
 		0x80,
 		ISO_7816_COMMAND_APDU_INSTRUCTION_GENERATE_APPLICATION_CRYPTOGRAM,
 		0x80,
 		0x00,
-		dataLength,
+		data_length,
 		data,
 		0x0100);
 	//================================================================================================================
-	tlvArray_delete(tlvs, tlvArrayLengthMaximum);
+	tlvArray_delete(tlvs, tlv_array_length_maximum);
 	//================================================================================================================
 }
 void emv_cvm_result() {
@@ -263,33 +263,33 @@ void emv_cvm_result() {
 }
 
 
-int int_generateRandomNumber(unsigned int inputFloor, unsigned int inputCeil) {
+int int_generate_random_number(unsigned int input_floor, unsigned int input_ceil) {
 	DateTime gregorianDateTime;
 	DateTime solarDateTime;
-	terminal_getDateTime(&gregorianDateTime);
-	dateTime_convertDateFromGregorianToPersian(&solarDateTime, &gregorianDateTime);
-	srand((unsigned int)dateTime_generateRandomNumberFromThisTime(&solarDateTime));
+	terminal_get_date_time(&gregorianDateTime);
+	date_time_convert_date_from_gregorian_to_persian(&solarDateTime, &gregorianDateTime);
+	srand((unsigned int)date_time_generate_random_number_from_this_time(&solarDateTime));
 	//============================================================================================================================================
-	if (inputFloor == inputCeil) {
-		if (inputFloor < 0) {
-			inputFloor = 0;
+	if (input_floor == input_ceil) {
+		if (input_floor < 0) {
+			input_floor = 0;
 		}
-		else if (0 < inputFloor && inputFloor < 0xFFFFFFFF) {
+		else if (0 < input_floor && input_floor < 0xFFFFFFFF) {
 			;
 		}
-		else if (inputFloor > 0xFFFFFFFF) {
-			inputFloor = 0xFFFFFFFF;
+		else if (input_floor > 0xFFFFFFFF) {
+			input_floor = 0xFFFFFFFF;
 		}
-		if (inputCeil < 0) {
-			inputCeil = 0;
+		if (input_ceil < 0) {
+			input_ceil = 0;
 		}
-		else if (0 < inputCeil && inputCeil < 0xFFFFFFFF) {
+		else if (0 < input_ceil && input_ceil < 0xFFFFFFFF) {
 			;
 		}
-		else if (inputCeil > 0xFFFFFFFF) {
-			inputCeil = 0xFFFFFFFF;
+		else if (input_ceil > 0xFFFFFFFF) {
+			input_ceil = 0xFFFFFFFF;
 		}
 	}
 	//============================================================================================================================================
-	return ((rand() % (inputCeil - inputFloor)) + inputFloor);
+	return ((rand() % (input_ceil - input_floor)) + input_floor);
 }

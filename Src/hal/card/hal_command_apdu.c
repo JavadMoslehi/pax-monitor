@@ -36,66 +36,66 @@
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
 #include "hps/memory/hps_mempool.h"
-HPS_MEMPOOL_DEFINE(cmd_apdu_pool, CommandApdu, 8u)
+HPS_MEMPOOL_DEFINE(cmd_apdu_pool, command_apdu, 8u)
 //============================================================================================================
-void commandApdu_reset(CommandApdu* thisCommandApdu) {
+void command_apdu_reset(command_apdu* thisCommandApdu) {
 	memset(thisCommandApdu, 0, sizeof(thisCommandApdu));
 }
-CommandApdu* commandApdu_new() {
-	CommandApdu* commandApdu = (CommandApdu*)cmd_apdu_pool_malloc(sizeof(CommandApdu));
+command_apdu* command_apdu_new() {
+	command_apdu* commandApdu = (command_apdu*)cmd_apdu_pool_malloc(sizeof(command_apdu));
 	if (commandApdu == NULL) {
 		return NULL;
 	}
-	commandApdu_reset(commandApdu);
+	command_apdu_reset(commandApdu);
 	return commandApdu;
 }
-void commandApdu_delete(CommandApdu* thisCommandApdu) {
+void command_apdu_delete(command_apdu* thisCommandApdu) {
 	(void)cmd_apdu_pool_free(thisCommandApdu);
 }
-void commandApdu_setClass(CommandApdu* thisCommandApdu, unsigned char cardClass) {
-	thisCommandApdu->Command[0] = cardClass;
+void command_apdu_set_class(command_apdu* thisCommandApdu, unsigned char card_class) {
+	thisCommandApdu->command[0] = card_class;
 }
-unsigned char commandApdu_getClass(CommandApdu* thisCommandApdu) {
-	return thisCommandApdu->Command[0];
+unsigned char command_apdu_get_class(command_apdu* thisCommandApdu) {
+	return thisCommandApdu->command[0];
 }
-void commandApdu_setInsruction(CommandApdu* thisCommandApdu, unsigned char instruction) {
-	thisCommandApdu->Command[1] = instruction;
+void command_apdu_set_insruction(command_apdu* thisCommandApdu, unsigned char instruction) {
+	thisCommandApdu->command[1] = instruction;
 }
-unsigned char commandApdu_getInstruction(CommandApdu* thisCommandApdu) {
-	return thisCommandApdu->Command[1];
+unsigned char command_apdu_get_instruction(command_apdu* thisCommandApdu) {
+	return thisCommandApdu->command[1];
 }
-void commandApdu_setParameter1(CommandApdu* thisCommandApdu, unsigned char parameter1) {
-	thisCommandApdu->Command[2] = parameter1;
+void command_apdu_set_parameter1(command_apdu* thisCommandApdu, unsigned char parameter1) {
+	thisCommandApdu->command[2] = parameter1;
 }
-unsigned char commandApdu_getParameter1(CommandApdu* thisCommandApdu) {
-	return thisCommandApdu->Command[2];
+unsigned char command_apdu_get_parameter1(command_apdu* thisCommandApdu) {
+	return thisCommandApdu->command[2];
 }
-void commandApdu_setParameter2(CommandApdu* thisCommandApdu, unsigned char parameter2) {
-	thisCommandApdu->Command[3] = parameter2;
+void command_apdu_set_parameter2(command_apdu* thisCommandApdu, unsigned char parameter2) {
+	thisCommandApdu->command[3] = parameter2;
 }
-unsigned char commandApdu_getParameter2(CommandApdu* thisCommandApdu) {
-	return thisCommandApdu->Command[3];
+unsigned char command_apdu_get_parameter2(command_apdu* thisCommandApdu) {
+	return thisCommandApdu->command[3];
 }
-void commandApdu_setDataLength(CommandApdu* thisCommandApdu, unsigned short lengthOfData) {
-	thisCommandApdu->Lc = lengthOfData;
+void command_apdu_set_data_length(command_apdu* thisCommandApdu, unsigned short length_of_data) {
+	thisCommandApdu->Lc = length_of_data;
 }
-unsigned char commandApdu_getDataLength(CommandApdu* thisCommandApdu) {
+unsigned char command_apdu_get_data_length(command_apdu* thisCommandApdu) {
 	return (unsigned char)thisCommandApdu->Lc;
 }
-void commandApdu_setData(CommandApdu* thisCommandApdu, unsigned char data[], unsigned short lengthOfData) {
-	thisCommandApdu->Lc = lengthOfData;
-	memset(&thisCommandApdu->DataIn,0, sizeof(thisCommandApdu->DataIn));
-	memcpy(&thisCommandApdu->DataIn, data, lengthOfData);
+void command_apdu_set_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short length_of_data) {
+	thisCommandApdu->Lc = length_of_data;
+	memset(&thisCommandApdu->data_in,0, sizeof(thisCommandApdu->data_in));
+	memcpy(&thisCommandApdu->data_in, data, length_of_data);
 }
-void commandApdu_getData(CommandApdu* thisCommandApdu, unsigned char data[], unsigned short *lengthOfData) {
-	*lengthOfData = thisCommandApdu->Lc;
-	memcpy(data, thisCommandApdu->DataIn, thisCommandApdu->Lc);
+void command_apdu_get_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short *length_of_data) {
+	*length_of_data = thisCommandApdu->Lc;
+	memcpy(data, thisCommandApdu->data_in, thisCommandApdu->Lc);
 }
-void commandApdu_setEpilogueDataLength(CommandApdu* thisCommandApdu, unsigned short epilogueDataLength) {
-	thisCommandApdu->Le = epilogueDataLength;
+void command_apdu_set_epilogue_data_length(command_apdu* thisCommandApdu, unsigned short epilogue_data_length) {
+	thisCommandApdu->le = epilogue_data_length;
 }
-unsigned short commandApdu_getEpilogueDataLength(CommandApdu* thisCommandApdu) {
-	return thisCommandApdu->Le;
+unsigned short command_apdu_get_epilogue_data_length(command_apdu* thisCommandApdu) {
+	return thisCommandApdu->le;
 }
 //====================================================================================================================
 //This is true for apdu
@@ -150,43 +150,43 @@ unsigned short commandApdu_getEpilogueDataLength(CommandApdu* thisCommandApdu) {
 
 
 //these functions are for testing, if these functions act correctly, use them and up functions should be deleted
-CommandApdu* commandApdu_createCase4(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData, unsigned short inputEpilogueDataLength) {
-	commandApdu_reset(thisCommandApdu);
-	commandApdu_setClass(thisCommandApdu, inputClass);
-	commandApdu_setInsruction(thisCommandApdu, inputInstruction);
-	commandApdu_setParameter1(thisCommandApdu, inputParameter1);
-	commandApdu_setParameter2(thisCommandApdu, inputParameter2);
-	commandApdu_setDataLength(thisCommandApdu, inputDataLength);
-	commandApdu_setData(thisCommandApdu, inputData, inputDataLength);
-	commandApdu_setEpilogueDataLength(thisCommandApdu, inputEpilogueDataLength);
+command_apdu* command_apdu_create_case4(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData, unsigned short input_epilogue_data_length) {
+	command_apdu_reset(thisCommandApdu);
+	command_apdu_set_class(thisCommandApdu, input_class);
+	command_apdu_set_insruction(thisCommandApdu, input_instruction);
+	command_apdu_set_parameter1(thisCommandApdu, input_parameter1);
+	command_apdu_set_parameter2(thisCommandApdu, input_parameter2);
+	command_apdu_set_data_length(thisCommandApdu, input_data_length);
+	command_apdu_set_data(thisCommandApdu, inputData, input_data_length);
+	command_apdu_set_epilogue_data_length(thisCommandApdu, input_epilogue_data_length);
 	return thisCommandApdu;
 }
-CommandApdu* commandApdu_createCase3(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData) {
-	commandApdu_createCase4(thisCommandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2, inputDataLength, inputData, 0x0000);
+command_apdu* command_apdu_create_case3(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData) {
+	command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, input_data_length, inputData, 0x0000);
 	return thisCommandApdu;
 }
-CommandApdu* commandApdu_createCase2(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputEpilogueDataLength) {
-	commandApdu_createCase4(thisCommandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2, 0x0000, NULL, inputEpilogueDataLength);
+command_apdu* command_apdu_create_case2(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_epilogue_data_length) {
+	command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, 0x0000, NULL, input_epilogue_data_length);
 	return thisCommandApdu;
 }
-CommandApdu* commandApdu_createCase1(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2) {
-	commandApdu_createCase4(thisCommandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2, 0x0000, NULL, 0x0000);
+command_apdu* command_apdu_create_case1(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2) {
+	command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, 0x0000, NULL, 0x0000);
 	return thisCommandApdu;
 }
 
 
 
 //====================================================================================================================
-void commandApdu_debug(CommandApdu* thisCommandApdu) {
+void command_apdu_debug(command_apdu* thisCommandApdu) {
 #ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
 	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
 	{
-		LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->Command, ARRAY_LENGTH(thisCommandApdu->Command));
+		LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->command, ARRAY_LENGTH(thisCommandApdu->command));
 		if (thisCommandApdu->Lc != NULL) {
 			LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfSendingData: %04X},", (unsigned int)(unsigned short)(thisCommandApdu->Lc));
-			LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->sendingData: ", thisCommandApdu->DataIn, thisCommandApdu->Lc);
+			LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->sendingData: ", thisCommandApdu->data_in, thisCommandApdu->Lc);
 		}
-		LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfExpectedData: %04X}, ", (unsigned int)(unsigned short)(thisCommandApdu->Le));
+		LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfExpectedData: %04X}, ", (unsigned int)(unsigned short)(thisCommandApdu->le));
 	}
 	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
 #endif
@@ -194,8 +194,8 @@ void commandApdu_debug(CommandApdu* thisCommandApdu) {
 //====================================================================================================================
 
 //====================================================================================================================
-void apdu_debug(CommandApdu* commandApdu, ResponseApdu* responseApdu) {
-	commandApdu_debug(commandApdu);
+void apdu_debug(command_apdu* commandApdu, response_apdu* responseApdu) {
+	command_apdu_debug(commandApdu);
 }
 //====================================================================================================================
 

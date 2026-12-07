@@ -25,49 +25,49 @@
 #define SCREEN_ICON_WIFI							(unsigned char)ICON_WIFI
 #define SCREEN_ICON_LAN								(unsigned char)ICON_LAN
 //=================================================================================================================================
-typedef ST_LCD_INFO LcdInformation;
-typedef TS_ATTR_T TouchLcdAttribute;
-typedef TS_POINT_T TouchLcdPoint;
+typedef ST_LCD_INFO lcd_information;
+typedef TS_ATTR_T touch_lcd_attribute;
+typedef TS_POINT_T touch_lcd_point;
 //=============================================================================================================
-unsigned char screen_arabicFont_displayStringAtCoordinate(unsigned char *inputString, unsigned short xCoordinate, unsigned short yCoordinate);
-unsigned char screen_arabicFont_displayStringAtCurrentCoordinate(unsigned char *inputString);
-unsigned char screen_arabicFont_displayStringAtXCoordinate(unsigned char *inputString, unsigned short xCoordinate);
-unsigned char screen_arabicFont_displayStringAtYCoordinate(unsigned char *inputString, unsigned short yCoordinate);
-unsigned short screen_arabicFont_setLeftIndent(unsigned short indent);
-unsigned short screen_arabicFont_setRightIndent(unsigned short indent);
-unsigned short screen_arabicFont_setLineSpacing(unsigned short indent);
-void screen_arabicFont_setFontWidth(unsigned char flag);
-void screen_arabicFont_setFontHeight(unsigned char flag);
-void screen_arabicFont_optimizeLineFromTopAndBottom(unsigned char flag, unsigned char maxBlank);
-void screen_arabicFont_setReverseMode(unsigned char flag, unsigned char  fillLine);
-void screen_arabicFont_setAlign(unsigned char align);
-int screen_arabicFont_getStringWidth(unsigned char *inputString);
+unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate);
+unsigned char screen_arabic_font_display_string_at_current_coordinate(unsigned char *input_string);
+unsigned char screen_arabic_font_display_string_at_x_coordinate(unsigned char *input_string, unsigned short x_coordinate);
+unsigned char screen_arabic_font_display_string_at_y_coordinate(unsigned char *input_string, unsigned short y_coordinate);
+unsigned short screen_arabic_font_set_left_indent(unsigned short indent);
+unsigned short screen_arabic_font_set_right_indent(unsigned short indent);
+unsigned short screen_arabic_font_set_line_spacing(unsigned short indent);
+void screen_arabic_font_set_font_width(unsigned char flag);
+void screen_arabic_font_set_font_height(unsigned char flag);
+void screen_arabic_font_optimize_line_from_top_and_bottom(unsigned char flag, unsigned char maxBlank);
+void screen_arabic_font_set_reverse_mode(unsigned char flag, unsigned char  fillLine);
+void screen_arabic_font_set_align(unsigned char align);
+int screen_arabic_font_get_string_width(unsigned char *input_string);
 //=============================================================================================================
-int screen_getMaximumMenuItemsWhichCanBeShowed(void);
-int screen_getMaximumColumn(void);
-int screen_getMaximumRow(void);
-int screen_getCharacterWidth(void);
-int screen_getRowHeight(void);
-void screen_clearLine(int lineNumber);
+int screen_get_maximum_menu_items_which_can_be_showed(void);
+int screen_get_maximum_column(void);
+int screen_get_maximum_row(void);
+int screen_get_character_width(void);
+int screen_get_row_height(void);
+void screen_clear_line(int line_number);
 void screen_clear(void);
-void screen_setBackLight(unsigned char mode);
+void screen_set_back_light(unsigned char mode);
 //=============================================================================================================
-void screen_arabicFont_initialize();
+void screen_arabic_font_initialize();
 //=============================================================================================================
-int screen_color_getLcdInformation(LcdInformation *lcdInformation);
-int screen_color_setForeGroundColor(unsigned int rgbColor);
-int screen_color_setBackGroundColor(unsigned int rgbColor);
+int screen_color_get_lcd_information(lcd_information *lcdInformation);
+int screen_color_set_fore_ground_color(unsigned int rgbColor);
+int screen_color_set_back_ground_color(unsigned int rgbColor);
 
 //=============================================================================================================
-unsigned char lcd_isColor();
+unsigned char lcd_is_color();
 //=============================================================================================================
 
 //int screen_color_setBackGroundImage(const char* imageFileName, hps_coordinate_t coordinate);
-int screen_color_clearLine(unsigned int startline, unsigned int endline);
-int screen_color_gif_start(const char* gifFileName, int xCoordinate, int yCoordinate);
-int screen_color_gif_stop(unsigned int gifNumber);
+int screen_color_clear_line(unsigned int startline, unsigned int endline);
+int screen_color_gif_start(const char* gifFileName, int x_coordinate, int y_coordinate);
+int screen_color_gif_stop(unsigned int gif_number);
 
-unsigned char screen_isColor();
+unsigned char screen_is_color();
 //=============================================================================================================
 void screen_icon_set(unsigned char icon, unsigned char mode);
 

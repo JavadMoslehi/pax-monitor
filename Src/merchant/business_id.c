@@ -1,56 +1,56 @@
 #include "merchant/business_id.h"
 
-void businessId_resetTerminalId(BusinessId *thisBusinessId) {
+void business_id_reset_terminal_id(BusinessId *thisBusinessId) {
     if (thisBusinessId) memset(thisBusinessId->terminalId, 0, sizeof(thisBusinessId->terminalId));
 }
-void businessId_resetMerchantId(BusinessId *thisBusinessId)          { if (thisBusinessId) merchant_model_resetId(&thisBusinessId->merchant); }
-void businessId_resetMerchantName(BusinessId *thisBusinessId)        { if (thisBusinessId) merchant_model_resetName(&thisBusinessId->merchant); }
-void businessId_resetMerchantAddress(BusinessId *thisBusinessId)     { if (thisBusinessId) merchant_model_resetAddress(&thisBusinessId->merchant); }
-void businessId_resetMerchantPhoneNumber(BusinessId *thisBusinessId) { if (thisBusinessId) merchant_model_resetPhoneNumber(&thisBusinessId->merchant); }
-void businessId_resetMerchantPostalCode(BusinessId *thisBusinessId)  { if (thisBusinessId) merchant_model_resetPostalCode(&thisBusinessId->merchant); }
+void business_id_reset_merchant_id(BusinessId *thisBusinessId)          { if (thisBusinessId) merchant_model_reset_id(&thisBusinessId->merchant); }
+void business_id_reset_merchant_name(BusinessId *thisBusinessId)        { if (thisBusinessId) merchant_model_reset_name(&thisBusinessId->merchant); }
+void business_id_reset_merchant_address(BusinessId *thisBusinessId)     { if (thisBusinessId) merchant_model_reset_address(&thisBusinessId->merchant); }
+void business_id_reset_merchant_phone_number(BusinessId *thisBusinessId) { if (thisBusinessId) merchant_model_reset_phone_number(&thisBusinessId->merchant); }
+void business_id_reset_merchant_postal_code(BusinessId *thisBusinessId)  { if (thisBusinessId) merchant_model_reset_postal_code(&thisBusinessId->merchant); }
 
-void businessId_reset(BusinessId *thisBusinessId) {
+void business_id_reset(BusinessId *thisBusinessId) {
     if (!thisBusinessId) return;
-    businessId_resetTerminalId(thisBusinessId);
-    businessId_resetMerchantId(thisBusinessId);
-    businessId_resetMerchantName(thisBusinessId);
-    businessId_resetMerchantAddress(thisBusinessId);
-    businessId_resetMerchantPhoneNumber(thisBusinessId);
-    businessId_resetMerchantPostalCode(thisBusinessId);
+    business_id_reset_terminal_id(thisBusinessId);
+    business_id_reset_merchant_id(thisBusinessId);
+    business_id_reset_merchant_name(thisBusinessId);
+    business_id_reset_merchant_address(thisBusinessId);
+    business_id_reset_merchant_phone_number(thisBusinessId);
+    business_id_reset_merchant_postal_code(thisBusinessId);
 }
 
-void businessIdArray_reset(BusinessId businessId[], int businessIdLength) {
+void business_id_array_reset(BusinessId businessId[], int business_id_length) {
     int i;
-    for (i = 0; i < businessIdLength; i++) {
-        businessId_reset(&businessId[i]);
+    for (i = 0; i < business_id_length; i++) {
+        business_id_reset(&businessId[i]);
     }
 }
 
-void  businessId_setTerminalId(BusinessId *thisBusinessId, char *terminalId) {
+void  business_id_set_terminal_id(BusinessId *thisBusinessId, char *terminalId) {
     if (!thisBusinessId || !terminalId) return;
     strncpy(thisBusinessId->terminalId, terminalId, sizeof(thisBusinessId->terminalId) - 1);
 }
-char *businessId_getTerminalId(BusinessId *thisBusinessId) { return thisBusinessId ? thisBusinessId->terminalId : (char *)NULL; }
+char *business_id_get_terminal_id(BusinessId *thisBusinessId) { return thisBusinessId ? thisBusinessId->terminalId : (char *)NULL; }
 
-void  businessId_setMerchantId(BusinessId *thisBusinessId, char *merchantId)          { if (thisBusinessId && merchantId) merchant_model_setId(&thisBusinessId->merchant, merchantId); }
-char *businessId_getMerchantId(BusinessId *thisBusinessId)                            { return thisBusinessId ? merchant_model_getId(&thisBusinessId->merchant) : (char *)NULL; }
-void  businessId_setMerchantName(BusinessId *thisBusinessId, char *merchantName)      { if (thisBusinessId && merchantName) merchant_model_setName(&thisBusinessId->merchant, merchantName); }
-char *businessId_getMerchantName(BusinessId *thisBusinessId)                          { return thisBusinessId ? merchant_model_getName(&thisBusinessId->merchant) : (char *)NULL; }
-void  businessId_setMerchantAddress(BusinessId *thisBusinessId, char *merchantAddress){ if (thisBusinessId && merchantAddress) merchant_model_setAddress(&thisBusinessId->merchant, merchantAddress); }
-char *businessId_getMerchantAddress(BusinessId *thisBusinessId)                       { return thisBusinessId ? merchant_model_getAddress(&thisBusinessId->merchant) : (char *)NULL; }
-void  businessId_setMerchantPhoneNumber(BusinessId *thisBusinessId, char *v)          { if (thisBusinessId && v) merchant_model_setPhoneNumber(&thisBusinessId->merchant, v); }
-char *businessId_getMerchantPhoneNumber(BusinessId *thisBusinessId)                   { return thisBusinessId ? merchant_model_getPhoneNumber(&thisBusinessId->merchant) : (char *)NULL; }
-void  businessId_setMerchantPostalCode(BusinessId *thisBusinessId, char *v)           { if (thisBusinessId && v) merchant_model_setPostalCode(&thisBusinessId->merchant, v); }
-char *businessId_getMerchantPostalCode(BusinessId *thisBusinessId)                    { return thisBusinessId ? merchant_model_getPostalCode(&thisBusinessId->merchant) : (char *)NULL; }
+void  business_id_set_merchant_id(BusinessId *thisBusinessId, char *merchantId)          { if (thisBusinessId && merchantId) merchant_model_set_id(&thisBusinessId->merchant, merchantId); }
+char *business_id_get_merchant_id(BusinessId *thisBusinessId)                            { return thisBusinessId ? merchant_model_get_id(&thisBusinessId->merchant) : (char *)NULL; }
+void  business_id_set_merchant_name(BusinessId *thisBusinessId, char *merchant_name)      { if (thisBusinessId && merchant_name) merchant_model_set_name(&thisBusinessId->merchant, merchant_name); }
+char *business_id_get_merchant_name(BusinessId *thisBusinessId)                          { return thisBusinessId ? merchant_model_get_name(&thisBusinessId->merchant) : (char *)NULL; }
+void  business_id_set_merchant_address(BusinessId *thisBusinessId, char *merchant_address){ if (thisBusinessId && merchant_address) merchant_model_set_address(&thisBusinessId->merchant, merchant_address); }
+char *business_id_get_merchant_address(BusinessId *thisBusinessId)                       { return thisBusinessId ? merchant_model_get_address(&thisBusinessId->merchant) : (char *)NULL; }
+void  business_id_set_merchant_phone_number(BusinessId *thisBusinessId, char *v)          { if (thisBusinessId && v) merchant_model_set_phone_number(&thisBusinessId->merchant, v); }
+char *business_id_get_merchant_phone_number(BusinessId *thisBusinessId)                   { return thisBusinessId ? merchant_model_get_phone_number(&thisBusinessId->merchant) : (char *)NULL; }
+void  business_id_set_merchant_postal_code(BusinessId *thisBusinessId, char *v)           { if (thisBusinessId && v) merchant_model_set_postal_code(&thisBusinessId->merchant, v); }
+char *business_id_get_merchant_postal_code(BusinessId *thisBusinessId)                    { return thisBusinessId ? merchant_model_get_postal_code(&thisBusinessId->merchant) : (char *)NULL; }
 
-char *businessId_toString(BusinessId *thisBusinessId, char *outputString) {
-    sprintf(outputString,
+char *business_id_to_string(BusinessId *thisBusinessId, char *output_string) {
+    sprintf(output_string,
         "BusinessId[[terminalId: %s], [Merchant[[id: %s], [name: %s], [address: %s], [phoneNumber: %s], [postalCode: %s]]]]",
-        businessId_getTerminalId(thisBusinessId),
-        businessId_getMerchantId(thisBusinessId),
-        businessId_getMerchantName(thisBusinessId),
-        businessId_getMerchantAddress(thisBusinessId),
-        businessId_getMerchantPhoneNumber(thisBusinessId),
-        businessId_getMerchantPostalCode(thisBusinessId));
-    return outputString;
+        business_id_get_terminal_id(thisBusinessId),
+        business_id_get_merchant_id(thisBusinessId),
+        business_id_get_merchant_name(thisBusinessId),
+        business_id_get_merchant_address(thisBusinessId),
+        business_id_get_merchant_phone_number(thisBusinessId),
+        business_id_get_merchant_postal_code(thisBusinessId));
+    return output_string;
 }

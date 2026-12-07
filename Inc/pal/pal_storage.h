@@ -15,60 +15,60 @@ typedef enum {
     DIRECTION_OF_MOVE_IN_FILE_BACKWARD = -1,
     DIRECTION_OF_MOVE_IN_FILE_STOP     = 0,
     DIRECTION_OF_MOVE_IN_FILE_FORWARD  = +1
-} DirectionOfMoveInFile;
+} direction_of_move_in_file;
 
 typedef enum {
     FILE_SEEK_FROM_START = 0,
     FILE_SEEK_FROM_CURRENT,
     FILE_SEEK_FROM_END
-} FileSeek;
+} file_seek;
 
-typedef FILE_INFO FileInformation;
+typedef FILE_INFO file_information;
 
 typedef struct {
-    int  fileHandle;
+    int  file_handle;
     char fileName[MAX_FILE_LENGTH];
-} FileManagement;
+} file_management;
 
 /* ==========================================================================
  * Generic Storage / File Interface (vtable pattern)
  * ========================================================================== */
 typedef struct storage_ops_s {
-    FileManagement *(*create)(const char *file_name);
-    FileManagement *(*open)(const char *file_name);
-    void            (*close)(FileManagement *handle);
+    file_management *(*create)(const char *file_name);
+    file_management *(*open)(const char *file_name);
+    void            (*close)(file_management *handle);
     void            (*remove)(const char *file_name);
     bool            (*exists)(const char *file_name);
-    int32_t         (*read)(FileManagement *handle, void *buf, int32_t len);
-    int32_t         (*write)(FileManagement *handle, const void *buf, int32_t len);
-    bool            (*seek)(FileManagement *handle, int32_t offset, FileSeek origin);
+    int32_t         (*read)(file_management *handle, void *buf, int32_t len);
+    int32_t         (*write)(file_management *handle, const void *buf, int32_t len);
+    bool            (*seek)(file_management *handle, int32_t offset, file_seek origin);
     int32_t         (*size_of)(const char *file_name);
     int32_t         (*rename)(const char *old_name, const char *new_name);
 } storage_ops_t;
 
 const storage_ops_t *storage_ops_get(void);
 
-FileManagement *fileManagement_createFile(char *szFileName);
-FileManagement *fileManagement_openFile(char *fileName);
-void            fileManagement_closeFile(FileManagement *thisFileManagement);
-long            fileManagement_getOffset(DirectionOfMoveInFile directionOfMoveInFile, long numberOfBytes);
-void            fileManagement_deleteFile(FileManagement *thisFileManagement);
-void            fileManagement_deleteFileByName(char *szFileName);
-int             fileManagement_readFromFile(FileManagement *thisFileManagement, void *buffer, int nLength);
-int             fileManagement_writeInFile(FileManagement *thisFileManagement, void *buffer, int nLength);
-long            fileManagement_getFileSizeOnBytesByName(char *szFileName);
-long            fileManagement_getFileSizeOnBytes(FileManagement *thisFileManagement);
-int             fileManagement_seekInFile(FileManagement *thisFileManagement, int offset, FileSeek fromWhere);
-int             file_GetFileSize(FileManagement *thisFileManagement);
-int             fileManagement_getFileSizeByName(char *szFileName);
-unsigned long   fileManagement_getFileSize(char *i_lpszFileName);
-void           *fileManagement_allocateMemory(unsigned long i_dwMemorySize);
-void            fileManagement_freeMemory(void *i_pvAllocatedMemory);
-int             fileManagement_mulCreateFileName(char *i_lpszFileName);
-int             fileManagement_renameFileIndex(char *i_lpszOldFileName, char *i_lpszNewFileName);
-int             fileManagement_renameFile(char *i_lpszOldFileName, char *i_lpszNewFileName);
-bool            fileManagement_isExistFile(char *fileName);
-bool            fileManagement_saveTransactionObjectWithoutPassword(FileManagement *fileManagement, Transaction *inputTransaction);
+file_management *file_management_create_file(char *sz_file_name);
+file_management *file_management_open_file(char *fileName);
+void            file_management_close_file(file_management *thisFileManagement);
+long            file_management_get_offset(direction_of_move_in_file directionOfMoveInFile, long number_of_bytes);
+void            file_management_delete_file(file_management *thisFileManagement);
+void            file_management_delete_file_by_name(char *sz_file_name);
+int             file_management_read_from_file(file_management *thisFileManagement, void *buffer, int n_length);
+int             file_management_write_in_file(file_management *thisFileManagement, void *buffer, int n_length);
+long            file_management_get_file_size_on_bytes_by_name(char *sz_file_name);
+long            file_management_get_file_size_on_bytes(file_management *thisFileManagement);
+int             file_management_seek_in_file(file_management *thisFileManagement, int offset, file_seek fromWhere);
+int             file_get_file_size(file_management *thisFileManagement);
+int             file_management_get_file_size_by_name(char *sz_file_name);
+unsigned long   file_management_get_file_size(char *i_lpsz_file_name);
+void           *file_management_allocate_memory(unsigned long i_dw_memory_size);
+void            file_management_free_memory(void *i_pv_allocated_memory);
+int             file_management_mul_create_file_name(char *i_lpsz_file_name);
+int             file_management_rename_file_index(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name);
+int             file_management_rename_file(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name);
+bool            file_management_is_exist_file(char *fileName);
+bool            file_management_save_transaction_object_without_password(file_management *fileManagement, Transaction *inputTransaction);
 
 #ifdef __cplusplus
 }

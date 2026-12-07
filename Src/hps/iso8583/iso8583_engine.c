@@ -1,5 +1,6 @@
-#include "iso8583/iso8583_engine.h"
-#include <string.h>
+#include "hps/iso8583/iso8583_engine.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 
 static iso_u8_t *alloc_internal(iso8583_t *msg, iso_u16_t size) {
     if (!msg || size == 0) return NULL;
@@ -89,7 +90,7 @@ static bool bm_test_bit(const iso_bitmap_t *bm, iso_u16_t field) {
 
 void iso8583_init(iso8583_t *msg) {
     if (!msg) return;
-    memset(msg, 0, sizeof(*msg));
+    hps_memset(msg, 0, sizeof(*msg));
     msg->mti.format    = ISO_FMT_BCD;
     msg->bitmap.format = ISO_FMT_BINARY;
     msg->bitmap.count  = 1;
@@ -116,7 +117,7 @@ bool iso8583_set_mti(iso8583_t *msg, iso_fmt_t fmt, const char mti_str[4]) {
 
 bool iso8583_get_mti(const iso8583_t *msg, char out_mti[5]) {
     if (!msg || !out_mti) return false;
-    memcpy(out_mti, msg->mti.digits, 4);
+    hps_memcpy(out_mti, msg->mti.digits, 4);
     out_mti[4] = '\0';
     return true;
 }
@@ -133,7 +134,7 @@ bool iso8583_put_bytes(iso8583_t *msg, iso_u16_t field, const iso_u8_t *data, is
     if (len > 0) {
         copy = alloc_internal(msg, (iso_u16_t)(len + 1));
         if (!copy) return false;
-        memcpy(copy, data, len);
+        hps_memcpy(copy, data, len);
         copy[len] = '\0';
     }
 
@@ -159,7 +160,7 @@ bool iso8583_put_bytes(iso8583_t *msg, iso_u16_t field, const iso_u8_t *data, is
 
 bool iso8583_put_str(iso8583_t *msg, iso_u16_t field, const char *str) {
     if (!str) return false;
-    const size_t slen = strlen(str);
+    const size_t slen = hps_cstr_length(str);
     if (slen > 0xFFFFu) return false;
     return iso8583_put_bytes(msg, field, (const iso_u8_t *)str, (iso_u16_t)slen);
 }
@@ -174,7 +175,7 @@ bool iso8583_remove_field(iso8583_t *msg, iso_u16_t field) {
     for (iso_u16_t i = 0; i < msg->count; ++i) {
         if (msg->fields[i].number == field) {
             if (i + 1 < msg->count) {
-                memmove(&msg->fields[i], &msg->fields[i + 1],
+                hps_memmove(&msg->fields[i], &msg->fields[i + 1],
                         (size_t)(msg->count - i - 1) * sizeof(iso_field_t));
             }
             msg->count--;
@@ -200,7 +201,7 @@ iso_u16_t iso8583_get_bytes(const iso8583_t *HPS_RESTRICT msg, iso_u16_t field,
             iso_u16_t n = msg->fields[i].length;
             if (n > out_cap) n = (iso_u16_t)out_cap;
             if (n > 0 && msg->fields[i].data) {
-                memcpy(out_buf, msg->fields[i].data, n);
+                hps_memcpy(out_buf, msg->fields[i].data, n);
             }
             return n;
         }
@@ -217,7 +218,7 @@ iso_u16_t iso8583_get_str(const iso8583_t *HPS_RESTRICT msg, iso_u16_t field,
             iso_u16_t n = msg->fields[i].length;
             if (n >= out_cap) n = (iso_u16_t)(out_cap - 1);
             if (n > 0 && msg->fields[i].data) {
-                memcpy(out_str, msg->fields[i].data, n);
+                hps_memcpy(out_str, msg->fields[i].data, n);
             }
             out_str[n] = '\0';
             return n;
@@ -319,7 +320,7 @@ static bool pack_single_field(const iso_field_def_t *HPS_RESTRICT def, const iso
             }
         }
 
-        memset(&out[*pos], 0, bytes);
+        hps_memset(&out[*pos], 0, bytes);
         for (iso_u16_t ni = 0; ni < (iso_u16_t)(bytes * 2); ++ni) {
             iso_u8_t nib;
             if (ni < pad_left) {
@@ -343,11 +344,11 @@ static bool pack_single_field(const iso_field_def_t *HPS_RESTRICT def, const iso
 
     if (*pos + wire_len > cap) return false;
     if (raw_len > 0 && fld->data) {
-        memcpy(&out[*pos], fld->data, raw_len);
+        hps_memcpy(&out[*pos], fld->data, raw_len);
     }
     if (raw_len < wire_len) {
         const iso_u8_t pad_byte = (def->pad_mode == ISO_PAD_RIGHT_SPACE) ? (iso_u8_t)' ' : 0x00u;
-        memset(&out[*pos + raw_len], pad_byte, wire_len - raw_len);
+        hps_memset(&out[*pos + raw_len], pad_byte, wire_len - raw_len);
     }
     *pos += wire_len;
     return true;
@@ -362,7 +363,7 @@ bool iso8583_pack(const iso8583_t *HPS_RESTRICT msg,
     switch (msg->mti.format) {
     case ISO_FMT_ASCII:
         if (pos + 4u > out_cap) return false;
-        memcpy(&out_buf[pos], msg->mti.digits, 4u);
+        hps_memcpy(&out_buf[pos], msg->mti.digits, 4u);
         pos += 4u;
         break;
     default:
@@ -376,14 +377,14 @@ bool iso8583_pack(const iso8583_t *HPS_RESTRICT msg,
     switch (msg->bitmap.format) {
     case ISO_FMT_BINARY:
         if (pos + bm_bytes > out_cap) return false;
-        memcpy(&out_buf[pos], msg->bitmap.primary, bm_bytes);
+        hps_memcpy(&out_buf[pos], msg->bitmap.primary, bm_bytes);
         pos += bm_bytes;
         break;
     default: {
         char hex_tmp[33] = { 0 };
         const size_t hlen = iso_bin_to_hex(msg->bitmap.primary, bm_bytes, hex_tmp, sizeof(hex_tmp));
         if (hlen == 0u || pos + hlen > out_cap) return false;
-        memcpy(&out_buf[pos], hex_tmp, hlen);
+        hps_memcpy(&out_buf[pos], hex_tmp, hlen);
         pos += hlen;
         break;
     }
@@ -510,7 +511,7 @@ bool iso8583_unpack(iso8583_t *HPS_RESTRICT msg,
     switch (msg->mti.format) {
     case ISO_FMT_ASCII:
         if (in_len < 4u) return false;
-        memcpy(msg->mti.digits, in_buf, 4u);
+        hps_memcpy(msg->mti.digits, in_buf, 4u);
         pos = 4u;
         break;
     default:
@@ -526,12 +527,12 @@ bool iso8583_unpack(iso8583_t *HPS_RESTRICT msg,
     switch (msg->bitmap.format) {
     case ISO_FMT_BINARY:
         if (pos + 8u > in_len) return false;
-        memcpy(msg->bitmap.primary, &in_buf[pos], 8u);
+        hps_memcpy(msg->bitmap.primary, &in_buf[pos], 8u);
         pos += 8u;
         msg->bitmap.count = 1;
         if (msg->bitmap.primary[0] & 0x80u) {
             if (pos + 8u > in_len) return false;
-            memcpy(msg->bitmap.secondary, &in_buf[pos], 8u);
+            hps_memcpy(msg->bitmap.secondary, &in_buf[pos], 8u);
             pos += 8u;
             msg->bitmap.count = 2;
         }
@@ -575,7 +576,7 @@ bool iso8583_wire_pack(iso8583_t *HPS_RESTRICT msg,
     size_t iso_start = include_2byte_len ? 2u : 0u;
     if (tpdu5) {
         if (iso_start + 5u > out_cap) return false;
-        memcpy(&out_buf[iso_start], tpdu5, 5u);
+        hps_memcpy(&out_buf[iso_start], tpdu5, 5u);
         iso_start += 5u;
     }
 
@@ -599,7 +600,7 @@ bool iso8583_wire_pack(iso8583_t *HPS_RESTRICT msg,
     if (mac_fn && iso_len >= 8u) {
         iso_u8_t mac[8] = { 0 };
         if (!mac_fn(&out_buf[iso_start], iso_len - 8u, mac, mac_ctx)) return false;
-        memcpy(&out_buf[iso_start + iso_len - 8u], mac, 8u);
+        hps_memcpy(&out_buf[iso_start + iso_len - 8u], mac, 8u);
         iso8583_put_bytes(msg, mac_field, mac, 8);
     }
 
@@ -635,7 +636,7 @@ bool iso8583_wire_unpack(iso8583_t *HPS_RESTRICT msg,
 
     if (has_5byte_tpdu) {
         if (pos + 5u > end_len) return false;
-        if (out_tpdu5) memcpy(out_tpdu5, &in_buf[pos], 5u);
+        if (out_tpdu5) hps_memcpy(out_tpdu5, &in_buf[pos], 5u);
         pos += 5u;
     }
 

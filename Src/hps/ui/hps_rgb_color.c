@@ -1,54 +1,54 @@
 #include "hps/ui/hps_rgb_color.h"
 /* ================================================================================================================================= */
-unsigned int rgbColor_getRGB(unsigned char redValue, unsigned char greenValue, unsigned char blueValue) {
+unsigned int rgb_color_get_rgb(unsigned char red_value, unsigned char green_value, unsigned char blue_value) {
 	unsigned int rgb = 0x00000000;
 
-	rgb = (((((redValue << 0) << 8) | greenValue) << 8) | blueValue);
+	rgb = (((((red_value << 0) << 8) | green_value) << 8) | blue_value);
 	return rgb;
 }
-unsigned int rgbColor_getORGB(unsigned char opacityValue, unsigned char redValue, unsigned char greenValue, unsigned char blueValue) {
+unsigned int rgb_color_get_orgb(unsigned char opacity_value, unsigned char red_value, unsigned char green_value, unsigned char blue_value) {
 	unsigned int orgb = 0x00000000;
-	orgb = ((((((opacityValue << 0) << 8) | redValue) << 8) | greenValue) << 8 | blueValue);
+	orgb = ((((((opacity_value << 0) << 8) | red_value) << 8) | green_value) << 8 | blue_value);
 	return orgb;
 }
 /* ================================================================================================================================= */
-unsigned int rgbColor_getColor(unsigned char opacityValue, unsigned int inputRgbColor) {
-	unsigned int rgbColor = inputRgbColor;
-	rgbColor_setOpacity(&rgbColor, opacityValue);
+unsigned int rgb_color_get_color(unsigned char opacity_value, unsigned int input_rgb_color) {
+	unsigned int rgbColor = input_rgb_color;
+	rgb_color_set_opacity(&rgbColor, opacity_value);
 	return rgbColor;
 }
 /* ================================================================================================================================= */
 
-int rgbColor_setOpacity(unsigned int* thisRgbColor, unsigned char opacityValue) {
+int rgb_color_set_opacity(unsigned int* thisRgbColor, unsigned char opacity_value) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
-	*thisRgbColor |= (unsigned int)((opacityValue << 0) << 24);
+	*thisRgbColor |= (unsigned int)((opacity_value << 0) << 24);
 	return 0;
 }
-int rgbColor_setRed(unsigned int* thisRgbColor, unsigned char redValue) {
+int rgb_color_set_red(unsigned int* thisRgbColor, unsigned char red_value) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
-	*thisRgbColor |= (unsigned int)((redValue << 0) << 16);
+	*thisRgbColor |= (unsigned int)((red_value << 0) << 16);
 	return 0;
 }
-int rgbColor_setGreen(unsigned int* thisRgbColor, unsigned char greenValue) {
+int rgb_color_set_green(unsigned int* thisRgbColor, unsigned char green_value) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
-	*thisRgbColor |= (unsigned int)((greenValue << 0) << 8);
+	*thisRgbColor |= (unsigned int)((green_value << 0) << 8);
 	return 0;
 }
-int rgbColor_setBlue(unsigned int* thisRgbColor, unsigned char blueValue) {
+int rgb_color_set_blue(unsigned int* thisRgbColor, unsigned char blue_value) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
-	*thisRgbColor |= (unsigned int)((blueValue << 0) << 0);
+	*thisRgbColor |= (unsigned int)((blue_value << 0) << 0);
 	return 0;
 }
 /* ================================================================================================================================= */
-int rgbColor_getOpacity(unsigned int* thisRgbColor, unsigned char* outputOpacity) {
+int rgb_color_get_opacity(unsigned int* thisRgbColor, unsigned char* outputOpacity) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
@@ -58,7 +58,7 @@ int rgbColor_getOpacity(unsigned int* thisRgbColor, unsigned char* outputOpacity
 	*outputOpacity = (unsigned char)(((*thisRgbColor) >> 0) >> 24);
 	return 0;
 }
-int rgbColor_getRed(unsigned int* thisRgbColor, unsigned char* outputRed) {
+int rgb_color_get_red(unsigned int* thisRgbColor, unsigned char* outputRed) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
@@ -68,7 +68,7 @@ int rgbColor_getRed(unsigned int* thisRgbColor, unsigned char* outputRed) {
 	*outputRed = (unsigned char)(((*thisRgbColor) >> 0) >> 16);
 	return 0;
 }
-int rgbColor_getGreen(unsigned int* thisRgbColor, unsigned char* outputGreen) {
+int rgb_color_get_green(unsigned int* thisRgbColor, unsigned char* outputGreen) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}
@@ -78,7 +78,7 @@ int rgbColor_getGreen(unsigned int* thisRgbColor, unsigned char* outputGreen) {
 	*outputGreen = (unsigned char)(((*thisRgbColor) >> 0) >> 8);
 	return 0;
 }
-int rgbColor_getBlue(unsigned int* thisRgbColor, unsigned char* outputBlue) {
+int rgb_color_get_blue(unsigned int* thisRgbColor, unsigned char* outputBlue) {
 	if (thisRgbColor == NULL) {
 		return -1;
 	}

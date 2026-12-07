@@ -84,10 +84,10 @@ Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 #define TERMINAL_CONFIG_BUSINESS_ID_SUB_18_FILE_NAME_OF_SHIFT				"ShiftOfSub18"
 #define TERMINAL_CONFIG_BUSINESS_ID_SUB_19_FILE_NAME_OF_SHIFT				"ShiftOfSub19"
 //===============================================================================================================================================
-char* terminalConfig_getMainAllTransactionsFileName() {//const char* terminalConfig_getAllTransactionsFileNameOfMainBusinessId() {
+char* terminal_config_get_main_all_transactions_file_name() {//const char* terminalConfig_getAllTransactionsFileNameOfMainBusinessId() {
 	return TERMINAL_CONFIG_BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS;
 }
-char* terminalConfig_getSubAllTransactionsFileName(int index) {//const char* terminalConfig_getAllTransactionsFileNameOfSubBusinessId(int index) {
+char* terminal_config_get_sub_all_transactions_file_name(int index) {//const char* terminalConfig_getAllTransactionsFileNameOfSubBusinessId(int index) {
 	if (index < 0) {
 		return NULL;
 	}
@@ -118,10 +118,10 @@ char* terminalConfig_getSubAllTransactionsFileName(int index) {//const char* ter
 	return NULL;
 }
 //===============================================================================================================================================
-char* terminalConfig_getMainShiftFileName() {
+char* terminal_config_get_main_shift_file_name() {
 	return TERMINAL_CONFIG_BUSINESS_ID_MAIN_FILE_NAME_OF_SHIFT;
 }
-char* terminalConfig_getSubShiftFileName(int index) {
+char* terminal_config_get_sub_shift_file_name(int index) {
 	if (index < 0)
 		return NULL;
 	switch (index) {
@@ -151,188 +151,188 @@ char* terminalConfig_getSubShiftFileName(int index) {
 	return NULL;
 }
 //===============================================================================================================================================
-const char* terminalConfig_getMerchantAdderss(const char* szTerminalID) {
-	if (strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0 || strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0)
-		return terminalConfig_getMainMerchantAddress();
+const char* terminal_config_get_merchant_adderss(const char* sz_terminal_id) {
+	if (strcmp(terminal_config_get_main_terminal_id(), sz_terminal_id) == 0 || strcmp(terminal_config_get_charge_terminal_id(), sz_terminal_id) == 0)
+		return terminal_config_get_main_merchant_address();
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
-			return terminalConfig_getSubMerchantAddress(i);
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), sz_terminal_id) == 0) {
+			return terminal_config_get_sub_merchant_address(i);
 		}
 	}
 	return (char*) NULL;	
 }
-const char* terminalConfig_getMerchantPostalCode(const char* szTerminalID) {
-	if (strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0 || strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0)
-		return terminalConfig_getMainMerchantPostalCode();
+const char* terminal_config_get_merchant_postal_code(const char* sz_terminal_id) {
+	if (strcmp(terminal_config_get_main_terminal_id(), sz_terminal_id) == 0 || strcmp(terminal_config_get_charge_terminal_id(), sz_terminal_id) == 0)
+		return terminal_config_get_main_merchant_postal_code();
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
-			return terminalConfig_getSubMerchantPostalCode(i);
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), sz_terminal_id) == 0) {
+			return terminal_config_get_sub_merchant_postal_code(i);
 		}
 	}
 	return (char*)NULL;
 }
-const char* terminalConfig_getMerchantPhoneNumber(const char* szTerminalID) {
-	if (strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0 || strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0) {
-		return terminalConfig_getMainMerchantPhoneNumber(); 
+const char* terminal_config_get_merchant_phone_number(const char* sz_terminal_id) {
+	if (strcmp(terminal_config_get_main_terminal_id(), sz_terminal_id) == 0 || strcmp(terminal_config_get_charge_terminal_id(), sz_terminal_id) == 0) {
+		return terminal_config_get_main_merchant_phone_number(); 
 	}
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
-			return terminalConfig_getSubMerchantPhoneNumber(i);
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), sz_terminal_id) == 0) {
+			return terminal_config_get_sub_merchant_phone_number(i);
 		}
 	}
 	return (char*)NULL;
 }
-const char* terminalConfig_getMerchantName(const char* szTerminalID) {
-	if ((strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0)
+const char* terminal_config_get_merchant_name(const char* sz_terminal_id) {
+	if ((strcmp(terminal_config_get_main_terminal_id(), sz_terminal_id) == 0)
 		||
-		(strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0)) {
-		return terminalConfig_getMainMerchantName();
+		(strcmp(terminal_config_get_charge_terminal_id(), sz_terminal_id) == 0)) {
+		return terminal_config_get_main_merchant_name();
 	}
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
-			return terminalConfig_getSubMerchantName(i);
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), sz_terminal_id) == 0) {
+			return terminal_config_get_sub_merchant_name(i);
 		}
 	}
 	return (char*)NULL;
 }
-const char* terminalConfig_getMerchantId(const char* terminalId) {
-	if (strcmp(terminalConfig_getMainTerminalId(), terminalId) == 0)
-		return terminalConfig_getMainMerchantId();
-	if (strcmp(terminalConfig_getChargeTerminalId(), terminalId) == 0)
-		return terminalConfig_getChargeMerchantId();
+const char* terminal_config_get_merchant_id(const char* terminalId) {
+	if (strcmp(terminal_config_get_main_terminal_id(), terminalId) == 0)
+		return terminal_config_get_main_merchant_id();
+	if (strcmp(terminal_config_get_charge_terminal_id(), terminalId) == 0)
+		return terminal_config_get_charge_merchant_id();
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), terminalId) == 0) {
-			return terminalConfig_getSubMerchantId(i);
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), terminalId) == 0) {
+			return terminal_config_get_sub_merchant_id(i);
 	}
 }
 	return (char*)NULL;
 }
-const char* terminalConfig_getAllTransactionsFileName(const char* terminalId) {
+const char* terminal_config_get_all_transactions_file_name(const char* terminalId) {
 	LOG_DBG(LOG_MOD_FILE, "terminalId: %s", terminalId);
 	if (
-		(strcmp(terminalId, terminalConfig_getMainTerminalId()) == 0)
+		(strcmp(terminalId, terminal_config_get_main_terminal_id()) == 0)
 		||
-		(strcmp(terminalId, terminalConfig_getChargeTerminalId()) == 0)
+		(strcmp(terminalId, terminal_config_get_charge_terminal_id()) == 0)
 		) {
-		LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getMainAllTransactionsFileName());
-		return terminalConfig_getMainAllTransactionsFileName();
+		LOG_DBG(LOG_MOD_FILE, "%s", terminal_config_get_main_all_transactions_file_name());
+		return terminal_config_get_main_all_transactions_file_name();
 	}
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
 
-		if (strcmp(terminalConfig_getSubTerminalId(i), terminalId) == 0) {
-			LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getSubAllTransactionsFileName(i));
-			return terminalConfig_getSubAllTransactionsFileName(i);
+		if (strcmp(terminal_config_get_sub_terminal_id(i), terminalId) == 0) {
+			LOG_DBG(LOG_MOD_FILE, "%s", terminal_config_get_sub_all_transactions_file_name(i));
+			return terminal_config_get_sub_all_transactions_file_name(i);
 		}
 	}
 	LOG_MARK(LOG_MOD_FILE);
 	return (char*)NULL;
 }
-const char* terminalConfig_getMerchantShiftsFileName(const char* szTerminalID) {
-	if (strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0
+const char* terminal_config_get_merchant_shifts_file_name(const char* sz_terminal_id) {
+	if (strcmp(terminal_config_get_main_terminal_id(), sz_terminal_id) == 0
 		||
-		strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0) {
-		LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getMainShiftFileName());
-		return terminalConfig_getMainShiftFileName();
+		strcmp(terminal_config_get_charge_terminal_id(), sz_terminal_id) == 0) {
+		LOG_DBG(LOG_MOD_FILE, "%s", terminal_config_get_main_shift_file_name());
+		return terminal_config_get_main_shift_file_name();
 	}
 
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
-			LOG_DBG(LOG_MOD_FILE, "%s", terminalConfig_getSubShiftFileName(i));
-			return terminalConfig_getSubShiftFileName(i);
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), sz_terminal_id) == 0) {
+			LOG_DBG(LOG_MOD_FILE, "%s", terminal_config_get_sub_shift_file_name(i));
+			return terminal_config_get_sub_shift_file_name(i);
 		}
 	}
 	return (char*)NULL;
 }
-Shift* terminalConfig_getMerchantCurrentShift(const char* szTerminalID) {//terminalConfig_getShift
-	if (*szTerminalID == '\0') {
+Shift* terminal_config_get_merchant_current_shift(const char* sz_terminal_id) {//terminalConfig_getShift
+	if (*sz_terminal_id == '\0') {
 		return (Shift*)NULL;
 	}
 
-	if ((strcmp(terminalConfig_getMainTerminalId(), szTerminalID) == 0) || (strcmp(terminalConfig_getChargeTerminalId(), szTerminalID) == 0)) {
+	if ((strcmp(terminal_config_get_main_terminal_id(), sz_terminal_id) == 0) || (strcmp(terminal_config_get_charge_terminal_id(), sz_terminal_id) == 0)) {
 		return &mainShift;
 	}
 
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-		if (strcmp(terminalConfig_getSubTerminalId(i), szTerminalID) == 0) {
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+		if (strcmp(terminal_config_get_sub_terminal_id(i), sz_terminal_id) == 0) {
 			return &subShift[i];
 		}
 	}
 	return (Shift*)NULL;
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------------
-void terminalConfig_setGprsConnection(TerminalConfig* pMerInf, const char* szAPN, const char* szHostIP, unsigned short uHostPort, unsigned short uLocalPort) {
+void terminal_config_set_gprs_connection(terminal_config* pMerInf, const char* szAPN, const char* szHostIP, unsigned short u_host_port, unsigned short u_local_port) {
 
 	pMerInf->netSetting.connectionType = CONNECTION_TYPE_GPRS;
 	strcpy(pMerInf->netSetting.gprs.apn, szAPN);
-	strcpy(pMerInf->netSetting.gprs.hostIP, szHostIP);
-	pMerInf->netSetting.gprs.hostPort = uHostPort;
-	pMerInf->netSetting.gprs.localPort = uLocalPort;
+	strcpy(pMerInf->netSetting.gprs.host_ip, szHostIP);
+	pMerInf->netSetting.gprs.host_port = u_host_port;
+	pMerInf->netSetting.gprs.localPort = u_local_port;
 }
-void terminalConfig_setWifiConnection(TerminalConfig* pMerInf, const char* szSSID, const char* szPASS, const char* szLocalIP, unsigned short uLocalPort, const char* szSubMask, const char* szGatway, const char* szDNS1, const char* szDNS2, unsigned short byEnc_Mode, unsigned short byEnc_Index, unsigned short byDHCP_Flag) {
+void terminal_config_set_wifi_connection(terminal_config* pMerInf, const char* szSSID, const char* szPASS, const char* sz_local_ip, unsigned short u_local_port, const char* szSubMask, const char* szGatway, const char* szDNS1, const char* szDNS2, unsigned short by_enc_mode, unsigned short by_enc_index, unsigned short by_dhcp_flag) {
 	pMerInf->netSetting.connectionType = CONNECTION_TYPE_WIFI;
 	strcpy(pMerInf->netSetting.wifi.ssid, szSSID);
 	strcpy(pMerInf->netSetting.wifi.ssid, szPASS);
-	strcpy(pMerInf->netSetting.wifi.ssid, szLocalIP);
-	pMerInf->netSetting.wifi.localPort = uLocalPort;
-	strcpy(pMerInf->netSetting.wifi.subnetMask, szSubMask);
-	strcpy(pMerInf->netSetting.wifi.gateWay, szGatway);
+	strcpy(pMerInf->netSetting.wifi.ssid, sz_local_ip);
+	pMerInf->netSetting.wifi.localPort = u_local_port;
+	strcpy(pMerInf->netSetting.wifi.subnet_mask, szSubMask);
+	strcpy(pMerInf->netSetting.wifi.gate_way, szGatway);
 	strcpy(pMerInf->netSetting.wifi.dns1, szDNS1);
 	strcpy(pMerInf->netSetting.wifi.dns2, szDNS2);
-	pMerInf->netSetting.wifi.encryptedMode = byEnc_Mode;
-	pMerInf->netSetting.wifi.encryptedIndex = byEnc_Index;
-	pMerInf->netSetting.wifi.dhcpFlag = byDHCP_Flag;
+	pMerInf->netSetting.wifi.encrypted_mode = by_enc_mode;
+	pMerInf->netSetting.wifi.encrypted_index = by_enc_index;
+	pMerInf->netSetting.wifi.dhcp_flag = by_dhcp_flag;
 }
-void terminalConfig_setLanConnection(TerminalConfig* pMerInf, const char* szHostIP, const char* szLocalIP, unsigned short uHostPort, const char* szBroadcastIpAddress, const char* szSubNetworkMask) {
+void terminal_config_set_lan_connection(terminal_config* pMerInf, const char* szHostIP, const char* sz_local_ip, unsigned short u_host_port, const char* szBroadcastIpAddress, const char* szSubNetworkMask) {
 	pMerInf->netSetting.connectionType = CONNECTION_TYPE_LAN;
-	strcpy(pMerInf->netSetting.lan.hostIP, szHostIP);
-	strcpy(pMerInf->netSetting.lan.localIP, szLocalIP);
-	pMerInf->netSetting.lan.hostPort = uHostPort;
-	strcpy(pMerInf->netSetting.lan.broadcastIpAddress, szBroadcastIpAddress);
-	strcpy(pMerInf->netSetting.lan.subNetworkMask, szSubNetworkMask);
+	strcpy(pMerInf->netSetting.lan.host_ip, szHostIP);
+	strcpy(pMerInf->netSetting.lan.local_ip, sz_local_ip);
+	pMerInf->netSetting.lan.host_port = u_host_port;
+	strcpy(pMerInf->netSetting.lan.broadcast_ip_address, szBroadcastIpAddress);
+	strcpy(pMerInf->netSetting.lan.sub_network_mask, szSubNetworkMask);
 }
 
-void terminalConfig_setHdlcConnection(TerminalConfig* pMerInf, const char* szTelNumber1, const char* szTelNumber2, const unsigned char* byNii, unsigned char bTone) {
+void terminal_config_set_hdlc_connection(terminal_config* pMerInf, const char* szTelNumber1, const char* szTelNumber2, const unsigned char* byNii, unsigned char b_tone) {
 	pMerInf->netSetting.connectionType = CONNECTION_TYPE_HDLC;
-	strcpy(pMerInf->netSetting.hdlc.telephoneNumber1, szTelNumber1);
-	strcpy(pMerInf->netSetting.hdlc.telephoneNumber2, szTelNumber2);
+	strcpy(pMerInf->netSetting.hdlc.telephone_number1, szTelNumber1);
+	strcpy(pMerInf->netSetting.hdlc.telephone_number2, szTelNumber2);
 	memcpy(pMerInf->netSetting.hdlc.nii, byNii, 5);
-	pMerInf->netSetting.hdlc.toneStatus = bTone;
+	pMerInf->netSetting.hdlc.tone_status = b_tone;
 }
 
-void terminalConfig_reset(TerminalConfig* thisTerminalConfig) {
+void terminal_config_reset(terminal_config* thisTerminalConfig) {
 	memset(thisTerminalConfig, 0, sizeof(*thisTerminalConfig));
 }
 
-void terminalConfig_setNetSetting(TerminalConfig* pMerInf, unsigned char byConnectionType, ...) {
+void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_connection_type, ...) {
 	va_list vl;
-	va_start(vl, byConnectionType);
+	va_start(vl, by_connection_type);
 
-	switch (byConnectionType) {
+	switch (by_connection_type) {
 	case CONNECTION_TYPE_GPRS:
 	{
 		char* szAPN = va_arg(vl, char*);
 		char* szHostIP = va_arg(vl, char*);
-		unsigned short uHostPort = va_arg(vl, unsigned short);
-		unsigned short uLocalPort = va_arg(vl, unsigned short);
-		terminalConfig_setGprsConnection(pMerInf, szAPN, szHostIP, uHostPort, uLocalPort);
+		unsigned short u_host_port = va_arg(vl, unsigned short);
+		unsigned short u_local_port = va_arg(vl, unsigned short);
+		terminal_config_set_gprs_connection(pMerInf, szAPN, szHostIP, u_host_port, u_local_port);
 	}
 	break;
 	case CONNECTION_TYPE_LAN:
 	{
 		char* szHostIP = va_arg(vl, char*);
-		char* szLocalIP = va_arg(vl, char*);
-		unsigned short uHostPort = va_arg(vl, unsigned short);
+		char* sz_local_ip = va_arg(vl, char*);
+		unsigned short u_host_port = va_arg(vl, unsigned short);
 		char* szBroadcastIpAddress = va_arg(vl, char*);
 		char* szSubNetworkMask = va_arg(vl, char*);
-		terminalConfig_setLanConnection(pMerInf, szHostIP, szLocalIP, uHostPort, szBroadcastIpAddress, szSubNetworkMask);
+		terminal_config_set_lan_connection(pMerInf, szHostIP, sz_local_ip, u_host_port, szBroadcastIpAddress, szSubNetworkMask);
 	}
 	break;
 	case CONNECTION_TYPE_HDLC:
@@ -340,24 +340,24 @@ void terminalConfig_setNetSetting(TerminalConfig* pMerInf, unsigned char byConne
 		char* szTelNumber1 = va_arg(vl, char*);
 		char* szTelNumber2 = va_arg(vl, char*);
 		unsigned char* byNii = va_arg(vl, unsigned char*);
-		unsigned char bTone = va_arg(vl, unsigned char);
-		terminalConfig_setHdlcConnection(pMerInf, szTelNumber1, szTelNumber2, byNii, bTone);
+		unsigned char b_tone = va_arg(vl, unsigned char);
+		terminal_config_set_hdlc_connection(pMerInf, szTelNumber1, szTelNumber2, byNii, b_tone);
 	}
 	break;
 	case CONNECTION_TYPE_WIFI:
 	{
 		char* szSSID = va_arg(vl, char*);
 		char* szPASS = va_arg(vl, char*);
-		char* szLocalIP = va_arg(vl, char*);
-		unsigned short uLocalPort = va_arg(vl, unsigned short);
+		char* sz_local_ip = va_arg(vl, char*);
+		unsigned short u_local_port = va_arg(vl, unsigned short);
 		char* szSubMask = va_arg(vl, char*);
 		char* szGatway = va_arg(vl, char*);
 		char* szDNS1 = va_arg(vl, char*);
 		char* szDNS2 = va_arg(vl, char*);
-		unsigned char byEnc_Mode = va_arg(vl, unsigned char);
-		unsigned char byEnc_Index = va_arg(vl, unsigned char);
-		unsigned char byDHCP_Flag = va_arg(vl, unsigned char);
-		terminalConfig_setWifiConnection(pMerInf, szSSID, szPASS, szLocalIP, uLocalPort, szSubMask, szGatway, szDNS1, szDNS2, byEnc_Mode, byEnc_Index, byDHCP_Flag);
+		unsigned char by_enc_mode = va_arg(vl, unsigned char);
+		unsigned char by_enc_index = va_arg(vl, unsigned char);
+		unsigned char by_dhcp_flag = va_arg(vl, unsigned char);
+		terminal_config_set_wifi_connection(pMerInf, szSSID, szPASS, sz_local_ip, u_local_port, szSubMask, szGatway, szDNS1, szDNS2, by_enc_mode, by_enc_index, by_dhcp_flag);
 	}
 	break;
 	}
@@ -371,50 +371,50 @@ void terminalConfig_setNetSetting(TerminalConfig* pMerInf, unsigned char byConne
 
 
 //=================================================================================================================================
-bool terminalconfig_loadFile(void) {
-	bool bRet = false;
-	FileManagement* fs;
+bool terminalconfig_load_file(void) {
+	bool b_ret = false;
+	file_management* fs;
 	char fileName[64];
-	char szSN[32];
+	char sz_sn[32];
 	int len;
 
-	memset(szSN, 0, 32);
-	pal_system_read_sn((unsigned char*)szSN);
-	len = strlen(szSN);
+	memset(sz_sn, 0, 32);
+	pal_system_read_sn((unsigned char*)sz_sn);
+	len = strlen(sz_sn);
 	memset(fileName, 0, 64);
 	if (len < 12) {
 		int i;
 		fileName[0] = 'M';
 		for (i = 1; i < 12 - len; i++)
 			fileName[i] = '0';
-		strcpy(fileName + i, szSN);
+		strcpy(fileName + i, sz_sn);
 	}
 	else {
 		fileName[0] = 'M';
-		strcpy(fileName + 1, szSN + (len - 11));
+		strcpy(fileName + 1, sz_sn + (len - 11));
 	}
 	LOG_DBG(LOG_MOD_CONFIG, "fileName: %s", fileName);
-	if (fs = fileManagement_openFile(fileName)) {
-		if (fileManagement_readFromFile(fs, &terminalConfig, sizeof(terminalConfig)) == sizeof(terminalConfig)) {
-			bRet = true;
+	if (fs = file_management_open_file(fileName)) {
+		if (file_management_read_from_file(fs, &terminalConfig, sizeof(terminalConfig)) == sizeof(terminalConfig)) {
+			b_ret = true;
 		}
-		fileManagement_closeFile(fs);
+		file_management_close_file(fs);
 	}
-	return bRet;
+	return b_ret;
 }
 
 
-bool terminalConfig_saveFile(void) {
+bool terminal_config_save_file(void) {
 
-	bool bRet = false;
-	FileManagement* fileManagement;
+	bool b_ret = false;
+	file_management* fileManagement;
 	char fileName[64];
-	char szSN[32];
+	char sz_sn[32];
 	int len;
 
-	memset(szSN, 0, 32);
-	pal_system_read_sn((unsigned char*)szSN);
-	len = strlen(szSN);
+	memset(sz_sn, 0, 32);
+	pal_system_read_sn((unsigned char*)sz_sn);
+	len = strlen(sz_sn);
 	memset(fileName, 0, 64);
 	if (len < 12) {
 		int i;
@@ -422,38 +422,38 @@ bool terminalConfig_saveFile(void) {
 		for (i = 1; i < 12 - len; i++) {
 			fileName[i] = '0';
 		}
-		strcpy(fileName + i, szSN);
+		strcpy(fileName + i, sz_sn);
 	}
 	else {
 		fileName[0] = 'M';
-		strcpy(fileName + 1, szSN + (len - 11));
+		strcpy(fileName + 1, sz_sn + (len - 11));
 	}
-	if (!(fileManagement = fileManagement_openFile(fileName))) {
-		if (!(fileManagement = fileManagement_createFile(fileName))) {
+	if (!(fileManagement = file_management_open_file(fileName))) {
+		if (!(fileManagement = file_management_create_file(fileName))) {
 		}
 	}
 	if (fileManagement) {
-		if ((bRet = fileManagement_writeInFile(fileManagement, &terminalConfig, sizeof(terminalConfig))) > 0) {
+		if ((b_ret = file_management_write_in_file(fileManagement, &terminalConfig, sizeof(terminalConfig))) > 0) {
 			//if it is need do sth
 		}
-		fileManagement_closeFile(fileManagement);
+		file_management_close_file(fileManagement);
 	}
-	return bRet;
+	return b_ret;
 }
 //=================================================================================================================================
-bool terminalConfig_initialize() {
-	unsigned char terminalInformation[32] = { 0 };
-	memset(&terminalInformation, 0, sizeof(terminalInformation));
-	pal_system_get_term_info(terminalInformation);
+bool terminal_config_initialize() {
+	unsigned char terminal_information[32] = { 0 };
+	memset(&terminal_information, 0, sizeof(terminal_information));
+	pal_system_get_term_info(terminal_information);
 	//=========================================================================================================================
-	if (terminalInformation[12] != 0) {
+	if (terminal_information[12] != 0) {
 		//thisDevice.hasContactlessReader = true;
 	}
 	else {
 		//thisDevice.hasContactlessReader = false;
 	}
 	//=========================================================================================================================
-	if (terminalInformation[15] != 0) {
+	if (terminal_information[15] != 0) {
 		//thisDevice.hasContactReader = true;
 	}
 	else {
@@ -461,12 +461,12 @@ bool terminalConfig_initialize() {
 	}
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 	char i;
-	for (i = 0; i < sizeof(terminalInformation); i++) {
-		LOG_DBG(LOG_MOD_CONFIG, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminalInformation[i]));
+	for (i = 0; i < sizeof(terminal_information); i++) {
+		LOG_DBG(LOG_MOD_CONFIG, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminal_information[i]));
 	}
 #endif
 	//=========================================================================================================================
-	switch (terminalInformation[0]) {
+	switch (terminal_information[0]) {
 	case 16:
 	{
 		deviceModel = DEVICE_MODEL_D210_COLOR;		
@@ -475,10 +475,10 @@ bool terminalConfig_initialize() {
 
 	case 7:
 	{
-		pal_system_read_ver_info(terminalInformation);
-		if (terminalInformation[1] == 3) {
+		pal_system_read_ver_info(terminal_information);
+		if (terminal_information[1] == 3) {
 
-			switch (lcd_isColor()) {
+			switch (lcd_is_color()) {
 			case true:
 				deviceModel = DEVICE_MODEL_S80_COLOR;
 				break;
@@ -493,9 +493,9 @@ bool terminalConfig_initialize() {
 	case 10:
 	{
 
-		pal_system_read_ver_info(terminalInformation);
-		if (terminalInformation[1] == 3) {
-			switch (lcd_isColor()) {
+		pal_system_read_ver_info(terminal_information);
+		if (terminal_information[1] == 3) {
+			switch (lcd_is_color()) {
 			case true:
 				deviceModel = DEVICE_MODEL_S90_COLOR;
 				break;
@@ -511,9 +511,9 @@ bool terminalConfig_initialize() {
 	{
 		
 
-		pal_system_read_ver_info(terminalInformation);
-		if (terminalInformation[1] == 3) {
-			switch (lcd_isColor()) {
+		pal_system_read_ver_info(terminal_information);
+		if (terminal_information[1] == 3) {
+			switch (lcd_is_color()) {
 			case true:
 				deviceModel = DEVICE_MODEL_S910_COLOR;
 				break;
@@ -528,9 +528,9 @@ bool terminalConfig_initialize() {
 	case 14:
 	{
 		
-		pal_system_read_ver_info(terminalInformation);
-		if (terminalInformation[1] == 3) {
-			switch (lcd_isColor()) {
+		pal_system_read_ver_info(terminal_information);
+		if (terminal_information[1] == 3) {
+			switch (lcd_is_color()) {
 			case true:
 				deviceModel = DEVICE_MODEL_S58_COLOR;
 				break;
@@ -550,31 +550,31 @@ bool terminalConfig_initialize() {
 	}
 	//=========================================================================================================================
 	fontManagement_arabic_initialize();
-	screen_arabicFont_initialize();
-	printer_arabicFont_initialize();
+	screen_arabic_font_initialize();
+	printer_arabic_font_initialize();
 	//=========================================================================================================================
 	if (deviceModel == DEVICE_MODEL_UNKNOWN ) {
-		uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("بازه تاریخ اشتباه است", "Unknown Device"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("بازه تاریخ اشتباه است", "Unknown Device"));
 		return 0;
 	}
 	return 1;
 	//=========================================================================================================================
 }
-int terminalConfig_loadConfig() {
+int terminal_config_load_config() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 1");
 #endif
-	char minimumAmountToPrint[12 + 1] = { 0 };
+	char minimum_amount_to_print[12 + 1] = { 0 };
 
 	memset(&terminalConfig, 0, sizeof(terminalConfig));
-	if (!terminalconfig_loadFile()) {
+	if (!terminalconfig_load_file()) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
 #endif
-		sprintf(minimumAmountToPrint, "%d", MINIMUM_AMOUNT_TO_PRINT);
+		sprintf(minimum_amount_to_print, "%d", MINIMUM_AMOUNT_TO_PRINT);
 
-		terminalConfig_setDefaultForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_DARK_BLUE));
-		terminalConfig_setDefaultBackGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
+		terminal_config_set_default_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_DARK_BLUE));
+		terminal_config_set_default_back_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_WHITE));
 
 		// bool bRes;
 		switch (deviceModel) {
@@ -585,31 +585,31 @@ int terminalConfig_loadConfig() {
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
-			terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON);
+			terminal_config_set_paper_reciept_high_light_status(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON);
 			break;
 
 		case DEVICE_MODEL_S910_MONO:
 		case DEVICE_MODEL_S90_COLOR:
 		case DEVICE_MODEL_S90_MONO:
 		case DEVICE_MODEL_S58_MONO:
-			terminalConfig_setPaperRecieptHighLightStatus(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF);
+			terminal_config_set_paper_reciept_high_light_status(SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF);
 			break;
 		}
 
 
-		terminalConfig_setKeyBeepStatus(false);
-		terminalConfig.sleepStatus = true;
-		terminalConfig.twoLineStatus = false;
-		terminalConfig.receiptSignStatus = false;
-		terminalConfig.ReceiptSignLines = 12;
-		terminalConfig_setAutoChangeConnectionTypeStatus(false);
-		terminalConfig.merchantPassword = 0;
+		terminal_config_set_key_beep_status(false);
+		terminalConfig.sleep_status = true;
+		terminalConfig.two_line_status = false;
+		terminalConfig.receipt_sign_status = false;
+		terminalConfig.receipt_sign_lines = 12;
+		terminal_config_set_auto_change_connection_type_status(false);
+		terminalConfig.merchant_password = 0;
 
-		terminalConfig_setMerchantRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
-		terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
+		terminal_config_set_merchant_reciept_status(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
+		terminal_config_set_customer_reciept_status(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 		//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING);
-		terminalConfig_setMinimumAmountForPrint(minimumAmountToPrint);
-		terminalConfig_setShiftStatus(false);
+		terminal_config_set_minimum_amount_for_print(minimum_amount_to_print);
+		terminal_config_set_shift_status(false);
 		//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 		//terminalConfig.printStatusForLargerThan50000Rials = true;
 
@@ -644,12 +644,12 @@ int terminalConfig_loadConfig() {
 
 		//Bootup Default PCPOS Settings
 		//DEBUG("Bootup");
-		terminalConfig.pcPosConnectionType = PC_POS_CONNECTION_TYPE_IS_SERIAL;
-		terminalConfig.uECRPort = COM_USB;
-		terminalConfig.pcPosStatus = false;
-		terminalConfig.externalDevice = _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
+		terminalConfig.pc_pos_connection_type = PC_POS_CONNECTION_TYPE_IS_SERIAL;
+		terminalConfig.u_ecr_port = COM_USB;
+		terminalConfig.pc_pos_status = false;
+		terminalConfig.external_device = _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
 		strcpy(stxPCPOS, "02");
-		terminalConfig_saveFile();
+		terminal_config_save_file();
 		//=========================================================================================================================
 		switch (deviceModel) {
 		case DEVICE_MODEL_S80_MONO:
@@ -657,11 +657,11 @@ int terminalConfig_loadConfig() {
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
 		{
-			terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
-			terminalConfig_setSslStatus(false);
+			terminal_config_set_connection_type(CONNECTION_TYPE_LAN);
+			terminal_config_set_ssl_status(false);
 			terminalConfig.netSetting.hdlc.baudrate = 0;
 			//DEBUGDWORD(terminalConfig.hdlc.baudrate);
-			strcpy(m_managementCenter.managementCode, "0");
+			strcpy(m_managementCenter.management_code, "0");
 
 			net_cleanup();
 			net_init();
@@ -676,19 +676,19 @@ int terminalConfig_loadConfig() {
 		case DEVICE_MODEL_S58_MONO:
 		{
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
-			terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
-			terminalConfig_setSslStatus(false);
-			menu_apn_setApn();
+			terminal_config_set_connection_type(CONNECTION_TYPE_GPRS);
+			terminal_config_set_ssl_status(false);
+			menu_apn_set_apn();
 			if (*terminalConfig.netSetting.gprs.apn == '\0') {
-				menu_apn_setApnForIranKish();
+				menu_apn_set_apn_for_iran_kish();
 			}
 			//terminal_changeConnectionAPN();
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2.1");
 		}
 		break;
 		}
-		strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
-		terminalConfig_setSslStatus(false);
+		strcpy(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255");
+		terminal_config_set_ssl_status(false);
 		//=========================================================================================================================
 
 		//terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID , true);
@@ -697,42 +697,42 @@ int terminalConfig_loadConfig() {
 #endif
 
 		//if (*terminalConfig.businessId.main.merchant.id == '\0') {
-		if (terminalConfig_getMainMerchantId()== NULL) {
+		if (terminal_config_get_main_merchant_id()== NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 4");
 #endif
-			terminalConfig.supportSetting.staticPassword = 1356;
-			terminalConfig.merchantPassword = 0;
-			terminalConfig_setKeyBeepStatus(false);
-			terminalConfig.twoLineStatus = false;
-			terminalConfig.receiptSignStatus = false;
-			terminalConfig.ReceiptSignLines = 12;
-			terminalConfig.sleepStatus = true;
-			terminalConfig_setAutoChangeConnectionTypeStatus(false);
-			terminalConfig_setShiftPrintingStatus(false);
-			strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
-			terminalConfig_setSslStatus(false);
-			terminalConfig.pcPosStatus = false;
-			terminalConfig_setMerchantRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
-			terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
+			terminalConfig.supportSetting.static_password = 1356;
+			terminalConfig.merchant_password = 0;
+			terminal_config_set_key_beep_status(false);
+			terminalConfig.two_line_status = false;
+			terminalConfig.receipt_sign_status = false;
+			terminalConfig.receipt_sign_lines = 12;
+			terminalConfig.sleep_status = true;
+			terminal_config_set_auto_change_connection_type_status(false);
+			terminal_config_set_shift_printing_status(false);
+			strcpy(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255");
+			terminal_config_set_ssl_status(false);
+			terminalConfig.pc_pos_status = false;
+			terminal_config_set_merchant_reciept_status(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
+			terminal_config_set_customer_reciept_status(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 			//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING);
-			terminalConfig_setMinimumAmountForPrint(minimumAmountToPrint);
-			terminalConfig_setShiftStatus(false);
+			terminal_config_set_minimum_amount_for_print(minimum_amount_to_print);
+			terminal_config_set_shift_status(false);
 			//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 			strcpy(terminalConfig.netSetting.gprs.apn, "KICCC");
-			strcpy(terminalConfig.netSetting.gprs.hostIP, SERVER_IP_CSTR);
-			terminalConfig.netSetting.gprs.hostPort = SERVER_PORT_U16;
-			strcpy(terminalConfig.netSetting.lan.hostIP, SERVER_IP_CSTR);
-			terminalConfig.netSetting.lan.hostPort = SERVER_PORT_U16;
-			terminalConfig_saveFile();
+			strcpy(terminalConfig.netSetting.gprs.host_ip, SERVER_IP_CSTR);
+			terminalConfig.netSetting.gprs.host_port = SERVER_PORT_U16;
+			strcpy(terminalConfig.netSetting.lan.host_ip, SERVER_IP_CSTR);
+			terminalConfig.netSetting.lan.host_port = SERVER_PORT_U16;
+			terminal_config_save_file();
 		}
 		else {
-			if (terminalConfig.menuStatus[8] == 1) {
-				ManagementCenter m = m_managementCenter;//V2.3.61
-				terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
+			if (terminalConfig.menu_status[8] == 1) {
+				management_center m = m_managementCenter;//V2.3.61
+				terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
 				m_managementCenter = m;//V2.3.61
 				//m_managementCenter.updateStatus = false;//V2.3.61
-				terminalConfig_saveFile();//V2.3.61
+				terminal_config_save_file();//V2.3.61
 
 				//terminalConfig.menuStatus[8] = 0;
 
@@ -749,37 +749,37 @@ int terminalConfig_loadConfig() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 7");
 #endif
-		terminal_loadManagement();
+		terminal_load_management();
 	}
 	//===========================================================================================================================================
-	terminalConfig_setTestKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
-	if (strlen(terminalConfig.transactionSetting.pinBlockKey) == 0) {
-		terminalConfig_setPinBlockKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	terminal_config_set_test_key("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	if (strlen(terminalConfig.transactionSetting.pin_block_key) == 0) {
+		terminal_config_set_pin_block_key("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
 	}
-	if (strlen(terminalConfig.transactionSetting.macKey) == 0) {
-		terminalConfig_setMacKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	if (strlen(terminalConfig.transactionSetting.mac_key) == 0) {
+		terminal_config_set_mac_key("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
 	}
-	if (strlen(terminalConfig.transactionSetting.dataKey) == 0) {
-		terminalConfig_setDataKey("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
+	if (strlen(terminalConfig.transactionSetting.data_key) == 0) {
+		terminal_config_set_data_key("1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C1C");
 	}
-	if (strlen(terminalConfig.netSetting.gprs.hostIP) == 0) {
-		strcpy(terminalConfig.netSetting.gprs.hostIP, SERVER_IP_CSTR);
-		terminalConfig.netSetting.gprs.hostPort = SERVER_PORT_U16;
+	if (strlen(terminalConfig.netSetting.gprs.host_ip) == 0) {
+		strcpy(terminalConfig.netSetting.gprs.host_ip, SERVER_IP_CSTR);
+		terminalConfig.netSetting.gprs.host_port = SERVER_PORT_U16;
 	}
-	if (strlen(terminalConfig.netSetting.lan.hostIP) == 0) {
-		strcpy(terminalConfig.netSetting.lan.hostIP, SERVER_IP_CSTR);
-		terminalConfig.netSetting.lan.hostPort = SERVER_PORT_U16;
+	if (strlen(terminalConfig.netSetting.lan.host_ip) == 0) {
+		strcpy(terminalConfig.netSetting.lan.host_ip, SERVER_IP_CSTR);
+		terminalConfig.netSetting.lan.host_port = SERVER_PORT_U16;
 	}
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 8");
 #endif
-	lang_set((app_Lang_t)(unsigned char)terminalConfig.reserved[21]);
+	lang_set((app_lang_t)(unsigned char)terminalConfig.reserved[21]);
 	//===========================================================================================================================================
 	return 0;
 }
 //=================================================================================================================================
 //=================================================================================================================================
-void terminalConfig_loadAllShifts() {
+void terminal_config_load_all_shifts() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 1");
 #endif
@@ -787,7 +787,7 @@ void terminalConfig_loadAllShifts() {
 	{
 		memset(&mainShift, 0, sizeof(mainShift));
 
-		for (i = 0; i < terminalConfig_getTotalSubLengthBusinessId(); i++) {
+		for (i = 0; i < terminal_config_get_total_sub_length_business_id(); i++) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 2");
 #endif
@@ -799,27 +799,27 @@ void terminalConfig_loadAllShifts() {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 3");
 #endif
-		pShift = terminalConfig_getMerchantCurrentShift(terminalConfig_getMainTerminalId());
+		pShift = terminal_config_get_merchant_current_shift(terminal_config_get_main_terminal_id());
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 4");
 #endif
-		if (pShift && (fexist((char*)terminalConfig_getMerchantShiftsFileName(terminalConfig_getMainTerminalId())) != -1)) {
+		if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_main_terminal_id())) != -1)) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 5");
 #endif
-			merchant_LoadCurrentShift_v2(terminalConfig_getMainTerminalId());
+			merchant_load_current_shift_v2(terminal_config_get_main_terminal_id());
 		}
 
-		for (i = 0; i < terminalConfig_getSubLengthBusinessId()/*terminalConfig_getTotalSubLengthBusinessId()*/; i++) {
-			pShift = terminalConfig_getMerchantCurrentShift(terminalConfig_getSubTerminalId(i));
+		for (i = 0; i < terminal_config_get_sub_length_business_id()/*terminalConfig_getTotalSubLengthBusinessId()*/; i++) {
+			pShift = terminal_config_get_merchant_current_shift(terminal_config_get_sub_terminal_id(i));
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 6");
 #endif
-			if (pShift && (fexist((char*)terminalConfig_getMerchantShiftsFileName(terminalConfig_getSubTerminalId(i))) != -1)) {
+			if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_sub_terminal_id(i))) != -1)) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 7");
 #endif
-				merchant_LoadCurrentShift_v2(terminalConfig_getSubTerminalId(i));
+				merchant_load_current_shift_v2(terminal_config_get_sub_terminal_id(i));
 			}
 		}
 	}
@@ -829,455 +829,455 @@ void terminalConfig_loadAllShifts() {
 typedef struct {
 	struct {
 		unsigned char status;
-		unsigned char printStatusForLargerThan50000RialsStatus;
+		unsigned char print_status_for_larger_than50000_rials_status;
 	} customer;
 	
 	unsigned char merchant;
 	unsigned char bill;
 	
-} RecieptSetting;
-void terminalConfig_setSpecialTpduStatus(unsigned char specialTpduStatus) {
-	terminalConfig.transactionSetting.specialTpduStatus = specialTpduStatus;
+} reciept_setting;
+void terminal_config_set_special_tpdu_status(unsigned char special_tpdu_status) {
+	terminalConfig.transactionSetting.special_tpdu_status = special_tpdu_status;
 }
-unsigned char terminalConfig_getSpecialTpduStatus() {
-	return terminalConfig.transactionSetting.specialTpduStatus;
+unsigned char terminal_config_get_special_tpdu_status() {
+	return terminalConfig.transactionSetting.special_tpdu_status;
 }
-unsigned char terminalConfig_getCustomerRecieptStatus() {
+unsigned char terminal_config_get_customer_reciept_status() {
 	return terminalConfig.reserved[18];
 }
-void terminalConfig_setCustomerRecieptStatus(unsigned char customerRecieptStatus) {
+void terminal_config_set_customer_reciept_status(unsigned char customerRecieptStatus) {
 	terminalConfig.reserved[18] = customerRecieptStatus;
 }
 
-unsigned char terminalConfig_getMerchantRecieptStatus() {
+unsigned char terminal_config_get_merchant_reciept_status() {
 	return terminalConfig.reserved[16];
 }
-void terminalConfig_setMerchantRecieptStatus(unsigned char merchantRecieptStatus) {
-	terminalConfig.reserved[16] = merchantRecieptStatus;
+void terminal_config_set_merchant_reciept_status(unsigned char merchant_reciept_status) {
+	terminalConfig.reserved[16] = merchant_reciept_status;
 }
 
-unsigned char terminalConfig_getBillRecieptStatus() {
+unsigned char terminal_config_get_bill_reciept_status() {
 	return terminalConfig.reserved[12];
 }
-void terminalConfig_setBillRecieptStatus(unsigned char billRecieptStatus) {
-	terminalConfig.reserved[12] = billRecieptStatus;
+void terminal_config_set_bill_reciept_status(unsigned char bill_reciept_status) {
+	terminalConfig.reserved[12] = bill_reciept_status;
 }
 
-unsigned char terminalConfig_getPaperRecieptHighLightStatus() {
-	return terminalConfig.recieptPaperHighLightStatus;
+unsigned char terminal_config_get_paper_reciept_high_light_status() {
+	return terminalConfig.reciept_paper_high_light_status;
 }
-void terminalConfig_setPaperRecieptHighLightStatus(unsigned char paperRecieptHighLightStatus) {
-	 terminalConfig.recieptPaperHighLightStatus = paperRecieptHighLightStatus;
-}
-
-unsigned char terminalConfig_getShiftPrintingStatus() {
-	return terminalConfig.shiftPrintingStatus;
-}
-void terminalConfig_setShiftPrintingStatus(unsigned char shiftPrintingStatus) {
-	terminalConfig.shiftPrintingStatus = shiftPrintingStatus;
+void terminal_config_set_paper_reciept_high_light_status(unsigned char paper_reciept_high_light_status) {
+	 terminalConfig.reciept_paper_high_light_status = paper_reciept_high_light_status;
 }
 
-unsigned char terminalConfig_getKeyBeepStatus() {
-	return terminalConfig.keyBeepStatus;
+unsigned char terminal_config_get_shift_printing_status() {
+	return terminalConfig.shift_printing_status;
 }
-void terminalConfig_setKeyBeepStatus(unsigned char keyBeepStatus) {
-	terminalConfig.keyBeepStatus = keyBeepStatus;
-}
-
-unsigned char terminalConfig_getAutoChangeConnectionTypeStatus() {
-	return terminalConfig.netSetting.autoChangeConnectionTypeStatus;
-}
-void terminalConfig_setAutoChangeConnectionTypeStatus(unsigned char autoChangeConnectionTypeStatus) {
-	terminalConfig.netSetting.autoChangeConnectionTypeStatus = autoChangeConnectionTypeStatus;
+void terminal_config_set_shift_printing_status(unsigned char shift_printing_status) {
+	terminalConfig.shift_printing_status = shift_printing_status;
 }
 
-unsigned char terminalConfig_getConnectionType() {
+unsigned char terminal_config_get_key_beep_status() {
+	return terminalConfig.key_beep_status;
+}
+void terminal_config_set_key_beep_status(unsigned char key_beep_status) {
+	terminalConfig.key_beep_status = key_beep_status;
+}
+
+unsigned char terminal_config_get_auto_change_connection_type_status() {
+	return terminalConfig.netSetting.auto_change_connection_type_status;
+}
+void terminal_config_set_auto_change_connection_type_status(unsigned char auto_change_connection_type_status) {
+	terminalConfig.netSetting.auto_change_connection_type_status = auto_change_connection_type_status;
+}
+
+unsigned char terminal_config_get_connection_type() {
 	return terminalConfig.netSetting.connectionType;
 }
-void terminalConfig_setConnectionType(unsigned char connectionType) {
+void terminal_config_set_connection_type(unsigned char connectionType) {
 	terminalConfig.netSetting.connectionType = connectionType;
 }
 
-unsigned char terminalConfig_getSslStatus() {
-	return terminalConfig.netSetting.sslStatus;
+unsigned char terminal_config_get_ssl_status() {
+	return terminalConfig.netSetting.ssl_status;
 }
-void terminalConfig_setSslStatus(unsigned char sslStatus) {
-	terminalConfig.netSetting.sslStatus = sslStatus;
+void terminal_config_set_ssl_status(unsigned char ssl_status) {
+	terminalConfig.netSetting.ssl_status = ssl_status;
 }
 
 
-int terminalConfig_setPinBlockKey(char* inputPinBlockKey) {
+int terminal_config_set_pin_block_key(char* inputPinBlockKey) {
 	if (inputPinBlockKey == NULL) {
 		return -1;
 	}
-	strcpy(terminalConfig.transactionSetting.pinBlockKey, inputPinBlockKey);
+	strcpy(terminalConfig.transactionSetting.pin_block_key, inputPinBlockKey);
 	//string_copy(terminalConfig.transactionSetting.pinBlockKey, ARRAY_LENGTH(terminalConfig.transactionSetting.pinBlockKey), inputPinBlockKey);
 	return 0;
 }
-int terminalConfig_getPinBlockKey(char* outputPinBlockKey, int outputPinBlockKeyTotalLength) {
+int terminal_config_get_pin_block_key(char* outputPinBlockKey, int output_pin_block_key_total_length) {
 	if (outputPinBlockKey == NULL) {
 		return -1;
 	}
-	if (string_length(terminalConfig.transactionSetting.pinBlockKey) > outputPinBlockKeyTotalLength - 1) {
+	if (string_length(terminalConfig.transactionSetting.pin_block_key) > output_pin_block_key_total_length - 1) {
 		return -2;
 	}
-	string_copy(outputPinBlockKey, outputPinBlockKeyTotalLength, terminalConfig.transactionSetting.pinBlockKey);
+	string_copy(outputPinBlockKey, output_pin_block_key_total_length, terminalConfig.transactionSetting.pin_block_key);
 	return 0;
 }
 
 
-int terminalConfig_setMacKey(char* inputMacKey) {
+int terminal_config_set_mac_key(char* inputMacKey) {
 	if (inputMacKey == NULL) {
 		return -1;
 	}
-	strcpy(terminalConfig.transactionSetting.macKey, inputMacKey);
+	strcpy(terminalConfig.transactionSetting.mac_key, inputMacKey);
 	//string_copy(terminalConfig.transactionSetting.macKey, ARRAY_LENGTH(terminalConfig.transactionSetting.macKey), inputMacKey);
 	return 0;
 }
-int terminalConfig_getMacKey(char* outputMacKey, int outputMacKeyTotalLength) {
+int terminal_config_get_mac_key(char* outputMacKey, int output_mac_key_total_length) {
 	if (outputMacKey == NULL) {
 		return -1;
 	}
-	if (string_length(terminalConfig.transactionSetting.macKey) > outputMacKeyTotalLength - 1) {
+	if (string_length(terminalConfig.transactionSetting.mac_key) > output_mac_key_total_length - 1) {
 		return -2;
 	}
-	string_copy(outputMacKey, outputMacKeyTotalLength, terminalConfig.transactionSetting.macKey);
+	string_copy(outputMacKey, output_mac_key_total_length, terminalConfig.transactionSetting.mac_key);
 	return 0;
 }
-int terminalConfig_setDataKey(char* inputDataKey) {
+int terminal_config_set_data_key(char* inputDataKey) {
 	if (inputDataKey == NULL) return -1;
-	strncpy(terminalConfig.transactionSetting.dataKey, inputDataKey, 32);
-	terminalConfig.transactionSetting.dataKey[32] = '\0';
+	strncpy(terminalConfig.transactionSetting.data_key, inputDataKey, 32);
+	terminalConfig.transactionSetting.data_key[32] = '\0';
 	return 0;
 }
-int terminalConfig_getDataKey(char* outputDataKey, int outputDataKeyTotalLength) {
+int terminal_config_get_data_key(char* outputDataKey, int output_data_key_total_length) {
 	if (outputDataKey == NULL) return -1;
-	if (string_length(terminalConfig.transactionSetting.dataKey) > outputDataKeyTotalLength - 1) return -2;
-	string_copy(outputDataKey, outputDataKeyTotalLength, terminalConfig.transactionSetting.dataKey);
+	if (string_length(terminalConfig.transactionSetting.data_key) > output_data_key_total_length - 1) return -2;
+	string_copy(outputDataKey, output_data_key_total_length, terminalConfig.transactionSetting.data_key);
 	return 0;
 }
-int terminalConfig_setTestKey(char* inputTestKey) {
+int terminal_config_set_test_key(char* inputTestKey) {
 	if (inputTestKey == NULL) return -1;
 	strncpy(terminalConfig.transactionSetting.testKey, inputTestKey, 32);
 	terminalConfig.transactionSetting.testKey[32] = '\0';
 	return 0;
 }
-int terminalConfig_getTestKey(char* outputTestKey, int outputTestKeyTotalLength) {
+int terminal_config_get_test_key(char* outputTestKey, int output_test_key_total_length) {
 	if (outputTestKey == NULL) return -1;
-	if (string_length(terminalConfig.transactionSetting.testKey) > outputTestKeyTotalLength - 1) return -2;
-	string_copy(outputTestKey, outputTestKeyTotalLength, terminalConfig.transactionSetting.testKey);
+	if (string_length(terminalConfig.transactionSetting.testKey) > output_test_key_total_length - 1) return -2;
+	string_copy(outputTestKey, output_test_key_total_length, terminalConfig.transactionSetting.testKey);
 	return 0;
 }
-void terminalConfig_setDefaultBackGroundColor(unsigned int defaultBackGroundColor) {
-	terminalConfig.defaultBackGroundColor = defaultBackGroundColor;
+void terminal_config_set_default_back_ground_color(unsigned int default_back_ground_color) {
+	terminalConfig.default_back_ground_color = default_back_ground_color;
 }
-void terminalConfig_setDefaultForeGroundColor(unsigned int defaultForeGroundColor) {
-	terminalConfig.defaultForeGroundColor = defaultForeGroundColor;
+void terminal_config_set_default_fore_ground_color(unsigned int default_fore_ground_color) {
+	terminalConfig.default_fore_ground_color = default_fore_ground_color;
 }
-unsigned int terminalConfig_getDefaultBackGroundColor() {
-	return terminalConfig.defaultBackGroundColor;
+unsigned int terminal_config_get_default_back_ground_color() {
+	return terminalConfig.default_back_ground_color;
 }
-unsigned int terminalConfig_getDefaultForeGroundColor() {
-	return terminalConfig.defaultForeGroundColor;
-}
-//===============================================================================================================================================
-void terminalConfig_resumeCurrentPcPosStatus(void) {}
-//===============================================================================================================================================
-void terminalConfig_resetMainTerminalId() {
-	businessId_resetTerminalId(&terminalConfig.businessId.main);
-}
-void terminalConfig_resetMainMerchantId() {
-	businessId_resetMerchantId(&terminalConfig.businessId.main);
-}
-void terminalConfig_resetMainMerchantName() {
-	businessId_resetMerchantName(&terminalConfig.businessId.main);
-}
-void terminalConfig_resetMainMerchantAddress() {
-	businessId_resetMerchantAddress(&terminalConfig.businessId.main);
-}
-void terminalConfig_resetMainMerchantPhoneNumber() {
-	businessId_resetMerchantPhoneNumber(&terminalConfig.businessId.main);
-}
-void terminalConfig_resetMainMerchantPostalCode() {
-	businessId_resetMerchantPostalCode(&terminalConfig.businessId.main);
-}
-void terminalConfig_resetMainBusinessId() {
-	terminalConfig_resetMainTerminalId();
-	terminalConfig_resetMainMerchantId();
-	terminalConfig_resetMainMerchantName();
-	terminalConfig_resetMainMerchantAddress();
-	terminalConfig_resetMainMerchantPhoneNumber();
-	terminalConfig_resetMainMerchantPostalCode();
+unsigned int terminal_config_get_default_fore_ground_color() {
+	return terminalConfig.default_fore_ground_color;
 }
 //===============================================================================================================================================
-void terminalConfig_resetChargeTerminalId() {
-	businessId_resetTerminalId(&terminalConfig.businessId.charge);
+void terminal_config_resume_current_pc_pos_status(void) {}
+//===============================================================================================================================================
+void terminal_config_reset_main_terminal_id() {
+	business_id_reset_terminal_id(&terminalConfig.businessId.main);
 }
-void terminalConfig_resetChargeMerchantId() {
-	businessId_resetMerchantId(&terminalConfig.businessId.charge);
+void terminal_config_reset_main_merchant_id() {
+	business_id_reset_merchant_id(&terminalConfig.businessId.main);
 }
-void terminalConfig_resetChargeMerchantName() {
-	businessId_resetMerchantName(&terminalConfig.businessId.charge);
+void terminal_config_reset_main_merchant_name() {
+	business_id_reset_merchant_name(&terminalConfig.businessId.main);
 }
-void terminalConfig_resetChargeMerchantAddress() {
-	businessId_resetMerchantAddress(&terminalConfig.businessId.charge);
+void terminal_config_reset_main_merchant_address() {
+	business_id_reset_merchant_address(&terminalConfig.businessId.main);
 }
-void terminalConfig_resetChargeMerchantPhoneNumber() {
-	businessId_resetMerchantPhoneNumber(&terminalConfig.businessId.charge);
+void terminal_config_reset_main_merchant_phone_number() {
+	business_id_reset_merchant_phone_number(&terminalConfig.businessId.main);
 }
-void terminalConfig_resetChargeMerchantPostalCode() {
-	businessId_resetMerchantPostalCode(&terminalConfig.businessId.charge);
+void terminal_config_reset_main_merchant_postal_code() {
+	business_id_reset_merchant_postal_code(&terminalConfig.businessId.main);
 }
-void terminalConfig_resetChargeBusinessId() {
-	terminalConfig_resetChargeTerminalId();
-	terminalConfig_resetChargeMerchantId();
-	terminalConfig_resetChargeMerchantName();
-	terminalConfig_resetChargeMerchantAddress();
-	terminalConfig_resetChargeMerchantPhoneNumber();
-	terminalConfig_resetChargeMerchantPostalCode();
+void terminal_config_reset_main_business_id() {
+	terminal_config_reset_main_terminal_id();
+	terminal_config_reset_main_merchant_id();
+	terminal_config_reset_main_merchant_name();
+	terminal_config_reset_main_merchant_address();
+	terminal_config_reset_main_merchant_phone_number();
+	terminal_config_reset_main_merchant_postal_code();
 }
 //===============================================================================================================================================
-void terminalConfig_resetSubTerminalId(int index) {
-	businessId_resetTerminalId(&terminalConfig.businessId.sub[index]);
+void terminal_config_reset_charge_terminal_id() {
+	business_id_reset_terminal_id(&terminalConfig.businessId.charge);
 }
-void terminalConfig_resetSubMerchantId(int index) {
-	businessId_resetMerchantId(&terminalConfig.businessId.sub[index]);
+void terminal_config_reset_charge_merchant_id() {
+	business_id_reset_merchant_id(&terminalConfig.businessId.charge);
 }
-void terminalConfig_resetSubMerchantName(int index) {
-	businessId_resetMerchantName(&terminalConfig.businessId.sub[index]);
+void terminal_config_reset_charge_merchant_name() {
+	business_id_reset_merchant_name(&terminalConfig.businessId.charge);
 }
-void terminalConfig_resetSubMerchantAddress(int index) {
-	businessId_resetMerchantAddress(&terminalConfig.businessId.sub[index]);
+void terminal_config_reset_charge_merchant_address() {
+	business_id_reset_merchant_address(&terminalConfig.businessId.charge);
 }
-void terminalConfig_resetSubMerchantPhoneNumber(int index) {
-	businessId_resetMerchantPhoneNumber(&terminalConfig.businessId.sub[index]);
+void terminal_config_reset_charge_merchant_phone_number() {
+	business_id_reset_merchant_phone_number(&terminalConfig.businessId.charge);
 }
-void terminalConfig_resetSubMerchantPostalCode(int index) {
-	businessId_resetMerchantPostalCode(&terminalConfig.businessId.sub[index]);
+void terminal_config_reset_charge_merchant_postal_code() {
+	business_id_reset_merchant_postal_code(&terminalConfig.businessId.charge);
 }
-void terminalConfig_resetSubBusinessId(int index) {
-	terminalConfig_resetSubTerminalId(index);
-	terminalConfig_resetSubMerchantId(index);
-	terminalConfig_resetSubMerchantName(index);
-	terminalConfig_resetSubMerchantAddress(index);
-	terminalConfig_resetSubMerchantPhoneNumber(index);
-	terminalConfig_resetSubMerchantPostalCode(index);
+void terminal_config_reset_charge_business_id() {
+	terminal_config_reset_charge_terminal_id();
+	terminal_config_reset_charge_merchant_id();
+	terminal_config_reset_charge_merchant_name();
+	terminal_config_reset_charge_merchant_address();
+	terminal_config_reset_charge_merchant_phone_number();
+	terminal_config_reset_charge_merchant_postal_code();
 }
-void terminalConfig_resetAllSubBusinessId() {
+//===============================================================================================================================================
+void terminal_config_reset_sub_terminal_id(int index) {
+	business_id_reset_terminal_id(&terminalConfig.businessId.sub[index]);
+}
+void terminal_config_reset_sub_merchant_id(int index) {
+	business_id_reset_merchant_id(&terminalConfig.businessId.sub[index]);
+}
+void terminal_config_reset_sub_merchant_name(int index) {
+	business_id_reset_merchant_name(&terminalConfig.businessId.sub[index]);
+}
+void terminal_config_reset_sub_merchant_address(int index) {
+	business_id_reset_merchant_address(&terminalConfig.businessId.sub[index]);
+}
+void terminal_config_reset_sub_merchant_phone_number(int index) {
+	business_id_reset_merchant_phone_number(&terminalConfig.businessId.sub[index]);
+}
+void terminal_config_reset_sub_merchant_postal_code(int index) {
+	business_id_reset_merchant_postal_code(&terminalConfig.businessId.sub[index]);
+}
+void terminal_config_reset_sub_business_id(int index) {
+	terminal_config_reset_sub_terminal_id(index);
+	terminal_config_reset_sub_merchant_id(index);
+	terminal_config_reset_sub_merchant_name(index);
+	terminal_config_reset_sub_merchant_address(index);
+	terminal_config_reset_sub_merchant_phone_number(index);
+	terminal_config_reset_sub_merchant_postal_code(index);
+}
+void terminal_config_reset_all_sub_business_id() {
 	int i;
-	for (i = 0; i < terminalConfig_getTotalSubLengthBusinessId(); i++) {
-		terminalConfig_resetSubBusinessId(i);
+	for (i = 0; i < terminal_config_get_total_sub_length_business_id(); i++) {
+		terminal_config_reset_sub_business_id(i);
 	}
 }
 //===============================================================================================================================================
-char* terminalConfig_getMainTerminalId() {
-	return businessId_getTerminalId(&terminalConfig.businessId.main);
+char* terminal_config_get_main_terminal_id() {
+	return business_id_get_terminal_id(&terminalConfig.businessId.main);
 }
-char* terminalConfig_getMainMerchantId() {
-	return businessId_getMerchantId(&terminalConfig.businessId.main);
+char* terminal_config_get_main_merchant_id() {
+	return business_id_get_merchant_id(&terminalConfig.businessId.main);
 }
-char* terminalConfig_getMainMerchantName() {
-	return businessId_getMerchantName(&terminalConfig.businessId.main);
+char* terminal_config_get_main_merchant_name() {
+	return business_id_get_merchant_name(&terminalConfig.businessId.main);
 }
-char* terminalConfig_getMainMerchantAddress() {
-	return businessId_getMerchantAddress(&terminalConfig.businessId.main);
+char* terminal_config_get_main_merchant_address() {
+	return business_id_get_merchant_address(&terminalConfig.businessId.main);
 }
-char* terminalConfig_getMainMerchantPhoneNumber() {
-	return businessId_getMerchantPhoneNumber(&terminalConfig.businessId.main);
+char* terminal_config_get_main_merchant_phone_number() {
+	return business_id_get_merchant_phone_number(&terminalConfig.businessId.main);
 }
-char* terminalConfig_getMainMerchantPostalCode() {
-	return businessId_getMerchantPostalCode(&terminalConfig.businessId.main);
-}
-//===============================================================================================================================================
-void terminalConfig_setMainTerminalId(char* terminalId) {
-	businessId_setTerminalId(&terminalConfig.businessId.main, terminalId);
-}
-void terminalConfig_setMainMerchantId(char* merchantId) {
-	businessId_setMerchantId(&terminalConfig.businessId.main, merchantId);
-}
-void terminalConfig_setMainMerchantName(char* merchantName) {
-	businessId_setMerchantName(&terminalConfig.businessId.main, merchantName);
-}
-void terminalConfig_setMainMerchantAddress(char* merchantAddress) {
-	businessId_setMerchantAddress(&terminalConfig.businessId.main, merchantAddress);
-}
-void terminalConfig_setMainMerchantPhoneNumber(char* merchantPhoneNumber) {
-	 businessId_setMerchantPhoneNumber(&terminalConfig.businessId.main,merchantPhoneNumber);
-}
-void terminalConfig_setMainMerchantPostalCode(char* merchantPostalCode) {
-	businessId_setMerchantPostalCode(&terminalConfig.businessId.main, merchantPostalCode);
+char* terminal_config_get_main_merchant_postal_code() {
+	return business_id_get_merchant_postal_code(&terminalConfig.businessId.main);
 }
 //===============================================================================================================================================
-char* terminalConfig_getChargeTerminalId() {
-	return businessId_getTerminalId(&terminalConfig.businessId.charge);
+void terminal_config_set_main_terminal_id(char* terminalId) {
+	business_id_set_terminal_id(&terminalConfig.businessId.main, terminalId);
 }
-char* terminalConfig_getChargeMerchantId() {
-	return businessId_getMerchantId(&terminalConfig.businessId.charge);
+void terminal_config_set_main_merchant_id(char* merchantId) {
+	business_id_set_merchant_id(&terminalConfig.businessId.main, merchantId);
 }
-char* terminalConfig_getChargeMerchantName() {
-	return businessId_getMerchantName(&terminalConfig.businessId.charge);
+void terminal_config_set_main_merchant_name(char* merchant_name) {
+	business_id_set_merchant_name(&terminalConfig.businessId.main, merchant_name);
 }
-char* terminalConfig_getChargeMerchantAddress() {
-	return businessId_getMerchantAddress(&terminalConfig.businessId.charge);
+void terminal_config_set_main_merchant_address(char* merchant_address) {
+	business_id_set_merchant_address(&terminalConfig.businessId.main, merchant_address);
 }
-char* terminalConfig_getChargeMerchantPhoneNumber() {
-	return businessId_getMerchantPhoneNumber(&terminalConfig.businessId.charge);
+void terminal_config_set_main_merchant_phone_number(char* merchant_phone_number) {
+	 business_id_set_merchant_phone_number(&terminalConfig.businessId.main,merchant_phone_number);
 }
-char* terminalConfig_getChargeMerchantPostalCode() {
-	return businessId_getMerchantPostalCode(&terminalConfig.businessId.charge);
-}
-//===============================================================================================================================================
-void terminalConfig_setChargeTerminalId(char* terminalId) {
-	businessId_setTerminalId(&terminalConfig.businessId.charge, terminalId);
-}
-void terminalConfig_setChargeMerchantId(char* merchantId) {
-	businessId_setMerchantId(&terminalConfig.businessId.charge, merchantId);
-}
-void terminalConfig_setChargeMerchantName(char* merchantName) {
-	businessId_setMerchantName(&terminalConfig.businessId.charge, merchantName);
-}
-void terminalConfig_setChargeMerchantAddress(char* merchantAddress) {
-	businessId_setMerchantAddress(&terminalConfig.businessId.charge, merchantAddress);
-}
-void terminalConfig_setChargeMerchantPhoneNumber(char* merchantPhoneNumber) {
-	businessId_setMerchantPhoneNumber(&terminalConfig.businessId.charge, merchantPhoneNumber);
-}
-void terminalConfig_setChargeMerchantPostalCode(char* merchantPostalCode) {
-	 businessId_setMerchantPostalCode(&terminalConfig.businessId.charge, merchantPostalCode);
+void terminal_config_set_main_merchant_postal_code(char* merchant_postal_code) {
+	business_id_set_merchant_postal_code(&terminalConfig.businessId.main, merchant_postal_code);
 }
 //===============================================================================================================================================
-int terminalConfig_getTotalSubLengthBusinessId() {
+char* terminal_config_get_charge_terminal_id() {
+	return business_id_get_terminal_id(&terminalConfig.businessId.charge);
+}
+char* terminal_config_get_charge_merchant_id() {
+	return business_id_get_merchant_id(&terminalConfig.businessId.charge);
+}
+char* terminal_config_get_charge_merchant_name() {
+	return business_id_get_merchant_name(&terminalConfig.businessId.charge);
+}
+char* terminal_config_get_charge_merchant_address() {
+	return business_id_get_merchant_address(&terminalConfig.businessId.charge);
+}
+char* terminal_config_get_charge_merchant_phone_number() {
+	return business_id_get_merchant_phone_number(&terminalConfig.businessId.charge);
+}
+char* terminal_config_get_charge_merchant_postal_code() {
+	return business_id_get_merchant_postal_code(&terminalConfig.businessId.charge);
+}
+//===============================================================================================================================================
+void terminal_config_set_charge_terminal_id(char* terminalId) {
+	business_id_set_terminal_id(&terminalConfig.businessId.charge, terminalId);
+}
+void terminal_config_set_charge_merchant_id(char* merchantId) {
+	business_id_set_merchant_id(&terminalConfig.businessId.charge, merchantId);
+}
+void terminal_config_set_charge_merchant_name(char* merchant_name) {
+	business_id_set_merchant_name(&terminalConfig.businessId.charge, merchant_name);
+}
+void terminal_config_set_charge_merchant_address(char* merchant_address) {
+	business_id_set_merchant_address(&terminalConfig.businessId.charge, merchant_address);
+}
+void terminal_config_set_charge_merchant_phone_number(char* merchant_phone_number) {
+	business_id_set_merchant_phone_number(&terminalConfig.businessId.charge, merchant_phone_number);
+}
+void terminal_config_set_charge_merchant_postal_code(char* merchant_postal_code) {
+	 business_id_set_merchant_postal_code(&terminalConfig.businessId.charge, merchant_postal_code);
+}
+//===============================================================================================================================================
+int terminal_config_get_total_sub_length_business_id() {
 	return (int)ARRAY_LENGTH(terminalConfig.businessId.sub);
 }
 //===============================================================================================================================================
-int terminalConfig_getSubLengthBusinessId() {
-	return terminalConfig.businessId.subLength;
+int terminal_config_get_sub_length_business_id() {
+	return terminalConfig.businessId.sub_length;
 }
-char* terminalConfig_getSubTerminalId(int index) {
+char* terminal_config_get_sub_terminal_id(int index) {
 	if (index < 0)
 		return (char*)NULL;
-	if (terminalConfig_getSubLengthBusinessId() <= 0)
+	if (terminal_config_get_sub_length_business_id() <= 0)
 		return (char*)NULL;
-	if (index > (terminalConfig_getSubLengthBusinessId() - 1))
+	if (index > (terminal_config_get_sub_length_business_id() - 1))
 		return (char*)NULL;
-	return businessId_getTerminalId(&terminalConfig.businessId.sub[index]);
+	return business_id_get_terminal_id(&terminalConfig.businessId.sub[index]);
 }
-char* terminalConfig_getSubMerchantId(int index) {
+char* terminal_config_get_sub_merchant_id(int index) {
 	if (index < 0)
 		return (char*)NULL;
-	if (terminalConfig_getSubLengthBusinessId() <= 0)
+	if (terminal_config_get_sub_length_business_id() <= 0)
 		return (char*)NULL;
-	if (index > (terminalConfig_getSubLengthBusinessId() - 1))
+	if (index > (terminal_config_get_sub_length_business_id() - 1))
 		return (char*)NULL;
-	return businessId_getMerchantId(&terminalConfig.businessId.sub[index]);
+	return business_id_get_merchant_id(&terminalConfig.businessId.sub[index]);
 }
-char* terminalConfig_getSubMerchantName(int index) {
+char* terminal_config_get_sub_merchant_name(int index) {
 	if (index < 0)
 		return (char*)NULL;
-	if (terminalConfig_getSubLengthBusinessId() <= 0)
+	if (terminal_config_get_sub_length_business_id() <= 0)
 		return (char*)NULL;
-	if (index > (terminalConfig_getSubLengthBusinessId() - 1))
+	if (index > (terminal_config_get_sub_length_business_id() - 1))
 		return (char*)NULL;
-	return businessId_getMerchantName(&terminalConfig.businessId.sub[index]);
+	return business_id_get_merchant_name(&terminalConfig.businessId.sub[index]);
 }
-char* terminalConfig_getSubMerchantAddress(int index) {
+char* terminal_config_get_sub_merchant_address(int index) {
 	if (index < 0)
 		return (char*)NULL;
-	if (terminalConfig_getSubLengthBusinessId() <= 0)
+	if (terminal_config_get_sub_length_business_id() <= 0)
 		return (char*)NULL;
-	if (index > (terminalConfig_getSubLengthBusinessId() - 1))
+	if (index > (terminal_config_get_sub_length_business_id() - 1))
 		return (char*)NULL;
-	return businessId_getMerchantAddress(&terminalConfig.businessId.sub[index]);
+	return business_id_get_merchant_address(&terminalConfig.businessId.sub[index]);
 }
-char* terminalConfig_getSubMerchantPhoneNumber(int index) {
+char* terminal_config_get_sub_merchant_phone_number(int index) {
 	if (index < 0)
 		return (char*)NULL;
-	if (terminalConfig_getSubLengthBusinessId() <= 0)
+	if (terminal_config_get_sub_length_business_id() <= 0)
 		return (char*)NULL;
-	if (index > (terminalConfig_getSubLengthBusinessId() - 1))
+	if (index > (terminal_config_get_sub_length_business_id() - 1))
 		return (char*)NULL;
-	return businessId_getMerchantPhoneNumber(&terminalConfig.businessId.sub[index]);
+	return business_id_get_merchant_phone_number(&terminalConfig.businessId.sub[index]);
 }
-char* terminalConfig_getSubMerchantPostalCode(int index) {
+char* terminal_config_get_sub_merchant_postal_code(int index) {
 	if (index < 0)
 		return (char*)NULL;
-	if (terminalConfig_getSubLengthBusinessId() <= 0)
+	if (terminal_config_get_sub_length_business_id() <= 0)
 		return (char*)NULL;
-	if (index > (terminalConfig_getSubLengthBusinessId() - 1))
+	if (index > (terminal_config_get_sub_length_business_id() - 1))
 		return (char*)NULL;
-	return businessId_getMerchantPostalCode(&terminalConfig.businessId.sub[index]);
+	return business_id_get_merchant_postal_code(&terminalConfig.businessId.sub[index]);
 }
 //===============================================================================================================================================
-void terminalConfig_setSubLengthBusinessId(int subLength) {
-	terminalConfig.businessId.subLength = subLength;
+void terminal_config_set_sub_length_business_id(int sub_length) {
+	terminalConfig.businessId.sub_length = sub_length;
 }
-void terminalConfig_setSubTerminalId(char* terminalId, int index) {
+void terminal_config_set_sub_terminal_id(char* terminalId, int index) {
 	if (!terminalId)
 		return;
 	if (index < 0)
 		return;
 	if (index > (BUSINESS_ID_MAXIMUM_SUB_COUNT - 1))
 		return;
-	businessId_setTerminalId(&terminalConfig.businessId.sub[index], terminalId);
+	business_id_set_terminal_id(&terminalConfig.businessId.sub[index], terminalId);
 }
-void terminalConfig_setSubMerchantId(char* merchantId,int index) {
+void terminal_config_set_sub_merchant_id(char* merchantId,int index) {
 	if (!merchantId)
 		return;
 	if (index < 0)
 		return;
 	if (index > (BUSINESS_ID_MAXIMUM_SUB_COUNT - 1))
 		return;
-	 businessId_setMerchantId(&terminalConfig.businessId.sub[index], merchantId);
+	 business_id_set_merchant_id(&terminalConfig.businessId.sub[index], merchantId);
 }
-void terminalConfig_setSubMerchantName(char* merchantName, int index) {
-	if (!merchantName)
+void terminal_config_set_sub_merchant_name(char* merchant_name, int index) {
+	if (!merchant_name)
 		return;
 	if (index < 0)
 		return;
 	if (index > (BUSINESS_ID_MAXIMUM_SUB_COUNT - 1))
 		return;
-	 businessId_setMerchantName(&terminalConfig.businessId.sub[index], merchantName);
+	 business_id_set_merchant_name(&terminalConfig.businessId.sub[index], merchant_name);
 }
-void terminalConfig_setSubMerchantAddress(char* merchantAddress,int index) {
-	if (!merchantAddress)
+void terminal_config_set_sub_merchant_address(char* merchant_address,int index) {
+	if (!merchant_address)
 		return;
 	if (index < 0)
 		return;
 	if (index > (BUSINESS_ID_MAXIMUM_SUB_COUNT - 1))
 		return;
-	 businessId_setMerchantAddress(&terminalConfig.businessId.sub[index],merchantAddress);
+	 business_id_set_merchant_address(&terminalConfig.businessId.sub[index],merchant_address);
 }
-void terminalConfig_setSubMerchantPhoneNumber(char* merchantPhoneNumber, int index) {
-	if (!merchantPhoneNumber)
+void terminal_config_set_sub_merchant_phone_number(char* merchant_phone_number, int index) {
+	if (!merchant_phone_number)
 		return;
 	if (index < 0)
 		return;
 	if (index > (BUSINESS_ID_MAXIMUM_SUB_COUNT - 1))
 		return;
-	 businessId_setMerchantPhoneNumber(&terminalConfig.businessId.sub[index], merchantPhoneNumber);
+	 business_id_set_merchant_phone_number(&terminalConfig.businessId.sub[index], merchant_phone_number);
 }
-void terminalConfig_setSubMerchantPostalCode(char* merchantPostalCode, int index) {
-	if (!merchantPostalCode)
+void terminal_config_set_sub_merchant_postal_code(char* merchant_postal_code, int index) {
+	if (!merchant_postal_code)
 		return;
 	if (index < 0)
 		return;
 	if (index > (BUSINESS_ID_MAXIMUM_SUB_COUNT - 1))
 		return;
-	 businessId_setMerchantPostalCode(&terminalConfig.businessId.sub[index], merchantPostalCode);
+	 business_id_set_merchant_postal_code(&terminalConfig.businessId.sub[index], merchant_postal_code);
 }
 //===============================================================================================================================================
-char* terminalConfig_toStringMainBusinessId(char* outputString) {
-	return businessId_toString(&terminalConfig.businessId.main, outputString);
+char* terminal_config_to_string_main_business_id(char* output_string) {
+	return business_id_to_string(&terminalConfig.businessId.main, output_string);
 }
-char* terminalConfig_toStringChargeBusinessId(char* outputString) {
-	return businessId_toString(&terminalConfig.businessId.charge, outputString);
+char* terminal_config_to_string_charge_business_id(char* output_string) {
+	return business_id_to_string(&terminalConfig.businessId.charge, output_string);
 }
-char* terminalConfig_toStringSubBusinessId(char* outputString, int index) {
-	return businessId_toString(&terminalConfig.businessId.sub[index], outputString);
+char* terminal_config_to_string_sub_business_id(char* output_string, int index) {
+	return business_id_to_string(&terminalConfig.businessId.sub[index], output_string);
 }
 //===============================================================================================================================================
-int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[], int *outputBusinessIdLength) {
-	bool finishedBusinessIdStatus = false;
+int terminal_config_get_current_main_and_sub_business_id(BusinessId outputBusinessId[], int *output_business_id_length) {
+	bool finished_business_id_status = false;
 	int i = 0;
 	for (i = 0; i < (1 /*Main*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT); i++) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
@@ -1286,47 +1286,47 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 		switch (i) {
 		case 0:
 		{
-			if (terminalConfig_getMainTerminalId()) {
+			if (terminal_config_get_main_terminal_id()) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainTerminalId(): %s", (const char*)(terminalConfig_getMainTerminalId()));
-				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainMerchantId(): %s", (const char*)(terminalConfig_getMainMerchantId()));
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainTerminalId(): %s", (const char*)(terminal_config_get_main_terminal_id()));
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainMerchantId(): %s", (const char*)(terminal_config_get_main_merchant_id()));
 #endif
-				businessId_setTerminalId(&outputBusinessId[i], terminalConfig_getMainTerminalId());
-				businessId_setMerchantId(&outputBusinessId[i], terminalConfig_getMainMerchantId());
-				businessId_setMerchantName(&outputBusinessId[i], terminalConfig_getMainMerchantName());
-				businessId_setMerchantAddress(&outputBusinessId[i], terminalConfig_getMainMerchantAddress());
-				businessId_setMerchantPhoneNumber(&outputBusinessId[i], terminalConfig_getMainMerchantPhoneNumber());
-				businessId_setMerchantPostalCode(&outputBusinessId[i], terminalConfig_getMainMerchantPostalCode());
+				business_id_set_terminal_id(&outputBusinessId[i], terminal_config_get_main_terminal_id());
+				business_id_set_merchant_id(&outputBusinessId[i], terminal_config_get_main_merchant_id());
+				business_id_set_merchant_name(&outputBusinessId[i], terminal_config_get_main_merchant_name());
+				business_id_set_merchant_address(&outputBusinessId[i], terminal_config_get_main_merchant_address());
+				business_id_set_merchant_phone_number(&outputBusinessId[i], terminal_config_get_main_merchant_phone_number());
+				business_id_set_merchant_postal_code(&outputBusinessId[i], terminal_config_get_main_merchant_postal_code());
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(businessId_getTerminalId(&outputBusinessId[i])));
-				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(businessId_getMerchantId(&outputBusinessId[i])));
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(business_id_get_terminal_id(&outputBusinessId[i])));
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(business_id_get_merchant_id(&outputBusinessId[i])));
 #endif
 			}
 			else {
-				finishedBusinessIdStatus = true;
+				finished_business_id_status = true;
 			}
 		}
 		break;
 		default:
 		{
-			if (terminalConfig_getSubTerminalId(i - 1)) {
+			if (terminal_config_get_sub_terminal_id(i - 1)) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubTerminalId(%d): %s", (int)(i - 1), (const char*)(terminalConfig_getSubTerminalId(i - 1)));
-				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubMerchantId(%d): %s", (int)(i - 1), (const char*)(terminalConfig_getSubMerchantId(i - 1)));
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubTerminalId(%d): %s", (int)(i - 1), (const char*)(terminal_config_get_sub_terminal_id(i - 1)));
+				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubMerchantId(%d): %s", (int)(i - 1), (const char*)(terminal_config_get_sub_merchant_id(i - 1)));
 #endif
-				businessId_setTerminalId(&outputBusinessId[i], terminalConfig_getSubTerminalId(i - 1));
-				businessId_setMerchantId(&outputBusinessId[i], terminalConfig_getSubMerchantId(i - 1));
-				businessId_setMerchantName(&outputBusinessId[i], terminalConfig_getSubMerchantName(i - 1));
-				businessId_setMerchantAddress(&outputBusinessId[i], terminalConfig_getSubMerchantAddress(i - 1));
-				businessId_setMerchantPhoneNumber(&outputBusinessId[i], terminalConfig_getSubMerchantPhoneNumber(i - 1));
-				businessId_setMerchantPostalCode(&outputBusinessId[i], terminalConfig_getSubMerchantPostalCode(i - 1));
+				business_id_set_terminal_id(&outputBusinessId[i], terminal_config_get_sub_terminal_id(i - 1));
+				business_id_set_merchant_id(&outputBusinessId[i], terminal_config_get_sub_merchant_id(i - 1));
+				business_id_set_merchant_name(&outputBusinessId[i], terminal_config_get_sub_merchant_name(i - 1));
+				business_id_set_merchant_address(&outputBusinessId[i], terminal_config_get_sub_merchant_address(i - 1));
+				business_id_set_merchant_phone_number(&outputBusinessId[i], terminal_config_get_sub_merchant_phone_number(i - 1));
+				business_id_set_merchant_postal_code(&outputBusinessId[i], terminal_config_get_sub_merchant_postal_code(i - 1));
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
-				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(businessId_getTerminalId(&outputBusinessId[i])));
-				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(businessId_getMerchantId(&outputBusinessId[i])));
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(business_id_get_terminal_id(&outputBusinessId[i])));
+				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(business_id_get_merchant_id(&outputBusinessId[i])));
 #endif
 			}
 			else {
-				finishedBusinessIdStatus = true;
+				finished_business_id_status = true;
 			}
 		}
 		break;
@@ -1335,241 +1335,241 @@ int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[],
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CONFIG, "-------------------------------------------------------------------");
 #endif
-		if (finishedBusinessIdStatus == true) {
+		if (finished_business_id_status == true) {
 			break;
 		}
 	}
-	*outputBusinessIdLength = i;
+	*output_business_id_length = i;
 	return i;
 }
 //===============================================================================================================================================
-void terminalConfig_setModel(unsigned char model) {
-	harwareSpecification_setModel(&terminalConfig.hardwareSpecification, model);
+void terminal_config_set_model(unsigned char model) {
+	harware_specification_set_model(&terminalConfig.hardwareSpecification, model);
 }
-unsigned char terminalConfig_getModel() {
-	return harwareSpecification_getModel(&terminalConfig.hardwareSpecification);
-}
-//===============================================================================================================================================
-void terminalConfig_setPrinterModule(unsigned char printerModule) {
-	harwareSpecification_setPrinterModule(&terminalConfig.hardwareSpecification, printerModule);
-}
-unsigned char terminalConfig_getPrinterModule() {
-	return harwareSpecification_getPrinterModule(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasPrinterModule() {
-	return (harwareSpecification_getPrinterModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_get_model() {
+	return harware_specification_get_model(&terminalConfig.hardwareSpecification);
 }
 //===============================================================================================================================================
-void terminalConfig_setModemModule(unsigned char modemModule) {
-	harwareSpecification_setModemModule(&terminalConfig.hardwareSpecification, modemModule);
+void terminal_config_set_printer_module(unsigned char printer_module) {
+	harware_specification_set_printer_module(&terminalConfig.hardwareSpecification, printer_module);
 }
-char* terminalConfig_getModemModule() {
-	return harwareSpecification_getModemModule(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_printer_module() {
+	return harware_specification_get_printer_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasModemModule() {
-	return (harwareSpecification_getModemModule(&terminalConfig.hardwareSpecification) != NULL);
-}
-void terminalConfig_setModemHighestSynchronizationBaudrate(unsigned char modemHighestSynchronizationBaudrate) {
-	harwareSpecification_setModemHighestSynchronizationBaudrate(&terminalConfig.hardwareSpecification, modemHighestSynchronizationBaudrate);
-}
-unsigned char terminalConfig_getModemHighestSynchronizationBaudrate() {
-	return harwareSpecification_getModemHighestSynchronizationBaudrate(&terminalConfig.hardwareSpecification);
-}
-void terminalConfig_setModemHighestAsynchronizationBaudrate(unsigned char modemHighestAsynchronizationBaudrate) {
-	harwareSpecification_setModemHighestAsynchronizationBaudrate(&terminalConfig.hardwareSpecification, modemHighestAsynchronizationBaudrate);
-}
-unsigned char terminalConfig_getModemHighestAsynchronizationBaudrate() {
-	return harwareSpecification_getModemHighestAsynchronizationBaudrate(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_has_printer_module() {
+	return (harware_specification_get_printer_module(&terminalConfig.hardwareSpecification) != 0);
 }
 //===============================================================================================================================================
-void terminalConfig_setPciModule(unsigned char pciModule) {
-	harwareSpecification_setPciModule(&terminalConfig.hardwareSpecification, pciModule);
+void terminal_config_set_modem_module(unsigned char modem_module) {
+	harware_specification_set_modem_module(&terminalConfig.hardwareSpecification, modem_module);
 }
-unsigned char terminalConfig_getPciModule() {
-	return harwareSpecification_getPciModule(&terminalConfig.hardwareSpecification);
+char* terminal_config_get_modem_module() {
+	return harware_specification_get_modem_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasPciModule() {
-	return (harwareSpecification_getPciModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_has_modem_module() {
+	return (harware_specification_get_modem_module(&terminalConfig.hardwareSpecification) != NULL);
 }
-//===============================================================================================================================================
-void terminalConfig_setUsbHostInterface(unsigned char usbHostInterface) {
-	harwareSpecification_setUsbHostInterface(&terminalConfig.hardwareSpecification, usbHostInterface);
+void terminal_config_set_modem_highest_synchronization_baudrate(unsigned char modem_highest_synchronization_baudrate) {
+	harware_specification_set_modem_highest_synchronization_baudrate(&terminalConfig.hardwareSpecification, modem_highest_synchronization_baudrate);
 }
-unsigned char terminalConfig_getUsbHostInterface() {
-	return harwareSpecification_getUsbHostInterface(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_modem_highest_synchronization_baudrate() {
+	return harware_specification_get_modem_highest_synchronization_baudrate(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasUsbHostInterface() {
-	return (harwareSpecification_getUsbHostInterface(&terminalConfig.hardwareSpecification)!=0);
+void terminal_config_set_modem_highest_asynchronization_baudrate(unsigned char modem_highest_asynchronization_baudrate) {
+	harware_specification_set_modem_highest_asynchronization_baudrate(&terminalConfig.hardwareSpecification, modem_highest_asynchronization_baudrate);
 }
-//===============================================================================================================================================
-void terminalConfig_setUsbDeviceInterface(unsigned char usbDeviceInterface) {
-	harwareSpecification_setUsbDeviceInterface(&terminalConfig.hardwareSpecification, usbDeviceInterface);
-}
-unsigned char terminalConfig_getUsbDeviceInterface() {
-	return harwareSpecification_getUsbDeviceInterface(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_modem_highest_asynchronization_baudrate() {
+	return harware_specification_get_modem_highest_asynchronization_baudrate(&terminalConfig.hardwareSpecification);
 }
 //===============================================================================================================================================
-void terminalConfig_setLanModule(unsigned char lanModule) {
-	harwareSpecification_setLanModule(&terminalConfig.hardwareSpecification, lanModule);
+void terminal_config_set_pci_module(unsigned char pci_module) {
+	harware_specification_set_pci_module(&terminalConfig.hardwareSpecification, pci_module);
 }
-unsigned char terminalConfig_getLanModule() {
-	return harwareSpecification_getLanModule(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_pci_module() {
+	return harware_specification_get_pci_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasLanModule() {
-	return (harwareSpecification_getLanModule(&terminalConfig.hardwareSpecification)!=0);
-}
-//===============================================================================================================================================
-void terminalConfig_setGprsModule(unsigned char gprsModule) {
-	harwareSpecification_setGprsModule(&terminalConfig.hardwareSpecification, gprsModule);
-}
-unsigned char terminalConfig_getGprsModule() {
-	return harwareSpecification_getGprsModule(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasGprsModule() {
-	return (harwareSpecification_getGprsModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_has_pci_module() {
+	return (harware_specification_get_pci_module(&terminalConfig.hardwareSpecification) != 0);
 }
 //===============================================================================================================================================
-void terminalConfig_setCdmaModule(unsigned char cdmaModule) {
-	harwareSpecification_setCdmaModule(&terminalConfig.hardwareSpecification, cdmaModule);
+void terminal_config_set_usb_host_interface(unsigned char usb_host_interface) {
+	harware_specification_set_usb_host_interface(&terminalConfig.hardwareSpecification, usb_host_interface);
 }
-unsigned char terminalConfig_getCdmaModule() {
-	return harwareSpecification_getCdmaModule(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_usb_host_interface() {
+	return harware_specification_get_usb_host_interface(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasCdmaModule() {
-	return (harwareSpecification_getCdmaModule(&terminalConfig.hardwareSpecification) != 0);
-}
-//===============================================================================================================================================
-void terminalConfig_setWifiModule(unsigned char wifiModule) {
-	harwareSpecification_setWifiModule(&terminalConfig.hardwareSpecification, wifiModule);
-}
-unsigned char terminalConfig_getWifiModule() {
-	return harwareSpecification_getWifiModule(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasWifiModule() {
-	return (harwareSpecification_getWifiModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_has_usb_host_interface() {
+	return (harware_specification_get_usb_host_interface(&terminalConfig.hardwareSpecification)!=0);
 }
 //===============================================================================================================================================
-void terminalConfig_setPiccReaderModule(unsigned char piccReaderModule) {
-	harwareSpecification_setPiccReaderModule(&terminalConfig.hardwareSpecification, piccReaderModule);
+void terminal_config_set_usb_device_interface(unsigned char usb_device_interface) {
+	harware_specification_set_usb_device_interface(&terminalConfig.hardwareSpecification, usb_device_interface);
 }
-unsigned char terminalConfig_getPiccReaderModule() {
-	return harwareSpecification_getPiccReaderModule(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasPiccReaderModule() {
-	return (harwareSpecification_getPiccReaderModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_get_usb_device_interface() {
+	return harware_specification_get_usb_device_interface(&terminalConfig.hardwareSpecification);
 }
 //===============================================================================================================================================
-void terminalConfig_setChineseFontLibrary(unsigned char chineseFontLibrary) {
-	harwareSpecification_setChineseFontLibrary(&terminalConfig.hardwareSpecification, chineseFontLibrary);
+void terminal_config_set_lan_module(unsigned char lan_module) {
+	harware_specification_set_lan_module(&terminalConfig.hardwareSpecification, lan_module);
 }
-unsigned char terminalConfig_getChineseFontLibrary() {
-	return harwareSpecification_getChineseFontLibrary(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_lan_module() {
+	return harware_specification_get_lan_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasChineseFontLibrary() {
-	return (harwareSpecification_getChineseFontLibrary(&terminalConfig.hardwareSpecification) != 0);
-}
-//===============================================================================================================================================
-void terminalConfig_setVersionInformationOfFontLibrary(unsigned char versionInformationOfFontLibrary) {
-	harwareSpecification_setVersionInformationOfFontLibrary(&terminalConfig.hardwareSpecification, versionInformationOfFontLibrary);
-}
-unsigned char terminalConfig_getVersionInformationOfFontLibrary() {
-	return harwareSpecification_getVersionInformationOfFontLibrary(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasVersionInformationOfFontLibrary() {
-	return (harwareSpecification_getVersionInformationOfFontLibrary(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_has_lan_module() {
+	return (harware_specification_get_lan_module(&terminalConfig.hardwareSpecification)!=0);
 }
 //===============================================================================================================================================
-void terminalConfig_setIccReaderModule(unsigned char iccReaderModule) {
-	harwareSpecification_setIccReaderModule(&terminalConfig.hardwareSpecification, iccReaderModule);
+void terminal_config_set_gprs_module(unsigned char gprs_module) {
+	harware_specification_set_gprs_module(&terminalConfig.hardwareSpecification, gprs_module);
 }
-unsigned char terminalConfig_getIccReaderModule() {
-	return harwareSpecification_getIccReaderModule(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_gprs_module() {
+	return harware_specification_get_gprs_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasIccReaderModule() {
-	return (harwareSpecification_getIccReaderModule(&terminalConfig.hardwareSpecification) != 0);
-}
-//===============================================================================================================================================
-void terminalConfig_setMagneticReaderModule(unsigned char magneticReaderModule) {
-	harwareSpecification_setMagneticReaderModule(&terminalConfig.hardwareSpecification, magneticReaderModule);
-}
-unsigned char terminalConfig_getMagneticReaderModule() {
-	return harwareSpecification_getMagneticReaderModule(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasMagneticReaderModule() {
-	return (harwareSpecification_getMagneticReaderModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_has_gprs_module() {
+	return (harware_specification_get_gprs_module(&terminalConfig.hardwareSpecification) != 0);
 }
 //===============================================================================================================================================
-void terminalConfig_setTiltSensorModule(unsigned char tiltSensorModule) {
-	harwareSpecification_setTiltSensorModule(&terminalConfig.hardwareSpecification, tiltSensorModule);
+void terminal_config_set_cdma_module(unsigned char cdma_module) {
+	harware_specification_set_cdma_module(&terminalConfig.hardwareSpecification, cdma_module);
 }
-unsigned char terminalConfig_getTiltSensorModule() {
-	return harwareSpecification_getTiltSensorModule(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_cdma_module() {
+	return harware_specification_get_cdma_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasTiltSensorModule() {
-	return (harwareSpecification_getTiltSensorModule(&terminalConfig.hardwareSpecification) != 0);
-}
-//===============================================================================================================================================
-void terminalConfig_setWcdmaModule(unsigned char wcdmaModule) {
-	harwareSpecification_setWcdmaModule(&terminalConfig.hardwareSpecification, wcdmaModule);
-}
-unsigned char terminalConfig_getWcdmaModule() {
-	return harwareSpecification_getWcdmaModule(&terminalConfig.hardwareSpecification);
-}
-unsigned char terminalConfig_hasWcdmaModule() {
-	return (harwareSpecification_getWcdmaModule(&terminalConfig.hardwareSpecification) != 0);
+unsigned char terminal_config_has_cdma_module() {
+	return (harware_specification_get_cdma_module(&terminalConfig.hardwareSpecification) != 0);
 }
 //===============================================================================================================================================
-void terminalConfig_setTouchScreenModule(unsigned char touchScreenModule) {
-	harwareSpecification_setTouchScreenModule(&terminalConfig.hardwareSpecification, touchScreenModule);
+void terminal_config_set_wifi_module(unsigned char wifi_module) {
+	harware_specification_set_wifi_module(&terminalConfig.hardwareSpecification, wifi_module);
 }
-unsigned char terminalConfig_getTouchScreenModule() {
-	return harwareSpecification_getTouchScreenModule(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_wifi_module() {
+	return harware_specification_get_wifi_module(&terminalConfig.hardwareSpecification);
 }
-unsigned char terminalConfig_hasTouchScreenModule() {
-	return (harwareSpecification_getTouchScreenModule(&terminalConfig.hardwareSpecification) & /*0b00000001*/0x01);
-}
-unsigned char terminalConfig_hasMonitorPlusScreenModule() {
-	return (harwareSpecification_getTouchScreenModule(&terminalConfig.hardwareSpecification) & /*0b00000010*/0x02);
+unsigned char terminal_config_has_wifi_module() {
+	return (harware_specification_get_wifi_module(&terminalConfig.hardwareSpecification) != 0);
 }
 //===============================================================================================================================================
-void terminalConfig_setSerialNumber(char* serialNumber) {
-	harwareSpecification_setSerialNumber(&terminalConfig.hardwareSpecification, serialNumber);
+void terminal_config_set_picc_reader_module(unsigned char picc_reader_module) {
+	harware_specification_set_picc_reader_module(&terminalConfig.hardwareSpecification, picc_reader_module);
 }
- char* terminalConfig_getSerialNumber() {
-	return harwareSpecification_getSerialNumber(&terminalConfig.hardwareSpecification);
+unsigned char terminal_config_get_picc_reader_module() {
+	return harware_specification_get_picc_reader_module(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_picc_reader_module() {
+	return (harware_specification_get_picc_reader_module(&terminalConfig.hardwareSpecification) != 0);
 }
 //===============================================================================================================================================
+void terminal_config_set_chinese_font_library(unsigned char chinese_font_library) {
+	harware_specification_set_chinese_font_library(&terminalConfig.hardwareSpecification, chinese_font_library);
+}
+unsigned char terminal_config_get_chinese_font_library() {
+	return harware_specification_get_chinese_font_library(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_chinese_font_library() {
+	return (harware_specification_get_chinese_font_library(&terminalConfig.hardwareSpecification) != 0);
+}
+//===============================================================================================================================================
+void terminal_config_set_version_information_of_font_library(unsigned char version_information_of_font_library) {
+	harware_specification_set_version_information_of_font_library(&terminalConfig.hardwareSpecification, version_information_of_font_library);
+}
+unsigned char terminal_config_get_version_information_of_font_library() {
+	return harware_specification_get_version_information_of_font_library(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_version_information_of_font_library() {
+	return (harware_specification_get_version_information_of_font_library(&terminalConfig.hardwareSpecification) != 0);
+}
+//===============================================================================================================================================
+void terminal_config_set_icc_reader_module(unsigned char icc_reader_module) {
+	harware_specification_set_icc_reader_module(&terminalConfig.hardwareSpecification, icc_reader_module);
+}
+unsigned char terminal_config_get_icc_reader_module() {
+	return harware_specification_get_icc_reader_module(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_icc_reader_module() {
+	return (harware_specification_get_icc_reader_module(&terminalConfig.hardwareSpecification) != 0);
+}
+//===============================================================================================================================================
+void terminal_config_set_magnetic_reader_module(unsigned char magnetic_reader_module) {
+	harware_specification_set_magnetic_reader_module(&terminalConfig.hardwareSpecification, magnetic_reader_module);
+}
+unsigned char terminal_config_get_magnetic_reader_module() {
+	return harware_specification_get_magnetic_reader_module(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_magnetic_reader_module() {
+	return (harware_specification_get_magnetic_reader_module(&terminalConfig.hardwareSpecification) != 0);
+}
+//===============================================================================================================================================
+void terminal_config_set_tilt_sensor_module(unsigned char tilt_sensor_module) {
+	harware_specification_set_tilt_sensor_module(&terminalConfig.hardwareSpecification, tilt_sensor_module);
+}
+unsigned char terminal_config_get_tilt_sensor_module() {
+	return harware_specification_get_tilt_sensor_module(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_tilt_sensor_module() {
+	return (harware_specification_get_tilt_sensor_module(&terminalConfig.hardwareSpecification) != 0);
+}
+//===============================================================================================================================================
+void terminal_config_set_wcdma_module(unsigned char wcdma_module) {
+	harware_specification_set_wcdma_module(&terminalConfig.hardwareSpecification, wcdma_module);
+}
+unsigned char terminal_config_get_wcdma_module() {
+	return harware_specification_get_wcdma_module(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_wcdma_module() {
+	return (harware_specification_get_wcdma_module(&terminalConfig.hardwareSpecification) != 0);
+}
+//===============================================================================================================================================
+void terminal_config_set_touch_screen_module(unsigned char touch_screen_module) {
+	harware_specification_set_touch_screen_module(&terminalConfig.hardwareSpecification, touch_screen_module);
+}
+unsigned char terminal_config_get_touch_screen_module() {
+	return harware_specification_get_touch_screen_module(&terminalConfig.hardwareSpecification);
+}
+unsigned char terminal_config_has_touch_screen_module() {
+	return (harware_specification_get_touch_screen_module(&terminalConfig.hardwareSpecification) & /*0b00000001*/0x01);
+}
+unsigned char terminal_config_has_monitor_plus_screen_module() {
+	return (harware_specification_get_touch_screen_module(&terminalConfig.hardwareSpecification) & /*0b00000010*/0x02);
+}
+//===============================================================================================================================================
+void terminal_config_set_serial_number(char* serialNumber) {
+	harware_specification_set_serial_number(&terminalConfig.hardwareSpecification, serialNumber);
+}
+ char* terminal_config_get_serial_number() {
+	return harware_specification_get_serial_number(&terminalConfig.hardwareSpecification);
+}
+//===============================================================================================================================================
+
 
 
 
 
 
-
 //===============================================================================================================================================
-void terminalConfig_initializeHardwareSpecification() {
+void terminal_config_initialize_hardware_specification() {
 
 }
 
 //===============================================================================================================================================
 
-void terminalConfig_setMinimumAmountForPrint(char* MinimumAmountForPrint) {
-	if (MinimumAmountForPrint == NULL) {
+void terminal_config_set_minimum_amount_for_print(char* minimum_amount_for_print) {
+	if (minimum_amount_for_print == NULL) {
 		return;
 	}
-	strcpy(terminalConfig.MinimumAmountForPrint, MinimumAmountForPrint);
+	strcpy(terminalConfig.minimum_amount_for_print, minimum_amount_for_print);
 }
-void terminalConfig_getMinimumAmountForPrint(char* minimumAmount) {
-	if (!terminalConfig.MinimumAmountForPrint) {
+void terminal_config_get_minimum_amount_for_print(char* minimum_amount) {
+	if (!terminalConfig.minimum_amount_for_print) {
 		return;
 	}
-	strcpy(minimumAmount, terminalConfig.MinimumAmountForPrint);
+	strcpy(minimum_amount, terminalConfig.minimum_amount_for_print);
 }
 
 
-bool terminalConfig_printHasCondition(Transaction* transaction) {
+bool terminal_config_print_has_condition(Transaction* transaction) {
 	//chech wheater the transaction has condition to print or not
 	bool result = false;
-	switch (transaction->cIsoMsgType) {
+	switch (transaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSale:
 	case isoSalewID:
@@ -1578,10 +1578,10 @@ bool terminalConfig_printHasCondition(Transaction* transaction) {
 	case isoSale:
 	case isoSale:
 	{
-		uint64_t transactionAmount = string_convertStringAsDecimalBaseToUnsignedLongLong(transaction->amount);
-		char minimumAmount[12 + 1] = { 0 };
-		terminalConfig_getMinimumAmountForPrint(minimumAmount);
-		if (transactionAmount >= string_convertStringAsDecimalBaseToUnsignedLongLong(minimumAmount)) {
+		uint64_t transaction_amount = string_convert_string_as_decimal_base_to_unsigned_long_long(transaction->amount);
+		char minimum_amount[12 + 1] = { 0 };
+		terminal_config_get_minimum_amount_for_print(minimum_amount);
+		if (transaction_amount >= string_convert_string_as_decimal_base_to_unsigned_long_long(minimum_amount)) {
 			result = true;
 			LOG_MARK(LOG_MOD_CUSTOMER);
 		}
@@ -1603,129 +1603,129 @@ bool terminalConfig_printHasCondition(Transaction* transaction) {
 
 //===============================================================================================================================================
 
-void terminalConfig_setShiftStatus(bool shiftStatus) {
-	terminalConfig.shiftStatus = shiftStatus;
+void terminal_config_set_shift_status(bool shift_status) {
+	terminalConfig.shift_status = shift_status;
 }
-bool terminalConfig_getShiftStatus() {
-	return terminalConfig.shiftStatus;
+bool terminal_config_get_shift_status() {
+	return terminalConfig.shift_status;
 }
-void terminalConfig_setPosId(char* posId) {
-	if (!posId) {
+void terminal_config_set_pos_id(char* pos_id) {
+	if (!pos_id) {
 		return;
 	}
-	strcpy(terminalConfig.posId, posId);
+	strcpy(terminalConfig.pos_id, pos_id);
 }
-char* terminalConfig_getPosId(void) {
-	if (!terminalConfig.posId)
+char* terminal_config_get_pos_id(void) {
+	if (!terminalConfig.pos_id)
 		return (char*)NULL;
-	return terminalConfig.posId;
+	return terminalConfig.pos_id;
 }
-void terminalConfig_resetPosId(void) {
-	memset(terminalConfig.posId, 0, sizeof(terminalConfig.posId));
+void terminal_config_reset_pos_id(void) {
+	memset(terminalConfig.pos_id, 0, sizeof(terminalConfig.pos_id));
 }
 
 
 
-const DateTime* terminalConfig_getLocalDateTimeToConnectToTms() {
+const DateTime* terminal_config_get_local_date_time_to_connect_to_tms() {
 	return &terminalConfig.localDateTimeToConnectToTms;
 }
-void terminalConfig_setLocalDateTimeToConnectToTms(const DateTime* const localDateTime) {
+void terminal_config_set_local_date_time_to_connect_to_tms(const DateTime* const localDateTime) {
 	if (!localDateTime)return;
 	memcpy(&terminalConfig.localDateTimeToConnectToTms, localDateTime, sizeof(DateTime));
 }
-bool terminalConfig_getTodayDownloadingStatus() {
-	return terminalConfig.todayDownloadingStatus;
+bool terminal_config_get_today_downloading_status() {
+	return terminalConfig.today_downloading_status;
 }
-void terminalConfig_setTodayDownloadingStatus(bool todayDownloadingStatus) {
-	terminalConfig.todayDownloadingStatus = todayDownloadingStatus;
+void terminal_config_set_today_downloading_status(bool today_downloading_status) {
+	terminalConfig.today_downloading_status = today_downloading_status;
 }
-bool terminalConfig_getTryCount() {
+bool terminal_config_get_try_count() {
 	return terminalConfig.tryCount;
 }
-void terminalConfig_setTryCount(bool tryCount) {
+void terminal_config_set_try_count(bool tryCount) {
 	terminalConfig.tryCount = tryCount;
 }
 
 
 //==========================================================================================================================
-void terminalConfig_configurationServer_setLastConnectionDateTime(const DateTime* const lastConnectionDateTime) {
+void terminal_config_configuration_server_set_last_connection_date_time(const DateTime* const lastConnectionDateTime) {
 	lastConnectionDateTime ?
-		memcpy(&terminalConfig.configurationServer.lastConnectionDateTime, lastConnectionDateTime, sizeof(DateTime))
+		memcpy(&terminalConfig.configuration_server.lastConnectionDateTime, lastConnectionDateTime, sizeof(DateTime))
 		:
 		NULL;
 }
-const DateTime* terminalConfig_configurationServer_getLastConnectionDateTime() {
-	return &terminalConfig.configurationServer.lastConnectionDateTime;
+const DateTime* terminal_config_configuration_server_get_last_connection_date_time() {
+	return &terminalConfig.configuration_server.lastConnectionDateTime;
 }
-void terminalConfig_configurationServer_setNeedToConnectToday(bool needToConnectToday) {
-	terminalConfig.configurationServer.needToConnectToday = needToConnectToday;
+void terminal_config_configuration_server_set_need_to_connect_today(bool need_to_connect_today) {
+	terminalConfig.configuration_server.need_to_connect_today = need_to_connect_today;
 }
-bool terminalConfig_configurationServer_getNeedToConnectToday() {
-	return terminalConfig.configurationServer.needToConnectToday;
+bool terminal_config_configuration_server_get_need_to_connect_today() {
+	return terminalConfig.configuration_server.need_to_connect_today;
 }
-void terminalConfig_configurationServer_setTodayTryCount(uint8_t todayTryCount) {
-	terminalConfig.configurationServer.todayTryCount = todayTryCount;
+void terminal_config_configuration_server_set_today_try_count(uint8_t today_try_count) {
+	terminalConfig.configuration_server.today_try_count = today_try_count;
 }
-uint8_t terminalConfig_configurationServer_getTodayTryCount() {
-	return terminalConfig.configurationServer.todayTryCount;
+uint8_t terminal_config_configuration_server_get_today_try_count() {
+	return terminalConfig.configuration_server.today_try_count;
 }
-bool terminalConfig_configurationServer_isTheFirstTime() {
-	DateTime dateTime1 = (*terminalConfig_configurationServer_getLastConnectionDateTime());
+bool terminal_config_configuration_server_is_the_first_time() {
+	DateTime dateTime1 = (*terminal_config_configuration_server_get_last_connection_date_time());
 	DateTime dateTime2 = {0};
 	memset(&dateTime2, 0, sizeof(DateTime));
 	bool result =(memcmp(&dateTime1, &dateTime2, sizeof(DateTime)) == 0);
 	LOG_DBG(LOG_MOD_TMS, "result: %s", string_boolalpha(result));
 	return result;
 }
-DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
-	if (!thisLocalDateTime || string_isEmpty(serialNumber) || string_length(serialNumber) < 5 || !string_isDecimal(serialNumber + strlen(serialNumber) - 5)) {
+DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_number_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+	if (!thisLocalDateTime || string_is_empty(serialNumber) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + strlen(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t _5LastDigitsOfSerialNumber[5 + 1];
-	strncpy(_5LastDigitsOfSerialNumber, serialNumber + strlen(serialNumber) - 5, 5);
+	uint8_t _5_last_digits_of_serial_number[5 + 1];
+	strncpy(_5_last_digits_of_serial_number, serialNumber + strlen(serialNumber) - 5, 5);
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t hourString[1 + 1] = { 0 };
-	strncpy(hourString, _5LastDigitsOfSerialNumber, sizeof(hourString) - 1);
-	uint8_t hour = atoi(hourString);
+	uint8_t hour_string[1 + 1] = { 0 };
+	strncpy(hour_string, _5_last_digits_of_serial_number, sizeof(hour_string) - 1);
+	uint8_t hour = atoi(hour_string);
 	(0 <= hour && hour <= 7) ? hour += 12 : NULL;
-	dateTime_setHours(thisLocalDateTime, hour);
+	date_time_set_hours(thisLocalDateTime, hour);
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t minuteString[2 + 1] = { 0 };
-	strncpy(minuteString, _5LastDigitsOfSerialNumber + 1, sizeof(minuteString) - 1);
-	uint8_t minute = atoi(minuteString);
-	dateTime_setMinutes(thisLocalDateTime, minute);
+	uint8_t minute_string[2 + 1] = { 0 };
+	strncpy(minute_string, _5_last_digits_of_serial_number + 1, sizeof(minute_string) - 1);
+	uint8_t minute = atoi(minute_string);
+	date_time_set_minutes(thisLocalDateTime, minute);
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t secondString[2 + 1] = { 0 };
-	strncpy(secondString, _5LastDigitsOfSerialNumber + 1 + 2, sizeof(secondString) - 1);
-	uint8_t second = atoi(secondString);
-	dateTime_setSecond(thisLocalDateTime, second);
+	uint8_t second_string[2 + 1] = { 0 };
+	strncpy(second_string, _5_last_digits_of_serial_number + 1 + 2, sizeof(second_string) - 1);
+	uint8_t second = atoi(second_string);
+	date_time_set_second(thisLocalDateTime, second);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
-DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
-	if (!thisLocalDateTime || !string_hasContent(serialNumber) ||
+DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_number(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+	if (!thisLocalDateTime || !string_has_content(serialNumber) ||
 		string_length(serialNumber) < 6 ||
-		!string_isDecimal(serialNumber + strlen(serialNumber) - 6)) {
+		!string_is_decimal(serialNumber + strlen(serialNumber) - 6)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
 	//===============================================================================================================================
 	//===============================================================================================================================
-	uint8_t _6LastDigitsOfSerialNumber[6 + 1] = { 0 };
-	strncpy(_6LastDigitsOfSerialNumber, serialNumber + strlen(serialNumber) - 6,		6);
+	uint8_t _6_last_digits_of_serial_number[6 + 1] = { 0 };
+	strncpy(_6_last_digits_of_serial_number, serialNumber + strlen(serialNumber) - 6,		6);
 	//===============================================================================================================================
-	uint8_t hourString[2 + 1] = { 0 };
-	strncpy(hourString, _6LastDigitsOfSerialNumber, sizeof(hourString) - 1);
-	uint8_t hour = atoi(hourString);
+	uint8_t hour_string[2 + 1] = { 0 };
+	strncpy(hour_string, _6_last_digits_of_serial_number, sizeof(hour_string) - 1);
+	uint8_t hour = atoi(hour_string);
 	//===============================================================================================================================
-	uint8_t minuteString[2 + 1] = { 0 };
-	strncpy(minuteString, _6LastDigitsOfSerialNumber + 2,		sizeof(minuteString) - 1);
-	uint8_t minute = atoi(minuteString);
+	uint8_t minute_string[2 + 1] = { 0 };
+	strncpy(minute_string, _6_last_digits_of_serial_number + 2,		sizeof(minute_string) - 1);
+	uint8_t minute = atoi(minute_string);
 	//===============================================================================================================================
-	uint8_t secondString[2 + 1] = { 0 };
-	strncpy(secondString, _6LastDigitsOfSerialNumber + 2 + 2,		sizeof(secondString) - 1);
-	uint8_t second = atoi(secondString);
+	uint8_t second_string[2 + 1] = { 0 };
+	strncpy(second_string, _6_last_digits_of_serial_number + 2 + 2,		sizeof(second_string) - 1);
+	uint8_t second = atoi(second_string);
 	//===============================================================================================================================
 	if (0 <= second && second < 60) {
 		second = (second % 60) + 0;
@@ -1783,60 +1783,60 @@ DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(Date
 		LOG_MARK(LOG_MOD_CONFIG);
 	}
 	//===============================================================================================================================
-	dateTime_setHours(thisLocalDateTime, hour);
-	dateTime_setMinutes(thisLocalDateTime, minute);
-	dateTime_setSecond(thisLocalDateTime, second);
+	date_time_set_hours(thisLocalDateTime, hour);
+	date_time_set_minutes(thisLocalDateTime, minute);
+	date_time_set_second(thisLocalDateTime, second);
 	//===============================================================================================================================
 
 	//===============================================================================================================================
 
 	return thisLocalDateTime;
 }
-bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime_1() {
+bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time_1() {
 	bool result = false;
-	if (terminalConfig_configurationServer_isTheFirstTime()) {
+	if (terminal_config_configuration_server_is_the_first_time()) {
 		result = true;
 		DateTime dt = { 0 };
-		terminal_getDateTime(&dt);
+		terminal_get_date_time(&dt);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
-		terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&dt, serialNumber);
-		terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
+		terminal_config_configuration_server_set_only_time_based_on_serial_number(&dt, serialNumber);
+		terminal_config_configuration_server_set_last_connection_date_time(&dt);
 		//terminalConfig_setTodayDownloadingStatus(true);
 		//terminalConfig_setTryCount(3);
-		terminalConfig_saveFile();
+		terminal_config_save_file();
 	}
 	return result;
 }
-bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime() {
+bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time() {
 	bool result = false;
-	if (terminalConfig_configurationServer_isTheFirstTime() || (!terminal_hasBusinessId())) {
+	if (terminal_config_configuration_server_is_the_first_time() || (!terminal_has_business_id())) {
 		result = true;
 		DateTime currentDateTime = { 0 };
-		terminal_getDateTime(&currentDateTime);
+		terminal_get_date_time(&currentDateTime);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
-		terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&currentDateTime, serialNumber);
-		terminalConfig_configurationServer_setLastConnectionDateTime(&currentDateTime);
+		terminal_config_configuration_server_set_only_time_based_on_serial_number(&currentDateTime, serialNumber);
+		terminal_config_configuration_server_set_last_connection_date_time(&currentDateTime);
 		//terminalConfig_setTodayDownloadingStatus(true);
 		//terminalConfig_setTryCount(3);
-		terminalConfig_saveFile();
+		terminal_config_save_file();
 	}
 	return result;
 }
 
-bool terminalConfig_configurationServer_setNextDateTimeToSchedule() {
+bool terminal_config_configuration_server_set_next_date_time_to_schedule() {
 	DateTime nextDateTime = { 0 };
-	terminal_getDateTime(&nextDateTime);
+	terminal_get_date_time(&nextDateTime);
 	uint8_t serialNumber[32 + 1] = { 0 };
 	pal_system_read_sn(serialNumber);
-	terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(&nextDateTime, serialNumber);
-	terminalConfig_configurationServer_setLastConnectionDateTime(&nextDateTime);
+	terminal_config_configuration_server_set_only_time_based_on_serial_number(&nextDateTime, serialNumber);
+	terminal_config_configuration_server_set_last_connection_date_time(&nextDateTime);
 	//terminalConfig_setTodayDownloadingStatus(true);
 	//terminalConfig_setTryCount(3);
-	terminalConfig_saveFile();
+	terminal_config_save_file();
 }
-bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateTime, bool firstTimeStatus) {
+bool terminal_config_configuration_server_is_it_time_to_connect(DateTime* currentDateTime, bool first_time_status) {
 	//bool result = (
 	//	//terminal_hasBusinessId()
 	//	//&&
@@ -1849,30 +1849,30 @@ bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateT
 	//return result;
 
 	bool result = false;
-	LOG_DBG(LOG_MOD_EVENT, "firstTimeStatus: %s", string_boolalpha(firstTimeStatus));
-	if (firstTimeStatus) {
+	LOG_DBG(LOG_MOD_EVENT, "firstTimeStatus: %s", string_boolalpha(first_time_status));
+	if (first_time_status) {
 		result = true;
 		LOG_DBG(LOG_MOD_EVENT, "result: %s", string_boolalpha(result));
 	}
 	else {
-		uint8_t currentDateTimeString[14 + 1] = { 0 };
-		dateTime_toStringInFormatYyyyMmDdHhMmSs(currentDateTime, currentDateTimeString, ARRAY_LENGTH(currentDateTimeString));
-		LOG_DBG(LOG_MOD_EVENT, "currentDateTimeString: %s", currentDateTimeString);
-		uint8_t lastDateTimeString[14 + 1] = { 0 };
-		dateTime_toStringInFormatYyyyMmDdHhMmSs(terminalConfig_configurationServer_getLastConnectionDateTime(), lastDateTimeString, ARRAY_LENGTH(lastDateTimeString));
-		LOG_DBG(LOG_MOD_EVENT, "lastDateTimeString: %s", lastDateTimeString);
+		uint8_t current_date_time_string[14 + 1] = { 0 };
+		date_time_to_string_in_format_yyyy_mm_dd_hh_mm_ss(currentDateTime, current_date_time_string, ARRAY_LENGTH(current_date_time_string));
+		LOG_DBG(LOG_MOD_EVENT, "currentDateTimeString: %s", current_date_time_string);
+		uint8_t last_date_time_string[14 + 1] = { 0 };
+		date_time_to_string_in_format_yyyy_mm_dd_hh_mm_ss(terminal_config_configuration_server_get_last_connection_date_time(), last_date_time_string, ARRAY_LENGTH(last_date_time_string));
+		LOG_DBG(LOG_MOD_EVENT, "lastDateTimeString: %s", last_date_time_string);
 
-		bool timeResult = (strcmp(currentDateTimeString + 4 + 2, lastDateTimeString + 4 + 2) > 0);
-		LOG_DBG(LOG_MOD_EVENT, "timeResult: %s", string_boolalpha(timeResult));
+		bool time_result = (strcmp(current_date_time_string + 4 + 2, last_date_time_string + 4 + 2) > 0);
+		LOG_DBG(LOG_MOD_EVENT, "timeResult: %s", string_boolalpha(time_result));
 
 		//check day
-		if (strncmp(currentDateTimeString + 4 + 2, lastDateTimeString + 4 + 2, 2) > 0) {
-			terminalConfig_configurationServer_setNeedToConnectToday(true);
+		if (strncmp(current_date_time_string + 4 + 2, last_date_time_string + 4 + 2, 2) > 0) {
+			terminal_config_configuration_server_set_need_to_connect_today(true);
 			LOG_MARK(LOG_MOD_EVENT);
 		}
-		bool needToConnectTodayResult = terminalConfig_configurationServer_getNeedToConnectToday();
-		LOG_DBG(LOG_MOD_EVENT, "needToConnectTodayResult: %s", string_boolalpha(needToConnectTodayResult));
-		result = timeResult && needToConnectTodayResult;
+		bool need_to_connect_today_result = terminal_config_configuration_server_get_need_to_connect_today();
+		LOG_DBG(LOG_MOD_EVENT, "needToConnectTodayResult: %s", string_boolalpha(need_to_connect_today_result));
+		result = time_result && need_to_connect_today_result;
 		//result = timeResult;
 		LOG_DBG(LOG_MOD_EVENT, "result: %s", string_boolalpha(result));
 	}
@@ -1881,54 +1881,54 @@ bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateT
 
 //==========================================================================================================================
 
-void terminalConfig_tmsServer_setLastConnectingDateTime(DateTime* dateTime) {
-	(dateTime != NULL) ? memcpy(&terminalConfig.tmsServer.lastConnectingDateTime, dateTime, sizeof(DateTime)) : NULL;
+void terminal_config_tms_server_set_last_connecting_date_time(DateTime* dateTime) {
+	(dateTime != NULL) ? memcpy(&terminalConfig.tms_server.lastConnectingDateTime, dateTime, sizeof(DateTime)) : NULL;
 }
-DateTime* terminalConfig_tmsServer_getLastConnectingDateTime() {
-	return &terminalConfig.tmsServer.lastConnectingDateTime;
+DateTime* terminal_config_tms_server_get_last_connecting_date_time() {
+	return &terminalConfig.tms_server.lastConnectingDateTime;
 }
-void terminalConfig_tmsServer_setTodayTryCount(uint8_t todayTryCount) {
-	(todayTryCount >= 0) ? (terminalConfig.tmsServer.todayTryCount = todayTryCount) : NULL;
+void terminal_config_tms_server_set_today_try_count(uint8_t today_try_count) {
+	(today_try_count >= 0) ? (terminalConfig.tms_server.today_try_count = today_try_count) : NULL;
 }
-uint8_t terminalConfig_tmsServer_getTodayTryCount() {
-	return terminalConfig.tmsServer.todayTryCount;
+uint8_t terminal_config_tms_server_get_today_try_count() {
+	return terminalConfig.tms_server.today_try_count;
 }
 
-ManagementCenter m_managementCenter;
+management_center m_managementCenter;
 char stxPCPOS[3] = { 0 };
 
 
-static bool tc_wifi_load_adapter(WifiConnectionConfig *out_cfg, unsigned char *out_dhcp_flag) {
+static bool tc_wifi_load_adapter(wifi_connection_config *out_cfg, unsigned char *out_dhcp_flag) {
     if (!out_cfg) return false;
     strcpy(out_cfg->ssid, terminalConfig.netSetting.wifi.ssid);
     strcpy(out_cfg->password, terminalConfig.netSetting.wifi.password);
-    strcpy(out_cfg->localIPAddress, terminalConfig.netSetting.wifi.localIP);
-    strcpy(out_cfg->subNetworkMask, terminalConfig.netSetting.wifi.subnetMask);
-    strcpy(out_cfg->gateWay, terminalConfig.netSetting.wifi.gateWay);
+    strcpy(out_cfg->local_ip_address, terminalConfig.netSetting.wifi.local_ip);
+    strcpy(out_cfg->sub_network_mask, terminalConfig.netSetting.wifi.subnet_mask);
+    strcpy(out_cfg->gate_way, terminalConfig.netSetting.wifi.gate_way);
     strcpy(out_cfg->dns1, terminalConfig.netSetting.wifi.dns1);
-    out_cfg->secureModeStatus = terminalConfig.netSetting.wifi.encryptedMode;
-    if (out_dhcp_flag) *out_dhcp_flag = terminalConfig.netSetting.wifi.dhcpFlag;
+    out_cfg->secure_mode_status = terminalConfig.netSetting.wifi.encrypted_mode;
+    if (out_dhcp_flag) *out_dhcp_flag = terminalConfig.netSetting.wifi.dhcp_flag;
     return true;
 }
-static bool tc_wifi_save_adapter(const WifiConnectionConfig *in_cfg) {
+static bool tc_wifi_save_adapter(const wifi_connection_config *in_cfg) {
     if (!in_cfg) return false;
-    strcpy(terminalConfig.netSetting.wifi.localIP, in_cfg->localIPAddress);
-    strcpy(terminalConfig.netSetting.wifi.subnetMask, in_cfg->subNetworkMask);
-    strcpy(terminalConfig.netSetting.wifi.gateWay, in_cfg->gateWay);
+    strcpy(terminalConfig.netSetting.wifi.local_ip, in_cfg->local_ip_address);
+    strcpy(terminalConfig.netSetting.wifi.subnet_mask, in_cfg->sub_network_mask);
+    strcpy(terminalConfig.netSetting.wifi.gate_way, in_cfg->gate_way);
     strcpy(terminalConfig.netSetting.wifi.dns1, in_cfg->dns1);
     strcpy(terminalConfig.netSetting.wifi.ssid, in_cfg->ssid);
     strcpy(terminalConfig.netSetting.wifi.password, in_cfg->password);
-    terminalConfig.netSetting.wifi.encryptedMode = in_cfg->secureModeStatus;
-    return terminalConfig_saveFile();
+    terminalConfig.netSetting.wifi.encrypted_mode = in_cfg->secure_mode_status;
+    return terminal_config_save_file();
 }
 static void tc_wifi_reset_adapter(void) {
     memset(terminalConfig.netSetting.wifi.ssid, 0, sizeof(terminalConfig.netSetting.wifi.ssid));
     memset(terminalConfig.netSetting.wifi.password, 0, sizeof(terminalConfig.netSetting.wifi.password));
-    memset(terminalConfig.netSetting.wifi.localIP, 0, sizeof(terminalConfig.netSetting.wifi.localIP));
-    memset(terminalConfig.netSetting.wifi.subnetMask, 0, sizeof(terminalConfig.netSetting.wifi.subnetMask));
-    memset(terminalConfig.netSetting.wifi.gateWay, 0, sizeof(terminalConfig.netSetting.wifi.gateWay));
+    memset(terminalConfig.netSetting.wifi.local_ip, 0, sizeof(terminalConfig.netSetting.wifi.local_ip));
+    memset(terminalConfig.netSetting.wifi.subnet_mask, 0, sizeof(terminalConfig.netSetting.wifi.subnet_mask));
+    memset(terminalConfig.netSetting.wifi.gate_way, 0, sizeof(terminalConfig.netSetting.wifi.gate_way));
     memset(terminalConfig.netSetting.wifi.dns1, 0, sizeof(terminalConfig.netSetting.wifi.dns1));
-    terminalConfig.netSetting.wifi.encryptedMode = 0;
+    terminalConfig.netSetting.wifi.encrypted_mode = 0;
 }
 static const wifi_config_ops_t k_tc_wifi_ops = { tc_wifi_load_adapter, tc_wifi_save_adapter, tc_wifi_reset_adapter };
 

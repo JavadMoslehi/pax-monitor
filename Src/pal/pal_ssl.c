@@ -51,7 +51,7 @@ static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned shor
 	}
 	Netioctl(s, CMD_IO_SET, 0);
 	Netioctl(s, CMD_TO_SET, 6*1000);
-	switch (terminalConfig_getConnectionType()) {
+	switch (terminal_config_get_connection_type()) {
 	case CONNECTION_TYPE_LAN:
 		RouteSetDefault(0);
 		Netioctl(s, CMD_IF_SET, 0);
@@ -72,14 +72,14 @@ static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned shor
 	return s;
 }
 //static int ssl_send(int s, void* buf, int size) {
-static int ssl_sendingData(int s, void* buf, int size) {
+static int ssl_sending_data(int s, void* buf, int size) {
 	int ret;
 	if (0 > (ret = NetSend(s, buf, size, 0))) {
 		//Handle ERROR
 	}
 	return ret;
 }
-static int ssl_recieveData(int s, void* buf, int size) {
+static int ssl_recieve_data(int s, void* buf, int size) {
 	int ret;
 	if (0 > (ret = NetRecv(s, buf, size, 0))) {
 		//Handle ERROR
@@ -91,15 +91,15 @@ static int ssl_close(int s) {
 	return 0;
 }
 
-typedef SSL_NET_OPS NetworkOperateSet;
-NetworkOperateSet networkOperateSet = {
+typedef SSL_NET_OPS network_operate_set;
+network_operate_set networkOperateSet = {
 	ssl_open,
-	ssl_sendingData,
-	ssl_recieveData,
+	ssl_sending_data,
+	ssl_recieve_data,
 	ssl_close
 };
 //=================================================================================================================================
-static int ssl_getSystemTime(SYSTEM_TIME_T *t) {
+static int ssl_get_system_time(SYSTEM_TIME_T *t) {
 #define BCD2I(v) ((((v)>>4) & 0xf)*10 + ((v) & 0xf))
 	unsigned char tm[7];
 
@@ -116,7 +116,7 @@ static int ssl_getSystemTime(SYSTEM_TIME_T *t) {
 
 	return 0;
 }
-static int ssl_getRandom(unsigned char* buf, int len) {
+static int ssl_get_random(unsigned char* buf, int len) {
 	uchar value[8];
 	int i;
 
@@ -128,8 +128,8 @@ static int ssl_getRandom(unsigned char* buf, int len) {
 	}
 	return 0;
 }
-typedef SSL_SYS_OPS SslSystemOperationSet;
-SslSystemOperationSet sslSystemOperationSet = {
+typedef SSL_SYS_OPS ssl_system_operation_set;
+ssl_system_operation_set sslSystemOperationSet = {
 	0, //ssl_getSystemTime,
 	0, //ssl_getRandom,
 	0,
@@ -156,41 +156,41 @@ static char _k_2[] = {
 "OMxUlY7ucSuHPa2fjijo7SiZETHOIeFYK4dVDec49PUdfDrauK/mSKbgrmHmzR/u\n"	//17
 "TIw58H5bQ7kN\n"														//18
 };
-void ssl_Init() {
+void ssl_init() {
 	SslSetNetOps(&networkOperateSet);
 	SslSetSysOps(&sslSystemOperationSet); 
 }
-int ssl_Connect(char* szAddr, short nPort) {
+int ssl_connect(char* szAddr, short n_port) {
 	LOG_DBG(LOG_MOD_SSL, "szAddr: %s", szAddr);
-	LOG_DBG(LOG_MOD_SSL, "nPort: %hd", nPort);
+	LOG_DBG(LOG_MOD_SSL, "nPort: %hd", n_port);
 
 	int ret;
-	char kBuff[2048];
+	char k_buff[2048];
 	
 	SSL_BUF_T certificate[2];
 	//DEBUG("ssl connect");
 
 	if (handleOfSslSocket < 0) {
 		LOG_MARK(LOG_MOD_SSL);
-		ssl_Init();
+		ssl_init();
 		if (0 > (handleOfSslSocket = SslCreate())) {
 			LOG_MARK(LOG_MOD_SSL);
 
 			ret = handleOfSslSocket;
 			goto err;
 		}
-		if (0 >= (ret = SslDecodePem(_k_2, strlen(_k_2), (char*)kBuff, 2048))) {
+		if (0 >= (ret = SslDecodePem(_k_2, strlen(_k_2), (char*)k_buff, 2048))) {
 			LOG_MARK(LOG_MOD_SSL);
 			goto err;
 		}
 		certificate[0].size = ret;
-		certificate[0].ptr = kBuff;
+		certificate[0].ptr = k_buff;
 		if (ret = SslCertsSet(handleOfSslSocket, certificate, 1, 0, 0, 0, 0)) {
 			LOG_MARK(LOG_MOD_SSL);
 			goto err;
 		}
 	}
-	if (0 > (ret = SslConnect(handleOfSslSocket, szAddr, nPort, 0, 0))) {
+	if (0 > (ret = SslConnect(handleOfSslSocket, szAddr, n_port, 0, 0))) {
 		if (ret == -ERR_SSL_CONNECTED) {
 			LOG_MARK(LOG_MOD_SSL);
 			ret = 0;
@@ -405,25 +405,25 @@ int ssl_Connect(char* szAddr, short nPort) {
 	}
 	return ret;
 }*/
-int ssl_Send(char* pData, int cData) {
-	int iSent = 0;
-	int iRem = cData;
-	int fRet = 0;
+int ssl_send(char* p_data, int c_data) {
+	int i_sent = 0;
+	int i_rem = c_data;
+	int f_ret = 0;
 	do {
-		fRet = SslSend(handleOfSslSocket, pData + iSent, iRem);
-		if (fRet < 0) {
+		f_ret = SslSend(handleOfSslSocket, p_data + i_sent, i_rem);
+		if (f_ret < 0) {
 			return -1;
 		}
-		iSent += fRet;
-		iRem -= fRet;
-	} while ((unsigned long)iSent < (unsigned long)cData);
-	return fRet;
+		i_sent += f_ret;
+		i_rem -= f_ret;
+	} while ((unsigned long)i_sent < (unsigned long)c_data);
+	return f_ret;
 }
-int ssl_Recv(char* pBuffer, int cBuffer) {
+int ssl_recv(char* pBuffer, int c_buffer) {
 	union {
 		short _n;
 		char _s[2];
-	} allData;
+	} all_data;
 	int ret = 0;
 	int cdata = 0;
 	int count = 0;
@@ -465,11 +465,11 @@ int ssl_Recv(char* pBuffer, int cBuffer) {
 		cdata += ret;
 
 		if (cdata >= 2) {
-			allData._s[0] = pBuffer[1];
-			allData._s[1] = pBuffer[0];
+			all_data._s[0] = pBuffer[1];
+			all_data._s[1] = pBuffer[0];
 
 
-			if (allData._n <= (cdata - 2)) {
+			if (all_data._n <= (cdata - 2)) {
 				break;
 			}
 		}

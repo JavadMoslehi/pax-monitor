@@ -40,10 +40,10 @@
 #include <posapi.h>
 #include "app/primitive_types.h"
 
-bool magneticCardReader_isSwiped();
-int magneticCardReader_open(void);
-void magneticCardReader_close(void);
-int magneticCardReader_read(char* outputTrack2);
-int magneticCardReader_readWithoutWaitting(char* outputTrack2);
-void magneticCardReader_reset();
+bool magnetic_card_reader_is_swiped();
+int magnetic_card_reader_open(void);
+void magnetic_card_reader_close(void);
+int magnetic_card_reader_read(char* outputTrack2);
+int magnetic_card_reader_read_without_waitting(char* outputTrack2);
+void magnetic_card_reader_reset();
 #endif // _MAGNETICCARDREADER_H_

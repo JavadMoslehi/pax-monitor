@@ -96,7 +96,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Src\AppMain.c">
+    <ClCompile Include="Src\app_main.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\__head.c">
@@ -204,6 +204,9 @@
     <ClCompile Include="Src\hps\container\hps_fixed_vec.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\geometry\coordinate.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\string\hps_fixed_str.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -258,7 +261,7 @@
     <ClCompile Include="Src\hps\string\cstr.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\iso8583\iso8583_engine.c">
+    <ClCompile Include="Src\hps\iso8583\iso8583_engine.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\iso8583\iso_dto.c">
@@ -348,7 +351,10 @@
     <ClCompile Include="Src\terminal\terminal_shifts.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\tlv\ber_tlv.c">
+    <ClCompile Include="Src\tlv\ber_tlv_debug.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\tlv\ber_tlv.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\tx\transaction_record.c">
@@ -515,6 +521,9 @@
     <ClInclude Include="Inc\hps\geometry\coordinate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\hps\geometry\size.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\hps\log\hps_log.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -653,10 +662,10 @@
     <ClInclude Include="Inc\hps\string\cstr.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\iso8583\iso8583_engine.h">
+    <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\iso8583\iso8583_types.h">
+    <ClInclude Include="Inc\hps\iso8583\iso8583_types.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\iso8583\iso_dto.h">
@@ -794,6 +803,9 @@
     <ClInclude Include="Inc\receipt\receipt.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\hps\tlv\ber_tlv.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\tlv\ber_tlv.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -807,6 +819,5 @@
   <ItemGroup>
     <None Include="makefile" />
     <None Include="Inc\hps\README.md" />
-    <None Include="Inc\hps\memory\detail\hps_memory_bytes.inc" />
   </ItemGroup>
 </Project>

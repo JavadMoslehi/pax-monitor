@@ -8,69 +8,69 @@
 
 HPS_BUFFER_POOL_DEFINE(term_hex_pool, 512u, 4u)
 
-bool terminal_connectToTms(void) {	
+bool terminal_connect_to_tms(void) {	
 	LOG_DBG(LOG_MOD_TMS, "Go to Tms");
-	int nRet;
+	int n_ret;
 	while (true) {
-		if ((nRet = tms_remoteDownload()) == 0) {
-			m_managementCenter.updateStatus = false;
-			terminal_saveManagement();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
+		if ((n_ret = tms_remote_download()) == 0) {
+			m_managementCenter.update_status = false;
+			terminal_save_management();
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
 			pal_system_reboot();
 		}
-		else if (!uiShowDialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
+		else if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
 			break;
 		}
 	}
-	return (0 == nRet);
+	return (0 == n_ret);
 }
-bool terminal_connectToTmsAndDownloadingAndInstalling(void) {
-	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+bool terminal_connect_to_tms_and_downloading_and_installing(void) {
+	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
 	int32_t result = false;
 	//uint8_t tryNumber = 3;
-	uint8_t tryNumber = (terminalConfig_configurationServer_getTodayTryCount() > 0) ? terminalConfig_configurationServer_getTodayTryCount() : 0;
-	LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
+	uint8_t try_number = (terminal_config_configuration_server_get_today_try_count() > 0) ? terminal_config_configuration_server_get_today_try_count() : 0;
+	LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 	//while (tryNumber--/*true*/) {
-	while (tryNumber--/*true*/) {
+	while (try_number--/*true*/) {
 		result = tms_download();
 		LOG_DBG(LOG_MOD_TMS, "tms_download() result: %d", result);
 		switch (result) {
 		case TMS_RESULT_DOWNLOAD_SUCCESS:
-			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-			m_managementCenter.updateStatus = false;
-			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-			terminal_saveManagement();
-			uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
-			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
+			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
+			m_managementCenter.update_status = false;
+			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
+			terminal_save_management();
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
+			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 			pal_system_reboot();
 			break;
 
 		case TMS_RESULT_USER_CANCELED:
-			LOG_DBG(LOG_MOD_TMS, "Canceled by user for continuting, m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
-			tryNumber = 0;
-			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
-			terminalConfig_configurationServer_setTodayTryCount(0);
-			terminalConfig_saveFile();
+			LOG_DBG(LOG_MOD_TMS, "Canceled by user for continuting, m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
+			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
+			try_number = 0;
+			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
+			terminal_config_configuration_server_set_today_try_count(0);
+			terminal_config_save_file();
 			break;
 
 		default:
-			if (!uiShowDialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
+			if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
 				LOG_MARK(LOG_MOD_TMS);
-				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
-				tryNumber = 0;
-				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", tryNumber);
+				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
+				try_number = 0;
+				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 				return result;
 			}
 			break;
 		}
 	}
 	LOG_DBG(LOG_MOD_TMS, "tms_download() result: %d", result);
-	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
+	LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
 	return result;
 }
 
-char* pv_readParam(char* p, int index, char* buffer) {
+char* pv_read_param(char* p, int index, char* buffer) {
 	char *p1;
 	char *p2;
 	int i;
@@ -94,38 +94,38 @@ char* pv_readParam(char* p, int index, char* buffer) {
 	}
 	return buffer;
 }
-char* pv_readParam3(char* inputString, int index, char* outputString, char sepratorCharacter) {
+char* pv_read_param3(char* input_string, int index, char* output_string, char seprator_character) {
 	char	*p1;
 	char	*p2;
 	int i;
 
-	p1 = inputString;
+	p1 = input_string;
 
 	for (i = 0; i < index; i++) {
-		if ((p2 = strchr(p1, sepratorCharacter)) == 0) {
+		if ((p2 = strchr(p1, seprator_character)) == 0) {
 			return 0;
 		}
 		p1 = p2 + 1;
 	}
 
-	if ((p2 = strchr(p1, sepratorCharacter)) == 0) {
-		strcpy(outputString, p1);
+	if ((p2 = strchr(p1, seprator_character)) == 0) {
+		strcpy(output_string, p1);
 	}
 	else {
 		int len = (int)(p2 - p1);
-		strncpy(outputString, p1, len);
-		outputString[len] = '\0';
+		strncpy(output_string, p1, len);
+		output_string[len] = '\0';
 	}
 
 
-	return outputString;
+	return output_string;
 }
-char* pv_readParam4(char* inputString, int index, char* outputString, char* separatorString) {
+char* pv_read_param4(char* input_string, int index, char* output_string, char* separatorString) {
 	char* p1;
 	char* p2;
 	int i;
 
-	p1 = inputString;
+	p1 = input_string;
 
 	for (i = 0; i < index; i++) {
 		if ((p2 = strstr(p1, separatorString)) == NULL) {
@@ -136,15 +136,15 @@ char* pv_readParam4(char* inputString, int index, char* outputString, char* sepa
 	}
 
 	if ((p2 = strstr(p1, separatorString)) == NULL) {
-		strcpy(outputString, p1);
+		strcpy(output_string, p1);
 	}
 	else {
 		int len = (int)(p2 - p1);
-		strncpy(outputString, p1, len);
-		outputString[len] = '\0';
+		strncpy(output_string, p1, len);
+		output_string[len] = '\0';
 	}
 
-	return outputString;
+	return output_string;
 }
 bool pv_hex2bin(char* pHex, char* pBin) {
 	int i;
@@ -171,7 +171,7 @@ bool pv_hex2bin(char* pHex, char* pBin) {
 	}
 	return true;
 }
-char* pv_readParam2(char* p, char* buffer) {
+char* pv_read_param2(char* p, char* buffer) {
 	char* p1, *p2;
 
 	if (!p)
@@ -193,30 +193,30 @@ char* pv_readParam2(char* p, char* buffer) {
 
 
 //=============================================================================================================
-bool terminal_parseAdditionalData(void) { return true; }
+bool terminal_parse_additional_data(void) { return true; }
 //=========================================================================================================================
 
-void terminal_eraseAllServicesAndTransactions(void) {
+void terminal_erase_all_services_and_transactions(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
-	transaction_setOkLastTransaction();
+	transaction_set_ok_last_transaction();
 	memset(&terminalConfig.reserved, 0, sizeof(terminalConfig.reserved));
 
-	terminalConfig.merchantPassword = 0;
-	terminalConfig_setShiftPrintingStatus(false); //print shift number on receipt
-	terminalConfig_setKeyBeepStatus(false);
-	terminalConfig.sleepStatus = true;
-	terminalConfig.twoLineStatus = false;
-	terminalConfig.receiptSignStatus = false;
-	terminalConfig.ReceiptSignLines = 12;
-	terminalConfig_setAutoChangeConnectionTypeStatus(false);
-	terminalConfig_setMerchantRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
-	terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
+	terminalConfig.merchant_password = 0;
+	terminal_config_set_shift_printing_status(false); //print shift number on receipt
+	terminal_config_set_key_beep_status(false);
+	terminalConfig.sleep_status = true;
+	terminalConfig.two_line_status = false;
+	terminalConfig.receipt_sign_status = false;
+	terminalConfig.receipt_sign_lines = 12;
+	terminal_config_set_auto_change_connection_type_status(false);
+	terminal_config_set_merchant_reciept_status(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
+	terminal_config_set_customer_reciept_status(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 	//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING);
 
-	char minimumAmountToPrint[12 + 1] = { 0 };
-	sprintf(minimumAmountToPrint, "%d", MINIMUM_AMOUNT_TO_PRINT);
-	terminalConfig_setMinimumAmountForPrint(minimumAmountToPrint);
-	terminalConfig_setShiftStatus(false);
+	char minimum_amount_to_print[12 + 1] = { 0 };
+	sprintf(minimum_amount_to_print, "%d", MINIMUM_AMOUNT_TO_PRINT);
+	terminal_config_set_minimum_amount_for_print(minimum_amount_to_print);
+	terminal_config_set_shift_status(false);
 	//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
 	terminalConfig.reserved[9] = 0x00;
 	terminalConfig.reserved[8] = 0x00;
@@ -225,9 +225,9 @@ void terminal_eraseAllServicesAndTransactions(void) {
 	terminalConfig.reserved[15] = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
 	terminalConfig.reserved[19] = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;
 	terminalConfig.reserved[20] = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
-	terminalConfig.transactionSetting.sendingConfirmationBeforePaperReciptStatus = false;
+	terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status = false;
 
-	switch (screen_isColor()) {
+	switch (screen_is_color()) {
 	case true:
 		break;
 	case false:
@@ -235,37 +235,37 @@ void terminal_eraseAllServicesAndTransactions(void) {
 		break;
 	}
 	//=========================================================================================================
-	memset(&terminalConfig.menuStatus, 0, sizeof(terminalConfig.menuStatus));
+	memset(&terminalConfig.menu_status, 0, sizeof(terminalConfig.menu_status));
 	//=========================================================================================================
 	//terminalConfig_resetPosId();
 	//=========================================================================================================
 	//=========================================================================================================
-	terminal_shifts_reset(false, terminalConfig_getMainTerminalId());
-	if ((terminalConfig_getSubLengthBusinessId() > 0)) {
+	terminal_shifts_reset(false, terminal_config_get_main_terminal_id());
+	if ((terminal_config_get_sub_length_business_id() > 0)) {
 		int i;
-		for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-			if (terminalConfig_getSubTerminalId(i)) {
-				terminal_shifts_reset(false, terminalConfig_getSubTerminalId(i));
+		for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+			if (terminal_config_get_sub_terminal_id(i)) {
+				terminal_shifts_reset(false, terminal_config_get_sub_terminal_id(i));
 			}
 		}
 	}
 	//=========================================================================================================
 	{
-		fileManagement_deleteFileByName((char*)terminalConfig_getAllTransactionsFileName(terminalConfig_getMainTerminalId()));
+		file_management_delete_file_by_name((char*)terminal_config_get_all_transactions_file_name(terminal_config_get_main_terminal_id()));
 		int i;
-		for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
-			if (terminalConfig_getSubTerminalId(i)) {
-				fileManagement_deleteFileByName((char*)terminalConfig_getAllTransactionsFileName(terminalConfig_getSubTerminalId(i)));
+		for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
+			if (terminal_config_get_sub_terminal_id(i)) {
+				file_management_delete_file_by_name((char*)terminal_config_get_all_transactions_file_name(terminal_config_get_sub_terminal_id(i)));
 			}
 		}
 	}
 	//=========================================================================================================
 	{
-		terminalConfig_resetMainTerminalId();
-		terminalConfig_resetChargeTerminalId();
+		terminal_config_reset_main_terminal_id();
+		terminal_config_reset_charge_terminal_id();
 		int i;
-		for (i = 0; i < terminalConfig_getTotalSubLengthBusinessId(); i++) {
-			terminalConfig_resetSubTerminalId(i);
+		for (i = 0; i < terminal_config_get_total_sub_length_business_id(); i++) {
+			terminal_config_reset_sub_terminal_id(i);
 		}
 	}
 	//=========================================================================================================
@@ -282,14 +282,14 @@ void terminal_eraseAllServicesAndTransactions(void) {
 	//=========================================================================================================
 }
 //=========================================================================================================================
-bool merchant_doManagement_checkTerminalChange(bool* hasChangedMerchantId, bool* hasChangedTerminalId) {
+bool merchant_do_management_check_terminal_change(bool* hasChangedMerchantId, bool* hasChangedTerminalId) {
 	char* p;
 	char* buffer;
 	char tmp[192];
 	int i;
-	int nCmd[2];
-	char* posId;
-	char mainTerminalId[8 + 1];
+	int n_cmd[2];
+	char* pos_id;
+	char main_terminal_id[8 + 1];
 	*hasChangedMerchantId = false;
 	*hasChangedTerminalId = false;
 
@@ -297,43 +297,43 @@ bool merchant_doManagement_checkTerminalChange(bool* hasChangedMerchantId, bool*
 
 
 
-	if ((p = pv_readParam(buffer, 0, tmp)) == 0) {
+	if ((p = pv_read_param(buffer, 0, tmp)) == 0) {
 		//free(posId);
 		return false;
 	}
-	nCmd[0] = atoi(p);
-	if (0 == (p = pv_readParam(buffer, 1, tmp))) {
-		nCmd[1] = 99;
+	n_cmd[0] = atoi(p);
+	if (0 == (p = pv_read_param(buffer, 1, tmp))) {
+		n_cmd[1] = 99;
 	}
 	else {
-		nCmd[1] = atoi(p);
+		n_cmd[1] = atoi(p);
 	}
 
-	if (nCmd[0] == nCmd[1]) {
-		nCmd[1] = 99;
+	if (n_cmd[0] == n_cmd[1]) {
+		n_cmd[1] = 99;
 	}
 
 	for (i = 0; i < 2; i++) {
-		if (nCmd[i] == 11) {
+		if (n_cmd[i] == 11) {
 
-			if (0 == (p = pv_readParam(buffer, 12, tmp))) {
+			if (0 == (p = pv_read_param(buffer, 12, tmp))) {
 				//free(posId);
 				return false;
 			}
-			if (strcmp(terminalConfig_getMainMerchantId(), p)) {
+			if (strcmp(terminal_config_get_main_merchant_id(), p)) {
 				*hasChangedMerchantId = true;
 			}
 
 			
 
 
-			if (0 == (p = pv_readParam(buffer, 13, tmp))) {
+			if (0 == (p = pv_read_param(buffer, 13, tmp))) {
 				//free(posId);
 				return false;
 			}
-			posId = pv_readParam2(p, mainTerminalId);
+			pos_id = pv_read_param2(p, main_terminal_id);
 
-			if (strcmp(terminalConfig_getMainTerminalId(), mainTerminalId)) {
+			if (strcmp(terminal_config_get_main_terminal_id(), main_terminal_id)) {
 				*hasChangedTerminalId = true;
 			}
 
@@ -359,8 +359,8 @@ bool merchant_doManagement_checkTerminalChange(bool* hasChangedMerchantId, bool*
 	//free(posId);
 	return true;
 }
-bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
-	switch (updateStatus)	{
+bool merchant_do_management_adv_min_amt(unsigned char update_status) {
+	switch (update_status)	{
 	case 0x00:
 	case 0x01:
 		break;
@@ -371,14 +371,14 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 1, updateStatus: %d", (int)(updateStatus));
+	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 1, updateStatus: %d", (int)(update_status));
 #endif
 	char* p;
 	char* buffer;
 	char tmp[192];
 	int i;
-	int nCmd[2];
-	int tmpMinAmount[30 + 1];
+	int n_cmd[2];
+	int tmp_min_amount[30 + 1];
 
 	buffer = m_managementCenter.response;
 	//DEBUG(buffer);
@@ -386,88 +386,88 @@ bool merchant_doManagement_Adv_MinAmt(unsigned char updateStatus) {
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 2, m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
 #endif
 
-	if (0 == (p = pv_readParam(buffer, 0, tmp))) {
+	if (0 == (p = pv_read_param(buffer, 0, tmp))) {
 		return false;
 	}
-	nCmd[0] = atoi(p);
+	n_cmd[0] = atoi(p);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 3, p: %s", (const char*)(p));
 #endif
-	if (0 == (p = pv_readParam(buffer, 1, tmp))) {
+	if (0 == (p = pv_read_param(buffer, 1, tmp))) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 4, p: %s", (const char*)(p));
 #endif
-		nCmd[1] = 99;
+		n_cmd[1] = 99;
 	}
 	else {
-		nCmd[1] = atoi(p);
+		n_cmd[1] = atoi(p);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 5, p: %s", (const char*)(p));
 #endif
 	}
 
-	if (nCmd[0] == nCmd[1]) {
-		nCmd[1] = 99;
+	if (n_cmd[0] == n_cmd[1]) {
+		n_cmd[1] = 99;
 	}
 
 	
 	
 	for (i = 0; i < 2; i++) {
-		if (nCmd[i] == 11) { //temp
-			if (0 == (p = pv_readParam(buffer, 34, tmp))) {  //34
+		if (n_cmd[i] == 11) { //temp
+			if (0 == (p = pv_read_param(buffer, 34, tmp))) {  //34
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 				LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 6, p: %s", (const char*)(p));
 #endif
 				return false;
 			}
-			strcpy(m_managementCenter.advertisingText, p);
-			strcpy(terminalConfig.advertisingText, p);
+			strcpy(m_managementCenter.advertising_text, p);
+			strcpy(terminalConfig.advertising_text, p);
 
 			{//parsing Adv to get MinAmount
-				pv_readParam3(p, 4, tmpMinAmount, '|');
-				fontManagement_arabic_convertStringToPaxPS(tmpMinAmount, -1, 1);
-				strcpy(m_managementCenter.tmpMinAmount, tmpMinAmount);
+				pv_read_param3(p, 4, tmp_min_amount, '|');
+				fontManagement_arabic_convertStringToPaxPS(tmp_min_amount, -1, 1);
+				strcpy(m_managementCenter.tmp_min_amount, tmp_min_amount);
 			}
 
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 7, p: %s", (const char*)(p));
-			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, m_managementCenter.advertisingText: %s", (const char*)(m_managementCenter.advertisingText));
-			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, terminalConfig.advertisingText: %s", (const char*)(terminalConfig.advertisingText));
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, m_managementCenter.advertisingText: %s", (const char*)(m_managementCenter.advertising_text));
+			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, terminalConfig.advertisingText: %s", (const char*)(terminalConfig.advertising_text));
 #endif
 		}
 	}
 	return true;
 }
-void asciiToHex(const char* input, char* hexstring) {
-	size_t inputLength = strlen(input);
+void ascii_to_hex(const char* input, char* hexstring) {
+	size_t input_length = strlen(input);
 	size_t i = 0;
-	char* hexString = (char*)term_hex_pool_malloc(sizeof(char) * (inputLength * 2 + 1));
-	if (hexString == NULL) {
+	char* hex_string = (char*)term_hex_pool_malloc(sizeof(char) * (input_length * 2 + 1));
+	if (hex_string == NULL) {
 		printf("Memory allocation failed.\n");
 		return NULL;
 	}
 
-	for (i ; i < inputLength; i++) {
-		sprintf(hexString + (i * 2), "%02X", (unsigned int)input[i]);
+	for (i ; i < input_length; i++) {
+		sprintf(hex_string + (i * 2), "%02X", (unsigned int)input[i]);
 	}
-	hexString[inputLength * 2] = '\0';
-	(void)term_hex_pool_free_ptr(hexString);
+	hex_string[input_length * 2] = '\0';
+	(void)term_hex_pool_free_ptr(hex_string);
 
 	//return hexString;
 }
 
 
 
-bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {//terminal_getBusinessIdFromManagement
+bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_id) {//terminal_getBusinessIdFromManagement
 	LOG_DBG(LOG_MOD_MGMT, "pbMerchantChanged: %s", string_boolalpha(*pbMerchantChanged));
-	LOG_DBG(LOG_MOD_MGMT, "pbForceUpdateTermId: %s", string_boolalpha(pbForceUpdateTermId));
+	LOG_DBG(LOG_MOD_MGMT, "pbForceUpdateTermId: %s", string_boolalpha(pb_force_update_term_id));
 	char* p;
 	char buffer[512];
 	char tmp[256];
-	char szDateTime[16];
+	char sz_date_time[16];
 	int index = 0;
 	int i;
-	int nCmd[2] = { 0 };
+	int n_cmd[2] = { 0 };
 	bool changed = false;
 	//=====================================================================================================================
 	//Today on 1400/07/14, this field must not be recieved from Switch, because of this field is for user and must be
@@ -482,37 +482,37 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 	//*pbMerchantChanged = 0x00; 
 	strcpy(buffer, m_managementCenter.response);
 	//==================================================================================================================
-	if ((p = pv_readParam(buffer, 0, tmp)) == 0) {
+	if ((p = pv_read_param(buffer, 0, tmp)) == 0) {
 		LOG_MARK(LOG_MOD_MGMT);
 		return false;
 	}
 	//==================================================================================================================
-	nCmd[0] = atoi(p);
+	n_cmd[0] = atoi(p);
 	//==================================================================================================================
-	if ((p = pv_readParam(buffer, 1, tmp)) == 0) {
+	if ((p = pv_read_param(buffer, 1, tmp)) == 0) {
 		LOG_MARK(LOG_MOD_MGMT);
-		nCmd[1] = 99;
+		n_cmd[1] = 99;
 	}
 	else {
 		LOG_MARK(LOG_MOD_MGMT);
-		nCmd[1] = atoi(p);
+		n_cmd[1] = atoi(p);
 	}
 	//==================================================================================================================
-	if (nCmd[0] == nCmd[1]) {
+	if (n_cmd[0] == n_cmd[1]) {
 		LOG_MARK(LOG_MOD_MGMT);
-		nCmd[1] = 99;
+		n_cmd[1] = 99;
 	}
 	//==================================================================================================================
-	if ((p = pv_readParam(buffer, 2, tmp)) == 0) {
+	if ((p = pv_read_param(buffer, 2, tmp)) == 0) {
 		LOG_MARK(LOG_MOD_MGMT);
 		return false;
 	}
 	else {
 		LOG_MARK(LOG_MOD_MGMT);
-		strcpy(szDateTime, tmp);
+		strcpy(sz_date_time, tmp);
 	}
 	//==================================================================================================================
-	if ((p = pv_readParam(buffer, 3, tmp)) == 0) {
+	if ((p = pv_read_param(buffer, 3, tmp)) == 0) {
 		LOG_MARK(LOG_MOD_MGMT);
 		return false;
 	}
@@ -520,23 +520,23 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 		DateTime dt;
 		char t[5];
 
-		strcat(szDateTime, tmp);
+		strcat(sz_date_time, tmp);
 
 		memset(t, 0, 5);
-		strncpy(t, szDateTime + 0, 4);
+		strncpy(t, sz_date_time + 0, 4);
 		dt.year = atoi(t);
 		memset(t, 0, 5);
-		strncpy(t, szDateTime + 4, 2);
+		strncpy(t, sz_date_time + 4, 2);
 		dt.month = atoi(t);
-		strncpy(t, szDateTime + 6, 2);
+		strncpy(t, sz_date_time + 6, 2);
 		dt.day = atoi(t);
-		strncpy(t, szDateTime + 8, 2);
+		strncpy(t, sz_date_time + 8, 2);
 		dt.hour = atoi(t);
-		strncpy(t, szDateTime + 10, 2);
+		strncpy(t, sz_date_time + 10, 2);
 		dt.minutes = atoi(t);
-		strncpy(t, szDateTime + 12, 2);
+		strncpy(t, sz_date_time + 12, 2);
 		dt.seconds = atoi(t);
-		terminal_setDateTime(&dt);
+		terminal_set_date_time(&dt);
 	}
 	//==================================================================================================================
 	index = 4;
@@ -544,13 +544,13 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 	//==================================================================================================================
 	for (i = 0; i < 2; i++) {
 		//==============================================================================================================
-		if (nCmd[i] == 11) {
+		if (n_cmd[i] == 11) {
 			//----------------------------------------------------------------------------------------------------------
-			int cMerchants = 0;
-			char mainTerminalId[8 + 1] = { 0 };
-			char* posId;
+			int c_merchants = 0;
+			char main_terminal_id[8 + 1] = { 0 };
+			char* pos_id;
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
@@ -560,30 +560,30 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 
 
 
-			cMerchants = atoi(p);
-			terminalConfig_setSubLengthBusinessId(cMerchants - 1);
+			c_merchants = atoi(p);
+			terminal_config_set_sub_length_business_id(c_merchants - 1);
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
-			LOG_DBG(LOG_MOD_MGMT, "cMerchants: %d", cMerchants);
-			LOG_DBG(LOG_MOD_MGMT, "terminalConfig_getSubLengthBusinessId(): %d", terminalConfig_getSubLengthBusinessId());
+			LOG_DBG(LOG_MOD_MGMT, "cMerchants: %d", c_merchants);
+			LOG_DBG(LOG_MOD_MGMT, "terminalConfig_getSubLengthBusinessId(): %d", terminal_config_get_sub_length_business_id());
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			if (strcmp(terminalConfig_getMainMerchantId(), p) != 0) {
+			if (strcmp(terminal_config_get_main_merchant_id(), p) != 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				changed = true;
 			}
-			if (pbForceUpdateTermId) {
+			if (pb_force_update_term_id) {
 				LOG_MARK(LOG_MOD_MGMT);
 				if (changed) {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminal_eraseAllServicesAndTransactions();
+					terminal_erase_all_services_and_transactions();
 					*pbMerchantChanged = true;
 				}
 				LOG_MARK(LOG_MOD_MGMT);
 				changed = false;
-				terminalConfig_setMainMerchantId(p);
+				terminal_config_set_main_merchant_id(p);
 			}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.id: %s", p);
@@ -591,38 +591,38 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 			strcpy(terminalConfig.merchant1Id, "000000000000");
 #endif
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			posId = pv_readParam2(p, mainTerminalId);
+			pos_id = pv_read_param2(p, main_terminal_id);
 			LOG_MARK(LOG_MOD_MGMT);
-			if (posId) {
+			if (pos_id) {
 				LOG_MARK(LOG_MOD_MGMT);
-				if (strcmp(terminalConfig_getPosId(), posId) != 0) {
+				if (strcmp(terminal_config_get_pos_id(), pos_id) != 0) {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig_setPosId(posId);
+					terminal_config_set_pos_id(pos_id);
 				}
 			}
 			else {
 				LOG_MARK(LOG_MOD_MGMT);
-				terminalConfig_resetPosId();
+				terminal_config_reset_pos_id();
 			}
-			if (strcmp(terminalConfig_getMainTerminalId(), mainTerminalId) != 0) {
+			if (strcmp(terminal_config_get_main_terminal_id(), main_terminal_id) != 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				changed = true;
 			}
-			if (pbForceUpdateTermId) {
+			if (pb_force_update_term_id) {
 				LOG_MARK(LOG_MOD_MGMT);
 				if (changed) {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminal_eraseAllServicesAndTransactions();
+					terminal_erase_all_services_and_transactions();
 					*pbMerchantChanged = true;
 					LOG_MARK(LOG_MOD_MGMT);
 				}
 				LOG_MARK(LOG_MOD_MGMT);
 				changed = false;
-				terminalConfig_setMainTerminalId(mainTerminalId);
+				terminal_config_set_main_terminal_id(main_terminal_id);
 			}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.terminalId: %s", p);
@@ -631,79 +631,79 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 			strcpy(terminalConfig.terminal1Id, "00000000");
 #endif
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {			
-			terminalConfig_resetMainMerchantName();
-			terminalConfig_setMainMerchantName(p);
+			terminal_config_reset_main_merchant_name();
+			terminal_config_set_main_merchant_name(p);
 			//}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.name: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			if (pbForceUpdateTermId) {
+			if (pb_force_update_term_id) {
 				LOG_MARK(LOG_MOD_MGMT);
-				terminalConfig_resetMainMerchantAddress();
-				terminalConfig_setMainMerchantAddress(p);
+				terminal_config_reset_main_merchant_address();
+				terminal_config_set_main_merchant_address(p);
 			}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.address: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {
-			terminalConfig_resetMainMerchantPhoneNumber();
-			terminalConfig_setMainMerchantPhoneNumber(p);
+			terminal_config_reset_main_merchant_phone_number();
+			terminal_config_set_main_merchant_phone_number(p);
 			//}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.phoneNumber: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			if (pbForceUpdateTermId) {
+			if (pb_force_update_term_id) {
 				LOG_MARK(LOG_MOD_MGMT);
-				terminalConfig_resetMainMerchantPostalCode();
-				terminalConfig_setMainMerchantPostalCode(p);
+				terminal_config_reset_main_merchant_postal_code();
+				terminal_config_set_main_merchant_postal_code(p);
 			}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.main.merchant.postalCode: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+			if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {
-			terminalConfig_setChargeMerchantId(p);
+			terminal_config_set_charge_merchant_id(p);
 			//}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.charge.merchant.id: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+			if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			//if (pbForceUpdateTermId) {
-			terminalConfig_setChargeTerminalId(p);
+			terminal_config_set_charge_terminal_id(p);
 			//}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			LOG_DBG(LOG_MOD_MGMT, "terminalConfig.businessId.charge.terminalId: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+			if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
+			else if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS || terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 				LOG_MARK(LOG_MOD_MGMT);
-				strcpy(terminalConfig.netSetting.gprs.hostIP, p);
+				strcpy(terminalConfig.netSetting.gprs.host_ip, p);
 #ifdef _CFG_TST
 				//strcpy(terminalConfig.gprs.hostIP, "212.80.31.132");
 				//terminalConfig.sslStatus = 0x00;
@@ -715,18 +715,18 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.gprs.hostIp: %s", p);
 			}
-			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-				strcpy(terminalConfig.netSetting.wifi.localIP, p);
+			else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+				strcpy(terminalConfig.netSetting.wifi.local_ip, p);
 				//terminalConfig.sslStatus = 0x01;
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.wifi.localIP: %s", p);
 			}
 			else {
 				LOG_MARK(LOG_MOD_MGMT);
-				strcpy(terminalConfig.netSetting.lan.hostIP, p);
+				strcpy(terminalConfig.netSetting.lan.host_ip, p);
 #ifdef _CFG_TST
-				strcpy(terminalConfig.netSetting.lan.hostIP, "212.80.31.132");
-				terminalConfig.sslStatus = 0x00;
+				strcpy(terminalConfig.netSetting.lan.host_ip, "212.80.31.132");
+				terminalConfig.ssl_status = 0x00;
 #endif
 				//strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
 				//terminalConfig.sslStatus = 0x01;
@@ -735,13 +735,13 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.hostIP: %s", p);
 			}
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS || terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
+			else if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS || terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 				LOG_MARK(LOG_MOD_MGMT);
-				terminalConfig.netSetting.gprs.hostPort = (unsigned short)atoi(p);
+				terminalConfig.netSetting.gprs.host_port = (unsigned short)atoi(p);
 #ifdef _CFG_TST
 				//terminalConfig.gprs.hostPort = 8020;
 #endif
@@ -749,64 +749,64 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 
 
 			}
-			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
+			else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 				LOG_MARK(LOG_MOD_MGMT);
 				terminalConfig.netSetting.wifi.localPort = (unsigned short)atoi(p);
 			}
 			else {
 				LOG_MARK(LOG_MOD_MGMT);
-				terminalConfig.netSetting.lan.hostPort = (unsigned short)atoi(p);
+				terminalConfig.netSetting.lan.host_port = (unsigned short)atoi(p);
 #ifdef _CFG_TST
-				terminalConfig.netSetting.lan.hostPort = 8020;
+				terminalConfig.netSetting.lan.host_port = 8020;
 #endif
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			}
 			//----------------------------------------------------------------------------------------------------------
-			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+			if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, p);
+			strcpy(terminalConfig.netSetting.hdlc.telephone_number1, p);
 #ifdef _CFG_TST
-			strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, "81094000");
+			strcpy(terminalConfig.netSetting.hdlc.telephone_number1, "81094000");
 #endif
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
-			strcpy(terminalConfig.netSetting.hdlc.telephoneNumber2, p);
+			strcpy(terminalConfig.netSetting.hdlc.telephone_number2, p);
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			//----------------------------------------------------------------------------------------------------------
 			//change for updating managment
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else {
-				char tmpVer[256] = { 0 };
-				p = pv_readParam2(p, tmpVer);
-				LOG_DBG(LOG_MOD_MGMT, "app apn: %s, switch apn: %s", VERSION_APN, tmpVer);
-				if (strcmp(VERSION_APN, tmpVer) != 0) {// Version
+				char tmp_ver[256] = { 0 };
+				p = pv_read_param2(p, tmp_ver);
+				LOG_DBG(LOG_MOD_MGMT, "app apn: %s, switch apn: %s", VERSION_APN, tmp_ver);
+				if (strcmp(VERSION_APN, tmp_ver) != 0) {// Version
 					LOG_MARK(LOG_MOD_MGMT);
-					m_managementCenter.updateStatus = true;
-					*terminalConfig.configUpdateDateTime = '\0';// Update immediately
-					terminalConfig_configurationServer_setTodayTryCount(3);
+					m_managementCenter.update_status = true;
+					*terminalConfig.config_update_date_time = '\0';// Update immediately
+					terminal_config_configuration_server_set_today_try_count(3);
 					DateTime dt = { 0 };
-					terminalConfig_tmsServer_setLastConnectingDateTime(&dt);
-					terminalConfig_tmsServer_setTodayTryCount(3);
+					terminal_config_tms_server_set_last_connecting_date_time(&dt);
+					terminal_config_tms_server_set_today_try_count(3);
 					LOG_DBG(LOG_MOD_MGMT, "Need to be update");
 				}
 				else {
 					LOG_MARK(LOG_MOD_MGMT);
-					m_managementCenter.updateStatus = false;
-					*terminalConfig.configUpdateDateTime = '\0';
+					m_managementCenter.update_status = false;
+					*terminalConfig.config_update_date_time = '\0';
 					//strncpy(terminalConfig.configUpdateDateTime, szDateTime + 2, sizeof(terminalConfig.configUpdateDateTime) - 1);
 					LOG_DBG(LOG_MOD_MGMT, "No need to be update");
 				}
-				LOG_DBG(LOG_MOD_MGMT, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.updateStatus));
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.configUpdateDateTime: %s", terminalConfig.configUpdateDateTime);
+				LOG_DBG(LOG_MOD_MGMT, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.configUpdateDateTime: %s", terminalConfig.config_update_date_time);
 				//----------------------------------------------------------------------------------------------------------
 				//change for nikookari managment
 				if (0) {}
@@ -814,58 +814,58 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				LOG_MARK(LOG_MOD_MGMT);
 			}
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			if (p) {
-				char tmpVer[128] = { 0 };
-				p = pv_readParam2(p, tmpVer);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.saleAndBalance, tmpVer, strlen(tmpVer) / 2);
+				char tmp_ver[128] = { 0 };
+				p = pv_read_param2(p, tmp_ver);
+				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.sale_and_balance, tmp_ver, strlen(tmp_ver) / 2);
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.saleAndBalance: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.saleAndBalance: %s", tmp_ver);
 			}
 			if (p) {
-				char tmpVer[128] = { 0 };
-				p = pv_readParam2(p, tmpVer);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.vas, tmpVer, strlen(tmpVer) / 2);
+				char tmp_ver[128] = { 0 };
+				p = pv_read_param2(p, tmp_ver);
+				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.vas, tmp_ver, strlen(tmp_ver) / 2);
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.vas: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.vas: %s", tmp_ver);
 			}
 			if (p) {
-				char tmpVer[64] = { 0 };
-				p = pv_readParam2(p, tmpVer);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.billPayment, tmpVer, strlen(tmpVer) / 2);
+				char tmp_ver[64] = { 0 };
+				p = pv_read_param2(p, tmp_ver);
+				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.bill_payment, tmp_ver, strlen(tmp_ver) / 2);
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.billPayment: %s", tmpVer);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.billPayment: %s", tmp_ver);
 			}
 #ifdef _CFG_TST
 			memcpy(terminalConfig.tpduForSaleAndBalance, "\x60\x00\x19\x00\x01", 5);
 #endif
 			//----------------------------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 			if (p) {
-				char tmpVer[64] = { 0 };
-				p = pv_readParam2(p, tmpVer);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.charge, tmpVer, strlen(tmpVer) / 2);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.charge: %s", tmpVer);
+				char tmp_ver[64] = { 0 };
+				p = pv_read_param2(p, tmp_ver);
+				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.charge, tmp_ver, strlen(tmp_ver) / 2);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.charge: %s", tmp_ver);
 			}
 			if (p) {
-				char tmpVer[64] = { 0 };
-				p = pv_readParam2(p, tmpVer);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.topup, tmpVer, strlen(tmpVer) / 2);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.topup: %s", tmpVer);
+				char tmp_ver[64] = { 0 };
+				p = pv_read_param2(p, tmp_ver);
+				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.topup, tmp_ver, strlen(tmp_ver) / 2);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.topup: %s", tmp_ver);
 			}
 			//---------------------------------------------------------------------------------------
 #ifdef _CFG_TST
 			memcpy(terminalConfig.tpduForCharge, "\x60\x00\x19\x00\x01", 5);
 #endif
 			//---------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
@@ -874,7 +874,7 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				int lc = 0;
 				while (lc < (int)strlen(tmp)) {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.menuStatus[lc] = ((tmp[lc] == '1') ? 1 : 0);
+					terminalConfig.menu_status[lc] = ((tmp[lc] == '1') ? 1 : 0);
 					lc++;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 					LOG_DBG(LOG_MOD_TERMINAL, "MenuPrivilege[%d]:%c, ", (int)(lc), (char)(tmp[lc]));
@@ -908,53 +908,53 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 			}
 			LOG_DBG(LOG_MOD_MGMT, "menuStatus: %s", p);
 			//----------------------------------------------------------------------------------------------------------
-			if (nCmd[0] != 11) {
+			if (n_cmd[0] != 11) {
 				LOG_MARK(LOG_MOD_MGMT);
-				if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+				if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				else if (deviceModel == DEVICE_MODEL_S80_COLOR || deviceModel == DEVICE_MODEL_S80_MONO || deviceModel == DEVICE_MODEL_S58_COLOR || deviceModel == DEVICE_MODEL_S58_MONO) {
 					LOG_MARK(LOG_MOD_MGMT);
-					if (pbForceUpdateTermId) {
+					if (pb_force_update_term_id) {
 						switch (atoi(p)) {
 						case 0://0 from Switch means GPRS
 							//terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);//for these device if gprs connection set, ti will be crashed
-							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
+							terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 1://1 from Switch means HDLC
-							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
+							terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 2://2 from Switch means LAN
-							terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
+							terminal_config_set_connection_type(CONNECTION_TYPE_LAN);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						default:
-							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
+							terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						}
 					}
 				}
 				else if (deviceModel == DEVICE_MODEL_S80_COLOR_GPRS || deviceModel == DEVICE_MODEL_S80_MONO_GPRS) {
-					if (pbForceUpdateTermId) {
+					if (pb_force_update_term_id) {
 						switch (atoi(p)) {
 						case 0://0 from Switch means GPRS
-							terminalConfig_setConnectionType(CONNECTION_TYPE_GPRS);
+							terminal_config_set_connection_type(CONNECTION_TYPE_GPRS);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 1://1 from Switch means HDLC
-							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
+							terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						case 2://2 from Switch means LAN
-							terminalConfig_setConnectionType(CONNECTION_TYPE_LAN);
+							terminal_config_set_connection_type(CONNECTION_TYPE_LAN);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						default:
-							terminalConfig_setConnectionType(CONNECTION_TYPE_HDLC);
+							terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
 							LOG_MARK(LOG_MOD_MGMT);
 							break;
 						}
@@ -963,63 +963,63 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "connectionType from switch: %s", p);
 				//------------------------------------------------------------------------------------
-				if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+				if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				else {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig_setSslStatus((strcmp(p, "0") != 0));
+					terminal_config_set_ssl_status((strcmp(p, "0") != 0));
 				}
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "sslStatus: %s", p);
 				//------------------------------------------------------------------------------------
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
 				else {
-					bool bDHCP = (strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0);
+					bool bDHCP = (strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0);
 					if (strcmp(p, "0") != 0) {
 						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 						LOG_DBG(LOG_MOD_MGMT, "p: %s", p);
 						if (!bDHCP) {
-							strcpy(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255");
+							strcpy(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255");
 							DhcpStart();
 							LOG_MARK(LOG_MOD_MGMT);
 						}
 						index += 3;
 					}
 					else {
-						if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+						if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						else {
 							LOG_MARK(LOG_MOD_MGMT);
-							strcpy(terminalConfig.netSetting.lan.localIP, p);
+							strcpy(terminalConfig.netSetting.lan.local_ip, p);
 						}
 						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 						LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.localIP: %s", p);
 						//----------------------------------------------------------------------------
-						if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+						if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						else {
 							LOG_MARK(LOG_MOD_MGMT);
-							strcpy(terminalConfig.netSetting.lan.broadcastIpAddress, p);
+							strcpy(terminalConfig.netSetting.lan.broadcast_ip_address, p);
 						}
 						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 						LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.broadcastIpAddress: %s", p);
 						//----------------------------------------------------------------------------
-						if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+						if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 							LOG_MARK(LOG_MOD_MGMT);
 							return false;
 						}
 						else {
 							LOG_MARK(LOG_MOD_MGMT);
-							strcpy(terminalConfig.netSetting.lan.subNetworkMask, p);
+							strcpy(terminalConfig.netSetting.lan.sub_network_mask, p);
 						}
 
 						if (bDHCP) {
@@ -1031,26 +1031,26 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 					}
 				}
 				//------------------------------------------------------------------------------------
-				if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+				if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				strcpy(m_managementCenter.advertisingText, p);
-				strcpy(terminalConfig.advertisingText, p);
+				strcpy(m_managementCenter.advertising_text, p);
+				strcpy(terminalConfig.advertising_text, p);
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
-				LOG_DBG(LOG_MOD_MGMT, "m_managementCenter.advertisingText: %s", m_managementCenter.advertisingText);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.advertisingText: %s", terminalConfig.advertisingText);
+				LOG_DBG(LOG_MOD_MGMT, "m_managementCenter.advertisingText: %s", m_managementCenter.advertising_text);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.advertisingText: %s", terminalConfig.advertising_text);
 				LOG_DBG(LOG_MOD_MGMT, "p: %s", p);
 			}
 			//----------------------------------------------------------------------------------------
-			if ((p = pv_readParam(buffer, index++, tmp)) == 0) {
+			if ((p = pv_read_param(buffer, index++, tmp)) == 0) {
 				LOG_MARK(LOG_MOD_MGMT);
 				return false;
 			}
 			else {
-				strcpy(terminalConfig.additionalData, p);
-				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.additionalData: %s", terminalConfig.additionalData);
-				if (terminal_parseAdditionalData() == false) {
+				strcpy(terminalConfig.additional_data, p);
+				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.additionalData: %s", terminalConfig.additional_data);
+				if (terminal_parse_additional_data() == false) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
@@ -1059,85 +1059,85 @@ bool merchant_doManagement(bool* pbMerchantChanged, bool pbForceUpdateTermId) {/
 			}
 			//----------------------------------------------------------------------------------------------------------
 			LOG_MARK(LOG_MOD_MGMT);
-			terminal_saveManagement();
+			terminal_save_management();
 			LOG_MARK(LOG_MOD_MGMT);
 			//----------------------------------------------------------------------------------------------------------			
 		}
 		//============================================================================================
-		else if (nCmd[i] == 12) {
-			if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
+		else if (n_cmd[i] == 12) {
+			if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {
 				LOG_MARK(LOG_MOD_MGMT);
 				index += 2;
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				strcpy(m_managementCenter.tmsTelephone, p);
+				strcpy(m_managementCenter.tms_telephone, p);
 
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				strcpy(m_managementCenter.tmsIp, p);
+				strcpy(m_managementCenter.tms_ip, p);
 
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				m_managementCenter.tmsPort = atoi(p);
+				m_managementCenter.tms_port = atoi(p);
 
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				strcpy(m_managementCenter.tmsUsername, p);
+				strcpy(m_managementCenter.tms_username, p);
 
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				strcpy(m_managementCenter.tmsPassword, p);
+				strcpy(m_managementCenter.tms_password, p);
 			}
-			else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS
+			else if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS
 				||
-				terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI
+				terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI
 				||
-				terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				strcpy(m_managementCenter.tmsIp, p);
+				strcpy(m_managementCenter.tms_ip, p);
 
-				if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+				if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 					LOG_MARK(LOG_MOD_MGMT);
 					return false;
 				}
-				m_managementCenter.tmsPort = atoi(p);
+				m_managementCenter.tms_port = atoi(p);
 				index += 5;
 			}
 		}
-		else if (nCmd[i] == 13) {
+		else if (n_cmd[i] == 13) {
 			LOG_MARK(LOG_MOD_MGMT);
 		}
 	}
 	return true;
 }
-void managementCenter_initialize() {
+void management_center_initialize() {
 	LOG_MARK(LOG_MOD_TERM_CHG);
-	strcpy(m_managementCenter.transactionIp, SERVER_IP_CSTR);
-	strcpy(m_managementCenter.transactionPort, SERVER_PORT_CSTR);
+	strcpy(m_managementCenter.transaction_ip, SERVER_IP_CSTR);
+	strcpy(m_managementCenter.transaction_port, SERVER_PORT_CSTR);
 	
 	
-	strcpy(m_managementCenter.transactionTelephone, "81094000");//danger
+	strcpy(m_managementCenter.transaction_telephone, "81094000");//danger
 	//strcpy(m_managementCenter.transactionTelephone, "43685000");//danger
 	//memcpy(m_managementCenter.tpdu, "\x60\x00\x19\x00\x01", 5);
 	memcpy(m_managementCenter.tpdu, "\x60\x08\x00\x00\x01", 5); //danger
 }
-bool terminal_minimumAmountForPrint_change(unsigned char updateStatus) {
-	char defaultMinAmount[12 + 1] = { 0 };
+bool terminal_minimum_amount_for_print_change(unsigned char update_status) {
+	char default_min_amount[12 + 1] = { 0 };
 	char tmp[12 + 1] = { 0 };
-	switch (updateStatus) {
+	switch (update_status) {
 	case 0x00:
 	case 0x01:
 		break;
@@ -1145,18 +1145,18 @@ bool terminal_minimumAmountForPrint_change(unsigned char updateStatus) {
 		return false;
 	}
 
-	if (terminalConfig.advertisingText) {
+	if (terminalConfig.advertising_text) {
 
-		if (strlen(m_managementCenter.tmpMinAmount) == 0 || strcmp(m_managementCenter.tmpMinAmount, "0") == 0 || atoi(m_managementCenter.tmpMinAmount) < 1) {
-	        sprintf(defaultMinAmount, "%d", MINIMUM_AMOUNT_TO_PRINT);
+		if (strlen(m_managementCenter.tmp_min_amount) == 0 || strcmp(m_managementCenter.tmp_min_amount, "0") == 0 || atoi(m_managementCenter.tmp_min_amount) < 1) {
+	        sprintf(default_min_amount, "%d", MINIMUM_AMOUNT_TO_PRINT);
 			//communicationPort_usb_string_send("terminal_minimumAmountForPrint_change() 1: ", defaultMinAmount, "");
-			terminalConfig_setMinimumAmountForPrint(defaultMinAmount);
+			terminal_config_set_minimum_amount_for_print(default_min_amount);
 			return false;
 		}
 
 		else {
 			//communicationPort_usb_string_send("terminal_minimumAmountForPrint_change() 2: ", m_managementCenter.tmpMinAmount, "");
-			terminalConfig_setMinimumAmountForPrint(m_managementCenter.tmpMinAmount);
+			terminal_config_set_minimum_amount_for_print(m_managementCenter.tmp_min_amount);
 			return true;
 		}
 	}
@@ -1165,120 +1165,120 @@ bool terminal_minimumAmountForPrint_change(unsigned char updateStatus) {
 	}
 
 }
-int terminal_connectToManagement(unsigned char updatingMode, bool bDoPrint) {
+int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print) {
 	Transaction trInfo;
 	Transaction trKeys;
-	(void)updatingMode;
-	(void)bDoPrint;
+	(void)updating_mode;
+	(void)b_do_print;
 
 	memset(&trInfo, 0, sizeof(trInfo));
 	memset(&trKeys, 0, sizeof(trKeys));
 
-	m_ForceDisconnect = true;
-	managementCenter_initialize();
+	m_force_disconnect = true;
+	management_center_initialize();
 	_netConnect2Management = 1;
 
 	LOG_INFO(LOG_MOD_TERM_CHG, "0800 Config start: connType=%d ssl=%d sim=%d dst=%s:%s",
-	         (int)terminalConfig_getConnectionType(), terminalConfig_getSslStatus() ? 1 : 0,
-	         g_simCard ? 1 : 0, m_managementCenter.transactionIp, m_managementCenter.transactionPort);
-	uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
+	         (int)terminal_config_get_connection_type(), terminal_config_get_ssl_status() ? 1 : 0,
+	         g_sim_card ? 1 : 0, m_managementCenter.transaction_ip, m_managementCenter.transaction_port);
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
 	if (!net_preconnect(false)) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "0800 Config aborted: net_preconnect() failed (connType=%d, g_simCard=%d)",
-		        (int)terminalConfig_getConnectionType(), g_simCard ? 1 : 0);
+		        (int)terminal_config_get_connection_type(), g_sim_card ? 1 : 0);
 		_netConnect2Management = 0;
 		return false;
 	}
 
 	/* Step 1: 0800 Get Terminal Info (Func 995, MAC with TestKey 1C1C...1C) */
-	trInfo.cIsoMsgType = isoManagement;
-	trInfo.processCode = ECD_MGMT_PROC_GET_INFO;
+	trInfo.c_iso_msg_type = isoManagement;
+	trInfo.process_code = ECD_MGMT_PROC_GET_INFO;
 	trInfo.actionCode  = -1;
-	trInfo.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
-	terminal_getDateTime(&trInfo.gregorianDateTime);
-	dateTime_convertDateFromGregorianToPersian(&trInfo.solarDateTime, &trInfo.gregorianDateTime);
+	trInfo.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
+	terminal_get_date_time(&trInfo.gregorianDateTime);
+	date_time_convert_date_from_gregorian_to_persian(&trInfo.solarDateTime, &trInfo.gregorianDateTime);
 
-	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 (0800/995 Info) stan=%d", trInfo.traceNumber);
+	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 (0800/995 Info) stan=%d", trInfo.trace_number);
 	if (!net_connect() || !net_send(&trInfo) || trInfo.actionCode != 0) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "Step 1 (0800/995) failed: actionCode=%d commErr=%d",
-		        trInfo.actionCode, (int)trInfo.communicationError);
+		        trInfo.actionCode, (int)trInfo.communication_error);
 		net_disconnect();
 		_netConnect2Management = 0;
-		net_postDisconnect();
-		showMessageBox(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		net_post_disconnect();
+		show_message_box(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		return false;
 	}
 	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 OK: TID='%s' MID='%s'", trInfo.terminalId, trInfo.merchantId);
 	net_disconnect();
 
 	/* Step 2: 0800 Get Terminal Keys (Func 996, MAC with TestKey 1C1C...1C, 3DES decrypt tags 45/46/47) */
-	trKeys.cIsoMsgType = isoManagement;
-	trKeys.processCode = ECD_MGMT_PROC_GET_KEYS;
+	trKeys.c_iso_msg_type = isoManagement;
+	trKeys.process_code = ECD_MGMT_PROC_GET_KEYS;
 	trKeys.actionCode  = -1;
-	trKeys.traceNumber = ++terminalConfig.transactionSetting.currentTraceNumber;
+	trKeys.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
 	strncpy(trKeys.terminalId, trInfo.terminalId, sizeof(trKeys.terminalId) - 1);
-	terminal_getDateTime(&trKeys.gregorianDateTime);
-	dateTime_convertDateFromGregorianToPersian(&trKeys.solarDateTime, &trKeys.gregorianDateTime);
+	terminal_get_date_time(&trKeys.gregorianDateTime);
+	date_time_convert_date_from_gregorian_to_persian(&trKeys.solarDateTime, &trKeys.gregorianDateTime);
 
-	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 (0800/996 Keys) stan=%d tid='%s'", trKeys.traceNumber, trKeys.terminalId);
+	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 (0800/996 Keys) stan=%d tid='%s'", trKeys.trace_number, trKeys.terminalId);
 	if (!net_connect() || !net_send(&trKeys) || trKeys.actionCode != 0) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "Step 2 (0800/996) failed: actionCode=%d commErr=%d",
-		        trKeys.actionCode, (int)trKeys.communicationError);
+		        trKeys.actionCode, (int)trKeys.communication_error);
 		net_disconnect();
 		_netConnect2Management = 0;
-		net_postDisconnect();
-		showMessageBox(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		net_post_disconnect();
+		show_message_box(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		return false;
 	}
 	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 OK: Working keys saved!");
 
 	net_disconnect();
 	_netConnect2Management = 0;
-	net_postDisconnect();
-	terminalConfig_saveFile();
-	showMessageBox(TR("صادرکننده", "Transaction Successful"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
+	net_post_disconnect();
+	terminal_config_save_file();
+	show_message_box(TR("صادرکننده", "Transaction Successful"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
 }
 
-bool terminal_loadManagement(void) {
-	FileManagement* fileManagement = (FileManagement*)NULL;
-	bool bRead = false;
-	fileManagement = fileManagement_openFile(FILE_NAME_OF_MANAGEMENT_CENTER);
+bool terminal_load_management(void) {
+	file_management* fileManagement = (file_management*)NULL;
+	bool b_read = false;
+	fileManagement = file_management_open_file(FILE_NAME_OF_MANAGEMENT_CENTER);
 	if (fileManagement != NULL) {
-		if (fileManagement_readFromFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter)) == sizeof(m_managementCenter)) {
+		if (file_management_read_from_file(fileManagement, &m_managementCenter, sizeof(m_managementCenter)) == sizeof(m_managementCenter)) {
 			LOG_DBG(LOG_MOD_CONFIG, "file %s read successfully", FILE_NAME_OF_MANAGEMENT_CENTER);
-			bRead = true;
+			b_read = true;
 		}
-		fileManagement_closeFile(fileManagement);
+		file_management_close_file(fileManagement);
 	}
 
-	if (bRead == false) {
+	if (b_read == false) {
 		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
 	}
-	return bRead;
+	return b_read;
 }
 
-void terminal_saveManagement(void) {
+void terminal_save_management(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
-	FileManagement* fileManagement = (FileManagement*)NULL;
+	file_management* fileManagement = (file_management*)NULL;
 
-	fileManagement_deleteFileByName(FILE_NAME_OF_MANAGEMENT_CENTER);
-	if ((fileManagement = fileManagement_createFile(FILE_NAME_OF_MANAGEMENT_CENTER)) != NULL) {
+	file_management_delete_file_by_name(FILE_NAME_OF_MANAGEMENT_CENTER);
+	if ((fileManagement = file_management_create_file(FILE_NAME_OF_MANAGEMENT_CENTER)) != NULL) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		fileManagement_writeInFile(fileManagement, &m_managementCenter, sizeof(m_managementCenter));
-		fileManagement_closeFile(fileManagement);
+		file_management_write_in_file(fileManagement, &m_managementCenter, sizeof(m_managementCenter));
+		file_management_close_file(fileManagement);
 	}
 	LOG_MARK(LOG_MOD_TERMINAL);
 }
-void merchant_ResetAppAll(void) {
-	transaction_setOkLastTransaction();
-	m_ForceDisconnect = true;
-	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, TR("صادرکننده", "Transaction Successful"));
+void merchant_reset_app_all(void) {
+	transaction_set_ok_last_transaction();
+	m_force_disconnect = true;
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("صادرکننده", "Transaction Successful"));
 }
-void merchant_Print_Cnn_Settings(void) {
-	char szBuffer[1000 + 1];
+void merchant_print_cnn_settings(void) {
+	char sz_buffer[1000 + 1];
 	char tmp[10] = { 0 };
 	char tmp_baudrate[10] = { 0 };
-	DEBUGDWORD(terminalConfig_getConnectionType());
+	DEBUGDWORD(terminal_config_get_connection_type());
 
 	switch (deviceModel) {
 	case DEVICE_MODEL_S58_MONO:
@@ -1286,22 +1286,22 @@ void merchant_Print_Cnn_Settings(void) {
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
-		char szSubnet[17];
-		char szGateway[17];
-		char szLocalIP[17];
+		char sz_subnet[17];
+		char sz_gateway[17];
+		char sz_local_ip[17];
 
-		bool bDHCP = strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0;
+		bool bDHCP = strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0;
 		if (bDHCP) {
-			EthGet(szLocalIP, szSubnet, szGateway, 0, 0);
+			EthGet(sz_local_ip, sz_subnet, sz_gateway, 0, 0);
 		}
 		//=========================================================================================
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC) {
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {
 			strcpy(tmp, "Dial");
 		}
-		else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN) {
+		else if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
 			strcpy(tmp, "LAN");
 		}
-		else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
+		else if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 			strcpy(tmp, "GPRS");
 		}
 		else {
@@ -1355,7 +1355,7 @@ void merchant_Print_Cnn_Settings(void) {
 
 		//Lan Settings\nHost IP : %s\nHost Port : %d\nSSL : %s\nDHCP : %s\nLocal IP : %s\nLocal Port : %d\nGateway : %s\nSubnet : %s\n
 
-		sprintf(szBuffer,
+		sprintf(sz_buffer,
 			"Dial Settings\n			\
 			Tel Number 1: %s\n			\
 			Tel Number 2: %s\n			\
@@ -1380,23 +1380,23 @@ void merchant_Print_Cnn_Settings(void) {
 										\
 			Active Connection: %s \n\n\n",
 			//======================================================================================================
-			terminalConfig.netSetting.hdlc.telephoneNumber1,
-			terminalConfig.netSetting.hdlc.telephoneNumber2,
-			m_managementCenter.managementCode,
+			terminalConfig.netSetting.hdlc.telephone_number1,
+			terminalConfig.netSetting.hdlc.telephone_number2,
+			m_managementCenter.management_code,
 			tmp_baudrate,
 			//======================================================================================================
-			terminalConfig.netSetting.lan.hostIP,
-			terminalConfig.netSetting.lan.hostPort,
-			terminalConfig_getSslStatus() ? "Yes" : "No",
+			terminalConfig.netSetting.lan.host_ip,
+			terminalConfig.netSetting.lan.host_port,
+			terminal_config_get_ssl_status() ? "Yes" : "No",
 			bDHCP ? "Yes" : "No",
-			bDHCP ? szLocalIP : terminalConfig.netSetting.lan.localIP,
+			bDHCP ? sz_local_ip : terminalConfig.netSetting.lan.local_ip,
 			terminalConfig.netSetting.lan.localPort,
-			bDHCP ? szGateway : terminalConfig.netSetting.lan.broadcastIpAddress,
-			bDHCP ? szSubnet : terminalConfig.netSetting.lan.subNetworkMask,
+			bDHCP ? sz_gateway : terminalConfig.netSetting.lan.broadcast_ip_address,
+			bDHCP ? sz_subnet : terminalConfig.netSetting.lan.sub_network_mask,
 			//=====================================================================================
-			terminalConfig.netSetting.gprs.hostIP,
-			terminalConfig.netSetting.gprs.hostPort,
-			terminalConfig_getSslStatus() ? "Yes" : "No",
+			terminalConfig.netSetting.gprs.host_ip,
+			terminalConfig.netSetting.gprs.host_port,
+			terminal_config_get_ssl_status() ? "Yes" : "No",
 			terminalConfig.netSetting.gprs.apn,
 			//======================================================================================================
 			tmp/*terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? "Dial" : "GPRS"*/);
@@ -1405,17 +1405,17 @@ void merchant_Print_Cnn_Settings(void) {
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		char szSubnet[17];
-		char szGateway[17];
-		char szLocalIP[17];
+		char sz_subnet[17];
+		char sz_gateway[17];
+		char sz_local_ip[17];
 		
-		bool bDHCP = strcmp(terminalConfig.netSetting.lan.subNetworkMask, "255.255.255.255") == 0;
+		bool bDHCP = strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0;
 		if (bDHCP) {
-			EthGet(szLocalIP, szSubnet, szGateway, 0, 0);
+			EthGet(sz_local_ip, sz_subnet, sz_gateway, 0, 0);
 		}
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC)
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC)
 			strcpy(tmp, "Dial");
-		else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_LAN)
+		else if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN)
 			strcpy(tmp, "LAN");
 		else
 			strcpy(tmp, "UNKHOWN!");
@@ -1436,53 +1436,53 @@ void merchant_Print_Cnn_Settings(void) {
 		
 		}
 		
-		sprintf(szBuffer, "Lan Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nDHCP: %s\nLocal IP: %s\nLocal Port: %d\nGateway: %s\nSubnet: %s\nDial Settings\nTel Number 1: %s\nTel Number 2: %s\nCentre Code: %s\nBaudrate: %s\nActive Connection: %s\n\n\n",
-			terminalConfig.netSetting.lan.hostIP, terminalConfig.netSetting.lan.hostPort, terminalConfig_getSslStatus() ? "Yes" : "No", bDHCP ? "Yes" : "No", bDHCP ? szLocalIP : terminalConfig.netSetting.lan.localIP, terminalConfig.netSetting.lan.localPort,
-			bDHCP ? szGateway : terminalConfig.netSetting.lan.broadcastIpAddress, bDHCP ? szSubnet : terminalConfig.netSetting.lan.subNetworkMask, terminalConfig.netSetting.hdlc.telephoneNumber1, terminalConfig.netSetting.hdlc.telephoneNumber2,
-			m_managementCenter.managementCode, tmp_baudrate, tmp/*terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? "Dial" : "Lan"*/);
+		sprintf(sz_buffer, "Lan Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nDHCP: %s\nLocal IP: %s\nLocal Port: %d\nGateway: %s\nSubnet: %s\nDial Settings\nTel Number 1: %s\nTel Number 2: %s\nCentre Code: %s\nBaudrate: %s\nActive Connection: %s\n\n\n",
+			terminalConfig.netSetting.lan.host_ip, terminalConfig.netSetting.lan.host_port, terminal_config_get_ssl_status() ? "Yes" : "No", bDHCP ? "Yes" : "No", bDHCP ? sz_local_ip : terminalConfig.netSetting.lan.local_ip, terminalConfig.netSetting.lan.localPort,
+			bDHCP ? sz_gateway : terminalConfig.netSetting.lan.broadcast_ip_address, bDHCP ? sz_subnet : terminalConfig.netSetting.lan.sub_network_mask, terminalConfig.netSetting.hdlc.telephone_number1, terminalConfig.netSetting.hdlc.telephone_number2,
+			m_managementCenter.management_code, tmp_baudrate, tmp/*terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? "Dial" : "Lan"*/);
 	}
 	break;
 	case DEVICE_MODEL_D210_COLOR:
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_WIFI) {
-			sprintf(szBuffer, "WIFI Settings \nSSL: %s\nlocal IP: %s\nActive Connection: WIFI",
-				terminalConfig_getSslStatus() ? "Yes" : "No", terminalConfig.netSetting.wifi.localIP);
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+			sprintf(sz_buffer, "WIFI Settings \nSSL: %s\nlocal IP: %s\nActive Connection: WIFI",
+				terminal_config_get_ssl_status() ? "Yes" : "No", terminalConfig.netSetting.wifi.local_ip);
 		}
-		else if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-			sprintf(szBuffer, "GPRS Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nAPN: %s\nActive Connection: GPRS",
-				terminalConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostPort, terminalConfig_getSslStatus() ? "Yes" : "No", terminalConfig.netSetting.gprs.apn);
+		else if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+			sprintf(sz_buffer, "GPRS Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nAPN: %s\nActive Connection: GPRS",
+				terminalConfig.netSetting.gprs.host_ip, terminalConfig.netSetting.gprs.host_port, terminal_config_get_ssl_status() ? "Yes" : "No", terminalConfig.netSetting.gprs.apn);
 		}
 		break;
 	case DEVICE_MODEL_S910_COLOR:
 	case DEVICE_MODEL_S910_MONO:
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
-		if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-			sprintf(szBuffer, "GPRS Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nAPN: %s\nActive Connection: GPRS",
-				terminalConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostPort, terminalConfig_getSslStatus() ? "Yes" : "No", terminalConfig.netSetting.gprs.apn);
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+			sprintf(sz_buffer, "GPRS Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nAPN: %s\nActive Connection: GPRS",
+				terminalConfig.netSetting.gprs.host_ip, terminalConfig.netSetting.gprs.host_port, terminal_config_get_ssl_status() ? "Yes" : "No", terminalConfig.netSetting.gprs.apn);
 		}
 		break;
 	default:
-		sprintf(szBuffer,
+		sprintf(sz_buffer,
 			"GPRS Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nAPN: %s",
-			terminalConfig.netSetting.gprs.hostIP,
-			terminalConfig.netSetting.gprs.hostPort,
-			terminalConfig_getSslStatus() ? "Yes" : "No",
+			terminalConfig.netSetting.gprs.host_ip,
+			terminalConfig.netSetting.gprs.host_port,
+			terminal_config_get_ssl_status() ? "Yes" : "No",
 			terminalConfig.netSetting.gprs.apn);
 		break;
 	}
 	
-	printer_PrintLine(szBuffer, 'c');
-	printer_printShaparakLogo(true);
-	printform_printForce(false, false);
+	printer_print_line(sz_buffer, 'c');
+	printer_print_shaparak_logo(true);
+	printform_print_force(false, false);
 }
-bool terminal_getSharingConfig(void) {
+bool terminal_get_sharing_config(void) {
 	char *p;
 	char *buffer;
 	char tmp[64];
-	char szDateTime[16];
+	char sz_date_time[16];
 	int index;
 	int i;
-	int cTashims;
+	int c_tashims;
 
 	buffer = m_managementCenter.response;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
@@ -1490,66 +1490,66 @@ bool terminal_getSharingConfig(void) {
 #endif
 
 
-	if (0 == (p = pv_readParam(buffer, 2, tmp))) {
+	if (0 == (p = pv_read_param(buffer, 2, tmp))) {
 		return false;
 	} else {
-		strcpy(szDateTime, tmp);
+		strcpy(sz_date_time, tmp);
 	}
 
-	if (0 == (p = pv_readParam(buffer, 3, tmp))) {
+	if (0 == (p = pv_read_param(buffer, 3, tmp))) {
 		return false;
 	} else {
 		DateTime dt;
 		
 		char t[4 + 1];
 
-		strcat(szDateTime, tmp);
+		strcat(sz_date_time, tmp);
 
 		memset(t, 0, 5);
-		strncpy(t, szDateTime + 0, 4);
+		strncpy(t, sz_date_time + 0, 4);
 		//dt.year = atoi(t);
-		dateTime_setYear(&dt, atoi(t));
+		date_time_set_year(&dt, atoi(t));
 
 		memset(t, 0, 5);
-		strncpy(t, szDateTime + 4, 2);
+		strncpy(t, sz_date_time + 4, 2);
 		//dt.month = atoi(t);
-		dateTime_setMonth(&dt, atoi(t));
+		date_time_set_month(&dt, atoi(t));
 
-		strncpy(t, szDateTime + 6, 2);
+		strncpy(t, sz_date_time + 6, 2);
 		//dt.day = atoi(t);
-		dateTime_setDay(&dt, atoi(t));
+		date_time_set_day(&dt, atoi(t));
 
-		strncpy(t, szDateTime + 8, 2);
+		strncpy(t, sz_date_time + 8, 2);
 		//dt.hour = atoi(t);
-		dateTime_setHours(&dt, atoi(t));
+		date_time_set_hours(&dt, atoi(t));
 
-		strncpy(t, szDateTime + 10, 2);
+		strncpy(t, sz_date_time + 10, 2);
 		//dt.minutes = atoi(t);
-		dateTime_setMinutes(&dt, atoi(t));
+		date_time_set_minutes(&dt, atoi(t));
 
-		strncpy(t, szDateTime + 12, 2);
+		strncpy(t, sz_date_time + 12, 2);
 		//dt.seconds = atoi(t);
-		dateTime_setSecond(&dt, atoi(t));
+		date_time_set_second(&dt, atoi(t));
 
-		terminal_setDateTime(&dt);
+		terminal_set_date_time(&dt);
 	}
 
 	index = 4;
-	if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+	if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 		return false;
 	} else {
-		cTashims = atoi(p);
+		c_tashims = atoi(p);
 	}
 
-	if (0 > cTashims || cTashims > ARRAY_LENGTH(terminalConfig.sharings)) {
+	if (0 > c_tashims || c_tashims > ARRAY_LENGTH(terminalConfig.sharings)) {
 		return false;
 	}
 	//===========================================================================================================================================
-	memset(terminalConfig.sharings, 0, sizeof(Sharing) * ARRAY_LENGTH(terminalConfig.sharings));
+	memset(terminalConfig.sharings, 0, sizeof(sharing) * ARRAY_LENGTH(terminalConfig.sharings));
 	//===========================================================================================================================================
-	for (i = 0; i < cTashims; i++) {
+	for (i = 0; i < c_tashims; i++) {
 		int j;
-		if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+		if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 			return false;
 		} else {
 			//strcpy((char*)terminalConfig.sharings[i].uName, p);
@@ -1557,73 +1557,73 @@ bool terminal_getSharingConfig(void) {
 			//========================================================================================
 
 
-			memset(terminalConfig.sharings[i].uName, 0, sizeof(terminalConfig.sharings[i].uName));
+			memset(terminalConfig.sharings[i].u_name, 0, sizeof(terminalConfig.sharings[i].u_name));
 			if (strlen(p) <= MAXIMUM_OF_DISCOUNT_NAME_LENGTH) {
-				memcpy(terminalConfig.sharings[i].uName, p, MAXIMUM_OF_DISCOUNT_NAME_LENGTH);
+				memcpy(terminalConfig.sharings[i].u_name, p, MAXIMUM_OF_DISCOUNT_NAME_LENGTH);
 			}
 			else {
-				memcpy(terminalConfig.sharings[i].uName, p + (strlen(p) - MAXIMUM_OF_DISCOUNT_NAME_LENGTH), MAXIMUM_OF_DISCOUNT_NAME_LENGTH);
+				memcpy(terminalConfig.sharings[i].u_name, p + (strlen(p) - MAXIMUM_OF_DISCOUNT_NAME_LENGTH), MAXIMUM_OF_DISCOUNT_NAME_LENGTH);
 			}
 
 
 			//========================================================================================
 		}
 		
-		if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+		if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 			return false;
 		} else if (*p) {
-			terminalConfig.sharings[i].uOverallDiscount = atoi(p);
+			terminalConfig.sharings[i].u_overall_discount = atoi(p);
 		}
 
-		if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+		if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 			return false;
 		} else if (*p) {
-			terminalConfig.sharings[i].uMerDiscount = atoi(p);
+			terminalConfig.sharings[i].u_mer_discount = atoi(p);
 		}
 
 		for (j = 0; j < 9; j++) {
-			if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+			if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 				return false;
 			} else if (*p) {
-				terminalConfig.sharings[i].uMerDisPart[j] = atoi(p);
+				terminalConfig.sharings[i].u_mer_dis_part[j] = atoi(p);
 			}
 		}
 
-		if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+		if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 			return false;
 		} else if (*p) {
-			terminalConfig.sharings[i].ubWSaleID = atoi(p);
+			terminalConfig.sharings[i].ub_w_sale_id = atoi(p);
 		}
 
-		if (0 == (p = pv_readParam(buffer, index++, tmp))) {
+		if (0 == (p = pv_read_param(buffer, index++, tmp))) {
 			return false;
 		} else if (*p) {
-			strcpy((char *)terminalConfig.sharings[i].organizationCode, p);
+			strcpy((char *)terminalConfig.sharings[i].organization_code, p);
 		} else {
-			strcpy((char *)terminalConfig.sharings[i].organizationCode, "11");
+			strcpy((char *)terminalConfig.sharings[i].organization_code, "11");
 		}
 	}
 	return true;
 }
-bool terminal_connectToGetMultiMerchantConfig(void) {
+bool terminal_connect_to_get_multi_merchant_config(void) {
 	char* p;
 	char* buffer, tmp[192];
 	int index;
-	int cMerchant;
+	int c_merchant;
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 1 m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
 #endif
 	buffer = m_managementCenter.response;
 
-	if (0 == (p = pv_readParam(buffer, 0, tmp))) {
+	if (0 == (p = pv_read_param(buffer, 0, tmp))) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 2");
 #endif
 		return false;
 	}
-	cMerchant = atoi(p);
+	c_merchant = atoi(p);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 3 cMerchant: %d", (int)(cMerchant));
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 3 cMerchant: %d", (int)(c_merchant));
 #endif
 
 	
@@ -1631,9 +1631,9 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 	index = 7;
 
 	//===========================================================================================================================================
-	terminalConfig_resetAllSubBusinessId();
+	terminal_config_reset_all_sub_business_id();
 	//===========================================================================================================================================
-	if (cMerchant > terminalConfig_getTotalSubLengthBusinessId()) {
+	if (c_merchant > terminal_config_get_total_sub_length_business_id()) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4 cMerchant > terminalConfig_getTotalSubLengthBusinessId()");
 #endif
@@ -1641,17 +1641,17 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 	}
 	//===========================================================================================================================================
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4-1, terminalConfig_getSubLengthBusinessId():%d", (int)(terminalConfig_getSubLengthBusinessId()));
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4-1, terminalConfig_getSubLengthBusinessId():%d", (int)(terminal_config_get_sub_length_business_id()));
 #endif
 	//===========================================================================================================================================
 	
 	int i;
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 5, in for loop, i: %d", (int)(i));
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
-		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
+		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 6 ");
 #endif
@@ -1660,12 +1660,12 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 7, p: %s", (const char*)(p));
 #endif
-		terminalConfig_setSubMerchantId(p, i);
+		terminal_config_set_sub_merchant_id(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 8 ");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
-		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
+		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 9 ");
 #endif
@@ -1674,12 +1674,12 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 10, p: %s", (const char*)(p));
 #endif
-		terminalConfig_setSubTerminalId(p, i);
+		terminal_config_set_sub_terminal_id(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 11 ");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
-		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
+		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 12 ");
 #endif
@@ -1688,18 +1688,18 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 13, p: %s", (const char*)(p));
 #endif
-		terminalConfig_resetSubMerchantName(i);
+		terminal_config_reset_sub_merchant_name(i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 14 ");
 #endif
-		char merchantName[BUSINESS_ID_MAXIMUM_MERCHANT_NAME_LENGTH + 1] = { 0 };
-		hex2bin(merchantName, p, strlen(p) / 2);
-		terminalConfig_setSubMerchantName(merchantName, i);
+		char merchant_name[BUSINESS_ID_MAXIMUM_MERCHANT_NAME_LENGTH + 1] = { 0 };
+		hex2bin(merchant_name, p, strlen(p) / 2);
+		terminal_config_set_sub_merchant_name(merchant_name, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 15 ");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
-		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
+		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 16 ");
 #endif
@@ -1708,15 +1708,15 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 17, p: %s", (const char*)(p));
 #endif
-		terminalConfig_resetSubMerchantAddress(i);
-		char merchantAddress[BUSINESS_ID_MAXIMUM_MERCHANT_ADDRESS_LENGTH + 1] = { 0 };
-		hex2bin(merchantAddress, p, strlen(p) / 2);
-		terminalConfig_setSubMerchantAddress(merchantAddress, i);
+		terminal_config_reset_sub_merchant_address(i);
+		char merchant_address[BUSINESS_ID_MAXIMUM_MERCHANT_ADDRESS_LENGTH + 1] = { 0 };
+		hex2bin(merchant_address, p, strlen(p) / 2);
+		terminal_config_set_sub_merchant_address(merchant_address, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 18");
 #endif
 		//--------------------------------------------------------------------------------
-		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
+		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 19");
 #endif
@@ -1725,12 +1725,12 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 20, p: %s", (const char*)(p));
 #endif
-		terminalConfig_setSubMerchantPhoneNumber(p, i);
+		terminal_config_set_sub_merchant_phone_number(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 21");
 #endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
-		if ((p = pv_readParam(buffer, index++, tmp)) == NULL) {
+		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 22");
 #endif
@@ -1739,7 +1739,7 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 23, p: %s", (const char*)(p));
 #endif
-		terminalConfig_setSubMerchantPostalCode(p, i);
+		terminal_config_set_sub_merchant_postal_code(p, i);
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 24");
 #endif
@@ -1750,10 +1750,10 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 #ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
-	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 25, terminalConfig_getSubLengthBusinessId(): %d", (int)(terminalConfig_getSubLengthBusinessId()));
-	for (i = 0; i < terminalConfig_getSubLengthBusinessId(); i++) {
+	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 25, terminalConfig_getSubLengthBusinessId(): %d", (int)(terminal_config_get_sub_length_business_id()));
+	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
 		char string[1024] = { 0 };
-		terminalConfig_toStringSubBusinessId(string, i);
+		terminal_config_to_string_sub_business_id(string, i);
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 26, subBusinessId[%d]: %s", (int)(i), (const char*)(string));
 		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
 	}
@@ -1762,9 +1762,9 @@ bool terminal_connectToGetMultiMerchantConfig(void) {
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	return true;
 }
-bool merchant_setConfirmationTransactionStatus() {
-	if (ui_changeConfirmationTransactionStatus()) {
-		terminalConfig_saveFile();
+bool merchant_set_confirmation_transaction_status() {
+	if (ui_change_confirmation_transaction_status()) {
+		terminal_config_save_file();
 		return true;
 	}
 	return false;	

@@ -6,8 +6,8 @@ extern unsigned char hasDevicePiccReader;
 #include "hal/card/hal_command_apdu.h"
 #include "hal/card/hal_response_apdu.h"
 //==================================================================================================
-typedef PICC_PARA PiccReaderParameters;
-PiccReaderParameters* piccReaderParameters;
+typedef PICC_PARA picc_reader_parameters;
+picc_reader_parameters* piccReaderParameters;
 //==================================================================================================
 typedef enum {
 	PICC_RESPONSE_SUCCESSFULLY_DETECTED = 0x00,
@@ -27,7 +27,7 @@ typedef enum {
 	PICC_RESPONSE_CARD_STILL_IN_SENSING_AREA = 0x1B,
 	PICC_RESPONSE_CARD_STATUS_ERROR = 0x1C,
 	PICC_RESPONSE_INTERFACE_CHIP_DOES_NOT_EXIST_OR_ANORMAL = 0xff,
-} ResponseOfPicc;
+} response_of_picc;
 #define PICC_READER_RETURN_SUCCESS										0x00
 #define PICC_READER_RETURN_PARAMETER_ERROR								0x01
 #define PICC_READER_RETURN_MODULE_CLOSE									0x02
@@ -82,12 +82,12 @@ typedef enum {
 //--------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------
-unsigned char piccReader_open();
-unsigned char piccReader_setupParameters(unsigned char mode, PiccReaderParameters *piccReaderParameters);
-unsigned char piccReader_detectPicc(unsigned char detectMode, unsigned char *outputCardType, unsigned char *outputCardSerialNumber, unsigned char *cardLogicalChannel, unsigned char *outputCardResponseInformation);
-unsigned char piccReader_transmit(CommandApdu* commandApdu, ResponseApdu *responseApdu);
-unsigned char piccReader_sendStopCommandToPicc(unsigned char stopMode, unsigned char cardLogicalChannel);
-void piccReader_closePiccReader();
+unsigned char picc_reader_open();
+unsigned char picc_reader_setup_parameters(unsigned char mode, picc_reader_parameters *piccReaderParameters);
+unsigned char picc_reader_detect_picc(unsigned char detect_mode, unsigned char *output_card_type, unsigned char *output_card_serial_number, unsigned char *card_logical_channel, unsigned char *output_card_response_information);
+unsigned char picc_reader_transmit(command_apdu* commandApdu, response_apdu *responseApdu);
+unsigned char picc_reader_send_stop_command_to_picc(unsigned char stop_mode, unsigned char card_logical_channel);
+void picc_reader_close_picc_reader();
 //==================================================================================================
 
 

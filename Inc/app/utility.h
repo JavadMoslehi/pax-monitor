@@ -39,8 +39,8 @@ extern unsigned char Question_Image[];
 extern unsigned char Cancle_Image[];
 extern unsigned char sConnect[];
 
-int showMessageBox(const char* szTitle, const char* szMessage, unsigned char i_byMessageType, IconPosition icon_position, int nDlgType);
-void showMessaegeCaption(char *i_pbyTitle);
-int dmgShowImage(unsigned char* i_pbyImageData, unsigned long i_dwImageWidth, unsigned long i_dwImageHeight, unsigned long i_dwXOffset, unsigned long i_dwYOffset);
+int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, IconPosition icon_position, int n_dlg_type);
+void show_messaege_caption(char *i_pby_title);
+int dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width, unsigned long i_dw_image_height, unsigned long i_dw_x_offset, unsigned long i_dw_y_offset);
 
 #endif

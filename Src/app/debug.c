@@ -289,18 +289,18 @@ void debug_log_noop(unsigned int mod, const char* fmt, ...) {
 	(void)mod; (void)fmt;
 }
 
-void debug_sendToPort(bool debugLevel, const char* thisFile, const char* thisFunction,
-                      long thisLine, const char* title, const char* description, ...) {
+void debug_send_to_port(bool debug_level, const char* thisFile, const char* thisFunction,
+                      long this_line, const char* title, const char* description, ...) {
 #ifndef RELEASE
 	va_list args;
-	if (!debugLevel) {
+	if (!debug_level) {
 		return;
 	}
 	va_start(args, description);
-	debug_log_v(LOG_LVL_DBG, LOG_MOD_APP, thisFile, thisFunction, thisLine, title, description, args);
+	debug_log_v(LOG_LVL_DBG, LOG_MOD_APP, thisFile, thisFunction, this_line, title, description, args);
 	va_end(args);
 #else
-	(void)debugLevel; (void)thisFile; (void)thisFunction;
-	(void)thisLine; (void)title; (void)description;
+	(void)debug_level; (void)thisFile; (void)thisFunction;
+	(void)this_line; (void)title; (void)description;
 #endif
 }

@@ -1,27 +1,27 @@
 #include "hal/device/hal_battery.h"
 #include "pal/pal_system.h"
 
-int powerManagement_setSleepMode(const char*const inputString) {
-	if (!inputString) {
-		return pal_system_sleep((unsigned char*)inputString);
+int power_management_set_sleep_mode(const char*const input_string) {
+	if (!input_string) {
+		return pal_system_sleep((unsigned char*)input_string);
 	}
-	if ((strcmp(inputString, "00") == 0)
+	if ((strcmp(input_string, "00") == 0)
 		||
-		(strcmp(inputString, "01") == 0)
+		(strcmp(input_string, "01") == 0)
 		||
-		(strcmp(inputString, "10") == 0)
+		(strcmp(input_string, "10") == 0)
 		||
-		(strcmp(inputString, "11") == 0)) {
-		return pal_system_sleep((unsigned char*)inputString);
+		(strcmp(input_string, "11") == 0)) {
+		return pal_system_sleep((unsigned char*)input_string);
 	}
 	return -5;
 }
-int battery_getLevel() {
+int battery_get_level() {
 	return pal_system_battery_level();
 }
-unsigned char battery_isReadyForTransaction() {
+unsigned char battery_is_ready_for_transaction() {
 	return (pal_system_battery_level() > 1 ? true : false);
 }
-unsigned char battery_isReadyForPrinter() {
+unsigned char battery_is_ready_for_printer() {
 	return (pal_system_battery_level() > 2 ? true : false);
 }

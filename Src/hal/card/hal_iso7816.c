@@ -3,43 +3,43 @@
 
 
 //============================================================================================================
-CommandApdu* iso7816_createCommandApduCase1(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2) {
-	return commandApdu_createCase1(commandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2);
+command_apdu* iso7816_create_command_apdu_case1(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2) {
+	return command_apdu_create_case1(commandApdu, input_class, input_instruction, input_parameter1, input_parameter2);
 }
-CommandApdu* iso7816_createCommandApduCase2(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputEpilogueDataLength) {
-	return commandApdu_createCase2(commandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2, inputEpilogueDataLength);
+command_apdu* iso7816_create_command_apdu_case2(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_epilogue_data_length) {
+	return command_apdu_create_case2(commandApdu, input_class, input_instruction, input_parameter1, input_parameter2, input_epilogue_data_length);
 }
-CommandApdu* iso7816_createCommandApduCase3(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData) {
-	return commandApdu_createCase3(commandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2, inputDataLength, inputData);
+command_apdu* iso7816_create_command_apdu_case3(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData) {
+	return command_apdu_create_case3(commandApdu, input_class, input_instruction, input_parameter1, input_parameter2, input_data_length, inputData);
 }
-CommandApdu* iso7816_createCommandApduCase4(CommandApdu* commandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData, unsigned short inputEpilogueDataLength) {
-	return commandApdu_createCase4(commandApdu, inputClass, inputInstruction, inputParameter1, inputParameter2, inputDataLength, inputData, inputEpilogueDataLength);
+command_apdu* iso7816_create_command_apdu_case4(command_apdu* commandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData, unsigned short input_epilogue_data_length) {
+	return command_apdu_create_case4(commandApdu, input_class, input_instruction, input_parameter1, input_parameter2, input_data_length, inputData, input_epilogue_data_length);
 }
-void iso7816_resetCommandApdu(CommandApdu* thisResponseApdu) {
-	commandApdu_reset(thisResponseApdu);
+void iso7816_reset_command_apdu(command_apdu* thisResponseApdu) {
+	command_apdu_reset(thisResponseApdu);
 }
-void iso7816_resetResponseApdu(ResponseApdu* thisResponseApdu) {
-	responseApdu_reset(thisResponseApdu);
+void iso7816_reset_response_apdu(response_apdu* thisResponseApdu) {
+	response_apdu_reset(thisResponseApdu);
 }
-void iso7816_parseResponseApdu(ResponseApdu* inputResponseApdu, unsigned short* outputDataLength, unsigned char* outputData, unsigned char* outputSw1, unsigned char* outputSw2) {
-	responseApdu_parse(inputResponseApdu, outputDataLength, outputData, outputSw1, outputSw2);
+void iso7816_parse_response_apdu(response_apdu* inputResponseApdu, unsigned short* outputDataLength, unsigned char* output_data, unsigned char* outputSw1, unsigned char* outputSw2) {
+	response_apdu_parse(inputResponseApdu, outputDataLength, output_data, outputSw1, outputSw2);
 }
-bool iso7816_isOkResponseApdu(ResponseApdu* thisResponseApdu) {
-	return responseApdu_isOk(thisResponseApdu);
+bool iso7816_is_ok_response_apdu(response_apdu* thisResponseApdu) {
+	return response_apdu_is_ok(thisResponseApdu);
 }
-char* iso7816_getDescriptionOfResponseApdu(ResponseApdu* thisResponseApdu, char* outputString) {
-	return responseApdu_getDescriptionOfSw1Sw2(thisResponseApdu, outputString);
+char* iso7816_get_description_of_response_apdu(response_apdu* thisResponseApdu, char* output_string) {
+	return response_apdu_get_description_of_sw1_sw2(thisResponseApdu, output_string);
 }
-void iso7816_debugApdu(CommandApdu *commandApdu, ResponseApdu * responseApdu) {
-	commandApdu_debug(commandApdu);
-	responseApdu_debug(responseApdu);
+void iso7816_debug_apdu(command_apdu *commandApdu, response_apdu * responseApdu) {
+	command_apdu_debug(commandApdu);
+	response_apdu_debug(responseApdu);
 }
-int iso7816_detectIcc(unsigned char slot) {
-	return iccReader_detectIcc(slot);
+int iso7816_detect_icc(unsigned char slot) {
+	return icc_reader_detect_icc(slot);
 }
-unsigned char iso7816_transmitIcc(unsigned char slot, CommandApdu* commandApdu, ResponseApdu *responseApdu) {
-	iso7816_resetResponseApdu(responseApdu);
-	return iccReader_transmit(slot,commandApdu, responseApdu);
+unsigned char iso7816_transmit_icc(unsigned char slot, command_apdu* commandApdu, response_apdu *responseApdu) {
+	iso7816_reset_response_apdu(responseApdu);
+	return icc_reader_transmit(slot,commandApdu, responseApdu);
 }
 
 //============================================================================================================

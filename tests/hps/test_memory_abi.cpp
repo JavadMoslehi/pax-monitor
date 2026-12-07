@@ -21,8 +21,8 @@ extern "C" int hps_memory_abi_test(void)
 {
     unsigned char storage[192], first[4] = {3, 5, 7, 9}, copy[4];
     Sample items[2];
-    HpsPool pool;
-    HpsArena arena;
+    hps_pool_t pool;
+    hps_arena_t arena;
     hps_coordinate_t coordinate = {0u, 0u};
     hps_coordinate_set_x(&coordinate, UINT32_C(4000000000));
     hps_coordinate_set_y(&coordinate, UINT32_C(27));

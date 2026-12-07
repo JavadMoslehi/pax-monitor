@@ -3,7 +3,7 @@
 char m_PrintText[5 * 1024];
 
 
-unsigned char IranKhodroLogo[] = {
+unsigned char iran_khodro_logo[] = {
 	0x63,
 	0x00,0x48,
 	0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x1f,0xff,0xff,0xff,
@@ -3277,7 +3277,7 @@ unsigned char IranKhodroLogo[] = {
 //   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 //   0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,	*/
 //};
-unsigned char ShaparakLogo[] = {
+unsigned char shaparak_logo[] = {
 	   0x3c,
    0x00,0x48,
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -3640,7 +3640,7 @@ unsigned char ShaparakLogo[] = {
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
-unsigned char _Footage_Logo[] = {
+unsigned char _footage_logo[] = {
    0x2c,
    0x00,0x48,
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -4662,7 +4662,7 @@ unsigned char _Footage_Logo[] = {
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,*/
 
 };
-unsigned char _Header_Logo[] = {
+unsigned char _header_logo[] = {
    0x80,
    0x00,0x48,
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -5437,75 +5437,75 @@ unsigned char _Header_Logo[] = {
 unsigned char printer_initialize() {
 	return PrnInit();
 }
-int printer_selectPrinterFont(PrinterFont *SingleCodeFont, PrinterFont *MultiCodeFont) {
+int printer_select_printer_font(printer_font *SingleCodeFont, printer_font *MultiCodeFont) {
 	return PrnSelectFont(SingleCodeFont, MultiCodeFont);
 }
-void printer_setPrintingFont(unsigned char asciiFont, unsigned char extendedFont) {
-	PrnFontSet(asciiFont,extendedFont);
+void printer_set_printing_font(unsigned char ascii_font, unsigned char extended_font) {
+	PrnFontSet(ascii_font,extended_font);
 }
-void printer_feedPrintingPaper(short pixel) {
+void printer_feed_printing_paper(short pixel) {
 	PrnStep(pixel);
 }
-unsigned char printer_printLogo(unsigned char *logo) {
+unsigned char printer_print_logo(unsigned char *logo) {
 	return PrnLogo(logo);
 }
 unsigned char printer_start() {
 	return PrnStart();
 }
-unsigned char printer_getStatus() {
+unsigned char printer_get_status() {
 	return PrnStatus();
 }
-void printer_setLeftBoundaryCharacter(unsigned short indent) {
+void printer_set_left_boundary_character(unsigned short indent) {
 	PrnLeftIndent(indent);
 }
-void printer_setFontWidth(int singleCodingFontWidth, int multiCodingFontWidth) {
-	PrnDoubleWidth(singleCodingFontWidth, multiCodingFontWidth);
+void printer_set_font_width(int single_coding_font_width, int multi_coding_font_width) {
+	PrnDoubleWidth(single_coding_font_width, multi_coding_font_width);
 }
-void printer_setFontHeight(int singleCodingFontHeight, int multiCodingFontHeight) {
-	PrnDoubleHeight(singleCodingFontHeight, multiCodingFontHeight);
+void printer_set_font_height(int single_coding_font_height, int multi_coding_font_height) {
+	PrnDoubleHeight(single_coding_font_height, multi_coding_font_height);
 }
 //=============================================================================================================
 
-unsigned char printer_arabic_printStringOnThisPosition(unsigned char *inputString) {
-	return ArPrnPrint(inputString);
+unsigned char printer_arabic_print_string_on_this_position(unsigned char *input_string) {
+	return ArPrnPrint(input_string);
 }
-unsigned short printer_arabic_setLeftIndent(unsigned short indent) {
+unsigned short printer_arabic_set_left_indent(unsigned short indent) {
 	return ArPrnLeftIndent(indent);
 }
-unsigned short printer_arabic_setRightIndent(unsigned short indent) {
+unsigned short printer_arabic_set_right_indent(unsigned short indent) {
 	return ArPrnRightIndent(indent);
 }
-unsigned short printer_arabic_setLineSpacing(unsigned short indent) {
+unsigned short printer_arabic_set_line_spacing(unsigned short indent) {
 	return ArPrnLineSpacing(indent);
 }
-void printer_arabic_setFontWidth(unsigned char flag) {
+void printer_arabic_set_font_width(unsigned char flag) {
 	ArPrnDoubleWidth(flag);
 }
-void printer_arabic_setFontHeight(unsigned char flag) {
+void printer_arabic_set_font_height(unsigned char flag) {
 	ArPrnDoubleHeight(flag);
 }
-void printer_arabic_optimizeLineFromTopAndBottom(unsigned char flag, unsigned char maxBlank) {
+void printer_arabic_optimize_line_from_top_and_bottom(unsigned char flag, unsigned char maxBlank) {
 	ArPrnLineHeightOptimize(flag, maxBlank);
 }
-void printer_arabic_setReverseModePrinting(unsigned char flag, unsigned char  fillLine) {
+void printer_arabic_set_reverse_mode_printing(unsigned char flag, unsigned char  fillLine) {
 	ArPrnReverse(flag, fillLine);
 }
-void printer_arabic_setAlign(unsigned char align) {
+void printer_arabic_set_align(unsigned char align) {
 	ArPrnAlign(align);
 }
-int printer_arabic_getStringWidthBasedOnCurrentPrinterFont(unsigned char *inputString) {
-	return ArPrnGetStrWidth(inputString);
+int printer_arabic_get_string_width_based_on_current_printer_font(unsigned char *input_string) {
+	return ArPrnGetStrWidth(input_string);
 
 }
 //=============================================================================================================
-void printer_arabicFont_initialize() {
-	printer_arabic_setLeftIndent(0);
-	printer_arabic_setRightIndent(0);
-	printer_arabic_setFontWidth(0);
-	printer_arabic_setFontHeight(0);
-	printer_arabic_setLineSpacing(0);
-	printer_arabic_optimizeLineFromTopAndBottom(0, 0);
-	printer_arabic_setAlign(AR_ALIGN_RIGHT);
+void printer_arabic_font_initialize() {
+	printer_arabic_set_left_indent(0);
+	printer_arabic_set_right_indent(0);
+	printer_arabic_set_font_width(0);
+	printer_arabic_set_font_height(0);
+	printer_arabic_set_line_spacing(0);
+	printer_arabic_optimize_line_from_top_and_bottom(0, 0);
+	printer_arabic_set_align(AR_ALIGN_RIGHT);
 }
 
 
@@ -5516,10 +5516,10 @@ void printer_arabicFont_initialize() {
 
 
 
-int printer_getLengthWidth(void) {
+int printer_get_length_width(void) {
 	return 32;
 }
-void printer_feedPaper(void) {
+void printer_feed_paper(void) {
 	PrnStr("\n");
 	//PrnStr("\n\n\n\n\n\n");
 }
@@ -5529,12 +5529,12 @@ void printer_open(void) {
 }
 void printer_close(void) {
 }
-unsigned char printer_isExsitPaper() {
-	unsigned char printerStatus = printer_getStatus();
-	return ((printerStatus != PRINTER_HAS_NOT_PAPER) && (printerStatus != PRINTER_HAS_PROBLEM));
+unsigned char printer_is_exsit_paper() {
+	unsigned char printer_status = printer_get_status();
+	return ((printer_status != PRINTER_HAS_NOT_PAPER) && (printer_status != PRINTER_HAS_PROBLEM));
 }
 
-void printer_PrintLineRev(char* szText) {
+void printer_print_line_rev(char* sz_text) {
 	switch (deviceModel) {
 	case DEVICE_MODEL_D210_COLOR:
 	case DEVICE_MODEL_S910_COLOR:
@@ -5547,10 +5547,10 @@ void printer_PrintLineRev(char* szText) {
 			//printer_arabic_printStringOnThisPosition((unsigned char*)szText);
 		//}
 		//else {
-			printer_arabic_setAlign(AR_ALIGN_CENTER);
-			printer_arabic_setReverseModePrinting(1, 1);
-			printer_arabic_printStringOnThisPosition((unsigned char *)szText);
-			printer_arabic_setReverseModePrinting(0, 0);
+			printer_arabic_set_align(AR_ALIGN_CENTER);
+			printer_arabic_set_reverse_mode_printing(1, 1);
+			printer_arabic_print_string_on_this_position((unsigned char *)sz_text);
+			printer_arabic_set_reverse_mode_printing(0, 0);
 		//}
 	}
 	break;
@@ -5561,30 +5561,30 @@ void printer_PrintLineRev(char* szText) {
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 	{
-		printer_arabic_setAlign(AR_ALIGN_CENTER);
-		printer_arabic_setReverseModePrinting(1, 1);
-		printer_arabic_printStringOnThisPosition((unsigned char*)szText);
-		printer_arabic_setReverseModePrinting(0, 0);
+		printer_arabic_set_align(AR_ALIGN_CENTER);
+		printer_arabic_set_reverse_mode_printing(1, 1);
+		printer_arabic_print_string_on_this_position((unsigned char*)sz_text);
+		printer_arabic_set_reverse_mode_printing(0, 0);
 	}
 	break;
 	}
 }
-void printer_PrintLine(char* inputText, char align) {
+void printer_print_line(char* input_text, char align) {
 	switch (align) {
 	case 'C':
 	case 'c':
-		printer_arabic_setAlign(AR_ALIGN_CENTER);
+		printer_arabic_set_align(AR_ALIGN_CENTER);
 		break;
 	case 'R':
 	case 'r':
-		printer_arabic_setAlign(AR_ALIGN_RIGHT);
+		printer_arabic_set_align(AR_ALIGN_RIGHT);
 		break;
 	default:
-		printer_arabic_setAlign(AR_ALIGN_LEFT);
+		printer_arabic_set_align(AR_ALIGN_LEFT);
 		break;
 	}
 
-	printer_arabic_printStringOnThisPosition((unsigned char*)inputText);
+	printer_arabic_print_string_on_this_position((unsigned char*)input_text);
 }
 
 unsigned char printer_flush(unsigned char *result) {
@@ -5599,11 +5599,11 @@ unsigned char printer_flush(unsigned char *result) {
 	screen_icon_set(SCREEN_ICON_PRINTER, SCREEN_ICON_DISABLE);
 	return ok;
 }
-void printer_printSpecialServicesLogo(void) {}
-void printer_printShaparakLogo(unsigned char bHeader) {
-	if (bHeader) {
+void printer_print_special_services_logo(void) {}
+void printer_print_shaparak_logo(unsigned char b_header) {
+	if (b_header) {
 #ifdef _CFG_TST
-		printer_PrintLineRev("*Test Version*");
+		printer_print_line_rev("*Test Version*");
 #endif
 
 
@@ -5623,25 +5623,25 @@ void printer_printShaparakLogo(unsigned char bHeader) {
 			PrnStr("\n\n\n");
 			break;
 		}
-		printer_printLogo(ShaparakLogo);
+		printer_print_logo(shaparak_logo);
 	}
 }
-void printer_PrintBarCode(char *szText, char Align) {
+void printer_print_bar_code(char *sz_text, char Align) {
 	int buffer[32];
 	char barcode[40];
-	const char spChars[] = "\xcd!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\xc8\xc9\xca\xcb\xcc\xce\xcf\xd0";
+	const char sp_chars[] = "\xcd!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\xc8\xc9\xca\xcb\xcc\xce\xcf\xd0";
 	int i;
 	int j;
 	int sum = 0;
-	int nLen;
+	int n_len;
 
-	if (!szText) return;
-	nLen = (int)(strlen(szText) / 2u);
-	if (nLen > 30) nLen = 30;
+	if (!sz_text) return;
+	n_len = (int)(strlen(sz_text) / 2u);
+	if (n_len > 30) n_len = 30;
 
-	for (i = 0; i < nLen; i++) {
+	for (i = 0; i < n_len; i++) {
 		char tmp[3] = { 0 };
-		memcpy(tmp, szText + (i * 2), 2);
+		memcpy(tmp, sz_text + (i * 2), 2);
 		buffer[i] = atoi(tmp);
 		sum += (i + 1) * buffer[i];
 	}
@@ -5652,41 +5652,41 @@ void printer_PrintBarCode(char *szText, char Align) {
 	barcode[0] = '\xcd';
 	for (j = 1; j <= i; j++) {
 		int idx = buffer[j - 1];
-		if (idx >= 0 && idx < (int)(sizeof(spChars) - 1u)) {
-			barcode[j] = spChars[idx];
+		if (idx >= 0 && idx < (int)(sizeof(sp_chars) - 1u)) {
+			barcode[j] = sp_chars[idx];
 		}
 	}
 	barcode[i + 1] = '\xce';
 
 	if (Align == 'C' || Align == 'c') {
-		printer_arabic_setAlign(AR_ALIGN_CENTER);
+		printer_arabic_set_align(AR_ALIGN_CENTER);
 	} else if (Align == 'R' || Align == 'r') {
-		printer_arabic_setAlign(AR_ALIGN_RIGHT);
+		printer_arabic_set_align(AR_ALIGN_RIGHT);
 	} else {
-		printer_arabic_setAlign(AR_ALIGN_LEFT);
+		printer_arabic_set_align(AR_ALIGN_LEFT);
 	}
 
 	PrnDoubleHeight(1, 1);
-	printer_setFontWidth(1, 1);
+	printer_set_font_width(1, 1);
 	PrnStr(barcode);
 	printer_start();
 	PrnInit();
 	PrnDoubleHeight(0, 0);
-	printer_setFontWidth(0, 0);
+	printer_set_font_width(0, 0);
 }
 
 static uint8_t prn_if_init(void)                              { return (uint8_t)printer_initialize(); }
 static void    prn_if_open(void)                              { printer_open(); }
 static void    prn_if_close(void)                             { printer_close(); }
-static uint8_t prn_if_status(void)                            { return (uint8_t)printer_getStatus(); }
-static bool    prn_if_has_paper(void)                         { return (printer_isExsitPaper() != 0); }
-static int32_t prn_if_line_width(void)                        { return (int32_t)printer_getLengthWidth(); }
-static void    prn_if_feed_pixels(int16_t px)                 { printer_feedPrintingPaper((short)px); }
-static void    prn_if_feed_line(void)                         { printer_feedPaper(); }
-static void    prn_if_print_line(char *text, char align)      { printer_PrintLine(text, align); }
-static void    prn_if_print_line_rev(char *text)              { printer_PrintLineRev(text); }
-static uint8_t prn_if_print_logo(uint8_t *logo)               { return (uint8_t)printer_printLogo(logo); }
-static void    prn_if_print_barcode(char *text, char align)   { printer_PrintBarCode(text, align); }
+static uint8_t prn_if_status(void)                            { return (uint8_t)printer_get_status(); }
+static bool    prn_if_has_paper(void)                         { return (printer_is_exsit_paper() != 0); }
+static int32_t prn_if_line_width(void)                        { return (int32_t)printer_get_length_width(); }
+static void    prn_if_feed_pixels(int16_t px)                 { printer_feed_printing_paper((short)px); }
+static void    prn_if_feed_line(void)                         { printer_feed_paper(); }
+static void    prn_if_print_line(char *text, char align)      { printer_print_line(text, align); }
+static void    prn_if_print_line_rev(char *text)              { printer_print_line_rev(text); }
+static uint8_t prn_if_print_logo(uint8_t *logo)               { return (uint8_t)printer_print_logo(logo); }
+static void    prn_if_print_barcode(char *text, char align)   { printer_print_bar_code(text, align); }
 static bool    prn_if_flush(uint8_t *out_res)                 { return (printer_flush(out_res) != 0); }
 
 static const printer_ops_t s_printer_ops = {

@@ -36,24 +36,24 @@
 #include "app/version.h"
 #include "hps/memory/hps_mempool.h"
 
-HPS_MEMPOOL_DEFINE(storage_file_pool, FileManagement, 16u)
+HPS_MEMPOOL_DEFINE(storage_file_pool, file_management, 16u)
 HPS_BUFFER_POOL_DEFINE(storage_mem_pool, 2048u, 4u)
 #include <string.h>
 
-FileManagement *fileManagement_createFile(char *fileName) {
-    FileManagement *fileManagement;
+file_management *file_management_create_file(char *fileName) {
+    file_management *fileManagement;
     if (!fileName || fileName[0] == '\0') {
         return NULL;
     }
-    fileManagement = (FileManagement *)storage_file_pool_malloc(sizeof(FileManagement));
+    fileManagement = (file_management *)storage_file_pool_malloc(sizeof(file_management));
     if (!fileManagement) {
         return NULL;
     }
-    memset(fileManagement, 0, sizeof(FileManagement));
+    memset(fileManagement, 0, sizeof(file_management));
     strncpy(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
     fileManagement->fileName[MAX_FILE_LENGTH - 1] = '\0';
-    fileManagement->fileHandle = open(fileName, O_RDWR | O_CREATE);
-    if (fileManagement->fileHandle >= 0) {
+    fileManagement->file_handle = open(fileName, O_RDWR | O_CREATE);
+    if (fileManagement->file_handle >= 0) {
         LOG_DBG(LOG_MOD_FILE, "file %s created successfully", fileManagement->fileName);
         return fileManagement;
     }
@@ -62,20 +62,20 @@ FileManagement *fileManagement_createFile(char *fileName) {
     return NULL;
 }
 
-FileManagement *fileManagement_openFile(char *fileName) {
-    FileManagement *fileManagement;
+file_management *file_management_open_file(char *fileName) {
+    file_management *fileManagement;
     if (!fileName || fileName[0] == '\0') {
         return NULL;
     }
-    fileManagement = (FileManagement *)storage_file_pool_malloc(sizeof(FileManagement));
+    fileManagement = (file_management *)storage_file_pool_malloc(sizeof(file_management));
     if (!fileManagement) {
         return NULL;
     }
-    memset(fileManagement, 0, sizeof(FileManagement));
+    memset(fileManagement, 0, sizeof(file_management));
     strncpy(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
     fileManagement->fileName[MAX_FILE_LENGTH - 1] = '\0';
-    fileManagement->fileHandle = open(fileName, O_RDWR);
-    if (fileManagement->fileHandle >= 0) {
+    fileManagement->file_handle = open(fileName, O_RDWR);
+    if (fileManagement->file_handle >= 0) {
         LOG_DBG(LOG_MOD_FILE, "file %s opened successfully", fileManagement->fileName);
         return fileManagement;
     }
@@ -84,81 +84,81 @@ FileManagement *fileManagement_openFile(char *fileName) {
     return NULL;
 }
 
-void fileManagement_closeFile(FileManagement *thisFileManagement) {
-    char savedName[MAX_FILE_LENGTH] = { 0 };
+void file_management_close_file(file_management *thisFileManagement) {
+    char saved_name[MAX_FILE_LENGTH] = { 0 };
     LOG_MARK(LOG_MOD_FILE);
     if (!thisFileManagement) {
         return;
     }
-    strncpy(savedName, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
-    close(thisFileManagement->fileHandle);
+    strncpy(saved_name, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
+    close(thisFileManagement->file_handle);
     (void)storage_file_pool_free(thisFileManagement);
-    LOG_DBG(LOG_MOD_FILE, "file %s closed successfully", savedName);
+    LOG_DBG(LOG_MOD_FILE, "file %s closed successfully", saved_name);
 }
 
-long fileManagement_getOffset(DirectionOfMoveInFile directionOfMoveInFile, long numberOfBytes) {
+long file_management_get_offset(direction_of_move_in_file directionOfMoveInFile, long number_of_bytes) {
     long offset = 0;
     switch (directionOfMoveInFile) {
     case DIRECTION_OF_MOVE_IN_FILE_BACKWARD:
-        offset = DIRECTION_OF_MOVE_IN_FILE_BACKWARD * numberOfBytes;
+        offset = DIRECTION_OF_MOVE_IN_FILE_BACKWARD * number_of_bytes;
         break;
     case DIRECTION_OF_MOVE_IN_FILE_STOP:
-        offset = DIRECTION_OF_MOVE_IN_FILE_STOP * numberOfBytes;
+        offset = DIRECTION_OF_MOVE_IN_FILE_STOP * number_of_bytes;
         break;
     case DIRECTION_OF_MOVE_IN_FILE_FORWARD:
-        offset = DIRECTION_OF_MOVE_IN_FILE_FORWARD * numberOfBytes;
+        offset = DIRECTION_OF_MOVE_IN_FILE_FORWARD * number_of_bytes;
         break;
     }
     return offset;
 }
 
-void fileManagement_deleteFile(FileManagement *thisFileManagement) {
-    char szFileName[MAX_FILE_LENGTH] = { 0 };
+void file_management_delete_file(file_management *thisFileManagement) {
+    char sz_file_name[MAX_FILE_LENGTH] = { 0 };
     if (!thisFileManagement) {
         return;
     }
-    strncpy(szFileName, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
-    fileManagement_closeFile(thisFileManagement);
-    fileManagement_deleteFileByName(szFileName);
+    strncpy(sz_file_name, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
+    file_management_close_file(thisFileManagement);
+    file_management_delete_file_by_name(sz_file_name);
 }
 
-void fileManagement_deleteFileByName(char *szFileName) {
-    if (!szFileName || szFileName[0] == '\0') {
+void file_management_delete_file_by_name(char *sz_file_name) {
+    if (!sz_file_name || sz_file_name[0] == '\0') {
         return;
     }
-    (void)remove(szFileName);
+    (void)remove(sz_file_name);
 }
 
-int fileManagement_readFromFile(FileManagement *thisFileManagement, void *buffer, int nLength) {
-    if (!thisFileManagement || !buffer || nLength <= 0) {
+int file_management_read_from_file(file_management *thisFileManagement, void *buffer, int n_length) {
+    if (!thisFileManagement || !buffer || n_length <= 0) {
         return -1;
     }
-    return read(thisFileManagement->fileHandle, (unsigned char *)buffer, nLength);
+    return read(thisFileManagement->file_handle, (unsigned char *)buffer, n_length);
 }
 
-int fileManagement_writeInFile(FileManagement *thisFileManagement, void *buffer, int nLength) {
-    if (!thisFileManagement || !buffer || nLength <= 0) {
+int file_management_write_in_file(file_management *thisFileManagement, void *buffer, int n_length) {
+    if (!thisFileManagement || !buffer || n_length <= 0) {
         return -1;
     }
-    return write(thisFileManagement->fileHandle, (unsigned char *)buffer, nLength);
+    return write(thisFileManagement->file_handle, (unsigned char *)buffer, n_length);
 }
 
-long fileManagement_getFileSizeOnBytesByName(char *szFileName) {
-    if (!szFileName || szFileName[0] == '\0') {
+long file_management_get_file_size_on_bytes_by_name(char *sz_file_name) {
+    if (!sz_file_name || sz_file_name[0] == '\0') {
         return -1;
     }
-    return filesize(szFileName);
+    return filesize(sz_file_name);
 }
 
-long fileManagement_getFileSizeOnBytes(FileManagement *thisFileManagement) {
+long file_management_get_file_size_on_bytes(file_management *thisFileManagement) {
     if (!thisFileManagement) {
         return -1;
     }
-    return fileManagement_getFileSizeOnBytesByName(thisFileManagement->fileName);
+    return file_management_get_file_size_on_bytes_by_name(thisFileManagement->fileName);
 }
 
-int fileManagement_seekInFile(FileManagement *thisFileManagement, int offset, FileSeek fromWhere) {
-    unsigned char uSeekW;
+int file_management_seek_in_file(file_management *thisFileManagement, int offset, file_seek fromWhere) {
+    unsigned char u_seek_w;
     int response;
 
     if (!thisFileManagement) {
@@ -166,150 +166,150 @@ int fileManagement_seekInFile(FileManagement *thisFileManagement, int offset, Fi
     }
     switch (fromWhere) {
     case FILE_SEEK_FROM_START:
-        uSeekW = SEEK_SET;
+        u_seek_w = SEEK_SET;
         break;
     case FILE_SEEK_FROM_END:
-        uSeekW = SEEK_END;
+        u_seek_w = SEEK_END;
         break;
     default:
-        uSeekW = SEEK_CUR;
+        u_seek_w = SEEK_CUR;
         break;
     }
 
-    response = seek(thisFileManagement->fileHandle, offset, uSeekW);
+    response = seek(thisFileManagement->file_handle, offset, u_seek_w);
     return (response == 0);
 }
 
-int file_GetFileSize(FileManagement *thisFileManagement) {
-    return (int)fileManagement_getFileSizeOnBytes(thisFileManagement);
+int file_get_file_size(file_management *thisFileManagement) {
+    return (int)file_management_get_file_size_on_bytes(thisFileManagement);
 }
 
-int fileManagement_getFileSizeByName(char *szFileName) {
-    return (int)fileManagement_getFileSizeOnBytesByName(szFileName);
+int file_management_get_file_size_by_name(char *sz_file_name) {
+    return (int)file_management_get_file_size_on_bytes_by_name(sz_file_name);
 }
 
-unsigned long fileManagement_getFileSize(char *i_lpszFileName) {
-    long lSize = fileManagement_getFileSizeOnBytesByName(i_lpszFileName);
-    if (lSize <= 0) {
+unsigned long file_management_get_file_size(char *i_lpsz_file_name) {
+    long l_size = file_management_get_file_size_on_bytes_by_name(i_lpsz_file_name);
+    if (l_size <= 0) {
         return 0ul;
     }
-    return (unsigned long)lSize;
+    return (unsigned long)l_size;
 }
 
-void *fileManagement_allocateMemory(unsigned long i_dwMemorySize) {
-    return storage_mem_pool_malloc((size_t)i_dwMemorySize);
+void *file_management_allocate_memory(unsigned long i_dw_memory_size) {
+    return storage_mem_pool_malloc((size_t)i_dw_memory_size);
 }
 
-void fileManagement_freeMemory(void *i_pvAllocatedMemory) {
-    (void)storage_mem_pool_free_ptr(i_pvAllocatedMemory);
+void file_management_free_memory(void *i_pv_allocated_memory) {
+    (void)storage_mem_pool_free_ptr(i_pv_allocated_memory);
 }
 
-int fileManagement_mulCreateFileName(char *i_lpszFileName) {
-    (void)i_lpszFileName;
+int file_management_mul_create_file_name(char *i_lpsz_file_name) {
+    (void)i_lpsz_file_name;
     return 0;
 }
 
-int fileManagement_renameFileIndex(char *i_lpszOldFileName, char *i_lpszNewFileName) {
-    char cOldFileName[24] = { 0 };
-    char cNewFileName[24] = { 0 };
-    if (!i_lpszOldFileName || !i_lpszNewFileName) {
+int file_management_rename_file_index(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name) {
+    char c_old_file_name[24] = { 0 };
+    char c_new_file_name[24] = { 0 };
+    if (!i_lpsz_old_file_name || !i_lpsz_new_file_name) {
         return -1;
     }
-    strncpy(cOldFileName, i_lpszOldFileName, sizeof(cOldFileName) - 1u);
-    strncpy(cNewFileName, i_lpszNewFileName, sizeof(cNewFileName) - 1u);
-    fileManagement_mulCreateFileName(cOldFileName);
-    fileManagement_mulCreateFileName(cNewFileName);
-    return fileManagement_renameFile(cOldFileName, cNewFileName);
+    strncpy(c_old_file_name, i_lpsz_old_file_name, sizeof(c_old_file_name) - 1u);
+    strncpy(c_new_file_name, i_lpsz_new_file_name, sizeof(c_new_file_name) - 1u);
+    file_management_mul_create_file_name(c_old_file_name);
+    file_management_mul_create_file_name(c_new_file_name);
+    return file_management_rename_file(c_old_file_name, c_new_file_name);
 }
 
-int fileManagement_renameFile(char *i_lpszOldFileName, char *i_lpszNewFileName) {
-    FileManagement *pFile;
-    FileManagement *pTempFile;
-    unsigned char *pFileData;
-    unsigned long dwFileLen = fileManagement_getFileSize(i_lpszOldFileName);
+int file_management_rename_file(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name) {
+    file_management *pFile;
+    file_management *pTempFile;
+    unsigned char *p_file_data;
+    unsigned long dw_file_len = file_management_get_file_size(i_lpsz_old_file_name);
     unsigned long i = 0ul;
 
-    if (!dwFileLen || !i_lpszNewFileName) {
+    if (!dw_file_len || !i_lpsz_new_file_name) {
         return -1;
     }
 
-    pFileData = (unsigned char *)fileManagement_allocateMemory(dwFileLen);
-    if (!pFileData) {
+    p_file_data = (unsigned char *)file_management_allocate_memory(dw_file_len);
+    if (!p_file_data) {
         return -1;
     }
 
-    pTempFile = fileManagement_createFile(i_lpszNewFileName);
+    pTempFile = file_management_create_file(i_lpsz_new_file_name);
     if (!pTempFile) {
-        fileManagement_freeMemory(pFileData);
+        file_management_free_memory(p_file_data);
         return -1;
     }
 
-    pFile = fileManagement_openFile(i_lpszOldFileName);
+    pFile = file_management_open_file(i_lpsz_old_file_name);
     if (!pFile) {
-        fileManagement_closeFile(pTempFile);
-        fileManagement_freeMemory(pFileData);
+        file_management_close_file(pTempFile);
+        file_management_free_memory(p_file_data);
         return -1;
     }
 
-    while (i < dwFileLen) {
-        unsigned short chunk = (unsigned short)((dwFileLen - i > 512ul) ? 512ul : (dwFileLen - i));
-        fileManagement_seekInFile(pFile, (int)i, FILE_SEEK_FROM_START);
-        fileManagement_readFromFile(pFile, pFileData, chunk);
-        fileManagement_writeInFile(pTempFile, pFileData, chunk);
+    while (i < dw_file_len) {
+        unsigned short chunk = (unsigned short)((dw_file_len - i > 512ul) ? 512ul : (dw_file_len - i));
+        file_management_seek_in_file(pFile, (int)i, FILE_SEEK_FROM_START);
+        file_management_read_from_file(pFile, p_file_data, chunk);
+        file_management_write_in_file(pTempFile, p_file_data, chunk);
         i += chunk;
     }
 
-    fileManagement_freeMemory(pFileData);
-    fileManagement_closeFile(pFile);
-    fileManagement_closeFile(pTempFile);
-    fileManagement_deleteFileByName(i_lpszOldFileName);
+    file_management_free_memory(p_file_data);
+    file_management_close_file(pFile);
+    file_management_close_file(pTempFile);
+    file_management_delete_file_by_name(i_lpsz_old_file_name);
     return 0;
 }
 
-bool fileManagement_isExistFile(char *fileName) {
-    FileManagement *fileManagement = fileManagement_openFile(fileName);
+bool file_management_is_exist_file(char *fileName) {
+    file_management *fileManagement = file_management_open_file(fileName);
     if (!fileManagement) {
         return false;
     }
-    fileManagement_closeFile(fileManagement);
+    file_management_close_file(fileManagement);
     return true;
 }
 
-bool fileManagement_saveTransactionObjectWithoutPassword(FileManagement *fileManagement, Transaction *inputTransaction) {
+bool file_management_save_transaction_object_without_password(file_management *fileManagement, Transaction *inputTransaction) {
     int written;
     Transaction transaction;
-    char szPin[16 + 1] = { 0 };
+    char sz_pin[16 + 1] = { 0 };
 
     if (!fileManagement || !inputTransaction) {
         return false;
     }
     LOG_MARK(LOG_MOD_FILE);
-    strncpy(szPin, inputTransaction->encryptedPin1, sizeof(szPin) - 1u);
-    memset(inputTransaction->encryptedPin1, 0, sizeof(inputTransaction->encryptedPin1));
-    strcpy(inputTransaction->encryptedPin1, "xxxxxxxxxxxxxxxx");
+    strncpy(sz_pin, inputTransaction->encrypted_pin1, sizeof(sz_pin) - 1u);
+    memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
+    strcpy(inputTransaction->encrypted_pin1, "xxxxxxxxxxxxxxxx");
     memcpy(&transaction, inputTransaction, sizeof(Transaction));
 
-    written = write(fileManagement->fileHandle, (unsigned char *)&transaction, sizeof(transaction));
+    written = write(fileManagement->file_handle, (unsigned char *)&transaction, sizeof(transaction));
     LOG_DBG(LOG_MOD_FILE, "transaction wrote successfully in %s (bytes=%d)", fileManagement->fileName, written);
 
-    memset(inputTransaction->encryptedPin1, 0, sizeof(inputTransaction->encryptedPin1));
-    strncpy(inputTransaction->encryptedPin1, szPin, sizeof(inputTransaction->encryptedPin1) - 1u);
+    memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
+    strncpy(inputTransaction->encrypted_pin1, sz_pin, sizeof(inputTransaction->encrypted_pin1) - 1u);
     return (written > 0);
 }
 
 /* ==========================================================================
  * Generic storage_i vtable adapter
  * ========================================================================== */
-static FileManagement *st_if_create(const char *fn)                         { return fileManagement_createFile((char *)fn); }
-static FileManagement *st_if_open(const char *fn)                           { return fileManagement_openFile((char *)fn); }
-static void            st_if_close(FileManagement *h)                       { fileManagement_closeFile(h); }
-static void            st_if_remove(const char *fn)                         { fileManagement_deleteFileByName((char *)fn); }
-static bool            st_if_exists(const char *fn)                         { return fileManagement_isExistFile((char *)fn); }
-static int32_t         st_if_read(FileManagement *h, void *b, int32_t n)    { return (int32_t)fileManagement_readFromFile(h, b, (int)n); }
-static int32_t         st_if_write(FileManagement *h, const void *b, int32_t n) { return (int32_t)fileManagement_writeInFile(h, (void *)b, (int)n); }
-static bool            st_if_seek(FileManagement *h, int32_t off, FileSeek o) { return (fileManagement_seekInFile(h, (int)off, o) != 0); }
-static int32_t         st_if_size_of(const char *fn)                        { return (int32_t)fileManagement_getFileSizeOnBytesByName((char *)fn); }
-static int32_t         st_if_rename(const char *o, const char *n)           { return (int32_t)fileManagement_renameFile((char *)o, (char *)n); }
+static file_management *st_if_create(const char *fn)                         { return file_management_create_file((char *)fn); }
+static file_management *st_if_open(const char *fn)                           { return file_management_open_file((char *)fn); }
+static void            st_if_close(file_management *h)                       { file_management_close_file(h); }
+static void            st_if_remove(const char *fn)                         { file_management_delete_file_by_name((char *)fn); }
+static bool            st_if_exists(const char *fn)                         { return file_management_is_exist_file((char *)fn); }
+static int32_t         st_if_read(file_management *h, void *b, int32_t n)    { return (int32_t)file_management_read_from_file(h, b, (int)n); }
+static int32_t         st_if_write(file_management *h, const void *b, int32_t n) { return (int32_t)file_management_write_in_file(h, (void *)b, (int)n); }
+static bool            st_if_seek(file_management *h, int32_t off, file_seek o) { return (file_management_seek_in_file(h, (int)off, o) != 0); }
+static int32_t         st_if_size_of(const char *fn)                        { return (int32_t)file_management_get_file_size_on_bytes_by_name((char *)fn); }
+static int32_t         st_if_rename(const char *o, const char *n)           { return (int32_t)file_management_rename_file((char *)o, (char *)n); }
 
 static const storage_ops_t s_storage_ops = {
     st_if_create,

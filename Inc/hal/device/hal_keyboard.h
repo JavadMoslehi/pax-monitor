@@ -39,13 +39,13 @@
 
 #define NONE_KEY				250
 #define GLOBAL_KEY				220
-char keyboard_waitForPressingKey();
-int keyboard_isPressedCancleKey();
-char keyboard_getKey();
-void keyboard_clearBuffer();
-char keyboard_getKeyWithTimer(Timer *timer);
-bool keyboard_getConfirmWithTimer(Timer *timer);
-void keyboard_setKeyBeepStatus(unsigned char keyBeepStatus);
+char keyboard_wait_for_pressing_key();
+int keyboard_is_pressed_cancle_key();
+char keyboard_get_key();
+void keyboard_clear_buffer();
+char keyboard_get_key_with_timer(Timer *timer);
+bool keyboard_get_confirm_with_timer(Timer *timer);
+void keyboard_set_key_beep_status(unsigned char key_beep_status);
 
 
 #endif

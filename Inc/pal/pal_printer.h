@@ -59,7 +59,7 @@ typedef enum {
     PRINT_TYPE_HEADER  = 1,
     PRINT_TYPE_REMNENT = 2,
     PRINT_TYPE_FULL    = 3
-} PrintType;
+} print_type;
 
 #define PRINTER_IS_Success                       0x00
 #define PRINTER_IS_BUSY                          0x01
@@ -72,7 +72,7 @@ typedef enum {
 #define PRINTER_HAS_NOT_FONT                     0xFC
 #define PRINTER_PACKAGE_IS_TOO_LONG              0xFE
 
-typedef ST_FONT PrinterFont;
+typedef ST_FONT printer_font;
 extern char m_PrintText[5 * 1024];
 
 typedef struct printer_ops_s {
@@ -94,39 +94,39 @@ typedef struct printer_ops_s {
 const printer_ops_t *printer_ops_get(void);
 
 unsigned char  printer_initialize(void);
-int            printer_selectPrinterFont(PrinterFont *SingleCodeFont, PrinterFont *MultiCodeFont);
-void           printer_setPrintingFont(unsigned char asciiFont, unsigned char extendedFont);
-void           printer_feedPrintingPaper(short pixel);
-unsigned char  printer_printLogo(unsigned char *logo);
+int            printer_select_printer_font(printer_font *SingleCodeFont, printer_font *MultiCodeFont);
+void           printer_set_printing_font(unsigned char ascii_font, unsigned char extended_font);
+void           printer_feed_printing_paper(short pixel);
+unsigned char  printer_print_logo(unsigned char *logo);
 unsigned char  printer_start(void);
-unsigned char  printer_getStatus(void);
-void           printer_setLeftBoundaryCharacter(unsigned short indent);
-void           printer_setFontWidth(int singleCodingFontWidth, int multiCodingFontWidth);
-void           printer_setFontHeight(int singleCodingFontHeight, int multiCodingFontHeight);
+unsigned char  printer_get_status(void);
+void           printer_set_left_boundary_character(unsigned short indent);
+void           printer_set_font_width(int single_coding_font_width, int multi_coding_font_width);
+void           printer_set_font_height(int single_coding_font_height, int multi_coding_font_height);
 
-unsigned char  printer_arabic_printStringOnThisPosition(unsigned char *inputString);
-unsigned short printer_arabic_setLeftIndent(unsigned short indent);
-unsigned short printer_arabic_setRightIndent(unsigned short indent);
-unsigned short printer_arabic_setLineSpacing(unsigned short indent);
-void           printer_arabic_setFontWidth(unsigned char flag);
-void           printer_arabic_setFontHeight(unsigned char flag);
-void           printer_arabic_optimizeLineFromTopAndBottom(unsigned char flag, unsigned char maxBlank);
-void           printer_arabic_setReverseModePrinting(unsigned char flag, unsigned char fillLine);
-void           printer_arabic_setAlign(unsigned char align);
-int            printer_arabic_getStringWidthBasedOnCurrentPrinterFont(unsigned char *inputString);
-void           printer_arabicFont_initialize(void);
+unsigned char  printer_arabic_print_string_on_this_position(unsigned char *input_string);
+unsigned short printer_arabic_set_left_indent(unsigned short indent);
+unsigned short printer_arabic_set_right_indent(unsigned short indent);
+unsigned short printer_arabic_set_line_spacing(unsigned short indent);
+void           printer_arabic_set_font_width(unsigned char flag);
+void           printer_arabic_set_font_height(unsigned char flag);
+void           printer_arabic_optimize_line_from_top_and_bottom(unsigned char flag, unsigned char maxBlank);
+void           printer_arabic_set_reverse_mode_printing(unsigned char flag, unsigned char fillLine);
+void           printer_arabic_set_align(unsigned char align);
+int            printer_arabic_get_string_width_based_on_current_printer_font(unsigned char *input_string);
+void           printer_arabic_font_initialize(void);
 
-int            printer_getLengthWidth(void);
-void           printer_feedPaper(void);
+int            printer_get_length_width(void);
+void           printer_feed_paper(void);
 void           printer_open(void);
 void           printer_close(void);
-unsigned char  printer_isExsitPaper(void);
-void           printer_PrintLineRev(char *szText);
-void           printer_PrintLine(char *inputText, char Align);
+unsigned char  printer_is_exsit_paper(void);
+void           printer_print_line_rev(char *sz_text);
+void           printer_print_line(char *input_text, char Align);
 unsigned char  printer_flush(unsigned char *result);
-void           printer_printSpecialServicesLogo(void);
-void           printer_printShaparakLogo(unsigned char bHeader);
-void           printer_PrintBarCode(char *szText, char Align);
+void           printer_print_special_services_logo(void);
+void           printer_print_shaparak_logo(unsigned char b_header);
+void           printer_print_bar_code(char *sz_text, char Align);
 
 #ifdef __cplusplus
 }

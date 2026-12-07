@@ -67,14 +67,14 @@ bool hps_buffer_is_number(const char *buf, const size_t len) ;
 
 /* Legacy string & byte-buffer utilities */
 int string_length(unsigned char* thisString);
-bool string_isEmpty(const char* const thisString);
-bool string_hasContent(const char* const thisString);
-bool string_isDecimal(const char* const thisString);
-int string_getEmptySpace(unsigned char* thisString, int thisStringTotalLength);
-unsigned char* string_copy(unsigned char* thisString, int thisStringTotalLength, unsigned char* inputString);
-char* string_concatenate(unsigned char* thisString, int thisStringTotalLength, unsigned char* inputString);
-char* string_subStringFromIndex(char* outputString, const char* inputString, int startIndex);
-char* string_substringFromIndexToLength(char* outputString, const char* inputString, int startIndex, int length);
+bool string_is_empty(const char* const thisString);
+bool string_has_content(const char* const thisString);
+bool string_is_decimal(const char* const thisString);
+int string_get_empty_space(unsigned char* thisString, int this_string_total_length);
+unsigned char* string_copy(unsigned char* thisString, int this_string_total_length, unsigned char* input_string);
+char* string_concatenate(unsigned char* thisString, int this_string_total_length, unsigned char* input_string);
+char* string_sub_string_from_index(char* output_string, const char* input_string, int start_index);
+char* string_substring_from_index_to_length(char* output_string, const char* input_string, int start_index, int length);
 /* Preserve the legacy unsigned-long-long ABI in compilers that supply it. */
 #if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L) || \
     (defined(__cplusplus) && __cplusplus >= 201103L)
@@ -94,33 +94,33 @@ typedef unsigned __int64 hps_cstr_ull_t;
 typedef uint64_t hps_cstr_ull_t;
 #endif
 
-hps_cstr_ull_t string_convertStringAsDecimalBaseToUnsignedLongLong(char* thisString);
-void string_convertAsciiStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, char* inputAsciiString);
-int string_convertHexStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, unsigned char* inputHexString);
-int unsignedCharArray_convertToCharacterString(unsigned char* outputCharString, unsigned char inputArray[], int inputArrayLength);
-int string_convertHexStringToAsciiString(char* outputAsciiString, int outputAsciiStringTotalLength, char* inputHexString);
-int unsignedCharArray_convertToHexString(unsigned char* outputHexString, unsigned char inputArray[], int inputArrayLength);
-void unsignedCharArray_delete(unsigned char* thisArray);
-unsigned char* unsignedCharArray_new(int length);
-void unsignedCharArray_reset(unsigned char thisArray[], int thisArrayLength);
-void unsignedCharArray_setUnsignedIntAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned int input);
-void unsignedCharArray_setUnsignedLongLongAtIndex(unsigned char thisArray[], int thisArrayLength, int index, hps_cstr_ull_t input);
-void unsignedCharArray_setUnsignedShortAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned short input);
-char unsignedChar_convertToHexString(unsigned char* outputHexString, unsigned char inputCharacter);
-char unsignedInt_convertToHexString(unsigned char* outputHexString, unsigned int inputInteger);
-int unsignedLongLong_getNumberOfByteOfValue(hps_cstr_ull_t input);
-char unsignedShort_convertToHexString(unsigned char* outputHexString, unsigned short inputShort);
-unsigned int unsignedShort_getNumberOfDigitsOfValue(unsigned short input);
+hps_cstr_ull_t string_convert_string_as_decimal_base_to_unsigned_long_long(char* thisString);
+void string_convert_ascii_string_to_unsigned_char_array(unsigned char output_array[], int* output_array_length, char* inputAsciiString);
+int string_convert_hex_string_to_unsigned_char_array(unsigned char output_array[], int* output_array_length, unsigned char* inputHexString);
+int unsigned_char_array_convert_to_character_string(unsigned char* outputCharString, unsigned char input_array[], int input_array_length);
+int string_convert_hex_string_to_ascii_string(char* outputAsciiString, int output_ascii_string_total_length, char* inputHexString);
+int unsigned_char_array_convert_to_hex_string(unsigned char* outputHexString, unsigned char input_array[], int input_array_length);
+void unsigned_char_array_delete(unsigned char* this_array);
+unsigned char* unsigned_char_array_new(int length);
+void unsigned_char_array_reset(unsigned char this_array[], int this_array_length);
+void unsigned_char_array_set_unsigned_int_at_index(unsigned char this_array[], int this_array_length, int index, unsigned int input);
+void unsigned_char_array_set_unsigned_long_long_at_index(unsigned char this_array[], int this_array_length, int index, hps_cstr_ull_t input);
+void unsigned_char_array_set_unsigned_short_at_index(unsigned char this_array[], int this_array_length, int index, unsigned short input);
+char unsigned_char_convert_to_hex_string(unsigned char* outputHexString, unsigned char input_character);
+char unsigned_int_convert_to_hex_string(unsigned char* outputHexString, unsigned int input_integer);
+int unsigned_long_long_get_number_of_byte_of_value(hps_cstr_ull_t input);
+char unsigned_short_convert_to_hex_string(unsigned char* outputHexString, unsigned short input_short);
+unsigned int unsigned_short_get_number_of_digits_of_value(unsigned short input);
 
 
 /* Additional string utilities */
-char* common_SubString(char *destinationString, const char *sourceString, int begginingIndex, int length);
-void common_PadLeft(char* szData, int nLength, char cPad);
-void common_trimLeft(char* szText, char trimchar);
+char* common_sub_string(char *destination_string, const char *source_string, int beggining_index, int length);
+void common_pad_left(char* sz_data, int n_length, char c_pad);
+void common_trim_left(char* sz_text, char trimchar);
 long int common_atol(char* sz);
-void _StrRev(char *_InStr, char *_OutStr);
-void strTrimSpace(char* io_lpszText);
-int utility_parseStringByCharacter(char* string, char* splitString, char* output[]);
+void _str_rev(char *_in_str, char *_out_str);
+void str_trim_space(char* io_lpszText);
+int utility_parse_string_by_character(char* string, char* splitString, char* output[]);
 
 #ifdef __cplusplus
 }

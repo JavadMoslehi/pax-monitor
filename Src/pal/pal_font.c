@@ -215,7 +215,7 @@ void font_deinit(void) {
 
 void font_toggle_display_density(void) {
     terminalConfig.reserved[11] = terminalConfig.reserved[11] ? 0x00 : 0x01;
-    terminalConfig_saveFile();
+    terminal_config_save_file();
 
     switch (deviceModel) {
     case DEVICE_MODEL_D210_COLOR:

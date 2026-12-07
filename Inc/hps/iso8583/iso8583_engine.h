@@ -1,7 +1,7 @@
 #ifndef ISO8583_ENGINE_H
 #define ISO8583_ENGINE_H
 
-#include "iso8583/iso8583_types.h"
+#include "hps/iso8583/iso8583_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,15 +40,6 @@ typedef struct {
     iso_pad_t      pad_mode;
 } iso_field_def_t;
 
-#define ISO_DEF(num, maxl, ltype, lfmt, vfmt, pad) \
-    { \
-        .number   = (iso_u16_t)(num), \
-        .max_len  = (iso_u16_t)(maxl), \
-        .len_type = (ltype), \
-        .len_fmt  = (lfmt), \
-        .val_fmt  = (vfmt), \
-        .pad_mode = (pad) \
-    }
 
 typedef struct {
     iso_u8_t  digits[4];

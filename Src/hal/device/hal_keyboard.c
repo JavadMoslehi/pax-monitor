@@ -38,53 +38,53 @@
 
 
 
-char keyboard_waitForPressingKey(void) {
-	unsigned char pressedKey = pal_keyboard_get_key();
-	if (pressedKey) {
-		return pressedKey;
+char keyboard_wait_for_pressing_key(void) {
+	unsigned char pressed_key = pal_keyboard_get_key();
+	if (pressed_key) {
+		return pressed_key;
 	} else {
 		return '\0';
 	}
 }
-char keyboard_getKey(void) {
+char keyboard_get_key(void) {
 	if (pal_keyboard_hit() == 0x00) {
-		return keyboard_waitForPressingKey();
+		return keyboard_wait_for_pressing_key();
 	}
 	return '\0';
 }
 //int kb_CancelPressed(void) {
-int keyboard_isPressedCancleKey(void) {
-	return (keyboard_getKey() == KBD_CANCEL);
+int keyboard_is_pressed_cancle_key(void) {
+	return (keyboard_get_key() == KBD_CANCEL);
 }
 
 
 
-void keyboard_clearBuffer(void) {
+void keyboard_clear_buffer(void) {
 	pal_keyboard_flush();
 }
 
 
 
-char keyboard_getKeyWithTimer(Timer *timer) {
-	char keyPressedByUser = '\0';
+char keyboard_get_key_with_timer(Timer *timer) {
+	char key_pressed_by_user = '\0';
 	timer_start(timer);
-	while (!timer_isTimedOut(timer)) {
-		switch (keyPressedByUser = keyboard_getKey()) {
+	while (!timer_is_timed_out(timer)) {
+		switch (key_pressed_by_user = keyboard_get_key()) {
 		case '\0':
 			break;
 		default:
-			return keyPressedByUser;
+			return key_pressed_by_user;
 		}
 		
-		timer_createDelay(100);
+		timer_create_delay(100);
 	}
-	return keyPressedByUser;
+	return key_pressed_by_user;
 }
 
-bool keyboard_getConfirmWithTimer(Timer *timer) {
+bool keyboard_get_confirm_with_timer(Timer *timer) {
 	timer_start(timer);
-	while (!timer_isTimedOut(timer)) {
-		switch (keyboard_getKey()) {
+	while (!timer_is_timed_out(timer)) {
+		switch (keyboard_get_key()) {
 		case KEYENTER:
 			return true;
 		case KEYCANCEL:
@@ -92,14 +92,14 @@ bool keyboard_getConfirmWithTimer(Timer *timer) {
 		default:
 			break;
 		}
-		timer_createDelay(100);
+		timer_create_delay(100);
 	}
 	return false;
 }
 
 
-void keyboard_setKeyBeepStatus(unsigned char keyBeepStatus) {
-	pal_keyboard_set_mute(keyBeepStatus);
+void keyboard_set_key_beep_status(unsigned char key_beep_status) {
+	pal_keyboard_set_mute(key_beep_status);
 }
 
 

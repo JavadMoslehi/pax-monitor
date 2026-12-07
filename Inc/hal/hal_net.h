@@ -21,7 +21,7 @@ typedef enum {
 typedef enum {
     NET_PROTO_TCP = HPS_NET_PROTO_TCP,
     NET_PROTO_SSL = HPS_NET_PROTO_TLS
-} NetTransportProto;
+} net_transport_proto;
 
 typedef hps_net_handle_t net_socket_t;
 
@@ -40,13 +40,13 @@ typedef struct network_ops_s {
 
     int32_t (*connect_tcp)(const char *ip, uint16_t port, bool bind_lan);
     int32_t (*connect_ssl)(const char *ip, uint16_t port, bool init_ssl);
-    int32_t (*connect_endpoint)(const char *ip, uint16_t port, NetTransportProto proto,
+    int32_t (*connect_endpoint)(const char *ip, uint16_t port, net_transport_proto proto,
                                 bool bind_lan, bool init_ssl);
 
-    int32_t (*send_raw)(net_socket_t sock, NetTransportProto proto, const uint8_t *data, int32_t len);
-    int32_t (*recv_raw)(net_socket_t sock, NetTransportProto proto, uint8_t *buf, int32_t max_buf);
-    int32_t (*send_framed)(net_socket_t sock, NetTransportProto proto, const uint8_t *payload, int32_t len);
-    int32_t (*recv_framed)(net_socket_t sock, NetTransportProto proto, uint8_t *buf, int32_t max_buf);
+    int32_t (*send_raw)(net_socket_t sock, net_transport_proto proto, const uint8_t *data, int32_t len);
+    int32_t (*recv_raw)(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf);
+    int32_t (*send_framed)(net_socket_t sock, net_transport_proto proto, const uint8_t *payload, int32_t len);
+    int32_t (*recv_framed)(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf);
 } network_ops_t;
 
 const network_ops_t *network_ops_get(void);
@@ -54,7 +54,7 @@ const network_ops_t *network_ops_get(void);
 typedef struct net_endpoint_s {
     const char       *ip;
     uint16_t          port;
-    NetTransportProto proto;
+    net_transport_proto proto;
     bool              bind_lan_if;
     bool              init_ssl;
 } net_endpoint_t;
@@ -63,35 +63,35 @@ typedef struct net_endpoint_s {
     { (ipcstr_), (portval_), (proto_), (bind_lan_if_), (init_ssl_) }
 
 int  mdm_dial(void);
-int  mdm_send(unsigned char *pData, int len);
-int  mdm_recv(unsigned char *buffer, unsigned short *pBuffLen);
+int  mdm_send(unsigned char *p_data, int len);
+int  mdm_recv(unsigned char *buffer, unsigned short *p_buff_len);
 void mdm_hangup(void);
 
 int  net_init(void);
-int  net_Refresh(void);
-int  net_preconnect(bool bChangeConnection);
+int  net_refresh(void);
+int  net_preconnect(bool b_change_connection);
 int  net_connect(void);
 int  net_send(Transaction *transaction);
-int  net_send_inBackground(Transaction *pti);
+int  net_send_in_background(Transaction *pti);
 void net_disconnect(void);
 void net_cleanup(void);
-void net_postDisconnect(void);
-void net_postDisconnect_new(void);
+void net_post_disconnect(void);
+void net_post_disconnect_new(void);
 
-int  net_LanCheck(void);
+int  net_lan_check(void);
 
 
-int  net_connectTcp(const char *ip, unsigned short port, bool bindLanIf);
-int  net_connectSsl(const char *ip, unsigned short port, bool initSsl);
-int  net_connectEndpoint(const char *ip, unsigned short port, NetTransportProto proto,
+int  net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf);
+int  net_connect_ssl(const char *ip, unsigned short port, bool initSsl);
+int  net_connect_endpoint(const char *ip, unsigned short port, net_transport_proto proto,
                          bool bindLanIf, bool initSsl);
 int  net_connect_to_endpoint(const net_endpoint_t *endpnt);
-int  net_sendRaw(int sock, NetTransportProto proto, const unsigned char *data, int len);
-int  net_recvRaw(int sock, NetTransportProto proto, unsigned char *buf, int maxBuf);
-int  net_sendFramed(int sock, NetTransportProto proto, const unsigned char *payload, int payloadLen);
-int  net_recvFramed(int sock, NetTransportProto proto, unsigned char *buf, int maxBuf);
+int  net_send_raw(int sock, net_transport_proto proto, const unsigned char *data, int len);
+int  net_recv_raw(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf);
+int  net_send_framed(int sock, net_transport_proto proto, const unsigned char *payload, int payloadLen);
+int  net_recv_framed(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf);
 int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
-int  net_recvFramedTcp(int sock, unsigned char *buf, int maxBuf);
+int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 
 extern int _netSock;
 extern int _netConnect2Management;

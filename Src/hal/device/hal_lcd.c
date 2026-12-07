@@ -37,48 +37,48 @@
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
 //=============================================================================================================
-unsigned char screen_arabicFont_displayStringAtCoordinate(unsigned char *inputString, unsigned short xCoordinate, unsigned short yCoordinate) {
-	return ArScrPrintAtXY(xCoordinate, yCoordinate, inputString);
+unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate) {
+	return ArScrPrintAtXY(x_coordinate, y_coordinate, input_string);
 }
-unsigned char screen_arabicFont_displayStringAtCurrentCoordinate(unsigned char *inputString) {
-	return ArScrPrint(inputString);
+unsigned char screen_arabic_font_display_string_at_current_coordinate(unsigned char *input_string) {
+	return ArScrPrint(input_string);
 }
-unsigned char screen_arabicFont_displayStringAtXCoordinate(unsigned char *inputString, unsigned short xCoordinate) {
-	return ArScrPrintAtX(xCoordinate, inputString);
+unsigned char screen_arabic_font_display_string_at_x_coordinate(unsigned char *input_string, unsigned short x_coordinate) {
+	return ArScrPrintAtX(x_coordinate, input_string);
 }
-unsigned char screen_arabicFont_displayStringAtYCoordinate(unsigned char *inputString, unsigned short yCoordinate) {
-	return ArScrPrintAtY(yCoordinate, inputString);
+unsigned char screen_arabic_font_display_string_at_y_coordinate(unsigned char *input_string, unsigned short y_coordinate) {
+	return ArScrPrintAtY(y_coordinate, input_string);
 }
-unsigned short screen_arabicFont_setLeftIndent(unsigned short indent) {
+unsigned short screen_arabic_font_set_left_indent(unsigned short indent) {
 	return ArScrLeftIndent(indent);
 }
-unsigned short screen_arabicFont_setRightIndent(unsigned short indent) {
+unsigned short screen_arabic_font_set_right_indent(unsigned short indent) {
 	return ArScrRightIndent(indent);
 }
-unsigned short screen_arabicFont_setLineSpacing(unsigned short indent) {
+unsigned short screen_arabic_font_set_line_spacing(unsigned short indent) {
 	return ArScrLineSpacing(indent);
 }
-void screen_arabicFont_setFontWidth(unsigned char flag) {
+void screen_arabic_font_set_font_width(unsigned char flag) {
 	ArScrDoubleWidth(flag);
 }
-void screen_arabicFont_setFontHeight(unsigned char flag) {
+void screen_arabic_font_set_font_height(unsigned char flag) {
 	ArScrDoubleHeight(flag);
 }
-void screen_arabicFont_optimizeLineFromTopAndBottom(unsigned char flag, unsigned char maxBlank) {
+void screen_arabic_font_optimize_line_from_top_and_bottom(unsigned char flag, unsigned char maxBlank) {
 	ArScrLineHeightOptimize(flag, maxBlank);
 }
-void screen_arabicFont_setReverseMode(unsigned char flag, unsigned char  fillLine) {
+void screen_arabic_font_set_reverse_mode(unsigned char flag, unsigned char  fillLine) {
 	ArScrReverse(flag, fillLine);
 }
-void screen_arabicFont_setAlign(unsigned char align) {
+void screen_arabic_font_set_align(unsigned char align) {
 	ArScrAlign(align);
 }
-int screen_arabicFont_getStringWidth(unsigned char *inputString) {
-	return ArScrGetStrWidth(inputString);
+int screen_arabic_font_get_string_width(unsigned char *input_string) {
+	return ArScrGetStrWidth(input_string);
 }
 //=============================================================================================================
-int screen_getMaximumMenuItemsWhichCanBeShowed(void) {
-	switch (screen_isColor()) {
+int screen_get_maximum_menu_items_which_can_be_showed(void) {
+	switch (screen_is_color()) {
 	case true:
 		return terminalConfig.reserved[11] ? 3 : 4;
 	case false:
@@ -86,14 +86,14 @@ int screen_getMaximumMenuItemsWhichCanBeShowed(void) {
 	}
 	return 4;
 }
-int screen_getMaximumColumn(void) {
+int screen_get_maximum_column(void) {
 	return 26;
 }
-int screen_getMaximumRow(void) {
+int screen_get_maximum_row(void) {
 	return 9;
 }
-int screen_getCharacterWidth(void) {
-	switch (screen_isColor()) {
+int screen_get_character_width(void) {
+	switch (screen_is_color()) {
 	case true:
 		return terminalConfig.reserved[11] ? 6 : 12;
 	case false:
@@ -102,8 +102,8 @@ int screen_getCharacterWidth(void) {
 	}
 	return 12;
 }
-int screen_getRowHeight(void) {
-	switch (screen_isColor()) {
+int screen_get_row_height(void) {
+	switch (screen_is_color()) {
 	case true:
 		return terminalConfig.reserved[11] ? 16 : 36;
 	case false:
@@ -111,22 +111,22 @@ int screen_getRowHeight(void) {
 	}
 	return 36;
 }
-void screen_clearLine(int lineNumber) {
-	ScrClrRect(0, lineNumber * screen_getRowHeight(), 320, (lineNumber + 1) * screen_getRowHeight() - 1);
+void screen_clear_line(int line_number) {
+	ScrClrRect(0, line_number * screen_get_row_height(), 320, (line_number + 1) * screen_get_row_height() - 1);
 }
 void screen_clear(void) {
 
 	//=============================================================================================================================
-	switch (screen_isColor()) {
+	switch (screen_is_color()) {
 	case true:
 		//screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_DARK_BLUE));
 		////-----------------------------------------------------------------------------------------------------------------------------
 		//screen_color_setBackGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
 
 
-		screen_color_setForeGroundColor(terminalConfig_getDefaultForeGroundColor());
+		screen_color_set_fore_ground_color(terminal_config_get_default_fore_ground_color());
 		//-----------------------------------------------------------------------------------------------------------------------------
-		screen_color_setBackGroundColor(terminalConfig_getDefaultBackGroundColor());
+		screen_color_set_back_ground_color(terminal_config_get_default_back_ground_color());
 		break;
 	case false:
 		break;
@@ -135,37 +135,37 @@ void screen_clear(void) {
 	ScrCls();
 	//-----------------------------------------------------------------------------------------------------------------------------
 }
-void screen_setBackLight(unsigned char mode) {
+void screen_set_back_light(unsigned char mode) {
 	ScrBackLight(mode);
 }
 //==============================================================================================================
-void screen_arabicFont_initialize() {
-	screen_arabicFont_setReverseMode(0, 0);
-	screen_arabicFont_setLeftIndent(0);
-	screen_arabicFont_setRightIndent(0);
-	screen_arabicFont_setFontWidth(0);
-	screen_arabicFont_setFontHeight(0);
-	screen_arabicFont_setLineSpacing(0);
-	screen_arabicFont_optimizeLineFromTopAndBottom(0, 0);
-	screen_arabicFont_setAlign(AR_ALIGN_RIGHT);
+void screen_arabic_font_initialize() {
+	screen_arabic_font_set_reverse_mode(0, 0);
+	screen_arabic_font_set_left_indent(0);
+	screen_arabic_font_set_right_indent(0);
+	screen_arabic_font_set_font_width(0);
+	screen_arabic_font_set_font_height(0);
+	screen_arabic_font_set_line_spacing(0);
+	screen_arabic_font_optimize_line_from_top_and_bottom(0, 0);
+	screen_arabic_font_set_align(AR_ALIGN_RIGHT);
 }
 //=============================================================================================================
-int screen_color_getLcdInformation(LcdInformation *lcdInformation) {
+int screen_color_get_lcd_information(lcd_information *lcdInformation) {
 	return CLcdGetInfo(lcdInformation);
 }
-int screen_color_setForeGroundColor(unsigned int rgbColor) {
+int screen_color_set_fore_ground_color(unsigned int rgbColor) {
 	return CLcdSetFgColor(rgbColor);
 }
-int screen_color_setBackGroundColor(unsigned int rgbColor) {
+int screen_color_set_back_ground_color(unsigned int rgbColor) {
 	return CLcdSetBgColor(rgbColor);
 }
 
 
 //=============================================================================================================
-unsigned char lcd_isColor() {
-	LcdInformation lcd;
+unsigned char lcd_is_color() {
+	lcd_information lcd;
 	memset(&lcd, 0, sizeof(lcd));
-	screen_color_getLcdInformation(&lcd);
+	screen_color_get_lcd_information(&lcd);
 	if (lcd.height > 65) {
 		return true;
 	}
@@ -180,25 +180,25 @@ unsigned char lcd_isColor() {
 //int screen_color_setBackGroundBoxColor() {
 //	return CLcdBgDrawBox(uint left, uint top, uint right, uint bottom, uint color);
 //}
-int screen_color_clearLine(unsigned int startline, unsigned int endline) {
+int screen_color_clear_line(unsigned int startline, unsigned int endline) {
 	return CLcdClrLine(startline, endline);
 }
-int screen_color_gif_start(const char* gifFileName, int xCoordinate, int yCoordinate) {
-	int gifNo = 0;
-	switch (screen_isColor()) {
+int screen_color_gif_start(const char* gifFileName, int x_coordinate, int y_coordinate) {
+	int gif_no = 0;
+	switch (screen_is_color()) {
 	case true:
-		gifNo = CLcdBgDrawGif(xCoordinate, yCoordinate, gifFileName);
+		gif_no = CLcdBgDrawGif(x_coordinate, y_coordinate, gifFileName);
 		break;
 	case false:
 		break;
 	}
-	return gifNo;
+	return gif_no;
 }
-int screen_color_gif_stop(unsigned int gifNumber) {
+int screen_color_gif_stop(unsigned int gif_number) {
 	int result = 0;
-	switch (screen_isColor()) {
+	switch (screen_is_color()) {
 	case true:
-		result = CLcdBgClrGif(gifNumber);
+		result = CLcdBgClrGif(gif_number);
 		break;
 	case false:
 		break;
@@ -206,7 +206,7 @@ int screen_color_gif_stop(unsigned int gifNumber) {
 	return result;
 }
 
-unsigned char screen_isColor() {
+unsigned char screen_is_color() {
 
 	switch (deviceModel) {
 	case DEVICE_MODEL_D210_COLOR:

@@ -25,7 +25,7 @@ extern "C" {
          * LANG_TR = 3,
          */
         LANG_COUNT
-    } app_Lang_t;
+    } app_lang_t;
 
 typedef struct i18n_text_s {
     const char *text[LANG_COUNT]; /* UTF-8 string per language */
@@ -39,13 +39,13 @@ typedef struct i18n_text_s {
 #  define I18N_ONE(str_)                {{ (str_), (str_)}}
 #endif
 
-void lang_set(app_Lang_t lang);
-app_Lang_t lang_get(void);
-bool lang_is_rtl(app_Lang_t lang);
+void lang_set(app_lang_t lang);
+app_lang_t lang_get(void);
+bool lang_is_rtl(app_lang_t lang);
 bool lang_is_persian(void);
 bool lang_is_english(void);
-const char *lang_code(app_Lang_t lang);
-const char *lang_native_name(app_Lang_t lang);
+const char *lang_code(app_lang_t lang);
+const char *lang_native_name(app_lang_t lang);
 const char *lang_resolve(const i18n_text_t *item);
 const char *lang_pick(const char *fa_utf8, const char *en_utf8);
 

@@ -87,162 +87,162 @@
 #define MINIMUM_AMOUNT_TO_PRINT  50000//250000
 #define SHOULD_PRINT_ABOVE 2000000
 //================================================================================================
-void menu_displayMainMenuForColorDevices(void);
-void menu_displayMainMenuForMonoDevices(void);
-void menu_MainMenu();
-void menu_apn_setApn(void);
-menu_result menu_apn_setApnForIranKish(void);
-menu_result menu_customer_quickPurchaseNormal();
+void menu_display_main_menu_for_color_devices(void);
+void menu_display_main_menu_for_mono_devices(void);
+void menu_main_menu();
+void menu_apn_set_apn(void);
+menu_result menu_apn_set_apn_for_iran_kish(void);
+menu_result menu_customer_quick_purchase_normal();
 
-Menu* menu_createMenu(const char* title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_createSubMenu(Menu* pMenu, const char* title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_createText(const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_addSubText(Menu* pMenu, const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_createI18n(i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_addSubI18n(Menu* pMenu, i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard);
-const char* menu_getRenderedTitle(const Menu* menu, char* outBuf, unsigned int outCap);
-void menu_destroyMenu(Menu*);
-void menu_destroySubMenu(Menu*);
-menu_result menu_changeLanguage(void);
-bool menu_CheckTerminalPassword(int nField);
-bool getTerminalPassword();
-bool menu_CheckManagerDynamicPassword(int nField);
-bool menu_CheckManagerStaticPassword(char* nField);
-bool getManagerPassword();
+Menu* menu_create_menu(const char* title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_create_sub_menu(Menu* pMenu, const char* title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_create_text(const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_add_sub_text(Menu* pMenu, const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_create_i18n(i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_add_sub_i18n(Menu* pMenu, i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard);
+const char* menu_get_rendered_title(const Menu* menu, char* outBuf, unsigned int outCap);
+void menu_destroy_menu(Menu*);
+void menu_destroy_sub_menu(Menu*);
+menu_result menu_change_language(void);
+bool menu_check_terminal_password(int n_field);
+bool get_terminal_password();
+bool menu_check_manager_dynamic_password(int n_field);
+bool menu_check_manager_static_password(char* n_field);
+bool get_manager_password();
 
-void menu_showCustomerMenuAfterGettingCardTrack2(char* inputMagneticCardTrack2);
-menu_result menu_showCustomerMenuBeforeGettingCardTrack2(void);
+void menu_show_customer_menu_after_getting_card_track2(char* inputMagneticCardTrack2);
+menu_result menu_show_customer_menu_before_getting_card_track2(void);
 
 menu_result menu_ConnectionType(void);
-menu_result menu_customer_purchaseNormal(void);
+menu_result menu_customer_purchase_normal(void);
 menu_result menu_customer_purchaseSubsidy(void);
-menu_result menu_customer_payBill(void);
-menu_result menu_customer_getBalance(void);
-menu_result menu_customer_showMenu(void);
-menu_result menu_TerminalSettingHostIP(void);
-menu_result menu_TerminalSettingBoarcastIP(void);
-menu_result menu_TerminalSettingSubnetMaskIP(void);
-menu_result menu_TerminalSettingHostPort(void);
-menu_result menu_TerminalSettingLocalIP(void);
-menu_result menu_TerminalSecondaryReceipt(void);
-menu_result menu_TerminalSecondaryReceiptwithfactor(void);
-menu_result menu_TerminalShowInfo(void);
-menu_result menu_Merchant_Format(void);
-menu_result menu_TerminalReceiptwithDate(void);
+menu_result menu_customer_pay_bill(void);
+menu_result menu_customer_get_balance(void);
+menu_result menu_customer_show_menu(void);
+menu_result menu_terminal_setting_host_ip(void);
+menu_result menu_terminal_setting_boarcast_ip(void);
+menu_result menu_terminal_setting_subnet_mask_ip(void);
+menu_result menu_terminal_setting_host_port(void);
+menu_result menu_terminal_setting_local_ip(void);
+menu_result menu_terminal_secondary_receipt(void);
+menu_result menu_terminal_secondary_receiptwithfactor(void);
+menu_result menu_terminal_show_info(void);
+menu_result menu_merchant_format(void);
+menu_result menu_terminal_receiptwith_date(void);
 
 menu_result menu_customer_bakery_resetTurning();
 menu_result menu_merchant_bakery_resetTurning();
 
-menu_result menu_TerminalSettingWifiIP(void);
-menu_result menu_TerminalSettingWifiGat(void);
-menu_result menu_TerminalSettingWifiMask(void);
+menu_result menu_terminal_setting_wifi_ip(void);
+menu_result menu_terminal_setting_wifi_gat(void);
+menu_result menu_terminal_setting_wifi_mask(void);
 
-menu_result menu_customer_businessTurning_resetTurning();
+menu_result menu_customer_business_turning_reset_turning();
 
-menu_result menu_merchant_setConfirmationTransactionStatus(void);
+menu_result menu_merchant_set_confirmation_transaction_status(void);
 //=================================================================================================================================
-menu_result  menu_directChargeOfMci1000000Rials(void);
-menu_result  menu_directChargeOfMci500000Rials(void);
-menu_result menu_directChargeOfMci200000Rials(void);
-menu_result menu_directChargeOfMci100000Rials(void);
-menu_result menu_directChargeOfMci50000Rials(void);
-menu_result menu_directChargeOfMci20000Rials(void);
-menu_result menu_directChargeOfMci10000Rials(void);
+menu_result  menu_direct_charge_of_mci1000000_rials(void);
+menu_result  menu_direct_charge_of_mci500000_rials(void);
+menu_result menu_direct_charge_of_mci200000_rials(void);
+menu_result menu_direct_charge_of_mci100000_rials(void);
+menu_result menu_direct_charge_of_mci50000_rials(void);
+menu_result menu_direct_charge_of_mci20000_rials(void);
+menu_result menu_direct_charge_of_mci10000_rials(void);
 //==================================================================================================
-menu_result  menu_directChargeOfMtn1000000Rials(void);
-menu_result  menu_directChargeOfMtn500000Rials(void);
-menu_result menu_directChargeOfMtn200000Rials(void);
-menu_result menu_directChargeOfMtn100000Rials(void);
-menu_result menu_directChargeOfMtn50000Rials(void);
-menu_result menu_directChargeOfMtn20000Rials(void);
-menu_result menu_directChargeOfMtn10000Rials(void);
+menu_result  menu_direct_charge_of_mtn1000000_rials(void);
+menu_result  menu_direct_charge_of_mtn500000_rials(void);
+menu_result menu_direct_charge_of_mtn200000_rials(void);
+menu_result menu_direct_charge_of_mtn100000_rials(void);
+menu_result menu_direct_charge_of_mtn50000_rials(void);
+menu_result menu_direct_charge_of_mtn20000_rials(void);
+menu_result menu_direct_charge_of_mtn10000_rials(void);
 //==================================================================================================
-menu_result  menu_directChargeOfRightel1000000Rials(void);
-menu_result  menu_directChargeOfRightel500000Rials(void);
-menu_result menu_directChargeOfRightel200000Rials(void);
-menu_result menu_directChargeOfRightel100000Rials(void);
-menu_result menu_directChargeOfRightel50000Rials(void);
-menu_result menu_directChargeOfRightel20000Rials(void);
-menu_result menu_directChargeOfRightel10000Rials(void);
+menu_result  menu_direct_charge_of_rightel1000000_rials(void);
+menu_result  menu_direct_charge_of_rightel500000_rials(void);
+menu_result menu_direct_charge_of_rightel200000_rials(void);
+menu_result menu_direct_charge_of_rightel100000_rials(void);
+menu_result menu_direct_charge_of_rightel50000_rials(void);
+menu_result menu_direct_charge_of_rightel20000_rials(void);
+menu_result menu_direct_charge_of_rightel10000_rials(void);
 //=================================================================================================================================
-menu_result menu_normalChargeOfMci1000000Rials(void);
-menu_result menu_normalChargeOfMci500000Rials(void);
-menu_result menu_normalChargeOfMci200000Rials(void);
-menu_result menu_normalChargeOfMci100000Rials(void);
-menu_result menu_normalChargeOfMci50000Rials(void);
-menu_result menu_normalChargeOfMci20000Rials(void);
-menu_result menu_normalChargeOfMci10000Rials(void);
+menu_result menu_normal_charge_of_mci1000000_rials(void);
+menu_result menu_normal_charge_of_mci500000_rials(void);
+menu_result menu_normal_charge_of_mci200000_rials(void);
+menu_result menu_normal_charge_of_mci100000_rials(void);
+menu_result menu_normal_charge_of_mci50000_rials(void);
+menu_result menu_normal_charge_of_mci20000_rials(void);
+menu_result menu_normal_charge_of_mci10000_rials(void);
 //=================================================================================================================================
-menu_result menu_normalChargeOfMtn1000000Rials(void);
-menu_result menu_normalChargeOfMtn500000Rials(void);
-menu_result menu_normalChargeOfMtn200000Rials(void);
-menu_result menu_normalChargeOfMtn100000Rials(void);
-menu_result menu_normalChargeOfMtn50000Rials(void);
-menu_result menu_normalChargeOfMtn20000Rials(void);
-menu_result menu_normalChargeOfMtn10000Rials(void);
+menu_result menu_normal_charge_of_mtn1000000_rials(void);
+menu_result menu_normal_charge_of_mtn500000_rials(void);
+menu_result menu_normal_charge_of_mtn200000_rials(void);
+menu_result menu_normal_charge_of_mtn100000_rials(void);
+menu_result menu_normal_charge_of_mtn50000_rials(void);
+menu_result menu_normal_charge_of_mtn20000_rials(void);
+menu_result menu_normal_charge_of_mtn10000_rials(void);
 //=================================================================================================================================
-menu_result menu_normalChargeOfRightel500000Rials(void);
-menu_result menu_normalChargeOfRightel200000Rials(void);
-menu_result menu_normalChargeOfRightel100000Rials(void);
-menu_result menu_normalChargeOfRightel50000Rials(void);
-menu_result menu_normalChargeOfRightel20000Rials(void);
-menu_result menu_normalChargeOfRightel10000Rials(void);
+menu_result menu_normal_charge_of_rightel500000_rials(void);
+menu_result menu_normal_charge_of_rightel200000_rials(void);
+menu_result menu_normal_charge_of_rightel100000_rials(void);
+menu_result menu_normal_charge_of_rightel50000_rials(void);
+menu_result menu_normal_charge_of_rightel20000_rials(void);
+menu_result menu_normal_charge_of_rightel10000_rials(void);
 //=================================================================================================================================
 
-menu_result menu_customer_purchaseWithId(void);
-menu_result menu_customer_normalCharge(Operator topUpType, char* szAmount);
+menu_result menu_customer_purchase_with_id(void);
+menu_result menu_customer_normal_charge(operator topUpType, char* sz_amount);
 //static menu_result menu_NotImplemented(void);
 menu_result menu_customer_purchaseForNoorInstitue(void);
 
 menu_result menu_customer_purchaseTermeCard(void);
-menu_result menu_customer_getBalanceTermeCard(void);
+menu_result menu_customer_get_balance_terme_card(void);
 
 
-menu_result menu2_Manager_Merchant_Tel(void);
-menu_result menu2_Manager_Merchant_Zip(void);
-menu_result menu2_Manager_Merchant_Name(void);
-menu_result menu2_Manager_Merchant_Address(void);
+menu_result menu2_manager_merchant_tel(void);
+menu_result menu2_manager_merchant_zip(void);
+menu_result menu2_manager_merchant_name(void);
+menu_result menu2_manager_merchant_address(void);
 menu_result menu_support(void);
-menu_result menu2_Manager_Terminal_MerchantNo(void);
-menu_result menu2_Manager_Terminal_VoucherNo(void);
-menu_result menu2_Manager_Terminal_TerminalNo(void);
+menu_result menu2_manager_terminal_merchant_no(void);
+menu_result menu2_manager_terminal_voucher_no(void);
+menu_result menu2_manager_terminal_terminal_no(void);
 //menu_result menu2_Manager_Merchant_Report_ByDate(void);
-menu_result menu_transaction_getReportByTraceNumber(void);
-menu_result menu_transaction_getReportByReferenceNumber(void);
-menu_result menu_transaction_getReportLastTransaction(void);
-menu_result menu2_Manager_Merchant_Report_Column(void);
-menu_result menu2_Manager_Merchant_Report_Column_ref(void);
-menu_result menu_transaction_getReportByNumber(void);
-menu_result menu_transaction_getReportTotally(void);
-menu_result menu2_Manager_Merchant_Show_DateTimeReport(void);
-menu_result menu_transaction_getReportTotallyDay(void);
-menu_result menu2_Manager_Merchant_Report_Totally(void);
-menu_result menu2_Manager_Merchant_Transactions(void);
-menu_result menu_keyboard_soundStatus(void);
-menu_result menu_energy_savingStatus(void);
+menu_result menu_transaction_get_report_by_trace_number(void);
+menu_result menu_transaction_get_report_by_reference_number(void);
+menu_result menu_transaction_get_report_last_transaction(void);
+menu_result menu2_manager_merchant_report_column(void);
+menu_result menu2_manager_merchant_report_column_ref(void);
+menu_result menu_transaction_get_report_by_number(void);
+menu_result menu_transaction_get_report_totally(void);
+menu_result menu2_manager_merchant_show_date_time_report(void);
+menu_result menu_transaction_get_report_totally_day(void);
+menu_result menu2_manager_merchant_report_totally(void);
+menu_result menu2_manager_merchant_transactions(void);
+menu_result menu_keyboard_sound_status(void);
+menu_result menu_energy_saving_status(void);
 menu_result menu_merchant(void);
-bool menu_CheckManagerPrivatePassword(void);
-menu_result menu_Manager_ChangePassword(void);
-menu_result menu2_Manager_ChooseActiveSIM(void);
+bool menu_check_manager_private_password(void);
+menu_result menu_manager_change_password(void);
+menu_result menu2_manager_choose_active_sim(void);
 
-menu_result menu_transaction_showReportsMenu(void);
-menu_result menu2_Manager_connectionType(void);
-menu_result menu2_Manager_connectionType_ShortKey(void);
-menu_result menu_shift_getReportCurrentShift(void);
-menu_result menu_shift_getReports(void);
+menu_result menu_transaction_show_reports_menu(void);
+menu_result menu2_manager_connection_type(void);
+menu_result menu2_manager_connection_type_short_key(void);
+menu_result menu_shift_get_report_current_shift(void);
+menu_result menu_shift_get_reports(void);
 
 //menu_result menu_terminalConfig_changeBusinessId(void);
-int menu_terminalConfig_changeBusinessId(void);
+int menu_terminal_config_change_business_id(void);
 
-void Report_Trans_Scroll(void) ;
+void report_trans_scroll(void) ;
 
 menu_result menu_qr_changeMobileNumber1(void) ;
 menu_result menu_qr_changeMobileNumber2(void) ;
 menu_result menu_qr_changeGeneratingFactorNumberStatus(void) ;
-bool menu_fixedAmount(void);
-bool menu_gas_Movaze(void);
-bool menu_gas_SaleType(void);
-bool menu_gas_Silandr(void);
+bool menu_fixed_amount(void);
+bool menu_gas_movaze(void);
+bool menu_gas_sale_type(void);
+bool menu_gas_silandr(void);
 
 menu_result menu_customer_jahadKala_sharingWithMultiBusinessId(void);
 
@@ -266,9 +266,9 @@ menu_result menu_customer_bakery_getTurnToCustomer();
 menu_result menu_customer_bakery_resetTurning();
 menu_result menu_merchant_bakery_resetTurning();
 
-menu_result menu_customer_businessTurning_turnToCustomer();
-menu_result menu_customer_businessTurning_resetTurning();
-menu_result menu_turningBusiness_resetTurning();
+menu_result menu_customer_business_turning_turn_to_customer();
+menu_result menu_customer_business_turning_reset_turning();
+menu_result menu_turning_business_reset_turning();
 
 
 menu_result menu_customer_kishLoverFirstMarket_inquieryForRegistering(void);
@@ -276,28 +276,28 @@ menu_result menu_customer_kishLoverFirstMarket_purchase(void);
 menu_result menu_customer_kishLoverSecondMarket_purchase(void);
 
 
-Menu* menu_createLegacyCp1256(char* title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_addSubLegacyCp1256(Menu* pMenu, char* title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_create_legacy_cp1256(char* title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_add_sub_legacy_cp1256(Menu* pMenu, char* title, menu_action_fn_t action, menu_guard_fn_t guard);
 
 menu_result menu_test(void);
 menu_result menu_supporter(void);
 
-bool font_specialDeviceModel();
+bool font_special_device_model();
 
-menu_result menu_ShowCustomer_DirectCharge_Type(char* i_Amount);
-menu_result menu_ShowCustomer_DirectCharge_Normal_Mci(void);
-menu_result menu_ShowCustomer_DirectCharge_Normal_Mtn(void);
-menu_result menu_ShowCustomer_DirectCharge_Normal_Rtl(void);
-menu_result menu_ShowCustomer_DirectCharge_Wonderful(void);
-menu_result menu_ShowCustomer_DirectCharge_Sensational(void);
-menu_result menu_showBatteryPercentage(void);
-
-
-
-menu_result menu_changeSystemDateTime(void);
+menu_result menu_show_customer_direct_charge_type(char* i_amount);
+menu_result menu_show_customer_direct_charge_normal_mci(void);
+menu_result menu_show_customer_direct_charge_normal_mtn(void);
+menu_result menu_show_customer_direct_charge_normal_rtl(void);
+menu_result menu_show_customer_direct_charge_wonderful(void);
+menu_result menu_show_customer_direct_charge_sensational(void);
+menu_result menu_show_battery_percentage(void);
 
 
-menu_result menu_showDeveloperVersion(void);
+
+menu_result menu_change_system_date_time(void);
+
+
+menu_result menu_show_developer_version(void);
 
 
 

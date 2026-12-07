@@ -43,7 +43,7 @@ static void primitives(void)
 
 static void pool_contract(void)
 {
-    HpsPool pool = {0, 0}, other = {0, 0};
+    hps_pool_t pool = {0, 0}, other = {0, 0};
     unsigned char storage[769], extra[128], *a, *b, *c, *d, *moved;
     size_t i;
     memset(storage, 0xa5, sizeof(storage));
@@ -97,7 +97,7 @@ static void pool_contract(void)
 
 static void arena_contract(void)
 {
-    HpsArena arena = {0, 0, 0}, other;
+    hps_arena_t arena = {0, 0, 0}, other;
     unsigned char raw[257], aux[8], *p, *again;
     size_t mark, left;
     assert(hps_arena_alloc(&arena, 1u, 1u) == NULL);
@@ -158,7 +158,7 @@ static void pool_trace(void)
 {
     allocation slots[16] = {{0, 0, 0}};
     unsigned char raw[1026], *p;
-    HpsPool pool;
+    hps_pool_t pool;
     size_t i, j, size, keep;
     unsigned operation;
     allocation *slot;

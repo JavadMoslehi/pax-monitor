@@ -3,55 +3,55 @@
 
 
 
-bool magneticCardReader_isSwiped() {
+bool magnetic_card_reader_is_swiped() {
 	return (pal_magcard_swiped() == 0);
 }
-int magneticCardReader_open(void) {
+int magnetic_card_reader_open(void) {
 	pal_magcard_open();
 	return 1;
 }
-void magneticCardReader_close(void) {
+void magnetic_card_reader_close(void) {
 	pal_magcard_close();
 }
-int magneticCardReader_read(char* outputTrack2) {
+int magnetic_card_reader_read(char* outputTrack2) {
 	Timer timer;
 	timer_start(timer_timer(&timer, 0, 15 SECONDS));
 	//magneticCardReader_reset();
 	while (pal_magcard_swiped() != 0) {// no swipe?
-		if (keyboard_isPressedCancleKey()) {// if cancel is pressed just return		
+		if (keyboard_is_pressed_cancle_key()) {// if cancel is pressed just return		
 			return 0;
 		}
-		if (timer_isTimedOut(&timer)) {// if timeout's been reached return BUGGY
+		if (timer_is_timed_out(&timer)) {// if timeout's been reached return BUGGY
 			return 0;
 		}
 	}
-	unsigned char uRet = pal_magcard_read(0, (unsigned char*)outputTrack2, 0);
-	if (!uRet) {// ERROR reading card
+	unsigned char u_ret = pal_magcard_read(0, (unsigned char*)outputTrack2, 0);
+	if (!u_ret) {// ERROR reading card
 		// any error handling
 		return 0;
 	}
-	return (uRet & 0x02); // if Track2 data has been read successfully
+	return (u_ret & 0x02); // if Track2 data has been read successfully
 }
-int magneticCardReader_readWithoutWaitting(char* outputTrack2) {
-	unsigned char uRet;
+int magnetic_card_reader_read_without_waitting(char* outputTrack2) {
+	unsigned char u_ret;
 	if (pal_magcard_swiped() != 0) {// no swipe? just return
 		return 0;
 	}
 
 	
 
-	uRet = pal_magcard_read(0, (unsigned char *)outputTrack2, 0);
+	u_ret = pal_magcard_read(0, (unsigned char *)outputTrack2, 0);
 	
 
-	magneticCardReader_reset();
+	magnetic_card_reader_reset();
 
-	if (!uRet) {// ERROR reading card
+	if (!u_ret) {// ERROR reading card
 		// any error handling
 		return 0;
 	}
-	return (uRet & 0x02); // if Track2 data has been read successfully
+	return (u_ret & 0x02); // if Track2 data has been read successfully
 }
-void magneticCardReader_reset() {
+void magnetic_card_reader_reset() {
 	pal_magcard_reset();
 }
 
@@ -59,43 +59,43 @@ void magneticCardReader_reset() {
 
 /* Card Track2 parsing & issuer BIN resolution */
 
-void common_ExtractCardNumber(char* track2, char* cardno) {
-    int nEqIndex;
+void common_extract_card_number(char* track2, char* cardno) {
+    int n_eq_index;
     char* lpEq = strchr(track2, '=');
     if (lpEq) {
-        nEqIndex = lpEq - track2;
+        n_eq_index = lpEq - track2;
     }
     else {
-        nEqIndex = 19;
+        n_eq_index = 19;
     }
-    strncpy(cardno, track2, nEqIndex);
-    cardno[nEqIndex] = '\0';
+    strncpy(cardno, track2, n_eq_index);
+    cardno[n_eq_index] = '\0';
 }
-void common_extractEmvCardNumber(char* track2, char* cardno) {
-	int nEqIndex;
+void common_extract_emv_card_number(char* track2, char* cardno) {
+	int n_eq_index;
 	char* lpEq = strchr(track2, 'D');
 	if (lpEq) {
-		nEqIndex = lpEq - track2;
+		n_eq_index = lpEq - track2;
 	}
 	else {
-		nEqIndex = 19;
+		n_eq_index = 19;
 	}
-	strncpy(cardno, track2, nEqIndex);
-	cardno[nEqIndex] = '\0';
+	strncpy(cardno, track2, n_eq_index);
+	cardno[n_eq_index] = '\0';
 }
-void common_ExtractExpireDate(char* track2, char* expiredate) {
-    int nEqIndex;
+void common_extract_expire_date(char* track2, char* expiredate) {
+    int n_eq_index;
     char* lpEq = strchr(track2, '=');
     if (lpEq) {
-        nEqIndex = lpEq - track2;
+        n_eq_index = lpEq - track2;
     }
     else {
-        nEqIndex = 19;
+        n_eq_index = 19;
     }
     memset(expiredate, 0, 5);
-    strncpy(expiredate, track2 + nEqIndex + 1, 4);
+    strncpy(expiredate, track2 + n_eq_index + 1, 4);
 }
-void common_FormatTrack2Data(char* track2, char* output) {
+void common_format_track2_data(char* track2, char* output) {
     char* lpEq;
     strcpy(output, track2);
     lpEq = strchr(output, '=');
@@ -160,7 +160,7 @@ static const card_issuer_bin_entry_t k_card_issuer_bins[] = {
 	{ "639370", "بانک مرکزی", "Central Bank of Iran" },
 };
 
-const char* card_getIssuerBankNameUtf8(const char* szBin) {
+const char* card_get_issuer_bank_name_utf8(const char* szBin) {
 	unsigned int i;
 	if (!szBin || szBin[0] == '\0') return TR("بانک نامشخص", "Unknown Issuer");
 	if (strncmp(szBin, "16606", 5) == 0) return TR("بانک مرکزی", "Central Bank of Iran");
@@ -172,9 +172,9 @@ const char* card_getIssuerBankNameUtf8(const char* szBin) {
 	return TR("بانک نامشخص", "Unknown Issuer");
 }
 
-const char* card_getIssuerBankNameCp1256(const char* szBin) {
+const char* card_get_issuer_bank_name_cp1256(const char* szBin) {
 	static char s_bank_cp1256[64];
-	const char *utf8 = card_getIssuerBankNameUtf8(szBin);
+	const char *utf8 = card_get_issuer_bank_name_utf8(szBin);
 	memset(s_bank_cp1256, 0, sizeof(s_bank_cp1256));
 	fontManagement_utf8ToPaxPS(utf8, s_bank_cp1256, (unsigned int)sizeof(s_bank_cp1256));
 	return s_bank_cp1256;

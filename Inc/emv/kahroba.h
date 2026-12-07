@@ -39,7 +39,7 @@ typedef struct {
 Field55 field55;
 //=============================================================================
 int kahroba_transmit(Transaction* transaction);
-int kahroba_getData(Tlv outputTlvs[], int outputTlvsLength, Transaction* transaction);
+int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* transaction);
 
 //=============================================================================
 #endif // _EMV_H

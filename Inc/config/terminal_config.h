@@ -4,19 +4,19 @@
 #include "app/primitive_types.h"
 #define MAXIMUM_OF_DISCOUNT_NAME_LENGTH  24
 typedef struct {
-    unsigned short uOverallDiscount;
-    unsigned short uMerDiscount;
-    unsigned short uMerDisPart[9];
-    unsigned char  uReserved[9];
-    unsigned char  ubWSaleID;
-    unsigned char  uName[24 + 1];
-    unsigned char  organizationCode[8];
-    unsigned char  uServiceCode[8];
-    unsigned char  uSeqCode[8];
-    unsigned char  uYearCode[8];
-    unsigned char  uPeriodCode[8];
-    unsigned char  uBankCode[8];
-} Sharing;
+    unsigned short u_overall_discount;
+    unsigned short u_mer_discount;
+    unsigned short u_mer_dis_part[9];
+    unsigned char  u_reserved[9];
+    unsigned char  ub_w_sale_id;
+    unsigned char  u_name[24 + 1];
+    unsigned char  organization_code[8];
+    unsigned char  u_service_code[8];
+    unsigned char  u_seq_code[8];
+    unsigned char  u_year_code[8];
+    unsigned char  u_period_code[8];
+    unsigned char  u_bank_code[8];
+} sharing;
 
 #include "app/transaction_types.h"
 #include "hal/card/hal_smart.h"
@@ -80,103 +80,103 @@ typedef struct {
 
 //=========================================================================================================================
 typedef struct {
-	int currentTraceNumber;
-	char pinBlockKey[32 + 1];
-	char macKey[32 + 1];
-	char dataKey[32 + 1];
+	int current_trace_number;
+	char pin_block_key[32 + 1];
+	char mac_key[32 + 1];
+	char data_key[32 + 1];
 	char testKey[32 + 1];
 	struct {
-		char saleAndBalance[5];
-		char billPayment[5];
+		char sale_and_balance[5];
+		char bill_payment[5];
 		char charge[5];
 		char topup[5];
 		char vas[5];
 	} tpdu;
-	unsigned char specialTpduStatus;
-	unsigned char sendingConfirmationBeforePaperReciptStatus;
-} TransactionSetting;//is for terminalConfig
+	unsigned char special_tpdu_status;
+	unsigned char sending_confirmation_before_paper_recipt_status;
+} transaction_setting;//is for terminalConfig
 
 typedef struct {
 	char apn[16 + 1];
-	char hostIP[16 + 1];
-	unsigned short hostPort;
+	char host_ip[16 + 1];
+	unsigned short host_port;
 	unsigned short localPort;
 	char reseved[30];
 } Gprs;
 typedef struct { 
-	char telephoneNumber1[16 + 1];
-	char telephoneNumber2[16 + 1];
+	char telephone_number1[16 + 1];
+	char telephone_number2[16 + 1];
 	unsigned char nii[5];
-	unsigned char toneStatus;
+	unsigned char tone_status;
 	unsigned char baudrate;
 	char reserved[27];
 } Hdlc;
 typedef struct {
-	char hostIP[16 + 1];
-	char localIP[16 + 1];
-	unsigned short hostPort;
-	char broadcastIpAddress[15 + 1];
-	char subNetworkMask[15 + 1];
+	char host_ip[16 + 1];
+	char local_ip[16 + 1];
+	unsigned short host_port;
+	char broadcast_ip_address[15 + 1];
+	char sub_network_mask[15 + 1];
 	unsigned short localPort;
 } Lan;
 typedef struct {
-	char localIP[16 + 1];
+	char local_ip[16 + 1];
 	unsigned short localPort;
 
 	char ssid[32];
 	char password[64];
 
-	char subnetMask[16 + 1];
-	char gateWay[16 + 1];
+	char subnet_mask[16 + 1];
+	char gate_way[16 + 1];
 
 	char dns1[16 + 1];
 	char dns2[16 + 1];
-	int encryptedMode;
-	int encryptedIndex;
-	int dhcpFlag;
+	int encrypted_mode;
+	int encrypted_index;
+	int dhcp_flag;
 	char reseved[30];
 } Wifi;
 
 typedef struct {
 	unsigned char connectionType;
-	unsigned char simcardStatus;
-	unsigned char autoChangeConnectionTypeStatus;
-	unsigned char sslStatus;
+	unsigned char simcard_status;
+	unsigned char auto_change_connection_type_status;
+	unsigned char ssl_status;
 	Gprs gprs;
 	Hdlc hdlc;
 	Lan lan;
 	Wifi wifi;
-} NetSetting;
+} net_setting;
 
 typedef struct connectionConfig
 {
-	char saleAndBalancetpdu[5 + 1];
-	NetSetting netSetting;
-}ConnectionConfig;
+	char sale_and_balancetpdu[5 + 1];
+	net_setting netSetting;
+}connection_config;
 //=========================================================================================================================
 
 
 typedef struct {
 	int status;
-	int currentTurn;
-	int printingTurnStatus;
-} TurningRatingsSetting;
+	int current_turn;
+	int printing_turn_status;
+} turning_ratings_setting;
 typedef struct {
-	TurningRatingsSetting turningRatingsSetting;
-} BusinessSetting;
+	turning_ratings_setting turningRatingsSetting;
+} business_setting;
 //=========================================================================================================================
 
 typedef struct {
-	unsigned char hasBeenEnteredWrongByUser;
-	char wrongTimesByUser;
+	unsigned char has_been_entered_wrong_by_user;
+	char wrong_times_by_user;
 	DateTime startingLockDateTime;
 	DateTime endingLockDateTime;
-} DynamicPassword;
+} dynamic_password;
 typedef struct {
-	int staticPassword;
-	DynamicPassword dynamicPassword;
+	int static_password;
+	dynamic_password dynamicPassword;
 	//char secretPassword[5 + 1];
-} SupportSetting;
+} support_setting;
 //=========================================================================================================================
 
 
@@ -184,7 +184,7 @@ typedef struct {
 
 typedef struct {
 	//---------------------------------------------------------------------------------------------------------------------
-	unsigned char multiMerchantStatus;
+	unsigned char multi_merchant_status;
 	//---------------------------------------------------------------------------------------------------------------------
 	
 	////this can be replace with subLength and if subLength > 0 means multiMerchantStatus
@@ -194,23 +194,23 @@ typedef struct {
 		BusinessId main;
 		//-----------------
 		BusinessId sub[BUSINESS_ID_MAXIMUM_SUB_COUNT];
-		int subLength;
+		int sub_length;
 		//-----------------
 		BusinessId charge;
 		//-----------------
 	} businessId;//this is for test
 	
 	//---------------------------------------------------------------------------------------------------------------------
-	BusinessSetting businessSetting;
-	TransactionSetting transactionSetting;
-	NetSetting netSetting;
-	SupportSetting supportSetting;
+	business_setting businessSetting;
+	transaction_setting transactionSetting;
+	net_setting netSetting;
+	support_setting supportSetting;
 	Qr qr;
-	PinpadSetting pinpadSetting;
+	pinpad_setting pinpadSetting;
 	//---------------------------------------------------------------------------------------------------------------------
-	int merchantPassword;
+	int merchant_password;
 	//---------------------------------------------------------------------------------------------------------------------
-	HardwareSpecification hardwareSpecification;
+	hardware_specification hardwareSpecification;
 	//---------------------------------------------------------------------------------------------------------------------
 
 	//externaldeviceSetting
@@ -244,7 +244,7 @@ typedef struct {
 	//} settings;
 
 	//------------------------------------------------------------------------------------------------
-	unsigned char menuStatus[9 + 1];
+	unsigned char menu_status[9 + 1];
 	//menuStatus[0] is menu privilege for sale, 0 is active and 1 is deactive 
 	//menuStatus[1] is menu privilege for Get Balance, 0 is active and 1 is deactive 
 	//menuStatus[2] is menu privilege for Bill payment, 0 is active and 1 is deactive 
@@ -303,333 +303,333 @@ typedef struct {
 
 
 	//------------------------------------------------------------------------------------------------------------------
-	unsigned char pcPosConnectionType;
-	unsigned char pcPosStatus;
-	unsigned char externalDevice;
-	unsigned short uECRPort;
+	unsigned char pc_pos_connection_type;
+	unsigned char pc_pos_status;
+	unsigned char external_device;
+	unsigned short u_ecr_port;
 	//-----------------------------------------------------------------------------------------------------------------------------
-	unsigned char recieptPaperHighLightStatus;
-	unsigned char shiftPrintingStatus;
+	unsigned char reciept_paper_high_light_status;
+	unsigned char shift_printing_status;
 	//-----------------------------------------------------------------------------------------------------------------------------
-	unsigned char keyBeepStatus;
+	unsigned char key_beep_status;
 
-	unsigned char sleepStatus;
-	unsigned char twoLineStatus;
-	unsigned char receiptSignStatus;
+	unsigned char sleep_status;
+	unsigned char two_line_status;
+	unsigned char receipt_sign_status;
 	//---------------------------------------------------------------------------------------------------------------------
-	unsigned int defaultBackGroundColor;
-	unsigned int defaultForeGroundColor;
+	unsigned int default_back_ground_color;
+	unsigned int default_fore_ground_color;
 	//---------------------------------------------------------------------------------------------------------------------
-	int ReceiptSignLines;
-	char additionalData[150];
-	char advertisingText[192];
+	int receipt_sign_lines;
+	char additional_data[150];
+	char advertising_text[192];
 	//---------------------------------------------------------------------------------------------------------------------
-	char MinimumAmountForPrint[12 + 1];
-	bool shiftStatus;
-	char posId[12 + 1];
-	Sharing sharings[5/*1 (for main) + BUSINESS_ID_MAXIMUM_SUB_COUNT*/];
+	char minimum_amount_for_print[12 + 1];
+	bool shift_status;
+	char pos_id[12 + 1];
+	sharing sharings[5/*1 (for main) + BUSINESS_ID_MAXIMUM_SUB_COUNT*/];
 	//--------------------------------------------------------------------------------------------------------------------
 	DateTime localDateTimeToConnectToTms;
-	bool todayDownloadingStatus;
+	bool today_downloading_status;
 	uint8_t tryCount;
 	//--------------------------------------------------------------------------------------------------------------------
 	struct {
 		DateTime lastConnectionDateTime;
-		bool needToConnectToday;
-		uint8_t todayTryCount;
+		bool need_to_connect_today;
+		uint8_t today_try_count;
 		
-	} configurationServer;
+	} configuration_server;
 	//--------------------------------------------------------------------------------------------------------------------
-	char configUpdateDateTime[12 + 1];
+	char config_update_date_time[12 + 1];
 	struct {
 		DateTime lastConnectingDateTime;
-		uint8_t todayTryCount;
-	} tmsServer;
+		uint8_t today_try_count;
+	} tms_server;
 	
 
-} TerminalConfig;
+} terminal_config;
 
-TerminalConfig terminalConfig;
+terminal_config terminalConfig;
 
 
-char* terminalConfig_getMainAllTransactionsFileName();
-char* terminalConfig_getSubAllTransactionsFileName(int index);
-char* terminalConfig_getMainShiftFileName();
-char* terminalConfig_getSubShiftFileName(int index);
-const char* terminalConfig_getMerchantAdderss(const char* szTerminalID);
-const char* terminalConfig_getMerchantPostalCode(const char* szTerminalID);
-const char* terminalConfig_getMerchantPhoneNumber(const char* szTerminalID);
-const char* terminalConfig_getMerchantName(const char* szTerminalID);
-const char* terminalConfig_getMerchantId(const char* szTerminalID);
-const char* terminalConfig_getAllTransactionsFileName(const char* szTerminalID);
-const char* terminalConfig_getMerchantShiftsFileName(const char* szTerminalID);
-Shift* terminalConfig_getMerchantCurrentShift(const char* szTerminalID);
-void terminalConfig_setGprsConnection(TerminalConfig* pMerInf, const char* szAPN, const char* szHostIP, unsigned short uHostPort, unsigned short uLocalPort);
-void terminalConfig_setWifiConnection(TerminalConfig* pMerInf, const char* szSSID, const char* szPASS, const char* szLocalIP, unsigned short uLocalPort, const char* szSubMask, const char* szGatway, const char* szDNS1, const char* szDNS2, unsigned short byEnc_Mode, unsigned short byEnc_Index, unsigned short byDHCP_Flag);
-void terminalConfig_setLanConnection(TerminalConfig* pMerInf, const char* szHostIP, const char* szLocalIP, unsigned short uHostPort, const char* szBroadcastIpAddress, const char* szSubNetworkMask);
-void terminalConfig_setHdlcConnection(TerminalConfig* pMerInf, const char* szTelNumber1, const char* szTelNumber2, const unsigned char* byNii, unsigned char bTone);
-void terminalConfig_reset(TerminalConfig* thisTerminalConfig);
-void terminalConfig_setNetSetting(TerminalConfig* pMerInf, unsigned char byConnectionType, ...);
-bool terminalconfig_loadFile(void);
-bool terminalConfig_saveFile(void);
+char* terminal_config_get_main_all_transactions_file_name();
+char* terminal_config_get_sub_all_transactions_file_name(int index);
+char* terminal_config_get_main_shift_file_name();
+char* terminal_config_get_sub_shift_file_name(int index);
+const char* terminal_config_get_merchant_adderss(const char* sz_terminal_id);
+const char* terminal_config_get_merchant_postal_code(const char* sz_terminal_id);
+const char* terminal_config_get_merchant_phone_number(const char* sz_terminal_id);
+const char* terminal_config_get_merchant_name(const char* sz_terminal_id);
+const char* terminal_config_get_merchant_id(const char* sz_terminal_id);
+const char* terminal_config_get_all_transactions_file_name(const char* sz_terminal_id);
+const char* terminal_config_get_merchant_shifts_file_name(const char* sz_terminal_id);
+Shift* terminal_config_get_merchant_current_shift(const char* sz_terminal_id);
+void terminal_config_set_gprs_connection(terminal_config* pMerInf, const char* szAPN, const char* szHostIP, unsigned short u_host_port, unsigned short u_local_port);
+void terminal_config_set_wifi_connection(terminal_config* pMerInf, const char* szSSID, const char* szPASS, const char* sz_local_ip, unsigned short u_local_port, const char* szSubMask, const char* szGatway, const char* szDNS1, const char* szDNS2, unsigned short by_enc_mode, unsigned short by_enc_index, unsigned short by_dhcp_flag);
+void terminal_config_set_lan_connection(terminal_config* pMerInf, const char* szHostIP, const char* sz_local_ip, unsigned short u_host_port, const char* szBroadcastIpAddress, const char* szSubNetworkMask);
+void terminal_config_set_hdlc_connection(terminal_config* pMerInf, const char* szTelNumber1, const char* szTelNumber2, const unsigned char* byNii, unsigned char b_tone);
+void terminal_config_reset(terminal_config* thisTerminalConfig);
+void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_connection_type, ...);
+bool terminalconfig_load_file(void);
+bool terminal_config_save_file(void);
 
 //=================================================================================================================================
-int terminalConfig_loadConfig();
+int terminal_config_load_config();
 //=================================================================================================================================
 //=================================================================================================================================
-void terminalConfig_loadAllShifts();
+void terminal_config_load_all_shifts();
 //=================================================================================================================================
-void terminalConfig_setSpecialTpduStatus(unsigned char specialTpduStatus);
-unsigned char terminalConfig_getSpecialTpduStatus();
-unsigned char terminalConfig_getCustomerRecieptStatus();
-void terminalConfig_setCustomerRecieptStatus(unsigned char customerRecieptStatus);
-unsigned char terminalConfig_getMerchantRecieptStatus();
-void terminalConfig_setMerchantRecieptStatus(unsigned char merchantRecieptStatus);
-unsigned char terminalConfig_getBillRecieptStatus();
-void terminalConfig_setBillRecieptStatus(unsigned char billRecieptStatus);
-unsigned char terminalConfig_getPaperRecieptHighLightStatus();
-void terminalConfig_setPaperRecieptHighLightStatus(unsigned char paperRecieptHighLightStatus);
-unsigned char terminalConfig_getShiftPrintingStatus();
-void terminalConfig_setShiftPrintingStatus(unsigned char shiftPrintingStatus);
-unsigned char terminalConfig_getKeyBeepStatus();
-void terminalConfig_setKeyBeepStatus(unsigned char keyBeepStatus);
-unsigned char terminalConfig_getAutoChangeConnectionTypeStatus();
-void terminalConfig_setAutoChangeConnectionTypeStatus(unsigned char autoChangeConnectionTypeStatus);
-unsigned char terminalConfig_getConnectionType();
-void terminalConfig_setConnectionType(unsigned char connectionType);
-unsigned char terminalConfig_getSslStatus();
-void terminalConfig_setSslStatus(unsigned char sslStatus);
-void terminalConfig_setDefaultBackGroundColor(unsigned int defaultBackGroundColor);
-void terminalConfig_setDefaultForeGroundColor(unsigned int defaultForeGroundColor);
-unsigned int terminalConfig_getDefaultBackGroundColor();
-unsigned int terminalConfig_getDefaultForeGroundColor();
-int terminalConfig_setPinBlockKey(char* inputPinBlockKey);
-int terminalConfig_getPinBlockKey(char* outputPinBlockKey, int outputPinBlockKeyTotalLength);
-int terminalConfig_setMacKey(char* inputMacKey);
-int terminalConfig_getMacKey(char* outputMacKey, int outputMacKeyTotalLength);
-int terminalConfig_setDataKey(char* inputDataKey);
-int terminalConfig_getDataKey(char* outputDataKey, int outputDataKeyTotalLength);
-int terminalConfig_setTestKey(char* inputTestKey);
-int terminalConfig_getTestKey(char* outputTestKey, int outputTestKeyTotalLength);
+void terminal_config_set_special_tpdu_status(unsigned char special_tpdu_status);
+unsigned char terminal_config_get_special_tpdu_status();
+unsigned char terminal_config_get_customer_reciept_status();
+void terminal_config_set_customer_reciept_status(unsigned char customerRecieptStatus);
+unsigned char terminal_config_get_merchant_reciept_status();
+void terminal_config_set_merchant_reciept_status(unsigned char merchant_reciept_status);
+unsigned char terminal_config_get_bill_reciept_status();
+void terminal_config_set_bill_reciept_status(unsigned char bill_reciept_status);
+unsigned char terminal_config_get_paper_reciept_high_light_status();
+void terminal_config_set_paper_reciept_high_light_status(unsigned char paper_reciept_high_light_status);
+unsigned char terminal_config_get_shift_printing_status();
+void terminal_config_set_shift_printing_status(unsigned char shift_printing_status);
+unsigned char terminal_config_get_key_beep_status();
+void terminal_config_set_key_beep_status(unsigned char key_beep_status);
+unsigned char terminal_config_get_auto_change_connection_type_status();
+void terminal_config_set_auto_change_connection_type_status(unsigned char auto_change_connection_type_status);
+unsigned char terminal_config_get_connection_type();
+void terminal_config_set_connection_type(unsigned char connectionType);
+unsigned char terminal_config_get_ssl_status();
+void terminal_config_set_ssl_status(unsigned char ssl_status);
+void terminal_config_set_default_back_ground_color(unsigned int default_back_ground_color);
+void terminal_config_set_default_fore_ground_color(unsigned int default_fore_ground_color);
+unsigned int terminal_config_get_default_back_ground_color();
+unsigned int terminal_config_get_default_fore_ground_color();
+int terminal_config_set_pin_block_key(char* inputPinBlockKey);
+int terminal_config_get_pin_block_key(char* outputPinBlockKey, int output_pin_block_key_total_length);
+int terminal_config_set_mac_key(char* inputMacKey);
+int terminal_config_get_mac_key(char* outputMacKey, int output_mac_key_total_length);
+int terminal_config_set_data_key(char* inputDataKey);
+int terminal_config_get_data_key(char* outputDataKey, int output_data_key_total_length);
+int terminal_config_set_test_key(char* inputTestKey);
+int terminal_config_get_test_key(char* outputTestKey, int output_test_key_total_length);
 //===============================================================================================================================================
-void terminalConfig_resumeCurrentPcPosStatus();
-//===============================================================================================================================================
-
-//===============================================================================================================================================
-void terminalConfig_resetMainTerminalId();
-void terminalConfig_resetMainMerchantId();
-void terminalConfig_resetMainMerchantName();
-void terminalConfig_resetMainMerchantAddress();
-void terminalConfig_resetMainMerchantPhoneNumber();
-void terminalConfig_resetMainMerchantPostalCode();
-void terminalConfig_resetMainBusinessId();
-//===============================================================================================================================================
-void terminalConfig_resetChargeTerminalId();
-void terminalConfig_resetChargeMerchantId();
-void terminalConfig_resetChargeMerchantName();
-void terminalConfig_resetChargeMerchantAddress();
-void terminalConfig_resetChargeMerchantPhoneNumber();
-void terminalConfig_resetChargeMerchantPostalCode();
-void terminalConfig_resetChargeBusinessId();
-//===============================================================================================================================================
-void terminalConfig_resetSubTerminalId(int index);
-void terminalConfig_resetSubMerchantId(int index);
-void terminalConfig_resetSubMerchantName(int index);
-void terminalConfig_resetSubMerchantAddress(int index);
-void terminalConfig_resetSubMerchantPhoneNumber(int index);
-void terminalConfig_resetSubMerchantPostalCode(int index);
-void terminalConfig_resetSubBusinessId(int index);
-void terminalConfig_resetAllSubBusinessId();
-//===============================================================================================================================================
-char* terminalConfig_getMainTerminalId();
-char* terminalConfig_getMainMerchantId();
-char* terminalConfig_getMainMerchantName();
-char* terminalConfig_getMainMerchantAddress();
-char* terminalConfig_getMainMerchantPhoneNumber();
-char* terminalConfig_getMainMerchantPostalCode();
-//===============================================================================================================================================
-void terminalConfig_setMainTerminalId(char* terminalId);
-void terminalConfig_setMainMerchantId(char* merchantId);
-void terminalConfig_setMainMerchantName(char* merchantName);
-void terminalConfig_setMainMerchantAddress(char* merchantAddress);
-void terminalConfig_setMainMerchantPhoneNumber(char* merchantPhoneNumber);
-void terminalConfig_setMainMerchantPostalCode(char* merchantPostalCode);
-//===============================================================================================================================================
-char* terminalConfig_getChargeTerminalId();
-char* terminalConfig_getChargeMerchantId();
-char* terminalConfig_getChargeMerchantName();
-char* terminalConfig_getChargeMerchantAddress();
-char* terminalConfig_getChargeMerchantPhoneNumber();
-char* terminalConfig_getChargeMerchantPostalCode();
-//===============================================================================================================================================
-void terminalConfig_setChargeTerminalId(char* terminalId);
-void terminalConfig_setChargeMerchantId(char* merchantId);
-void terminalConfig_setChargeMerchantName(char* merchantName);
-void terminalConfig_setChargeMerchantAddress(char* merchantAddress);
-void terminalConfig_setChargeMerchantPhoneNumber(char* merchantPhoneNumber);
-void terminalConfig_setChargeMerchantPostalCode(char* merchantPostalCode);
-//===============================================================================================================================================
-int terminalConfig_getTotalSubLengthBusinessId();
-//===============================================================================================================================================
-int terminalConfig_getSubLengthBusinessId();
-char* terminalConfig_getSubTerminalId(int index);
-char* terminalConfig_getSubMerchantId(int index);
-char* terminalConfig_getSubMerchantName(int index);
-char* terminalConfig_getSubMerchantAddress(int index);
-char* terminalConfig_getSubMerchantPhoneNumber(int index);
-char* terminalConfig_getSubMerchantPostalCode(int index);
+void terminal_config_resume_current_pc_pos_status();
 //===============================================================================================================================================
 
 //===============================================================================================================================================
-void terminalConfig_setSubLengthBusinessId(int subLength);
-void terminalConfig_setSubTerminalId(char* terminalId, int index);
-void terminalConfig_setSubMerchantId(char* merchantId, int index);
-void terminalConfig_setSubMerchantName(char* merchantName, int index);
-void terminalConfig_setSubMerchantAddress(char* merchantAddress, int index);
-void terminalConfig_setSubMerchantPhoneNumber(char* merchantPhoneNumber, int index);
-void terminalConfig_setSubMerchantPostalCode(char* merchantPostalCode, int index);
+void terminal_config_reset_main_terminal_id();
+void terminal_config_reset_main_merchant_id();
+void terminal_config_reset_main_merchant_name();
+void terminal_config_reset_main_merchant_address();
+void terminal_config_reset_main_merchant_phone_number();
+void terminal_config_reset_main_merchant_postal_code();
+void terminal_config_reset_main_business_id();
 //===============================================================================================================================================
-char* terminalConfig_toStringMainBusinessId(char* outputString);
-char* terminalConfig_toStringChargeBusinessId(char* outputString);
-char* terminalConfig_toStringSubBusinessId(char* outputString, int index);
+void terminal_config_reset_charge_terminal_id();
+void terminal_config_reset_charge_merchant_id();
+void terminal_config_reset_charge_merchant_name();
+void terminal_config_reset_charge_merchant_address();
+void terminal_config_reset_charge_merchant_phone_number();
+void terminal_config_reset_charge_merchant_postal_code();
+void terminal_config_reset_charge_business_id();
 //===============================================================================================================================================
-int terminalConfig_getCurrentMainAndSubBusinessId(BusinessId outputBusinessId[], int* outputBusinessIdLength);
+void terminal_config_reset_sub_terminal_id(int index);
+void terminal_config_reset_sub_merchant_id(int index);
+void terminal_config_reset_sub_merchant_name(int index);
+void terminal_config_reset_sub_merchant_address(int index);
+void terminal_config_reset_sub_merchant_phone_number(int index);
+void terminal_config_reset_sub_merchant_postal_code(int index);
+void terminal_config_reset_sub_business_id(int index);
+void terminal_config_reset_all_sub_business_id();
 //===============================================================================================================================================
-void terminalConfig_setModel(unsigned char model);
-unsigned char terminalConfig_getModel();
+char* terminal_config_get_main_terminal_id();
+char* terminal_config_get_main_merchant_id();
+char* terminal_config_get_main_merchant_name();
+char* terminal_config_get_main_merchant_address();
+char* terminal_config_get_main_merchant_phone_number();
+char* terminal_config_get_main_merchant_postal_code();
 //===============================================================================================================================================
-void terminalConfig_setPrinterModule(unsigned char printerModule);
-unsigned char terminalConfig_getPrinterModule();
-unsigned char terminalConfig_hasPrinterModule();
+void terminal_config_set_main_terminal_id(char* terminalId);
+void terminal_config_set_main_merchant_id(char* merchantId);
+void terminal_config_set_main_merchant_name(char* merchant_name);
+void terminal_config_set_main_merchant_address(char* merchant_address);
+void terminal_config_set_main_merchant_phone_number(char* merchant_phone_number);
+void terminal_config_set_main_merchant_postal_code(char* merchant_postal_code);
 //===============================================================================================================================================
-void terminalConfig_setModemModule(unsigned char modemModule);
-char* terminalConfig_getModemModule();
-unsigned char terminalConfig_hasModemModule();
-void terminalConfig_setModemHighestSynchronizationBaudrate(unsigned char modemHighestSynchronizationBaudrate);
-unsigned char terminalConfig_getModemHighestSynchronizationBaudrate();
-void terminalConfig_setModemHighestAsynchronizationBaudrate(unsigned char modemHighestAsynchronizationBaudrate);
-unsigned char terminalConfig_getModemHighestAsynchronizationBaudrate();
+char* terminal_config_get_charge_terminal_id();
+char* terminal_config_get_charge_merchant_id();
+char* terminal_config_get_charge_merchant_name();
+char* terminal_config_get_charge_merchant_address();
+char* terminal_config_get_charge_merchant_phone_number();
+char* terminal_config_get_charge_merchant_postal_code();
 //===============================================================================================================================================
-void terminalConfig_setPciModule(unsigned char pciModule);
-unsigned char terminalConfig_getPciModule();
-unsigned char terminalConfig_hasPciModule();
+void terminal_config_set_charge_terminal_id(char* terminalId);
+void terminal_config_set_charge_merchant_id(char* merchantId);
+void terminal_config_set_charge_merchant_name(char* merchant_name);
+void terminal_config_set_charge_merchant_address(char* merchant_address);
+void terminal_config_set_charge_merchant_phone_number(char* merchant_phone_number);
+void terminal_config_set_charge_merchant_postal_code(char* merchant_postal_code);
 //===============================================================================================================================================
-void terminalConfig_setUsbHostInterface(unsigned char usbHostInterface);
-unsigned char terminalConfig_getUsbHostInterface();
-unsigned char terminalConfig_hasUsbHostInterface();
+int terminal_config_get_total_sub_length_business_id();
 //===============================================================================================================================================
-void terminalConfig_setUsbDeviceInterface(unsigned char usbDeviceInterface);
-unsigned char terminalConfig_getUsbDeviceInterface();
+int terminal_config_get_sub_length_business_id();
+char* terminal_config_get_sub_terminal_id(int index);
+char* terminal_config_get_sub_merchant_id(int index);
+char* terminal_config_get_sub_merchant_name(int index);
+char* terminal_config_get_sub_merchant_address(int index);
+char* terminal_config_get_sub_merchant_phone_number(int index);
+char* terminal_config_get_sub_merchant_postal_code(int index);
 //===============================================================================================================================================
-void terminalConfig_setLanModule(unsigned char lanModule);
-unsigned char terminalConfig_getLanModule();
-unsigned char terminalConfig_hasLanModule();
+
 //===============================================================================================================================================
-void terminalConfig_setGprsModule(unsigned char gprsModule);
-unsigned char terminalConfig_getGprsModule();
-unsigned char terminalConfig_hasGprsModule();
+void terminal_config_set_sub_length_business_id(int sub_length);
+void terminal_config_set_sub_terminal_id(char* terminalId, int index);
+void terminal_config_set_sub_merchant_id(char* merchantId, int index);
+void terminal_config_set_sub_merchant_name(char* merchant_name, int index);
+void terminal_config_set_sub_merchant_address(char* merchant_address, int index);
+void terminal_config_set_sub_merchant_phone_number(char* merchant_phone_number, int index);
+void terminal_config_set_sub_merchant_postal_code(char* merchant_postal_code, int index);
 //===============================================================================================================================================
-void terminalConfig_setCdmaModule(unsigned char cdmaModule);
-unsigned char terminalConfig_getCdmaModule();
-unsigned char terminalConfig_hasCdmaModule();
+char* terminal_config_to_string_main_business_id(char* output_string);
+char* terminal_config_to_string_charge_business_id(char* output_string);
+char* terminal_config_to_string_sub_business_id(char* output_string, int index);
 //===============================================================================================================================================
-void terminalConfig_setWifiModule(unsigned char wifiModule);
-unsigned char terminalConfig_getWifiModule();
-unsigned char terminalConfig_hasWifiModule();
+int terminal_config_get_current_main_and_sub_business_id(BusinessId outputBusinessId[], int* output_business_id_length);
 //===============================================================================================================================================
-void terminalConfig_setPiccReaderModule(unsigned char piccReaderModule);
-unsigned char terminalConfig_getPiccReaderModule();
-unsigned char terminalConfig_hasPiccReaderModule();
+void terminal_config_set_model(unsigned char model);
+unsigned char terminal_config_get_model();
 //===============================================================================================================================================
-void terminalConfig_setChineseFontLibrary(unsigned char chineseFontLibrary);
-unsigned char terminalConfig_getChineseFontLibrary();
-unsigned char terminalConfig_hasChineseFontLibrary();
+void terminal_config_set_printer_module(unsigned char printer_module);
+unsigned char terminal_config_get_printer_module();
+unsigned char terminal_config_has_printer_module();
 //===============================================================================================================================================
-void terminalConfig_setVersionInformationOfFontLibrary(unsigned char versionInformationOfFontLibrary);
-unsigned char terminalConfig_getVersionInformationOfFontLibrary();
-unsigned char terminalConfig_hasVersionInformationOfFontLibrary();
+void terminal_config_set_modem_module(unsigned char modem_module);
+char* terminal_config_get_modem_module();
+unsigned char terminal_config_has_modem_module();
+void terminal_config_set_modem_highest_synchronization_baudrate(unsigned char modem_highest_synchronization_baudrate);
+unsigned char terminal_config_get_modem_highest_synchronization_baudrate();
+void terminal_config_set_modem_highest_asynchronization_baudrate(unsigned char modem_highest_asynchronization_baudrate);
+unsigned char terminal_config_get_modem_highest_asynchronization_baudrate();
 //===============================================================================================================================================
-void terminalConfig_setIccReaderModule(unsigned char iccReaderModule);
-unsigned char terminalConfig_getIccReaderModule();
-unsigned char terminalConfig_hasIccReaderModule();
+void terminal_config_set_pci_module(unsigned char pci_module);
+unsigned char terminal_config_get_pci_module();
+unsigned char terminal_config_has_pci_module();
 //===============================================================================================================================================
-void terminalConfig_setMagneticReaderModule(unsigned char magneticReaderModule);
-unsigned char terminalConfig_getMagneticReaderModule();
-unsigned char terminalConfig_hasMagneticReaderModule();
+void terminal_config_set_usb_host_interface(unsigned char usb_host_interface);
+unsigned char terminal_config_get_usb_host_interface();
+unsigned char terminal_config_has_usb_host_interface();
 //===============================================================================================================================================
-void terminalConfig_setTiltSensorModule(unsigned char tiltSensorModule);
-unsigned char terminalConfig_getTiltSensorModule();
-unsigned char terminalConfig_hasTiltSensorModule();
+void terminal_config_set_usb_device_interface(unsigned char usb_device_interface);
+unsigned char terminal_config_get_usb_device_interface();
 //===============================================================================================================================================
-void terminalConfig_setWcdmaModule(unsigned char wcdmaModule);
-unsigned char terminalConfig_getWcdmaModule();
-unsigned char terminalConfig_hasWcdmaModule();
+void terminal_config_set_lan_module(unsigned char lan_module);
+unsigned char terminal_config_get_lan_module();
+unsigned char terminal_config_has_lan_module();
 //===============================================================================================================================================
-void terminalConfig_setTouchScreenModule(unsigned char touchScreenModule);
-unsigned char terminalConfig_getTouchScreenModule();
-unsigned char terminalConfig_hasTouchScreenModule();
-unsigned char terminalConfig_hasMonitorPlusScreenModule();
+void terminal_config_set_gprs_module(unsigned char gprs_module);
+unsigned char terminal_config_get_gprs_module();
+unsigned char terminal_config_has_gprs_module();
 //===============================================================================================================================================
-void terminalConfig_setSerialNumber(char* serialNumber);
-char* terminalConfig_getSerialNumber();
+void terminal_config_set_cdma_module(unsigned char cdma_module);
+unsigned char terminal_config_get_cdma_module();
+unsigned char terminal_config_has_cdma_module();
+//===============================================================================================================================================
+void terminal_config_set_wifi_module(unsigned char wifi_module);
+unsigned char terminal_config_get_wifi_module();
+unsigned char terminal_config_has_wifi_module();
+//===============================================================================================================================================
+void terminal_config_set_picc_reader_module(unsigned char picc_reader_module);
+unsigned char terminal_config_get_picc_reader_module();
+unsigned char terminal_config_has_picc_reader_module();
+//===============================================================================================================================================
+void terminal_config_set_chinese_font_library(unsigned char chinese_font_library);
+unsigned char terminal_config_get_chinese_font_library();
+unsigned char terminal_config_has_chinese_font_library();
+//===============================================================================================================================================
+void terminal_config_set_version_information_of_font_library(unsigned char version_information_of_font_library);
+unsigned char terminal_config_get_version_information_of_font_library();
+unsigned char terminal_config_has_version_information_of_font_library();
+//===============================================================================================================================================
+void terminal_config_set_icc_reader_module(unsigned char icc_reader_module);
+unsigned char terminal_config_get_icc_reader_module();
+unsigned char terminal_config_has_icc_reader_module();
+//===============================================================================================================================================
+void terminal_config_set_magnetic_reader_module(unsigned char magnetic_reader_module);
+unsigned char terminal_config_get_magnetic_reader_module();
+unsigned char terminal_config_has_magnetic_reader_module();
+//===============================================================================================================================================
+void terminal_config_set_tilt_sensor_module(unsigned char tilt_sensor_module);
+unsigned char terminal_config_get_tilt_sensor_module();
+unsigned char terminal_config_has_tilt_sensor_module();
+//===============================================================================================================================================
+void terminal_config_set_wcdma_module(unsigned char wcdma_module);
+unsigned char terminal_config_get_wcdma_module();
+unsigned char terminal_config_has_wcdma_module();
+//===============================================================================================================================================
+void terminal_config_set_touch_screen_module(unsigned char touch_screen_module);
+unsigned char terminal_config_get_touch_screen_module();
+unsigned char terminal_config_has_touch_screen_module();
+unsigned char terminal_config_has_monitor_plus_screen_module();
+//===============================================================================================================================================
+void terminal_config_set_serial_number(char* serialNumber);
+char* terminal_config_get_serial_number();
 //==============================================================================================================================================
-void terminalConfig_setMinimumAmountForPrint(char* MinimumAmountForPrint);
-void terminalConfig_getMinimumAmountForPrint(char* minimumAmount);
-bool terminalConfig_printHasCondition(Transaction* transaction);
+void terminal_config_set_minimum_amount_for_print(char* minimum_amount_for_print);
+void terminal_config_get_minimum_amount_for_print(char* minimum_amount);
+bool terminal_config_print_has_condition(Transaction* transaction);
 //==============================================================================================================================================
-void terminalConfig_setShiftStatus(bool shiftStatus);
-bool terminalConfig_getShiftStatus();
+void terminal_config_set_shift_status(bool shift_status);
+bool terminal_config_get_shift_status();
 //==============================================================================================================================================
-void terminalConfig_setPosId(char* posId);
-char* terminalConfig_getPosId(void);
-void terminalConfig_resetPosId(void);
+void terminal_config_set_pos_id(char* pos_id);
+char* terminal_config_get_pos_id(void);
+void terminal_config_reset_pos_id(void);
 //==============================================================================================================================================
-const DateTime* terminalConfig_getLocalDateTimeToConnectToTms();
-void terminalConfig_setLocalDateTimeToConnectToTms(const DateTime* const localDateTime);
-bool terminalConfig_getTodayDownloadingStatus();
-void terminalConfig_setTodayDownloadingStatus(bool todayDownloadingStatus);
-bool terminalConfig_getTryCount();
-void terminalConfig_setTryCount(bool tryCount);
+const DateTime* terminal_config_get_local_date_time_to_connect_to_tms();
+void terminal_config_set_local_date_time_to_connect_to_tms(const DateTime* const localDateTime);
+bool terminal_config_get_today_downloading_status();
+void terminal_config_set_today_downloading_status(bool today_downloading_status);
+bool terminal_config_get_try_count();
+void terminal_config_set_try_count(bool tryCount);
 //==============================================================================================================================================
-void terminalConfig_configurationServer_setLastConnectionDateTime(const DateTime* const lastConnectionDateTime);
-const DateTime* terminalConfig_configurationServer_getLastConnectionDateTime();
-void terminalConfig_configurationServer_setNeedToConnectToday(bool needToConnectToday);
-bool terminalConfig_configurationServer_getNeedToConnectToday();
-void terminalConfig_configurationServer_setTodayTryCount(uint8_t todayTryCount);
-uint8_t terminalConfig_configurationServer_getTodayTryCount();
-bool terminalConfig_configurationServer_isTheFirstTime();
-DateTime* terminalConfig_configurationServer_setOnlyTimeBasedOnSerialNumber(DateTime* const thisLocalDateTime, uint8_t* serialNumber);
-bool terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
-bool terminalConfig_configurationServer_isItTimeToConnect(DateTime* currentDateTime, bool firstTimeStatus); 
-bool terminalConfig_configurationServer_setNextDateTimeToSchedule();
+void terminal_config_configuration_server_set_last_connection_date_time(const DateTime* const lastConnectionDateTime);
+const DateTime* terminal_config_configuration_server_get_last_connection_date_time();
+void terminal_config_configuration_server_set_need_to_connect_today(bool need_to_connect_today);
+bool terminal_config_configuration_server_get_need_to_connect_today();
+void terminal_config_configuration_server_set_today_try_count(uint8_t today_try_count);
+uint8_t terminal_config_configuration_server_get_today_try_count();
+bool terminal_config_configuration_server_is_the_first_time();
+DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_number(DateTime* const thisLocalDateTime, uint8_t* serialNumber);
+bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
+bool terminal_config_configuration_server_is_it_time_to_connect(DateTime* currentDateTime, bool first_time_status); 
+bool terminal_config_configuration_server_set_next_date_time_to_schedule();
 //==============================================================================================================================================
-void terminalConfig_tmsServer_setLastConnectingDateTime(DateTime* dateTime);
-DateTime* terminalConfig_tmsServer_getLastConnectingDateTime();
-void terminalConfig_tmsServer_setTodayTryCount(uint8_t todayTryCount);
-uint8_t terminalConfig_tmsServer_getTodayTryCount();
+void terminal_config_tms_server_set_last_connecting_date_time(DateTime* dateTime);
+DateTime* terminal_config_tms_server_get_last_connecting_date_time();
+void terminal_config_tms_server_set_today_try_count(uint8_t today_try_count);
+uint8_t terminal_config_tms_server_get_today_try_count();
 
 
 
-typedef struct ManagementCenter {
+typedef struct management_center {
     char tpdu[5];
-    char transactionTelephone[16];
-    char transactionIp[16 + 1];
-    char transactionPort[5 + 1];
+    char transaction_telephone[16];
+    char transaction_ip[16 + 1];
+    char transaction_port[5 + 1];
     char response[800];
-    char tmpMinAmount[12 + 1];
-    unsigned char updateStatus;
-    char tmsTelephone[16 + 1];
-    char tmsIp[16 + 1];
-    unsigned short tmsPort;
-    char tmsUsername[16 + 1];
-    char tmsPassword[16 + 1];
-    char monthDayHourMinuteStringOfLastConnection[8 + 1];
+    char tmp_min_amount[12 + 1];
+    unsigned char update_status;
+    char tms_telephone[16 + 1];
+    char tms_ip[16 + 1];
+    unsigned short tms_port;
+    char tms_username[16 + 1];
+    char tms_password[16 + 1];
+    char month_day_hour_minute_string_of_last_connection[8 + 1];
     DateTime lastConnet;
-    char managementCode[12];
-    char advertisingText[192];
-} ManagementCenter;
+    char management_code[12];
+    char advertising_text[192];
+} management_center;
 
-extern ManagementCenter m_managementCenter;
+extern management_center m_managementCenter;
 extern char stxPCPOS[3];
 
 #endif

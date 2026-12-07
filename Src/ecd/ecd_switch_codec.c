@@ -1,4 +1,14 @@
 #include "ecd/ecd_switch_codec.h"
+
+#define ISO_DEF(num, maxl, ltype, lfmt, vfmt, pad) \
+    { \
+        .number   = (iso_u16_t)(num), \
+        .max_len  = (iso_u16_t)(maxl), \
+        .len_type = (ltype), \
+        .len_fmt  = (lfmt), \
+        .val_fmt  = (vfmt), \
+        .pad_mode = (pad) \
+    }
 #include "hps/memory/hps_memory.h"
 #include "ecd/ecd_tlv.h"
 #include <string.h>

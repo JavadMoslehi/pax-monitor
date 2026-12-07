@@ -167,8 +167,8 @@ debug_log_fn_t debug_log_at(unsigned char level, const char* file, const char* f
 void           debug_log_noop(unsigned int mod, const char* fmt, ...);
 
 /* Legacy-compatible wrapper (retained for dateTime_debug / tlv_debug) */
-void debug_sendToPort(bool debugLevel, const char* thisFile, const char* thisFunction,
-                      long thisLine, const char* title, const char* description, ...);
+void debug_send_to_port(bool debug_level, const char* thisFile, const char* thisFunction,
+                      long this_line, const char* title, const char* description, ...);
 
 /* ============================================================================
  * 5. Unified Public Logging Macros (Auto C99+ Variadic / Strict C89 Currying)

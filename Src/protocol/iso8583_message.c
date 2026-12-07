@@ -40,8 +40,8 @@ HPS_BUFFER_POOL_DEFINE(iso_tpdu_pool, 16u, 4u)
 #define _LEN_FIELD56			29
 #define _LEN_FIELD44			2
 //==================================================================================================
-TransactionUniqueData thisSendingTransactionUniqueData;
-TransactionUniqueData thisRecievingTransactionUniqueData;
+transaction_unique_data thisSendingTransactionUniqueData;
+transaction_unique_data thisRecievingTransactionUniqueData;
 //==================================================================================================
 
 #ifndef VERIFY
@@ -53,19 +53,19 @@ TransactionUniqueData thisRecievingTransactionUniqueData;
 #endif
 
 typedef struct sPmfRecord {
-    unsigned char _isoTraTyp;
+    unsigned char _iso_tra_typ;
     char*	_isoTrnNme;
     char*	_isoPrcCde;
     char*	_isoReqMsgId;
     char*	_isoResMsgId;
     char*	_isoReqFid;
     char*	_isoResFid;
-} tPmfRecord;
+} t_pmf_record;
 
 //New Iso
 //Iso without RRN
 
-static tPmfRecord dftPmf[] = {
+static t_pmf_record dftPmf[] = {
 	{isoBalanceInquiry,		"Balance Inquiry",						"310000",	"0100",	"0110",	"3,11,22,24,25,35,41,42,52",						"3,4,11,12,13,24,37,38,39,41"				}, //isoBalanceInquiry
 	//=================================================================================================================================================================================================================================
 	{isoSale,				"Purchase",													"000000",	"0200",	"0210",	"3,4,11,22,24,25,35,41,42,52,62,63",				"3,4,11,12,13,22,24,25,37,38,39,41"				}, //isoSale	
@@ -146,13 +146,13 @@ char _F63[512];
  * \source sys\\tbx.c
  * \test tcab0009.c
 **/
-void iso8583Message_reset(Iso8583Message* thisIso8583Message) {
+void iso8583_message_reset(iso8583_message* thisIso8583Message) {
     VERIFY(thisIso8583Message);
     VERIFY(thisIso8583Message->data);
-    VERIFY(thisIso8583Message->numberOfBytesInData);
+    VERIFY(thisIso8583Message->number_of_bytes_in_data);
 
-    memset(thisIso8583Message->data, 0, thisIso8583Message->numberOfBytesInData);
-	thisIso8583Message->currentPosition = 0;
+    memset(thisIso8583Message->data, 0, thisIso8583Message->number_of_bytes_in_data);
+	thisIso8583Message->current_position = 0;
 }
 
 /** Initialise the buffer buf of size dim; the memory space pointed to by ptr should be reserved before calling this function.
@@ -170,16 +170,16 @@ void iso8583Message_reset(Iso8583Message* thisIso8583Message) {
  * \test tcab0009.c
 */
 
-void iso8583Message_initialize(Iso8583Message* thisIso8583Message, unsigned char *inputArray, unsigned short inputArrayLength) {
+void iso8583_message_initialize(iso8583_message* thisIso8583Message, unsigned char *input_array, unsigned short input_array_length) {
     VERIFY(thisIso8583Message);
-    VERIFY(inputArray);
-    VERIFY(inputArrayLength);
+    VERIFY(input_array);
+    VERIFY(input_array_length);
 
-	thisIso8583Message->data = inputArray;
-	thisIso8583Message->numberOfBytesInData = inputArrayLength;
-	thisIso8583Message->currentPosition = 0;
+	thisIso8583Message->data = input_array;
+	thisIso8583Message->number_of_bytes_in_data = input_array_length;
+	thisIso8583Message->current_position = 0;
 
-	iso8583Message_reset(thisIso8583Message);
+	iso8583_message_reset(thisIso8583Message);
 }
 
 /** Return buffer dimension,i.e. the maximum number of bytes reserved in buffer memory space. 
@@ -192,10 +192,10 @@ void iso8583Message_initialize(Iso8583Message* thisIso8583Message, unsigned char
  * \source sys\\tbx.c
  * \test tcab0009.c
 */
-unsigned short iso8583Message_getNumberOfBytesInData(const Iso8583Message* thisIso8583Message) {
+unsigned short iso8583_message_get_number_of_bytes_in_data(const iso8583_message* thisIso8583Message) {
     VERIFY(thisIso8583Message);
-    VERIFY(thisIso8583Message->numberOfBytesInData);
-    return thisIso8583Message->numberOfBytesInData;
+    VERIFY(thisIso8583Message->number_of_bytes_in_data);
+    return thisIso8583Message->number_of_bytes_in_data;
 }
 
 /** Return buffer pointer,i.e. the pointer to the reserved space defined during buffer initialisation.
@@ -207,7 +207,7 @@ unsigned short iso8583Message_getNumberOfBytesInData(const Iso8583Message* thisI
  * \source sys\\tbx.c
  * \test tcab0009.c
 */
-const unsigned char* iso8583Message_getData(const Iso8583Message *thisIso8583Message) {
+const unsigned char* iso8583_message_get_data(const iso8583_message *thisIso8583Message) {
     VERIFY(thisIso8583Message);
     VERIFY(thisIso8583Message->data);
     return thisIso8583Message->data;
@@ -223,9 +223,9 @@ const unsigned char* iso8583Message_getData(const Iso8583Message *thisIso8583Mes
  * \source sys\\tbx.c
  * \test tcab0009.c
 **/
-unsigned short iso8583Message_getCurrentPosition(const Iso8583Message *thisIso8583Message) {
+unsigned short iso8583_message_get_current_position(const iso8583_message *thisIso8583Message) {
     VERIFY(thisIso8583Message);
-    return thisIso8583Message->currentPosition;
+    return thisIso8583Message->current_position;
 }
 
 /** Set num bytes of the reserved memory space to the value val starting from the current position.
@@ -240,15 +240,15 @@ unsigned short iso8583Message_getCurrentPosition(const Iso8583Message *thisIso85
  * \source sys\\tbx.c
  * \test tcab0009.c
 **/
-int bufSet(Iso8583Message *thisIso8583Message, unsigned char val, unsigned short num) {
+int buf_set(iso8583_message *thisIso8583Message, unsigned char val, unsigned short num) {
 	VERIFY(thisIso8583Message);
 	VERIFY(thisIso8583Message->data);
-	VERIFY(thisIso8583Message->numberOfBytesInData);
+	VERIFY(thisIso8583Message->number_of_bytes_in_data);
 
-	CHECK(thisIso8583Message->currentPosition + num <= thisIso8583Message->numberOfBytesInData, lblKO);
-	memset(thisIso8583Message->data + thisIso8583Message->currentPosition, val, num);
-	thisIso8583Message->currentPosition += num;
-	return thisIso8583Message->currentPosition;
+	CHECK(thisIso8583Message->current_position + num <= thisIso8583Message->number_of_bytes_in_data, lblKO);
+	memset(thisIso8583Message->data + thisIso8583Message->current_position, val, num);
+	thisIso8583Message->current_position += num;
+	return thisIso8583Message->current_position;
 
 lblKO:
 	return -1;
@@ -269,36 +269,36 @@ lblKO:
 */
 
 //int bufIns(Iso8583Message *thisIso8583Message, unsigned short insertionOffset, const unsigned char *dataToBeInserted, int numberOfBytesToBeInserted) {
-int iso8583Message_insertData(Iso8583Message* thisIso8583Message, unsigned short insertionOffset, const unsigned char* dataToBeInserted, int numberOfBytesToBeInserted) {
+int iso8583_message_insert_data(iso8583_message* thisIso8583Message, unsigned short insertion_offset, const unsigned char* dataToBeInserted, int number_of_bytes_to_be_inserted) {
 	unsigned short number;
 	VERIFY(thisIso8583Message);
 	VERIFY(thisIso8583Message->data);
-	VERIFY(thisIso8583Message->numberOfBytesInData);
-	VERIFY(insertionOffset <= thisIso8583Message->currentPosition);
+	VERIFY(thisIso8583Message->number_of_bytes_in_data);
+	VERIFY(insertion_offset <= thisIso8583Message->current_position);
 
-	number = (unsigned short)numberOfBytesToBeInserted;//number of bytes from dat to operate
-	if (numberOfBytesToBeInserted <= 0) {//calculate it if a special case
-		VERIFY(numberOfBytesToBeInserted >= -1);
+	number = (unsigned short)number_of_bytes_to_be_inserted;//number of bytes from dat to operate
+	if (number_of_bytes_to_be_inserted <= 0) {//calculate it if a special case
+		VERIFY(number_of_bytes_to_be_inserted >= -1);
 		number = (unsigned short)strlen((char*)dataToBeInserted);
 	}
 
-	CHECK(thisIso8583Message->currentPosition + number <= thisIso8583Message->numberOfBytesInData, lblKO);//is there enough space?
-	if (!numberOfBytesToBeInserted) {//special case: add zero at the end
-		VERIFY(insertionOffset == thisIso8583Message->currentPosition);//adding ending zero is valid only in case of append
-		CHECK(thisIso8583Message->currentPosition + number < thisIso8583Message->numberOfBytesInData, lblKO);
+	CHECK(thisIso8583Message->current_position + number <= thisIso8583Message->number_of_bytes_in_data, lblKO);//is there enough space?
+	if (!number_of_bytes_to_be_inserted) {//special case: add zero at the end
+		VERIFY(insertion_offset == thisIso8583Message->current_position);//adding ending zero is valid only in case of append
+		CHECK(thisIso8583Message->current_position + number < thisIso8583Message->number_of_bytes_in_data, lblKO);
 	}
 
-	if (insertionOffset != thisIso8583Message->currentPosition) {//if not at the end, the data will be inserted
-		memmove(thisIso8583Message->data + insertionOffset + number, thisIso8583Message->data + insertionOffset, thisIso8583Message->currentPosition - insertionOffset);
+	if (insertion_offset != thisIso8583Message->current_position) {//if not at the end, the data will be inserted
+		memmove(thisIso8583Message->data + insertion_offset + number, thisIso8583Message->data + insertion_offset, thisIso8583Message->current_position - insertion_offset);
 	}
 
-	memcpy(thisIso8583Message->data + insertionOffset, dataToBeInserted, number);//now perform the copy operation
-	thisIso8583Message->currentPosition += number;//and move current position
-	if (!numberOfBytesToBeInserted) {//for the special case append zero
-		VERIFY(thisIso8583Message->currentPosition < thisIso8583Message->numberOfBytesInData);
-		thisIso8583Message->data[thisIso8583Message->currentPosition] = 0;
+	memcpy(thisIso8583Message->data + insertion_offset, dataToBeInserted, number);//now perform the copy operation
+	thisIso8583Message->current_position += number;//and move current position
+	if (!number_of_bytes_to_be_inserted) {//for the special case append zero
+		VERIFY(thisIso8583Message->current_position < thisIso8583Message->number_of_bytes_in_data);
+		thisIso8583Message->data[thisIso8583Message->current_position] = 0;
 	}
-	return thisIso8583Message->currentPosition;
+	return thisIso8583Message->current_position;
 lblKO:
 	return -1;
 }
@@ -317,27 +317,27 @@ lblKO:
  * \source sys\\tbx.c
  * \test tcab0009.c
 */
-int bufOwr(Iso8583Message *buf, word ofs, const unsigned char * dat, int len) {
+int buf_owr(iso8583_message *buf, word ofs, const unsigned char * dat, int len) {
     int ret;
     word oldPos;
 
     VERIFY(buf);
 
-    oldPos = buf->currentPosition;
-    buf->currentPosition = ofs;
+    oldPos = buf->current_position;
+    buf->current_position = ofs;
 
-    ret = iso8583Message_insertData(buf, ofs, dat, len);
+    ret = iso8583_message_insert_data(buf, ofs, dat, len);
     CHECK(ret != -1, lblKO);
 
-    if(oldPos > buf->currentPosition) {
-        buf->currentPosition = oldPos;
+    if(oldPos > buf->current_position) {
+        buf->current_position = oldPos;
     }
 
-    return buf->currentPosition;
+    return buf->current_position;
 
   lblKO:
     // bufIns failed : restore the original position
-    buf->currentPosition = oldPos;
+    buf->current_position = oldPos;
     return -1;
 }
 
@@ -353,21 +353,21 @@ int bufOwr(Iso8583Message *buf, word ofs, const unsigned char * dat, int len) {
  * \source sys\\tbx.c
  * \test tcgs0021.c
 */
-int bufDel(Iso8583Message *buf, word ofs, int len) {
+int buf_del(iso8583_message *buf, word ofs, int len) {
 	VERIFY(buf);
 	VERIFY(buf->data);
-	VERIFY(buf->numberOfBytesInData);
-	VERIFY(ofs <= buf->currentPosition);
+	VERIFY(buf->number_of_bytes_in_data);
+	VERIFY(ofs <= buf->current_position);
 	VERIFY(len >= 0);
 
-	if (len == 0 || (ofs + len > buf->currentPosition)) {    //"erase" all after ofs
-		buf->currentPosition = ofs;
-		return buf->currentPosition;
+	if (len == 0 || (ofs + len > buf->current_position)) {    //"erase" all after ofs
+		buf->current_position = ofs;
+		return buf->current_position;
 	}
 
-	memmove(buf->data + ofs, buf->data + ofs + len, buf->currentPosition - ofs - len);
-	buf->currentPosition -= len;
-	return buf->currentPosition;
+	memmove(buf->data + ofs, buf->data + ofs + len, buf->current_position - ofs - len);
+	buf->current_position -= len;
+	return buf->current_position;
 }
 
 /** Append len bytes to the end of the buffer and copy the content of dat into it. 
@@ -383,8 +383,8 @@ int bufDel(Iso8583Message *buf, word ofs, int len) {
  * \test tcab0009.c
 */
 
-int iso8583Message_append(Iso8583Message* thisIso8583Message, const unsigned char *data, int lengthOfData) {
-	return iso8583Message_insertData(thisIso8583Message, thisIso8583Message->currentPosition, data, lengthOfData);
+int iso8583_message_append(iso8583_message* thisIso8583Message, const unsigned char *data, int length_of_data) {
+	return iso8583_message_insert_data(thisIso8583Message, thisIso8583Message->current_position, data, length_of_data);
 }
 
 /** Append the content of src buffer to dst buffer. 
@@ -398,8 +398,8 @@ int iso8583Message_append(Iso8583Message* thisIso8583Message, const unsigned cha
  * \source sys\\tbx.c
  * \test tcab0009.c
 */
-int bufCat(Iso8583Message * dst, Iso8583Message * src) {
-    return iso8583Message_insertData(dst, dst->currentPosition, iso8583Message_getData(src), iso8583Message_getCurrentPosition(src));
+int buf_cat(iso8583_message * dst, iso8583_message * src) {
+    return iso8583_message_insert_data(dst, dst->current_position, iso8583_message_get_data(src), iso8583_message_get_current_position(src));
 }
 
 /** Just call bufReset and bufApp functions.
@@ -413,21 +413,21 @@ int bufCat(Iso8583Message * dst, Iso8583Message * src) {
  * \source sys\\tbx.c
  * \test tcab0009.c
 */
-int bufCpy(Iso8583Message * buf, const unsigned char  * dat, int len) {
-	iso8583Message_reset(buf);
-    return iso8583Message_append(buf, dat, len);
+int buf_cpy(iso8583_message * buf, const unsigned char  * dat, int len) {
+	iso8583_message_reset(buf);
+    return iso8583_message_append(buf, dat, len);
 }
 
-int bufGet(Iso8583Message * buf, unsigned char * dat) {
+int buf_get(iso8583_message * buf, unsigned char * dat) {
     VERIFY(buf);
     VERIFY(dat);
     VERIFY(buf->data);
-    memcpy(dat, buf->data, buf->currentPosition);
-    return buf->currentPosition;
+    memcpy(dat, buf->data, buf->current_position);
+    return buf->current_position;
 }
 
 //get number of digits in the numeric value based on base
-static unsigned char getNumLen(card num, unsigned char  base) {
+static unsigned char get_num_len(card num, unsigned char  base) {
 	unsigned char  ret;
 
     ret = 0;
@@ -462,7 +462,7 @@ unsigned char num2dec(char* dec, card num, unsigned char  len) {
 	//normally len is the length of the acceptor
 	//if len is large, destination is zero padded from left
 	if (!len) {                  //calculate len to be equal to the number of decimal digits in num
-		len = getNumLen(num, 10);
+		len = get_num_len(num, 10);
 		if (!len) {
 			len = 1;            //zero should be converted to "0"
 		}
@@ -499,7 +499,7 @@ lblKO:
  * \sa Source: pri\\fmt.c
  * \test tcab0024.c
 */
-int fmtPad(char *str, int len, char chr) {
+int fmt_pad(char *str, int len, char chr) {
 	int dim;                    //the initial string length
 	char *ptr;                  //points to the start of padding
 	char dir;                   //pad direction (left or right)
@@ -749,7 +749,7 @@ unsigned char num2hex(char *hex, card num, unsigned char  len) {
 	//normally len is the length of the acceptor
 	//if len is large, destination is zero padded from left
 	if (!len) {                  //calculate len to be equal to the number of hexadecimal digits in num
-		len = getNumLen(num, 16);
+		len = get_num_len(num, 16);
 		if (!len)
 			len = 1;            //zero should be convertod to "0"
 	}
@@ -780,7 +780,7 @@ lblKO:
  * \header sys\\sys.h
  * \source sys\\tbx.c
  */
-unsigned char bitTest(const unsigned char *buf, unsigned char idx) {
+unsigned char bit_test(const unsigned char *buf, unsigned char idx) {
 	VERIFY(buf);
 	VERIFY(idx);
 	idx--;
@@ -798,7 +798,7 @@ unsigned char bitTest(const unsigned char *buf, unsigned char idx) {
  * \header sys\\sys.h
  * \source sys\\tbx.c
  */
-void bitOn(unsigned char * buf, unsigned char  idx) {
+void bit_on(unsigned char * buf, unsigned char  idx) {
 	VERIFY(buf);
 	VERIFY(idx);
 	idx--;
@@ -808,7 +808,7 @@ void bitOn(unsigned char * buf, unsigned char  idx) {
 	}
 	*buf |= (0x01 << (7 - idx));
 }
-void bitOff(uint8_t* buf, unsigned char idx) {
+void bit_off(uint8_t* buf, unsigned char idx) {
 	unsigned char index = idx / 8;   // Calculate the index of the byte containing the bit
 	unsigned char bit = idx % 8;     // Calculate the idx of the bit within the byte
 	buf[index] &= ~(1 << bit); // Clear the bit at the specified idx
@@ -949,7 +949,7 @@ static void justdes2(unsigned char * dst, const unsigned char * src, const unsig
  * \sa Source: sys\\std.c
  * \test tcab0057.c
  */
-void stdSED(unsigned char  * dst, unsigned char  * src, unsigned char  * key) {
+void std_sed(unsigned char  * dst, unsigned char  * src, unsigned char  * key) {
     justdes2(dst, src, key, 1);
 }
 
@@ -973,7 +973,7 @@ void stdSED(unsigned char  * dst, unsigned char  * src, unsigned char  * key) {
  * \source sys\\i32.c
  * \test tcab0050.c
  */
-int getTrmSerNo(char* ser) {
+int get_trm_ser_no(char* ser) {
 	unsigned char serial[32];
 
 	VERIFY(ser);
@@ -986,7 +986,7 @@ int getTrmSerNo(char* ser) {
 
 	return 0;
 }
-static int getTok(char * tok, const char * buf, char sep) { //parse a token from the buffer separated by sep
+static int get_tok(char * tok, const char * buf, char sep) { //parse a token from the buffer separated by sep
 	int idx = 0;
 
 	while (*buf) {
@@ -1012,7 +1012,7 @@ int num2bcd(unsigned char * bin, card num, int len) {
 	ret = num2dec(dec, num, len * 2);
 	CHECK(ret > 0, lblKO);
 	//=============================================================================================================================
-	fmtPad(dec, -(len * 2), '0');
+	fmt_pad(dec, -(len * 2), '0');
 
 	//=============================================================================================================================
 	ret = hex2bin(bin, dec, len);
@@ -1040,17 +1040,17 @@ static int bcd2num(unsigned char * bin, card* num, int len) {
 lblKO: 
 	return -1;
 }
-void iso8583_debug(Iso8583Message *iso8583Message) {
+void iso8583_debug(iso8583_message *iso8583Message) {
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 	int i;
-	for (i = 0; i < iso8583Message->currentPosition; i++) {
+	for (i = 0; i < iso8583Message->current_position; i++) {
 		LOG_DBG(LOG_MOD_ISO, "iso8583Message->data[%d]: 0x%02X,", (int)(i), (unsigned int)(unsigned char)(iso8583Message->data[i]));
 	}
-	LOG_DBG(LOG_MOD_ISO, "iso8583Message->numberOfBytesInData: %d, ", (int)(iso8583Message->numberOfBytesInData));
-	LOG_DBG(LOG_MOD_ISO, "iso8583Message->currentPosition: %d, ", (int)(iso8583Message->currentPosition));
+	LOG_DBG(LOG_MOD_ISO, "iso8583Message->numberOfBytesInData: %d, ", (int)(iso8583Message->number_of_bytes_in_data));
+	LOG_DBG(LOG_MOD_ISO, "iso8583Message->currentPosition: %d, ", (int)(iso8583Message->current_position));
 #endif
 }
-static int reqTpdu(Iso8583Message* thisIso8583Message) {
+static int req_tpdu(iso8583_message* thisIso8583Message) {
 	int ret;
 	//unsigned char tpdu[_LEN_TPDU + 1];
 	unsigned char* tpdu = (unsigned char*)iso_tpdu_pool_malloc(sizeof(char) * 6);
@@ -1074,10 +1074,10 @@ static int reqTpdu(Iso8583Message* thisIso8583Message) {
 		memcpy(tpdu, m_managementCenter.tpdu, sizeof(m_managementCenter.tpdu));
 	}
 	else if (m_trn == isoBillPayment || m_trn == isoBillPaymentInq) {
-		memcpy(tpdu, terminalConfig.transactionSetting.tpdu.billPayment, sizeof(terminalConfig.transactionSetting.tpdu.billPayment));
+		memcpy(tpdu, terminalConfig.transactionSetting.tpdu.bill_payment, sizeof(terminalConfig.transactionSetting.tpdu.bill_payment));
 	}
 	else {
-		memcpy(tpdu, terminalConfig.transactionSetting.tpdu.saleAndBalance, sizeof(terminalConfig.transactionSetting.tpdu.saleAndBalance));
+		memcpy(tpdu, terminalConfig.transactionSetting.tpdu.sale_and_balance, sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance));
 	}
 	
 
@@ -1090,21 +1090,21 @@ static int reqTpdu(Iso8583Message* thisIso8583Message) {
 	}
 #endif
 	
-	ret = iso8583Message_append(thisIso8583Message, tpdu, _LEN_TPDU);
+	ret = iso8583_message_append(thisIso8583Message, tpdu, _LEN_TPDU);
 	(void)iso_tpdu_pool_free_ptr(tpdu);
 	CHECK(ret >= 0, lblKO);
 	return 0;
 lblKO:
 	return -1;
 }
-static int reqMsgTypId(Iso8583Message* iso8583Message) {
+static int req_msg_typ_id(iso8583_message* iso8583Message) {
 	int ret;
-	unsigned char msgTypId[_LEN_MSG_TYPE + 1];
+	unsigned char msg_typ_id[_LEN_MSG_TYPE + 1];
 
 	VERIFY(iso8583Message);
-	memset(msgTypId, 0, _LEN_MSG_TYPE + 1);
+	memset(msg_typ_id, 0, _LEN_MSG_TYPE + 1);
 	// BUGGY
-	ret = hex2bin(msgTypId, dftPmf[m_trn - 1]._isoReqMsgId, _LEN_MSG_TYPE);
+	ret = hex2bin(msg_typ_id, dftPmf[m_trn - 1]._isoReqMsgId, _LEN_MSG_TYPE);
 	CHECK(ret >= 0, lblKO);
 
 
@@ -1113,7 +1113,7 @@ static int reqMsgTypId(Iso8583Message* iso8583Message) {
 	LOG_DBG(LOG_MOD_ISO, "Request msgTypId: %s,", (const char*)(dftPmf[m_trn - 1]._isoReqMsgId));
 #endif 
 
-	ret = iso8583Message_append(iso8583Message, msgTypId, _LEN_MSG_TYPE);
+	ret = iso8583_message_append(iso8583Message, msg_typ_id, _LEN_MSG_TYPE);
 	CHECK(ret >= 0, lblKO);
 
 
@@ -1123,7 +1123,7 @@ static int reqMsgTypId(Iso8583Message* iso8583Message) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < _LEN_MSG_TYPE; i++) {
-		LOG_DBG(LOG_MOD_ISO, "Request MessageTypeId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(msgTypId[i]));
+		LOG_DBG(LOG_MOD_ISO, "Request MessageTypeId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(msg_typ_id[i]));
 	}
 #endif 
 
@@ -1133,23 +1133,23 @@ static int reqMsgTypId(Iso8583Message* iso8583Message) {
 lblKO:
 	return -1;
 }
-static int unsignedChar_getValidBitNumber(unsigned char* input, int bitNumber) {
+static int unsigned_char_get_valid_bit_number(unsigned char* input, int bit_number) {
 	if (!input) {
 		return -1;
 	}
-	return (bitNumber % (sizeof(*input) * 8));
+	return (bit_number % (sizeof(*input) * 8));
 }
-static int unsignedChar_setBitValueTo0(unsigned char* input, int bitNumber) {
+static int unsigned_char_set_bit_value_to0(unsigned char* input, int bit_number) {
 	if (!input) {
 		return -1;
 	}
-	if (bitNumber < 0) {
+	if (bit_number < 0) {
 		return -2;
 	}
-	*input &= ~(1ULL << unsignedChar_getValidBitNumber(input, bitNumber));
+	*input &= ~(1ULL << unsigned_char_get_valid_bit_number(input, bit_number));
 	return 0;
 }
-static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transaction) {
+static int req_bmp(iso8583_message* req, unsigned char* bmp, Transaction* transaction) {
 	int ret;
 	unsigned char buf[128 + 1];
 	char tok[2 + 1];
@@ -1167,11 +1167,11 @@ static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transact
 
 	while (*data) {
 		unsigned char idx;
-		ret = getTok(tok, data, ',');
+		ret = get_tok(tok, data, ',');
 		CHECK(ret >= 0, lblKO);
 		data += ret + 1;
 
-		bitOn(bmp, idx = (unsigned char)atoi(tok));
+		bit_on(bmp, idx = (unsigned char)atoi(tok));
 	}
 
 
@@ -1179,13 +1179,13 @@ static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transact
 
 
 	if ((m_trn == isoSale || m_trn == isoSale || m_trn == isoSale || m_trn == isoSale) && (_discountIndex > 0 || strlen(transaction->field46) > 0)) {//v2.2.30-PF990622
-		bitOn(bmp, 46);
+		bit_on(bmp, 46);
 	}
 	else if ((m_trn == isoVerify || m_trn == isoReversal) && transaction->field46[0] > 0) {
-		bitOn(bmp, 46);
+		bit_on(bmp, 46);
 	}
-	else if (m_trn == isoSale && transaction_kahroba_getPinRequirement(transaction) == false) {
-		bitOff(bmp, 52);
+	else if (m_trn == isoSale && transaction_kahroba_get_pin_requirement(transaction) == false) {
+		bit_off(bmp, 52);
 	}
 
 
@@ -1206,7 +1206,7 @@ static int reqBmp(Iso8583Message* req, unsigned char* bmp, Transaction* transact
 #endif 
 
 
-	ret = iso8583Message_append(req, bmp, _LEN_MSG_BMP);
+	ret = iso8583_message_append(req, bmp, _LEN_MSG_BMP);
 	CHECK(ret >= 0, lblKO);
 	return 0;
 lblKO:
@@ -1215,85 +1215,85 @@ lblKO:
 
 
 //static int reqPan(Iso8583Message* req, const char* sTrk2, int _IsoMsgType) {
-static int reqPan(Iso8583Message* req, const Transaction* transaction) {
+static int req_pan(iso8583_message* req, const Transaction* transaction) {
 	unsigned char pan[16 + 1] = { 0 };
 	VERIFY(req);
-	if (transaction->cIsoMsgType == isoSale) {
+	if (transaction->c_iso_msg_type == isoSale) {
 		strcpy((char*)pan, "5022291073773838");
 	}
 	else {
-		transaction_getCardNumber(transaction, pan);
+		transaction_get_card_number(transaction, pan);
 	}
 	unsigned char len;
 	int ret = num2bcd(&len, strlen((char*)pan), 1);
 	CHECK(ret > 0, lblKO);
 
-	ret = iso8583Message_append(req, &len, 1);
+	ret = iso8583_message_append(req, &len, 1);
 	CHECK(ret >= 0, lblKO);
 
-	char szBuffer[16 + 1] = { 0 };
-	ret = hex2bin(szBuffer, pan, 8);
+	char sz_buffer[16 + 1] = { 0 };
+	ret = hex2bin(sz_buffer, pan, 8);
 	CHECK(ret >= 0, lblKO);
 
-	ret = iso8583Message_append(req, szBuffer, 8);
+	ret = iso8583_message_append(req, sz_buffer, 8);
 	CHECK(ret >= 0, lblKO);
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	LOG_DBG(LOG_MOD_ISO, "Request Pan: %s, ", (const char*)(szBuffer));
+	LOG_DBG(LOG_MOD_ISO, "Request Pan: %s, ", (const char*)(sz_buffer));
 #endif 
 	return 0;
 lblKO:
 	return -1;
 }
-static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
+static int req_prc_cde(iso8583_message *req, Transaction *pti) {
 	int ret;
-	unsigned char prcCde[_LEN_PRCCDE + 1];
+	unsigned char prc_cde[_LEN_PRCCDE + 1];
 
 	VERIFY(req);
 	
 	if (m_trn == isoManagement) {
-		char sPrcCde[_LEN_PRCCDE * 2 + 1];
-		sprintf(sPrcCde, "%06d", pti->processCode);
+		char s_prc_cde[_LEN_PRCCDE * 2 + 1];
+		sprintf(s_prc_cde, "%06d", pti->process_code);
 
-		ret = hex2bin(prcCde, sPrcCde, _LEN_PRCCDE);
+		ret = hex2bin(prc_cde, s_prc_cde, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (terminalConfig.reserved[10] && (m_trn == isoVerify || m_trn == isoReversal)) {
-		char sPrcCde[_LEN_PRCCDE * 2 + 1];
-		sprintf(sPrcCde, "%06d", pti->processCode);
+		char s_prc_cde[_LEN_PRCCDE * 2 + 1];
+		sprintf(s_prc_cde, "%06d", pti->process_code);
 
-		ret = hex2bin(prcCde, sPrcCde, _LEN_PRCCDE);
+		ret = hex2bin(prc_cde, s_prc_cde, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if ((terminalConfig.reserved[10] ==1) && m_trn == isoSalewID) {
-		char szBuffer[7];
-		strcpy(szBuffer, "500000");
-		pti->processCode = 500000;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		char sz_buffer[7];
+		strcpy(sz_buffer, "500000");
+		pti->process_code = 500000;
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (m_trn == isoSale) {
-		char szBuffer[7] = { 0 };
-			strcpy(szBuffer, "170004");
-			pti->processCode = 170004;
+		char sz_buffer[7] = { 0 };
+			strcpy(sz_buffer, "170004");
+			pti->process_code = 170004;
 		}
-			strcpy(szBuffer, "170003");
-			pti->processCode = 170003;
+			strcpy(sz_buffer, "170003");
+			pti->process_code = 170003;
 		}
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	//Added by Moslehi
 	else if (m_trn == isoSale) {
-		char szBuffer[7] = { 0 };
-			strcpy(szBuffer, "190038");
-			pti->processCode = 190038;
+		char sz_buffer[7] = { 0 };
+			strcpy(sz_buffer, "190038");
+			pti->process_code = 190038;
 		}
-			strcpy(szBuffer, "190038");
-			pti->processCode = 190038;
+			strcpy(sz_buffer, "190038");
+			pti->process_code = 190038;
 		}
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	//Added by Moslehi
@@ -1301,27 +1301,27 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		(
 		)
 		) {//Gas
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "350000");
-		pti->processCode = 350000;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		char sz_buffer[6 + 1] = { 0 };
+		strcpy(sz_buffer, "350000");
+		pti->process_code = 350000;
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (0) {}
 	else if (0) {}
 	else if (0) {}
 	else if (m_trn == isoSale ) {
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "100023");
-		pti->processCode = 100023;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		char sz_buffer[6 + 1] = { 0 };
+		strcpy(sz_buffer, "100023");
+		pti->process_code = 100023;
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (m_trn == isoSale) {
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "100022");
-		pti->processCode = 100022;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		char sz_buffer[6 + 1] = { 0 };
+		strcpy(sz_buffer, "100022");
+		pti->process_code = 100022;
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (
@@ -1339,17 +1339,17 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 		||
 		m_trn == isoSale
 		) {
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "190034");
-		pti->processCode = 190034;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		char sz_buffer[6 + 1] = { 0 };
+		strcpy(sz_buffer, "190034");
+		pti->process_code = 190034;
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 	else if (m_trn == isoSale) {
-		char szBuffer[6 + 1] = { 0 };
-		strcpy(szBuffer, "190035");
-		pti->processCode = 190035;
-		ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+		char sz_buffer[6 + 1] = { 0 };
+		strcpy(sz_buffer, "190035");
+		pti->process_code = 190035;
+		ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 		CHECK(ret >= 0, lblKO);
 	}
 
@@ -1358,52 +1358,52 @@ static int reqPrcCde(Iso8583Message *req, Transaction *pti) {
 
 	else {//for isoSale
 		if (terminalConfig.reserved[17] == 0x02 && m_trn == isoSale) {
-			char szBuffer[6 + 1] = { 0 };
-			strcpy(szBuffer, "500000");
-			pti->processCode = 500000;
-			ret = hex2bin(prcCde, szBuffer, _LEN_PRCCDE);
+			char sz_buffer[6 + 1] = { 0 };
+			strcpy(sz_buffer, "500000");
+			pti->process_code = 500000;
+			ret = hex2bin(prc_cde, sz_buffer, _LEN_PRCCDE);
 			CHECK(ret >= 0, lblKO);
 		}
 		else {
-			ret = hex2bin(prcCde, dftPmf[m_trn - 1]._isoPrcCde, _LEN_PRCCDE);
+			ret = hex2bin(prc_cde, dftPmf[m_trn - 1]._isoPrcCde, _LEN_PRCCDE);
 			CHECK(ret >= 0, lblKO);
 
-			pti->processCode = atoi(dftPmf[m_trn - 1]._isoPrcCde);
+			pti->process_code = atoi(dftPmf[m_trn - 1]._isoPrcCde);
 		}
 	}
-	ret = iso8583Message_append(req, prcCde, _LEN_PRCCDE);
+	ret = iso8583_message_append(req, prc_cde, _LEN_PRCCDE);
 	CHECK(ret >= 0, lblKO);
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 3; i++) {
-		LOG_DBG(LOG_MOD_ISO, "Request ProcessCode[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(prcCde[i]));
+		LOG_DBG(LOG_MOD_ISO, "Request ProcessCode[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(prc_cde[i]));
 	}
 #endif 
 	return 0;
 lblKO:
 	return -1;
 }
-static int reqAmount(Iso8583Message* req, char* amtReq) {
+static int req_amount(iso8583_message* req, char* amtReq) {
     int ret;
 	char amt[_LEN_AMT/2 + 1];
-    char amtTmp[_LEN_AMT + 1];
+    char amt_tmp[_LEN_AMT + 1];
 
     VERIFY(req);
 
 	memset(amt, 0, _LEN_AMT/2 + 1);
-	memset(amtTmp, 0, _LEN_AMT + 1);
+	memset(amt_tmp, 0, _LEN_AMT + 1);
 
-	sprintf(amtTmp, "%s", amtReq);
-	hex2bin((unsigned char*)amt, amtTmp, _LEN_AMT / 2);
+	sprintf(amt_tmp, "%s", amtReq);
+	hex2bin((unsigned char*)amt, amt_tmp, _LEN_AMT / 2);
 
-	ret = iso8583Message_append(req, (unsigned char *)amt, _LEN_AMT/2);
+	ret = iso8583_message_append(req, (unsigned char *)amt, _LEN_AMT/2);
     CHECK(ret >= 0, lblKO);
 
 
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-	LOG_DBG(LOG_MOD_ISO, "Rquest Amount: %s, ", (const char*)(amtTmp));
+	LOG_DBG(LOG_MOD_ISO, "Rquest Amount: %s, ", (const char*)(amt_tmp));
 #endif 
 
     return 0;
@@ -1411,14 +1411,14 @@ static int reqAmount(Iso8583Message* req, char* amtReq) {
 lblKO:
 	return -1;
 }
-static int reqCurrentDateTime(Iso8583Message *req, const Transaction* pti) {
+static int req_current_date_time(iso8583_message *req, const Transaction* pti) {
 	VERIFY(req);
 	enum { size = 2+3 };
 	int ret;
 	
 	char dateTime[_LEN_FIELD7 + 1] = { 0 };
 	unsigned char date[size + 1] = { 0 };
-	switch (pti->cIsoMsgType) {
+	switch (pti->c_iso_msg_type) {
 	case isoSale:
 		strcpy(dateTime, pti->field07);
 		break;
@@ -1438,7 +1438,7 @@ static int reqCurrentDateTime(Iso8583Message *req, const Transaction* pti) {
 	ret = hex2bin(date, dateTime, size);
 	CHECK(ret > 0, lblKO);
 
-	ret = iso8583Message_append(req, date, size);
+	ret = iso8583_message_append(req, date, size);
 	CHECK(ret >= 0, lblKO);
 
 
@@ -1458,16 +1458,16 @@ static int reqCurrentDateTime(Iso8583Message *req, const Transaction* pti) {
 lblKO:
 	return -1;
 }
-static int reqSequenceNumber(Iso8583Message *req, unsigned long traceNumber) {
+static int req_sequence_number(iso8583_message *req, unsigned long trace_number) {
 	int ret;
 	card stan;
-	unsigned char seqNum[_LEN_SEQ_NUM + 1];
+	unsigned char seq_num[_LEN_SEQ_NUM + 1];
 	
 	VERIFY(req);
 	
-	memset(seqNum, 0, _LEN_SEQ_NUM + 1);
+	memset(seq_num, 0, _LEN_SEQ_NUM + 1);
 	
-	stan = traceNumber;
+	stan = trace_number;
 	/*
 	if (m_trn == isoReversal || m_trn == isoVerify) {
 		// find original transaction seqnum
@@ -1477,14 +1477,14 @@ static int reqSequenceNumber(Iso8583Message *req, unsigned long traceNumber) {
 		stan = ++terminalConfig.currentTraceNumber;
 	}
 	*/
-	thisSendingTransactionUniqueData.traceNumber = 0;
-	thisSendingTransactionUniqueData.traceNumber = traceNumber;
+	thisSendingTransactionUniqueData.trace_number = 0;
+	thisSendingTransactionUniqueData.trace_number = trace_number;
 
 
-	ret = num2bcd(seqNum, stan, _LEN_SEQ_NUM);
+	ret = num2bcd(seq_num, stan, _LEN_SEQ_NUM);
 	CHECK(ret > 0, lblKO);
 	
-	ret = iso8583Message_append(req, seqNum, _LEN_SEQ_NUM);
+	ret = iso8583_message_append(req, seq_num, _LEN_SEQ_NUM);
 	CHECK(ret >= 0, lblKO);
 	
 
@@ -1493,7 +1493,7 @@ static int reqSequenceNumber(Iso8583Message *req, unsigned long traceNumber) {
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
 	for (i = 0; i < 3; i++) {
-		LOG_DBG(LOG_MOD_ISO, "Request TraceNumber[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(seqNum[i]));
+		LOG_DBG(LOG_MOD_ISO, "Request TraceNumber[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(seq_num[i]));
 	}
 #endif 
 
@@ -1502,10 +1502,10 @@ static int reqSequenceNumber(Iso8583Message *req, unsigned long traceNumber) {
 lblKO:
 	return -1;
 }
-static int reqCurrentTime(Iso8583Message *req, const Transaction* pti) {
+static int req_current_time(iso8583_message *req, const Transaction* pti) {
     enum {size = 3};
     int ret;
-	char datTim[_LEN_DATETIME + 1] = { 0 };
+	char dat_tim[_LEN_DATETIME + 1] = { 0 };
 	unsigned char  time[size + 1] = { 0 };
 	DateTime dt;
 
@@ -1514,16 +1514,16 @@ static int reqCurrentTime(Iso8583Message *req, const Transaction* pti) {
 	//BUGGY: Check Date Time value
 	//terminal_getDateTime(&dt);
 	memset(&dt, 0, sizeof(dt));
-	memset(datTim, 0, sizeof(datTim));
+	memset(dat_tim, 0, sizeof(dat_tim));
 	memset(time, 0, sizeof(time));
 
 	memcpy(&dt, &pti->gregorianDateTime, sizeof(dt));
-	sprintf(datTim, "%02d%02d%02d%02d%02d", (int)dt.month, (int)dt.day, (int)dt.hour, (int)dt.minutes, (int)dt.seconds);
+	sprintf(dat_tim, "%02d%02d%02d%02d%02d", (int)dt.month, (int)dt.day, (int)dt.hour, (int)dt.minutes, (int)dt.seconds);
 
-	ret = hex2bin(time, datTim + 4, size);
+	ret = hex2bin(time, dat_tim + 4, size);
     CHECK(ret > 0, lblKO);
 	
-    ret = iso8583Message_append(req, time, size);
+    ret = iso8583_message_append(req, time, size);
     CHECK(ret >= 0, lblKO);
 	
 
@@ -1544,25 +1544,25 @@ static int reqCurrentTime(Iso8583Message *req, const Transaction* pti) {
 lblKO:
 	return -1;
 }
-static int reqCurrentDate(Iso8583Message *req, const Transaction* pti) {
+static int req_current_date(iso8583_message *req, const Transaction* pti) {
 	enum {size = 2};
 	int ret;
-	char datTim[_LEN_DATETIME + 1] = {0};
+	char dat_tim[_LEN_DATETIME + 1] = {0};
 	unsigned char  date[size + 1] = {0};
 	DateTime dt;
 
     VERIFY(req);
-	memset(datTim , 0 , sizeof(datTim));
+	memset(dat_tim , 0 , sizeof(dat_tim));
 	//BUGGY: Check Date Time value
 	//terminal_getDateTime(&dt);
 	memset(&dt , 0 , sizeof(dt));
 	memcpy(&dt, &pti->gregorianDateTime, sizeof(dt));
-	sprintf(datTim, "%02d%02d%02d%02d%02d", (int)dt.month, (int)dt.day, (int)dt.hour, (int)dt.minutes, (int)dt.seconds);
+	sprintf(dat_tim, "%02d%02d%02d%02d%02d", (int)dt.month, (int)dt.day, (int)dt.hour, (int)dt.minutes, (int)dt.seconds);
 
-    ret = hex2bin(date, datTim, size);
+    ret = hex2bin(date, dat_tim, size);
     CHECK(ret > 0, lblKO);
 
-    ret = iso8583Message_append(req, date, size);
+    ret = iso8583_message_append(req, date, size);
     CHECK(ret >= 0, lblKO);
 
 
@@ -1582,9 +1582,9 @@ static int reqCurrentDate(Iso8583Message *req, const Transaction* pti) {
 lblKO:
 	return -1;
 }
-static int reqExpiryDate(Iso8583Message* req, const Transaction* transaction) {
+static int req_expiry_date(iso8583_message* req, const Transaction* transaction) {
 	int ret;
-	char expireDate[(_LEN_EXP_DATE / 2) + 1] = { 0 };
+	char expire_date[(_LEN_EXP_DATE / 2) + 1] = { 0 };
 	VERIFY(req);
 	size_t position = 16;
 
@@ -1593,12 +1593,12 @@ static int reqExpiryDate(Iso8583Message* req, const Transaction* transaction) {
 //    mapPut(traExpDat, ptr, lenExpDat);
 
 	////END
-	memset(expireDate, 0, sizeof(expireDate));
+	memset(expire_date, 0, sizeof(expire_date));
 	// BUGGY: exp Date Defaulted to "1107"
 //expireDate[0] = 0x00;
 //expireDate[1] = 0x00;
-	hex2bin(expireDate, transaction->track2 + position + 1, (_LEN_EXP_DATE / 2));
-	ret = iso8583Message_append(req, (byte*)expireDate, (_LEN_EXP_DATE / 2));
+	hex2bin(expire_date, transaction->track2 + position + 1, (_LEN_EXP_DATE / 2));
+	ret = iso8583_message_append(req, (byte*)expire_date, (_LEN_EXP_DATE / 2));
 	CHECK(ret >= 0, lblKO);
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int i;
@@ -1610,9 +1610,9 @@ static int reqExpiryDate(Iso8583Message* req, const Transaction* transaction) {
 lblKO:
 	return -1;
 }
-static int reqEntryMode(Iso8583Message* req, const Transaction* transaction) {
+static int req_entry_mode(iso8583_message* req, const Transaction* transaction) {
 	int ret;	
-	unsigned char posEntMod[_LEN_ENT_MODE + 1];
+	unsigned char pos_ent_mod[_LEN_ENT_MODE + 1];
 	VERIFY(req);
 
 
@@ -1649,24 +1649,24 @@ static int reqEntryMode(Iso8583Message* req, const Transaction* transaction) {
 	 * pos 3; unspesified 0, pin entry 1, no pin entry 2
 	 * reference; hypercom message spec
 	 */
-	posEntMod[0] = 0x00;
-	switch (transaction->cIsoMsgType) {
+	pos_ent_mod[0] = 0x00;
+	switch (transaction->c_iso_msg_type) {
 	
 }
 
-	ret = num2bcd(lenAd, iso8583Message_getCurrentPosition(&bAd), _LEN_LLLVAR);
+	ret = num2bcd(lenAd, iso8583_message_get_current_position(&bAd), _LEN_LLLVAR);
 	CHECK(ret > 0, lblKO);
 
-	ret = iso8583Message_insertData(&bAd, 0, lenAd + 1, _LEN_LLLVAR - 1);
+	ret = iso8583_message_insert_data(&bAd, 0, lenAd + 1, _LEN_LLLVAR - 1);
 	CHECK(ret >= 0, lblKO);
 
-	ret = num2bcd(lenAd, iso8583Message_getCurrentPosition(&bAd), _LEN_LLLVAR);
+	ret = num2bcd(lenAd, iso8583_message_get_current_position(&bAd), _LEN_LLLVAR);
 	CHECK(ret > 0, lblKO);
 
-	ret = iso8583Message_append(req, lenAd + 1, _LEN_LLLVAR - 1);
+	ret = iso8583_message_append(req, lenAd + 1, _LEN_LLLVAR - 1);
 	CHECK(ret >= 0, lblKO);
 
-	ret = iso8583Message_append(req, dAd, iso8583Message_getCurrentPosition(&bAd));
+	ret = iso8583_message_append(req, dAd, iso8583_message_get_current_position(&bAd));
 	CHECK(ret >= 0, lblKO);
 
 
@@ -1685,21 +1685,21 @@ lblKO:
 	return -1;
 }
 //=========================================================================================================================
-int Asc2Hex(char* Dest, char* Src, int SrcLen) {
+int asc2_hex(char* Dest, char* Src, int SrcLen) {
 	int i = 0;
 	int	temp = 0;
-	char szTemp[10] = { 0 };
+	char sz_temp[10] = { 0 };
 
 	for (i = 0; i < SrcLen / 2; i++) {
-		memset(szTemp, 0, sizeof(szTemp));
-		memcpy(szTemp, Src + i * 2, 2);
+		memset(sz_temp, 0, sizeof(sz_temp));
+		memcpy(sz_temp, Src + i * 2, 2);
 		/*sscanf(Src + i * 2,"%02X", &temp);*/
-		sscanf(szTemp, "%02X", &temp);
+		sscanf(sz_temp, "%02X", &temp);
 		Dest[i] = temp;
 	}
 	return true;
 }
-int Hex2Asc(char* Dest, char* Src, int SrcLen) {
+int hex2_asc(char* Dest, char* Src, int SrcLen) {
 	int i = 0;
 	for (i = 0; i < SrcLen; i++) {
 		sprintf(Dest + i * 2, "%02X", (unsigned char)Src[i]);
@@ -1707,122 +1707,122 @@ int Hex2Asc(char* Dest, char* Src, int SrcLen) {
 	Dest[i * 2] = 0;
 	return true;
 }
-void calcualteMacData(unsigned char *_ResultMac, unsigned char *_Data, int _DataLen, unsigned char *_Key) {
+void calculate_mac_data(unsigned char *_result_mac, unsigned char *_Data, int _data_len, unsigned char *_Key) {
 	int i = 0;
 	int j = 0;
-	char _DataBlock[8] = { 0 };
-	char _Result[8] = { 0 };
+	char _data_block[8] = { 0 };
+	char _result[8] = { 0 };
 
 
-	char _LeftMacKey[8] = { 0 };
-	char _RightMacKey[8] = { 0 };
+	char _left_mac_key[8] = { 0 };
+	char _right_mac_key[8] = { 0 };
 
-	int _Remain = _DataLen % 8;
-	int _LoopCount = _DataLen / 8;
-
-
-	memcpy(_LeftMacKey, _Key + 0, 8);
-	memcpy(_RightMacKey, _Key + 8, 8);
+	int _remain = _data_len % 8;
+	int _loop_count = _data_len / 8;
 
 
-	if (_Remain == 0) {
-		_LoopCount--;
-		_Remain = 8;
+	memcpy(_left_mac_key, _Key + 0, 8);
+	memcpy(_right_mac_key, _Key + 8, 8);
+
+
+	if (_remain == 0) {
+		_loop_count--;
+		_remain = 8;
 	}
 
-	memcpy(_Result, _Data, 8);
+	memcpy(_result, _Data, 8);
 
 	{
 		char result[16 + 1] = { 0 };
-		char leftKey[16 + 1] = { 0 };
-		Hex2Asc(result, _Result, sizeof(_Result));
-		Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-		des_Encrypte(result, leftKey);
-		memset(_Result, 0, sizeof(_Result));
-		Asc2Hex(_Result, result, strlen(result));
+		char left_key[16 + 1] = { 0 };
+		hex2_asc(result, _result, sizeof(_result));
+		hex2_asc(left_key, _left_mac_key, sizeof(_left_mac_key));
+		des_encrypte(result, left_key);
+		memset(_result, 0, sizeof(_result));
+		asc2_hex(_result, result, strlen(result));
 	}
 
-	for (i = 1; i < _LoopCount; i++) {
-		memset(_DataBlock, 0, sizeof(_DataBlock));
-		memcpy(_DataBlock, _Data + i * 8, 8);
+	for (i = 1; i < _loop_count; i++) {
+		memset(_data_block, 0, sizeof(_data_block));
+		memcpy(_data_block, _Data + i * 8, 8);
 
 		for (j = 0; j < 8; j++) {
-			_DataBlock[j] ^= _Result[j];
+			_data_block[j] ^= _result[j];
 		}
 
-		memset(_Result, 0, sizeof(_Result));
-		memcpy(_Result, _DataBlock, 8);
+		memset(_result, 0, sizeof(_result));
+		memcpy(_result, _data_block, 8);
 
 		{
 			char result[16 + 1] = { 0 };
-			char leftKey[16 + 1] = { 0 };
-			Hex2Asc(result, _Result, sizeof(_Result));
-			Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-			des_Encrypte(result, leftKey);
-			memset(_Result, 0, sizeof(_Result));
-			Asc2Hex(_Result, result, strlen(result));
+			char left_key[16 + 1] = { 0 };
+			hex2_asc(result, _result, sizeof(_result));
+			hex2_asc(left_key, _left_mac_key, sizeof(_left_mac_key));
+			des_encrypte(result, left_key);
+			memset(_result, 0, sizeof(_result));
+			asc2_hex(_result, result, strlen(result));
 		}
 	}
 
-	memset(_DataBlock, 0, sizeof(_DataBlock));
-	memcpy(_DataBlock, _Data + _DataLen - _Remain, _Remain);
+	memset(_data_block, 0, sizeof(_data_block));
+	memcpy(_data_block, _Data + _data_len - _remain, _remain);
 
 	for (j = 0; j < 8; j++) {
-		_DataBlock[j] ^= _Result[j];
+		_data_block[j] ^= _result[j];
 	}
 
-	memset(_Result, 0, sizeof(_Result));
-	memcpy(_Result, _DataBlock, 8);
+	memset(_result, 0, sizeof(_result));
+	memcpy(_result, _data_block, 8);
 
 
 
 	{
 		char result[16 + 1] = { 0 };
-		char leftKey[16 + 1] = { 0 };
-		Hex2Asc(result, _Result, sizeof(_Result));
-		Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-		des_Encrypte(result, leftKey);
+		char left_key[16 + 1] = { 0 };
+		hex2_asc(result, _result, sizeof(_result));
+		hex2_asc(left_key, _left_mac_key, sizeof(_left_mac_key));
+		des_encrypte(result, left_key);
 		//memset(_Result, 0, sizeof(_Result));
-		Asc2Hex(_Result, result, strlen(result));
+		asc2_hex(_result, result, strlen(result));
 	}
 	{
 		char result[16 + 1] = { 0 };
-		char rightKey[16 + 1] = { 0 };
-		Hex2Asc(result, _Result, sizeof(_Result));
-		Hex2Asc(rightKey, _RightMacKey, sizeof(_RightMacKey));
-		des_Decrypte(result, rightKey);
+		char right_key[16 + 1] = { 0 };
+		hex2_asc(result, _result, sizeof(_result));
+		hex2_asc(right_key, _right_mac_key, sizeof(_right_mac_key));
+		des_decrypte(result, right_key);
 		//memset(_Result, 0, sizeof(_Result));
-		Asc2Hex(_Result, result, strlen(result));
+		asc2_hex(_result, result, strlen(result));
 	}
 	{
 		char result[16 + 1] = { 0 };
-		char leftKey[16 + 1] = { 0 };
-		Hex2Asc(result, _Result, sizeof(_Result));
-		Hex2Asc(leftKey, _LeftMacKey, sizeof(_LeftMacKey));
-		des_Encrypte(result, leftKey);
+		char left_key[16 + 1] = { 0 };
+		hex2_asc(result, _result, sizeof(_result));
+		hex2_asc(left_key, _left_mac_key, sizeof(_left_mac_key));
+		des_encrypte(result, left_key);
 		//memset(_Result, 0, sizeof(_Result));
-		Asc2Hex(_Result, result, strlen(result));
+		asc2_hex(_result, result, strlen(result));
 	}
 
 	
 
-	memset(_ResultMac, 0, sizeof(_ResultMac));
-	memcpy(_ResultMac, _Result, 8);
+	memset(_result_mac, 0, sizeof(_result_mac));
+	memcpy(_result_mac, _result, 8);
 }
 //=========================================================================================================================
-static int reqMac(Iso8583Message* iso8583Message) {
-	unsigned char macKey[16] = {
+static int req_mac(iso8583_message* iso8583Message) {
+	unsigned char mac_key[16] = {
 		0xDB, 0x4D, 0xA9, 0xAC, 0x3D, 0xBD, 0xA9, 0x48,
 		0x08, 0xD8, 0x69, 0xC8, 0x03, 0xDB, 0x59, 0xC2
 	};
 	//char macKey1[] = "DB4DA9AC3DBDA94808D869C803DB59C2";
 
 	//=====================================================================================================================
-	char macData[8] = { 0 };
-	calcualteMacData(macData, iso8583Message->data + 5, iso8583Message->currentPosition - 5, macKey);
+	char mac_data[8] = { 0 };
+	calculate_mac_data(mac_data, iso8583Message->data + 5, iso8583Message->current_position - 5, mac_key);
 	//=====================================================================================================================
 	int ret;
-	ret = iso8583Message_append(iso8583Message, macData, _LEN_MAC);
+	ret = iso8583_message_append(iso8583Message, mac_data, _LEN_MAC);
 	CHECK(ret >= 0, lblKO);
 
 	iso8583_debug(iso8583Message);
@@ -1831,36 +1831,36 @@ static int reqMac(Iso8583Message* iso8583Message) {
 
 #ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 	int j;
-	for (j = 0; j < sizeof(macData); j++) {
-		LOG_DBG(LOG_MOD_ISO, "macData[%d]: 0x%02X,", (int)(j), (unsigned int)(unsigned char)(macData[j]));
+	for (j = 0; j < sizeof(mac_data); j++) {
+		LOG_DBG(LOG_MOD_ISO, "macData[%d]: 0x%02X,", (int)(j), (unsigned int)(unsigned char)(mac_data[j]));
 	}	
 #endif 
 	return 0;
 lblKO:
 	return -1;
 }
-int findRightDFT(const Transaction* pti) {
+int find_right_dft(const Transaction* pti) {
 	int i;
 
 	for (i = isoBeg; i < isoEnd; i++) {
-		int iMTI = atoi(dftPmf[i]._isoReqMsgId);
-		int iPrc = atoi(dftPmf[i]._isoPrcCde);
+		int i_mti = atoi(dftPmf[i]._isoReqMsgId);
+		int i_prc = atoi(dftPmf[i]._isoPrcCde);
 
-		if (iMTI == pti->messageTypeId && iMTI == 220) {
-			return dftPmf[i]._isoTraTyp;
+		if (i_mti == pti->message_type_id && i_mti == 220) {
+			return dftPmf[i]._iso_tra_typ;
 		}
-		if (iMTI == pti->messageTypeId && iPrc == pti->processCode) {
-			return dftPmf[i]._isoTraTyp;
+		if (i_mti == pti->message_type_id && i_prc == pti->process_code) {
+			return dftPmf[i]._iso_tra_typ;
 		}
 	}
 	return -1;
 }
 //#define _Debug_PRT_
-void prtS(const char* s) {
+void prt_s(const char* s) {
 	DEBUG(s);
 }
-int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* transaction) {//
-	return monitor_ecd_packMessage(iso8583Message, transaction);
+int iso8583_message_pack_message(iso8583_message* iso8583Message, Transaction* transaction) {//
+	return monitor_ecd_pack_message(iso8583Message, transaction);
 #ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 	LOG_DBG(LOG_MOD_ISO, "Entrance to: iso8583Message_packMessage(), ");
 #endif
@@ -1868,79 +1868,79 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 	int ret;
 	unsigned char bmp[_LEN_MSG_BMP];
 	unsigned char idx;
-	char trnName[_LEN_TRN_NAME + 1];
+	char trn_name[_LEN_TRN_NAME + 1];
 
 	VERIFY(iso8583Message);
 
 	// BUGGY
 	{
-		if (isoEnd <= transaction->cIsoMsgType || transaction->cIsoMsgType <= isoBeg) {
+		if (isoEnd <= transaction->c_iso_msg_type || transaction->c_iso_msg_type <= isoBeg) {
 			return -1;
 		}
 
-		transaction->messageTypeId = atoi(dftPmf[transaction->cIsoMsgType - 1]._isoReqMsgId);
-		if (transaction->cIsoMsgType != isoManagement && terminalConfig.reserved[10] == 0x00) {
-			transaction->processCode = atoi(dftPmf[transaction->cIsoMsgType - 1]._isoPrcCde);
+		transaction->message_type_id = atoi(dftPmf[transaction->c_iso_msg_type - 1]._isoReqMsgId);
+		if (transaction->c_iso_msg_type != isoManagement && terminalConfig.reserved[10] == 0x00) {
+			transaction->process_code = atoi(dftPmf[transaction->c_iso_msg_type - 1]._isoPrcCde);
 		}
-		m_trn = transaction->cIsoMsgType;
+		m_trn = transaction->c_iso_msg_type;
 	}
 	//  m_trn = findRightDFT(transaction);
 	//  CHECK(m_trn > 0, lblKO);
 
 	// BUGGY
-	strcpy(trnName, dftPmf[m_trn - 1]._isoTrnNme);
+	strcpy(trn_name, dftPmf[m_trn - 1]._isoTrnNme);
 	//-----------------------------------------------------------------------------------------------------------------------------
 #ifdef _Debug_PRT_
-	prtS("-->TPDU");
+	prt_s("-->TPDU");
 #endif
 	//tpdu header
-	ret = reqTpdu(iso8583Message);
+	ret = req_tpdu(iso8583Message);
 	CHECK(ret >= 0, lblKO);
 	//-----------------------------------------------------------------------------------------------------------------------------
 #ifdef _Debug_PRT_
-	prtS("-->MTI");
+	prt_s("-->MTI");
 #endif
 	//message type id
-	ret = reqMsgTypId(iso8583Message);
+	ret = req_msg_typ_id(iso8583Message);
 	CHECK(ret >= 0, lblKO);
 	//-----------------------------------------------------------------------------------------------------------------------------
 #ifdef _Debug_PRT_
-	prtS("-->BMP");
+	prt_s("-->BMP");
 #endif
 	//bitmap
-	ret = reqBmp(iso8583Message, bmp, transaction);
+	ret = req_bmp(iso8583Message, bmp, transaction);
 	CHECK(ret >= 0, lblKO);
 	//-----------------------------------------------------------------------------------------------------------------------------
 #ifdef _Debug_PRT_
-	prtS("-->PRCCOD");
+	prt_s("-->PRCCOD");
 #endif
 	//insert fileds
 	idx = 1;
 	while (++idx <= 64) {
 		//  for(idx = 2; idx <= _LEN_MSG_BMP*8; idx++) {
-		if (bitTest(bmp, idx)) {
+		if (bit_test(bmp, idx)) {
 
 			switch (idx) {
 
 			case 2://<! Primary Acct Num.
 #ifdef _Debug_PRT_
-				prtS("-->2");
+				prt_s("-->2");
 #endif
-				ret = reqPan(iso8583Message, transaction);
+				ret = req_pan(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
 				break;
 
 			case 3://<! Processing Code
 #ifdef _Debug_PRT_
-				prtS("-->3");
+				prt_s("-->3");
 #endif
-				ret = reqPrcCde(iso8583Message, transaction);
+				ret = req_prc_cde(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
 				break;
 
 			case 4://<! Amount, Trans.
 #ifdef _Debug_PRT_
-				prtS("-->4");
+				prt_s("-->4");
 #endif
 				if (
 					(m_trn == isoSale ||
@@ -1950,69 +1950,69 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 					m_trn == isoVerify ||
 					m_trn == isoReversal) && terminalConfig.reserved[17] == 0x01) {
 					char amt[12 + 1];
-					common_AddAmounts(transaction->amount, transaction->balance, amt);
-					ret = reqAmount(iso8583Message, amt);
+					common_add_amounts(transaction->amount, transaction->balance, amt);
+					ret = req_amount(iso8583Message, amt);
 					CHECK(ret >= 0, lblKO);
 				}
 				else if (m_trn == isoSale) {
-					ret = reqAmount(iso8583Message, transaction->balance);
+					ret = req_amount(iso8583Message, transaction->balance);
 					CHECK(ret >= 0, lblKO);
 				}
 				else {
-					ret = reqAmount(iso8583Message, transaction->amount);
+					ret = req_amount(iso8583Message, transaction->amount);
 					CHECK(ret >= 0, lblKO);
 				}
 				break;
 
 			case 7:
 #ifdef _Debug_PRT_
-				prtS("-->7");
+				prt_s("-->7");
 #endif
-				reqCurrentDateTime(iso8583Message, transaction);
+				req_current_date_time(iso8583Message, transaction);
 				break;
 
 			case 11://<! Systems Trace No
 #ifdef _Debug_PRT_
-				prtS("-->11");
+				prt_s("-->11");
 #endif
-				ret = reqSequenceNumber(iso8583Message, transaction->traceNumber);
+				ret = req_sequence_number(iso8583Message, transaction->trace_number);
 				CHECK(ret >= 0, lblKO);
 				break;
 
 			case 12://<! Time, Local Trans.
 #ifdef _Debug_PRT_
-				prtS("-->12");
+				prt_s("-->12");
 #endif
-				ret = reqCurrentTime(iso8583Message, transaction);
+				ret = req_current_time(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
 				break;
 
 			case 13://<! Date, Local Trans.
 #ifdef _Debug_PRT_
-				prtS("-->13");
+				prt_s("-->13");
 #endif
-				ret = reqCurrentDate(iso8583Message, transaction);
+				ret = req_current_date(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
 				break;
 
 			case 14://<! Date, Expiration
 #ifdef _Debug_PRT_
-				prtS("-->14");
+				prt_s("-->14");
 #endif
-				ret = reqExpiryDate(iso8583Message, transaction);
+				ret = req_expiry_date(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
 				break;
 
 			case 22://<! POS Entry Mode
 #ifdef _Debug_PRT_
-				prtS("-->22");
+				prt_s("-->22");
 #endif
-				ret = reqEntryMode(iso8583Message, transaction);
+				ret = req_entry_mode(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
 				break;
 			case 24://<! NII
 #ifdef _Debug_PRT_
-				prtS("-->24");
+				prt_s("-->24");
 #endif
 				ret = reqNii(iso8583Message);
 				CHECK(ret >= 0, lblKO);
@@ -2020,7 +2020,7 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 
 			case 25://<! POS Condition Code
 #ifdef _Debug_PRT_
-				prtS("-->25");
+				prt_s("-->25");
 #endif
 				ret = reqConditionCode(iso8583Message, transaction);
 				CHECK(ret >= 0, lblKO);
@@ -2028,7 +2028,7 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 
 			case 35://<! Track 2 Data
 #ifdef _Debug_PRT_
-				prtS("-->35");
+				prt_s("-->35");
 #endif
 				//ret = reqTrack2(iso8583Message, transaction->track2);
 				ret = reqTrack2(iso8583Message, transaction);
@@ -2069,13 +2069,13 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 
 
 
-				switch (transaction->cIsoMsgType) {
+				switch (transaction->c_iso_msg_type) {
 				
 
 
 			case 64://<! Message Auth. Code
 #ifdef _Debug_PRT_RES_
-				prtS("<--64");
+				prt_s("<--64");
 #endif
 				CHECK(len >= _LEN_MACBLK, lblKO);
 				ret = resMac(res - pos + _LEN_TPDU, pos - _LEN_TPDU);
@@ -2094,10 +2094,10 @@ int iso8583Message_packMessage(Iso8583Message* iso8583Message, Transaction* tran
 lblKO:
 	return -1;
 }
-bool isThisRecievingTransactionForThisSendingTransaction() {
-	return monitor_ecd_isMatchingResponse();
+bool is_this_recieving_transaction_for_this_sending_transaction() {
+	return monitor_ecd_is_matching_response();
 	return (
-		(thisSendingTransactionUniqueData.traceNumber == thisRecievingTransactionUniqueData.traceNumber)
+		(thisSendingTransactionUniqueData.trace_number == thisRecievingTransactionUniqueData.trace_number)
 		//&&
 		//(strcmp(thisSendingTransactionUniqueData.referenceNumber, thisRecievingTransactionUniqueData.referenceNumber) == 0)
 		&&

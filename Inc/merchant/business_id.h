@@ -43,29 +43,29 @@ typedef struct {
     Merchant merchant;
 } BusinessId;
 
-void  businessId_resetTerminalId(BusinessId *thisBusinessId);
-void  businessId_resetMerchantId(BusinessId *thisBusinessId);
-void  businessId_resetMerchantName(BusinessId *thisBusinessId);
-void  businessId_resetMerchantAddress(BusinessId *thisBusinessId);
-void  businessId_resetMerchantPhoneNumber(BusinessId *thisBusinessId);
-void  businessId_resetMerchantPostalCode(BusinessId *thisBusinessId);
-void  businessId_reset(BusinessId *thisBusinessId);
-void  businessIdArray_reset(BusinessId businessId[], int businessIdLength);
+void  business_id_reset_terminal_id(BusinessId *thisBusinessId);
+void  business_id_reset_merchant_id(BusinessId *thisBusinessId);
+void  business_id_reset_merchant_name(BusinessId *thisBusinessId);
+void  business_id_reset_merchant_address(BusinessId *thisBusinessId);
+void  business_id_reset_merchant_phone_number(BusinessId *thisBusinessId);
+void  business_id_reset_merchant_postal_code(BusinessId *thisBusinessId);
+void  business_id_reset(BusinessId *thisBusinessId);
+void  business_id_array_reset(BusinessId businessId[], int business_id_length);
 
-void  businessId_setTerminalId(BusinessId *thisBusinessId, char *terminalId);
-char *businessId_getTerminalId(BusinessId *thisBusinessId);
-void  businessId_setMerchantId(BusinessId *thisBusinessId, char *merchantId);
-char *businessId_getMerchantId(BusinessId *thisBusinessId);
-void  businessId_setMerchantName(BusinessId *thisBusinessId, char *merchantName);
-char *businessId_getMerchantName(BusinessId *thisBusinessId);
-void  businessId_setMerchantAddress(BusinessId *thisBusinessId, char *merchantAddress);
-char *businessId_getMerchantAddress(BusinessId *thisBusinessId);
-void  businessId_setMerchantPhoneNumber(BusinessId *thisBusinessId, char *merchantPhoneNumber);
-char *businessId_getMerchantPhoneNumber(BusinessId *thisBusinessId);
-void  businessId_setMerchantPostalCode(BusinessId *thisBusinessId, char *merchantPostalCode);
-char *businessId_getMerchantPostalCode(BusinessId *thisBusinessId);
+void  business_id_set_terminal_id(BusinessId *thisBusinessId, char *terminalId);
+char *business_id_get_terminal_id(BusinessId *thisBusinessId);
+void  business_id_set_merchant_id(BusinessId *thisBusinessId, char *merchantId);
+char *business_id_get_merchant_id(BusinessId *thisBusinessId);
+void  business_id_set_merchant_name(BusinessId *thisBusinessId, char *merchant_name);
+char *business_id_get_merchant_name(BusinessId *thisBusinessId);
+void  business_id_set_merchant_address(BusinessId *thisBusinessId, char *merchant_address);
+char *business_id_get_merchant_address(BusinessId *thisBusinessId);
+void  business_id_set_merchant_phone_number(BusinessId *thisBusinessId, char *merchant_phone_number);
+char *business_id_get_merchant_phone_number(BusinessId *thisBusinessId);
+void  business_id_set_merchant_postal_code(BusinessId *thisBusinessId, char *merchant_postal_code);
+char *business_id_get_merchant_postal_code(BusinessId *thisBusinessId);
 
-char *businessId_toString(BusinessId *thisBusinessId, char *outputString);
+char *business_id_to_string(BusinessId *thisBusinessId, char *output_string);
 
 #ifdef __cplusplus
 }

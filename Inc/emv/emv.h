@@ -93,16 +93,16 @@
 #define EMV_VALUE_TERMINAL_VERIFICATION_RESULT						"8000008000"//"8000048000"
 #define EMV_VALUE_MERCHANT_NAME_AND_LOCATION						"46494D4500000000000000000000000000000000"
 //====================================================================================================================
-void emv_selectMasterFile_getCommandApdu(CommandApdu* outputCommandApdu);
-void emv_selectFileByName_getCommandApdu(CommandApdu* outputCommandApdu, char* inputStringOfFileName);
-void emv_selectApplicationByAid_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputApplicationAid[], unsigned short inputApplicationAidLength);
-void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform);
-void emv_readRecord_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char recordNumber);
-void emv_generateApplicationCryptogram_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength, Transaction* inputTransaction);
+void emv_select_master_file_get_command_apdu(command_apdu* outputCommandApdu);
+void emv_select_file_by_name_get_command_apdu(command_apdu* outputCommandApdu, char* inputStringOfFileName);
+void emv_select_application_by_aid_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_application_aid[], unsigned short input_application_aid_length);
+void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform);
+void emv_read_record_get_command_apdu(command_apdu* outputCommandApdu, unsigned char record_number);
+void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, Transaction* inputTransaction);
 //====================================================================================================================
 
 //====================================================================================================================
-int int_generateRandomNumber(unsigned int inputFloor, unsigned int inputCeil);
+int int_generate_random_number(unsigned int input_floor, unsigned int input_ceil);
 
 #endif
 

@@ -2,43 +2,43 @@
 //============================================================================================================
 #include "pal/pal_serial.h"
 #include "hps/memory/hps_mempool.h"
-HPS_MEMPOOL_DEFINE(rsp_apdu_pool, ResponseApdu, 8u)
+HPS_MEMPOOL_DEFINE(rsp_apdu_pool, response_apdu, 8u)
 //============================================================================================================
-void responseApdu_reset(ResponseApdu* thisResponseApdu) {
+void response_apdu_reset(response_apdu* thisResponseApdu) {
 	memset(thisResponseApdu, 0, sizeof(thisResponseApdu));
 }
-ResponseApdu* responseApdu_new() {
-	ResponseApdu* responseApdu = (ResponseApdu*)rsp_apdu_pool_malloc(sizeof(ResponseApdu));
+response_apdu* response_apdu_new() {
+	response_apdu* responseApdu = (response_apdu*)rsp_apdu_pool_malloc(sizeof(response_apdu));
 	if (responseApdu == NULL) {
 		return NULL;
 	}
-	responseApdu_reset(responseApdu);
+	response_apdu_reset(responseApdu);
 	return responseApdu;
 }
-void responseApdu_delete(ResponseApdu* thisResponseApdu) {
+void response_apdu_delete(response_apdu* thisResponseApdu) {
 	(void)rsp_apdu_pool_free(thisResponseApdu);
 }
-unsigned char responseApdu_getSw1(ResponseApdu* thisResponseApdu) {
+unsigned char response_apdu_get_sw1(response_apdu* thisResponseApdu) {
 	return thisResponseApdu->SWA;
 }
-unsigned char responseApdu_getSw2(ResponseApdu* thisResponseApdu) {
+unsigned char response_apdu_get_sw2(response_apdu* thisResponseApdu) {
 	return thisResponseApdu->SWB;
 }
-unsigned short responseApdu_getOutputLength(ResponseApdu* thisResponseApdu) {
-	return thisResponseApdu->LenOut;
+unsigned short response_apdu_get_output_length(response_apdu* thisResponseApdu) {
+	return thisResponseApdu->len_out;
 }
-void responseApdu_getOutput(ResponseApdu* thisResponseApdu, unsigned char outputData[], unsigned short* outputDataLength) {
-	*outputDataLength = thisResponseApdu->LenOut;
-	memcpy(outputData, thisResponseApdu->DataOut, thisResponseApdu->LenOut);
+void response_apdu_get_output(response_apdu* thisResponseApdu, unsigned char output_data[], unsigned short* outputDataLength) {
+	*outputDataLength = thisResponseApdu->len_out;
+	memcpy(output_data, thisResponseApdu->data_out, thisResponseApdu->len_out);
 }
 //====================================================================================================================
-void responseApdu_parse(ResponseApdu* thisResponseApdu, unsigned short* outputDataLength, unsigned char* outputData, unsigned char* outputSw1, unsigned char* outputSw2) {
-	*outputDataLength = responseApdu_getOutputLength(thisResponseApdu);
-	responseApdu_getOutput(thisResponseApdu, outputData, outputDataLength);
-	*outputSw1 = responseApdu_getSw1(thisResponseApdu);
-	*outputSw2 = responseApdu_getSw2(thisResponseApdu);
+void response_apdu_parse(response_apdu* thisResponseApdu, unsigned short* outputDataLength, unsigned char* output_data, unsigned char* outputSw1, unsigned char* outputSw2) {
+	*outputDataLength = response_apdu_get_output_length(thisResponseApdu);
+	response_apdu_get_output(thisResponseApdu, output_data, outputDataLength);
+	*outputSw1 = response_apdu_get_sw1(thisResponseApdu);
+	*outputSw2 = response_apdu_get_sw2(thisResponseApdu);
 }
-bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
+bool response_apdu_is_ok(response_apdu* thisResponseApdu) {
 	return (thisResponseApdu->SWA == 0x90 && thisResponseApdu->SWB == 0x00);
 }
 //void responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* outputString) {
@@ -860,8 +860,8 @@ bool responseApdu_isOk(ResponseApdu* thisResponseApdu) {
 //		//=====================================================================================================
 //	}
 //}
-char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* outputString) {
-	if (!outputString) {
+char* response_apdu_get_description_of_sw1_sw2(response_apdu* thisResponseApdu, char* output_string) {
+	if (!output_string) {
 		return NULL;
 	}
 	char* p = NULL;
@@ -1258,22 +1258,22 @@ char* responseApdu_getDescriptionOfSw1Sw2(ResponseApdu* thisResponseApdu, char* 
 	}
 
 	if (p) {
-		strncpy(outputString, p, string_length(p));
+		strncpy(output_string, p, string_length(p));
 	}
-	return outputString;
+	return output_string;
 }
 
 
 //This is main function
-void responseApdu_debug1(ResponseApdu* thisResponseApdu) {
+void response_apdu_debug1(response_apdu* thisResponseApdu) {
 #ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 	{
-		if (thisResponseApdu->LenOut != 0) {
-			LOG_DBG(LOG_MOD_CARD, "lengthOfOutputData: %04X, ", (unsigned int)(unsigned short)(thisResponseApdu->LenOut));
+		if (thisResponseApdu->len_out != 0) {
+			LOG_DBG(LOG_MOD_CARD, "lengthOfOutputData: %04X, ", (unsigned int)(unsigned short)(thisResponseApdu->len_out));
 			int i;
-			for (i = 0; i < thisResponseApdu->LenOut; i++) {
-				LOG_DBG(LOG_MOD_CARD, "dataOut[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(thisResponseApdu->DataOut[i]));
+			for (i = 0; i < thisResponseApdu->len_out; i++) {
+				LOG_DBG(LOG_MOD_CARD, "dataOut[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(thisResponseApdu->data_out[i]));
 			}
 
 		}
@@ -1283,13 +1283,13 @@ void responseApdu_debug1(ResponseApdu* thisResponseApdu) {
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 #endif
 }
-void responseApdu_debug(ResponseApdu* thisResponseApdu) {
+void response_apdu_debug(response_apdu* thisResponseApdu) {
 #ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 	{
-		if (thisResponseApdu->LenOut != 0) {
-			LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->lengthOfRecievingData: %04X}, ", (unsigned int)(unsigned short)(thisResponseApdu->LenOut));
-			LOG_HEX(LOG_MOD_CARD, "{thisResponseApdu->recievingData: ", thisResponseApdu->DataOut, thisResponseApdu->LenOut);
+		if (thisResponseApdu->len_out != 0) {
+			LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->lengthOfRecievingData: %04X}, ", (unsigned int)(unsigned short)(thisResponseApdu->len_out));
+			LOG_HEX(LOG_MOD_CARD, "{thisResponseApdu->recievingData: ", thisResponseApdu->data_out, thisResponseApdu->len_out);
 		}
 		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 1: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWA));
 		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 2: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWB));

@@ -6,35 +6,35 @@
 
 #include "protocol/monitor_ecd_bridge.h"
 
-bool terminal_checkIsThereAnyTransactionForSending(void) {
-	bool bRet = (fexist(FILE_NAME_OF_LAST_TRANSACTION) != -1);
-	LOG_DBG(LOG_MOD_TERMINAL, "bRet: %s", string_boolalpha(bRet));
-	return bRet;
+bool terminal_check_is_there_any_transaction_for_sending(void) {
+	bool b_ret = (fexist(FILE_NAME_OF_LAST_TRANSACTION) != -1);
+	LOG_DBG(LOG_MOD_TERMINAL, "bRet: %s", string_boolalpha(b_ret));
+	return b_ret;
 }
 //This function must be analyzed for sending reversal(confirmation or correction)
-bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
-	int nRead;
-	bool bRet = false;
-	FileManagement* fileManagement;
+bool terminal_send_the_remaining_transaction_with_changes(bool b_change_connection) {
+	int n_read;
+	bool b_ret = false;
+	file_management* fileManagement;
 	Transaction transaction;
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (deviceModel == DEVICE_MODEL_S910_COLOR) {
-		bChangeConnection = false;
+		b_change_connection = false;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	fileManagement = fileManagement_openFile(FILE_NAME_OF_LAST_TRANSACTION);
+	fileManagement = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
 	if (fileManagement) {
-		nRead = fileManagement_readFromFile(fileManagement, &transaction, sizeof(Transaction));
+		n_read = file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction));
 		
-		if (nRead == sizeof(Transaction)) {
+		if (n_read == sizeof(Transaction)) {
 			//---------------------------------------------------------------------------------------------------------------------
-			fileManagement_closeFile(fileManagement);
+			file_management_close_file(fileManagement);
 			//---------------------------------------------------------------------------------------------------------------------
 			{
 				DateTime dateTime;
-				terminal_getDateTime(&dateTime);
+				terminal_get_date_time(&dateTime);
 				if (transaction.gregorianDateTime.day != dateTime.day) {
-					transaction_setOkLastTransaction();
+					transaction_set_ok_last_transaction();
 					return true;
 				}
 			}
@@ -43,14 +43,14 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 			case 0:
 			//case 8://danger
 			//case 16:
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
-				if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
-					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+				if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
+					transaction_set_ok_last_transaction();
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 				}
 				else {
 					//DateTime dt;
-					uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 					//terminal_getDateTime(&dt);
 					//if (transaction.gregorianDateTime.day != dt.day
 					//	&&
@@ -59,13 +59,13 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 					//	transaction_setOkLastTransaction();//danger
 					//}
 				}
-				return bRet;
+				return b_ret;
 
 			default:
 				break;
 			}
 			//=====================================================================================================================
-			switch (transaction.cIsoMsgType) {
+			switch (transaction.c_iso_msg_type) {
 			case isoSale:
 			//case (-999):
 			case isoSalewID:
@@ -73,15 +73,15 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 			//case isoNormalCharge:
 			//case isoDirectCharge:
 
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
-				if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
-					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+				if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
+					transaction_set_ok_last_transaction();
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 				}
 				else {
 
 					//DateTime dt;
-					uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 					//terminal_getDateTime(&dt);
 					//
@@ -95,57 +95,57 @@ bool terminal_sendTheRemainingTransaction_withChanges(bool bChangeConnection) {
 					//	transaction_setOkLastTransaction();
 					//}
 				}
-				return bRet;
+				return b_ret;
 
 			default:
 				break;
 			}
-			bRet = true;
-			transaction_setOkLastTransaction();//danger
+			b_ret = true;
+			transaction_set_ok_last_transaction();//danger
 		}
 		else {
-			bRet = true;
-			fileManagement_closeFile(fileManagement);
-			transaction_setOkLastTransaction();//danger
+			b_ret = true;
+			file_management_close_file(fileManagement);
+			transaction_set_ok_last_transaction();//danger
 		}
 	}
 	else {
-		bRet = true;
+		b_ret = true;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	return bRet;
+	return b_ret;
 }
 
-bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
-	int nRead;
-	bool bRet = false;
-	FileManagement* fileManagement =(FileManagement*) NULL;
+bool terminal_send_the_remaining_transaction_1(bool b_change_connection) {
+	int n_read;
+	bool b_ret = false;
+	file_management* fileManagement =(file_management*) NULL;
 	Transaction transaction = { 0 };
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (deviceModel == DEVICE_MODEL_S910_COLOR) {
-		bChangeConnection = false;
+		b_change_connection = false;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	fileManagement = fileManagement_openFile(FILE_NAME_OF_LAST_TRANSACTION);
+	fileManagement = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
 	if (fileManagement) {
-		nRead = fileManagement_readFromFile(fileManagement, &transaction, sizeof(Transaction));
-		fileManagement_closeFile(fileManagement);
-		if (nRead == sizeof(Transaction)) {
+		n_read = file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction));
+		file_management_close_file(fileManagement);
+		if (n_read == sizeof(Transaction)) {
 			//=====================================================================================================================
 			DateTime currentDateTime;
-			terminal_getDateTime(&currentDateTime);
+			terminal_get_date_time(&currentDateTime);
 			//=====================================================================================================================
 			switch (transaction.actionCode) {
 			case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 				//case 8://danger
 				//case 16:
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
-				if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
-					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+				if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
+					transaction_set_ok_last_transaction();
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 				}
 				else {
-					uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 					if (transaction.gregorianDateTime.day != currentDateTime.day
 						&&
 						transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -154,13 +154,13 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 
 					}
 				}
-				return bRet;
+				return b_ret;
 
 			default://if transaction.actionCode != 0 means transaction has not been successful and must be send 0400 message
 				break;
 			}
 			//=====================================================================================================================
-			switch (transaction.cIsoMsgType) {
+			switch (transaction.c_iso_msg_type) {
 			case isoSale:
 				//case (-999):
 			case isoSalewID:
@@ -171,18 +171,18 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 			case isoSale:
 			case isoSale:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
+				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
-				uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
-				if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+				if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
-					transaction_setOkLastTransaction();
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+					transaction_set_ok_last_transaction();
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 				}
 				else {
-					uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
@@ -193,85 +193,85 @@ bool terminal_sendTheRemainingTransaction_1(bool bChangeConnection) {
 						//timer_start(&transactionReverseTimer);
 
 
-						transaction_setOkLastTransaction();
-						bRet = true;
+						transaction_set_ok_last_transaction();
+						b_ret = true;
 					}
 				}
-				return bRet;
+				return b_ret;
 			default:
 				break;
 			}
-			bRet = true;
-			transaction_setOkLastTransaction();//danger
+			b_ret = true;
+			transaction_set_ok_last_transaction();//danger
 		}
 		else {
-			bRet = true;
-			transaction_setOkLastTransaction();//danger
+			b_ret = true;
+			transaction_set_ok_last_transaction();//danger
 		}
 	}
 	else {
-		bRet = true;
+		b_ret = true;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	return bRet;
+	return b_ret;
 }
 
-ConnectionConfig getConnectionConfig() {
+connection_config get_connection_config() {
 
-	ConnectionConfig connectionConfig;
+	connection_config connectionConfig;
 
-	switch (terminalConfig_getConnectionType()) {
+	switch (terminal_config_get_connection_type()) {
 	case CONNECTION_TYPE_GPRS:
 	{
-		strcpy(connectionConfig.netSetting.gprs.hostIP, terminalConfig.netSetting.gprs.hostIP);
-		connectionConfig.netSetting.gprs.hostPort = terminalConfig.netSetting.gprs.hostPort;
+		strcpy(connectionConfig.netSetting.gprs.host_ip, terminalConfig.netSetting.gprs.host_ip);
+		connectionConfig.netSetting.gprs.host_port = terminalConfig.netSetting.gprs.host_port;
 	}
 	break;
 	case CONNECTION_TYPE_HDLC:
 	{
-		strcpy(connectionConfig.netSetting.hdlc.telephoneNumber1, terminalConfig.netSetting.hdlc.telephoneNumber1);
-		strcpy(connectionConfig.netSetting.hdlc.telephoneNumber2, terminalConfig.netSetting.hdlc.telephoneNumber2);
+		strcpy(connectionConfig.netSetting.hdlc.telephone_number1, terminalConfig.netSetting.hdlc.telephone_number1);
+		strcpy(connectionConfig.netSetting.hdlc.telephone_number2, terminalConfig.netSetting.hdlc.telephone_number2);
 	}
 	break;
 	case CONNECTION_TYPE_LAN:
 	{
-		strcpy(connectionConfig.netSetting.lan.hostIP, terminalConfig.netSetting.lan.hostIP);
-		connectionConfig.netSetting.lan.hostPort = terminalConfig.netSetting.lan.hostPort;
+		strcpy(connectionConfig.netSetting.lan.host_ip, terminalConfig.netSetting.lan.host_ip);
+		connectionConfig.netSetting.lan.host_port = terminalConfig.netSetting.lan.host_port;
 	}
 	break;
 	case CONNECTION_TYPE_WIFI:
 	{
-		strcpy(connectionConfig.netSetting.wifi.localIP, terminalConfig.netSetting.wifi.localIP);
+		strcpy(connectionConfig.netSetting.wifi.local_ip, terminalConfig.netSetting.wifi.local_ip);
 		connectionConfig.netSetting.wifi.localPort = terminalConfig.netSetting.wifi.localPort;
 	}
 	break;
 	default:
 		break;
 	}
-	strcpy(connectionConfig.saleAndBalancetpdu, getSaleAndBalanceTpdu());
+	strcpy(connectionConfig.sale_and_balancetpdu, get_sale_and_balance_tpdu());
 	return connectionConfig;
 }
-void setConnectionConfig(ConnectionConfig connectionConfig) {
+void set_connection_config(connection_config connectionConfig) {
 
-	switch (terminalConfig_getConnectionType())
+	switch (terminal_config_get_connection_type())
 	{
 	case CONNECTION_TYPE_GPRS:
 	case CONNECTION_TYPE_WIFI:
 	{
-		strcpy(terminalConfig.netSetting.gprs.hostIP, connectionConfig.netSetting.gprs.hostIP);
-		terminalConfig.netSetting.gprs.hostPort = connectionConfig.netSetting.gprs.hostPort;
+		strcpy(terminalConfig.netSetting.gprs.host_ip, connectionConfig.netSetting.gprs.host_ip);
+		terminalConfig.netSetting.gprs.host_port = connectionConfig.netSetting.gprs.host_port;
 	}
 	break;
 	case CONNECTION_TYPE_HDLC:
 	{
-		strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, connectionConfig.netSetting.hdlc.telephoneNumber1);
-		strcpy(terminalConfig.netSetting.hdlc.telephoneNumber2, connectionConfig.netSetting.hdlc.telephoneNumber2);
+		strcpy(terminalConfig.netSetting.hdlc.telephone_number1, connectionConfig.netSetting.hdlc.telephone_number1);
+		strcpy(terminalConfig.netSetting.hdlc.telephone_number2, connectionConfig.netSetting.hdlc.telephone_number2);
 	}
 	break;
 	case CONNECTION_TYPE_LAN:
 	{
-		strcpy(terminalConfig.netSetting.lan.hostIP, connectionConfig.netSetting.lan.hostIP);
-		terminalConfig.netSetting.lan.hostPort = connectionConfig.netSetting.lan.hostPort;
+		strcpy(terminalConfig.netSetting.lan.host_ip, connectionConfig.netSetting.lan.host_ip);
+		terminalConfig.netSetting.lan.host_port = connectionConfig.netSetting.lan.host_port;
 	}
 	break;
 	//case CONNECTION_TYPE_WIFI:
@@ -283,37 +283,37 @@ void setConnectionConfig(ConnectionConfig connectionConfig) {
 	default: {}
 		   break;
 	}
-	setSaleAndBalanceTpdu(connectionConfig.saleAndBalancetpdu);
+	set_sale_and_balance_tpdu(connectionConfig.sale_and_balancetpdu);
 }
 
 
 
-bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
-	int nRead;
+bool terminal_send_the_remaining_transaction(bool b_change_connection) {
+	int n_read;
 
-	ConnectionConfig defaultNetSetting = getConnectionConfig();
+	connection_config defaultNetSetting = get_connection_config();
 
-	bool bRet = false;
-	FileManagement* fileManagement =(FileManagement*) NULL;
+	bool b_ret = false;
+	file_management* fileManagement =(file_management*) NULL;
 	Transaction transaction = { 0 };
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (deviceModel == DEVICE_MODEL_S910_COLOR) {
-		bChangeConnection = false;
+		b_change_connection = false;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	fileManagement = fileManagement_openFile(FILE_NAME_OF_LAST_TRANSACTION);
+	fileManagement = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
 	if (fileManagement) {
-		nRead = fileManagement_readFromFile(fileManagement, &transaction, sizeof(Transaction));
-		fileManagement_closeFile(fileManagement);
-		if (nRead == sizeof(Transaction)) {
-			if (transaction.testStatus==true) {
+		n_read = file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction));
+		file_management_close_file(fileManagement);
+		if (n_read == sizeof(Transaction)) {
+			if (transaction.test_status==true) {
 
-				ConnectionConfig testUnitNetSetting;
+				connection_config testUnitNetSetting;
 				//=====================================================================================================================
 				// if (confirmationOfInputFinancialTransaction.testStatus == true) {
-				extern ConnectionConfig getTestUnitconnectionConfig();
-				testUnitNetSetting = getTestUnitconnectionConfig();
-				setConnectionConfig(testUnitNetSetting);
+				extern connection_config get_test_unit_connection_config();
+				testUnitNetSetting = get_test_unit_connection_config();
+				set_connection_config(testUnitNetSetting);
 
 				/*switch (terminalConfig_getConnectionType())
 				{
@@ -360,20 +360,20 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				//hex2bin(terminalConfig.transactionSetting.tpdu.saleAndBalance, "60010C0001", 6);
 				//=====================================================================================================================
 				DateTime currentDateTime;
-				terminal_getDateTime(&currentDateTime);
+				terminal_get_date_time(&currentDateTime);
 				//=====================================================================================================================
 				switch (transaction.actionCode) {
 				case 0:
 					//if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
-					if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
-						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+					if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
+						transaction_set_ok_last_transaction();
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -382,14 +382,14 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 
 						}
 					}
-					setConnectionConfig(defaultNetSetting);
-					return bRet;
+					set_connection_config(defaultNetSetting);
+					return b_ret;
 
 				default://if transaction.actionCode != 0 means transaction has not been successful and must be send 0400 message
 					break;
 				}
 				//=====================================================================================================================
-				switch (transaction.cIsoMsgType) {
+				switch (transaction.c_iso_msg_type) {
 				case isoSale:
 				case isoSale:
 					//case (-999):
@@ -402,18 +402,18 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				case isoSale:
 				{
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
+					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
-					if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+					if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
-						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+						transaction_set_ok_last_transaction();
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
@@ -424,35 +424,35 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 							//timer_start(&transactionReverseTimer);
 
 
-							transaction_setOkLastTransaction();
-							bRet = true;
+							transaction_set_ok_last_transaction();
+							b_ret = true;
 						}
 					}
-					setConnectionConfig(defaultNetSetting);
-					return bRet;
+					set_connection_config(defaultNetSetting);
+					return b_ret;
 				}
 				default:
 					break;
 				}
-				bRet = true;
-				transaction_setOkLastTransaction();//danger
+				b_ret = true;
+				transaction_set_ok_last_transaction();//danger
 			}
 			else {
 				//=====================================================================================================================
 				DateTime currentDateTime;
-				terminal_getDateTime(&currentDateTime);
+				terminal_get_date_time(&currentDateTime);
 				//=====================================================================================================================
 				switch (transaction.actionCode) {
 				case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
-					if (bRet = transaction_confirmationOfFinancial_send(&transaction, true, bChangeConnection)) {
-						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+					if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
+						transaction_set_ok_last_transaction();
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -461,14 +461,14 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 
 						}
 					}
-					setConnectionConfig(defaultNetSetting);
-					return bRet;
+					set_connection_config(defaultNetSetting);
+					return b_ret;
 
 				default://if transaction.actionCode != 0 means transaction has not been successful and must be send 0400 message
 					break;
 				}
 				//=====================================================================================================================
-				switch (transaction.cIsoMsgType) {
+				switch (transaction.c_iso_msg_type) {
 				case isoSale:
 				case isoSale:
 					//case (-999):
@@ -480,18 +480,18 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 				case isoSale:
 				case isoSale:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.cIsoMsgType));
+					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
-					if (bRet = transaction_correctionOfFinancial_send(&transaction, true, bChangeConnection)) {
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+					if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
-						transaction_setOkLastTransaction();
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+						transaction_set_ok_last_transaction();
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
 					}
 					else {
-						uiShowDialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
@@ -502,32 +502,32 @@ bool terminal_sendTheRemainingTransaction(bool bChangeConnection) {
 							//timer_start(&transactionReverseTimer);
 
 
-							transaction_setOkLastTransaction();
-							bRet = true;
+							transaction_set_ok_last_transaction();
+							b_ret = true;
 						}
 					}
-					return bRet;
+					return b_ret;
 				default:
 					break;
 				}
-				bRet = true;
-				transaction_setOkLastTransaction();//danger
+				b_ret = true;
+				transaction_set_ok_last_transaction();//danger
 			}
 		}
 		else {
-			bRet = true;
-			transaction_setOkLastTransaction();//danger
+			b_ret = true;
+			transaction_set_ok_last_transaction();//danger
 		}
 	}
 	else {
-		bRet = true;
+		b_ret = true;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	setConnectionConfig(defaultNetSetting);
-	return bRet;
+	set_connection_config(defaultNetSetting);
+	return b_ret;
 }
-void terminal_confirmationOfFinancial_send(Transaction* inputFinancialTransaction) {
-	switch (inputFinancialTransaction->cIsoMsgType) {
+void terminal_confirmation_of_financial_send(Transaction* inputFinancialTransaction) {
+	switch (inputFinancialTransaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
 	case isoSale:
@@ -539,27 +539,27 @@ void terminal_confirmationOfFinancial_send(Transaction* inputFinancialTransactio
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		unsigned char i = 0;
 		bool result = false;
-		ui_ShowDoingVerify();
-		result = transaction_confirmationOfFinancial_send(inputFinancialTransaction, false, true);
+		ui_show_doing_verify();
+		result = transaction_confirmation_of_financial_send(inputFinancialTransaction, false, true);
 		if (result == false) {
-			result = transaction_confirmationOfFinancial_send(inputFinancialTransaction, false, true);
+			result = transaction_confirmation_of_financial_send(inputFinancialTransaction, false, true);
 			if (result == false) {
 
-				ui_ShowVerifyNotDone();
-				timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
+				ui_show_verify_not_done();
+				timer_set_time_out(&transactionReverseTimer, 3 MINUTES);
 				timer_start(&transactionReverseTimer);
 			}
 			else {
-				transaction_setOkLastTransaction();
-				ui_ShowVerifySuccessful();
+				transaction_set_ok_last_transaction();
+				ui_show_verify_successful();
 			}
 		}
 		else {
 
-			transaction_setOkLastTransaction();
-			ui_ShowVerifySuccessful();
+			transaction_set_ok_last_transaction();
+			ui_show_verify_successful();
 		}
-		timer_createDelay(500);
+		timer_create_delay(500);
 	}
 	break;
 	case isoNormalCharge:
@@ -581,21 +581,21 @@ void terminal_confirmationOfFinancial_send(Transaction* inputFinancialTransactio
 		break;
 	}
 }
-unsigned char terminal_isSuccessfulSendingRemainTransaction() {
-	unsigned char remainTransactionStatus = false;
-	if (terminal_checkIsThereAnyTransactionForSending()) {
+unsigned char terminal_is_successful_sending_remain_transaction() {
+	unsigned char remain_transaction_status = false;
+	if (terminal_check_is_there_any_transaction_for_sending()) {
 		int i;
-		remainTransactionStatus = true;
+		remain_transaction_status = true;
 		for (i = 0; i < 3; i++) {
-			if (terminal_sendTheRemainingTransaction(true)) {
-				transaction_setOkLastTransaction();
-				timer_createDelay(500);
-				remainTransactionStatus = false;
+			if (terminal_send_the_remaining_transaction(true)) {
+				transaction_set_ok_last_transaction();
+				timer_create_delay(500);
+				remain_transaction_status = false;
 				break;
 			}
 		}
 	}
-	if (remainTransactionStatus == true) {
+	if (remain_transaction_status == true) {
 		return false;
 	} else {
 		return true;

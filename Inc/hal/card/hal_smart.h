@@ -13,7 +13,7 @@
 
 typedef struct {
     Timer timer;
-} PinpadSetting;
+} pinpad_setting;
 
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
@@ -79,32 +79,32 @@ typedef struct {
 #define CR2_GET_PINBLK_FAIL				CR2_PPK_OK-1
 typedef struct {
 
-	unsigned char  DataIn[512];
-	unsigned char Command[5 + 1];
-	unsigned char  DataOut[512];
+	unsigned char  data_in[512];
+	unsigned char command[5 + 1];
+	unsigned char  data_out[512];
 
-	unsigned char comType;
+	unsigned char com_type;
 
-	unsigned short DataInLen;  // absolute data in len
-	unsigned short CommandLen; // absolute Command len
+	unsigned short data_in_len;  // absolute data in len
+	unsigned short command_len; // absolute Command len
 	unsigned short Lc;
-	unsigned short Le;
-	unsigned short LenOut;
+	unsigned short le;
+	unsigned short len_out;
 
 	unsigned char  SWA;
 	unsigned char  SWB;
 
-} ICC_Command;
+} icc_command;
 
-int Smrt_WaitForSmartCardInsertion(void);
-unsigned char Smrt_InitSmartCard(unsigned char i_bySlot, unsigned char* o_pbyATRLen, unsigned char* o_pbyATR);
-int Smrt_ICCDetect();
-int Smrt_ICCCommand(APDU_SEND* i_sRequest, APDU_RESP* o_sResponse);
-int Smrt_SendCommand(ICC_Command *io_commands);
-unsigned short Smrt_GetSmartCardStatus();
-void Smrt_WaitForSmartCardRemoval(void);
-int Smrt_GetdPinBlk(void);
-int Smrt_CmndPinBlk(unsigned char* o_byaPinblk);
+int smrt_wait_for_smart_card_insertion(void);
+unsigned char smrt_init_smart_card(unsigned char i_by_slot, unsigned char* o_pbyATRLen, unsigned char* o_pbyATR);
+int smrt_icc_detect();
+int smrt_icc_command(APDU_SEND* i_sRequest, APDU_RESP* o_sResponse);
+int smrt_send_command(icc_command *io_commands);
+unsigned short smrt_get_smart_card_status();
+void smrt_wait_for_smart_card_removal(void);
+int smrt_getd_pin_blk(void);
+int smrt_cmnd_pin_blk(unsigned char* o_byaPinblk);
 #endif
 
 

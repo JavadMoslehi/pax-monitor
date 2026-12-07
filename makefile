@@ -29,14 +29,14 @@ GCC_HPS   = $(GCC_CORE) -ffreestanding -fno-builtin
 LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)
 OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\CppInit.o \
-            $(LOCOBJ)\Src\AppMain.o \
+            $(LOCOBJ)\Src\app_main.o \
             $(LOCOBJ)\Src\__head.o \
             $(LOCOBJ)\Src\app\app_menu.o \
             $(LOCOBJ)\Src\app\app_ui.o \
             $(LOCOBJ)\Src\app\customer.o \
             $(LOCOBJ)\Src\app\debug.o \
             $(LOCOBJ)\Src\app\event_management.o \
-            $(LOCOBJ)\Language.o \
+            $(LOCOBJ)\language.o \
             $(LOCOBJ)\Src\app\terminal.o \
             $(LOCOBJ)\Src\app\transaction.o \
             $(LOCOBJ)\Src\app\utility.o \
@@ -63,6 +63,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\hps\encoding\hps_bcd.o \
             $(LOCOBJ)\Src\pal\pal_bitmap.o \
             $(LOCOBJ)\Src\hps\container\hps_fixed_vec.o \
+            $(LOCOBJ)\Src\hps\geometry\coordinate.o \
             $(LOCOBJ)\Src\hps\string\hps_fixed_str.o \
             $(LOCOBJ)\Src\hps\base\hps_policy.o \
             $(LOCOBJ)\Src\hps\time\hps_datetime.o \
@@ -83,7 +84,7 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hps_hash_map.o \
             $(LOCOBJ)\hps_hash_map_result.o \
             $(LOCOBJ)\hps_cstr.o \
-            $(LOCOBJ)\Src\iso8583\iso8583_engine.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o \
             $(LOCOBJ)\Src\iso8583\iso_dto.o \
             $(LOCOBJ)\Src\merchant\business_id.o \
             $(LOCOBJ)\Src\pal\pal_display.o \
@@ -113,7 +114,8 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\terminal\terminal_queue.o \
             $(LOCOBJ)\Src\terminal\terminal_reports.o \
             $(LOCOBJ)\Src\terminal\terminal_shifts.o \
-            $(LOCOBJ)\Src\tlv\ber_tlv.o \
+            $(LOCOBJ)\Src\tlv\ber_tlv_debug.o \
+            $(LOCOBJ)\Src\hps\tlv\ber_tlv.o \
             $(LOCOBJ)\Src\tx\transaction_record.o
 
 $(NAME).elf: $(OBJ) .\makefile
@@ -134,6 +136,7 @@ $(LOCOBJ)\directories.stamp: .\makefile
 	@if not exist "$(LOCOBJ)\Src\hal\device" mkdir "$(LOCOBJ)\Src\hal\device"
 	@if not exist "$(LOCOBJ)\Src\hps" mkdir "$(LOCOBJ)\Src\hps"
 	@if not exist "$(LOCOBJ)\Src\hps\container" mkdir "$(LOCOBJ)\Src\hps\container"
+	@if not exist "$(LOCOBJ)\Src\hps\geometry" mkdir "$(LOCOBJ)\Src\hps\geometry"
 	@if not exist "$(LOCOBJ)\Src\hps\string" mkdir "$(LOCOBJ)\Src\hps\string"
 	@if not exist "$(LOCOBJ)\Src\hps\base" mkdir "$(LOCOBJ)\Src\hps\base"
 	@if not exist "$(LOCOBJ)\Src\hps\encoding" mkdir "$(LOCOBJ)\Src\hps\encoding"
@@ -143,6 +146,8 @@ $(LOCOBJ)\directories.stamp: .\makefile
 	@if not exist "$(LOCOBJ)\Src\hps\sync" mkdir "$(LOCOBJ)\Src\hps\sync"
 	@if not exist "$(LOCOBJ)\Src\hps\time" mkdir "$(LOCOBJ)\Src\hps\time"
 	@if not exist "$(LOCOBJ)\Src\hps\ui" mkdir "$(LOCOBJ)\Src\hps\ui"
+	@if not exist "$(LOCOBJ)\Src\hps\iso8583" mkdir "$(LOCOBJ)\Src\hps\iso8583"
+	@if not exist "$(LOCOBJ)\Src\hps\tlv" mkdir "$(LOCOBJ)\Src\hps\tlv"
 	@if not exist "$(LOCOBJ)\Src\iso8583" mkdir "$(LOCOBJ)\Src\iso8583"
 	@if not exist "$(LOCOBJ)\Src\merchant" mkdir "$(LOCOBJ)\Src\merchant"
 	@if not exist "$(LOCOBJ)\Src\pal\monitor" mkdir "$(LOCOBJ)\Src\pal\monitor"
@@ -159,8 +164,8 @@ $(LOCOBJ)\init.o: "$(POSLIBDIR)\init_s80.s"
 	$(ASM) "$(POSLIBDIR)\init_s80.s" -o "$(LOCOBJ)\init.o"
 $(LOCOBJ)\CppInit.o: "$(GCCDIR)\lib\CppInit.c"
 	$(GCC) "$(GCCDIR)\lib\CppInit.c" -o "$(LOCOBJ)\CppInit.o"
-$(LOCOBJ)\Src\AppMain.o: ".\Src\AppMain.c"
-	$(GCC) ".\Src\AppMain.c" -o "$(LOCOBJ)\Src\AppMain.o"
+$(LOCOBJ)\Src\app_main.o: ".\Src\app_main.c"
+	$(GCC) ".\Src\app_main.c" -o "$(LOCOBJ)\Src\app_main.o"
 $(LOCOBJ)\Src\__head.o: ".\Src\__head.c"
 	$(GCC) ".\Src\__head.c" -o "$(LOCOBJ)\Src\__head.o"
 $(LOCOBJ)\Src\app\app_menu.o: ".\Src\app\app_menu.c"
@@ -173,8 +178,8 @@ $(LOCOBJ)\Src\app\debug.o: ".\Src\app\debug.c"
 	$(GCC) ".\Src\app\debug.c" -o "$(LOCOBJ)\Src\app\debug.o"
 $(LOCOBJ)\Src\app\event_management.o: ".\Src\app\event_management.c"
 	$(GCC) ".\Src\app\event_management.c" -o "$(LOCOBJ)\Src\app\event_management.o"
-$(LOCOBJ)\Language.o: ".\Src\app\language.c"
-	$(GCC) ".\Src\app\language.c" -o "$(LOCOBJ)\Language.o"
+$(LOCOBJ)\language.o: ".\Src\app\language.c"
+	$(GCC) ".\Src\app\language.c" -o "$(LOCOBJ)\language.o"
 $(LOCOBJ)\Src\app\terminal.o: ".\Src\app\terminal.c"
 	$(GCC) ".\Src\app\terminal.c" -o "$(LOCOBJ)\Src\app\terminal.o"
 $(LOCOBJ)\Src\app\transaction.o: ".\Src\app\transaction.c"
@@ -227,6 +232,8 @@ $(LOCOBJ)\Src\pal\pal_bitmap.o: ".\Src\pal\pal_bitmap.c"
 	$(GCC) ".\Src\pal\pal_bitmap.c" -o "$(LOCOBJ)\Src\pal\pal_bitmap.o"
 $(LOCOBJ)\Src\hps\container\hps_fixed_vec.o: ".\Src\hps\container\hps_fixed_vec.c"
 	$(GCC_HPS) ".\Src\hps\container\hps_fixed_vec.c" -o "$(LOCOBJ)\Src\hps\container\hps_fixed_vec.o"
+$(LOCOBJ)\Src\hps\geometry\coordinate.o: ".\Src\hps\geometry\coordinate.c"
+	$(GCC_HPS) ".\Src\hps\geometry\coordinate.c" -o "$(LOCOBJ)\Src\hps\geometry\coordinate.o"
 $(LOCOBJ)\Src\hps\string\hps_fixed_str.o: ".\Src\hps\string\hps_fixed_str.c"
 	$(GCC_HPS) ".\Src\hps\string\hps_fixed_str.c" -o "$(LOCOBJ)\Src\hps\string\hps_fixed_str.o"
 $(LOCOBJ)\Src\hps\base\hps_policy.o: ".\Src\hps\base\hps_policy.c"
@@ -267,8 +274,8 @@ $(LOCOBJ)\hps_hash_map_result.o: ".\Src\hps\container\hash_map_result.c"
 	$(GCC_HPS) ".\Src\hps\container\hash_map_result.c" -o "$(LOCOBJ)\hps_hash_map_result.o"
 $(LOCOBJ)\hps_cstr.o: ".\Src\hps\string\cstr.c"
 	$(GCC_HPS) ".\Src\hps\string\cstr.c" -o "$(LOCOBJ)\hps_cstr.o"
-$(LOCOBJ)\Src\iso8583\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"
-	$(GCC_CORE) ".\Src\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\Src\iso8583\iso8583_engine.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o: ".\Src\hps\iso8583\iso8583_engine.c"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o"
 $(LOCOBJ)\Src\iso8583\iso_dto.o: ".\Src\iso8583\iso_dto.c"
 	$(GCC_CORE) ".\Src\iso8583\iso_dto.c" -o "$(LOCOBJ)\Src\iso8583\iso_dto.o"
 $(LOCOBJ)\Src\merchant\business_id.o: ".\Src\merchant\business_id.c"
@@ -327,8 +334,10 @@ $(LOCOBJ)\Src\terminal\terminal_reports.o: ".\Src\terminal\terminal_reports.c"
 	$(GCC) ".\Src\terminal\terminal_reports.c" -o "$(LOCOBJ)\Src\terminal\terminal_reports.o"
 $(LOCOBJ)\Src\terminal\terminal_shifts.o: ".\Src\terminal\terminal_shifts.c"
 	$(GCC) ".\Src\terminal\terminal_shifts.c" -o "$(LOCOBJ)\Src\terminal\terminal_shifts.o"
-$(LOCOBJ)\Src\tlv\ber_tlv.o: ".\Src\tlv\ber_tlv.c"
-	$(GCC_CORE) ".\Src\tlv\ber_tlv.c" -o "$(LOCOBJ)\Src\tlv\ber_tlv.o"
+$(LOCOBJ)\Src\tlv\ber_tlv_debug.o: ".\Src\tlv\ber_tlv_debug.c"
+	$(GCC) ".\Src\tlv\ber_tlv_debug.c" -o "$(LOCOBJ)\Src\tlv\ber_tlv_debug.o"
+$(LOCOBJ)\Src\hps\tlv\ber_tlv.o: ".\Src\hps\tlv\ber_tlv.c"
+	$(GCC_HPS) ".\Src\hps\tlv\ber_tlv.c" -o "$(LOCOBJ)\Src\hps\tlv\ber_tlv.o"
 $(LOCOBJ)\Src\tx\transaction_record.o: ".\Src\tx\transaction_record.c"
 	$(GCC_CORE) ".\Src\tx\transaction_record.c" -o "$(LOCOBJ)\Src\tx\transaction_record.o"
 

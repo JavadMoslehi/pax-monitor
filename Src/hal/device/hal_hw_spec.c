@@ -1,202 +1,202 @@
 #include "hal/device/hal_hw_spec.h"
 
 //===============================================================================================================================================
-void harwareSpecification_setModel(HardwareSpecification* thisHardwareSpecification, unsigned char model) {
+void harware_specification_set_model(hardware_specification* thisHardwareSpecification, unsigned char model) {
 	thisHardwareSpecification->model = model;
 }
-unsigned char harwareSpecification_getModel(HardwareSpecification* thisHardwareSpecification) {
+unsigned char harware_specification_get_model(hardware_specification* thisHardwareSpecification) {
 	return thisHardwareSpecification->model;
 }
 //===============================================================================================================================================
-void harwareSpecification_setPrinterModule(HardwareSpecification* thisHardwareSpecification, unsigned char printerModule) {
-	thisHardwareSpecification->printerModule= printerModule;
+void harware_specification_set_printer_module(hardware_specification* thisHardwareSpecification, unsigned char printer_module) {
+	thisHardwareSpecification->printer_module= printer_module;
 }
-unsigned char harwareSpecification_getPrinterModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->printerModule;
+unsigned char harware_specification_get_printer_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->printer_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setModemModule(HardwareSpecification* thisHardwareSpecification, unsigned char modemModule) {
-	memset(thisHardwareSpecification->modemModule, 0, sizeof(modemModule));
-	switch (modemModule) {
+void harware_specification_set_modem_module(hardware_specification* thisHardwareSpecification, unsigned char modem_module) {
+	memset(thisHardwareSpecification->modem_module, 0, sizeof(modem_module));
+	switch (modem_module) {
 	case 0:
 		break;
 	case 0x01:
-		strncpy(thisHardwareSpecification->modemModule, "TDK 73K222 1200 / 1200", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "TDK 73K222 1200 / 1200", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x02:
-		strncpy(thisHardwareSpecification->modemModule, "TDK 73K224 2400 / 2400", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "TDK 73K224 2400 / 2400", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x10:
-		strncpy(thisHardwareSpecification->modemModule, "Silicon 2414 14.4k / 2400", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "Silicon 2414 14.4k / 2400", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x20:
-		strncpy(thisHardwareSpecification->modemModule, "conexant 81802 33.6k / 9600", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "conexant 81802 33.6k / 9600", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x40:
-		strncpy(thisHardwareSpecification->modemModule, "conexant 93001 - V92 56k / 9600", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "conexant 93001 - V92 56k / 9600", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x41:
-		strncpy(thisHardwareSpecification->modemModule, "conexant 93001 - V32B 14.4K / 9600", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "conexant 93001 - V32B 14.4K / 9600", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x80:
-		strncpy(thisHardwareSpecification->modemModule, "Zilog combine Modem 14.4K / 2400", sizeof(thisHardwareSpecification->modemModule));
+		strncpy(thisHardwareSpecification->modem_module, "Zilog combine Modem 14.4K / 2400", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	}
 }
-char* harwareSpecification_getModemModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->modemModule;
+char* harware_specification_get_modem_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->modem_module;
 }
-void harwareSpecification_setModemHighestSynchronizationBaudrate(HardwareSpecification* thisHardwareSpecification, unsigned char modemHighestSynchronizationBaudrate) {
-	switch (modemHighestSynchronizationBaudrate) 	{
+void harware_specification_set_modem_highest_synchronization_baudrate(hardware_specification* thisHardwareSpecification, unsigned char modem_highest_synchronization_baudrate) {
+	switch (modem_highest_synchronization_baudrate) 	{
 	case 1:
-		thisHardwareSpecification->modemHighestSynchronizationBaudrate = 1200;
+		thisHardwareSpecification->modem_highest_synchronization_baudrate = 1200;
 		break;
 	case 2:
-		thisHardwareSpecification->modemHighestSynchronizationBaudrate = 2400;
+		thisHardwareSpecification->modem_highest_synchronization_baudrate = 2400;
 		break;
 	case 3:
-		thisHardwareSpecification->modemHighestSynchronizationBaudrate = 9600;
+		thisHardwareSpecification->modem_highest_synchronization_baudrate = 9600;
 		break;
 	case 4:
-		thisHardwareSpecification->modemHighestSynchronizationBaudrate = 14400;
+		thisHardwareSpecification->modem_highest_synchronization_baudrate = 14400;
 		break;
 	}
 }
-int harwareSpecification_getModemHighestSynchronizationBaudrate(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->modemHighestSynchronizationBaudrate;
+int harware_specification_get_modem_highest_synchronization_baudrate(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->modem_highest_synchronization_baudrate;
 }
-void harwareSpecification_setModemHighestAsynchronizationBaudrate(HardwareSpecification* thisHardwareSpecification, unsigned char modemHighestAsynchronizationBaudrate) {
-	switch (modemHighestAsynchronizationBaudrate) {
-	case 1: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 1200; break;
-	case 2: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 2400; break;
-	case 3: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 4800; break;
-	case 4: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 7200; break;
-	case 5: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 9600; break;
-	case 6: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 12000; break;
-	case 7: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 14400; break;
-	case 8: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 19200; break;
-	case 9: thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 24000; break;
-	case 10:thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 26400; break;
-	case 11:thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 28800; break;
-	case 12:thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 31200; break;
-	case 13:thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 33600; break;
-	case 14:thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 48000; break;
-	case 15:thisHardwareSpecification->modemHighestAsynchronizationBaudrate = 56000; break;
+void harware_specification_set_modem_highest_asynchronization_baudrate(hardware_specification* thisHardwareSpecification, unsigned char modem_highest_asynchronization_baudrate) {
+	switch (modem_highest_asynchronization_baudrate) {
+	case 1: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 1200; break;
+	case 2: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 2400; break;
+	case 3: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 4800; break;
+	case 4: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 7200; break;
+	case 5: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 9600; break;
+	case 6: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 12000; break;
+	case 7: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 14400; break;
+	case 8: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 19200; break;
+	case 9: thisHardwareSpecification->modem_highest_asynchronization_baudrate = 24000; break;
+	case 10:thisHardwareSpecification->modem_highest_asynchronization_baudrate = 26400; break;
+	case 11:thisHardwareSpecification->modem_highest_asynchronization_baudrate = 28800; break;
+	case 12:thisHardwareSpecification->modem_highest_asynchronization_baudrate = 31200; break;
+	case 13:thisHardwareSpecification->modem_highest_asynchronization_baudrate = 33600; break;
+	case 14:thisHardwareSpecification->modem_highest_asynchronization_baudrate = 48000; break;
+	case 15:thisHardwareSpecification->modem_highest_asynchronization_baudrate = 56000; break;
 	}
 }
-int harwareSpecification_getModemHighestAsynchronizationBaudrate(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->modemHighestAsynchronizationBaudrate;
+int harware_specification_get_modem_highest_asynchronization_baudrate(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->modem_highest_asynchronization_baudrate;
 }
 //===============================================================================================================================================
-void harwareSpecification_setPciModule(HardwareSpecification* thisHardwareSpecification, unsigned char pciModule) {
-	 thisHardwareSpecification->pciModule = pciModule;
+void harware_specification_set_pci_module(hardware_specification* thisHardwareSpecification, unsigned char pci_module) {
+	 thisHardwareSpecification->pci_module = pci_module;
 }
-unsigned char harwareSpecification_getPciModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->pciModule;
-}
-//===============================================================================================================================================
-void harwareSpecification_setUsbHostInterface(HardwareSpecification* thisHardwareSpecification, unsigned char usbHostInterface) {
-	 thisHardwareSpecification->usbHostInterface = usbHostInterface;
-}
-unsigned char harwareSpecification_getUsbHostInterface(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->usbHostInterface;
+unsigned char harware_specification_get_pci_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->pci_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setUsbDeviceInterface(HardwareSpecification* thisHardwareSpecification, unsigned char usbDeviceInterface) {
-	 thisHardwareSpecification->usbDeviceInterface = usbDeviceInterface;
+void harware_specification_set_usb_host_interface(hardware_specification* thisHardwareSpecification, unsigned char usb_host_interface) {
+	 thisHardwareSpecification->usb_host_interface = usb_host_interface;
 }
-unsigned char harwareSpecification_getUsbDeviceInterface(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->usbDeviceInterface;
-}
-//===============================================================================================================================================
-void harwareSpecification_setLanModule(HardwareSpecification* thisHardwareSpecification, unsigned char lanModule) {
-	 thisHardwareSpecification->lanModule = lanModule;
-}
-unsigned char harwareSpecification_getLanModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->lanModule;
+unsigned char harware_specification_get_usb_host_interface(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->usb_host_interface;
 }
 //===============================================================================================================================================
-void harwareSpecification_setGprsModule(HardwareSpecification* thisHardwareSpecification, unsigned char gprsModule) {
-	 thisHardwareSpecification->gprsModule = gprsModule;
+void harware_specification_set_usb_device_interface(hardware_specification* thisHardwareSpecification, unsigned char usb_device_interface) {
+	 thisHardwareSpecification->usb_device_interface = usb_device_interface;
 }
-unsigned char harwareSpecification_getGprsModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->gprsModule;
-}
-//===============================================================================================================================================
-void harwareSpecification_setCdmaModule(HardwareSpecification* thisHardwareSpecification, unsigned char cdmaModule) {
-	 thisHardwareSpecification->cdmaModule = cdmaModule;
-}
-unsigned char harwareSpecification_getCdmaModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->cdmaModule;
+unsigned char harware_specification_get_usb_device_interface(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->usb_device_interface;
 }
 //===============================================================================================================================================
-void harwareSpecification_setWifiModule(HardwareSpecification* thisHardwareSpecification, unsigned char wifiModule) {
-	 thisHardwareSpecification->wifiModule = wifiModule;
+void harware_specification_set_lan_module(hardware_specification* thisHardwareSpecification, unsigned char lan_module) {
+	 thisHardwareSpecification->lan_module = lan_module;
 }
-unsigned char harwareSpecification_getWifiModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->wifiModule;
-}
-//===============================================================================================================================================
-void harwareSpecification_setPiccReaderModule(HardwareSpecification* thisHardwareSpecification, unsigned char piccReaderModule) {
-	 thisHardwareSpecification->piccReaderModule = piccReaderModule;
-}
-unsigned char harwareSpecification_getPiccReaderModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->piccReaderModule;
+unsigned char harware_specification_get_lan_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->lan_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setChineseFontLibrary(HardwareSpecification* thisHardwareSpecification, unsigned char chineseFontLibrary) {
-	 thisHardwareSpecification->chineseFontLibrary = chineseFontLibrary;
+void harware_specification_set_gprs_module(hardware_specification* thisHardwareSpecification, unsigned char gprs_module) {
+	 thisHardwareSpecification->gprs_module = gprs_module;
 }
-unsigned char harwareSpecification_getChineseFontLibrary(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->chineseFontLibrary;
-}
-void harwareSpecification_setVersionInformationOfFontLibrary(HardwareSpecification* thisHardwareSpecification, unsigned char versionInformationOfFontLibrary) {
-	 thisHardwareSpecification->versionInformationOfFontLibrary = versionInformationOfFontLibrary;
-}
-unsigned char harwareSpecification_getVersionInformationOfFontLibrary(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->versionInformationOfFontLibrary;
+unsigned char harware_specification_get_gprs_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->gprs_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setIccReaderModule(HardwareSpecification* thisHardwareSpecification, unsigned char iccReaderModule) {
-	 thisHardwareSpecification->iccReaderModule = iccReaderModule;
+void harware_specification_set_cdma_module(hardware_specification* thisHardwareSpecification, unsigned char cdma_module) {
+	 thisHardwareSpecification->cdma_module = cdma_module;
 }
-unsigned char harwareSpecification_getIccReaderModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->iccReaderModule;
-}
-//===============================================================================================================================================
-void harwareSpecification_setMagneticReaderModule(HardwareSpecification* thisHardwareSpecification, unsigned char magneticReaderModule) {
-	 thisHardwareSpecification->magneticReaderModule = magneticReaderModule;
-}
-unsigned char harwareSpecification_getMagneticReaderModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->magneticReaderModule;
+unsigned char harware_specification_get_cdma_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->cdma_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setTiltSensorModule(HardwareSpecification* thisHardwareSpecification, unsigned char tiltSensorModule) {
-	 thisHardwareSpecification->tiltSensorModule = tiltSensorModule;
+void harware_specification_set_wifi_module(hardware_specification* thisHardwareSpecification, unsigned char wifi_module) {
+	 thisHardwareSpecification->wifi_module = wifi_module;
 }
-unsigned char harwareSpecification_getTiltSensorModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->tiltSensorModule;
-}
-//===============================================================================================================================================
-void harwareSpecification_setWcdmaModule(HardwareSpecification* thisHardwareSpecification, unsigned char wcdmaModule) {
-	 thisHardwareSpecification->wcdmaModule = wcdmaModule;
-}
-unsigned char harwareSpecification_getWcdmaModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->wcdmaModule;
+unsigned char harware_specification_get_wifi_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->wifi_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setTouchScreenModule(HardwareSpecification* thisHardwareSpecification, unsigned char touchScreenModule) {
-	 thisHardwareSpecification->touchScreenModule = touchScreenModule;
+void harware_specification_set_picc_reader_module(hardware_specification* thisHardwareSpecification, unsigned char picc_reader_module) {
+	 thisHardwareSpecification->picc_reader_module = picc_reader_module;
 }
-unsigned char harwareSpecification_getTouchScreenModule(HardwareSpecification* thisHardwareSpecification) {
-	return thisHardwareSpecification->touchScreenModule;
+unsigned char harware_specification_get_picc_reader_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->picc_reader_module;
 }
 //===============================================================================================================================================
-void harwareSpecification_setSerialNumber(HardwareSpecification* thisHardwareSpecification, char * serialNumber) {
+void harware_specification_set_chinese_font_library(hardware_specification* thisHardwareSpecification, unsigned char chinese_font_library) {
+	 thisHardwareSpecification->chinese_font_library = chinese_font_library;
+}
+unsigned char harware_specification_get_chinese_font_library(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->chinese_font_library;
+}
+void harware_specification_set_version_information_of_font_library(hardware_specification* thisHardwareSpecification, unsigned char version_information_of_font_library) {
+	 thisHardwareSpecification->version_information_of_font_library = version_information_of_font_library;
+}
+unsigned char harware_specification_get_version_information_of_font_library(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->version_information_of_font_library;
+}
+//===============================================================================================================================================
+void harware_specification_set_icc_reader_module(hardware_specification* thisHardwareSpecification, unsigned char icc_reader_module) {
+	 thisHardwareSpecification->icc_reader_module = icc_reader_module;
+}
+unsigned char harware_specification_get_icc_reader_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->icc_reader_module;
+}
+//===============================================================================================================================================
+void harware_specification_set_magnetic_reader_module(hardware_specification* thisHardwareSpecification, unsigned char magnetic_reader_module) {
+	 thisHardwareSpecification->magnetic_reader_module = magnetic_reader_module;
+}
+unsigned char harware_specification_get_magnetic_reader_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->magnetic_reader_module;
+}
+//===============================================================================================================================================
+void harware_specification_set_tilt_sensor_module(hardware_specification* thisHardwareSpecification, unsigned char tilt_sensor_module) {
+	 thisHardwareSpecification->tilt_sensor_module = tilt_sensor_module;
+}
+unsigned char harware_specification_get_tilt_sensor_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->tilt_sensor_module;
+}
+//===============================================================================================================================================
+void harware_specification_set_wcdma_module(hardware_specification* thisHardwareSpecification, unsigned char wcdma_module) {
+	 thisHardwareSpecification->wcdma_module = wcdma_module;
+}
+unsigned char harware_specification_get_wcdma_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->wcdma_module;
+}
+//===============================================================================================================================================
+void harware_specification_set_touch_screen_module(hardware_specification* thisHardwareSpecification, unsigned char touch_screen_module) {
+	 thisHardwareSpecification->touch_screen_module = touch_screen_module;
+}
+unsigned char harware_specification_get_touch_screen_module(hardware_specification* thisHardwareSpecification) {
+	return thisHardwareSpecification->touch_screen_module;
+}
+//===============================================================================================================================================
+void harware_specification_set_serial_number(hardware_specification* thisHardwareSpecification, char * serialNumber) {
 	memset(thisHardwareSpecification->serialNumber, 0, sizeof(thisHardwareSpecification->serialNumber));
 	strncpy(thisHardwareSpecification->serialNumber, serialNumber, sizeof(serialNumber) - 1);
 }
-char* harwareSpecification_getSerialNumber(HardwareSpecification* thisHardwareSpecification) {
+char* harware_specification_get_serial_number(hardware_specification* thisHardwareSpecification) {
 	return thisHardwareSpecification->serialNumber;
 }
 //===============================================================================================================================================

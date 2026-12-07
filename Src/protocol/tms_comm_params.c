@@ -27,9 +27,9 @@ static void  tms_pool_free(void *p)     { (void)hps_slab_pool_free(tms_slab_get(
 #define CONN_TYPE_GPRS		4
 #define CONN_TYPE_WIFI		5
 
-int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* thisTmsCommunicationParameters, uint8_t connectionType) {
+int tms_communication_parameters_set_default_config(tms_communication_parameters* thisTmsCommunicationParameters, uint8_t connectionType) {
 	if (!thisTmsCommunicationParameters)return -1;
-	memset(thisTmsCommunicationParameters, 0, sizeof(TmsCommunicationParameters));
+	memset(thisTmsCommunicationParameters, 0, sizeof(tms_communication_parameters));
 	switch (connectionType) {
 	case CONN_TYPE_MODEM:
 		thisTmsCommunicationParameters->bCommMode = 1;
@@ -59,7 +59,7 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 	pal_system_read_sn(thisTmsCommunicationParameters->psTermID); // set terminal hadware serial number to this field
 
 	if (thisTmsCommunicationParameters->bCommMode == 1) {// PSTN
-		uint8_t byTelNoCounter = 0;
+		uint8_t by_tel_no_counter = 0;
 
 		thisTmsCommunicationParameters->tUnion.tModem.psTelNo = (uint8_t*)tms_pool_malloc(1024);
 		memset(thisTmsCommunicationParameters->tUnion.tModem.psTelNo, 0, 1024);
@@ -92,9 +92,9 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 		thisTmsCommunicationParameters->tUnion.tLAN.psRemote_IP_Addr = (uint8_t*)tms_pool_malloc(21);
 		memset(thisTmsCommunicationParameters->tUnion.tLAN.psRemote_IP_Addr, 0, 21);
 
-		strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psRemote_IP_Addr, m_managementCenter.tmsIp/*"212.80.31.134"*/); // remote IP address
+		strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psRemote_IP_Addr, m_managementCenter.tms_ip/*"212.80.31.134"*/); // remote IP address
 
-		thisTmsCommunicationParameters->tUnion.tLAN.wRemotePortNo = m_managementCenter.tmsPort/*9000*/; // remote port number
+		thisTmsCommunicationParameters->tUnion.tLAN.wRemotePortNo = m_managementCenter.tms_port/*9000*/; // remote port number
 
 		thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask = (uint8_t*)tms_pool_malloc(21);
 		memset(thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask, 0, 21);
@@ -106,13 +106,13 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 
 		//		strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psGatewayAddr, "001.001.001.001"); // gateway
 
-		if (strcmp("255.255.255.255", terminalConfig.netSetting.lan.subNetworkMask) == 0) {
+		if (strcmp("255.255.255.255", terminalConfig.netSetting.lan.sub_network_mask) == 0) {
 			EthGet((char*)thisTmsCommunicationParameters->tUnion.tLAN.psLocal_IP_Addr, (char*)thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask, (char*)thisTmsCommunicationParameters->tUnion.tLAN.psGatewayAddr, 0, 0);
 		}
 		else {
-			strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psLocal_IP_Addr, terminalConfig.netSetting.lan.localIP); // terminal IP address
-			strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask, terminalConfig.netSetting.lan.subNetworkMask); // subnet mask
-			strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psGatewayAddr, terminalConfig.netSetting.lan.broadcastIpAddress); // gateway
+			strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psLocal_IP_Addr, terminalConfig.netSetting.lan.local_ip); // terminal IP address
+			strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask, terminalConfig.netSetting.lan.sub_network_mask); // subnet mask
+			strcpy((char*)thisTmsCommunicationParameters->tUnion.tLAN.psGatewayAddr, terminalConfig.netSetting.lan.broadcast_ip_address); // gateway
 		}
 	}
 	else if (thisTmsCommunicationParameters->bCommMode == 3) {// GPRS
@@ -132,9 +132,9 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 		thisTmsCommunicationParameters->tUnion.tGPRS.psIP_Addr = (uint8_t*)tms_pool_malloc(21);
 		memset(thisTmsCommunicationParameters->tUnion.tGPRS.psIP_Addr, 0, 21);
 
-		strcpy((char*)thisTmsCommunicationParameters->tUnion.tGPRS.psIP_Addr, m_managementCenter.tmsIp); // remote IP adress
+		strcpy((char*)thisTmsCommunicationParameters->tUnion.tGPRS.psIP_Addr, m_managementCenter.tms_ip); // remote IP adress
 
-		thisTmsCommunicationParameters->tUnion.tGPRS.nPortNo = m_managementCenter.tmsPort; // port value
+		thisTmsCommunicationParameters->tUnion.tGPRS.nPortNo = m_managementCenter.tms_port; // port value
 
 		thisTmsCommunicationParameters->tUnion.tGPRS.psPIN_CODE = (uint8_t*)tms_pool_malloc(21);
 		memset(thisTmsCommunicationParameters->tUnion.tGPRS.psPIN_CODE, 0, 21);
@@ -146,13 +146,13 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 
 	}
 	else if (thisTmsCommunicationParameters->bCommMode == 5) {// PPP
-		uint8_t byTelNoCounter = 0;
+		uint8_t by_tel_no_counter = 0;
 
 		thisTmsCommunicationParameters->tUnion.tPPP.psTelNo = (uint8_t*)tms_pool_malloc(1024);
 		memset(thisTmsCommunicationParameters->tUnion.tPPP.psTelNo, 0, 1024);
 
-		strcat((char*)thisTmsCommunicationParameters->tUnion.tPPP.psTelNo, m_managementCenter.managementCode);
-		strcat((char*)thisTmsCommunicationParameters->tUnion.tPPP.psTelNo, m_managementCenter.tmsTelephone/*"81093000"*/);
+		strcat((char*)thisTmsCommunicationParameters->tUnion.tPPP.psTelNo, m_managementCenter.management_code);
+		strcat((char*)thisTmsCommunicationParameters->tUnion.tPPP.psTelNo, m_managementCenter.tms_telephone/*"81093000"*/);
 
 		thisTmsCommunicationParameters->tUnion.tPPP.ptModPara = (COMM_PARA*)tms_pool_malloc(sizeof(COMM_PARA));
 		thisTmsCommunicationParameters->tUnion.tPPP.ptModPara->DP = 0;
@@ -169,17 +169,17 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 		//	memcpy(thisTmsCommunicationParameters->tUnion.tPPP.ptModPara, "\x00\x00\x14\x0a\x46\x08\x43\x02\x06\x00", sizeof(COMM_PARA));
 		thisTmsCommunicationParameters->tUnion.tPPP.psUserName = (uint8_t*)tms_pool_malloc(100);
 		memset(thisTmsCommunicationParameters->tUnion.tPPP.psUserName, 0, 100);
-		strcpy((char*)thisTmsCommunicationParameters->tUnion.tPPP.psUserName, m_managementCenter.tmsUsername/*(char*)"user"*/); // PPP user name
+		strcpy((char*)thisTmsCommunicationParameters->tUnion.tPPP.psUserName, m_managementCenter.tms_username/*(char*)"user"*/); // PPP user name
 
 		thisTmsCommunicationParameters->tUnion.tPPP.psPasswd = (uint8_t*)tms_pool_malloc(100);
 		memset(thisTmsCommunicationParameters->tUnion.tPPP.psPasswd, 0, 100);
-		strcpy((char*)thisTmsCommunicationParameters->tUnion.tPPP.psPasswd, m_managementCenter.tmsPassword/*"test"*/); // PPP password
+		strcpy((char*)thisTmsCommunicationParameters->tUnion.tPPP.psPasswd, m_managementCenter.tms_password/*"test"*/); // PPP password
 
 		thisTmsCommunicationParameters->tUnion.tPPP.psIP_Addr = (uint8_t*)tms_pool_malloc(21);
 		memset(thisTmsCommunicationParameters->tUnion.tPPP.psIP_Addr, 0, 21);
-		strcpy((char*)thisTmsCommunicationParameters->tUnion.tPPP.psIP_Addr, m_managementCenter.tmsIp/*"172.016.001.090"*/); // PPP remote IP address
+		strcpy((char*)thisTmsCommunicationParameters->tUnion.tPPP.psIP_Addr, m_managementCenter.tms_ip/*"172.016.001.090"*/); // PPP remote IP address
 
-		thisTmsCommunicationParameters->tUnion.tPPP.nPortNo = m_managementCenter.tmsPort/*9000*/; // port value
+		thisTmsCommunicationParameters->tUnion.tPPP.nPortNo = m_managementCenter.tms_port/*9000*/; // port value
 
 	}
 	else if (thisTmsCommunicationParameters->bCommMode == 6) {// WI-FI
@@ -194,54 +194,54 @@ int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* this
 
 		thisTmsCommunicationParameters->tUnion.tWIFI.Remote_IP_Addr = (uint8_t*)tms_pool_malloc(21);
 		memset(thisTmsCommunicationParameters->tUnion.tWIFI.Remote_IP_Addr, 0, 21);
-		strcpy((char*)thisTmsCommunicationParameters->tUnion.tWIFI.Remote_IP_Addr, m_managementCenter.tmsIp/*"172.016.001.090"*/); // PPP remote IP address
+		strcpy((char*)thisTmsCommunicationParameters->tUnion.tWIFI.Remote_IP_Addr, m_managementCenter.tms_ip/*"172.016.001.090"*/); // PPP remote IP address
 
-		thisTmsCommunicationParameters->tUnion.tWIFI.RemotePortNo = m_managementCenter.tmsPort/*9000*/; // port value
+		thisTmsCommunicationParameters->tUnion.tWIFI.RemotePortNo = m_managementCenter.tms_port/*9000*/; // port value
 
 		thisTmsCommunicationParameters->tUnion.tWIFI.Encryption_Mode = 4;
 	}
 	return 0;
 }
-static inline void tmsCommunicationParameters_freeObjectMemory(void* object) {
+static inline void tms_communication_parameters_free_object_memory(void* object) {
 	if (object) { tms_pool_free(object); }
 }
-void tmsCommunicationParameters_freeDefaultConfigMemory(TmsCommunicationParameters* thisTmsCommunicationParameters) {
-	tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->psAppName);
-	tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->psTermID);
+void tms_communication_parameters_free_default_config_memory(tms_communication_parameters* thisTmsCommunicationParameters) {
+	tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->psAppName);
+	tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->psTermID);
 	switch (thisTmsCommunicationParameters->bCommMode) {
 	case 1:
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tModem.psTelNo);		
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tModem.ptModPara);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tModem.psTelNo);		
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tModem.ptModPara);
 	break;
 	case 2:
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tLAN.psLocal_IP_Addr);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tLAN.psRemote_IP_Addr);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tLAN.psGatewayAddr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tLAN.psLocal_IP_Addr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tLAN.psRemote_IP_Addr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tLAN.psSubnetMask);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tLAN.psGatewayAddr);
 		break;
 	case 3:
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tGPRS.psAPN);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tGPRS.psUserName);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tGPRS.psPasswd);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tGPRS.psIP_Addr);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tGPRS.psPIN_CODE);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tGPRS.psAT_CMD);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tGPRS.psAPN);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tGPRS.psUserName);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tGPRS.psPasswd);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tGPRS.psIP_Addr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tGPRS.psPIN_CODE);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tGPRS.psAT_CMD);
 		break;
 	case 5:
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tPPP.psTelNo);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tPPP.psUserName);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tPPP.psPasswd);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tPPP.psIP_Addr);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tPPP.ptModPara);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tPPP.psTelNo);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tPPP.psUserName);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tPPP.psPasswd);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tPPP.psIP_Addr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tPPP.ptModPara);
 		break;
 	case 6:
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.Wifi_SSID);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.psPasswd);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.Local_IP);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.Remote_IP_Addr);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.SubnetMask);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.GatewayAddr);
-		tmsCommunicationParameters_freeObjectMemory(thisTmsCommunicationParameters->tUnion.tWIFI.Dns1);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.Wifi_SSID);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.psPasswd);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.Local_IP);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.Remote_IP_Addr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.SubnetMask);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.GatewayAddr);
+		tms_communication_parameters_free_object_memory(thisTmsCommunicationParameters->tUnion.tWIFI.Dns1);
 		break;
 	}
 
@@ -326,23 +326,23 @@ void tmsCommunicationParameters_freeDefaultConfigMemory(TmsCommunicationParamete
 	//}
 }
 //uint8_t tms_getConnectionType() {
-uint8_t tmsCommunicationParameters_getConnectionType() {
-	uint8_t byConnectionType;
-	switch (terminalConfig_getConnectionType()) {
+uint8_t tms_communication_parameters_get_connection_type() {
+	uint8_t by_connection_type;
+	switch (terminal_config_get_connection_type()) {
 	case CONNECTION_TYPE_GPRS:
-		byConnectionType = CONN_TYPE_GPRS;
+		by_connection_type = CONN_TYPE_GPRS;
 		break;
 
 	case CONNECTION_TYPE_HDLC:
-		byConnectionType = CONN_TYPE_PPP;
+		by_connection_type = CONN_TYPE_PPP;
 		break;
 
 	case CONNECTION_TYPE_LAN:
-		byConnectionType = CONN_TYPE_ETHERNET;
+		by_connection_type = CONN_TYPE_ETHERNET;
 		break;
 
 	case CONNECTION_TYPE_WIFI:
-		byConnectionType = CONN_TYPE_WIFI;
+		by_connection_type = CONN_TYPE_WIFI;
 		break;
 
 	default:
@@ -354,16 +354,16 @@ uint8_t tmsCommunicationParameters_getConnectionType() {
 		case DEVICE_MODEL_S90_MONO:
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
-			byConnectionType = CONN_TYPE_GPRS;
+			by_connection_type = CONN_TYPE_GPRS;
 			break;
 		case DEVICE_MODEL_S80_COLOR:
 		case DEVICE_MODEL_S80_MONO:
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
-			byConnectionType = CONN_TYPE_ETHERNET;
+			by_connection_type = CONN_TYPE_ETHERNET;
 			break;
 		}
 		break;
 	}
-	return byConnectionType;
+	return by_connection_type;
 }

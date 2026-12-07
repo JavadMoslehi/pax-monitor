@@ -83,7 +83,7 @@ unsigned char s2[]={
 };
 
 
-unsigned char sMsignal_001[] = {
+unsigned char s_msignal_001[] = {
 0x04,
 0x00,0x32, 
    0xc0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0x00,
@@ -107,7 +107,7 @@ unsigned char sMsignal_001[] = {
    0xff,0xff 
 };
 
-unsigned char sMsignal_002[] = {
+unsigned char s_msignal_002[] = {
 0x04,
 0x00,0x12, 
    0xc0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xc0,
@@ -123,7 +123,7 @@ unsigned char sMsignal_002[] = {
    0xff,0xff 
 };
 
-unsigned char sMsignal_003[] = {
+unsigned char s_msignal_003[] = {
 0x04,
 0x00,0x1a, 
    0xc0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0x80,
@@ -139,7 +139,7 @@ unsigned char sMsignal_003[] = {
    0xff,0xff,0xff,0x00,0x00,0xff,0xff,0xff,0xff,0xff 
 };
 
-unsigned char sMsignal_004[] = {
+unsigned char s_msignal_004[] = {
 0x04,
 0x00,0x22, 
    0xc0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0x00,
@@ -159,7 +159,7 @@ unsigned char sMsignal_004[] = {
    0xff,0xff 
 };
 
-unsigned char sMsignal_005[] = {
+unsigned char s_msignal_005[] = {
 0x04,
 0x00,0x2a, 
    0xc0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0xe0,0x00,
@@ -180,7 +180,7 @@ unsigned char sMsignal_005[] = {
    
 };
 
-unsigned char m_sCurved_arrow[] = {
+unsigned char m_s_curved_arrow[] = {
 0x02,
 0x00,0x10, 
    0x02,0x02,0x02,0x02,0x06,0x0e,0x3c,0xfc,0xf8,0xf8,0xe0,0x00,0x00,0x00,0x00,0x00,
@@ -190,7 +190,7 @@ unsigned char m_sCurved_arrow[] = {
    
 };
 
-unsigned char m_Logo[] = {
+unsigned char m_logo[] = {
 0x06,
 0x00,0x40, 
    0x00,0x00,0x80,0xc0,0xc0,0x80,0x80,0x80,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -230,46 +230,46 @@ unsigned char m_Logo[] = {
    
 };
 
-void bmp_DrawSignal(void) {
-	unsigned char uSig;
-	int nWidth;
-	int nHeight;
+void bmp_draw_signal(void) {
+	unsigned char u_sig;
+	int n_width;
+	int n_height;
 
-	if (0 > WlGetSignal(&uSig))
+	if (0 > WlGetSignal(&u_sig))
 		return;
 
-	ScrGetLcdSize(&nWidth, &nHeight);
+	ScrGetLcdSize(&n_width, &n_height);
 
-	switch (uSig) {
+	switch (u_sig) {
 	case 0:
-		bmp_DrawBitmap(sMsignal_001, 0, nHeight - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_001, 0, n_height - 32, 0, 0);
 		break;
 	case 1:
-		bmp_DrawBitmap(sMsignal_001, 0, nHeight - 32, 0, 0);
-		bmp_DrawBitmap(sMsignal_005, 0, nHeight - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_001, 0, n_height - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_005, 0, n_height - 32, 0, 0);
 		break;
 	case 2:
-		bmp_DrawBitmap(sMsignal_001, 0, nHeight - 32, 0, 0);
-		bmp_DrawBitmap(sMsignal_004, 0, nHeight - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_001, 0, n_height - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_004, 0, n_height - 32, 0, 0);
 		break;
 	case 3:
-		bmp_DrawBitmap(sMsignal_001, 0, nHeight - 32, 0, 0);
-		bmp_DrawBitmap(sMsignal_003, 0, nHeight - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_001, 0, n_height - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_003, 0, n_height - 32, 0, 0);
 		break;
 	case 4:
-		bmp_DrawBitmap(sMsignal_001, 0, nHeight - 32, 0, 0);
-		bmp_DrawBitmap(sMsignal_002, 0, nHeight - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_001, 0, n_height - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_002, 0, n_height - 32, 0, 0);
 		break;
 	default:
-		bmp_DrawBitmap(sMsignal_001, 0, nHeight - 32, 0, 0);
+		bmp_draw_bitmap(s_msignal_001, 0, n_height - 32, 0, 0);
 		break;
 	}
 }
 
-void bmp_DrawLogo() {
-	int nWidth;
-	int nHeight;
-	int fRet = -1;
+void bmp_draw_logo() {
+	int n_width;
+	int n_height;
+	int f_ret = -1;
 	DateTime dt;
 	DateTime dtPersian;
 	char buffer[256] = { 0 };
@@ -278,35 +278,35 @@ void bmp_DrawLogo() {
 	static const char* img_Idel[] = { "bglg01.bmp", "bglg02.bmp", "bglg03.bmp", "bglg04.bmp", "bglg05.bmp", "bglg06.bmp", "bglg07.bmp", "bglg08.bmp", "bglg09.bmp" };
 	static const char* img_IdelDefault = "bglg00.bmp";
 	//=============================================================================================================================
-	ScrGetLcdSize(&nWidth, &nHeight);
+	ScrGetLcdSize(&n_width, &n_height);
 	//=============================================================================================================================
-	switch (screen_isColor()) {
+	switch (screen_is_color()) {
 	case true:
 		if (i_ImageIndex == 9) {
 			i_ImageIndex = 0;
 		}
 		{
-			int idleTopY = screen_getRowHeight(); /* 36 on D210 color -> cleanly below row 0 clock/date */
-			fRet = bmp_DrawBgImage(0, idleTopY, img_Idel[i_ImageIndex]);
-			if (fRet != 0) {
-				bmp_DrawBgImage(0, idleTopY, img_IdelDefault);
+			int idle_top_y = screen_get_row_height(); /* 36 on D210 color -> cleanly below row 0 clock/date */
+			f_ret = bmp_draw_bg_image(0, idle_top_y, img_Idel[i_ImageIndex]);
+			if (f_ret != 0) {
+				bmp_draw_bg_image(0, idle_top_y, img_IdelDefault);
 			}
 		}
 
-		bmp_DrawBgImage((nWidth * 2) - 30, (nHeight * 2) + 12, "images_3.jpg");
+		bmp_draw_bg_image((n_width * 2) - 30, (n_height * 2) + 12, "images_3.jpg");
 		break;
 	case false:
-		bmp_DrawBitmap(m_Logo, (nWidth - 64) / 2, (nHeight - 24) / 2, 64, 48);
-		bmp_DrawBitmap(m_sCurved_arrow, nWidth - 16, nHeight - 16, 16, 16);
+		bmp_draw_bitmap(m_logo, (n_width - 64) / 2, (n_height - 24) / 2, 64, 48);
+		bmp_draw_bitmap(m_s_curved_arrow, n_width - 16, n_height - 16, 16, 16);
 		break;
 	}
 	//=============================================================================================================================
 	if (i_ImageIndex % 2 == 0) {
-		char buffTime[32];
-		char buffDate[128];
+		char buff_time[32];
+		char buff_date[128];
 		char tmp[3] = { 0 };
 
-		if (font_specialDeviceModel()) {
+		if (font_special_device_model()) {
 		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 		}
@@ -315,13 +315,13 @@ void bmp_DrawLogo() {
 		}
 
 
-		terminal_getDateTime(&dt);
-		dateTime_convertDateFromGregorianToPersian(&dtPersian, &dt);
-		sprintf(buffDate, "%2.2d/%2.2d/%4.4d", dtPersian.day, dtPersian.month, dtPersian.year);
-		sprintf(buffTime, "%2.2d:%2.2d", dt.hour, dt.minutes);
+		terminal_get_date_time(&dt);
+		date_time_convert_date_from_gregorian_to_persian(&dtPersian, &dt);
+		sprintf(buff_date, "%2.2d/%2.2d/%4.4d", dtPersian.day, dtPersian.month, dtPersian.year);
+		sprintf(buff_time, "%2.2d:%2.2d", dt.hour, dt.minutes);
   
 
-		if (font_specialDeviceModel()) {
+		if (font_special_device_model()) {
 			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 		}
@@ -329,19 +329,19 @@ void bmp_DrawLogo() {
 			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
 		}
 
-		ui_ShowSpaceSeparated(buffDate, buffTime, buffer);
-		screen_arabicFont_setReverseMode(1, 1);
-		screen_showStringOnCenter(0, buffer);
-		screen_arabicFont_setReverseMode(0, 0);
+		ui_show_space_separated(buff_date, buff_time, buffer);
+		screen_arabic_font_set_reverse_mode(1, 1);
+		screen_show_string_on_center(0, buffer);
+		screen_arabic_font_set_reverse_mode(0, 0);
 	} 
 	else {
-		if (strlen(terminalConfig_getMainMerchantName()) == 0) {
+		if (strlen(terminal_config_get_main_merchant_name()) == 0) {
 		
-			char buffTime[32];
-			char buffDate[128];
+			char buff_time[32];
+			char buff_date[128];
 			char tmp[3] = { 0 };
 
-			if (font_specialDeviceModel()) {
+			if (font_special_device_model()) {
 				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 			}
@@ -349,13 +349,13 @@ void bmp_DrawLogo() {
 				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
 			}
 
-			terminal_getDateTime(&dt);
-			dateTime_convertDateFromGregorianToPersian(&dtPersian, &dt );
-			sprintf(buffDate, "%2.2d/%2.2d/%4.4d", dtPersian.day, dtPersian.month, dtPersian.year);
-			sprintf(buffTime, "%2.2d:%2.2d", dt.hour, dt.minutes);
+			terminal_get_date_time(&dt);
+			date_time_convert_date_from_gregorian_to_persian(&dtPersian, &dt );
+			sprintf(buff_date, "%2.2d/%2.2d/%4.4d", dtPersian.day, dtPersian.month, dtPersian.year);
+			sprintf(buff_time, "%2.2d:%2.2d", dt.hour, dt.minutes);
   
 		
-			if (font_specialDeviceModel()) {
+			if (font_special_device_model()) {
 				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 			}
@@ -363,33 +363,33 @@ void bmp_DrawLogo() {
 				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
 			}
 
-			ui_ShowSpaceSeparated(buffDate, buffTime, buffer);
-			screen_arabicFont_setReverseMode(1, 1);
-			screen_showStringOnCenter(0, buffer);
-			screen_arabicFont_setReverseMode(0, 0);
+			ui_show_space_separated(buff_date, buff_time, buffer);
+			screen_arabic_font_set_reverse_mode(1, 1);
+			screen_show_string_on_center(0, buffer);
+			screen_arabic_font_set_reverse_mode(0, 0);
 		} 
 		else {
 			char tmp[50] = { 0 };
 			char title[50] = { 0 };
-			unsigned int maxChar = 0;
+			unsigned int max_char = 0;
 
-			switch (screen_isColor()) {
+			switch (screen_is_color()) {
 			case true:
-				maxChar = 30;
+				max_char = 30;
 				break;
 			case false:
-				maxChar = 20;
+				max_char = 20;
 				break;
 			}
-			if(strlen(terminalConfig_getMainMerchantName()) > maxChar) {
-				switch (screen_isColor()) {
+			if(strlen(terminal_config_get_main_merchant_name()) > max_char) {
+				switch (screen_is_color()) {
 				case true:
 
 					fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD));
 					break;
 				case false:
 
-					if (font_specialDeviceModel()) {
+					if (font_special_device_model()) {
 						fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 					}
@@ -398,25 +398,25 @@ void bmp_DrawLogo() {
 					}
 					break;
 				}
-				memcpy(tmp , terminalConfig_getMainMerchantName(), strlen(terminalConfig_getMainMerchantName()));
+				memcpy(tmp , terminal_config_get_main_merchant_name(), strlen(terminal_config_get_main_merchant_name()));
 				memset(title , 0 , sizeof(title));
 				strncpy(title, "..." , 3 );
-				strncat(title, &tmp[strlen(terminalConfig_getMainMerchantName()) - maxChar], maxChar);
+				strncat(title, &tmp[strlen(terminal_config_get_main_merchant_name()) - max_char], max_char);
 				fontManagement_arabic_convertStringToPaxPS(title, -1, 1);
-				screen_arabicFont_setReverseMode(1, 1);
-				screen_showStringOnCenter(0, title);
-				screen_arabicFont_setReverseMode(0, 0);
+				screen_arabic_font_set_reverse_mode(1, 1);
+				screen_show_string_on_center(0, title);
+				screen_arabic_font_set_reverse_mode(0, 0);
 			}
 			else {	
 
-				switch (screen_isColor()) {
+				switch (screen_is_color()) {
 				case true:
 
 					fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT));
 					break;
 				case false:
 
-					if (font_specialDeviceModel()) {
+					if (font_special_device_model()) {
 						fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 					}
@@ -425,14 +425,14 @@ void bmp_DrawLogo() {
 					}
 					break;
 				}
-				strncpy(title, terminalConfig_getMainMerchantName(), strlen(terminalConfig_getMainMerchantName()));
+				strncpy(title, terminal_config_get_main_merchant_name(), strlen(terminal_config_get_main_merchant_name()));
 				fontManagement_arabic_convertStringToPaxPS(title, -1, 1);
-				screen_arabicFont_setReverseMode(1, 1);
-				screen_showStringOnCenter(0, title);
-				screen_arabicFont_setReverseMode(0, 0);
+				screen_arabic_font_set_reverse_mode(1, 1);
+				screen_show_string_on_center(0, title);
+				screen_arabic_font_set_reverse_mode(0, 0);
 			}
 
-			if (font_specialDeviceModel()) {
+			if (font_special_device_model()) {
 				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
 			}
@@ -444,24 +444,24 @@ void bmp_DrawLogo() {
 	//=============================================================================================================================
 }
 
-void bmp_DrawBitmap(unsigned char* bitmap, int x, int y, int width, int height) {
+void bmp_draw_bitmap(unsigned char* bitmap, int x, int y, int width, int height) {
 	ScrGotoxyEx(x, y);
 	ScrDrLogo(bitmap);
 }
 
-int bmp_DrawBgImage(int x, int y, const char* fileName) {
-	int fRet = -1;
-	fRet = CLcdBgDrawImg(x, y, fileName);
-	return fRet;
+int bmp_draw_bg_image(int x, int y, const char* fileName) {
+	int f_ret = -1;
+	f_ret = CLcdBgDrawImg(x, y, fileName);
+	return f_ret;
 }
-int bmp_DrawIconImage(const char* fileName, int i_Line) {
-	int fRet = -1;
-	int nWidth;
-	int nHeight;
+int bmp_draw_icon_image(const char* fileName, int i_line) {
+	int f_ret = -1;
+	int n_width;
+	int n_height;
 	
-	ScrGetLcdSize(&nWidth, &nHeight);
-	fRet = bmp_DrawBgImage(nWidth - 20, i_Line * 20, fileName);
-	return fRet;
+	ScrGetLcdSize(&n_width, &n_height);
+	f_ret = bmp_draw_bg_image(n_width - 20, i_line * 20, fileName);
+	return f_ret;
 }
 
 

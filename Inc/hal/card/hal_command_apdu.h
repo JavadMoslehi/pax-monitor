@@ -4,16 +4,16 @@
 #include <posapi.h>
 //============================================================================================================
 #define COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH 512
-typedef APDU_SEND CommandApdu;
+typedef APDU_SEND command_apdu;
 //============================================================================================================
-void commandApdu_reset(CommandApdu* thisCommandApdu);
-CommandApdu* commandApdu_new();
-void commandApdu_delete(CommandApdu* thisCommandApdu);
-CommandApdu* commandApdu_createCase1(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2);
-CommandApdu* commandApdu_createCase2(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputEpilogueDataLength);
-CommandApdu* commandApdu_createCase3(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData);
-CommandApdu* commandApdu_createCase4(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData, unsigned short inputEpilogueDataLength);
-void commandApdu_debug(CommandApdu* commandApdu);
+void command_apdu_reset(command_apdu* thisCommandApdu);
+command_apdu* command_apdu_new();
+void command_apdu_delete(command_apdu* thisCommandApdu);
+command_apdu* command_apdu_create_case1(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2);
+command_apdu* command_apdu_create_case2(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_epilogue_data_length);
+command_apdu* command_apdu_create_case3(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData);
+command_apdu* command_apdu_create_case4(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData, unsigned short input_epilogue_data_length);
+void command_apdu_debug(command_apdu* commandApdu);
 //====================================================================================================================
 
 

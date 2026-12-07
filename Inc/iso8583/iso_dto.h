@@ -9,7 +9,7 @@
  */
 
 #include "hps/base/hps_common.h"
-#include "iso8583/iso8583_types.h"
+#include "hps/iso8583/iso8583_types.h"
 #include "tx/transaction_record.h"
 
 #ifdef __cplusplus

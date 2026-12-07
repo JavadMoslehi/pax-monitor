@@ -42,11 +42,11 @@
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
 
-typedef T_INCOMMPARA TmsCommunicationParameters;
+typedef T_INCOMMPARA tms_communication_parameters;
 
-int tmsCommunicationParameters_setDefaultConfig(TmsCommunicationParameters* thisTmsCommunicationParameters, uint8_t connectionType);
-void tmsCommunicationParameters_freeDefaultConfigMemory(TmsCommunicationParameters* thisTmsCommunicationParameters);
-uint8_t tmsCommunicationParameters_getConnectionType();
+int tms_communication_parameters_set_default_config(tms_communication_parameters* thisTmsCommunicationParameters, uint8_t connectionType);
+void tms_communication_parameters_free_default_config_memory(tms_communication_parameters* thisTmsCommunicationParameters);
+uint8_t tms_communication_parameters_get_connection_type();
 
 
 

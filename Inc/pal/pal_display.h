@@ -42,28 +42,28 @@ typedef struct display_ops_s {
 
 const display_ops_t *display_ops_get(void);
 
-void displayShowText(int nLine, int nRow, const char *szText);
-void displayShowTextL(int nLine, int nRow, const char *szText);
-void displayShowTextFromRight(int nLine, int nRow, const char *szText);
-void displayShowTextHightlight(int nLine, int nRow, const char *szText);
-void screen_showStringOnCenter(int nLine, const char *szText);
-void displayShowTextCenterNew(int nLine, const char *szText);
-void displayGetTextCenter(int nLine, const char *szText);
-void displayGetTextCenterNew(int nLine, const char *szText);
-void displayShowTextTitle(const char *szText);
-void displayShowMenuTitle(const char *szMenuTitle);
-void displayMessage(const char *inputMessage, int lineNumber, int howToAlign);
-void displayConvertNumberToPersian(char *szText);
+void display_show_text(int n_line, int n_row, const char *sz_text);
+void display_show_text_l(int n_line, int n_row, const char *sz_text);
+void display_show_text_from_right(int n_line, int n_row, const char *sz_text);
+void display_show_text_hightlight(int n_line, int n_row, const char *sz_text);
+void screen_show_string_on_center(int n_line, const char *sz_text);
+void display_show_text_center_new(int n_line, const char *sz_text);
+void display_get_text_center(int n_line, const char *sz_text);
+void display_get_text_center_new(int n_line, const char *sz_text);
+void display_show_text_title(const char *sz_text);
+void display_show_menu_title(const char *sz_menu_title);
+void display_message(const char *input_message, int line_number, int how_to_align);
+void display_convert_number_to_persian(char *sz_text);
 
-void dis_ClearScreen_New(void);
-void displayBeepNotOk(void);
+void dis_clear_screen_new(void);
+void display_beep_not_ok(void);
 
-void displayShowMenu(Menu *menu);
-void displayFormatMenu(char *result, int MenuNumber, char *szMenuTitle, bool bLastItem, bool bFirstItem);
-void dis_ShowTextFromRight2(int nLine, int nRow, const char *szText);
-int  displayImage(const char *fileName, int i_Line);
-int  display_gif_start(int startingXCoordinate, int startingYCoordinate, char *imageFileName);
-int  display_gif_stop(int gifNumber);
+void display_show_menu(Menu *menu);
+void display_format_menu(char *result, int menu_number, char *sz_menu_title, bool b_last_item, bool b_first_item);
+void dis_show_text_from_right2(int n_line, int n_row, const char *sz_text);
+int  display_image(const char *fileName, int i_line);
+int  display_gif_start(int starting_x_coordinate, int starting_y_coordinate, char *image_file_name);
+int  display_gif_stop(int gif_number);
 
 #ifdef __cplusplus
 }

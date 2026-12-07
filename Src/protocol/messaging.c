@@ -3,8 +3,8 @@
 #include "app/language.h"
 #include <stddef.h>
 
-const char* msg_GetErrorMessage2(int nErrorCode) {
-	switch (nErrorCode) {
+const char* msg_get_error_message2(int n_error_code) {
+	switch (n_error_code) {
 	case 0:
 	case -1:
 		return NULL;
@@ -92,13 +92,13 @@ const char* msg_GetErrorMessage2(int nErrorCode) {
 	}
 	return TR("تراکنش اصلاحیه", "Tran Error Unknown Error");
 }
-void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2, const char** pMsg3) {
-	const char* nMessage1 = NULL;
+void msg_get_error_message(int n_error_code, const char** pMsg1, const char** pMsg2, const char** pMsg3) {
+	const char* n_message1 = NULL;
 	const char* nMessage2 = NULL;
 	const char* nMessage3 = NULL;
-	switch (nErrorCode) {
+	switch (n_error_code) {
 	case 1:
-		nMessage1 = TR("پردازش اطلاعات", "Response Code Card Issuer Canceled Transaction 1");
+		n_message1 = TR("پردازش اطلاعات", "Response Code Card Issuer Canceled Transaction 1");
 		nMessage2 = TR("صادر کننده کارت", "Response Code Card Issuer Canceled Transaction 1");
 		nMessage3 = TR("از پاسخ به تراکنش", "Response Code Card Issuer Canceled Transaction 1");
 		break;
@@ -114,7 +114,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage2 = TR("رسیدگی نشد", "Response Code Error");
 		break;
 	case 8:
-		nMessage1 = TR("بروز خطا", "Response Code Accepted By Card Owner 8");
+		n_message1 = TR("بروز خطا", "Response Code Accepted By Card Owner 8");
 		nMessage2 = TR("با تشخیص هویت", "Response Code Accepted By Card Owner 8");
 		nMessage3 = TR("صاحب کارت تراکنش", "Response Code Accepted By Card Owner 8");
 		break;
@@ -146,24 +146,24 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("کارمزد ارسالی", "Response Code Sended Wage Is Not Valid 23");
 		break;
 	case 24:
-		nMessage1 = TR("DefaultGeteway", "Error 24");
+		n_message1 = TR("DefaultGeteway", "Error 24");
 		nMessage2 = TR("تعداد اقساط", "Error 24");
 		nMessage3 = TR("نمی تواند کمتر", "Error 24");
 		break;
 	case 26:
-		nMessage1 = TR("کافی نیست", "Error 26");
+		n_message1 = TR("کافی نیست", "Error 26");
 		nMessage2 = TR("اعتبار دوره طرح", "Error 26");
 		break;
 	case 27:
-		nMessage1 = TR("کافی نیست", "Error 27");
+		n_message1 = TR("کافی نیست", "Error 27");
 		nMessage2 = TR("اطلاعات طرح", "Error 27");
 		break;
 	case 28:
-		nMessage1 = TR("یافت نشد", "Error 28");
+		n_message1 = TR("یافت نشد", "Error 28");
 		nMessage2 = TR("طرح فعال", "Error 28");
 		break;
 	case 29:
-		nMessage1 = TR("نمی باشد", "Error 29");
+		n_message1 = TR("نمی باشد", "Error 29");
 		nMessage2 = TR("اعتبار طرح", "Error 29");
 		break;
 	case 30:
@@ -179,7 +179,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage2 = TR("پشتیبانی نمی کند", "Response Code Card Expired 33");
 		break;
 	case 35:
-		nMessage1 = TR("از یک باشد", "Error 35");
+		n_message1 = TR("از یک باشد", "Error 35");
 		nMessage2 = TR("تعداد اقساط از", "Error 35");
 		nMessage3 = TR("حداکثر تعداد مجاز", "Error 35");
 		break;
@@ -192,7 +192,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("کارت مضنون", "Response Code Card Suspected To Be Copied 34 59");
 		break;
 	case 60:
-		nMessage1 = TR("اقساطی کمتراست", "Error 60");
+		n_message1 = TR("اقساطی کمتراست", "Error 60");
 		nMessage2 = TR("مبلغ خرید اقساطی", "Error 60");
 		nMessage3 = TR("ازحداکثر مبلغ خرید", "Error 60");
 		break;
@@ -202,7 +202,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		break;
 	case 38:
 	case 75:
-		nMessage1 = TR("کارت محدود شده", "Response Code Wrong PIN Enterd More 38 75");
+		n_message1 = TR("کارت محدود شده", "Response Code Wrong PIN Enterd More 38 75");
 		nMessage2 = TR("رمز اشتباه", "Response Code Wrong PIN Enterd More 38 75");
 		nMessage3 = TR("بیش از حد", "Response Code Wrong PIN Enterd More 38 75");
 		break;
@@ -226,44 +226,44 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage2 = TR("ندارد", "Response Code Card Thefted 43");
 		break;
 	case 44:
-		nMessage1 = TR("بیشتر است", "Error 44");
+		n_message1 = TR("بیشتر است", "Error 44");
 		nMessage2 = TR("مبلغ خرید اقساطی", "Error 44");
 		nMessage3 = TR("ازحداقل مبلغ خرید", "Error 44");
 		break;
 	case 45:
-		nMessage1 = TR("بروز رسانی", "Error 45");
+		n_message1 = TR("بروز رسانی", "Error 45");
 		nMessage2 = TR("کارت اعتبار", "Error 45");
 		break;
 	case 46:
-		nMessage1 = TR("ندارد", "Error 46");
+		n_message1 = TR("ندارد", "Error 46");
 		nMessage2 = TR("کارت اعتبار", "Error 46");
 		break;
 	case 47:
-		nMessage1 = TR("فعال ندارد", "Error 47");
+		n_message1 = TR("فعال ندارد", "Error 47");
 		nMessage2 = TR("کارت اعتبار", "Error 46");
 		break;
 	case 48:
-		nMessage1 = TR("پایان یافته است", "Error 48");
+		n_message1 = TR("پایان یافته است", "Error 48");
 		nMessage2 = TR("اعتبار کل کارت", "Error 48");
 		break;
 	case 49:
-		nMessage1 = TR("کافی نیست", "Error 49");
+		n_message1 = TR("کافی نیست", "Error 49");
 		nMessage2 = TR("اعتبار دوره کارت", "Error 49");
 		break;
 	case 50:
-		nMessage1 = TR("کافی نیست", "Error 50");
+		n_message1 = TR("کافی نیست", "Error 50");
 		nMessage2 = TR("اعتبار کل طرح", "Error 50");
 		break;
 	case 51:
 		nMessage2 = TR("ندارد", "Response Code Insufficient Balance 51");
 		break;
 	case 52:
-		nMessage1 = TR("موجودی ناکافی", "Response Code Card Has Not Current Account 52");
+		n_message1 = TR("موجودی ناکافی", "Response Code Card Has Not Current Account 52");
 		nMessage2 = TR("کارت", "Response Code Card Has Not Current Account 52");
 		nMessage3 = TR("حساب جاری", "Response Code Card Has Not Current Account 52");
 		break;
 	case 53:
-		nMessage1 = TR("ندارد", "Response Code Card Has Not Debt Account 53");
+		n_message1 = TR("ندارد", "Response Code Card Has Not Debt Account 53");
 		nMessage2 = TR("کارت", "Response Code Card Has Not Debt Account 53");
 		nMessage3 = TR("حساب قرض الحسنه", "Response Code Card Has Not Debt Account 53");
 		break;
@@ -272,12 +272,12 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("کارت نامعتبر", "Response Code Card Is Not Valid 56");
 		break;
 	case 57:
-		nMessage1 = TR("می باشد", "Response Code Transaction Valid By Owner 57");
+		n_message1 = TR("می باشد", "Response Code Transaction Valid By Owner 57");
 		nMessage2 = TR("تراکنش توسط", "Response Code Transaction Valid By Owner 57");
 		nMessage3 = TR("دارنده کارت", "Response Code Transaction Valid By Owner 57");
 		break;
 	case 58:
-		nMessage1 = TR("مجاز است", "Response Code Transaction Invalid By Terminal 58");
+		n_message1 = TR("مجاز است", "Response Code Transaction Invalid By Terminal 58");
 		nMessage2 = TR("انجام تراکنش", "Response Code Transaction Invalid By Terminal 58");
 		nMessage3 = TR("توسط این پایانه", "Response Code Transaction Invalid By Terminal 58");
 		break;
@@ -301,23 +301,23 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("کارت مقصد", "Response Code Invalid Destination Card 37");
 		break;
 	case 69:
-		nMessage1 = TR("را وارد کنید", "Error 69");
+		n_message1 = TR("را وارد کنید", "Error 69");
 		nMessage2 = TR("این ترمینال", "Error 69");
 		break;
 	case 70:
-		nMessage1 = TR("مجاز نمی باشد", "Error 70");
+		n_message1 = TR("مجاز نمی باشد", "Error 70");
 		nMessage2 = TR("این فروشگاه", "Error 70");
 		break;
 	case 71:
-		nMessage1 = TR("مجاز نمی باشد", "Error 71");
+		n_message1 = TR("مجاز نمی باشد", "Error 71");
 		nMessage2 = TR("این شعبه", "Error 71");
 		break;
 	case 72:
-		nMessage1 = TR("مجاز نی باشد", "Error 72");
+		n_message1 = TR("مجاز نی باشد", "Error 72");
 		nMessage2 = TR("کد تراکنش", "Error 72");
 		break;
 	case 73:
-		nMessage1 = TR("صحیح نمی باشد", "Error 73");
+		n_message1 = TR("صحیح نمی باشد", "Error 73");
 		nMessage2 = TR("اشکال در", "Error 73");
 		break;
 	case 74:
@@ -336,7 +336,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("حساب متصل به کارت", "Response Code Joined Account Is Invalid 79");
 		break;
 	case 13:
-		nMessage1 = TR("نامعتبر است", "Response Code Reversal Balance Is Invalid 13");
+		n_message1 = TR("نامعتبر است", "Response Code Reversal Balance Is Invalid 13");
 		nMessage2 = TR("مبلغ", "Response Code Reversal Balance Is Invalid 13");
 		nMessage3 = TR("تراکنش اصلاحیه", "Response Code Reversal Balance Is Invalid 13");
 		break;
@@ -348,7 +348,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage2 = TR("نامعتبر است", "Response Code Transaction Not Found 25");
 		break;
 	case 91:
-		nMessage1 = TR("تراکنش یافت نشد", "Response Code Inactive Switch Or Issuer 91");
+		n_message1 = TR("تراکنش یافت نشد", "Response Code Inactive Switch Or Issuer 91");
 		nMessage2 = TR("صادر کننده", "Response Code Inactive Switch Or Issuer 91");
 		nMessage3 = TR("یا سوییچ", "Response Code Inactive Switch Or Issuer 91");
 		break;
@@ -373,25 +373,25 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("تراکنش", "Response Code Transaction Incomplete 80");
 		break;
 	case 81:
-		nMessage1 = TR("اقساطی بیشتراست", "Error 81");
+		n_message1 = TR("اقساطی بیشتراست", "Error 81");
 		nMessage2 = TR("اعتبار اقساطی", "Error 81");
 		nMessage3 = TR("کل کارت", "Error 81");
 		break;
 	case 82:
-		nMessage1 = TR("کافی نمی باشد", "Error 82");
+		n_message1 = TR("کافی نمی باشد", "Error 82");
 		nMessage2 = TR("اعتبار اقساطی", "Error 82");
 		nMessage3 = TR("دوره کارت", "Error 82");
 		break;
 	case 83:
-		nMessage1 = TR("کافی نمی باشد", "Error 83");
+		n_message1 = TR("کافی نمی باشد", "Error 83");
 		break;
 	case 84:
-		nMessage1 = TR("انجام نگردید", "Response Code Destination Bank Is Inactive 84");
+		n_message1 = TR("انجام نگردید", "Response Code Destination Bank Is Inactive 84");
 		nMessage2 = TR("سامانه", "Response Code Destination Bank Is Inactive 84");
 		nMessage3 = TR("یا بانک مقصد", "Response Code Destination Bank Is Inactive 84");
 		break;
 	case 97:
-		nMessage1 = TR("غیر فعال است", "Response Code Change Key Process 97");
+		n_message1 = TR("غیر فعال است", "Response Code Change Key Process 97");
 		nMessage2 = TR("فرایند تغییر", "Response Code Change Key Process 97");
 		nMessage3 = TR("کلید درحال انجام", "Response Code Change Key Process 97");
 		break;
@@ -426,7 +426,7 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		break;
 	}
 	if (pMsg1) {
-		*pMsg1 = nMessage1;
+		*pMsg1 = n_message1;
 	}
 	if (pMsg2) {
 		*pMsg2 = nMessage2;
@@ -438,12 +438,12 @@ void msg_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 
 
 
-void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2, const char** pMsg3){
-    const char* nMessage1 = NULL;
+void com_get_error_message(int n_error_code, const char** pMsg1, const char** pMsg2, const char** pMsg3){
+    const char* n_message1 = NULL;
     const char* nMessage2 = NULL;
     const char* nMessage3 = NULL;
 	
-	switch (nErrorCode) {
+	switch (n_error_code) {
 	case -1:
 		nMessage2 = TR("موجودی(ریال)", "Internal Error");
 		nMessage3 = TR("خطای داخلی", "Internal Error");
@@ -465,7 +465,7 @@ void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("تنظیمات ارتباطی", "Comm Error Nosetting");
 		break;
 	case COMM_ERR_SENDINGFAILED:
-		nMessage1 = TR("موجود نمی باشد", "Comm Error Sendingfailed");
+		n_message1 = TR("موجود نمی باشد", "Comm Error Sendingfailed");
 		nMessage2 = TR("خطا در", "Comm Error Sendingfailed");
 		break;
 		
@@ -508,7 +508,7 @@ void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage2 = TR("وجود ندارد", "Ppp Error No Modem");
 		break;
 	case PPP_ERR_CANNOT_CONFIGURE:
-		nMessage1 = TR("مودم وجود ندارد", "Ppp Error Cannot Configure");
+		n_message1 = TR("مودم وجود ندارد", "Ppp Error Cannot Configure");
 		nMessage2 = TR("تنظیمات ارتباطی", "Ppp Error Cannot Configure");
 		nMessage3 = TR("قابل اعمال", "Ppp Error Cannot Configure");
 		break;
@@ -517,7 +517,7 @@ void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("بروز خطا", "Ppp Error Cannot Start");
 		break;
 	case PPP_ERR_CANNOT_CONNECT:
-		nMessage1 = TR("در شروع ارتباط", "Ppp Error Cannot Connect");
+		n_message1 = TR("در شروع ارتباط", "Ppp Error Cannot Connect");
 		nMessage2 = TR("امکان", "Ppp Error Cannot Connect");
 		nMessage3 = TR("برقراری ارتباط", "Ppp Error Cannot Connect");
 		break;
@@ -552,12 +552,12 @@ void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 		nMessage3 = TR("بروز خطا در", "LAN Error Cannot Start");
 		break;
 	case LAN_ERR_CANNOT_CONNECT:
-		nMessage1 = TR("شروع ارتباط شبکه", "LAN Error Cannot Connect");
+		n_message1 = TR("شروع ارتباط شبکه", "LAN Error Cannot Connect");
 		nMessage2 = TR("امکان برقراری", "LAN Error Cannot Connect");
 		nMessage3 = TR("ارتباط شبکهای", "LAN Error Cannot Connect");
 		break;
 	case LAN_ERR_CONNECTION_REFUSED:
-		nMessage1 = TR("مقدور نمی باشد", "LAN Error Connection Refused");
+		n_message1 = TR("مقدور نمی باشد", "LAN Error Connection Refused");
 		nMessage2 = TR("ممانعت", "LAN Error Connection Refused");
 		nMessage3 = TR("از برقراری", "LAN Error Connection Refused");
 		break;
@@ -578,7 +578,7 @@ void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
 	}
     
     if (pMsg1){
-        *pMsg1 = nMessage1;
+        *pMsg1 = n_message1;
     }
     if (pMsg2){
         *pMsg2 = nMessage2;
@@ -588,8 +588,8 @@ void com_GetErrorMessage(int nErrorCode, const char** pMsg1, const char** pMsg2,
     }
 }
 
-void com_ShowStarting(void) {
-    ui_ShowConnecting();
+void com_show_starting(void) {
+    ui_show_connecting();
 }
 
 
