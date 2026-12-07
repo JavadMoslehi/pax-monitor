@@ -422,7 +422,7 @@ void printform_print_current_date_time_legacy(void) {
 }
 void printform_print_line_resource(const char* szTextUtf8, char Align) {
 	char cp_buf[128] = { 0 };
-	if (!szTextUtf8 || szTextUtf8[0] == '') return;
+	if (!szTextUtf8 || szTextUtf8[0] == '\0') return;
 	fontManagement_utf8ToPaxPS(szTextUtf8, cp_buf, sizeof(cp_buf));
 	printer_print_line(cp_buf, Align);
 }
@@ -438,8 +438,8 @@ void printform_print_field2(const char* szFieldNameUtf8, char *sz_data) {
     int n_field_name_length, n_data_length;
     char cp_field[96] = { 0 };
     const char *sz_field_name = "";
-    char c_colon = (szFieldNameUtf8 == NULL || szFieldNameUtf8[0] == '') ? ' ' : ':';
-    if (szFieldNameUtf8 && szFieldNameUtf8[0] != '') { fontManagement_utf8ToPaxPS(szFieldNameUtf8, cp_field, sizeof(cp_field)); sz_field_name = cp_field; }
+    char c_colon = (szFieldNameUtf8 == NULL || szFieldNameUtf8[0] == '\0') ? ' ' : ':';
+    if (szFieldNameUtf8 && szFieldNameUtf8[0] != '\0') { fontManagement_utf8ToPaxPS(szFieldNameUtf8, cp_field, sizeof(cp_field)); sz_field_name = cp_field; }
     n_field_name_length = strlen(sz_field_name);
 	n_data_length = strlen(sz_data);
     if ((n_field_name_length + n_data_length + 1) > printer_get_length_width()) {
