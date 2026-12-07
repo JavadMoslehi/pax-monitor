@@ -2701,7 +2701,7 @@ void ui_show_verify_not_done(void) {
 	screen_clear();
 	screen_show_string_on_center(1, TR_CP1256("انجام شد", "Merchant Verify Not Done"));
 }
-bool ui_get_shamsi_date(DateTime* dtGreg, int szline1, const char* szline2) {
+bool ui_get_shamsi_date(DateTime* dtGreg, const char* szline1, const char* szline2) {
 
 	LOG_MARK(LOG_MOD_TERMINAL);
 	DateTime dtShamsi;
@@ -2721,7 +2721,7 @@ bool ui_get_shamsi_date(DateTime* dtGreg, int szline1, const char* szline2) {
 
 	return false;
 }
-bool ui_get_shamsi_time(DateTime* dtGreg, int szline1, const char* szline2) {
+bool ui_get_shamsi_time(DateTime* dtGreg, const char* szline1, const char* szline2) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 
 	DateTime dtTime = { 0 };
