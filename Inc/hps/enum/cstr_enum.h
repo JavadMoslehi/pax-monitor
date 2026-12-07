@@ -11,8 +11,7 @@
 
 
 #include <stddef.h>
-#include <string.h>
-
+#include "hps/hps_common.h"
 /*
  * Internal mapping entry.
  */
@@ -46,7 +45,7 @@ static HPS_CSTR_ENUM_UNUSED int hps_cstr_enum_find(
     while (length < capacity && text[length] != '\0') { ++length; }
     if (length == capacity) { return 0; }
     for (i = 0U; i < count; ++i) {
-        if (length == items[i].length && memcmp(text, items[i].literal, length) == 0) {
+        if (length == items[i].length && hps_memcmp(text, items[i].literal, length) == 0) {
             return items[i].value;
         }
     }

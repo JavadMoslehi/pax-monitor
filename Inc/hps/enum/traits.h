@@ -22,7 +22,7 @@
 #include <stddef.h>
 #include "hps/hps_common.h"
 #include "hps/hps_common.h"
-#include <string.h>
+#include "hps/hps_common.h"
 #include "hps/base/hps_inline.h"
 
 #ifdef __cplusplus
@@ -81,7 +81,7 @@ extern "C" {
 			return false;
 		}
 
-		return memcmp(left, right, left_len) == 0;
+		return hps_memcmp(left, right, left_len) == 0;
 	}
 
 	hps_static_inline char hps_enum_ascii_to_lower(char ch)
@@ -130,7 +130,7 @@ extern "C" {
 			return false;
 		}
 
-		memcpy(out, src, len);
+		hps_memcpy(out, src, len);
 		out[len] = '\0';
 
 		return true;
@@ -153,7 +153,7 @@ extern "C" {
 			return false;
 		}
 
-		memcpy(out + out_len, src, src_len);
+		hps_memcpy(out + out_len, src, src_len);
 		out[out_len + src_len] = '\0';
 
 		return true;

@@ -1,6 +1,4 @@
 #include "hps/hps_net.h"
-#include <string.h>
-
 static void hps_net_lock_acquire(const hps_net_channel_t *ch) {
     if (ch && ch->lock) {
         ch->lock(true, ch->lock_ctx);
@@ -50,7 +48,7 @@ void hps_net_channel_init(hps_net_channel_t *ch,
                           hps_net_lock_fn lock,
                           void *lock_ctx) {
     if (!ch) return;
-    memset(ch, 0, sizeof(*ch));
+    hps_memset(ch, 0, sizeof(*ch));
     ch->ops      = ops;
     ch->ops_ctx  = ops_ctx;
     ch->lock     = lock;
@@ -222,7 +220,7 @@ static hps_net_status_t hps_net_recv_framed_unlocked(hps_net_channel_t *ch,
         if (payload_len > buf_cap || (payload_len + hdr_len) > buf_cap) {
             return HPS_NET_ERR_OVERFLOW;
         }
-        memcpy(buf, hdr, hdr_len);
+        hps_memcpy(buf, hdr, hdr_len);
         offset = hdr_len;
     } else {
         if (payload_len > buf_cap) {

@@ -1,6 +1,4 @@
 #include "hps/hps_bcd.h"
-#include <string.h>
-
 /* ==========================================================================
  * Checked Scalar Conversions
  * ========================================================================== */
@@ -125,7 +123,7 @@ hps_status hps_uint8_to_bcd_bytes(uint8_t val, uint8_t* out_bcd, size_t bcd_len)
     if (!out_bcd) return HPS_ERR_NULL_ARG;
     if (bcd_len == 0u) return HPS_ERR_OUT_OF_RANGE;
     if (val > (uint8_t)HPS_BCD_UINT8_MAX_DEC) return HPS_ERR_OVERFLOW;
-    memset(out_bcd, 0, bcd_len);
+    hps_memset(out_bcd, 0, bcd_len);
     out_bcd[bcd_len - 1u] = hps_uint8_to_bcd(val);
     return HPS_OK;
 }
@@ -136,7 +134,7 @@ hps_status hps_uint16_to_bcd_bytes(uint16_t val, uint8_t* out_bcd, size_t bcd_le
     if (bcd_len == 0u) return HPS_ERR_OUT_OF_RANGE;
     if (val > (uint16_t)HPS_BCD_UINT16_MAX_DEC) return HPS_ERR_OVERFLOW;
     if (bcd_len == 1u && val > 99u) return HPS_ERR_OVERFLOW;
-    memset(out_bcd, 0, bcd_len);
+    hps_memset(out_bcd, 0, bcd_len);
     idx = bcd_len;
     while (idx > 0u && val > 0u) {
         --idx;
@@ -151,7 +149,7 @@ hps_status hps_uint32_to_bcd_bytes(uint32_t val, uint8_t* out_bcd, size_t bcd_le
     if (!out_bcd) return HPS_ERR_NULL_ARG;
     if (bcd_len == 0u) return HPS_ERR_OUT_OF_RANGE;
     if (val > (uint32_t)HPS_BCD_UINT32_MAX_DEC) return HPS_ERR_OVERFLOW;
-    memset(out_bcd, 0, bcd_len);
+    hps_memset(out_bcd, 0, bcd_len);
     idx = bcd_len;
     while (idx > 0u && val > 0ul) {
         --idx;
@@ -167,7 +165,7 @@ hps_status hps_uint64_to_bcd_bytes(uint64_t val, uint8_t* out_bcd, size_t bcd_le
     if (!out_bcd) return HPS_ERR_NULL_ARG;
     if (bcd_len == 0u) return HPS_ERR_OUT_OF_RANGE;
     if (val > HPS_BCD_UINT64_MAX_DEC) return HPS_ERR_OVERFLOW;
-    memset(out_bcd, 0, bcd_len);
+    hps_memset(out_bcd, 0, bcd_len);
     idx = bcd_len;
     while (idx > 0u && val > (uint64_t)0u) {
         --idx;

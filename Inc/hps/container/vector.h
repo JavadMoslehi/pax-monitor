@@ -6,8 +6,7 @@
 #include <stddef.h>
 #include "hps/hps_common.h"
 #include "hps/hps_mempool.h"
-#include <string.h>
-
+#include "hps/hps_common.h"
 /* Header-only, typed vector generators for C11.
  * FIXED owns an inline array; VECTOR borrows a caller-owned buffer.
  * Only trivially copyable/value-semantic element types are supported:
@@ -97,7 +96,7 @@
     HPS_CONTAINER_INLINE int name_##_insert(name_##_t *v_, size_t i_, type_ val_) {  \
         if (!v_ || !(valid_expr_) || i_ > v_->len || v_->len >= (cap_expr_))       \
             return 0;                                                              \
-        memmove(&v_->data[i_ + 1], &v_->data[i_],                            \
+        hps_memmove(&v_->data[i_ + 1], &v_->data[i_],                            \
                 (v_->len - i_) * sizeof(type_));                                    \
         v_->data[i_] = val_;                                                       \
         ++v_->len;                                                                 \
@@ -105,7 +104,7 @@
     }                                                                              \
     HPS_CONTAINER_INLINE int name_##_erase(name_##_t *v_, size_t i_) {               \
         if (!v_ || !(valid_expr_) || i_ >= v_->len) return 0;                     \
-        memmove(&v_->data[i_], &v_->data[i_ + 1],                           \
+        hps_memmove(&v_->data[i_], &v_->data[i_ + 1],                           \
                 (v_->len - i_ - 1) * sizeof(type_));                               \
         --v_->len;                                                                 \
         return 1;                                                                  \
@@ -273,7 +272,7 @@
     }                                                                              \
     HPS_CONTAINER_INLINE int name_##_insert(name_##_t *v_, size_t i_, type_ x_) {    \
         if (!v_ || i_ > v_->len || !name_##_grow_for_one(v_)) return 0;            \
-        memmove(&v_->data[i_ + 1], &v_->data[i_],                            \
+        hps_memmove(&v_->data[i_ + 1], &v_->data[i_],                            \
             (v_->len - i_) * sizeof(type_));                                       \
         v_->data[i_] = x_;                                                         \
         ++v_->len;                                                                 \
@@ -281,7 +280,7 @@
     }                                                                              \
     HPS_CONTAINER_INLINE int name_##_erase(name_##_t *v_, size_t i_) {               \
         if (!v_ || i_ >= v_->len) return 0;                                       \
-        memmove(&v_->data[i_], &v_->data[i_ + 1],                            \
+        hps_memmove(&v_->data[i_], &v_->data[i_ + 1],                            \
             (v_->len - i_ - 1) * sizeof(type_));                                   \
         --v_->len;                                                                 \
         return 1;                                                                  \

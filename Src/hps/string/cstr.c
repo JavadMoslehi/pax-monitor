@@ -1,7 +1,7 @@
-#if !(defined(_S80_POS) || (defined(__arm__) && !defined(__linux__) && !defined(__unix__)))
-#  include <stdio.h>
-#endif
-#include <string.h>
+#include "hps/hps_common.h"
+#include "hps/string/cstr.h"
+#include "hps/string/ascii.h"
+
 #include "hps/string/cstr.h"
 #include "hps/string/ascii.h"
 
@@ -38,7 +38,7 @@ static char *hps__copy_bounded(char *self, size_t capacity, const char *input, s
     }
 
     if (to_copy > 0U) {
-        memcpy(self, input, to_copy);
+        hps_memcpy(self, input, to_copy);
     }
     self[to_copy] = '\0';
     return self;
@@ -70,7 +70,7 @@ static char *hps__append_bounded(char *self, const size_t capacity, const char *
     }
 
     if (to_copy > 0U) {
-        memcpy(self + cur_len, input, to_copy);
+        hps_memcpy(self + cur_len, input, to_copy);
         self[cur_len + to_copy] = '\0';
     }
 
@@ -658,13 +658,7 @@ bool hps_cstr_append_vformat(char *self, const size_t capacity, const char *form
     {
         const size_t remaining = capacity - cur_len;
 
-#if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L) && !(defined(_S80_POS) || (defined(__arm__) && !defined(__linux__) && !defined(__unix__)))
-        written = vsnprintf(self + cur_len, remaining, format, args);
-#elif defined(_MSC_VER)
-        written = _vsnprintf(self + cur_len, remaining, format, args);
-#else
-        written = hps_strict_c89_vsnprintf(self + cur_len, remaining, format, args);
-#endif
+written = hps_strict_c89_vsnprintf(self + cur_len, remaining, format, args);
 
         if (written < 0) {
             return false;
@@ -687,460 +681,185 @@ bool hps_cstr_append_format(char *self, const size_t capacity, const char *forma
     return ok;
 }
 
-/* ==========================================================================
- * Legacy string & byte-buffer helpers
- * ========================================================================== */
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+
 #include "hps/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(legacy_cstr_buf_pool, 512u, 8u)
-static char g_szTempBuffer[256] = { 0 };
 static bool legacy_char_is_decimal(char c) { return (c >= '0' && c <= '9'); }
-
-int string_length(unsigned char* thisString) {
-	int lengthOfthisString = 0;
-	if (thisString == NULL) {
-		return 0;
-	}
-	//while (*thisString!= '\0'/*0*/) {
-	//	thisString++;
-	//	lengthOfthisString++;
-	//}
-	while (*(thisString++)) {
-		lengthOfthisString++;
-	}
-	return lengthOfthisString;
+static int legacy_hex_nibble(char c) {
+    if (c >= '0' && c <= '9') return (int)(c - '0');
+    if (c >= 'A' && c <= 'F') return (int)(c - 'A') + 10;
+    if (c >= 'a' && c <= 'f') return (int)(c - 'a') + 10;
+    return 0;
 }
-bool string_isEmpty(const char* const thisString) {
-	if (thisString == NULL) {  //(thisString == NULL) checks if the pointer is a null pointer (for ensuring it’s a valid pointer to continue).
-		return true;           // string is null, in other word string is not valid pointer and it should not continue because program has unknown behavior, potentially crash
-	}
-	if (*thisString == '\0') {  //(*thisString == '\0') checks if the first character is the null-terminator (an empty string would start with a '\0').
-		return true;            // The string has content
-	}
-	// If you’re checking for a non-empty string, it’s important to check for NULL first because dereferencing a NULL pointer (which would happen in the *p check) would lead to undefined behavior, potentially crashing your program.
-	return false;  // The string is not empty or not NULL
-}
-bool string_hasContent(const char* const thisString) {
-	return (!string_isEmpty(thisString));
-}
-bool string_isDecimal(const char* const thisString) {
-	char* p = (char*)thisString;
-	if (!thisString || strlen(thisString) == 0) {
-		return false;
-	}
-	while (*p) {
-		switch (legacy_char_is_decimal(*p)) {
-		case true:
-			break;
-		case false:
-			return false;
-		}
-		p++;
-	}
-	return true;
-}
-int string_getEmptySpace(unsigned char* thisString, int thisStringTotalLength) {
-	return ((thisStringTotalLength - 1) - string_length(thisString));
-}
+static char legacy_nibble_hex(unsigned char n) { return (n < 10u) ? (char)('0' + n) : (char)('A' + (n - 10u)); }
+int string_length(unsigned char* thisString) { int len = 0; if (!thisString) return 0; while (thisString[len] != '\0') len++; return len; }
+bool string_isEmpty(const char* const thisString) { return (!thisString || thisString[0] == '\0'); }
+bool string_hasContent(const char* const thisString) { return !string_isEmpty(thisString); }
+bool string_isDecimal(const char* const thisString) { const char* p = thisString; if (!thisString || thisString[0] == '\0') return false; while (*p) { if (!legacy_char_is_decimal(*p)) return false; p++; } return true; }
+int string_getEmptySpace(unsigned char* thisString, int thisStringTotalLength) { return ((thisStringTotalLength - 1) - string_length(thisString)); }
 unsigned char* string_copy(unsigned char* thisString, int thisStringTotalLength, unsigned char* inputString) {
-	if (thisString == NULL) {
-		return NULL;
-	}
-	if (thisStringTotalLength == 0 || thisStringTotalLength < 0) {
-		return NULL;
-	}
-	//=============================================================================================================================
-	int inputStringLength = string_length(inputString);
-	//=============================================================================================================================
-	int lengthMustBeCopied = 0;
-	if (inputStringLength > thisStringTotalLength - 1) {
-		lengthMustBeCopied = thisStringTotalLength - 1;
-	}
-	else {
-		lengthMustBeCopied = inputStringLength;
-	}
-	int i = 0;
-	for (i = 0; i < lengthMustBeCopied; i++) {
-		*(thisString + i) = *(inputString + i);
-	}
-	thisString[i] = '\0';
-	//=============================================================================================================================
-	int thisStringRemainSpace = (thisStringTotalLength - inputStringLength);
-	memset(&thisString[i], 0, thisStringRemainSpace);
-	//=============================================================================================================================
-	return thisString;
+    int inputLen, copyLen, i, remain;
+    if (!thisString || thisStringTotalLength <= 0) return NULL;
+    inputLen = string_length(inputString);
+    copyLen = (inputLen > thisStringTotalLength - 1) ? (thisStringTotalLength - 1) : inputLen;
+    for (i = 0; i < copyLen; i++) thisString[i] = inputString[i];
+    thisString[i] = '\0';
+    remain = thisStringTotalLength - i;
+    if (remain > 0) hps_memset(&thisString[i], 0, (size_t)remain);
+    return thisString;
 }
 char* string_concatenate(unsigned char* thisString, int thisStringTotalLength, unsigned char* inputString) {
-	//=============================================================================================================================
-	if (thisString == NULL || (thisStringTotalLength == 0)) {
-		return NULL;//there is null string and no string
-	}
-	//=============================================================================================================================
-	int inputStringLength = string_length(inputString);
-	if ((inputString == NULL) || (inputStringLength == 0)) {
-		return thisString;//there is no string for concatenating
-	}
-	//=============================================================================================================================
-	int thisStringEmptySpace = string_getEmptySpace(thisString, thisStringTotalLength);
-	if (thisStringEmptySpace == 0) {
-		return thisString;//there is no space for concatenating
-	}
-	//=============================================================================================================================
-	int lengthCanBeConcatenated = 0;
-	if (string_length(inputString) >= thisStringEmptySpace) {
-		lengthCanBeConcatenated = thisStringEmptySpace;
-	}
-	else {
-		lengthCanBeConcatenated = inputStringLength;
-	}
-	//=============================================================================================================================
-	int currentIndexOfThisString = string_length(thisString);
-	int currentIndexOfInputString = 0;
-	while (currentIndexOfInputString < lengthCanBeConcatenated) {
-		thisString[currentIndexOfThisString] = inputString[currentIndexOfInputString];
-		currentIndexOfThisString++;
-		currentIndexOfInputString++;
-	}
-	//=============================================================================================================================
-	thisString[currentIndexOfThisString] = '\0';
-	//=============================================================================================================================
-	int thisStringRemainSpace = thisStringTotalLength - currentIndexOfThisString;//thisStringTotalLength - string_length(thisString)
-	memset(&thisString[currentIndexOfThisString], 0, thisStringRemainSpace);
-	//=============================================================================================================================
-	return thisString;
-	//=============================================================================================================================
+    int inputLen, emptySpace, canConcat, curIdx, srcIdx, remain;
+    if (!thisString || thisStringTotalLength == 0) return NULL;
+    inputLen = string_length(inputString);
+    if (!inputString || inputLen == 0) return (char*)thisString;
+    emptySpace = string_getEmptySpace(thisString, thisStringTotalLength);
+    if (emptySpace <= 0) return (char*)thisString;
+    canConcat = (inputLen >= emptySpace) ? emptySpace : inputLen;
+    curIdx = string_length(thisString); srcIdx = 0;
+    while (srcIdx < canConcat) thisString[curIdx++] = inputString[srcIdx++];
+    thisString[curIdx] = '\0';
+    remain = thisStringTotalLength - curIdx;
+    if (remain > 0) hps_memset(&thisString[curIdx], 0, (size_t)remain);
+    return (char*)thisString;
 }
 char* string_subStringFromIndex(char* outputString, const char* inputString, int startIndex) {
-	return string_substringFromIndexToLength(outputString, inputString, startIndex, strlen(inputString) - startIndex);
+    return string_substringFromIndexToLength(outputString, inputString, startIndex, (int)hps_cstr_length(inputString) - startIndex);
 }
 char* string_substringFromIndexToLength(char* outputString, const char* inputString, int startIndex, int length) {
-	int currentIndex = 0;
-	while (currentIndex < length) {
-		*(outputString + currentIndex) = *(inputString + startIndex + currentIndex);
-		currentIndex++;
-	}
-	outputString[currentIndex] = '\0';
-	return outputString;
+    int idx = 0;
+    if (!outputString || !inputString) return outputString;
+    while (idx < length && inputString[startIndex + idx] != '\0') { outputString[idx] = inputString[startIndex + idx]; idx++; }
+    outputString[idx] = '\0';
+    return outputString;
 }
-unsigned long long string_convertStringAsDecimalBaseToUnsignedLongLong( char* thisString) {
-	char* pointerToString;
-	return strtoull(thisString, &pointerToString, 10);
+unsigned long long string_convertStringAsDecimalBaseToUnsignedLongLong(char* thisString) {
+    unsigned long long val = 0ULL; const char* p = thisString;
+    if (!p) return 0ULL;
+    while (*p == ' ' || *p == '\t') p++;
+    while (*p >= '0' && *p <= '9') { val = (val * 10ULL) + (unsigned long long)(*p - '0'); p++; }
+    return val;
 }
 void string_convertAsciiStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, char* inputAsciiString) {
-	int loop = 0;
-	int i = 0;
-	while (inputAsciiString[loop] != '\0') {
-		outputArray[i++] = inputAsciiString[loop++];
-	}
-	*outputArrayLength = i;
+    int i = 0;
+    if (!outputArray || !inputAsciiString) { if (outputArrayLength) *outputArrayLength = 0; return; }
+    while (inputAsciiString[i] != '\0') { outputArray[i] = (unsigned char)inputAsciiString[i]; i++; }
+    if (outputArrayLength) *outputArrayLength = i;
 }
 int string_convertHexStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, unsigned char* inputHexString) {
-	char s[500] = "";
-	int lengthOfOutputArray = 0;
-	int i = 0;
-	char temporary[2 + 1] = { 0 };
-	//==============================================================================================
-	switch (strlen(inputHexString) % 2) {
-	case 0:
-
-
-		lengthOfOutputArray = (strlen(inputHexString) / 2);
-		for (i = 0; i < lengthOfOutputArray; i++) {
-			memset(temporary, 0, sizeof(temporary));
-			memcpy(temporary, inputHexString + (i * 2), 2);
-			sscanf(temporary, "%02hhX", &outputArray[i]);
-		}
-		break;
-	case 1:
-
-		lengthOfOutputArray = (strlen(inputHexString) / 2) + 1;
-
-		for (i = 0; i < lengthOfOutputArray; i++) {
-			memset(temporary, 0, sizeof(temporary));
-			memcpy(temporary, inputHexString + (i * 2) + 1, 2);
-			sscanf(temporary, "%02hhX", &outputArray[i + 1]);
-		}
-		{
-			strcpy(&temporary[0], "0");
-			strncpy(&temporary[1], &inputHexString[0], 1);
-			sscanf(temporary, "%02hhX", &outputArray[0]);
-		}
-		break;
-	}
-	//==============================================================================================
-	*outputArrayLength = lengthOfOutputArray;
-	return lengthOfOutputArray;
+    int hexLen = string_length(inputHexString), outLen = 0, i;
+    if (!outputArray || !inputHexString || hexLen == 0) { if (outputArrayLength) *outputArrayLength = 0; return 0; }
+    if ((hexLen % 2) == 0) {
+        outLen = hexLen / 2;
+        for (i = 0; i < outLen; i++) outputArray[i] = (unsigned char)((legacy_hex_nibble((char)inputHexString[i * 2]) << 4) | legacy_hex_nibble((char)inputHexString[i * 2 + 1]));
+    } else {
+        outLen = (hexLen / 2) + 1;
+        outputArray[0] = (unsigned char)legacy_hex_nibble((char)inputHexString[0]);
+        for (i = 0; i < (hexLen / 2); i++) outputArray[i + 1] = (unsigned char)((legacy_hex_nibble((char)inputHexString[i * 2 + 1]) << 4) | legacy_hex_nibble((char)inputHexString[i * 2 + 2]));
+    }
+    if (outputArrayLength) *outputArrayLength = outLen;
+    return outLen;
 }
 int unsignedCharArray_convertToCharacterString(unsigned char* outputCharString, unsigned char inputArray[], int inputArrayLength) {
-	int i;
-	for (i = 0; i < inputArrayLength; i++) {
-		if (inputArray[i] == 0) {
-			sprintf(outputCharString + (i), "%c", '0');
-		}
-		else {
-			sprintf(outputCharString + (i), "%c", (unsigned char)inputArray[i]);
-		}
-	}
-	outputCharString[i] = '\0';
-	return i;
+    int i;
+    if (!outputCharString || !inputArray) return 0;
+    for (i = 0; i < inputArrayLength; i++) outputCharString[i] = (inputArray[i] == 0u) ? (unsigned char)'0' : inputArray[i];
+    outputCharString[i] = '\0';
+    return i;
 }
 int string_convertHexStringToAsciiString(char* outputAsciiString, int outputAsciiStringTotalLength, char* inputHexString) {
-	if (inputHexString != NULL && outputAsciiString != NULL) {
-		//=============================================================================================================================
-		int inputHexStringLength = string_length(inputHexString);
-		if (outputAsciiStringTotalLength < (inputHexStringLength / 2) + 1) {
-			memset(outputAsciiString, 0, outputAsciiStringTotalLength);
-			return 0;
-		}
-		//=============================================================================================================================
-		unsigned char* outputArray = (unsigned char*)legacy_cstr_buf_pool_malloc((inputHexStringLength / 2) * sizeof(unsigned char));
-		int outputArrayLength = 0;
-		if (outputArray == NULL) {
-			memset(outputAsciiString, 0, outputAsciiStringTotalLength);
-			return -1;
-		}
-		//=============================================================================================================================
-		string_convertHexStringToUnsignedCharArray(outputArray, &outputArrayLength, inputHexString);
-
-		//=============================================================================================================================
-		int outputAsciiStringLength = unsignedCharArray_convertToCharacterString(outputAsciiString, outputArray, outputArrayLength);
-		//=============================================================================================================================
-		legacy_cstr_buf_pool_free_ptr(outputArray);
-		//=============================================================================================================================
-		return outputAsciiStringLength;
-	}
-	else {
-		return 0;
-	}
+    int hexLen, outAsciiLen = 0; unsigned char* outArr;
+    if (!inputHexString || !outputAsciiString) return 0;
+    hexLen = string_length((unsigned char*)inputHexString);
+    if (outputAsciiStringTotalLength < (hexLen / 2) + 1) { hps_memset(outputAsciiString, 0, (size_t)outputAsciiStringTotalLength); return 0; }
+    outArr = (unsigned char*)legacy_cstr_buf_pool_malloc((size_t)(hexLen / 2 + 1));
+    if (!outArr) { hps_memset(outputAsciiString, 0, (size_t)outputAsciiStringTotalLength); return -1; }
+    { int arrLen = 0; string_convertHexStringToUnsignedCharArray(outArr, &arrLen, (unsigned char*)inputHexString); outAsciiLen = unsignedCharArray_convertToCharacterString((unsigned char*)outputAsciiString, outArr, arrLen); }
+    (void)legacy_cstr_buf_pool_free_ptr(outArr);
+    return outAsciiLen;
 }
 int unsignedCharArray_convertToHexString(unsigned char* outputHexString, unsigned char inputArray[], int inputArrayLength) {
-	int i;
-	for (i = 0; i < inputArrayLength; i++) {
-
-		sprintf(outputHexString + (i * 2), "%02hhX", inputArray[i]);
-
-	}
-	outputHexString[i * 2] = '\0';
-	return (i * 2);
+    int i;
+    if (!outputHexString || !inputArray) return 0;
+    for (i = 0; i < inputArrayLength; i++) { outputHexString[i * 2] = (unsigned char)legacy_nibble_hex((unsigned char)(inputArray[i] >> 4)); outputHexString[i * 2 + 1] = (unsigned char)legacy_nibble_hex((unsigned char)(inputArray[i] & 0x0Fu)); }
+    outputHexString[i * 2] = '\0';
+    return (i * 2);
 }
-void unsignedCharArray_delete(unsigned char* thisArray) {
-	
-	legacy_cstr_buf_pool_free_ptr(thisArray);
-}
-unsigned char* unsignedCharArray_new(int length) {
-	unsigned char* unsignedCharArray = (unsigned char*)legacy_cstr_buf_pool_malloc(length * sizeof(unsigned char));
-	if (unsignedCharArray == NULL) {
-		return NULL;
-	}
-	memset(unsignedCharArray, 0, length * sizeof(unsigned char));
-	return unsignedCharArray;
-}
-void unsignedCharArray_reset(unsigned char thisArray[], int thisArrayLength) {
-	memset(thisArray, 0, thisArrayLength * sizeof(thisArray[0]));
-}
+void unsignedCharArray_delete(unsigned char* thisArray) { (void)legacy_cstr_buf_pool_free_ptr(thisArray); }
+unsigned char* unsignedCharArray_new(int length) { unsigned char* arr; if (length <= 0) return NULL; arr = (unsigned char*)legacy_cstr_buf_pool_malloc((size_t)length); if (arr) hps_memset(arr, 0, (size_t)length); return arr; }
+void unsignedCharArray_reset(unsigned char thisArray[], int thisArrayLength) { if (thisArray && thisArrayLength > 0) hps_memset(thisArray, 0, (size_t)thisArrayLength * sizeof(thisArray[0])); }
 void unsignedCharArray_setUnsignedIntAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned int input) {
-	if (thisArray == NULL) {
-		return;
-	}
-	if (thisArrayLength == 0) {
-		return;
-	}
-	if (0 <= index && index <= thisArrayLength - sizeof(input)) {
-		(*(thisArray + index + 0)) = input >> 24;
-		(*(thisArray + index + 1)) = input >> 16;
-		(*(thisArray + index + 2)) = input >> 8;
-		(*(thisArray + index + 3)) = input >> 0;
-	}
-	return;
+    if (!thisArray || thisArrayLength == 0) return;
+    if (0 <= index && (size_t)index + sizeof(input) <= (size_t)thisArrayLength) {
+        thisArray[index + 0] = (unsigned char)(input >> 24); thisArray[index + 1] = (unsigned char)(input >> 16);
+        thisArray[index + 2] = (unsigned char)(input >> 8);  thisArray[index + 3] = (unsigned char)(input >> 0);
+    }
 }
 void unsignedCharArray_setUnsignedLongLongAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned long long input) {
-	if (thisArray == NULL) {
-		return;
-	}
-	if (thisArrayLength == 0) {
-		return;
-	}
-	if (0 <= index && index <= thisArrayLength - sizeof(input)) {
-		(*(thisArray + index + 0)) = input >> 56;
-		(*(thisArray + index + 1)) = input >> 48;
-		(*(thisArray + index + 2)) = input >> 40;
-		(*(thisArray + index + 3)) = input >> 32;
-		(*(thisArray + index + 4)) = input >> 24;
-		(*(thisArray + index + 5)) = input >> 16;
-		(*(thisArray + index + 6)) = input >> 8;
-		(*(thisArray + index + 7)) = input >> 0;
-
-	}
-	return;
+    if (!thisArray || thisArrayLength == 0) return;
+    if (0 <= index && (size_t)index + sizeof(input) <= (size_t)thisArrayLength) {
+        thisArray[index + 0] = (unsigned char)(input >> 56); thisArray[index + 1] = (unsigned char)(input >> 48);
+        thisArray[index + 2] = (unsigned char)(input >> 40); thisArray[index + 3] = (unsigned char)(input >> 32);
+        thisArray[index + 4] = (unsigned char)(input >> 24); thisArray[index + 5] = (unsigned char)(input >> 16);
+        thisArray[index + 6] = (unsigned char)(input >> 8);  thisArray[index + 7] = (unsigned char)(input >> 0);
+    }
 }
 void unsignedCharArray_setUnsignedShortAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned short input) {
-	if (thisArray == NULL) {
-		return;
-	}
-	if (thisArrayLength == 0) {
-		return;
-	}
-	if (0 <= index && index <= thisArrayLength - sizeof(input)) {
-		(*(thisArray + index + 0)) = input >> 8;
-		(*(thisArray + index + 1)) = input >> 0;
-	}
-	return;
+    if (!thisArray || thisArrayLength == 0) return;
+    if (0 <= index && (size_t)index + sizeof(input) <= (size_t)thisArrayLength) {
+        thisArray[index + 0] = (unsigned char)(input >> 8); thisArray[index + 1] = (unsigned char)(input >> 0);
+    }
 }
 char unsignedChar_convertToHexString(unsigned char* outputHexString, unsigned char inputCharacter) {
-	if (0 > inputCharacter || inputCharacter > 255/*0xFF*/) {
-		return -1;
-	}
-	sprintf(outputHexString, "%02hhX", inputCharacter);
-	outputHexString[1 * 2] = '\0';
-	return 0;
+    if (!outputHexString) return -1;
+    outputHexString[0] = (unsigned char)legacy_nibble_hex((unsigned char)(inputCharacter >> 4));
+    outputHexString[1] = (unsigned char)legacy_nibble_hex((unsigned char)(inputCharacter & 0x0Fu));
+    outputHexString[2] = '\0';
+    return 0;
 }
 char unsignedInt_convertToHexString(unsigned char* outputHexString, unsigned int inputInteger) {
-	if (0 > inputInteger || inputInteger > 4294967295/*0xFFFFFFFF*/) {
-		return -1;
-	}
-	switch (sizeof(inputInteger)) {
-		case 2:
-			sprintf(outputHexString, "%04X", inputInteger);
-			break;
-		case 4:
-			sprintf(outputHexString, "%08X", inputInteger);
-			break;
-	}
-	return 0;
+    int digits = (int)(sizeof(inputInteger) * 2u), i;
+    if (!outputHexString) return -1;
+    for (i = 0; i < digits; i++) outputHexString[i] = (unsigned char)legacy_nibble_hex((unsigned char)((inputInteger >> ((digits - 1 - i) * 4)) & 0x0Fu));
+    outputHexString[digits] = '\0';
+    return 0;
 }
-int unsignedLongLong_getNumberOfByteOfValue(unsigned long long input) {
-	char hexString[50 + 1] = { 0 };
-	sprintf(hexString, "%X", input);
-	return ((strlen(hexString) % 2 == 0) ? (strlen(hexString) / 2) : ((strlen(hexString) / 2) + 1));
-}
+int unsignedLongLong_getNumberOfByteOfValue(unsigned long long input) { int bytes = 1; while ((input >> 8) != 0ULL) { bytes++; input >>= 8; } return bytes; }
 char unsignedShort_convertToHexString(unsigned char* outputHexString, unsigned short inputShort) {
-	if (0 > inputShort || inputShort > 65535/*0xFFFF*/) {
-		return -1;
-	}
-	switch (sizeof(inputShort)) {
-		case 2:
-			sprintf(outputHexString, "%04hX", inputShort);
-			break;
-		case 4:
-			sprintf(outputHexString, "%08hX", inputShort);
-			break;
-	}
-	return 0;
+    int digits = (int)(sizeof(inputShort) * 2u), i;
+    if (!outputHexString) return -1;
+    for (i = 0; i < digits; i++) outputHexString[i] = (unsigned char)legacy_nibble_hex((unsigned char)((inputShort >> ((digits - 1 - i) * 4)) & 0x0Fu));
+    outputHexString[digits] = '\0';
+    return 0;
 }
-unsigned int unsignedShort_getNumberOfDigitsOfValue(unsigned short input) {
-	unsigned int numberOfDigits = 0;
-	do {
-		input /= 10;
-		++numberOfDigits;
-	} while (input != 0);
-	return numberOfDigits;
-}
-
-/* Additional string utilities */
-
+unsigned int unsignedShort_getNumberOfDigitsOfValue(unsigned short input) { unsigned int d = 0u; do { input /= 10u; ++d; } while (input != 0u); return d; }
 static void strTrimRight(char* io_lpszText, unsigned char i_byChar) {
-	signed char Index = 0, wLen;
-
-	memset(g_szTempBuffer, 0, sizeof(g_szTempBuffer));
-	wLen = (signed char) strlen((char *)io_lpszText);
-	if (!wLen)
-		return;
-	Index = wLen - 1;
-	while (io_lpszText[Index] == i_byChar) {
-		Index--;
-		if (Index <= 0)
-			return;
-	}
-	Index++;
-	strncpy(g_szTempBuffer, io_lpszText, Index);
-	g_szTempBuffer[Index] = 0;
-	memset(io_lpszText, 0, wLen);
-	strcpy(io_lpszText, g_szTempBuffer);
+    int wLen, idx; if (!io_lpszText) return; wLen = (int)hps_cstr_length(io_lpszText); if (wLen <= 0) return; idx = wLen - 1;
+    while (idx >= 0 && (unsigned char)io_lpszText[idx] == i_byChar) { io_lpszText[idx] = '\0'; idx--; }
 }
 static unsigned short strTrimLeft(char* io_lpszText, unsigned char i_byChar) {
-	unsigned short Index = 0;
-	unsigned short wLen;
-
-	memset(g_szTempBuffer, 0, sizeof(g_szTempBuffer));
-	wLen = (unsigned short)strlen((char *)io_lpszText);
-	if (!wLen)
-		return 0;
-	while (io_lpszText[Index] == i_byChar) {
-		Index++;
-		if (Index > wLen)
-			return 0;
-	}
-	if (Index == wLen) {
-		io_lpszText[0] = '\0';
-		return Index;
-	}
-	strcpy(g_szTempBuffer, io_lpszText + Index);
-	memset(io_lpszText, 0, wLen);
-	memcpy(io_lpszText, g_szTempBuffer, wLen - Index);
-	io_lpszText[wLen - Index] = 0;
-
-	return Index;
+    unsigned short idx = 0u, wLen; if (!io_lpszText) return 0u; wLen = (unsigned short)hps_cstr_length(io_lpszText); if (wLen == 0u) return 0u;
+    while (idx < wLen && (unsigned char)io_lpszText[idx] == i_byChar) idx++;
+    if (idx > 0u) { unsigned short rem = (unsigned short)(wLen - idx); hps_memmove(io_lpszText, io_lpszText + idx, (size_t)rem + 1u); }
+    return idx;
 }
-char* common_SubString(char *destinationString, const char *sourceString, int begginingIndex, int length) {
-	// copy n characters from source string starting from
-	// beg index into destination
-	strncpy(destinationString, (sourceString + begginingIndex), length);
-	// return the destination string
-	return destinationString;
-}
+char* common_SubString(char *destinationString, const char *sourceString, int begginingIndex, int length) { return string_substringFromIndexToLength(destinationString, sourceString, begginingIndex, length); }
 void common_PadLeft(char* szData, int nLength, char cPad) {
-    int nDataLength = strlen(szData);
-    if (nDataLength < nLength) {
-        char* szTemp = (char*)legacy_cstr_buf_pool_malloc((size_t)(nLength + 1));
-        memset(szTemp, cPad, nLength - nDataLength);
-        strcpy(szTemp + (nLength - nDataLength), szData);
-        strcpy(szData, szTemp);
-        (void)legacy_cstr_buf_pool_free_ptr(szTemp);
-    }
+    int nDataLength; if (!szData) return; nDataLength = (int)hps_cstr_length(szData);
+    if (nDataLength < nLength) { int padCount = nLength - nDataLength; hps_memmove(szData + padCount, szData, (size_t)nDataLength + 1u); hps_memset(szData, (unsigned char)cPad, (size_t)padCount); }
 }
-void common_trimLeft(char* szText, char trimchar) {
-	char* szOrig = szText;
-	while ((*szText) == trimchar) {
-		szText++;
-	}
-	strcpy(szOrig, szText);
-}
-long int common_atol(char* sz) {
-    long int ret = 0;
-    while(*sz) {
-		if (*sz > '9' || *sz < '0') {
-            break;
-        }
-        ret *= 10;
-        ret += (*sz - '0');
-        sz++;
-    }
-    return ret;
-}
-void _StrRev(char *_InStr, char *_OutStr) {
-	char _Str[32] = { 0 };
-	unsigned int i;
-	for (i = 0; i < strlen(_InStr); i++) {
-		_Str[i] = _InStr[strlen(_InStr) - i - 1];
-	}
-	_Str[strlen(_InStr)] = '\0';
-	strcpy(_OutStr, _Str);
-}
-void strTrimSpace(char* io_lpszText){
-	strTrimLeft(io_lpszText, ' ');
-	strTrimRight(io_lpszText, ' ');
-}
+void common_trimLeft(char* szText, char trimchar) { if (szText) (void)strTrimLeft(szText, (unsigned char)trimchar); }
+long int common_atol(char* sz) { long int ret = 0; if (!sz) return 0; while (*sz) { if (*sz > '9' || *sz < '0') break; ret = (ret * 10) + (*sz - '0'); sz++; } return ret; }
+void _StrRev(char *_InStr, char *_OutStr) { size_t len, i; if (!_InStr || !_OutStr) return; len = hps_cstr_length(_InStr); for (i = 0u; i < len; i++) _OutStr[i] = _InStr[len - i - 1u]; _OutStr[len] = '\0'; }
+void strTrimSpace(char* io_lpszText) { (void)strTrimLeft(io_lpszText, (unsigned char)' '); strTrimRight(io_lpszText, (unsigned char)' '); }
+static bool legacy_is_delim(char ch, const char *delims) { size_t i = 0u; if (!delims) return false; while (delims[i] != '\0') { if (delims[i] == ch) return true; i++; } return false; }
 int utility_parseStringByCharacter(char* string, char* splitString, char* output[]) {
-	char* token = strtok(string, splitString);
-	int numberOfTokens = 0;
-	// loop through the string to extract all other tokens
-	while (token != NULL) {
-		//printf("%s\n", token); //printing each token
-		output[numberOfTokens] = token;
-		token = strtok(NULL, splitString);
-		numberOfTokens++;
-	}
-	return numberOfTokens;
+    int count = 0; char *p = string; if (!string || !splitString || !output) return 0;
+    while (*p != '\0') {
+        while (*p != '\0' && legacy_is_delim(*p, splitString)) *p++ = '\0';
+        if (*p == '\0') break;
+        output[count++] = p;
+        while (*p != '\0' && !legacy_is_delim(*p, splitString)) p++;
+    }
+    return count;
 }

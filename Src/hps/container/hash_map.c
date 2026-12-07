@@ -28,8 +28,6 @@ static void *hm_malloc(size_t sz)             { return hps_slab_pool_malloc(hm_s
 static void *hm_calloc(size_t n, size_t sz)   { return hps_slab_pool_calloc(hm_slab_get(), n, sz); }
 static void  hm_free(void *p)                 { (void)hps_slab_pool_free(hm_slab_get(), p); }
 
-#include <string.h>
-
 #define HPS_HASH_MAP_INITIAL_BUCKETS 64U
 
 typedef struct hps_hash_map_node_s {
@@ -63,7 +61,7 @@ static int keys_equal(const hps_hash_map_node_t *node,
                       uint64_t hash, const hps_bytes_t *key) {
     return node->hash == hash
     && (node->key_size == key->len)
-    && (memcmp(node->payload, key->data, key->len) == 0);
+    && (hps_memcmp(node->payload, key->data, key->len) == 0);
 }
 
 static hps_hash_map_node_t *node_new(
@@ -83,9 +81,9 @@ static hps_hash_map_node_t *node_new(
     node->hash = hash;
     node->key_size = pair->key.len;
     node->value_size = pair->value.len;
-    memcpy(node->payload, pair->key.data, pair->key.len);
+    hps_memcpy(node->payload, pair->key.data, pair->key.len);
     if (pair->value.len)
-        memcpy(node->payload + pair->key.len,
+        hps_memcpy(node->payload + pair->key.len,
                pair->value.data,
                pair->value.len);
     return node;
@@ -248,7 +246,7 @@ hps_hash_map_result_t hps_hash_map_get_copy(
         if ((!output && node->value_size) || capacity < node->value_size)
             return HPS_HASH_MAP_RESULT_BUFFER_TOO_SMALL;
         if (node->value_size)
-            memcpy(output, node->payload + node->key_size, node->value_size);
+            hps_memcpy(output, node->payload + node->key_size, node->value_size);
         return HPS_HASH_MAP_RESULT_OK;
     }
     return HPS_HASH_MAP_RESULT_NOT_FOUND;

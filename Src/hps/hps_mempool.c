@@ -1,6 +1,4 @@
 #include "hps/hps_mempool.h"
-#include <string.h>
-
 hps_status hps_allocator_init(hps_allocator_t *out, const hps_allocator_ops_t *ops, void *ctx) {
     if (!out || !ops) {
         return HPS_ERR_NULL_ARG;
@@ -47,7 +45,7 @@ void *hps_allocator_calloc(const hps_allocator_t *alloc, size_t count, size_t el
     total = count * elem_size;
     p = alloc->ops->malloc(alloc->ctx, total);
     if (p && total > 0u) {
-        memset(p, 0, total);
+        hps_memset(p, 0, total);
     }
     return p;
 }
@@ -93,8 +91,8 @@ static bool mempool_leave(hps_mempool *pool) {
 
 static void mempool_reset_unlocked(hps_mempool *pool) {
     size_t i;
-    memset(pool->storage, 0, pool->capacity * pool->block_size);
-    memset(pool->in_use,  0, pool->capacity);
+    hps_memset(pool->storage, 0, pool->capacity * pool->block_size);
+    hps_memset(pool->in_use,  0, pool->capacity);
     for (i = 0u; i < pool->capacity; ++i) {
         pool->free_stack[i] = (unsigned short)(pool->capacity - 1u - i);
     }
@@ -167,7 +165,7 @@ void *hps_mempool_alloc(hps_mempool *pool) {
                 pool->peak_used = pool->used;
             }
             blk = pool->storage + ((size_t)idx * pool->block_size);
-            memset(blk, 0, pool->block_size);
+            hps_memset(blk, 0, pool->block_size);
         }
     }
     if (!mempool_leave(pool)) {
@@ -257,7 +255,7 @@ hps_status hps_mempool_free(hps_mempool *pool, void *ptr) {
     if (pool->in_use[idx] == 0u) {
         st = HPS_ERR_CORRUPT_STATE;
     } else {
-        memset(ptr, 0, pool->block_size);
+        hps_memset(ptr, 0, pool->block_size);
         pool->in_use[idx] = 0u;
         pool->free_stack[pool->free_top++] = (unsigned short)idx;
         if (pool->used > 0u) {
@@ -400,7 +398,7 @@ void *hps_slab_pool_realloc(hps_slab_pool_t *slab, void *ptr, size_t new_size) {
     if (!next) {
         return NULL;
     }
-    memcpy(next, ptr, owner->block_size);
+    hps_memcpy(next, ptr, owner->block_size);
     (void)hps_mempool_free(owner, ptr);
     return next;
 }

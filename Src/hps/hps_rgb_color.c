@@ -2,11 +2,6 @@
 //=================================================================================================================================
 unsigned int rgbColor_getRGB(unsigned char redValue, unsigned char greenValue, unsigned char blueValue) {
 	unsigned int rgb = 0x00000000;
-	//printf("rgb: %X\n", redValue << 0);
-	//printf("rgb: %X\n", ((redValue << 0) << 8));
-	//printf("rgb: %X\n", ((redValue << 0) << 8) | greenValue);
-	//printf("rgb: %X\n", (((redValue << 0) << 8) | greenValue) << 8);
-	//printf("rgb: %X\n", ((((redValue << 0) << 8) | greenValue) << 8) | blueValue);
 
 	rgb = (((((redValue << 0) << 8) | greenValue) << 8) | blueValue);
 	return rgb;

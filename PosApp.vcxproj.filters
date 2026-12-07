@@ -192,7 +192,7 @@
     <ClCompile Include="Src\hps\hps_bcd.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_bitmap.c">
+    <ClCompile Include="Src\pal\pal_bitmap.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\hps_containers.c">
@@ -473,7 +473,7 @@
     <ClInclude Include="Inc\hps\hps_bcd.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_bitmap.h">
+    <ClInclude Include="Inc\pal\pal_bitmap.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\hps_color.h">

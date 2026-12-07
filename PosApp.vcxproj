@@ -77,7 +77,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hal\device\hal_lcd.c" />
     <ClCompile Include="Src\hal\device\hal_timer.c" />
     <ClCompile Include="Src\hps\hps_bcd.c" />
-    <ClCompile Include="Src\hps\hps_bitmap.c" />
+    <ClCompile Include="Src\pal\pal_bitmap.c" />
     <ClCompile Include="Src\hps\hps_containers.c" />
     <ClCompile Include="Src\hps\hps_datetime.c" />
     <ClCompile Include="Src\hps\hps_log.c" />
@@ -172,7 +172,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hal\device\hal_lcd.h" />
     <ClInclude Include="Inc\hal\device\hal_timer.h" />
     <ClInclude Include="Inc\hps\hps_bcd.h" />
-    <ClInclude Include="Inc\hps\hps_bitmap.h" />
+    <ClInclude Include="Inc\pal\pal_bitmap.h" />
     <ClInclude Include="Inc\hps\hps_color.h" />
     <ClInclude Include="Inc\hps\hps_common.h" />
     <ClInclude Include="Inc\hps\hps_containers.h" />

@@ -7,7 +7,7 @@
  * Properties: Zero heap allocation, zero VLA, zero SDK/libc header coupling.
  */
 
-#include <stddef.h>
+#include "hps/base/hps_stddef.h"
 
 /* ==========================================================================
  * 1. Portable Boolean (C89..C23 & C++98..C++23)
@@ -345,5 +345,63 @@ void hps_secure_zero(void *ptr, size_t len);
 #ifdef __cplusplus
 }
 #endif
+
+
+/* ==========================================================================
+ * 5. Freestanding Memory Operations (Zero string.h / libc dependency)
+ * ========================================================================== */
+#if defined(__GNUC__) || defined(__clang__)
+#  define HPS_MEM_INLINE static __inline__ __attribute__((unused))
+#elif defined(_MSC_VER)
+#  define HPS_MEM_INLINE static __inline
+#elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+#  define HPS_MEM_INLINE static inline
+#else
+#  define HPS_MEM_INLINE static
+#endif
+
+HPS_MEM_INLINE void *hps_memset(void *dst, int c, size_t n) {
+    unsigned char *d = (unsigned char *)dst;
+    unsigned char val = (unsigned char)c;
+    size_t i;
+    if (!d) return dst;
+    for (i = 0u; i < n; ++i) d[i] = val;
+    return dst;
+}
+
+HPS_MEM_INLINE void *hps_memcpy(void *dst, const void *src, size_t n) {
+    unsigned char *d = (unsigned char *)dst;
+    const unsigned char *s = (const unsigned char *)src;
+    size_t i;
+    if (!d || !s || d == s) return dst;
+    for (i = 0u; i < n; ++i) d[i] = s[i];
+    return dst;
+}
+
+HPS_MEM_INLINE void *hps_memmove(void *dst, const void *src, size_t n) {
+    unsigned char *d = (unsigned char *)dst;
+    const unsigned char *s = (const unsigned char *)src;
+    size_t i;
+    if (!d || !s || d == s || n == 0u) return dst;
+    if (d < s) {
+        for (i = 0u; i < n; ++i) d[i] = s[i];
+    } else {
+        for (i = n; i > 0u; --i) d[i - 1u] = s[i - 1u];
+    }
+    return dst;
+}
+
+HPS_MEM_INLINE int hps_memcmp(const void *lhs, const void *rhs, size_t n) {
+    const unsigned char *a = (const unsigned char *)lhs;
+    const unsigned char *b = (const unsigned char *)rhs;
+    size_t i;
+    if (a == b || n == 0u) return 0;
+    if (!a) return -1;
+    if (!b) return 1;
+    for (i = 0u; i < n; ++i) {
+        if (a[i] != b[i]) return (int)a[i] - (int)b[i];
+    }
+    return 0;
+}
 
 #endif /* HPS_COMMON_H */

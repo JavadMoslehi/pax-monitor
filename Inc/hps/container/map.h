@@ -4,8 +4,7 @@
 
 #include "hps/container/traits.h"
 #include <stddef.h>
-#include <string.h>
-
+#include "hps/hps_common.h"
 /* Flat associative map generators: FIXED owns arrays; MAP borrows buffers.
  * This is NOT an ordered std::map: lookup is O(n) with linear search.
  * The caller supplies a typed key-equality function: object-representation
@@ -101,9 +100,9 @@ typedef enum hps_flat_map_result_e {
     }                                                                              \
     HPS_CONTAINER_INLINE int name_##_erase_index(name_##_t *m_, size_t i_) {         \
         if (!m_ || !(valid_expr_) || i_ >= m_->len) return 0;                     \
-        memmove(&m_->keys[i_], &m_->keys[i_ + 1],                            \
+        hps_memmove(&m_->keys[i_], &m_->keys[i_ + 1],                            \
             (m_->len - i_ - 1) * sizeof(key_type_));                               \
-        memmove(&m_->values[i_], &m_->values[i_ + 1],                        \
+        hps_memmove(&m_->values[i_], &m_->values[i_ + 1],                        \
             (m_->len - i_ - 1) * sizeof(val_type_));                               \
         --m_->len;                                                                 \
         return 1;                                                                  \

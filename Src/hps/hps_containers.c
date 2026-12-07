@@ -1,6 +1,4 @@
 #include "hps/hps_containers.h"
-#include <string.h>
-
 /* ==================== Common ==================== */
 
 void hps_secure_zero(void *ptr, size_t len) {
@@ -47,7 +45,7 @@ static size_t hps_bounded_strlen(const char *s, size_t max_len) {
 
 void hps_str_rt_init(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len, size_t cap) {
     if (!buf || !len) return;
-    memset(buf, 0, cap + 1u);
+    hps_memset(buf, 0, cap + 1u);
     *len = 0u;
 }
 
@@ -88,11 +86,11 @@ hps_status hps_str_rt_assign_n(char *buf, size_t *len, size_t cap,
     const hps_status st = hps_str_rt_validate_range(src, src_len, cap, policy);
     if (st != HPS_OK) return st;
     if (src_len > 0u) {
-        memmove(buf, src, src_len);
+        hps_memmove(buf, src, src_len);
     }
     buf[src_len] = '\0';
     if (src_len < cap) {
-        memset(buf + src_len + 1u, 0, cap - src_len);
+        hps_memset(buf + src_len + 1u, 0, cap - src_len);
     }
     *len = src_len;
     return HPS_OK;
@@ -122,7 +120,7 @@ hps_status hps_str_rt_append_n(char *buf, size_t *len, size_t cap,
     const hps_status st = hps_str_rt_validate_range(src, src_len, cap - *len, policy);
     if (st != HPS_OK) return st;
     if (src_len > 0u) {
-        memmove(buf + *len, src, src_len);
+        hps_memmove(buf + *len, src, src_len);
         *len += src_len;
         buf[*len] = '\0';
     }
@@ -165,8 +163,8 @@ hps_status hps_str_rt_pad_left(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len,
     if (target_len <= *len) return HPS_OK;
     if (pad_ch == '\0' || (policy && !policy(pad_ch))) return HPS_ERR_POLICY_VIOLATION;
     const size_t pad = target_len - *len;
-    memmove(buf + pad, buf, *len);
-    memset(buf, (unsigned char)pad_ch, pad);
+    hps_memmove(buf + pad, buf, *len);
+    hps_memset(buf, (unsigned char)pad_ch, pad);
     *len = target_len;
     buf[*len] = '\0';
     return HPS_OK;
@@ -179,7 +177,7 @@ hps_status hps_str_rt_pad_right(char *HPS_RESTRICT buf, size_t *HPS_RESTRICT len
     if (target_len > cap) return HPS_ERR_OVERFLOW;
     if (target_len <= *len) return HPS_OK;
     if (pad_ch == '\0' || (policy && !policy(pad_ch))) return HPS_ERR_POLICY_VIOLATION;
-    memset(buf + *len, (unsigned char)pad_ch, target_len - *len);
+    hps_memset(buf + *len, (unsigned char)pad_ch, target_len - *len);
     *len = target_len;
     buf[*len] = '\0';
     return HPS_OK;
@@ -189,7 +187,7 @@ bool hps_str_rt_equals_cstr(const char *buf, size_t len, const char *other) {
     if (!buf || !other) return false;
     const size_t olen = hps_bounded_strlen(other, len + 1u);
     if (olen != len) return false;
-    return (len == 0u) ? true : (memcmp(buf, other, len) == 0);
+    return (len == 0u) ? true : (hps_memcmp(buf, other, len) == 0);
 }
 
 size_t hps_str_rt_find_char(const char *buf, size_t len, char needle, size_t start_pos) {
@@ -203,7 +201,7 @@ size_t hps_str_rt_find_char(const char *buf, size_t len, char needle, size_t sta
 /* ==================== Fixed String (Storage) ==================== */
 
 void hps_str_st_init(char *buf, size_t cap) {
-    if (buf) memset(buf, 0, cap + 1u);
+    if (buf) hps_memset(buf, 0, cap + 1u);
 }
 
 void hps_str_st_wipe(char *buf, size_t cap) {
@@ -221,7 +219,7 @@ hps_status hps_str_st_normalize(char *buf, size_t cap, hps_char_policy_fn policy
     const hps_status st = hps_str_rt_validate_range(buf, len, cap, policy);
     if (st != HPS_OK) return st;
     if (len < cap) {
-        memset(buf + len + 1u, 0, cap - len);
+        hps_memset(buf + len + 1u, 0, cap - len);
     }
     return HPS_OK;
 }
@@ -240,7 +238,7 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
 
 void hps_vec_rt_init(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t cap, size_t elem_sz) {
     if (!data || !len) return;
-    memset(data, 0, cap * elem_sz);
+    hps_memset(data, 0, cap * elem_sz);
     *len = 0u;
 }
 
@@ -269,10 +267,10 @@ hps_status hps_vec_rt_assign(void *data, size_t *len, size_t cap, size_t elem_sz
     const hps_status st = hps_vec_rt_validate(src, count, elem_sz, policy);
     if (st != HPS_OK) return st;
     if (count > 0u) {
-        memmove(data, src, count * elem_sz);
+        hps_memmove(data, src, count * elem_sz);
     }
     if (count < cap) {
-        memset((unsigned char *)data + (count * elem_sz), 0, (cap - count) * elem_sz);
+        hps_memset((unsigned char *)data + (count * elem_sz), 0, (cap - count) * elem_sz);
     }
     *len = count;
     return HPS_OK;
@@ -286,7 +284,7 @@ hps_status hps_vec_rt_append(void *data, size_t *len, size_t cap, size_t elem_sz
     const hps_status st = hps_vec_rt_validate(src, count, elem_sz, policy);
     if (st != HPS_OK) return st;
     if (count > 0u) {
-        memmove((unsigned char *)data + (*len * elem_sz), src, count * elem_sz);
+        hps_memmove((unsigned char *)data + (*len * elem_sz), src, count * elem_sz);
         *len += count;
     }
     return HPS_OK;
@@ -298,7 +296,7 @@ hps_status hps_vec_rt_push(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, si
     if (*len > cap) return HPS_ERR_CORRUPT_STATE;
     if (*len == cap) return HPS_ERR_OVERFLOW;
     if (policy && !policy(elem)) return HPS_ERR_POLICY_VIOLATION;
-    memcpy((unsigned char *)data + (*len * elem_sz), elem, elem_sz);
+    hps_memcpy((unsigned char *)data + (*len * elem_sz), elem, elem_sz);
     *len += 1u;
     return HPS_OK;
 }
@@ -308,16 +306,16 @@ hps_status hps_vec_rt_pop(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, siz
     if (*len == 0u) return HPS_ERR_UNDERFLOW;
     *len -= 1u;
     if (out_elem) {
-        memcpy(out_elem, (unsigned char *)data + (*len * elem_sz), elem_sz);
+        hps_memcpy(out_elem, (unsigned char *)data + (*len * elem_sz), elem_sz);
     }
-    memset((unsigned char *)data + (*len * elem_sz), 0, elem_sz);
+    hps_memset((unsigned char *)data + (*len * elem_sz), 0, elem_sz);
     return HPS_OK;
 }
 
 hps_status hps_vec_rt_get_at(const void *HPS_RESTRICT data, size_t len, size_t elem_sz, size_t index, void *HPS_RESTRICT out_elem) {
     if (!data || !out_elem) return HPS_ERR_NULL_ARG;
     if (index >= len) return HPS_ERR_OUT_OF_RANGE;
-    memcpy(out_elem, (const unsigned char *)data + (index * elem_sz), elem_sz);
+    hps_memcpy(out_elem, (const unsigned char *)data + (index * elem_sz), elem_sz);
     return HPS_OK;
 }
 
@@ -326,7 +324,7 @@ hps_status hps_vec_rt_set_at(void *HPS_RESTRICT data, size_t len, size_t elem_sz
     if (!data || !elem) return HPS_ERR_NULL_ARG;
     if (index >= len) return HPS_ERR_OUT_OF_RANGE;
     if (policy && !policy(elem)) return HPS_ERR_POLICY_VIOLATION;
-    memcpy((unsigned char *)data + (index * elem_sz), elem, elem_sz);
+    hps_memcpy((unsigned char *)data + (index * elem_sz), elem, elem_sz);
     return HPS_OK;
 }
 
@@ -335,16 +333,16 @@ hps_status hps_vec_rt_erase_at(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len
     if (index >= *len) return HPS_ERR_OUT_OF_RANGE;
     unsigned char *bytes = (unsigned char *)data;
     if (index + 1u < *len) {
-        memmove(bytes + (index * elem_sz),
+        hps_memmove(bytes + (index * elem_sz),
                 bytes + ((index + 1u) * elem_sz),
                 (*len - index - 1u) * elem_sz);
     }
     *len -= 1u;
-    memset(bytes + (*len * elem_sz), 0, elem_sz);
+    hps_memset(bytes + (*len * elem_sz), 0, elem_sz);
     return HPS_OK;
 }
 
 bool hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t len_b, size_t elem_sz) {
     if (!a || !b || len_a != len_b) return false;
-    return (len_a == 0u) ? true : (memcmp(a, b, len_a * elem_sz) == 0);
+    return (len_a == 0u) ? true : (hps_memcmp(a, b, len_a * elem_sz) == 0);
 }

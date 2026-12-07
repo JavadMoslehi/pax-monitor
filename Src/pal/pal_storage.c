@@ -16,7 +16,7 @@
 #include "hal/card/hal_picc_reader.h"
 #include "config/shift.h"
 #include "pal/sdk/FileManagement.h"
-#include "hps/hps_bitmap.h"
+#include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
