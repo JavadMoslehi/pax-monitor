@@ -76,6 +76,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hal\device\hal_keyboard.c" />
     <ClCompile Include="Src\hal\device\hal_lcd.c" />
     <ClCompile Include="Src\hal\device\hal_timer.c" />
+    <ClCompile Include="Src\hps\hps_mem.c" />
     <ClCompile Include="Src\hps\hps_bcd.c" />
     <ClCompile Include="Src\pal\pal_bitmap.c" />
     <ClCompile Include="Src\hps\hps_containers.c" />

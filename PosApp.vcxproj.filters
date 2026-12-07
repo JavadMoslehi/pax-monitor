@@ -189,6 +189,9 @@
     <ClCompile Include="Src\hal\device\hal_timer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\hps_mem.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\hps_bcd.c">
       <Filter>Source Files</Filter>
     </ClCompile>

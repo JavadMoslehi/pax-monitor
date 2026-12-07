@@ -348,60 +348,15 @@ void hps_secure_zero(void *ptr, size_t len);
 
 
 /* ==========================================================================
- * 5. Freestanding Memory Operations (Zero string.h / libc dependency)
+ * 5. Freestanding Memory Operations (Single binary footprint in hps_mem.c)
  * ========================================================================== */
-#if defined(__GNUC__) || defined(__clang__)
-#  define HPS_MEM_INLINE static __inline__ __attribute__((unused))
-#elif defined(_MSC_VER)
-#  define HPS_MEM_INLINE static __inline
-#elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-#  define HPS_MEM_INLINE static inline
-#else
-#  define HPS_MEM_INLINE static
-#endif
+void *hps_memset(void *dst, int c, size_t n);
+void *hps_memcpy(void *dst, const void *src, size_t n);
+void *hps_memmove(void *dst, const void *src, size_t n);
+int   hps_memcmp(const void *lhs, const void *rhs, size_t n);
 
-HPS_MEM_INLINE void *hps_memset(void *dst, int c, size_t n) {
-    unsigned char *d = (unsigned char *)dst;
-    unsigned char val = (unsigned char)c;
-    size_t i;
-    if (!d) return dst;
-    for (i = 0u; i < n; ++i) d[i] = val;
-    return dst;
-}
-
-HPS_MEM_INLINE void *hps_memcpy(void *dst, const void *src, size_t n) {
-    unsigned char *d = (unsigned char *)dst;
-    const unsigned char *s = (const unsigned char *)src;
-    size_t i;
-    if (!d || !s || d == s) return dst;
-    for (i = 0u; i < n; ++i) d[i] = s[i];
-    return dst;
-}
-
-HPS_MEM_INLINE void *hps_memmove(void *dst, const void *src, size_t n) {
-    unsigned char *d = (unsigned char *)dst;
-    const unsigned char *s = (const unsigned char *)src;
-    size_t i;
-    if (!d || !s || d == s || n == 0u) return dst;
-    if (d < s) {
-        for (i = 0u; i < n; ++i) d[i] = s[i];
-    } else {
-        for (i = n; i > 0u; --i) d[i - 1u] = s[i - 1u];
-    }
-    return dst;
-}
-
-HPS_MEM_INLINE int hps_memcmp(const void *lhs, const void *rhs, size_t n) {
-    const unsigned char *a = (const unsigned char *)lhs;
-    const unsigned char *b = (const unsigned char *)rhs;
-    size_t i;
-    if (a == b || n == 0u) return 0;
-    if (!a) return -1;
-    if (!b) return 1;
-    for (i = 0u; i < n; ++i) {
-        if (a[i] != b[i]) return (int)a[i] - (int)b[i];
-    }
-    return 0;
-}
-
+#define hps_zero_obj(dst_)        hps_memset(&(dst_), 0, sizeof(dst_))
+#define hps_copy_obj(dst_, src_)  hps_memcpy(&(dst_), &(src_), sizeof(dst_))
+#define hps_move_obj(dst_, src_)  hps_memmove(&(dst_), &(src_), sizeof(dst_))
+#define hps_cmp_obj(lhs_, rhs_)   hps_memcmp(&(lhs_), &(rhs_), sizeof(lhs_))
 #endif /* HPS_COMMON_H */

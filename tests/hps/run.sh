@@ -14,6 +14,7 @@ esac
 
 "$CC" -std=c99 -pedantic -Wall -Wextra -Werror -O2 \
   -IInc \
+  Src/hps/hps_mem.c \
   Src/hps/hps_sync.c \
   Src/hps/hps_mempool.c \
   Src/hps/hps_monotonic.c \
