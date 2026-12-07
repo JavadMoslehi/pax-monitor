@@ -118,4 +118,12 @@ typedef struct {
     char          pos_id[12 + 1];
 } Transaction;
 
+
+#define WATER_BILLS_ID   '1'
+#define ELECT_BILLS_ID   '2'
+#define GAS_BILLS_ID     '3'
+#define PHONE_BILLS_ID   '4'
+#define MOBILE_BILLS_ID  '5'
+#define SHAHR_BILLS_ID   '6'
+
 #endif /* _TRANSACTION_TYPES_H */

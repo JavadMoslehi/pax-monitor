@@ -467,6 +467,8 @@ bool pv_get_dynamic_password_from_user(char* sz_pin, int n_field, int n_line1, i
 	char key_pressed_by_user = -1;
 	int n_l = 0;
 	int f_ret = 0;
+	const char* szField = "رمز پویا";
+	const char* szLine1 = "لطفا رمز پویا را وارد کنید";
 
 
 	timer_set_timer_number(&tos, 0);
@@ -1104,6 +1106,7 @@ bool ui_get_volum(char* pVolum, int in_type) {
 	char sz_volum[13] = { 0 };
 	int n_l = 0;
 	int n_title = 0;
+	const char* szTitle = NULL;
 
 	keyboard_clear_buffer();
 	screen_clear();
@@ -1987,13 +1990,14 @@ void ui_show_doing_transaction(void) {
 bool ui_show_transaction_error2(Transaction* trans, int b_print) {
 	int n_error = trans->actionCode;
 	int n_message;
+	const char* szMessage = NULL;
 	switch (trans->c_iso_msg_type)	{
 	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
+	case isoSalewID:
+	case isoBillPaymentInq:
+	case isoBillPayment:
+	case isoNormalCharge:
+	case isoDirectCharge:
 		szMessage = msg_get_error_message2(n_error);
 		if (n_message == TR("تراکنش اصلاحیه", "Tran Error Unknown Error")) {
 			szMessage = msg_get_error_message2(n_error);
@@ -2040,13 +2044,14 @@ bool ui_show_transaction_error2(Transaction* trans, int b_print) {
 bool ui_show_transaction_error_with_timeout(Transaction* thisTransaction, bool print_status, uint16_t timeout) {
 	int n_error = thisTransaction->actionCode;
 	int n_message;
+	const char* szMessage = NULL;
 	switch (thisTransaction->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
+	case isoSalewID:
+	case isoBillPaymentInq:
+	case isoBillPayment:
+	case isoNormalCharge:
+	case isoDirectCharge:
 		szMessage = msg_get_error_message2(n_error);
 		if (n_message == TR("تراکنش اصلاحیه", "Tran Error Unknown Error")) {
 			szMessage = msg_get_error_message2(n_error);
@@ -2088,7 +2093,8 @@ bool ui_show_transaction_error_with_timeout(Transaction* thisTransaction, bool p
 void ui_show_transaction_error(int n_error) {
 	int n_message1 = -1;
 	char buffer[64];
-	n_message1 = msg_get_error_message2(n_error);
+	const char* szMessage1 = msg_get_error_message2(n_error);
+	n_message1 = (szMessage1 != NULL) ? 0 : -1;
 	screen_clear();
 	if (szMessage1 != NULL) {
 		sprintf(buffer, "%s\n%d", TR_CP1256(szMessage1, szMessage1), n_error);
@@ -4698,33 +4704,30 @@ void ui_show_transaction_un_successfull() {
 bool ui_show_balance(const Transaction* transaction) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 1");
 	bool result = false;
+	if (!transaction) return false;
 	switch (transaction->c_iso_msg_type) {
 	case isoBalanceInquiry:
 	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
+	case isoSalewID:
+	case isoBillPaymentInq:
+	case isoNormalCharge:
 	{
 		LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 2");
 		char buffer[64] = { 0 };
 		char buff2[64] = { 0 };
-		//-----------------------------------------------------------------------------------------------------------------------------
 		screen_clear();
-		//----------------------------------------------title----------------------------------------------------------------------
-		if (transaction->c_iso_msg_type == isoSale) {
+		if (transaction->c_iso_msg_type == isoNormalCharge) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 3");
 			show_message_box(TR("سوخت", "Show Balance Volum"), NULL, NULL, UNKHOWN, NULL);
 		}
-		else if (transaction->c_iso_msg_type == isoSale) {
+		else if (transaction->c_iso_msg_type == isoBillPaymentInq) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 4");
-			//showMessageBox(TR("استعلام خرید", "Customer Oil Estelam"), NULL, NULL, UNKHOWN, NULL);
 			show_message_box(TR("حذف تراکنش ها می باشد", "Customer Estelam"), NULL, NULL, UNKHOWN, NULL);
 		}
 		else {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 5");
 			show_message_box(TR("ش.خرید", "Show Balance Rial"), NULL, NULL, UNKHOWN, NULL);
 		}
-		//-----------------------------------------------------------------------------------------------------------------------------
 		switch (screen_is_color()) {
 		case true:
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 6");
@@ -4736,14 +4739,14 @@ bool ui_show_balance(const Transaction* transaction) {
 			screen_show_string_on_center(0, TR_CP1256("ورود رمز:", "Notice"));
 			dmg_show_image(Question_Image, 0, 0, 0, 0);
 			screen_arabic_font_set_reverse_mode(0, 0);
-			if (transaction->c_iso_msg_type == isoSale) {
+			if (transaction->c_iso_msg_type == isoNormalCharge) {
 				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 8");
 				screen_show_string_on_center(1, TR_CP1256("سوخت", "Show Balance Volum"));
 			}
-			else if (transaction->c_iso_msg_type == isoSale) {
+			else if (transaction->c_iso_msg_type == isoBillPaymentInq) {
 				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 9");
-				char sz_text[32] = { 0 }; strcpy(sz_text, TR_CP1256("خرید موفق", "Purchase Successful"));
-				/* already CP1256 */
+				char sz_text[32] = { 0 };
+				strcpy(sz_text, TR_CP1256("خرید موفق", "Purchase Successful"));
 				screen_show_string_on_center(1, sz_text);
 			}
 			else {
@@ -4752,76 +4755,50 @@ bool ui_show_balance(const Transaction* transaction) {
 			}
 			break;
 		}
-		//-----------------------------------------------------------------------------------------------------------------------------
 		const char* p = transaction->balance;
 		while (*p == '0') {
 			p++;
 		}
 		strcpy(buffer, *p ? p : "0");
-
 		if (transaction->c_iso_msg_type == isoBalanceInquiry || transaction->c_iso_msg_type == isoSale) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 11");
 			common_thousands_group(buffer, buff2);
 		}
-		else if (transaction->c_iso_msg_type == isoSale) {
+		else {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 12");
 			strcpy(buff2, buffer);
 		}
-
-
-		if (transaction->c_iso_msg_type == isoSale) {
+		if (transaction->c_iso_msg_type == isoNormalCharge) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 13");
-			const char* oilType = NULL;
+			const char* oilType = TR("سوخت", "Fuel");
 			char sz_text[128] = { 0 };
 			char sz_temp[20] = { 0 };
-
-					LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 14");
-					strcat(sz_text, "\x20");
-					strcat(sz_text, TR_CP1256("کیلوگرمی", "Silandr"));
-					strcat(sz_text, "\x20\x20");
-					strcat(sz_text, sz_temp);
-					strcat(sz_text, "\x20");
-					strcat(sz_text, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
-				}
-					LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 15");
-					strcat(sz_text, "\x20");
-					strcat(sz_text, TR_CP1256("لیست سیلندر", "Kilogram"));
-				}
-			}
-			else {//Oil
-				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 16");
-				strcat(sz_text, "\x20");
-				strcat(sz_text, TR_CP1256("مرجع خرید سوخت", "Liter"));
-			}
+			strcpy(sz_temp, buffer);
+			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 14");
+			strcat(sz_text, "\x20");
+			strcat(sz_text, TR_CP1256("کیلوگرمی", "Silandr"));
+			strcat(sz_text, "\x20\x20");
+			strcat(sz_text, sz_temp);
+			strcat(sz_text, "\x20");
+			strcat(sz_text, TR_CP1256("کیلوگرم", "Gas Kilogrami"));
 			strcat(sz_text, "\x20\x20");
 			strcat(sz_text, fontManagement_utf8ToPaxPSRing(oilType));
-
-				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 17");
-				screen_show_string_on_center(1, sz_text); //not suitable for  DEVICE_MODEL_S90_MONO DEVICE_MODEL_S80_MONO and DEVICE_MODEL_OTHERS
-			}
-			else {
-				LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 18");
-				screen_show_string_on_center(2, sz_text);
-			}
+			screen_show_string_on_center(2, sz_text);
 		}
 		else {
 			LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 19");
 			screen_show_string_on_center(2, buff2);
 		}
-		//-------------------------------------------------------------------------------------------------------------------------
 		screen_show_string_on_center(3, TR_CP1256("موجودی (ریال):", "Show Want To Print"));
-		//-------------------------------------------------------------------------------------------------------------------------
 		result = ui_get_confirm_from_user(30 SECONDS);
 	}
 	break;
 	default:
 		break;
 	}
-	//this function must be return true based on management politics, that is why result has no usage	
 	LOG_DBG(LOG_MOD_CUSTOMER, "ui_ShowBalance() 20, result: %hhd", result);
-	return result;// (result = true);
+	return result;
 }
-
 
 #include "pal/sdk/arabic_farsi_api.h"
 void ui_show_about() {
@@ -5126,11 +5103,11 @@ bool ui_display_string(const char* ids_string) {
 bool ui_show_dialog_internal(int n_dlg_type, const char* szLine0, const char* szLine1, const char* szLine2, const char* szLine3, const char* szLine4) {
 	keyboard_clear_buffer();
 	screen_clear();
-	if (szLine0 && szLine0[0] != '') screen_show_string_on_center(0, TR_CP1256(szLine0, szLine0));
-	if (szLine1 && szLine1[0] != '') screen_show_string_on_center(1, TR_CP1256(szLine1, szLine1));
-	if (szLine2 && szLine2[0] != '') screen_show_string_on_center(2, TR_CP1256(szLine2, szLine2));
-	if (szLine3 && szLine3[0] != '') screen_show_string_on_center(3, TR_CP1256(szLine3, szLine3));
-	if (szLine4 && szLine4[0] != '') screen_show_string_on_center(4, TR_CP1256(szLine4, szLine4));
+	if (szLine0 && szLine0[0] != '\0') screen_show_string_on_center(0, TR_CP1256(szLine0, szLine0));
+	if (szLine1 && szLine1[0] != '\0') screen_show_string_on_center(1, TR_CP1256(szLine1, szLine1));
+	if (szLine2 && szLine2[0] != '\0') screen_show_string_on_center(2, TR_CP1256(szLine2, szLine2));
+	if (szLine3 && szLine3[0] != '\0') screen_show_string_on_center(3, TR_CP1256(szLine3, szLine3));
+	if (szLine4 && szLine4[0] != '\0') screen_show_string_on_center(4, TR_CP1256(szLine4, szLine4));
 	//===============================================================================================
 	switch (n_dlg_type) {
 	case DIALOG_SHOW_NO_SLEEP:
