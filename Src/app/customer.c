@@ -319,7 +319,7 @@ void customer_initialize_transaction(Transaction* transaction, char c_iso_msg_ty
 
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
+	case isoBillPaymentInq:
 	case isoSalewID:
 		break;
 	default:
@@ -1772,12 +1772,12 @@ bool customer_check_transaction_result(Transaction* transaction) {
 	case isoVerify:
 
 	case isoSale:
-	case isoSale:
+	case isoSalewID:
 
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
+	case isoBillPaymentInq:
+	case isoBillPayment:
+	case isoNormalCharge:
+	case isoDirectCharge:
 		//case isoReversalCharge:
 		//case isoVerifyCharge:
 	default:
@@ -1817,12 +1817,12 @@ bool customer_check_transaction_result(Transaction* transaction) {
 	//TODO: this if else expression is that oil transaction has no support for pinpad(either card swipe or get pin 1)
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
+	case isoSalewID:
+	case isoBillPaymentInq:
+	case isoBillPayment:
+	case isoNormalCharge:
+	case isoDirectCharge:
+	case isoVerifyCharge:
 		break;
 		//-------------------------------------------------------------------------------------------------------------------------
 	default:
@@ -1869,8 +1869,8 @@ continue0220Transaction:
 		switch (transaction->c_iso_msg_type) {
 		case isoBalanceInquiry:
 		case isoSale:
-		case isoSale:
-		case isoSale:
+		case isoSalewID:
+		case isoBillPaymentInq:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 			//---------------------------------------------------------------------------------------------------------------------
@@ -2582,8 +2582,8 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 		switch (tran_info.c_iso_msg_type) {
 		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
+		case isoBillPaymentInq:
+		case isoVerifyCharge:
 		{
 			if (_transkind == 'S' || _transkind == 'A') {
 				memset(_sz_temp_title, 0, sizeof(_sz_temp_title));
@@ -2653,8 +2653,8 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 		}
 		break;
 
-		case isoSale:
-		case isoSale:
+		case isoReversalCharge:
+		case isoManagement:
 		{
 			if (_transkind == 'A') {
 				memset(_sz_temp_title, 0, sizeof(_sz_temp_title));
@@ -2861,8 +2861,8 @@ bool _show_transaction_summary_on_up_down_key(int n_number, const char* sz_termi
 		switch (tran_info.c_iso_msg_type) {
 		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
+		case isoBillPaymentInq:
+		case isoVerifyCharge:
 		{
 			_rep_trans_scroll_positions[_rep_trans_scroll_all_count - 1] = 'S';
 			_rep_trans_scroll_sale_count++;
@@ -2888,8 +2888,8 @@ bool _show_transaction_summary_on_up_down_key(int n_number, const char* sz_termi
 			common_add_amounts(tran_info.amount, amttmp, _bill_total);
 		}
 							 break;
-		case isoSale:
-		case isoSale:
+		case isoReversalCharge:
+		case isoManagement:
 		{
 			memset(amttmp, 0, sizeof(amttmp));
 			strcpy(amttmp, _oil_total);

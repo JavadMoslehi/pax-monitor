@@ -93,6 +93,21 @@ int  net_recv_framed(int sock, net_transport_proto proto, unsigned char *buf, in
 int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 
+
+/* Communication error codes */
+#ifndef COMM_ERR_SUCCESSFUL
+#define COMM_ERR_SUCCESSFUL      0
+#define COMM_ERR_NOSERVER        1
+#define COMM_ERR_SENDINGFAILED   2
+#define COMM_ERR_RECEIVEERROR    3
+#define COMM_ERR_RECEIVETIMEOUT  4
+#define COMM_ERR_BADFORMAT       5
+#define COMM_ERR_NOTIMPLEMENTED  6
+#define COMM_ERR_BUSY            7
+#define COMM_ERR_NODIALTONE      8
+#define COMM_ERR_NOSETTING       9
+#endif
+
 extern int _netSock;
 extern int _netConnect2Management;
 extern bool m_auto_change_connection;

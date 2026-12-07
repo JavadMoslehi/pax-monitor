@@ -91,4 +91,21 @@ extern uint32_t g_printer_font_handle;
 #define fontManagement_utf8ToPaxPS(utf8_, out_, cap_) font_utf8_to_pax_ps((utf8_), (out_), (uint32_t)(cap_))
 void fontManagement_arabic_convertStringToPaxPS(char *str, int len, int mode);
 
+
+#ifndef FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT
+#define FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT                FONT_PRINTER_DEFAULT_SIZE
+#endif
+#ifndef FONET_MANAGEMENT_PRINTER_INDEX_OF_32_DOTS_HEIGHT_BOLD
+#define FONET_MANAGEMENT_PRINTER_INDEX_OF_32_DOTS_HEIGHT_BOLD   FONT_SIZE_32_BOLD
+#endif
+#ifndef FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT
+#define FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT        FONT_SIZE_40
+#endif
+#ifndef FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD
+#define FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD   FONT_SIZE_40_BOLD
+#endif
+
+#define printerFontFileHandle g_printer_font_handle
+#define fontManagement_arabic_selectPrinterFont(handle_, idx_) font_select_raw(FONT_TARGET_PRINTER, (uint32_t)(handle_), (uint8_t)(idx_))
+
 #endif /* _FONT_H_ */

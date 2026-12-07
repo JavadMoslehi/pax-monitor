@@ -5,6 +5,14 @@
 #include "app/date_time.h"
 #include "merchant/business_id.h"
 
+
+#ifndef MAX_FILE_COUNT
+#define MAX_FILE_COUNT  2000
+#endif
+#ifndef MAX_SHIFTS
+#define MAX_SHIFTS      999
+#endif
+
 #define SHIFT_BATCH_ERROR_BASE				0
 #define	PE_SHIFT_INVALID_SHIFT_NO			SHIFT_BATCH_ERROR_BASE + 1
 
