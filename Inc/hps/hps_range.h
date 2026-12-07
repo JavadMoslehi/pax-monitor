@@ -36,6 +36,7 @@
     typedef struct hps_range_##name_##_s {                  \
         type_ first;                                         \
         type_ last;                                          \
+        \
     } hps_range_##name_##_t
 
 /* ==================== Declaration generator (for headers) ==================== */
