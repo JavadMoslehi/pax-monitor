@@ -292,54 +292,6 @@ HPS_STATIC_ASSERT(hps_uptr_matches_ptr, sizeof(uintptr_t) == sizeof(void *));
 #define HPS_STR_LIT_CHECK_(cap_, lit_) \
     ((cap_) + 0u * HPS_CT_CHECK_(((cap_) > 0) && ((cap_) <= HPS_STR_MAX_CAP) && ((sizeof(lit_) - 1u) <= (size_t)(cap_))))
 
-typedef enum hps_status_e {
-    HPS_OK = 0,
-    HPS_ERR_NULL_ARG,
-    HPS_ERR_OVERFLOW,         /* input exceeds container capacity */
-    HPS_ERR_UNDERFLOW,        /* pop/front/back on empty container */
-    HPS_ERR_OUT_OF_RANGE,     /* index >= length */
-    HPS_ERR_POLICY_VIOLATION, /* character or element rejected by policy */
-    HPS_ERR_EXACT_LEN,        /* assign_exact length != capacity */
-    HPS_ERR_CORRUPT_STATE,    /* length > capacity or inconsistent invariant */
-    HPS_ERR_INVALID_ARG,      /* invalid non-NULL argument or contract violation */
-    HPS_ERR_INVALID_STATE,    /* operation not permitted in current state */
-    HPS_ERR_UNSUPPORTED,      /* optional operation not provided by backend */
-    HPS_ERR_BUSY,             /* non-blocking lock/resource currently held */
-    HPS_ERR_FAULTED           /* object quarantined after critical unlock failure */
-} hps_status_t;
-typedef hps_status_t hps_status;
-
-
-#define HPS_NPOS ((size_t)-1)
-
-typedef struct hps_str_view_s {
-    const char *data;
-    size_t      length;
-} hps_str_view;
-
-typedef struct hps_bytes_view_s {
-    const uint8_t *data;
-    size_t         length;
-} hps_bytes_view;
-
-HPS_STATIC_INLINE hps_str_view hps_str_view_make(const char *data, size_t length) {
-    hps_str_view v;
-    v.data   = data ? data : "";
-    v.length = data ? length : 0u;
-    return v;
-}
-
-HPS_STATIC_INLINE hps_bytes_view hps_bytes_view_make(const uint8_t *data, size_t length) {
-    hps_bytes_view v;
-    v.data   = data;
-    v.length = data ? length : 0u;
-    return v;
-}
-
-#if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-#  define HPS_STR_VIEW_LIT(lit_) ((hps_str_view){ .data = (lit_), .length = sizeof(lit_) - 1u })
-#endif
-
 void hps_secure_zero(void *ptr, size_t len);
 
 #ifdef __cplusplus
