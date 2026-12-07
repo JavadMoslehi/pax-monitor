@@ -402,3 +402,7 @@ uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap)
 	outUtf8[o] = '\0';
 	return o;
 }
+
+void fontManagement_arabic_convertStringToPaxPS(char *str, int len, int mode) {
+    font_str_to_pax_ps(str, (int32_t)len, mode != 0);
+}

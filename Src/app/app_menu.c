@@ -31,8 +31,8 @@ static Menu* menu_alloc_node(menu_action_fn_t action, menu_guard_fn_t guard) {
 	menu->selected_index = 1;
 	menu->top_index = 1;
 	menu->submenu.length = 0;
-	menu-> = false;
-	menu-> = LANG_FA;
+	menu->i18n.has_text = false;
+	lang_set(LANG_FA);
 	menu->action = action;
 	menu->guard = guard;
 	return menu;
@@ -58,8 +58,8 @@ const char* menu_get_rendered_title(const Menu* menu, char* outBuf, unsigned int
 	if (!menu || !outBuf || outCap == 0u) {
 		return "";
 	}
-	if (menu->) {
-		const char* utf8 = lang_resolve(&menu->i18n_title);
+	if (menu->i18n.has_text) {
+		const char* utf8 = lang_resolve(&menu->i18n.text);
 		fontManagement_utf8ToPaxPS(utf8, outBuf, outCap);
 		return outBuf;
 	}
@@ -309,10 +309,10 @@ void menu_main_menu() {
 Menu* menu_create_i18n(i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard) {
 	Menu* menu = menu_alloc_node(action, guard);
 	if (!menu) return NULL;
-	menu->i18n_title = title;
-	menu-> = true;
-	menu-> = lang_get();
-	fontManagement_utf8ToPaxPS(lang_resolve(&menu->i18n_title), menu->title, sizeof(menu->title));
+	menu->i18n.text = title;
+	menu->i18n.has_text = true;
+	lang_set(lang_get());
+	fontManagement_utf8ToPaxPS(lang_resolve(&menu->i18n.text), menu->title, sizeof(menu->title));
 	return menu;
 }
 Menu* menu_add_sub_i18n(Menu* parent, i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard) {
@@ -321,7 +321,7 @@ Menu* menu_add_sub_i18n(Menu* parent, i18n_text_t title, menu_action_fn_t action
 Menu* menu_create_text(const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard) {
 	Menu* menu = menu_alloc_node(action, guard);
 	if (!menu) return NULL;
-	menu-> = false;
+	menu->i18n.has_text = false;
 	if (utf8Title) {
 		fontManagement_utf8ToPaxPS(utf8Title, menu->title, sizeof(menu->title));
 	}

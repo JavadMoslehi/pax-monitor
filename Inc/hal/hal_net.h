@@ -95,6 +95,8 @@ int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 
 extern int _netSock;
 extern int _netConnect2Management;
+extern bool m_auto_change_connection;
+extern bool m_force_disconnect;
 
 #ifdef __cplusplus
 }

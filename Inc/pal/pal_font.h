@@ -67,4 +67,28 @@ extern uint32_t g_printer_font_handle;
 }
 #endif
 
+
+/* Legacy compatibility aliases used by UI / menu modules */
+#ifndef FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT
+#define FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT      FONT_SIZE_08
+#endif
+#ifndef FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT
+#define FONET_MANAGEMENT_SCREEN_INDEX_OF_12_DOTS_HEIGHT      FONT_SIZE_12
+#endif
+#ifndef FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT
+#define FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT      FONT_SIZE_16
+#endif
+#ifndef FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD
+#define FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD FONT_SIZE_24_BOLD
+#endif
+#ifndef FONET_MANAGEMENT_SCREEN_INDEX_OF_32_DOTS_HEIGHT_BOLD
+#define FONET_MANAGEMENT_SCREEN_INDEX_OF_32_DOTS_HEIGHT_BOLD FONT_SIZE_32_BOLD
+#endif
+
+#define screenFontFileHandle g_display_font_handle
+#define fontManagement_arabic_getDisplay(idx_) ((uint8_t)(idx_))
+#define fontManagement_arabic_selectScreenFont(handle_, idx_) font_select_raw(FONT_TARGET_DISPLAY, (uint32_t)(handle_), (uint8_t)(idx_))
+#define fontManagement_utf8ToPaxPS(utf8_, out_, cap_) font_utf8_to_pax_ps((utf8_), (out_), (uint32_t)(cap_))
+void fontManagement_arabic_convertStringToPaxPS(char *str, int len, int mode);
+
 #endif /* _FONT_H_ */
