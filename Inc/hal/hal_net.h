@@ -110,7 +110,10 @@ int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 
 extern int _netSock;
 extern int _netConnect2Management;
+extern bool g_sim_card;
 extern bool m_auto_change_connection;
+extern int net_sock;
+extern int new_socket;
 extern bool m_force_disconnect;
 
 #ifdef __cplusplus
