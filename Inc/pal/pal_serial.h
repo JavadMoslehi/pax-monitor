@@ -5,7 +5,7 @@
  * pal_serial.h -- Portable PAL contract for UART / USB / Pinpad Serial Ports.
  */
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 
 #include <posapi.h>
 

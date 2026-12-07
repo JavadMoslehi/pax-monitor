@@ -2,13 +2,13 @@
 #define _DATE_TIME_H
 
 /*
- * DateTime.h -- Header-only static inline adapter over Inc/hps/hps_datetime.h.
+ * DateTime.h -- Header-only static inline adapter over Inc/hps/time/hps_datetime.h.
  * Zero separate .c translation unit required.
  */
 
 #include <stdbool.h>
 #include <string.h>
-#include "hps/hps_datetime.h"
+#include "hps/time/hps_datetime.h"
 #include "app/language.h"
 
 #ifdef __cplusplus

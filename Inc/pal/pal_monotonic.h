@@ -9,9 +9,9 @@
  *   32-bit wraparound accurately. Epoch starts at 0 at `pal_monotonic_init()`.
  */
 
-#include "hps/hps_common.h"
-#include "hps/hps_sync.h"
-#include "hps/hps_monotonic.h"
+#include "hps/base/hps_common.h"
+#include "hps/sync/hps_sync.h"
+#include "hps/time/hps_monotonic.h"
 
 #ifdef __cplusplus
 extern "C" {

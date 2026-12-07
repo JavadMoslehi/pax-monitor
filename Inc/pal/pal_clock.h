@@ -10,7 +10,7 @@
  *   Return value of write: 0 = OK, 1..6 = invalid field, 0xFF = hardware/I/O error.
  */
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 
 #ifdef __cplusplus
 extern "C" {

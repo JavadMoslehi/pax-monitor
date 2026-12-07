@@ -1,4 +1,5 @@
 #include "iso8583/iso_dto.h"
+#include "hps/memory/hps_memory.h"
 #include <string.h>
 #include <stdlib.h>
 

@@ -11,7 +11,7 @@
  *      automatically fall back to English/Persian for untranslated items.
  */
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 
 #ifdef __cplusplus
 extern "C" {

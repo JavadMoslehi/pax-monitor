@@ -1,6 +1,6 @@
-//
-// Created by j-moslehi on 20.10.26.
-//
+/*  */
+/* Created by j-moslehi on 20.10.26. */
+/*  */
 
 #ifndef OPEN5GS_CACHE_RESULT_H
 #define OPEN5GS_CACHE_RESULT_H
@@ -40,4 +40,4 @@ HPS_ENUM_DECLARE(
 #endif
 
 
-#endif //OPEN5GS_CACHE_RESULT_H
+#endif /* OPEN5GS_CACHE_RESULT_H */

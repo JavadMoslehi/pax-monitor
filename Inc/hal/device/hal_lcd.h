@@ -3,7 +3,7 @@
 //=============================================================================================================
 #include <posapi.h>
 //=============================================================================================================
-#include "hps/hps_geom.h"
+#include "hps/geometry/coordinate.h"
 //=============================================================================================================
 #define SCREEN_BACK_LIGHT_TURN_OFF					0
 #define SCREEN_BACK_LIGHT_TURN_ON_FOR_1_MINUTE		1
@@ -62,7 +62,7 @@ int screen_color_setBackGroundColor(unsigned int rgbColor);
 unsigned char lcd_isColor();
 //=============================================================================================================
 
-//int screen_color_setBackGroundImage(const char* imageFileName, Coordinate coordinate);
+//int screen_color_setBackGroundImage(const char* imageFileName, hps_coordinate_t coordinate);
 int screen_color_clearLine(unsigned int startline, unsigned int endline);
 int screen_color_gif_start(const char* gifFileName, int xCoordinate, int yCoordinate);
 int screen_color_gif_stop(unsigned int gifNumber);

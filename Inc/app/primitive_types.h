@@ -1,7 +1,7 @@
 #ifndef _PRIMITIVE_TYPES_H
 #define _PRIMITIVE_TYPES_H
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 
 #define BCD_TO_INTEGER(binaryCodeDigit) ((((binaryCodeDigit) >> 4) & 0x0F) * 10 + ((binaryCodeDigit) & 0x0F))
 

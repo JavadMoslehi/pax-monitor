@@ -11,11 +11,11 @@
  *   app/  -> Application business logic, menus & screens
  */
 
-#include "hps/hps_common.h"
-#include "hps/hps_sync.h"
-#include "hps/hps_net.h"
-#include "hps/hps_menu.h"
-#include "hps/hps_datetime.h"
+#include "hps/base/hps_common.h"
+#include "hps/sync/hps_sync.h"
+#include "hps/net/hps_net.h"
+#include "hps/ui/hps_menu.h"
+#include "hps/time/hps_datetime.h"
 
 #include "hal/hal_display.h"
 #include "hal/hal_font.h"

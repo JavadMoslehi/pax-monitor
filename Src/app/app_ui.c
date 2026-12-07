@@ -1418,7 +1418,7 @@ char ui_ShowNotImplemented(void) {
 /* ==========================================================================
  * PAX Prolin Adapter for Brand-Agnostic `hps_ui_ops_t` (Thread-Safe)
  * ========================================================================== */
-#include "hps/hps_menu.h"
+#include "hps/ui/hps_menu.h"
 
 static void pal_ui_clear_screen(void *ctx) {
 	(void)ctx;

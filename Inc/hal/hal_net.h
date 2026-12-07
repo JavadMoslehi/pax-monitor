@@ -3,7 +3,7 @@
 
 #include "app/primitive_types.h"
 #include "app/transaction_types.h"
-#include "hps/hps_net.h"
+#include "hps/net/hps_net.h"
 #include "pal/sdk/wl.h"
 #include "pal/sdk/ssl.h"
 #include "pal/sdk/Wifi.h"

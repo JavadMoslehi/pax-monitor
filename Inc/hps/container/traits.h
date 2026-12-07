@@ -8,9 +8,9 @@
  * uses. Clang treats unused static-inline functions as warnings under -Werror;
  * annotate generated functions without relying on consumers' compiler flags. */
 #if defined(__clang__) || defined(__GNUC__)
-# define HPS_CONTAINER_INLINE static hps_inline __attribute__((__unused__))
+# define HPS_CONTAINER_UNUSED __attribute__((__unused__))
 #else
-# define HPS_CONTAINER_INLINE static hps_inline
+# define HPS_CONTAINER_UNUSED
 #endif
 
 #if defined(__cplusplus)

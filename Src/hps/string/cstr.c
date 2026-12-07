@@ -1,4 +1,5 @@
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
+#include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "hps/string/ascii.h"
 
@@ -477,7 +478,7 @@ static size_t hps_internal_utoa(unsigned long value, const unsigned int base, co
     return len;
 }
 
-HPS_STATIC_INLINE int hps_strict_c89_vsnprintf(char *buf, size_t size, const char *fmt, va_list args) {
+static hps_inline int hps_strict_c89_vsnprintf(char *buf, size_t size, const char *fmt, va_list args) {
     size_t written = 0U;
     const char *p;
 
@@ -682,7 +683,7 @@ bool hps_cstr_append_format(char *self, const size_t capacity, const char *forma
 }
 
 
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(legacy_cstr_buf_pool, 512u, 8u)
 static bool legacy_char_is_decimal(char c) { return (c >= '0' && c <= '9'); }
 static int legacy_hex_nibble(char c) {
@@ -733,11 +734,11 @@ char* string_substringFromIndexToLength(char* outputString, const char* inputStr
     outputString[idx] = '\0';
     return outputString;
 }
-unsigned long long string_convertStringAsDecimalBaseToUnsignedLongLong(char* thisString) {
-    unsigned long long val = 0ULL; const char* p = thisString;
-    if (!p) return 0ULL;
+hps_cstr_ull_t string_convertStringAsDecimalBaseToUnsignedLongLong(char* thisString) {
+    hps_cstr_ull_t val = 0u; const char* p = thisString;
+    if (!p) return 0u;
     while (*p == ' ' || *p == '\t') p++;
-    while (*p >= '0' && *p <= '9') { val = (val * 10ULL) + (unsigned long long)(*p - '0'); p++; }
+    while (*p >= '0' && *p <= '9') { val = (val * 10u) + (hps_cstr_ull_t)(*p - '0'); p++; }
     return val;
 }
 void string_convertAsciiStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, char* inputAsciiString) {
@@ -795,7 +796,7 @@ void unsignedCharArray_setUnsignedIntAtIndex(unsigned char thisArray[], int this
         thisArray[index + 2] = (unsigned char)(input >> 8);  thisArray[index + 3] = (unsigned char)(input >> 0);
     }
 }
-void unsignedCharArray_setUnsignedLongLongAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned long long input) {
+void unsignedCharArray_setUnsignedLongLongAtIndex(unsigned char thisArray[], int thisArrayLength, int index, hps_cstr_ull_t input) {
     if (!thisArray || thisArrayLength == 0) return;
     if (0 <= index && (size_t)index + sizeof(input) <= (size_t)thisArrayLength) {
         thisArray[index + 0] = (unsigned char)(input >> 56); thisArray[index + 1] = (unsigned char)(input >> 48);
@@ -824,7 +825,7 @@ char unsignedInt_convertToHexString(unsigned char* outputHexString, unsigned int
     outputHexString[digits] = '\0';
     return 0;
 }
-int unsignedLongLong_getNumberOfByteOfValue(unsigned long long input) { int bytes = 1; while ((input >> 8) != 0ULL) { bytes++; input >>= 8; } return bytes; }
+int unsignedLongLong_getNumberOfByteOfValue(hps_cstr_ull_t input) { int bytes = 1; while ((input >> 8) != 0u) { bytes++; input >>= 8; } return bytes; }
 char unsignedShort_convertToHexString(unsigned char* outputHexString, unsigned short inputShort) {
     int digits = (int)(sizeof(inputShort) * 2u), i;
     if (!outputHexString) return -1;

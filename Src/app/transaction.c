@@ -1,5 +1,6 @@
 ﻿#include "app/transaction.h"
 #include "pal/pal_system.h"
+#include "hps/memory/hps_memory.h"
 
 //==================================================================================================
 int transaction_reset(Transaction* thisTransaction) {

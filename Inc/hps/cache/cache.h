@@ -2,9 +2,9 @@
 #ifndef HPS_CACHE_CACHE_H
 #define HPS_CACHE_CACHE_H
 
-#include <stddef.h>
+#include "hps/base/hps_stddef.h"
 #include "hps/cache/cache_result.h"
-#include "hps/hps_sync.h"
+#include "hps/sync/hps_sync.h"
 #ifdef __cplusplus
 extern "C" {
 #endif

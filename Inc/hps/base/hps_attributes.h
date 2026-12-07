@@ -27,32 +27,10 @@
 #define HPS_DETAIL_JOIN(a, b) HPS_DETAIL_JOIN_RAW(a, b)
 #define HPS_UNUSED(value) ((void)(value))
 
-#ifndef HPS_STATIC_ASSERT
-#if HPS_C_IS_C23
-# define HPS_STATIC_ASSERT(condition, message) static_assert(condition, message)
-#elif HPS_HAS_STATIC_ASSERT
-# define HPS_STATIC_ASSERT(condition, message) _Static_assert(condition, message)
-#else
-/* The condition must be an integer constant expression. */
-# define HPS_STATIC_ASSERT(condition, message) \
-    typedef size_t HPS_DETAIL_JOIN(hps_static_assert_line_, __LINE__)[(condition) ? 1 : -1]
-#endif
-#endif /* HPS_STATIC_ASSERT */
+#include "hps/base/hps_static_assert.h"
+#include "hps/base/hps_inline.h"
 
 /* Use compiler inline spelling when the selected C dialect predates C99. */
-#ifndef HPS_INLINE
-#if defined(__cplusplus)
-#define HPS_INLINE inline
-#elif defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
-#define HPS_INLINE inline
-#elif defined(_MSC_VER)
-#define HPS_INLINE __inline
-#elif defined(__GNUC__)
-#define HPS_INLINE __inline__
-#else
-#define HPS_INLINE
-#endif
-#endif
 
 #ifndef HPS_RESTRICT
 #if HPS_ENABLE_RESTRICT && HPS_C_IS_C99
@@ -66,10 +44,10 @@
  * probe. HPS_HAS_* below describes the effective annotation, not a target
  * qualification. Empty fallbacks do not establish the annotated property. */
 #if HPS_ENABLE_COMPILER_ATTRIBUTES && HPS_HAS_ATTRIBUTE(always_inline)
-# define HPS_ALWAYS_INLINE __attribute__((__always_inline__)) HPS_INLINE
+# define HPS_ALWAYS_INLINE __attribute__((__always_inline__)) hps_inline
 # define HPS_HAS_ALWAYS_INLINE 1
 #else
-# define HPS_ALWAYS_INLINE HPS_INLINE
+# define HPS_ALWAYS_INLINE hps_inline
 # define HPS_HAS_ALWAYS_INLINE 0
 #endif
 

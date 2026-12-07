@@ -1,5 +1,5 @@
 #include"../Inc/TmsCommunicationParameters.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 #include "pal/pal_system.h"
 
 HPS_BUFFER_POOL_DEFINE(tms_small_pool, 128u, 24u)

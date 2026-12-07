@@ -1,6 +1,6 @@
 #include "tlv/ber_tlv.h"
 #include "app/debug.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 
 HPS_MEMPOOL_DEFINE(ber_tlv_node_pool, ber_tlv_t, 32u)
 HPS_BUFFER_POOL_DEFINE(ber_tlv_array_pool, 100u * sizeof(ber_tlv_t), 4u)

@@ -1,6 +1,6 @@
-//
-// Created by j-moslehi on 21.10.26.
-//
+/*  */
+/* Created by j-moslehi on 21.10.26. */
+/*  */
 
 #ifndef HPS_BASE_H
 #define HPS_BASE_H
@@ -18,4 +18,4 @@
 #include "hps_version.h"
 
 
-#endif //HPS_BASE_H
+#endif /* HPS_BASE_H */

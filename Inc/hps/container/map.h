@@ -3,8 +3,9 @@
 #define HPS_CONTAINER_MAP_H
 
 #include "hps/container/traits.h"
-#include <stddef.h>
-#include "hps/hps_common.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/base/hps_stddef.h"
+#include "hps/base/hps_common.h"
 /* Flat associative map generators: FIXED owns arrays; MAP borrows buffers.
  * This is NOT an ordered std::map: lookup is O(n) with linear search.
  * The caller supplies a typed key-equality function: object-representation
@@ -24,8 +25,10 @@ typedef enum hps_flat_map_result_e {
         key_type_ key;                                                             \
         val_type_ value;                                                           \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t name_##_make(key_type_ k_, val_type_ v_) {        \
-        name_##_t pair_ = {k_, v_};                                                \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(key_type_ k_, val_type_ v_) {        \
+        name_##_t pair_;                                                           \
+        pair_.key = k_;                                                            \
+        pair_.value = v_;                                                          \
         return pair_;                                                              \
     }                                                                              \
     typedef name_##_t name_##_declaration_end_t
@@ -34,19 +37,19 @@ typedef enum hps_flat_map_result_e {
  * allocating or mixing fixed/buffer-backed map ownership. */
 #define HPS_MAP_INTERNAL_METHODS(key_type_, val_type_, name_, cap_expr_, valid_expr_) \
     typedef int (*name_##_equal_fn)(const key_type_ *, const key_type_ *);         \
-    HPS_CONTAINER_INLINE size_t name_##_size(const name_##_t *m_) {                  \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_size(const name_##_t *m_) {                  \
         return m_ ? m_->len : 0;                                                   \
     }                                                                              \
-    HPS_CONTAINER_INLINE size_t name_##_capacity(const name_##_t *m_) {              \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_capacity(const name_##_t *m_) {              \
         return m_ ? (cap_expr_) : 0;                                               \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_empty(const name_##_t *m_) {                    \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_empty(const name_##_t *m_) {                    \
         return !m_ || m_->len == 0;                                                \
     }                                                                              \
-    HPS_CONTAINER_INLINE void name_##_clear(name_##_t *m_) {                         \
+    static hps_inline HPS_CONTAINER_UNUSED void name_##_clear(name_##_t *m_) {                         \
         if (m_) m_->len = 0;                                                       \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_find_index(const name_##_t *m_,                \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_find_index(const name_##_t *m_,                \
         const key_type_ *key_, name_##_equal_fn eq_, size_t *idx_) {                \
         size_t i_;                                                                 \
         if (!m_ || !(valid_expr_) || !key_ || !eq_) return 0;                     \
@@ -59,21 +62,21 @@ typedef enum hps_flat_map_result_e {
         if (idx_) *idx_ = m_->len;                                                 \
         return 0;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_contains(const name_##_t *m_,                  \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_contains(const name_##_t *m_,                  \
         const key_type_ *key_, name_##_equal_fn eq_) {                              \
         return name_##_find_index(m_, key_, eq_, NULL);                            \
     }                                                                              \
-    HPS_CONTAINER_INLINE val_type_ *name_##_find(name_##_t *m_,                     \
+    static hps_inline HPS_CONTAINER_UNUSED val_type_ *name_##_find(name_##_t *m_,                     \
         const key_type_ *key_, name_##_equal_fn eq_) {                              \
         size_t i_;                                                                 \
         return name_##_find_index(m_, key_, eq_, &i_) ? &m_->values[i_] : NULL;    \
     }                                                                              \
-    HPS_CONTAINER_INLINE const val_type_ *name_##_cfind(const name_##_t *m_,        \
+    static hps_inline HPS_CONTAINER_UNUSED const val_type_ *name_##_cfind(const name_##_t *m_,        \
         const key_type_ *key_, name_##_equal_fn eq_) {                              \
         size_t i_;                                                                 \
         return name_##_find_index(m_, key_, eq_, &i_) ? &m_->values[i_] : NULL;    \
     }                                                                              \
-    HPS_CONTAINER_INLINE hps_flat_map_result_t name_##_insert_or_assign(           \
+    static hps_inline HPS_CONTAINER_UNUSED hps_flat_map_result_t name_##_insert_or_assign(           \
         name_##_t *m_, key_type_ k_, val_type_ v_, name_##_equal_fn eq_) {         \
         size_t i_;                                                                 \
         if (!m_ || !(valid_expr_) || !eq_ || m_->len > (cap_expr_))                \
@@ -88,7 +91,7 @@ typedef enum hps_flat_map_result_e {
         ++m_->len;                                                                 \
         return HPS_FLAT_MAP_INSERTED;                                             \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_try_insert(name_##_t *m_,                      \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_try_insert(name_##_t *m_,                      \
         key_type_ k_, val_type_ v_, name_##_equal_fn eq_) {                        \
         if (!m_ || !(valid_expr_) || !eq_ || m_->len > (cap_expr_) ||       \
             m_->len >= (cap_expr_) ||            \
@@ -98,7 +101,7 @@ typedef enum hps_flat_map_result_e {
         ++m_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_erase_index(name_##_t *m_, size_t i_) {         \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_erase_index(name_##_t *m_, size_t i_) {         \
         if (!m_ || !(valid_expr_) || i_ >= m_->len) return 0;                     \
         hps_memmove(&m_->keys[i_], &m_->keys[i_ + 1],                            \
             (m_->len - i_ - 1) * sizeof(key_type_));                               \
@@ -107,7 +110,7 @@ typedef enum hps_flat_map_result_e {
         --m_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_erase(name_##_t *m_,                           \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_erase(name_##_t *m_,                           \
         const key_type_ *key_, name_##_equal_fn eq_) {                              \
         size_t i_;                                                                 \
         if (!name_##_find_index(m_, key_, eq_, &i_)) return 0;                     \
@@ -121,7 +124,7 @@ typedef enum hps_flat_map_result_e {
         val_type_ values[(cap_)];                                                  \
         size_t len;                                                                \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t name_##_make(void) {                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(void) {                              \
         name_##_t m_ = HPS_CONTAINER_ZERO_INIT;                                                        \
         return m_;                                                                 \
     }                                                                              \
@@ -134,9 +137,13 @@ typedef enum hps_flat_map_result_e {
         size_t len;                                                                \
         size_t cap;                                                                \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t name_##_make(key_type_ *ks_,                      \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(key_type_ *ks_,                      \
         val_type_ *vs_, size_t cap_) {                                             \
-        name_##_t m_ = {ks_, vs_, 0, cap_};                                        \
+        name_##_t m_;                                                              \
+        m_.keys = ks_;                                                             \
+        m_.values = vs_;                                                           \
+        m_.len = 0u;                                                               \
+        m_.cap = cap_;                                                             \
         return m_;                                                                 \
     }                                                                              \
     HPS_MAP_INTERNAL_METHODS(key_type_, val_type_, name_, m_->cap,               \

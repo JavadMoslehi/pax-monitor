@@ -24,6 +24,7 @@ COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(
 ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
 GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -w
 GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
+GCC_HPS   = $(GCC_CORE) -ffreestanding -fno-builtin
 
 LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)
 OBJ       = $(LOCOBJ)\init.o \
@@ -59,19 +60,23 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\hal\device\hal_keyboard.o \
             $(LOCOBJ)\Src\hal\device\hal_lcd.o \
             $(LOCOBJ)\Src\hal\device\hal_timer.o \
-            $(LOCOBJ)\Src\hps\hps_bcd.o \
-            $(LOCOBJ)\Src\hps\hps_bitmap.o \
-            $(LOCOBJ)\Src\hps\hps_containers.o \
-            $(LOCOBJ)\Src\hps\hps_datetime.o \
-            $(LOCOBJ)\Src\hps\hps_log.o \
-            $(LOCOBJ)\Src\hps\hps_mempool.o \
-            $(LOCOBJ)\Src\hps\hps_menu.o \
-            $(LOCOBJ)\Src\hps\hps_monotonic.o \
-            $(LOCOBJ)\Src\hps\hps_net.o \
-            $(LOCOBJ)\Src\hps\hps_rgb_color.o \
-            $(LOCOBJ)\Src\hps\hps_sync.o \
-            $(LOCOBJ)\Src\hps\hps_timeout.o \
-            $(LOCOBJ)\Src\hps\hps_timer.o \
+            $(LOCOBJ)\Src\hps\encoding\hps_bcd.o \
+            $(LOCOBJ)\Src\pal\pal_bitmap.o \
+            $(LOCOBJ)\Src\hps\container\hps_fixed_vec.o \
+            $(LOCOBJ)\Src\hps\string\hps_fixed_str.o \
+            $(LOCOBJ)\Src\hps\base\hps_policy.o \
+            $(LOCOBJ)\Src\hps\time\hps_datetime.o \
+            $(LOCOBJ)\Src\hps\log\hps_log.o \
+            $(LOCOBJ)\Src\hps\memory\hps_mem.o \
+            $(LOCOBJ)\Src\hps\memory\hps_region.o \
+            $(LOCOBJ)\Src\hps\memory\hps_mempool.o \
+            $(LOCOBJ)\Src\hps\ui\hps_menu.o \
+            $(LOCOBJ)\Src\hps\time\hps_monotonic.o \
+            $(LOCOBJ)\Src\hps\net\hps_net.o \
+            $(LOCOBJ)\Src\hps\ui\hps_rgb_color.o \
+            $(LOCOBJ)\Src\hps\sync\hps_sync.o \
+            $(LOCOBJ)\Src\hps\time\hps_timeout.o \
+            $(LOCOBJ)\Src\hps\time\hps_timer.o \
             $(LOCOBJ)\hps_cache.o \
             $(LOCOBJ)\hps_cache_result.o \
             $(LOCOBJ)\hps_memory_store.o \
@@ -116,6 +121,39 @@ $(NAME).elf: $(OBJ) .\makefile
 	arm-elf-readelf -a $(LOCOBJ)\$(NAME).elf > $(LOCOBJ)\$(NAME).sys
 	arm-elf-objdump -D -S $(LOCOBJ)\$(NAME).elf > $(LOCOBJ)\$(NAME).dasm
 	elftobin $(LOCOBJ)\$(NAME).elf $(LOCOBJ)\$(NAME)($(VERSION)).bin PAX-S80-MAPP
+
+$(OBJ): $(LOCOBJ)\directories.stamp
+
+$(LOCOBJ)\directories.stamp: .\makefile
+	@if not exist "$(LOCOBJ)\Src\app" mkdir "$(LOCOBJ)\Src\app"
+	@if not exist "$(LOCOBJ)\Src\config" mkdir "$(LOCOBJ)\Src\config"
+	@if not exist "$(LOCOBJ)\Src\crypto" mkdir "$(LOCOBJ)\Src\crypto"
+	@if not exist "$(LOCOBJ)\Src\ecd" mkdir "$(LOCOBJ)\Src\ecd"
+	@if not exist "$(LOCOBJ)\Src\emv" mkdir "$(LOCOBJ)\Src\emv"
+	@if not exist "$(LOCOBJ)\Src\hal\card" mkdir "$(LOCOBJ)\Src\hal\card"
+	@if not exist "$(LOCOBJ)\Src\hal\device" mkdir "$(LOCOBJ)\Src\hal\device"
+	@if not exist "$(LOCOBJ)\Src\hps" mkdir "$(LOCOBJ)\Src\hps"
+	@if not exist "$(LOCOBJ)\Src\hps\container" mkdir "$(LOCOBJ)\Src\hps\container"
+	@if not exist "$(LOCOBJ)\Src\hps\string" mkdir "$(LOCOBJ)\Src\hps\string"
+	@if not exist "$(LOCOBJ)\Src\hps\base" mkdir "$(LOCOBJ)\Src\hps\base"
+	@if not exist "$(LOCOBJ)\Src\hps\encoding" mkdir "$(LOCOBJ)\Src\hps\encoding"
+	@if not exist "$(LOCOBJ)\Src\hps\log" mkdir "$(LOCOBJ)\Src\hps\log"
+	@if not exist "$(LOCOBJ)\Src\hps\memory" mkdir "$(LOCOBJ)\Src\hps\memory"
+	@if not exist "$(LOCOBJ)\Src\hps\net" mkdir "$(LOCOBJ)\Src\hps\net"
+	@if not exist "$(LOCOBJ)\Src\hps\sync" mkdir "$(LOCOBJ)\Src\hps\sync"
+	@if not exist "$(LOCOBJ)\Src\hps\time" mkdir "$(LOCOBJ)\Src\hps\time"
+	@if not exist "$(LOCOBJ)\Src\hps\ui" mkdir "$(LOCOBJ)\Src\hps\ui"
+	@if not exist "$(LOCOBJ)\Src\iso8583" mkdir "$(LOCOBJ)\Src\iso8583"
+	@if not exist "$(LOCOBJ)\Src\merchant" mkdir "$(LOCOBJ)\Src\merchant"
+	@if not exist "$(LOCOBJ)\Src\pal\monitor" mkdir "$(LOCOBJ)\Src\pal\monitor"
+	@if not exist "$(LOCOBJ)\Src\pal\posix" mkdir "$(LOCOBJ)\Src\pal\posix"
+	@if not exist "$(LOCOBJ)\Src\pal\win32" mkdir "$(LOCOBJ)\Src\pal\win32"
+	@if not exist "$(LOCOBJ)\Src\protocol" mkdir "$(LOCOBJ)\Src\protocol"
+	@if not exist "$(LOCOBJ)\Src\receipt" mkdir "$(LOCOBJ)\Src\receipt"
+	@if not exist "$(LOCOBJ)\Src\terminal" mkdir "$(LOCOBJ)\Src\terminal"
+	@if not exist "$(LOCOBJ)\Src\tlv" mkdir "$(LOCOBJ)\Src\tlv"
+	@if not exist "$(LOCOBJ)\Src\tx" mkdir "$(LOCOBJ)\Src\tx"
+	@type nul > "$@"
 
 $(LOCOBJ)\init.o: "$(POSLIBDIR)\init_s80.s"
 	$(ASM) "$(POSLIBDIR)\init_s80.s" -o "$(LOCOBJ)\init.o"
@@ -183,44 +221,52 @@ $(LOCOBJ)\Src\hal\device\hal_lcd.o: ".\Src\hal\device\hal_lcd.c"
 	$(GCC) ".\Src\hal\device\hal_lcd.c" -o "$(LOCOBJ)\Src\hal\device\hal_lcd.o"
 $(LOCOBJ)\Src\hal\device\hal_timer.o: ".\Src\hal\device\hal_timer.c"
 	$(GCC) ".\Src\hal\device\hal_timer.c" -o "$(LOCOBJ)\Src\hal\device\hal_timer.o"
-$(LOCOBJ)\Src\hps\hps_bcd.o: ".\Src\hps\hps_bcd.c"
-	$(GCC_CORE) ".\Src\hps\hps_bcd.c" -o "$(LOCOBJ)\Src\hps\hps_bcd.o"
-$(LOCOBJ)\Src\hps\hps_bitmap.o: ".\Src\pal\pal_bitmap.c"
-	$(GCC) ".\Src\pal\pal_bitmap.c" -o "$(LOCOBJ)\Src\hps\hps_bitmap.o"
-$(LOCOBJ)\Src\hps\hps_containers.o: ".\Src\hps\hps_containers.c"
-	$(GCC_CORE) ".\Src\hps\hps_containers.c" -o "$(LOCOBJ)\Src\hps\hps_containers.o"
-$(LOCOBJ)\Src\hps\hps_datetime.o: ".\Src\hps\hps_datetime.c"
-	$(GCC_CORE) ".\Src\hps\hps_datetime.c" -o "$(LOCOBJ)\Src\hps\hps_datetime.o"
-$(LOCOBJ)\Src\hps\hps_log.o: ".\Src\hps\hps_log.c"
-	$(GCC_CORE) ".\Src\hps\hps_log.c" -o "$(LOCOBJ)\Src\hps\hps_log.o"
-$(LOCOBJ)\Src\hps\hps_mempool.o: ".\Src\hps\hps_mempool.c"
-	$(GCC_CORE) ".\Src\hps\hps_mempool.c" -o "$(LOCOBJ)\Src\hps\hps_mempool.o"
-$(LOCOBJ)\Src\hps\hps_menu.o: ".\Src\hps\hps_menu.c"
-	$(GCC_CORE) ".\Src\hps\hps_menu.c" -o "$(LOCOBJ)\Src\hps\hps_menu.o"
-$(LOCOBJ)\Src\hps\hps_monotonic.o: ".\Src\hps\hps_monotonic.c"
-	$(GCC_CORE) ".\Src\hps\hps_monotonic.c" -o "$(LOCOBJ)\Src\hps\hps_monotonic.o"
-$(LOCOBJ)\Src\hps\hps_net.o: ".\Src\hps\hps_net.c"
-	$(GCC_CORE) ".\Src\hps\hps_net.c" -o "$(LOCOBJ)\Src\hps\hps_net.o"
-$(LOCOBJ)\Src\hps\hps_rgb_color.o: ".\Src\hps\hps_rgb_color.c"
-	$(GCC_CORE) ".\Src\hps\hps_rgb_color.c" -o "$(LOCOBJ)\Src\hps\hps_rgb_color.o"
-$(LOCOBJ)\Src\hps\hps_sync.o: ".\Src\hps\hps_sync.c"
-	$(GCC_CORE) ".\Src\hps\hps_sync.c" -o "$(LOCOBJ)\Src\hps\hps_sync.o"
-$(LOCOBJ)\Src\hps\hps_timeout.o: ".\Src\hps\hps_timeout.c"
-	$(GCC_CORE) ".\Src\hps\hps_timeout.c" -o "$(LOCOBJ)\Src\hps\hps_timeout.o"
-$(LOCOBJ)\Src\hps\hps_timer.o: ".\Src\hps\hps_timer.c"
-	$(GCC_CORE) ".\Src\hps\hps_timer.c" -o "$(LOCOBJ)\Src\hps\hps_timer.o"
+$(LOCOBJ)\Src\hps\encoding\hps_bcd.o: ".\Src\hps\encoding\hps_bcd.c"
+	$(GCC_HPS) ".\Src\hps\encoding\hps_bcd.c" -o "$(LOCOBJ)\Src\hps\encoding\hps_bcd.o"
+$(LOCOBJ)\Src\pal\pal_bitmap.o: ".\Src\pal\pal_bitmap.c"
+	$(GCC) ".\Src\pal\pal_bitmap.c" -o "$(LOCOBJ)\Src\pal\pal_bitmap.o"
+$(LOCOBJ)\Src\hps\container\hps_fixed_vec.o: ".\Src\hps\container\hps_fixed_vec.c"
+	$(GCC_HPS) ".\Src\hps\container\hps_fixed_vec.c" -o "$(LOCOBJ)\Src\hps\container\hps_fixed_vec.o"
+$(LOCOBJ)\Src\hps\string\hps_fixed_str.o: ".\Src\hps\string\hps_fixed_str.c"
+	$(GCC_HPS) ".\Src\hps\string\hps_fixed_str.c" -o "$(LOCOBJ)\Src\hps\string\hps_fixed_str.o"
+$(LOCOBJ)\Src\hps\base\hps_policy.o: ".\Src\hps\base\hps_policy.c"
+	$(GCC_HPS) ".\Src\hps\base\hps_policy.c" -o "$(LOCOBJ)\Src\hps\base\hps_policy.o"
+$(LOCOBJ)\Src\hps\time\hps_datetime.o: ".\Src\hps\time\hps_datetime.c"
+	$(GCC_HPS) ".\Src\hps\time\hps_datetime.c" -o "$(LOCOBJ)\Src\hps\time\hps_datetime.o"
+$(LOCOBJ)\Src\hps\log\hps_log.o: ".\Src\hps\log\hps_log.c"
+	$(GCC_HPS) ".\Src\hps\log\hps_log.c" -o "$(LOCOBJ)\Src\hps\log\hps_log.o"
+$(LOCOBJ)\Src\hps\memory\hps_mem.o: ".\Src\hps\memory\hps_mem.c"
+	$(GCC_HPS) ".\Src\hps\memory\hps_mem.c" -o "$(LOCOBJ)\Src\hps\memory\hps_mem.o"
+$(LOCOBJ)\Src\hps\memory\hps_region.o: ".\Src\hps\memory\hps_region.c"
+	$(GCC_HPS) ".\Src\hps\memory\hps_region.c" -o "$(LOCOBJ)\Src\hps\memory\hps_region.o"
+$(LOCOBJ)\Src\hps\memory\hps_mempool.o: ".\Src\hps\memory\hps_mempool.c"
+	$(GCC_HPS) ".\Src\hps\memory\hps_mempool.c" -o "$(LOCOBJ)\Src\hps\memory\hps_mempool.o"
+$(LOCOBJ)\Src\hps\ui\hps_menu.o: ".\Src\hps\ui\hps_menu.c"
+	$(GCC_HPS) ".\Src\hps\ui\hps_menu.c" -o "$(LOCOBJ)\Src\hps\ui\hps_menu.o"
+$(LOCOBJ)\Src\hps\time\hps_monotonic.o: ".\Src\hps\time\hps_monotonic.c"
+	$(GCC_HPS) ".\Src\hps\time\hps_monotonic.c" -o "$(LOCOBJ)\Src\hps\time\hps_monotonic.o"
+$(LOCOBJ)\Src\hps\net\hps_net.o: ".\Src\hps\net\hps_net.c"
+	$(GCC_HPS) ".\Src\hps\net\hps_net.c" -o "$(LOCOBJ)\Src\hps\net\hps_net.o"
+$(LOCOBJ)\Src\hps\ui\hps_rgb_color.o: ".\Src\hps\ui\hps_rgb_color.c"
+	$(GCC_HPS) ".\Src\hps\ui\hps_rgb_color.c" -o "$(LOCOBJ)\Src\hps\ui\hps_rgb_color.o"
+$(LOCOBJ)\Src\hps\sync\hps_sync.o: ".\Src\hps\sync\hps_sync.c"
+	$(GCC_HPS) ".\Src\hps\sync\hps_sync.c" -o "$(LOCOBJ)\Src\hps\sync\hps_sync.o"
+$(LOCOBJ)\Src\hps\time\hps_timeout.o: ".\Src\hps\time\hps_timeout.c"
+	$(GCC_HPS) ".\Src\hps\time\hps_timeout.c" -o "$(LOCOBJ)\Src\hps\time\hps_timeout.o"
+$(LOCOBJ)\Src\hps\time\hps_timer.o: ".\Src\hps\time\hps_timer.c"
+	$(GCC_HPS) ".\Src\hps\time\hps_timer.c" -o "$(LOCOBJ)\Src\hps\time\hps_timer.o"
 $(LOCOBJ)\hps_cache.o: ".\Src\hps\cache\cache.c"
-	$(GCC_CORE) ".\Src\hps\cache\cache.c" -o "$(LOCOBJ)\hps_cache.o"
+	$(GCC_HPS) ".\Src\hps\cache\cache.c" -o "$(LOCOBJ)\hps_cache.o"
 $(LOCOBJ)\hps_cache_result.o: ".\Src\hps\cache\cache_result.c"
-	$(GCC_CORE) ".\Src\hps\cache\cache_result.c" -o "$(LOCOBJ)\hps_cache_result.o"
+	$(GCC_HPS) ".\Src\hps\cache\cache_result.c" -o "$(LOCOBJ)\hps_cache_result.o"
 $(LOCOBJ)\hps_memory_store.o: ".\Src\hps\cache\memory_store.c"
-	$(GCC_CORE) ".\Src\hps\cache\memory_store.c" -o "$(LOCOBJ)\hps_memory_store.o"
+	$(GCC_HPS) ".\Src\hps\cache\memory_store.c" -o "$(LOCOBJ)\hps_memory_store.o"
 $(LOCOBJ)\hps_hash_map.o: ".\Src\hps\container\hash_map.c"
-	$(GCC_CORE) ".\Src\hps\container\hash_map.c" -o "$(LOCOBJ)\hps_hash_map.o"
+	$(GCC_HPS) ".\Src\hps\container\hash_map.c" -o "$(LOCOBJ)\hps_hash_map.o"
 $(LOCOBJ)\hps_hash_map_result.o: ".\Src\hps\container\hash_map_result.c"
-	$(GCC_CORE) ".\Src\hps\container\hash_map_result.c" -o "$(LOCOBJ)\hps_hash_map_result.o"
+	$(GCC_HPS) ".\Src\hps\container\hash_map_result.c" -o "$(LOCOBJ)\hps_hash_map_result.o"
 $(LOCOBJ)\hps_cstr.o: ".\Src\hps\string\cstr.c"
-	$(GCC_CORE) ".\Src\hps\string\cstr.c" -o "$(LOCOBJ)\hps_cstr.o"
+	$(GCC_HPS) ".\Src\hps\string\cstr.c" -o "$(LOCOBJ)\hps_cstr.o"
 $(LOCOBJ)\Src\iso8583\iso8583_engine.o: ".\Src\iso8583\iso8583_engine.c"
 	$(GCC_CORE) ".\Src\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\Src\iso8583\iso8583_engine.o"
 $(LOCOBJ)\Src\iso8583\iso_dto.o: ".\Src\iso8583\iso_dto.c"
@@ -287,7 +333,8 @@ $(LOCOBJ)\Src\tx\transaction_record.o: ".\Src\tx\transaction_record.c"
 	$(GCC_CORE) ".\Src\tx\transaction_record.c" -o "$(LOCOBJ)\Src\tx\transaction_record.o"
 
 clean:
-	del /q $(LOCOBJ)\*.o
+	@if exist "$(LOCOBJ)" del /s /q "$(LOCOBJ)\*.o"
+	@if exist "$(LOCOBJ)\directories.stamp" del /q "$(LOCOBJ)\directories.stamp"
 	del /q $(LOCOBJ)\$(NAME).elf
 	del /q $(LOCOBJ)\$(NAME).dasm
 	del /q $(LOCOBJ)\$(NAME).map

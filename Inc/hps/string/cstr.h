@@ -75,7 +75,26 @@ unsigned char* string_copy(unsigned char* thisString, int thisStringTotalLength,
 char* string_concatenate(unsigned char* thisString, int thisStringTotalLength, unsigned char* inputString);
 char* string_subStringFromIndex(char* outputString, const char* inputString, int startIndex);
 char* string_substringFromIndexToLength(char* outputString, const char* inputString, int startIndex, int length);
-unsigned long long string_convertStringAsDecimalBaseToUnsignedLongLong(char* thisString);
+/* Preserve the legacy unsigned-long-long ABI in compilers that supply it. */
+#if (defined(__STDC_VERSION__) && __STDC_VERSION__ >= 199901L) || \
+    (defined(__cplusplus) && __cplusplus >= 201103L)
+typedef unsigned long long hps_cstr_ull_t;
+#elif defined(__GNUC__) || defined(__clang__)
+# if defined(__cplusplus) && (defined(__clang__) || __GNUC__ * 100 + __GNUC_MINOR__ >= 406)
+#  pragma GCC diagnostic push
+#  pragma GCC diagnostic ignored "-Wlong-long"
+# endif
+__extension__ typedef unsigned long long hps_cstr_ull_t;
+# if defined(__cplusplus) && (defined(__clang__) || __GNUC__ * 100 + __GNUC_MINOR__ >= 406)
+#  pragma GCC diagnostic pop
+# endif
+#elif defined(_MSC_VER)
+typedef unsigned __int64 hps_cstr_ull_t;
+#else
+typedef uint64_t hps_cstr_ull_t;
+#endif
+
+hps_cstr_ull_t string_convertStringAsDecimalBaseToUnsignedLongLong(char* thisString);
 void string_convertAsciiStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, char* inputAsciiString);
 int string_convertHexStringToUnsignedCharArray(unsigned char outputArray[], int* outputArrayLength, unsigned char* inputHexString);
 int unsignedCharArray_convertToCharacterString(unsigned char* outputCharString, unsigned char inputArray[], int inputArrayLength);
@@ -85,11 +104,11 @@ void unsignedCharArray_delete(unsigned char* thisArray);
 unsigned char* unsignedCharArray_new(int length);
 void unsignedCharArray_reset(unsigned char thisArray[], int thisArrayLength);
 void unsignedCharArray_setUnsignedIntAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned int input);
-void unsignedCharArray_setUnsignedLongLongAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned long long input);
+void unsignedCharArray_setUnsignedLongLongAtIndex(unsigned char thisArray[], int thisArrayLength, int index, hps_cstr_ull_t input);
 void unsignedCharArray_setUnsignedShortAtIndex(unsigned char thisArray[], int thisArrayLength, int index, unsigned short input);
 char unsignedChar_convertToHexString(unsigned char* outputHexString, unsigned char inputCharacter);
 char unsignedInt_convertToHexString(unsigned char* outputHexString, unsigned int inputInteger);
-int unsignedLongLong_getNumberOfByteOfValue(unsigned long long input);
+int unsignedLongLong_getNumberOfByteOfValue(hps_cstr_ull_t input);
 char unsignedShort_convertToHexString(unsigned char* outputHexString, unsigned short inputShort);
 unsigned int unsignedShort_getNumberOfDigitsOfValue(unsigned short input);
 
@@ -107,4 +126,4 @@ int utility_parseStringByCharacter(char* string, char* splitString, char* output
 }
 #endif
 
-#endif //HPS_STRING_CSTR_H
+#endif /* HPS_STRING_CSTR_H */

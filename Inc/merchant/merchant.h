@@ -2,7 +2,7 @@
 #define MERCHANT_MODEL_H
 
 #include <string.h>
-#include "hps/hps_fixed_str.h"
+#include "hps/string/hps_fixed_str.h"
 
 #ifdef __cplusplus
 extern "C" {

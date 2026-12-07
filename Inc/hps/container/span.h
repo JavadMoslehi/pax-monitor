@@ -3,7 +3,7 @@
 #define HPS_CONTAINER_SPAN_H
 
 #include "hps/container/traits.h"
-#include <stddef.h>
+#include "hps/base/hps_stddef.h"
 
 /* A borrowed, non-owning view. No bounds check at construction.
  * Both const spans and mutable spans store a byte/element count in `len`.
@@ -14,14 +14,16 @@
         qual_ type_ *data;                                                \
         size_t len;                                                       \
     } name_##_t;                                                          \
-    HPS_CONTAINER_INLINE name_##_t name_##_make(qual_ type_ *ptr_, size_t n_) { \
-        name_##_t s_ = {ptr_, n_};                                        \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(qual_ type_ *ptr_, size_t n_) { \
+        name_##_t s_;                                                     \
+        s_.data = ptr_;                                                   \
+        s_.len = n_;                                                      \
         return s_;                                                        \
     }                                                                    \
-    HPS_CONTAINER_INLINE size_t name_##_size(const name_##_t *s_) {        \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_size(const name_##_t *s_) {        \
         return s_ ? s_->len : 0;                                         \
     }                                                                    \
-    HPS_CONTAINER_INLINE int name_##_empty(const name_##_t *s_) {          \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_empty(const name_##_t *s_) {          \
         return !s_ || s_->len == 0;                                      \
     }                                                                    \
     typedef name_##_t name_##_declaration_end_t

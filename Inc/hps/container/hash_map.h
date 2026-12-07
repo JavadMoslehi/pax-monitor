@@ -2,7 +2,7 @@
 #ifndef HPS_CONTAINER_HASH_MAP_H
 #define HPS_CONTAINER_HASH_MAP_H
 
-#include <stddef.h>
+#include "hps/base/hps_stddef.h"
 
 #include "hps/container/hash_map_result.h"
 #include "hps/container/span.h"

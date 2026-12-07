@@ -4,7 +4,7 @@
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
-#include "hps/hps_rgb_color.h"
+#include "hps/ui/hps_rgb_color.h"
 #include "merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
@@ -34,7 +34,7 @@
 #include "app/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 
 HPS_MEMPOOL_DEFINE(storage_file_pool, FileManagement, 16u)
 HPS_BUFFER_POOL_DEFINE(storage_mem_pool, 2048u, 4u)

@@ -6,8 +6,8 @@
  *              Registers all PAX-specific hardware drivers into the unified HAL.
  */
 
-#include "hps/hps_common.h"
-#include "hps/hps_datetime.h"
+#include "hps/base/hps_common.h"
+#include "hps/time/hps_datetime.h"
 #include "pal/pal_ui_ops.h"
 
 #ifdef __cplusplus

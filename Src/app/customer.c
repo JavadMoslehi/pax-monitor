@@ -2,7 +2,7 @@
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_magcard.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
 #include "pal/pal_timer.h"
 //=============================================================================
@@ -11,7 +11,7 @@ HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
-#include "hps/hps_rgb_color.h"
+#include "hps/ui/hps_rgb_color.h"
 #include "merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"

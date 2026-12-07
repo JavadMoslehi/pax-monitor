@@ -1,7 +1,7 @@
 #ifndef ECD_TRANSACTION_DTO_H
 #define ECD_TRANSACTION_DTO_H
 
-#include "hps/hps_containers.h"
+#include "hps/container/hps_containers.h"
 #include "iso8583/iso8583_types.h"
 
 #ifdef __cplusplus

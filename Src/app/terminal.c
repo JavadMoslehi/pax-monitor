@@ -1,7 +1,7 @@
 ﻿#include "app/terminal.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 #include "pal/pal_clock.h"
 //===============================================================================================================================================
 

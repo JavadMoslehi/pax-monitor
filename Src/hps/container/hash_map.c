@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "hps/container/hash_map.h"
+#include "hps/memory/hps_memory.h"
 
-#include "hps/hps_common.h"
-#include "hps/hps_mempool.h"
+#include "hps/base/hps_common.h"
+#include "hps/memory/hps_mempool.h"
 
 HPS_BUFFER_POOL_DEFINE(hm_node_small_pool,  128u,   64u)
 HPS_BUFFER_POOL_DEFINE(hm_node_med_pool,    512u,   16u)
@@ -35,7 +36,6 @@ typedef struct hps_hash_map_node_s {
     uint64_t hash;
     size_t key_size;
     size_t value_size;
-    unsigned char payload[]; /* Key bytes immediately followed by value bytes. */
 } hps_hash_map_node_t;
 
 struct hps_hash_map_s {
@@ -47,12 +47,12 @@ struct hps_hash_map_s {
 /* FNV-1a is NOT collision-attack resistant; use for trusted keys only. */
 static uint64_t hash_bytes(const hps_bytes_t *key) {
     const unsigned char *data = key->data;
-    uint64_t hash = 14695981039346656037ULL;
+    uint64_t hash = (((uint64_t)0xcbf29ce4u << 32) | 0x84222325u);
     size_t i = 0;
 
     for (i = 0; i < key->len; ++i) {
         hash ^= data[i];
-        hash *= UINT64_C(1099511628211);
+        hash *= (((uint64_t)1u << 40) | 0x1b3u);
     }
     return hash;
 }
@@ -61,13 +61,14 @@ static int keys_equal(const hps_hash_map_node_t *node,
                       uint64_t hash, const hps_bytes_t *key) {
     return node->hash == hash
     && (node->key_size == key->len)
-    && (hps_memcmp(node->payload, key->data, key->len) == 0);
+    && (hps_memcmp(((const unsigned char *)(node + 1)), key->data, key->len) == 0);
 }
 
 static hps_hash_map_node_t *node_new(
     uint64_t hash, const hps_hash_map_pair_t *pair) {
     hps_hash_map_node_t *node = NULL;
     size_t overhead = sizeof(*node);
+    unsigned char *payload;
 
     if (pair->key.len > SIZE_MAX - overhead ||
         pair->value.len > SIZE_MAX - overhead - pair->key.len)
@@ -81,9 +82,10 @@ static hps_hash_map_node_t *node_new(
     node->hash = hash;
     node->key_size = pair->key.len;
     node->value_size = pair->value.len;
-    hps_memcpy(node->payload, pair->key.data, pair->key.len);
+    payload = (unsigned char *)(node + 1);
+    hps_memcpy(payload, pair->key.data, pair->key.len);
     if (pair->value.len)
-        hps_memcpy(node->payload + pair->key.len,
+        hps_memcpy(payload + pair->key.len,
                pair->value.data,
                pair->value.len);
     return node;
@@ -246,7 +248,7 @@ hps_hash_map_result_t hps_hash_map_get_copy(
         if ((!output && node->value_size) || capacity < node->value_size)
             return HPS_HASH_MAP_RESULT_BUFFER_TOO_SMALL;
         if (node->value_size)
-            hps_memcpy(output, node->payload + node->key_size, node->value_size);
+            hps_memcpy(output, ((const unsigned char *)(node + 1)) + node->key_size, node->value_size);
         return HPS_HASH_MAP_RESULT_OK;
     }
     return HPS_HASH_MAP_RESULT_NOT_FOUND;
@@ -361,9 +363,9 @@ hps_hash_map_result_t hps_hash_map_foreach(const hps_hash_map_t *map,
     for (i = 0; i < map->bucket_count; ++i) {
         const hps_hash_map_node_t *node = map->buckets[i];
         while (node) {
-            const hps_bytes_t key = hps_bytes_make(node->payload, node->key_size);
+            const hps_bytes_t key = hps_bytes_make(((const unsigned char *)(node + 1)), node->key_size);
             const hps_bytes_t value = hps_bytes_make(
-                node->payload + node->key_size, node->value_size);
+                ((const unsigned char *)(node + 1)) + node->key_size, node->value_size);
             ++*visited;
             if (!visit(&key, &value, context)) return HPS_HASH_MAP_RESULT_OK;
             node = node->next;

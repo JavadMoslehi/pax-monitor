@@ -17,12 +17,7 @@
  * Pointer width identifiers
  * -------------------------------------------------------------------------- */
 
-#if !defined(__arm__)
-#  include <limits.h>
-#endif
-#ifndef CHAR_BIT
-#  define CHAR_BIT 8
-#endif
+#include "hps/base/hps_byte.h"
 
 #define HPS_POINTER_WIDTH_UNKNOWN  0
 #define HPS_POINTER_WIDTH_32       1
@@ -35,7 +30,7 @@
 
 #if defined(__SIZEOF_POINTER__)
 
-# define HPS_POINTER_BITS (__SIZEOF_POINTER__ * CHAR_BIT)
+# define HPS_POINTER_BITS (__SIZEOF_POINTER__ * HPS_CHAR_BIT)
 
 #elif defined(_WIN64)
 

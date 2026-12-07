@@ -8,7 +8,7 @@
  * Each payment switch (ECD, SEP, BehPardakht, ...) implements `switch_adapter_ops_t`.
  */
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 #include "iso8583/iso8583_types.h"
 #include "tx/transaction_record.h"
 

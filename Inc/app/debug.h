@@ -5,7 +5,7 @@
  * Debug.h -- PAX Monitor logging facade mounted on top of hps_log.
  *
  * Standards : Strict ISO C89/C90 through C23 & C++11+.
- * Engine    : Inc/hps/hps_log.h + Src/hps/hps_log.c (multi-sink, per-module
+ * Engine    : Inc/hps/log/hps_log.h + Src/hps/log/hps_log.c (multi-sink, per-module
  *             severity levels, zero-heap bounded micro-formatter, C89/C99 dual API).
  *
  * You can use either:
@@ -24,7 +24,7 @@
 
 #include <stdarg.h>
 #include <stddef.h>
-#include "hps/hps_log.h"
+#include "hps/log/hps_log.h"
 #include "app/version.h"
 #include "app/primitive_types.h"
 

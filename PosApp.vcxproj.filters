@@ -189,46 +189,55 @@
     <ClCompile Include="Src\hal\device\hal_timer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_mem.c">
+    <ClCompile Include="Src\hps\memory\hps_mem.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_bcd.c">
+    <ClCompile Include="Src\hps\memory\hps_region.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\encoding\hps_bcd.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_bitmap.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_containers.c">
+    <ClCompile Include="Src\hps\container\hps_fixed_vec.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_datetime.c">
+    <ClCompile Include="Src\hps\string\hps_fixed_str.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_log.c">
+    <ClCompile Include="Src\hps\base\hps_policy.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_mempool.c">
+    <ClCompile Include="Src\hps\time\hps_datetime.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_menu.c">
+    <ClCompile Include="Src\hps\log\hps_log.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_monotonic.c">
+    <ClCompile Include="Src\hps\memory\hps_mempool.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_net.c">
+    <ClCompile Include="Src\hps\ui\hps_menu.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_rgb_color.c">
+    <ClCompile Include="Src\hps\time\hps_monotonic.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_sync.c">
+    <ClCompile Include="Src\hps\net\hps_net.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_timeout.c">
+    <ClCompile Include="Src\hps\ui\hps_rgb_color.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Src\hps\hps_timer.c">
+    <ClCompile Include="Src\hps\sync\hps_sync.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\time\hps_timeout.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\time\hps_timer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\cache\cache.c">
@@ -473,64 +482,79 @@
     <ClInclude Include="Inc\hal\device\hal_timer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_bcd.h">
+    <ClInclude Include="Inc\hps\base\hps_status.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\container\hps_view.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\encoding\hps_bcd.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_bitmap.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_color.h">
+    <ClInclude Include="Inc\hps\ui\hps_color.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_common.h">
+    <ClInclude Include="Inc\hps\base\hps_common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_containers.h">
+    <ClInclude Include="Inc\hps\container\hps_containers.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_datetime.h">
+    <ClInclude Include="Inc\hps\time\hps_datetime.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_fixed_str.h">
+    <ClInclude Include="Inc\hps\string\hps_fixed_str.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_fixed_vec.h">
+    <ClInclude Include="Inc\hps\container\hps_fixed_vec.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_geom.h">
+    <ClInclude Include="Inc\hps\geometry\coordinate.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_log.h">
+    <ClInclude Include="Inc\hps\log\hps_log.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_mempool.h">
+    <ClInclude Include="Inc\hps\memory\hps_mempool.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_menu.h">
+    <ClInclude Include="Inc\hps\memory\hps_memory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_monotonic.h">
+    <ClInclude Include="Inc\hps\base\hps_byte.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_net.h">
+    <ClInclude Include="Inc\hps\base\hps_static_assert.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_policy.h">
+    <ClInclude Include="Inc\hps\ui\hps_menu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_range.h">
+    <ClInclude Include="Inc\hps\time\hps_monotonic.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_rgb_color.h">
+    <ClInclude Include="Inc\hps\net\hps_net.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_sync.h">
+    <ClInclude Include="Inc\hps\base\hps_policy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_timeout.h">
+    <ClInclude Include="Inc\hps\container\hps_range.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\hps_timer.h">
+    <ClInclude Include="Inc\hps\ui\hps_rgb_color.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\sync\hps_sync.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\time\hps_timeout.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\time\hps_timer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_attributes.h">
@@ -782,5 +806,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="makefile" />
+    <None Include="Inc\hps\README.md" />
+    <None Include="Inc\hps\memory\detail\hps_memory_bytes.inc" />
   </ItemGroup>
 </Project>

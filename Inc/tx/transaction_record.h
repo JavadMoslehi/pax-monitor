@@ -1,4 +1,4 @@
-#include "hps/hps_fixed_str.h"
+#include "hps/string/hps_fixed_str.h"
 #ifndef TX_TRANSACTION_RECORD_H
 #define TX_TRANSACTION_RECORD_H
 
@@ -13,8 +13,8 @@
  *   - Standards: Strict ISO C99..C23, zero heap, zero SDK dependency.
  */
 
-#include "hps/hps_common.h"
-#include "hps/hps_datetime.h"
+#include "hps/base/hps_common.h"
+#include "hps/time/hps_datetime.h"
 
 #ifdef __cplusplus
 extern "C" {

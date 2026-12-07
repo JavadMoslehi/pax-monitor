@@ -5,7 +5,7 @@
 #  define WIN32_LEAN_AND_MEAN
 #endif
 #include <windows.h>
-#include "hps/hps_sync.h"
+#include "hps/sync/hps_sync.h"
 
 #ifdef __cplusplus
 extern "C" {

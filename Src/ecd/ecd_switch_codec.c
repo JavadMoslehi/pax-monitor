@@ -1,4 +1,5 @@
 #include "ecd/ecd_switch_codec.h"
+#include "hps/memory/hps_memory.h"
 #include "ecd/ecd_tlv.h"
 #include <string.h>
 

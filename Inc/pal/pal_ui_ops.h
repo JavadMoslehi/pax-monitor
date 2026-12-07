@@ -1,7 +1,7 @@
 #ifndef PAL_UI_OPS_H
 #define PAL_UI_OPS_H
 
-#include "hps/hps_menu.h"
+#include "hps/ui/hps_menu.h"
 
 #ifdef __cplusplus
 extern "C" {

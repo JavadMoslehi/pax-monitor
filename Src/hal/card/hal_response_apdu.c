@@ -1,7 +1,7 @@
 ﻿#include "hal/card/hal_response_apdu.h"
 //============================================================================================================
 #include "pal/pal_serial.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 HPS_MEMPOOL_DEFINE(rsp_apdu_pool, ResponseApdu, 8u)
 //============================================================================================================
 void responseApdu_reset(ResponseApdu* thisResponseApdu) {

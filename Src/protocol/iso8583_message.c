@@ -1,6 +1,6 @@
 #include "protocol/iso8583_message.h"
 #include "pal/pal_system.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(iso_tpdu_pool, 16u, 4u)
 #include "protocol/monitor_ecd_bridge.h"
 

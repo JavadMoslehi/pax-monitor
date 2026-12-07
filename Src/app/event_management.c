@@ -8,7 +8,7 @@
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
-#include "hps/hps_rgb_color.h"
+#include "hps/ui/hps_rgb_color.h"
 #include "merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"

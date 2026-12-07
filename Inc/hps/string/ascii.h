@@ -1,7 +1,7 @@
 #ifndef HPS_STRING_ASCII_H
 #define HPS_STRING_ASCII_H
 
-#include "hps/base/hps_inline.h"
+#include "hps/base/hps_common.h"
 
 /* ========================= ASCII primitives (Locale-free) ================== */
 /* Note: These operate on 7-bit ASCII semantics; bytes outside ASCII range are unchanged. */

@@ -1,6 +1,6 @@
 ﻿
 #include "crypto/des.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(des_expand_pool, 2048u, 2u)
 HPS_BUFFER_POOL_DEFINE(des_block_pool, 16u, 16u)
 

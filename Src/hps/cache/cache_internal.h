@@ -2,7 +2,7 @@
 #ifndef HPS_CACHE_INTERNAL_H
 #define HPS_CACHE_INTERNAL_H
 
-#include "hps/hps_sync.h"
+#include "hps/sync/hps_sync.h"
 #include "hps/container/hash_map.h"
 
 struct hps_cache_s {

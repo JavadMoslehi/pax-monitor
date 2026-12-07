@@ -1,17 +1,18 @@
-//
-// Created by j-moslehi on 26.10.26.
-//
+/*  */
+/* Created by j-moslehi on 26.10.26. */
+/*  */
 
 #ifndef OPEN5GS_CSTR_ENUM_H
 #define OPEN5GS_CSTR_ENUM_H
 
 #include "hps/base/hps_base.h"
+#include "hps/memory/hps_memory.h"
 
 
 
 
-#include <stddef.h>
-#include "hps/hps_common.h"
+#include "hps/base/hps_stddef.h"
+#include "hps/base/hps_common.h"
 /*
  * Internal mapping entry.
  */
@@ -110,4 +111,4 @@ static HPS_CSTR_ENUM_UNUSED const char *hps_cstr_enum_name(
 
 
 
-#endif //OPEN5GS_CSTR_ENUM_H
+#endif /* OPEN5GS_CSTR_ENUM_H */

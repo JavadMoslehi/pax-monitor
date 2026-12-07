@@ -5,7 +5,7 @@
  * pal_magcard.h -- Portable PAL contract for Magnetic Stripe Card Reader.
  */
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 
 #ifdef __cplusplus
 extern "C" {

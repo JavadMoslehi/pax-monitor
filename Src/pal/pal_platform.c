@@ -1,6 +1,6 @@
 #include "pal/pal_platform.h"
 #include "hal/hal.h"
-#include "hps/hps_bcd.h"
+#include "hps/encoding/hps_bcd.h"
 #include "pal/pal_clock.h"
 #include "pal/pal_timer.h"
 

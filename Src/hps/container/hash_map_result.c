@@ -1,6 +1,6 @@
-//
-// Created by j-moslehi on 20.10.26.
-//
+/*  */
+/* Created by j-moslehi on 20.10.26. */
+/*  */
 #include "hps/container/hash_map_result.h"
 
 HPS_ENUM_IMPLEMENT(

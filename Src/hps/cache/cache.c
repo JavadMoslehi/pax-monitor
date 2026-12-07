@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 #include "cache_internal.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 #include "hps/cache/cache.h"
 
 HPS_MEMPOOL_DEFINE(hps_cache_obj_pool, struct hps_cache_s, 16u)

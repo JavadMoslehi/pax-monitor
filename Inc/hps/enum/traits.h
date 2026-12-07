@@ -1,7 +1,7 @@
-//
-// Created by j-moslehi on 20.10.26.
-// Refactored for Open5GS HPS framework (Enum Traits Generator)
-//
+/*  */
+/* Created by j-moslehi on 20.10.26. */
+/* Refactored for Open5GS HPS framework (Enum Traits Generator) */
+/*  */
 
 #ifndef OPEN5GS_HPS_ENUM_TRAITS_H
 #define OPEN5GS_HPS_ENUM_TRAITS_H
@@ -19,10 +19,11 @@
  * - Supports declaration / implementation / header-only modes.
  */
 
-#include <stddef.h>
-#include "hps/hps_common.h"
-#include "hps/hps_common.h"
-#include "hps/hps_common.h"
+#include "hps/base/hps_stddef.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/base/hps_common.h"
+#include "hps/base/hps_common.h"
+#include "hps/base/hps_common.h"
 #include "hps/base/hps_inline.h"
 
 #ifdef __cplusplus
@@ -48,7 +49,7 @@ extern "C" {
 	 * Small generic helpers (Internal)
 	 *====================================================================================================================*/
 
-	hps_static_inline size_t hps_enum_cstr_length(const char* str)
+	static hps_inline size_t hps_enum_cstr_length(const char* str)
 	{
 		const char* p;
 
@@ -65,7 +66,7 @@ extern "C" {
 		return (size_t)(p - str);
 	}
 
-	hps_static_inline bool hps_enum_cstr_equal(const char* left, const char* right)
+	static hps_inline bool hps_enum_cstr_equal(const char* left, const char* right)
 	{
 		size_t left_len;
 		size_t right_len;
@@ -84,7 +85,7 @@ extern "C" {
 		return hps_memcmp(left, right, left_len) == 0;
 	}
 
-	hps_static_inline char hps_enum_ascii_to_lower(char ch)
+	static hps_inline char hps_enum_ascii_to_lower(char ch)
 	{
 		if ((ch >= 'A') && (ch <= 'Z')) {
 			return (char)(ch - 'A' + 'a');
@@ -93,7 +94,7 @@ extern "C" {
 		return ch;
 	}
 
-	hps_static_inline bool hps_enum_cstr_equal_ignore_case(const char* left, const char* right)
+	static hps_inline bool hps_enum_cstr_equal_ignore_case(const char* left, const char* right)
 	{
 		size_t i;
 
@@ -115,7 +116,7 @@ extern "C" {
 		return left[i] == right[i];
 	}
 
-	hps_static_inline bool hps_enum_cstr_copy(char* out, size_t out_capacity, const char* src)
+	static hps_inline bool hps_enum_cstr_copy(char* out, size_t out_capacity, const char* src)
 	{
 		size_t len;
 
@@ -136,7 +137,7 @@ extern "C" {
 		return true;
 	}
 
-	hps_static_inline bool hps_enum_cstr_append(char* out, size_t out_capacity, const char* src)
+	static hps_inline bool hps_enum_cstr_append(char* out, size_t out_capacity, const char* src)
 	{
 		size_t out_len;
 		size_t src_len;
@@ -159,7 +160,7 @@ extern "C" {
 		return true;
 	}
 
-	hps_static_inline bool hps_enum_format_name(const char* prefix_name,
+	static hps_inline bool hps_enum_format_name(const char* prefix_name,
 		const char* enum_name,
 		char* out,
 		size_t out_capacity)
@@ -603,8 +604,8 @@ extern "C" {
 	HPS_ENUM_INT_IMPLEMENT_WITH_LINKAGE(enum_type, prefix, item_list, HPS_ENUM_EXTERNAL)
 
 #define HPS_ENUM_HEADER_ONLY(enum_type, prefix, item_list) \
-	HPS_ENUM_INT_DECLARE_WITH_LINKAGE(enum_type, prefix, hps_static_inline); \
-	HPS_ENUM_INT_IMPLEMENT_WITH_LINKAGE(enum_type, prefix, item_list, hps_static_inline)
+	HPS_ENUM_INT_DECLARE_WITH_LINKAGE(enum_type, prefix, static hps_inline); \
+	HPS_ENUM_INT_IMPLEMENT_WITH_LINKAGE(enum_type, prefix, item_list, static hps_inline)
 
 #ifdef __cplusplus
 }

@@ -3,7 +3,7 @@
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
-#include "hps/hps_rgb_color.h"
+#include "hps/ui/hps_rgb_color.h"
 #include "merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
@@ -36,7 +36,7 @@
 #include "receipt/receipt.h"
 #include "pal/pal_system.h"
 #include "pal/pal_keyboard.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 //=============================================================================================================
 #include "pal/sdk/arabic_farsi_api.h"
 //#include "../Inc/cnv_chr.h"

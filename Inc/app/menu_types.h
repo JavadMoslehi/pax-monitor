@@ -3,8 +3,8 @@
 
 #include "app/primitive_types.h"
 #include "app/language.h"
-#include "hps/hps_fixed_str.h"
-#include <hps/hps_fixed_vec.h>
+#include "hps/string/hps_fixed_str.h"
+#include <hps/container/hps_fixed_vec.h>
 
 typedef enum menu_result_e {
     MENU_STAY = 0,

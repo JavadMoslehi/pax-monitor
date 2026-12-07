@@ -6,7 +6,7 @@
  *                 Link-time backend selection (zero runtime dispatch overhead).
  */
 
-#include "hps/hps_common.h"
+#include "hps/base/hps_common.h"
 
 #ifdef __cplusplus
 extern "C" {

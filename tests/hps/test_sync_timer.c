@@ -3,12 +3,12 @@
 #include <string.h>
 #include <assert.h>
 
-#include "hps/hps_sync.h"
-#include "hps/hps_monotonic.h"
-#include "hps/hps_timeout.h"
-#include "hps/hps_timer.h"
+#include "hps/sync/hps_sync.h"
+#include "hps/time/hps_monotonic.h"
+#include "hps/time/hps_timeout.h"
+#include "hps/time/hps_timer.h"
 #include "hps/cache/cache.h"
-#include "hps/hps_mempool.h"
+#include "hps/memory/hps_mempool.h"
 
 #if defined(_WIN32)
 #  include "pal/win32/pal_win32_sync.h"
@@ -225,7 +225,12 @@ static void test_mempool_allocator_interface(void) {
     char *p1;
     char *p2;
     hps_mempool_stats st;
+    hps_mempool oversized;
+    unsigned short indices[2];
+    unsigned char storage[2], in_use[2];
 
+    assert(hps_mempool_init_with_lock(&oversized, storage, indices, in_use,
+        (size_t)-1, 2u, hps_lock_single_owner()) == HPS_ERR_OVERFLOW);
     assert(test_small_pool_init(hps_lock_single_owner()) == HPS_OK);
     assert(test_large_pool_init(hps_lock_single_owner()) == HPS_OK);
 
@@ -237,6 +242,7 @@ static void test_mempool_allocator_interface(void) {
     assert(strcmp(p1, "hps-pool") == 0);
     assert(test_small_pool_free_ptr(p1) == HPS_OK);
     assert(test_small_pool_free_ptr(p1) == HPS_ERR_CORRUPT_STATE);
+    assert(test_small_pool_realloc(p1, 8u) == NULL);
 
     st = test_small_pool_stats();
     assert(st.used == 0u && st.peak_used == 1u && st.free_count == 4u);
@@ -255,6 +261,7 @@ static void test_mempool_allocator_interface(void) {
     assert(p2 != NULL && test_large_pool_owns(p2) && !test_small_pool_owns(p2));
     assert(strcmp(p2, "grow-me") == 0);
 
+    assert(hps_allocator_realloc(&alloc, p1, 12u) == NULL);
     hps_allocator_free(&alloc, p2);
     assert(test_small_pool_stats().used == 0u);
     assert(test_large_pool_stats().used == 0u);

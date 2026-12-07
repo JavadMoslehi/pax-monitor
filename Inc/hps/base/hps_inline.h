@@ -1,9 +1,5 @@
-//
-// Created by j-moslehi on 17.10.26.
-//
-
-#ifndef OPEN5GS_HPS_INLINE_H
-#define OPEN5GS_HPS_INLINE_H
+#ifndef HPS_BASE_INLINE_H
+#define HPS_BASE_INLINE_H
 
 #ifndef hps_inline
 #if defined(__cplusplus)
@@ -20,8 +16,5 @@
 #endif
 
 
-
-#define hps_static_inline static hps_inline
-
-#endif //OPEN5GS_HPS_INLINE_H
+#endif /* HPS_BASE_INLINE_H */
 

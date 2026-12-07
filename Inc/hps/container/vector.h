@@ -3,10 +3,11 @@
 #define HPS_CONTAINER_VECTOR_H
 
 #include "hps/container/traits.h"
-#include <stddef.h>
-#include "hps/hps_common.h"
-#include "hps/hps_mempool.h"
-#include "hps/hps_common.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/base/hps_stddef.h"
+#include "hps/base/hps_common.h"
+#include "hps/memory/hps_mempool.h"
+#include "hps/base/hps_common.h"
 /* Header-only, typed vector generators for C11.
  * FIXED owns an inline array; VECTOR borrows a caller-owned buffer.
  * Only trivially copyable/value-semantic element types are supported:
@@ -19,20 +20,20 @@
  * Use a real function for every operation: no repeated evaluation of
  * user expressions, type checking on arguments, and debugger-friendly calls. */
 #define HPS_VECTOR_INTERNAL_METHODS(type_, name_, cap_expr_, valid_expr_)           \
-    HPS_CONTAINER_INLINE size_t name_##_size(const name_##_t *v_) {                  \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_size(const name_##_t *v_) {                  \
         return v_ ? v_->len : 0;                                                   \
     }                                                                              \
-    HPS_CONTAINER_INLINE size_t name_##_capacity(const name_##_t *v_) {              \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_capacity(const name_##_t *v_) {              \
         return v_ ? (cap_expr_) : 0;                                               \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_empty(const name_##_t *v_) {                    \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_empty(const name_##_t *v_) {                    \
         return !v_ || v_->len == 0;                                                \
     }                                                                              \
-    HPS_CONTAINER_INLINE void name_##_clear(name_##_t *v_) {                         \
+    static hps_inline HPS_CONTAINER_UNUSED void name_##_clear(name_##_t *v_) {                         \
         if (v_) v_->len = 0;                                                       \
     }                                                                              \
     typedef int (*name_##_equal_fn)(const type_ *, const type_ *);                  \
-    HPS_CONTAINER_INLINE int name_##_find_index(const name_##_t *v_,             \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_find_index(const name_##_t *v_,             \
         const type_ *wanted_, name_##_equal_fn equal_, size_t *index_) {           \
         size_t i_;                                                                 \
         if (!v_ || !(valid_expr_) || !wanted_ || !equal_) return 0;               \
@@ -45,11 +46,11 @@
         if (index_) *index_ = v_->len;                                             \
         return 0;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_contains(const name_##_t *v_,               \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_contains(const name_##_t *v_,               \
         const type_ *wanted_, name_##_equal_fn equal_) {                            \
         return name_##_find_index(v_, wanted_, equal_, NULL);                      \
     }                                                                              \
-    HPS_CONTAINER_INLINE void name_##_reverse(name_##_t *v_) {                    \
+    static hps_inline HPS_CONTAINER_UNUSED void name_##_reverse(name_##_t *v_) {                    \
         size_t i_, j_;                                                             \
         if (!v_ || !(valid_expr_) || v_->len < 2) return;                         \
         for (i_ = 0, j_ = v_->len - 1; i_ < j_; ++i_, --j_) {                      \
@@ -58,42 +59,42 @@
             v_->data[j_] = temp_;                                                  \
         }                                                                          \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_data(name_##_t *v_) {                        \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_data(name_##_t *v_) {                        \
         return v_ ? v_->data : NULL;                                               \
     }                                                                              \
-    HPS_CONTAINER_INLINE const type_ *name_##_cdata(const name_##_t *v_) {           \
+    static hps_inline HPS_CONTAINER_UNUSED const type_ *name_##_cdata(const name_##_t *v_) {           \
         return v_ ? v_->data : NULL;                                               \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_at(name_##_t *v_, size_t i_) {                \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_at(name_##_t *v_, size_t i_) {                \
         return v_ && (valid_expr_) && i_ < v_->len ? &v_->data[i_] : NULL;         \
     }                                                                              \
-    HPS_CONTAINER_INLINE const type_ *name_##_cat(const name_##_t *v_, size_t i_) {  \
+    static hps_inline HPS_CONTAINER_UNUSED const type_ *name_##_cat(const name_##_t *v_, size_t i_) {  \
         return v_ && (valid_expr_) && i_ < v_->len ? &v_->data[i_] : NULL;         \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_front(name_##_t *v_) {                      \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_front(name_##_t *v_) {                      \
         return name_##_at(v_, 0);                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_back(name_##_t *v_) {                       \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_back(name_##_t *v_) {                       \
         return v_ && v_->len ? name_##_at(v_, v_->len - 1) : NULL;                 \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_begin(name_##_t *v_) {                      \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_begin(name_##_t *v_) {                      \
         return name_##_data(v_);                                                   \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_end(name_##_t *v_) {                        \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_end(name_##_t *v_) {                        \
         return v_ && v_->data ? v_->data + v_->len : NULL;                    \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_push_back(name_##_t *v_, type_ value_) {        \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_push_back(name_##_t *v_, type_ value_) {        \
         if (!v_ || !(valid_expr_) || v_->len >= (cap_expr_)) return 0;             \
         v_->data[v_->len++] = value_;                                              \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_pop_back(name_##_t *v_, type_ *out_) {          \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_pop_back(name_##_t *v_, type_ *out_) {          \
         if (!v_ || !(valid_expr_) || !v_->len) return 0;                          \
         if (out_) *out_ = v_->data[v_->len - 1];                                    \
         --v_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_insert(name_##_t *v_, size_t i_, type_ val_) {  \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_insert(name_##_t *v_, size_t i_, type_ val_) {  \
         if (!v_ || !(valid_expr_) || i_ > v_->len || v_->len >= (cap_expr_))       \
             return 0;                                                              \
         hps_memmove(&v_->data[i_ + 1], &v_->data[i_],                            \
@@ -102,14 +103,14 @@
         ++v_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_erase(name_##_t *v_, size_t i_) {               \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_erase(name_##_t *v_, size_t i_) {               \
         if (!v_ || !(valid_expr_) || i_ >= v_->len) return 0;                     \
         hps_memmove(&v_->data[i_], &v_->data[i_ + 1],                           \
                 (v_->len - i_ - 1) * sizeof(type_));                               \
         --v_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_resize(name_##_t *v_, size_t n_, type_ fill_) { \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_resize(name_##_t *v_, size_t n_, type_ fill_) { \
         if (!v_ || !(valid_expr_) || n_ > (cap_expr_)) return 0;                   \
         while (v_->len < n_) v_->data[v_->len++] = fill_;                          \
         v_->len = n_;                                                              \
@@ -122,7 +123,7 @@
         type_ data[(cap_)];                                                        \
         size_t len;                                                                \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t name_##_make(void) {                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(void) {                              \
         name_##_t v_ = HPS_CONTAINER_ZERO_INIT;                                                        \
         return v_;                                                                 \
     }                                                                              \
@@ -134,8 +135,11 @@
         size_t len;                                                                \
         size_t cap;                                                                \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t name_##_make(type_ *data_, size_t cap_) {         \
-        name_##_t v_ = {data_, 0, cap_};                                           \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(type_ *data_, size_t cap_) {         \
+        name_##_t v_;                                                              \
+        v_.data = data_;                                                           \
+        v_.len = 0u;                                                               \
+        v_.cap = cap_;                                                             \
         return v_;                                                                 \
     }                                                                              \
     HPS_VECTOR_INTERNAL_METHODS(type_, name_, v_->cap, (v_->cap == 0 || v_->data != NULL))
@@ -158,29 +162,29 @@
         size_t len;                                                                \
         size_t cap;                                                                \
     } name_##_t;                                                                   \
-    HPS_CONTAINER_INLINE name_##_t *name_##_make(hps_allocator_t alloc_) {          \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_make(hps_allocator_t alloc_) {          \
         name_##_t *v_ = (name_##_t *)hps_allocator_calloc(&alloc_, 1u, sizeof(name_##_t)); \
         if (v_) v_->alloc = alloc_;                                                \
         return v_;                                                                 \
     }                                                                              \
-    HPS_CONTAINER_INLINE void name_##_destroy(name_##_t *v_) {                      \
+    static hps_inline HPS_CONTAINER_UNUSED void name_##_destroy(name_##_t *v_) {                      \
         hps_allocator_t a_;                                                        \
         if (!v_) return;                                                           \
         a_ = v_->alloc;                                                            \
         hps_allocator_free(&a_, v_->data);                                         \
         hps_allocator_free(&a_, v_);                                               \
     }                                                                              \
-    HPS_CONTAINER_INLINE size_t name_##_size(const name_##_t *v_) {                  \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_size(const name_##_t *v_) {                  \
         return v_ ? v_->len : 0;                                                   \
     }                                                                              \
-    HPS_CONTAINER_INLINE size_t name_##_capacity(const name_##_t *v_) {              \
+    static hps_inline HPS_CONTAINER_UNUSED size_t name_##_capacity(const name_##_t *v_) {              \
         return v_ ? v_->cap : 0;                                                   \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_empty(const name_##_t *v_) {                    \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_empty(const name_##_t *v_) {                    \
         return !v_ || v_->len == 0;                                                \
     }                                                                              \
     typedef int (*name_##_equal_fn)(const type_ *, const type_ *);                  \
-    HPS_CONTAINER_INLINE int name_##_find_index(const name_##_t *v_,             \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_find_index(const name_##_t *v_,             \
         const type_ *wanted_, name_##_equal_fn equal_, size_t *index_) {           \
         size_t i_;                                                                 \
         if (!v_ || !wanted_ || !equal_) return 0;                                  \
@@ -193,11 +197,11 @@
         if (index_) *index_ = v_->len;                                             \
         return 0;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_contains(const name_##_t *v_,               \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_contains(const name_##_t *v_,               \
         const type_ *wanted_, name_##_equal_fn equal_) {                            \
         return name_##_find_index(v_, wanted_, equal_, NULL);                      \
     }                                                                              \
-    HPS_CONTAINER_INLINE void name_##_reverse(name_##_t *v_) {                    \
+    static hps_inline HPS_CONTAINER_UNUSED void name_##_reverse(name_##_t *v_) {                    \
         size_t i_, j_;                                                             \
         if (!v_ || v_->len < 2) return;                                            \
         for (i_ = 0, j_ = v_->len - 1; i_ < j_; ++i_, --j_) {                      \
@@ -206,28 +210,28 @@
             v_->data[j_] = temp_;                                                  \
         }                                                                          \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_data(name_##_t *v_) {                        \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_data(name_##_t *v_) {                        \
         return v_ ? v_->data : NULL;                                               \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_at(name_##_t *v_, size_t i_) {                \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_at(name_##_t *v_, size_t i_) {                \
         return v_ && i_ < v_->len ? &v_->data[i_] : NULL;                           \
     }                                                                              \
-    HPS_CONTAINER_INLINE const type_ *name_##_cat(const name_##_t *v_, size_t i_) {  \
+    static hps_inline HPS_CONTAINER_UNUSED const type_ *name_##_cat(const name_##_t *v_, size_t i_) {  \
         return v_ && i_ < v_->len ? &v_->data[i_] : NULL;                           \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_front(name_##_t *v_) {                      \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_front(name_##_t *v_) {                      \
         return name_##_at(v_, 0);                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_back(name_##_t *v_) {                       \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_back(name_##_t *v_) {                       \
         return v_ && v_->len ? name_##_at(v_, v_->len - 1) : NULL;                 \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_begin(name_##_t *v_) {                      \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_begin(name_##_t *v_) {                      \
         return name_##_data(v_);                                                   \
     }                                                                              \
-    HPS_CONTAINER_INLINE type_ *name_##_end(name_##_t *v_) {                        \
+    static hps_inline HPS_CONTAINER_UNUSED type_ *name_##_end(name_##_t *v_) {                        \
         return v_ && v_->data ? v_->data + v_->len : NULL;                         \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_reserve(name_##_t *v_, size_t n_) {             \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_reserve(name_##_t *v_, size_t n_) {             \
         type_ *next_;                                                              \
         if (!v_) return 0;                                                         \
         if (n_ <= v_->cap) return 1;                                               \
@@ -238,7 +242,7 @@
         v_->cap = n_;                                                              \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_shrink_to_fit(name_##_t *v_) {                  \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_shrink_to_fit(name_##_t *v_) {                  \
         type_ *next_;                                                              \
         if (!v_) return 0;                                                         \
         if (v_->len == v_->cap) return 1;                                          \
@@ -254,7 +258,7 @@
         v_->cap = v_->len;                                                         \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_grow_for_one(name_##_t *v_) {                   \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_grow_for_one(name_##_t *v_) {                   \
         size_t max_;                                                               \
         size_t n_;                                                                 \
         if (!v_) return 0;                                                         \
@@ -265,12 +269,12 @@
         if (n_ < 4) n_ = max_ >= 4 ? 4 : max_;                                     \
         return name_##_reserve(v_, n_);                                            \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_push_back(name_##_t *v_, type_ x_) {           \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_push_back(name_##_t *v_, type_ x_) {           \
         if (!name_##_grow_for_one(v_)) return 0;                                  \
         v_->data[v_->len++] = x_;                                                  \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_insert(name_##_t *v_, size_t i_, type_ x_) {    \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_insert(name_##_t *v_, size_t i_, type_ x_) {    \
         if (!v_ || i_ > v_->len || !name_##_grow_for_one(v_)) return 0;            \
         hps_memmove(&v_->data[i_ + 1], &v_->data[i_],                            \
             (v_->len - i_) * sizeof(type_));                                       \
@@ -278,26 +282,26 @@
         ++v_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_erase(name_##_t *v_, size_t i_) {               \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_erase(name_##_t *v_, size_t i_) {               \
         if (!v_ || i_ >= v_->len) return 0;                                       \
         hps_memmove(&v_->data[i_], &v_->data[i_ + 1],                            \
             (v_->len - i_ - 1) * sizeof(type_));                                   \
         --v_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_pop_back(name_##_t *v_, type_ *out_) {          \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_pop_back(name_##_t *v_, type_ *out_) {          \
         if (!v_ || !v_->len) return 0;                                             \
         if (out_) *out_ = v_->data[v_->len - 1];                                    \
         --v_->len;                                                                 \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE int name_##_resize(name_##_t *v_, size_t n_, type_ fill_) { \
+    static hps_inline HPS_CONTAINER_UNUSED int name_##_resize(name_##_t *v_, size_t n_, type_ fill_) { \
         if (!v_ || (n_ > v_->cap && !name_##_reserve(v_, n_))) return 0;            \
         while (v_->len < n_) v_->data[v_->len++] = fill_;                          \
         v_->len = n_;                                                              \
         return 1;                                                                  \
     }                                                                              \
-    HPS_CONTAINER_INLINE void name_##_clear(name_##_t *v_) {                         \
+    static hps_inline HPS_CONTAINER_UNUSED void name_##_clear(name_##_t *v_) {                         \
         if (v_) v_->len = 0;                                                       \
     }                                                                              \
     typedef name_##_t name_##_declaration_end_t
