@@ -51,7 +51,7 @@ static const char* const g_mod_names[LOG_ID_COUNT] = {
 };
 
 /* PAX USB Sink callback */
-static void pax_usb_sink_write(const char* data, size_t len, void* ctx) {
+static void pal_usb_sink_write(const char* data, size_t len, void* ctx) {
 	(void)ctx;
 	if (data && len > 0u) {
 		pal_serial_send(COM_USB, (unsigned char*)data, (unsigned short)len);
@@ -59,7 +59,7 @@ static void pax_usb_sink_write(const char* data, size_t len, void* ctx) {
 }
 
 /* PAX monotonic millisecond clock hook */
-static unsigned long pax_log_time_ms(void* ctx) {
+static unsigned long pal_log_time_ms(void* ctx) {
 	(void)ctx;
 	return (unsigned long)pal_timer_get_count();
 }
@@ -83,13 +83,13 @@ static void ensure_pax_log_ready(void) {
 	{
 		hps_log_hooks hooks;
 		memset(&hooks, 0, sizeof(hooks));
-		hooks.time_ms = pax_log_time_ms;
+		hooks.time_ms = pal_log_time_ms;
 		hps_log_set_hooks(&hooks);
 	}
 	{
 		hps_log_sink usb_sink;
 		memset(&usb_sink, 0, sizeof(usb_sink));
-		usb_sink.write = pax_usb_sink_write;
+		usb_sink.write = pal_usb_sink_write;
 		usb_sink.max_level = HPS_LOG_LVL_TRACE;
 		usb_sink.enabled = true;
 		hps_log_add_sink(&usb_sink);

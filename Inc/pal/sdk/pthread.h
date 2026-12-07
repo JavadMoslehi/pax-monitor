@@ -216,7 +216,7 @@ typedef unsigned long ULONG_PTR;
 #endif /* HAVE_PTW32_CONFIG_H */
 
 #if !defined(NEED_FTIME)
-#include "pal/pax/sdk/time.h"
+#include "pal/sdk/time.h"
 //#include <time.h>
 #else /* NEED_FTIME */
 /* use native WIN32 time API */

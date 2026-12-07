@@ -8,17 +8,17 @@
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/pax/sdk/Display.h"
+#include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
 #include "receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
 #include "config/shift.h"
-#include "pal/pax/sdk/FileManagement.h"
+#include "pal/sdk/FileManagement.h"
 #include "hps/hps_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
-#include "pal/pax/sdk/UI.h"
+#include "pal/sdk/UI.h"
 #include "protocol/messaging.h"
 #include "app/transaction.h"
 #include "receipt/receipt.h"
@@ -27,15 +27,15 @@
 #include "crypto/des.h"
 #include "protocol/iso8583_message.h"
 #include "config/terminal_config.h"
-#include "pal/pax/sdk/BarcodePrint.h"
+#include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
-#include "pal/pax/pal_pax_font.h"
+#include "pal/pal_font.h"
 #include "app/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
 #include "pal/pal_serial.h"
-#include "pal/pax/sdk/Display.h"
-#include "pal/pax/sdk/net.h"
+#include "pal/sdk/Display.h"
+#include "pal/sdk/net.h"
 
 int _netConnect2Management = 0;
 int _netTempDial = 0;
@@ -758,17 +758,17 @@ int net_LanCheck(void) {
  * 7. Thread-Safe `hps_net_ops_t` PAX Adapter + Legacy `network_i` VTable
  * ========================================================================== */
 
-static hps_net_status_t pax_hps_net_init(void *ctx) {
+static hps_net_status_t pal_hps_net_init(void *ctx) {
     (void)ctx;
     return net_init() ? HPS_NET_OK : HPS_NET_ERR_IO;
 }
 
-static hps_net_status_t pax_hps_net_preconnect(bool allow_fallback, void *ctx) {
+static hps_net_status_t pal_hps_net_preconnect(bool allow_fallback, void *ctx) {
     (void)ctx;
     return net_preconnect(allow_fallback) ? HPS_NET_OK : HPS_NET_ERR_NOT_READY;
 }
 
-static hps_net_status_t pax_hps_net_open(const hps_net_endpoint_t *ep,
+static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
                                          hps_net_handle_t *out_handle,
                                          void *ctx) {
     NetTransportProto proto;
@@ -790,7 +790,7 @@ static hps_net_status_t pax_hps_net_open(const hps_net_endpoint_t *ep,
     return HPS_NET_OK;
 }
 
-static void pax_hps_net_close(hps_net_handle_t handle, void *ctx) {
+static void pal_hps_net_close(hps_net_handle_t handle, void *ctx) {
     (void)ctx;
     if (terminalConfig_getSslStatus() && handle == (hps_net_handle_t)handleOfSslSocket) {
         ssl_disconnect();
@@ -802,7 +802,7 @@ static void pax_hps_net_close(hps_net_handle_t handle, void *ctx) {
     }
 }
 
-static int32_t pax_hps_net_send_some(hps_net_handle_t handle, const uint8_t *data, size_t len, void *ctx) {
+static int32_t pal_hps_net_send_some(hps_net_handle_t handle, const uint8_t *data, size_t len, void *ctx) {
     NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
     (void)ctx;
     if (proto == NET_PROTO_SSL) {
@@ -811,7 +811,7 @@ static int32_t pax_hps_net_send_some(hps_net_handle_t handle, const uint8_t *dat
     return (int32_t)NetSend((int)handle, (char *)data, (int)len, 0);
 }
 
-static int32_t pax_hps_net_recv_some(hps_net_handle_t handle, uint8_t *buf, size_t cap, void *ctx) {
+static int32_t pal_hps_net_recv_some(hps_net_handle_t handle, uint8_t *buf, size_t cap, void *ctx) {
     NetTransportProto proto = terminalConfig_getSslStatus() ? NET_PROTO_SSL : NET_PROTO_TCP;
     (void)ctx;
     if (proto == NET_PROTO_SSL) {
@@ -820,23 +820,23 @@ static int32_t pax_hps_net_recv_some(hps_net_handle_t handle, uint8_t *buf, size
     return (int32_t)NetRecv((int)handle, (char *)buf, (int)cap, 0);
 }
 
-static void pax_hps_net_cleanup(void *ctx) {
+static void pal_hps_net_cleanup(void *ctx) {
     (void)ctx;
     net_cleanup();
 }
 
-static const hps_net_ops_t s_pax_hps_net_ops = {
-    pax_hps_net_init,
-    pax_hps_net_preconnect,
-    pax_hps_net_open,
-    pax_hps_net_close,
-    pax_hps_net_send_some,
-    pax_hps_net_recv_some,
-    pax_hps_net_cleanup
+static const hps_net_ops_t s_pal_hps_net_ops = {
+    pal_hps_net_init,
+    pal_hps_net_preconnect,
+    pal_hps_net_open,
+    pal_hps_net_close,
+    pal_hps_net_send_some,
+    pal_hps_net_recv_some,
+    pal_hps_net_cleanup
 };
 
-const hps_net_ops_t *pal_pax_net_ops_get(void) {
-    return &s_pax_hps_net_ops;
+const hps_net_ops_t *pal_net_ops_get(void) {
+    return &s_pal_hps_net_ops;
 }
 
 static int32_t net_if_init(void)                      { return (int32_t)net_init(); }

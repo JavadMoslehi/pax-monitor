@@ -8,17 +8,17 @@
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/pax/sdk/Display.h"
+#include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
 #include "receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
 #include "config/shift.h"
-#include "pal/pax/sdk/FileManagement.h"
+#include "pal/sdk/FileManagement.h"
 #include "hps/hps_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
-#include "pal/pax/sdk/UI.h"
+#include "pal/sdk/UI.h"
 #include "protocol/messaging.h"
 #include "app/transaction.h"
 #include "receipt/receipt.h"
@@ -26,14 +26,13 @@
 #include "hal/hal_net.h"
 #include "crypto/des.h"
 #include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
-#include "pal/pax/sdk/BarcodePrint.h"
+#include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
-#include "pal/pax/pal_pax_font.h"
+#include "pal/pal_font.h"
 #include "app/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
-#include "pal/pax/sdk/Wifi.h"
+#include "pal/sdk/Wifi.h"
 
 /* ==========================================================================
  * 1. Low-Level PAX Wi-Fi Module Wrappers
@@ -100,48 +99,58 @@ int wifi_isConnectedWifiInformation(void) {
 }
 
 /* ==========================================================================
- * 2. Persistent Wi-Fi Configuration Getters / Setters
+ * 2. Decoupled Wi-Fi Configuration State & Persistence Hook
  * ========================================================================== */
+static WifiConnectionConfig      s_wifi_cfg;
+static unsigned char             s_wifi_dhcp_flag = DHCP_IP;
+static const wifi_config_ops_t  *s_wifi_cfg_ops   = NULL;
+
+void wifi_bindConfigOps(const wifi_config_ops_t *ops) {
+    s_wifi_cfg_ops = ops;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
+        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
+    }
+}
 
 int wifi_setWifiConnectionConfig(WifiConnectionConfig *cfg) {
     int fRet;
     if (!cfg) return FAIL;
-    fRet = NetDevGet(WIFI_ROUTE_NUM,
-                     terminalConfig.netSetting.wifi.localIP,
-                     terminalConfig.netSetting.wifi.subnetMask,
-                     terminalConfig.netSetting.wifi.gateWay,
-                     terminalConfig.netSetting.wifi.dns1);
-    if (fRet != 0 && cfg->localIPAddress[0] != '\0') {
-        strcpy(terminalConfig.netSetting.wifi.localIP, cfg->localIPAddress);
-        strcpy(terminalConfig.netSetting.wifi.subnetMask, cfg->subNetworkMask);
-        strcpy(terminalConfig.netSetting.wifi.gateWay, cfg->gateWay);
-        strcpy(terminalConfig.netSetting.wifi.dns1, cfg->dns1);
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
+        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
     }
-    strcpy(terminalConfig.netSetting.wifi.ssid, cfg->ssid);
-    strcpy(terminalConfig.netSetting.wifi.password, cfg->password);
-    terminalConfig.netSetting.wifi.encryptedMode = cfg->secureModeStatus;
-    return terminalConfig_saveFile() ? SUCCESSFULL : FAIL;
+    fRet = NetDevGet(WIFI_ROUTE_NUM,
+                     s_wifi_cfg.localIPAddress,
+                     s_wifi_cfg.subNetworkMask,
+                     s_wifi_cfg.gateWay,
+                     s_wifi_cfg.dns1);
+    if (fRet != 0 && cfg->localIPAddress[0] != '\0') {
+        strcpy(s_wifi_cfg.localIPAddress, cfg->localIPAddress);
+        strcpy(s_wifi_cfg.subNetworkMask, cfg->subNetworkMask);
+        strcpy(s_wifi_cfg.gateWay, cfg->gateWay);
+        strcpy(s_wifi_cfg.dns1, cfg->dns1);
+    }
+    strcpy(s_wifi_cfg.ssid, cfg->ssid);
+    strcpy(s_wifi_cfg.password, cfg->password);
+    s_wifi_cfg.secureModeStatus = cfg->secureModeStatus;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->save_config) {
+        return s_wifi_cfg_ops->save_config(&s_wifi_cfg) ? SUCCESSFULL : FAIL;
+    }
+    return SUCCESSFULL;
 }
 
 void wifi_getWifiConnectionConfig(WifiConnectionConfig *cfg) {
     if (!cfg) return;
-    strcpy(cfg->ssid, terminalConfig.netSetting.wifi.ssid);
-    strcpy(cfg->password, terminalConfig.netSetting.wifi.password);
-    strcpy(cfg->localIPAddress, terminalConfig.netSetting.wifi.localIP);
-    strcpy(cfg->subNetworkMask, terminalConfig.netSetting.wifi.subnetMask);
-    strcpy(cfg->gateWay, terminalConfig.netSetting.wifi.gateWay);
-    strcpy(cfg->dns1, terminalConfig.netSetting.wifi.dns1);
-    cfg->secureModeStatus = terminalConfig.netSetting.wifi.encryptedMode;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
+        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
+    }
+    *cfg = s_wifi_cfg;
 }
 
 void wifi_resetWifiConnectionConfig(void) {
-    memset(terminalConfig.netSetting.wifi.ssid, 0, sizeof(terminalConfig.netSetting.wifi.ssid));
-    memset(terminalConfig.netSetting.wifi.password, 0, sizeof(terminalConfig.netSetting.wifi.password));
-    memset(terminalConfig.netSetting.wifi.localIP, 0, sizeof(terminalConfig.netSetting.wifi.localIP));
-    memset(terminalConfig.netSetting.wifi.subnetMask, 0, sizeof(terminalConfig.netSetting.wifi.subnetMask));
-    memset(terminalConfig.netSetting.wifi.gateWay, 0, sizeof(terminalConfig.netSetting.wifi.gateWay));
-    memset(terminalConfig.netSetting.wifi.dns1, 0, sizeof(terminalConfig.netSetting.wifi.dns1));
-    terminalConfig.netSetting.wifi.encryptedMode = 0;
+    memset(&s_wifi_cfg, 0, sizeof(s_wifi_cfg));
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->reset_config) {
+        s_wifi_cfg_ops->reset_config();
+    }
 }
 
 /* ==========================================================================
@@ -539,10 +548,10 @@ int wifi_powerOnWifi(unsigned char hiddenFlag, unsigned char searchFlag, unsigne
     wifi_getWifiConnectionConfig(&cfg);
 
     if (idleFlag) {
-        return wifi_searchWifiInIdleMode(&cfg, terminalConfig.netSetting.wifi.dhcpFlag,
+        return wifi_searchWifiInIdleMode(&cfg, s_wifi_dhcp_flag,
                                          &signalLevel, searchFlag, hiddenFlag, idleFlag);
     }
-    return wifi_searchNetwork(&cfg, terminalConfig.netSetting.wifi.dhcpFlag,
+    return wifi_searchNetwork(&cfg, s_wifi_dhcp_flag,
                               &signalLevel, searchFlag, hiddenFlag, idleFlag);
 }
 

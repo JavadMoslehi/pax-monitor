@@ -11,7 +11,7 @@
 #include "pal/pal_system.h"
 
 #include "app/event_management.h"
-#include "pal/pax/pal_pax.h"
+#include "pal/pal_platform.h"
 
 
 const APPINFO AppInfo = {
@@ -34,7 +34,7 @@ int event_main(ST_EVENT_MSG *msg) {
 
 /* Application entry point */
 int main(int argc, char* argv[]) {
-	pal_pax_register_hal();
+	pal_register_hal();
 	eventManagement_manageAllEvents();
 	
 	return 0;

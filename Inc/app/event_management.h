@@ -5,7 +5,7 @@
 #include "hal/card/hal_picc_reader.h"
 #include "emv/kahroba.h"
 #include "hal/card/hal_iso14443.h"
-#include "pal/pax/sdk/UI.h"
+#include "pal/sdk/UI.h"
 #include "app/debug.h"
 #include "protocol/tms.h"
 //===============================================================================================================================================

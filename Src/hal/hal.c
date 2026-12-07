@@ -34,6 +34,6 @@ const font_ops_t      *hal_font_ops_get(void)      { return s_hal_registered ? s
 const storage_ops_t   *hal_storage_ops_get(void)   { return s_hal_registered ? s_hal_platform.storage   : storage_ops_get(); }
 const printer_ops_t   *hal_printer_ops_get(void)   { return s_hal_registered ? s_hal_platform.printer   : printer_ops_get(); }
 const network_ops_t   *hal_network_ops_get(void)   { return s_hal_registered ? s_hal_platform.network   : network_ops_get(); }
-const hps_net_ops_t   *hal_hps_net_ops_get(void)   { return s_hal_registered ? s_hal_platform.hps_net   : pal_pax_net_ops_get(); }
+const hps_net_ops_t   *hal_hps_net_ops_get(void)   { return s_hal_registered ? s_hal_platform.hps_net   : pal_net_ops_get(); }
 const hps_ui_ops_t    *hal_hps_ui_ops_get(void)    { return s_hal_registered ? s_hal_platform.hps_ui    : (const hps_ui_ops_t *)0; }
 const hps_clock_ops_t *hal_hps_clock_ops_get(void) { return s_hal_registered ? s_hal_platform.hps_clock : (const hps_clock_ops_t *)0; }

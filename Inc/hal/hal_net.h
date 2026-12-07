@@ -4,9 +4,9 @@
 #include "app/primitive_types.h"
 #include "app/transaction_types.h"
 #include "hps/hps_net.h"
-#include "pal/pax/sdk/wl.h"
-#include "pal/pax/sdk/ssl.h"
-#include "pal/pax/sdk/Wifi.h"
+#include "pal/sdk/wl.h"
+#include "pal/sdk/ssl.h"
+#include "pal/sdk/Wifi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,7 +28,7 @@ typedef hps_net_handle_t net_socket_t;
 /* ==========================================================================
  * Thread-Safe HPS Network Ops Adapter (brand-agnostic, usable across POS/Linux)
  * ========================================================================== */
-const hps_net_ops_t *pal_pax_net_ops_get(void);
+const hps_net_ops_t *pal_net_ops_get(void);
 
 /* Backward-compatible vtable typedef */
 typedef struct network_ops_s {

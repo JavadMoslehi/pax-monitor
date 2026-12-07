@@ -1,4 +1,4 @@
-﻿#include "pal/pax/sdk/UI.h"
+﻿#include "pal/sdk/UI.h"
 #include "pal/pal_system.h"
 #include "pal/pal_timer.h"
 
@@ -1420,19 +1420,19 @@ char ui_ShowNotImplemented(void) {
  * ========================================================================== */
 #include "hps/hps_menu.h"
 
-static void pax_ui_clear_screen(void *ctx) {
+static void pal_ui_clear_screen(void *ctx) {
 	(void)ctx;
 	screen_clear();
 }
-static void pax_ui_clear_line(int32_t line, void *ctx) {
+static void pal_ui_clear_line(int32_t line, void *ctx) {
 	(void)ctx;
 	screen_clearLine((int)line);
 }
-static void pax_ui_draw_title(const char *title, void *ctx) {
+static void pal_ui_draw_title(const char *title, void *ctx) {
 	(void)ctx;
 	displayShowMenuTitle(title);
 }
-static void pax_ui_draw_line(int32_t line, const char *text, bool highlight, bool rtl, void *ctx) {
+static void pal_ui_draw_line(int32_t line, const char *text, bool highlight, bool rtl, void *ctx) {
 	(void)ctx;
 	(void)rtl;
 	if (highlight) {
@@ -1441,7 +1441,7 @@ static void pax_ui_draw_line(int32_t line, const char *text, bool highlight, boo
 		displayShowText((int)line, 0, text);
 	}
 }
-static void pax_ui_draw_center(int32_t line, const char *text, void *ctx) {
+static void pal_ui_draw_center(int32_t line, const char *text, void *ctx) {
 	int style = ctx ? *(const int *)ctx : 0;
 	if (style == 1) {
 		displayGetTextCenterNew((int)line, text);
@@ -1449,19 +1449,19 @@ static void pax_ui_draw_center(int32_t line, const char *text, void *ctx) {
 		displayGetTextCenter((int)line, text);
 	}
 }
-static int32_t pax_ui_max_visible(void *ctx) {
+static int32_t pal_ui_max_visible(void *ctx) {
 	(void)ctx;
 	return (int32_t)screen_getMaximumMenuItemsWhichCanBeShowed();
 }
-static bool pax_ui_is_rtl(void *ctx) {
+static bool pal_ui_is_rtl(void *ctx) {
 	(void)ctx;
 	return lang_is_rtl(lang_get());
 }
-static void pax_ui_clear_keys(void *ctx) {
+static void pal_ui_clear_keys(void *ctx) {
 	(void)ctx;
 	keyboard_clearBuffer();
 }
-static int32_t pax_ui_poll_key(void *ctx) {
+static int32_t pal_ui_poll_key(void *ctx) {
 	char k = keyboard_getKey();
 	(void)ctx;
 	if (!k) return HPS_KEY_NONE;
@@ -1480,31 +1480,31 @@ static int32_t pax_ui_poll_key(void *ctx) {
 	default:         return HPS_KEY_NONE;
 	}
 }
-static void pax_ui_delay_ms(uint32_t ms, void *ctx) {
+static void pal_ui_delay_ms(uint32_t ms, void *ctx) {
 	(void)ctx;
 	timer_createDelay((unsigned short)ms);
 }
-static uint32_t pax_ui_now_ms(void *ctx) {
+static uint32_t pal_ui_now_ms(void *ctx) {
 	(void)ctx;
 	return pal_timer_get_count();
 }
 
-static const hps_ui_ops_t s_pax_ui_ops = {
-	pax_ui_clear_screen,
-	pax_ui_clear_line,
-	pax_ui_draw_title,
-	pax_ui_draw_line,
-	pax_ui_draw_center,
-	pax_ui_max_visible,
-	pax_ui_is_rtl,
-	pax_ui_clear_keys,
-	pax_ui_poll_key,
-	pax_ui_delay_ms,
-	pax_ui_now_ms
+static const hps_ui_ops_t s_pal_ui_ops = {
+	pal_ui_clear_screen,
+	pal_ui_clear_line,
+	pal_ui_draw_title,
+	pal_ui_draw_line,
+	pal_ui_draw_center,
+	pal_ui_max_visible,
+	pal_ui_is_rtl,
+	pal_ui_clear_keys,
+	pal_ui_poll_key,
+	pal_ui_delay_ms,
+	pal_ui_now_ms
 };
 
-const hps_ui_ops_t *pal_pax_ui_ops_get(void) {
-	return &s_pax_ui_ops;
+const hps_ui_ops_t *pal_ui_ops_get(void) {
+	return &s_pal_ui_ops;
 }
 
 static bool ui_get_number_core(char *buffer,
@@ -1529,7 +1529,7 @@ static bool ui_get_number_core(char *buffer,
 	spec.allow_leading_zero = !bNoFirstZero;
 	spec.group_thousands    = bGroupNumber;
 	spec.auto_dot_3         = (bGetDot == 0x01);
-	return (hps_ui_read_input(&s_pax_ui_ops, &centerStyle, &spec, buffer, (size_t)nMaxLength + 1u, (size_t *)0) == HPS_OK);
+	return (hps_ui_read_input(&s_pal_ui_ops, &centerStyle, &spec, buffer, (size_t)nMaxLength + 1u, (size_t *)0) == HPS_OK);
 }
 
 bool ui_GetNumber_Range(char *buffer, size_t minLen, size_t maxLen, int nLine,
@@ -1546,14 +1546,14 @@ bool ui_GetNumber_Range(char *buffer, size_t minLen, size_t maxLen, int nLine,
 	spec.timeout_ms         = 20000u;
 	spec.allow_leading_zero = !bNoFirstZero;
 	spec.group_thousands    = bGroupNumber;
-	return (hps_ui_read_input(&s_pax_ui_ops, &centerStyle, &spec, buffer, maxLen + 1u, (size_t *)0) == HPS_OK);
+	return (hps_ui_read_input(&s_pal_ui_ops, &centerStyle, &spec, buffer, maxLen + 1u, (size_t *)0) == HPS_OK);
 }
 
 bool ui_GetAlpha_Range(char *buffer, size_t minLen, size_t maxLen, int nLine,
                        bool alnum, bool uppercase) {
 	int centerStyle = 1;
 	if (!buffer || minLen > maxLen || maxLen == 0u) return false;
-	return (hps_ui_read_alpha_range(&s_pax_ui_ops, &centerStyle, (int32_t)nLine,
+	return (hps_ui_read_alpha_range(&s_pal_ui_ops, &centerStyle, (int32_t)nLine,
 	                                minLen, maxLen, alnum, uppercase, 20000u,
 	                                buffer, maxLen + 1u) == HPS_OK);
 }
@@ -4823,7 +4823,7 @@ bool ui_ShowBalance(const Transaction* transaction) {
 }
 
 
-#include "pal/pax/sdk/arabic_farsi_api.h"
+#include "pal/sdk/arabic_farsi_api.h"
 void ui_ShowAbout() {
 	if (font_specialDeviceModel()) {
 		fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
@@ -5112,7 +5112,7 @@ void ui_ShowNoSimCard() {
 	uiShowDialog(DIALOG_SHOW_ANY_KEY, 3, TR("سیمکارت دوم", "Error No SIM Card"), TR("سیمکارت وجود ندارد", "Error No SIM Card"), TR("سیمکارت را وارد کنید یا", "Error No SIM Card"));
 }
 
-#include "pal/pax/sdk/arabic_farsi_api.h"
+#include "pal/sdk/arabic_farsi_api.h"
 
 //This function has been defined by Moslehi
 bool ui_displayString(const char* idsString) {

@@ -21,7 +21,7 @@ typedef struct {
 #include "app/transaction_types.h"
 #include "hal/card/hal_smart.h"
 #include "config/shift.h"
-#include "pal/pax/sdk/net.h"
+#include "pal/sdk/net.h"
 #include "hal/device/hal_hw_spec.h"
 
 

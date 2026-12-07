@@ -62,5 +62,14 @@ int wifi_initializeWifi(unsigned char i_flag_Search, unsigned char i_flag_Idel);
 int wifi_refreshWifi(unsigned char mustBeSearched, unsigned char isInIdleMode);
 int wifi_copyIPAddressFormatForWifi(unsigned char * destinationIpAddress, unsigned char *sourceIpAddress);
 void wifi_resetWifiConnectionConfig(void);
+
+typedef struct wifi_config_ops_s {
+    bool (*load_config)(WifiConnectionConfig *out_cfg, unsigned char *out_dhcp_flag);
+    bool (*save_config)(const WifiConnectionConfig *in_cfg);
+    void (*reset_config)(void);
+} wifi_config_ops_t;
+
+void wifi_bindConfigOps(const wifi_config_ops_t *ops);
+
 #endif
 

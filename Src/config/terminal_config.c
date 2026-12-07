@@ -11,17 +11,17 @@
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/pax/sdk/Display.h"
+#include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
 #include "receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
 #include "config/shift.h"
-#include "pal/pax/sdk/FileManagement.h"
+#include "pal/sdk/FileManagement.h"
 #include "hps/hps_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
-#include "pal/pax/sdk/UI.h"
+#include "pal/sdk/UI.h"
 #include "protocol/messaging.h"
 #include "app/transaction.h"
 #include "receipt/receipt.h"
@@ -30,9 +30,9 @@
 #include "crypto/des.h"
 #include "protocol/iso8583_message.h"
 #include "config/terminal_config.h"
-#include "pal/pax/sdk/BarcodePrint.h"
+#include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
-#include "pal/pax/pal_pax_font.h"
+#include "pal/pal_font.h"
 #include "app/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
@@ -1896,3 +1896,39 @@ uint8_t terminalConfig_tmsServer_getTodayTryCount() {
 
 ManagementCenter m_managementCenter;
 char stxPCPOS[3] = { 0 };
+
+
+static bool tc_wifi_load_adapter(WifiConnectionConfig *out_cfg, unsigned char *out_dhcp_flag) {
+    if (!out_cfg) return false;
+    strcpy(out_cfg->ssid, terminalConfig.netSetting.wifi.ssid);
+    strcpy(out_cfg->password, terminalConfig.netSetting.wifi.password);
+    strcpy(out_cfg->localIPAddress, terminalConfig.netSetting.wifi.localIP);
+    strcpy(out_cfg->subNetworkMask, terminalConfig.netSetting.wifi.subnetMask);
+    strcpy(out_cfg->gateWay, terminalConfig.netSetting.wifi.gateWay);
+    strcpy(out_cfg->dns1, terminalConfig.netSetting.wifi.dns1);
+    out_cfg->secureModeStatus = terminalConfig.netSetting.wifi.encryptedMode;
+    if (out_dhcp_flag) *out_dhcp_flag = terminalConfig.netSetting.wifi.dhcpFlag;
+    return true;
+}
+static bool tc_wifi_save_adapter(const WifiConnectionConfig *in_cfg) {
+    if (!in_cfg) return false;
+    strcpy(terminalConfig.netSetting.wifi.localIP, in_cfg->localIPAddress);
+    strcpy(terminalConfig.netSetting.wifi.subnetMask, in_cfg->subNetworkMask);
+    strcpy(terminalConfig.netSetting.wifi.gateWay, in_cfg->gateWay);
+    strcpy(terminalConfig.netSetting.wifi.dns1, in_cfg->dns1);
+    strcpy(terminalConfig.netSetting.wifi.ssid, in_cfg->ssid);
+    strcpy(terminalConfig.netSetting.wifi.password, in_cfg->password);
+    terminalConfig.netSetting.wifi.encryptedMode = in_cfg->secureModeStatus;
+    return terminalConfig_saveFile();
+}
+static void tc_wifi_reset_adapter(void) {
+    memset(terminalConfig.netSetting.wifi.ssid, 0, sizeof(terminalConfig.netSetting.wifi.ssid));
+    memset(terminalConfig.netSetting.wifi.password, 0, sizeof(terminalConfig.netSetting.wifi.password));
+    memset(terminalConfig.netSetting.wifi.localIP, 0, sizeof(terminalConfig.netSetting.wifi.localIP));
+    memset(terminalConfig.netSetting.wifi.subnetMask, 0, sizeof(terminalConfig.netSetting.wifi.subnetMask));
+    memset(terminalConfig.netSetting.wifi.gateWay, 0, sizeof(terminalConfig.netSetting.wifi.gateWay));
+    memset(terminalConfig.netSetting.wifi.dns1, 0, sizeof(terminalConfig.netSetting.wifi.dns1));
+    terminalConfig.netSetting.wifi.encryptedMode = 0;
+}
+static const wifi_config_ops_t k_tc_wifi_ops = { tc_wifi_load_adapter, tc_wifi_save_adapter, tc_wifi_reset_adapter };
+

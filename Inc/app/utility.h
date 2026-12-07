@@ -2,9 +2,9 @@
 #define __UTILITY_H__
 
 #include "app/primitive_types.h"
-#include "pal/pax/pal_pax_font.h"
+#include "pal/pal_font.h"
 #include "app/language.h"
-#include "pal/pax/sdk/arabic_farsi_api.h"
+#include "pal/sdk/arabic_farsi_api.h"
 
 #define DSP_NORNAL          0x0001
 #define DSP_LEFT_ALIGN      0x0002

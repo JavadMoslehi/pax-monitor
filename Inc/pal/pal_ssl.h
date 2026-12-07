@@ -1,6 +1,6 @@
 #ifndef SSL_H__INCLUDED
 #define SSL_H__INCLUDED
-#include "pal/pax/sdk/sslapi.h"
+#include "pal/sdk/sslapi.h"
 extern int handleOfSslSocket;
 void ssl_Init(void);
 int ssl_Connect(char* szAddr, short nPort);

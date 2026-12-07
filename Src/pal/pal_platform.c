@@ -1,10 +1,10 @@
-#include "pal/pax/pal_pax.h"
+#include "pal/pal_platform.h"
 #include "hal/hal.h"
 #include "hps/hps_bcd.h"
 #include "pal/pal_clock.h"
 #include "pal/pal_timer.h"
 
-static hps_status pax_clock_get_time(hps_datetime_t *out_dt, void *ctx) {
+static hps_status pal_clock_get_time_impl(hps_datetime_t *out_dt, void *ctx) {
     unsigned char raw[7];
     (void)ctx;
     if (!out_dt) return HPS_ERR_NULL_ARG;
@@ -19,7 +19,7 @@ static hps_status pax_clock_get_time(hps_datetime_t *out_dt, void *ctx) {
     return HPS_OK;
 }
 
-static hps_status pax_clock_set_time(const hps_datetime_t *in_dt, void *ctx) {
+static hps_status pal_clock_set_time_impl(const hps_datetime_t *in_dt, void *ctx) {
     unsigned char raw[6];
     (void)ctx;
     if (!in_dt || in_dt->year < 2000u || in_dt->year > 2099u) {
@@ -34,22 +34,22 @@ static hps_status pax_clock_set_time(const hps_datetime_t *in_dt, void *ctx) {
     return (pal_clock_write_bcd(raw) == 0u) ? HPS_OK : HPS_ERR_CORRUPT_STATE;
 }
 
-static uint32_t pax_clock_monotonic_ms(void *ctx) {
+static uint32_t pal_clock_monotonic_ms_impl(void *ctx) {
     (void)ctx;
     return pal_timer_get_count();
 }
 
-static const hps_clock_ops_t s_pax_clock_ops = {
-    pax_clock_get_time,
-    pax_clock_set_time,
-    pax_clock_monotonic_ms
+static const hps_clock_ops_t s_pal_clock_ops = {
+    pal_clock_get_time_impl,
+    pal_clock_set_time_impl,
+    pal_clock_monotonic_ms_impl
 };
 
-const hps_clock_ops_t *pal_pax_clock_ops_get(void) {
-    return &s_pax_clock_ops;
+const hps_clock_ops_t *pal_clock_ops_get(void) {
+    return &s_pal_clock_ops;
 }
 
-hps_status pal_pax_register_hal(void) {
+hps_status pal_register_hal(void) {
     hal_platform_ops_t ops;
     ops.platform_name = "PAX-Sxx-Monitor";
     ops.display       = display_ops_get();
@@ -57,8 +57,8 @@ hps_status pal_pax_register_hal(void) {
     ops.storage       = storage_ops_get();
     ops.printer       = printer_ops_get();
     ops.network       = network_ops_get();
-    ops.hps_net       = pal_pax_net_ops_get();
-    ops.hps_ui        = pal_pax_ui_ops_get();
-    ops.hps_clock     = pal_pax_clock_ops_get();
+    ops.hps_net       = pal_net_ops_get();
+    ops.hps_ui        = pal_ui_ops_get();
+    ops.hps_clock     = pal_clock_ops_get();
     return hal_register_platform(&ops);
 }

@@ -1,7 +1,7 @@
 #include "pal/pal_monotonic.h"
 #include "pal/pal_timer.h"
 
-static hps_status pax_monotonic_now_ms(void *ctx, uint64_t *out_ms) {
+static hps_status pal_monotonic_now_ms_impl(void *ctx, uint64_t *out_ms) {
     pal_monotonic_t *clock = (pal_monotonic_t *)ctx;
     uint32_t raw;
     uint32_t delta;
@@ -47,8 +47,8 @@ static hps_status pax_monotonic_now_ms(void *ctx, uint64_t *out_ms) {
     return st;
 }
 
-static const hps_monotonic_ops_t s_pax_monotonic_ops = {
-    pax_monotonic_now_ms
+static const hps_monotonic_ops_t s_pal_monotonic_ops = {
+    pal_monotonic_now_ms_impl
 };
 
 hps_status pal_monotonic_init(pal_monotonic_t *clock, hps_lock_t lock) {
@@ -72,7 +72,7 @@ hps_status pal_monotonic_init(pal_monotonic_t *clock, hps_lock_t lock) {
 
 hps_monotonic_t pal_monotonic_view(pal_monotonic_t *clock) {
     hps_monotonic_t view;
-    view.ops = &s_pax_monotonic_ops;
+    view.ops = &s_pal_monotonic_ops;
     view.ctx = clock;
     return view;
 }
