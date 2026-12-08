@@ -235,7 +235,7 @@ void event_management_manage_all_events() {
 		break;
 		}
 		//=========================================================================================================================
-		fontManagement_arabic_initialize();
+		(void)font_init();
 		screen_arabic_font_initialize();
 		printer_arabic_font_initialize();
 		//=========================================================================================================================

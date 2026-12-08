@@ -406,3 +406,21 @@ uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap)
 void fontManagement_arabic_convertStringToPaxPS(char *str, int len, int mode) {
     font_str_to_pax_ps(str, (int32_t)len, mode != 0);
 }
+
+#define FONT_PAX_RING_SLOTS 8u
+#define FONT_PAX_RING_BUF_LEN 128u
+
+const char *fontManagement_utf8ToPaxPSRing(const char *utf8) {
+    static char s_ring[FONT_PAX_RING_SLOTS][FONT_PAX_RING_BUF_LEN];
+    static unsigned int s_slot = 0u;
+    char *dst;
+
+    if (!utf8) {
+        return "";
+    }
+    dst = s_ring[s_slot % FONT_PAX_RING_SLOTS];
+    s_slot = (s_slot + 1u) % FONT_PAX_RING_SLOTS;
+    dst[0] = '\0';
+    (void)font_utf8_to_pax_ps(utf8, dst, FONT_PAX_RING_BUF_LEN);
+    return dst;
+}

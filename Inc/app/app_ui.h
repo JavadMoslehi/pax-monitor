@@ -171,7 +171,7 @@ bool ui_get_rerefence_number(int n_field, char* buffer);
 int ui_get_numberof_charges(void);
 int ui_get_numberof_shift_user(void);
 int ui_get_idof_shift_user(const char* txt,char* o_data);
-operator ui_get_mobile_no(char * o_mobile_no);
+simcard_operator ui_get_mobile_no(char * o_mobile_no);
 bool ui_get_factor_no(char* buffer);
 bool ui_get_user_id(char* buffer);
 bool ui_get_customer_id(char* buffer);

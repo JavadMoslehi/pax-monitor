@@ -53,28 +53,28 @@ void command_apdu_delete(command_apdu* thisCommandApdu) {
 	(void)cmd_apdu_pool_free(thisCommandApdu);
 }
 void command_apdu_set_class(command_apdu* thisCommandApdu, unsigned char card_class) {
-	thisCommandApdu->command[0] = card_class;
+	thisCommandApdu->Command[0] = card_class;
 }
 unsigned char command_apdu_get_class(command_apdu* thisCommandApdu) {
-	return thisCommandApdu->command[0];
+	return thisCommandApdu->Command[0];
 }
 void command_apdu_set_insruction(command_apdu* thisCommandApdu, unsigned char instruction) {
-	thisCommandApdu->command[1] = instruction;
+	thisCommandApdu->Command[1] = instruction;
 }
 unsigned char command_apdu_get_instruction(command_apdu* thisCommandApdu) {
-	return thisCommandApdu->command[1];
+	return thisCommandApdu->Command[1];
 }
 void command_apdu_set_parameter1(command_apdu* thisCommandApdu, unsigned char parameter1) {
-	thisCommandApdu->command[2] = parameter1;
+	thisCommandApdu->Command[2] = parameter1;
 }
 unsigned char command_apdu_get_parameter1(command_apdu* thisCommandApdu) {
-	return thisCommandApdu->command[2];
+	return thisCommandApdu->Command[2];
 }
 void command_apdu_set_parameter2(command_apdu* thisCommandApdu, unsigned char parameter2) {
-	thisCommandApdu->command[3] = parameter2;
+	thisCommandApdu->Command[3] = parameter2;
 }
 unsigned char command_apdu_get_parameter2(command_apdu* thisCommandApdu) {
-	return thisCommandApdu->command[3];
+	return thisCommandApdu->Command[3];
 }
 void command_apdu_set_data_length(command_apdu* thisCommandApdu, unsigned short length_of_data) {
 	thisCommandApdu->Lc = length_of_data;
@@ -84,64 +84,22 @@ unsigned char command_apdu_get_data_length(command_apdu* thisCommandApdu) {
 }
 void command_apdu_set_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short length_of_data) {
 	thisCommandApdu->Lc = length_of_data;
-	memset(&thisCommandApdu->data_in,0, sizeof(thisCommandApdu->data_in));
-	memcpy(&thisCommandApdu->data_in, data, length_of_data);
+	memset(&thisCommandApdu->DataIn,0, sizeof(thisCommandApdu->DataIn));
+	memcpy(&thisCommandApdu->DataIn, data, length_of_data);
 }
 void command_apdu_get_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short *length_of_data) {
 	*length_of_data = thisCommandApdu->Lc;
-	memcpy(data, thisCommandApdu->data_in, thisCommandApdu->Lc);
+	memcpy(data, thisCommandApdu->DataIn, thisCommandApdu->Lc);
 }
 void command_apdu_set_epilogue_data_length(command_apdu* thisCommandApdu, unsigned short epilogue_data_length) {
-	thisCommandApdu->le = epilogue_data_length;
+	thisCommandApdu->Le = epilogue_data_length;
 }
 unsigned short command_apdu_get_epilogue_data_length(command_apdu* thisCommandApdu) {
-	return thisCommandApdu->le;
+	return thisCommandApdu->Le;
 }
 //====================================================================================================================
 //This is true for apdu
 
-//CommandApdu* commandApdu_createCase1(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2) {
-//	commandApdu_reset(thisCommandApdu);
-//	commandApdu_setClass(thisCommandApdu, inputClass);
-//	commandApdu_setInsruction(thisCommandApdu, inputInstruction);
-//	commandApdu_setParameter1(thisCommandApdu, inputParameter1);
-//	commandApdu_setParameter2(thisCommandApdu, inputParameter2);
-//	commandApdu_setDataLength(thisCommandApdu, 0x0000);
-//	commandApdu_setEpilogueDataLength(thisCommandApdu, 0x0000);
-//	return thisCommandApdu;
-//}
-//CommandApdu* commandApdu_createCase2(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputEpilogueDataLength) {
-//	commandApdu_reset(thisCommandApdu);
-//	commandApdu_setClass(thisCommandApdu, inputClass);
-//	commandApdu_setInsruction(thisCommandApdu, inputInstruction);
-//	commandApdu_setParameter1(thisCommandApdu, inputParameter1);
-//	commandApdu_setParameter2(thisCommandApdu, inputParameter2);
-//	commandApdu_setDataLength(thisCommandApdu, 0x0000);
-//	commandApdu_setEpilogueDataLength(thisCommandApdu, inputEpilogueDataLength);
-//	return thisCommandApdu;
-//}
-//CommandApdu* commandApdu_createCase3(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData) {
-//	commandApdu_reset(thisCommandApdu);
-//	commandApdu_setClass(thisCommandApdu, inputClass);
-//	commandApdu_setInsruction(thisCommandApdu, inputInstruction);
-//	commandApdu_setParameter1(thisCommandApdu,  inputParameter1);
-//	commandApdu_setParameter2(thisCommandApdu,  inputParameter2);
-//	commandApdu_setDataLength(thisCommandApdu, inputDataLength);
-//	commandApdu_setData(thisCommandApdu, inputData, inputDataLength);
-//	commandApdu_setEpilogueDataLength(thisCommandApdu, 0x0000);
-//	return thisCommandApdu;
-//}
-//CommandApdu* commandApdu_createCase4(CommandApdu* thisCommandApdu, unsigned char inputClass, unsigned char inputInstruction, unsigned char inputParameter1, unsigned char inputParameter2, unsigned short inputDataLength, unsigned char* inputData, unsigned short inputEpilogueDataLength) {
-//	commandApdu_reset(thisCommandApdu);
-//	commandApdu_setClass(thisCommandApdu, inputClass);
-//	commandApdu_setInsruction(thisCommandApdu, inputInstruction);
-//	commandApdu_setParameter1(thisCommandApdu, inputParameter1);
-//	commandApdu_setParameter2(thisCommandApdu, inputParameter2);
-//	commandApdu_setDataLength(thisCommandApdu, inputDataLength);
-//	commandApdu_setData(thisCommandApdu, inputData, inputDataLength);
-//	commandApdu_setEpilogueDataLength(thisCommandApdu, inputEpilogueDataLength);
-//	return thisCommandApdu;
-//}
 
 
 

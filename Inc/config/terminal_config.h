@@ -55,6 +55,29 @@ typedef struct {
 #define WIFI_ROUTE_NUM 12
 //-----------------------------------------------------------------------------------------------
 //=========================================================================================================================
+
+#ifndef FILE_NAME_OF_LAST_TRANSACTION
+#define FILE_NAME_OF_LAST_TRANSACTION           "LastTran"
+#endif
+#ifndef FILE_NAME_OF_MANAGEMENT_CENTER
+#define FILE_NAME_OF_MANAGEMENT_CENTER          "MgmtCent"
+#endif
+#ifndef FILE_NAME_OF_SECONDARY_PRINT
+#define FILE_NAME_OF_SECONDARY_PRINT            "SecPrint"
+#endif
+#ifndef FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS
+#define FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS "TmpAllTr"
+#endif
+#ifndef FILE_NAME_OF_ISACO_LAST_TRANSACTION
+#define FILE_NAME_OF_ISACO_LAST_TRANSACTION     "IsacoLst"
+#endif
+#ifndef FILE_NAME_OF_ALL_FUEL_TRANSACTION
+#define FILE_NAME_OF_ALL_FUEL_TRANSACTION       "AllFuel"
+#endif
+#ifndef FILE_NAME_OF_QR_LAST_TRANSACTION
+#define FILE_NAME_OF_QR_LAST_TRANSACTION        "QrLastTr"
+#endif
+
 #define SERVER_IP_CSTR "185.14.163.42"
 #define SERVER_PORT_CSTR "60332"
 #define SERVER_PORT_U16 60332

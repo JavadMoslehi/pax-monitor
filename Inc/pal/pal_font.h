@@ -90,6 +90,7 @@ extern uint32_t g_printer_font_handle;
 #define fontManagement_arabic_selectScreenFont(handle_, idx_) font_select_raw(FONT_TARGET_DISPLAY, (uint32_t)(handle_), (uint8_t)(idx_))
 #define fontManagement_utf8ToPaxPS(utf8_, out_, cap_) font_utf8_to_pax_ps((utf8_), (out_), (uint32_t)(cap_))
 void fontManagement_arabic_convertStringToPaxPS(char *str, int len, int mode);
+const char *fontManagement_utf8ToPaxPSRing(const char *utf8);
 
 
 #ifndef FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT

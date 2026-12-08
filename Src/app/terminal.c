@@ -456,7 +456,7 @@ int merchant_change_connection_type(int connType) {
 		case DEVICE_MODEL_S90_MONO:
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
-			ids = TR("تلفن", "Connection Type GPRS");
+			//ids = TR("تلفن", "Connection Type GPRS");
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				return ret;
 			}
@@ -466,7 +466,7 @@ int merchant_change_connection_type(int connType) {
 		case DEVICE_MODEL_S80_COLOR:
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
-			ids = TR("جی پی آر اس", "Connection Type LAN");
+			//ids = TR("جی پی آر اس", "Connection Type LAN");
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
 				return ret;
 			}

@@ -111,23 +111,23 @@ static txn_op_type_t map_monitor_op(const Transaction *tr) {
     case isoBalanceInquiry:  return TXN_OP_BALANCE_INQUIRY;
     case isoSale:
     case isoSalewID:
-    case isoSale:    return TXN_OP_PURCHASE;
+    case isoBillPaymentInq:
     case isoVerify:
-    case isoSale:       return TXN_OP_PURCHASE_CONFIRM;
+    case isoVerifyCharge:
     case isoReversal:
-    case isoSale:     return TXN_OP_PURCHASE_REVERSAL;
+    case isoReversalCharge:
     case isoDirectCharge:    return TXN_OP_TOPUP;
     case isoNormalCharge:    return TXN_OP_VOUCHER;
-    case isoVerifyCharge:    return (tr->saleId[0] == '0' && tr->saleId[1] == '9')
-                                    ? TXN_OP_TOPUP_CONFIRM : TXN_OP_VOUCHER_CONFIRM;
-    case isoReversalCharge:  return (tr->saleId[0] == '0' && tr->saleId[1] == '9')
-                                    ? TXN_OP_TOPUP_REVERSAL : TXN_OP_VOUCHER_REVERSAL;
+    //case isoDirectCharge:
+    //                                ? TXN_OP_TOPUP_CONFIRM : TXN_OP_VOUCHER_CONFIRM;
+    //case isoNormalCharge:
+    //                                ? TXN_OP_TOPUP_REVERSAL : TXN_OP_VOUCHER_REVERSAL;
     case isoBillPayment:     return TXN_OP_BILL;
     default:                 return TXN_OP_NONE;
     }
 }
 
-static const char *map_operator_code(operator op) {
+static const char *map_operator_code(simcard_operator op) {
     switch (op) {
     case OPERATOR_MCI: return "0091";
     case OPERATOR_MTN: return "0935";

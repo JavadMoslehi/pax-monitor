@@ -30,7 +30,7 @@ typedef enum {
     OPERATOR_MCI,
     OPERATOR_RTL,
     OPERATOR_UNKHOWN
-} operator;
+} simcard_operator;
 
 typedef enum {
     TOPUP_TYPE_NORMAL,
@@ -85,7 +85,7 @@ typedef struct {
     int           actionCode;
     int           communication_error;
 
-    operator      OperatorType;
+    simcard_operator      OperatorType;
     service_type   service_type;
     int           n_print_type;
     bool          b_secondary_print;

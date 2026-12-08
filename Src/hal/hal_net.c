@@ -503,9 +503,6 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     return got;
 }
 
-int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
-    return net_recv_framed_tcp(sock, buf, maxBuf);
-}
 
 static int net_recv_framed_ssl(unsigned char *buf, int maxBuf) {
     int r = ssl_recv((char *)buf, maxBuf);

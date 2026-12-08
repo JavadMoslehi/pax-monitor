@@ -139,7 +139,6 @@ unsigned char ok_image[]={
 };
 void show_messaege_caption(char *i_pby_title) {
 	char main_buffer[20 + 1] = { 0 };
-	int len = strlen(i_pby_title);
 	if (strlen(i_pby_title) > 20)
 		strncpy(main_buffer, i_pby_title, 20);
 	else
@@ -148,7 +147,7 @@ void show_messaege_caption(char *i_pby_title) {
 	str_trim_space(main_buffer);
 	main_buffer[20] = 0;
 	
-	dmgDisplayTextAtLine(0, 0, main_buffer, DSP_CENTER_ALIGN | DSP_REVERSE);
+	display_show_text_title(main_buffer);
 }
 
 int	dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width, unsigned long i_dw_image_height, unsigned long i_dw_x_offset, unsigned long i_dw_y_offset) {

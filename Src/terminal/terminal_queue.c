@@ -69,7 +69,6 @@ bool terminal_send_the_remaining_transaction_with_changes(bool b_change_connecti
 			case isoSale:
 			//case (-999):
 			case isoSalewID:
-			case isoSale:
 			//case isoNormalCharge:
 			//case isoDirectCharge:
 
@@ -164,12 +163,8 @@ bool terminal_send_the_remaining_transaction_1(bool b_change_connection) {
 			case isoSale:
 				//case (-999):
 			case isoSalewID:
-			case isoSale:
 			//case isoNormalCharge:
 			//case isoDirectCharge:
-			case isoSale:
-			case isoSale:
-			case isoSale:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
@@ -391,15 +386,10 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 				//=====================================================================================================================
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
-				case isoSale:
 					//case (-999):
 				case isoSalewID:
-				case isoSale:
 					//case isoNormalCharge:
 					//case isoDirectCharge:
-				case isoSale:
-				case isoSale:
-				case isoSale:
 				{
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
@@ -470,15 +460,10 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 				//=====================================================================================================================
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
-				case isoSale:
 					//case (-999):
 				case isoSalewID:
-				case isoSale:
 					//case isoNormalCharge:
 					//case isoDirectCharge:
-				case isoSale:
-				case isoSale:
-				case isoSale:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
@@ -530,11 +515,6 @@ void terminal_confirmation_of_financial_send(Transaction* inputFinancialTransact
 	switch (inputFinancialTransaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
 	{
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		unsigned char i = 0;

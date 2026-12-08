@@ -190,7 +190,7 @@ menu_result menu_normal_charge_of_rightel10000_rials(void);
 //=================================================================================================================================
 
 menu_result menu_customer_purchase_with_id(void);
-menu_result menu_customer_normal_charge(operator topUpType, char* sz_amount);
+menu_result menu_customer_normal_charge(simcard_operator topUpType, char* sz_amount);
 //static menu_result menu_NotImplemented(void);
 menu_result menu_customer_purchaseForNoorInstitue(void);
 

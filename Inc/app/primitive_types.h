@@ -2,6 +2,11 @@
 #define _PRIMITIVE_TYPES_H
 
 #include "hps/base/hps_common.h"
+#include "hps/base/hps_macros.h"
+
+#ifndef ARRAY_LENGTH
+#define ARRAY_LENGTH(array_) HPS_COUNT_OF(array_)
+#endif
 
 #define BCD_TO_INTEGER(binaryCodeDigit) ((((binaryCodeDigit) >> 4) & 0x0F) * 10 + ((binaryCodeDigit) & 0x0F))
 

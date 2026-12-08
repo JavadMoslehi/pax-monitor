@@ -2917,7 +2917,7 @@ int ui_get_numberof_charges(void) {
 		return 0;
 	}
 }
-operator ui_get_mobile_no_1(char * o_mobile_no) {
+simcard_operator ui_get_mobile_no_1(char * o_mobile_no) {
 	char data[11 + 1] = "09", tmp[4 + 1] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
@@ -2956,7 +2956,7 @@ getData:
 		return OPERATOR_INVALID;
 	}
 }
-operator ui_get_mobile_no(char* o_mobile_no) {
+simcard_operator ui_get_mobile_no(char* o_mobile_no) {
 	char data[11 + 1] = "09";
 	char tmp[4 + 1] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;

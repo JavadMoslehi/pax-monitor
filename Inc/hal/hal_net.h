@@ -108,6 +108,30 @@ int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 #define COMM_ERR_NOSETTING       9
 #endif
 
+
+/* PPP & LAN error codes */
+#define PPP_ERR_CANNOT_CONFIGURE 100
+#define PPP_ERR_CANNOT_CONNECT 101
+#define PPP_ERR_CANNOT_START 102
+#define PPP_ERR_CONNECTFAILED 103
+#define PPP_ERR_CONNECTION_REFUSED 104
+#define PPP_ERR_HOST_DOWN 105
+#define PPP_ERR_HOST_UNREACHABLE 106
+#define PPP_ERR_NOCARIER 107
+#define PPP_ERR_NO_CHANNEL 108
+#define PPP_ERR_NO_MODEM 109
+#define PPP_ERR_OTHERERROR 110
+#define PPP_ERR_TIMEOUT 111
+#define LAN_ERR_CANNOT_CONFIGURE 200
+#define LAN_ERR_CANNOT_CONNECT 201
+#define LAN_ERR_CANNOT_START 202
+#define LAN_ERR_CONNECTION_REFUSED 203
+#define LAN_ERR_HOST_DOWN 204
+#define LAN_ERR_HOST_UNREACHABLE 205
+#define LAN_ERR_NO_CHANNEL 206
+#define LAN_ERR_NO_ETHERNET 207
+#define LAN_ERR_TIMEOUT 208
+
 extern int _netSock;
 extern int _netConnect2Management;
 extern bool g_sim_card;

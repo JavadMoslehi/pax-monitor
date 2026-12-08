@@ -5,7 +5,7 @@
 
 hps_cstr_define(g_DirectChargeMobileNo, 12);
 hps_cstr_define(g_DirectChargeAmount, 12);
-operator g_OperatorType;
+simcard_operator g_OperatorType;
 int  g_oil_type = 0;
 hps_cstr_define(g_testUnitPassword, 5);
 hps_cstr_define_from_ex(const, testUnitPassword, 5, "0852");
@@ -1739,7 +1739,7 @@ menu_result menu2_reset_pass(void) {
 	return MENU_STAY;
 }
 //==================================================================================================
-menu_result menu_customer_normal_charge(operator topupType, char* inputAmount) {
+menu_result menu_customer_normal_charge(simcard_operator topupType, char* inputAmount) {
 	unsigned long amount;
 	common_convert_string2_amount(inputAmount, &amount);
 	switch (customer_normal_charge(topupType, amount)) {
@@ -1820,7 +1820,7 @@ menu_result menu_normal_charge_of_rightel10000_rials(void) {
 
 menu_result menu_show_customer_direct_charge_normal_mci(void) {
 	char mobile_no[12 + 1] = { 0 };
-	operator oprator_Type = OPERATOR_INVALID;
+	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
 
@@ -1850,7 +1850,7 @@ menu_result menu_show_customer_direct_charge_normal_mci(void) {
 }
 menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 	char mobile_no[12 + 1] = { 0 };
-	operator oprator_Type = OPERATOR_INVALID;
+	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
 
@@ -1883,7 +1883,7 @@ menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 }
 menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 	char mobile_no[12 + 1] = { 0 };
-	operator oprator_Type = OPERATOR_INVALID;
+	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
 
@@ -1916,7 +1916,7 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 }
 menu_result menu_show_customer_direct_charge_wonderful(void) {
 	char mobile_no[12 + 1] = { 0 };
-	operator oprator_Type = OPERATOR_INVALID;
+	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
 
@@ -1946,7 +1946,7 @@ menu_result menu_show_customer_direct_charge_wonderful(void) {
 }
 menu_result menu_show_customer_direct_charge_sensational(void) {
 	char mobile_no[12 + 1] = { 0 };
-	operator oprator_Type = OPERATOR_INVALID;
+	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
 

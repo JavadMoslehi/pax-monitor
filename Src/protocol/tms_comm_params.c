@@ -1,4 +1,4 @@
-#include"../Inc/TmsCommunicationParameters.h"
+#include "protocol/tms_comm_params.h"
 #include "hps/memory/hps_mempool.h"
 #include "pal/pal_system.h"
 

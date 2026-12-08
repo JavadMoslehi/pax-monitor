@@ -291,20 +291,12 @@ bool transaction_save_in_last_transaction_file(Transaction* thisTransaction) {
 	case isoVerify:
 
 	case isoSale:
-	case isoSale:
 
 	case isoReversalCharge:
 	case isoVerifyCharge:
 
 
 	case isoManagement:
-
-
-	case isoSale:
-	case isoSale:
-
-	case isoSale:
-	case isoSale:
 		LOG_MARK(LOG_MOD_TXN);
 		return true;
 
@@ -321,16 +313,8 @@ bool transaction_save_in_last_transaction_file(Transaction* thisTransaction) {
 	switch (thisTransaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
-	case isoSale:
-
-	case isoSale:
-
 	case isoNormalCharge:
 	case isoDirectCharge:
-
-
-	case isoSale:
-	case isoSale:
 		LOG_MARK(LOG_MOD_TXN);
 		break;
 
@@ -419,21 +403,12 @@ FirstLine:
 			switch (transaction->c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
-
-			case isoSale://this is like isoSale for 0220 and 0400 completely 
-
-			case isoSale:
-
 
 			case isoNormalCharge:
 			case isoDirectCharge:
 
 
-			case isoSale:
 
-			case isoSale:
-			case isoSale:
 				LOG_DBG(LOG_MOD_TXN, "12");
 				break;
 
@@ -510,16 +485,6 @@ bool transaction_is_successful(Transaction* thisTransaction) {
 	case isoReversal:
 
 	case isoSale:
-	case isoSale:
-
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-
-	//case isoVerifyCharge:
-	//case isoReversalCharge:
-	//case isoIsacoVerify:
 		LOG_MARK(LOG_MOD_TXN);
 		reversed_status = true;
 		break;
@@ -587,8 +552,6 @@ char* transaction_get_card_number(Transaction* thisTransaction, char* outputCard
 	int n_eq_index;
 	char deleimnator_character;
 	switch (thisTransaction->c_iso_msg_type) {
-	case isoSale:
-	case isoSale:
 	case isoSale:
 		deleimnator_character = 'D';
 		break;
@@ -857,14 +820,6 @@ bool transaction_confirmation_of_financial_send(const Transaction* inputFinancia
 	case isoSale:
 		confirmationOfInputFinancialTransaction.c_iso_msg_type = isoSale;
 		break;
-
-	case isoSale:
-		confirmationOfInputFinancialTransaction.c_iso_msg_type = isoSale;
-		break;
-	case isoSale:
-		confirmationOfInputFinancialTransaction.c_iso_msg_type = isoSale;
-		break;
-
 	default:
 		confirmationOfInputFinancialTransaction.c_iso_msg_type = isoVerify;
 		break;
@@ -970,17 +925,7 @@ bool transaction_correction_of_financial_send(const Transaction* inputFinancialT
 
 	case isoSale:
 		correctionOfInputFinancialTransaction.c_iso_msg_type = isoSale;
-		break;
-
-	case isoSale:
-		correctionOfInputFinancialTransaction.c_iso_msg_type = isoSale;
-		break;
-
-	case isoSale:
-		correctionOfInputFinancialTransaction.c_iso_msg_type = isoSale;
-		break;
-	
-	case isoSale:
+	break;
 	default:
 		correctionOfInputFinancialTransaction.c_iso_msg_type = isoReversal;
 		break;
@@ -1061,15 +1006,9 @@ bool transaction_should_it_be_reversed(Transaction* thisTransaction) {
 	//=====================================================================================================================
 	switch (thisTransaction->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
 	case isoSalewID:
-	case isoSale:
-	case isoSale:
-	case isoSale:
 	//case isoSale:
 	//case isoNormalCharge:
-	case isoSale:
-	case isoSale:
 		break;
 	default:
 		return false;
@@ -1155,14 +1094,6 @@ bool transaction_is_financial_type(Transaction* transaction) {
 	case isoBillPayment://Added
 	case isoNormalCharge://Added
 	case isoDirectCharge://Added
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
 		return true;
 
 	default:
@@ -1236,12 +1167,7 @@ void transaction_send_confirmation_before_reciept(Transaction* transaction) {
 	{
 		switch (transaction->c_iso_msg_type) {
 		case isoSale:
-		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
-		case isoSale:
-		case isoSale:
 			terminal_confirmation_of_financial_send(transaction);
 			break;
 		case isoNormalCharge:
@@ -1253,13 +1179,8 @@ void transaction_send_confirmation_before_reciept(Transaction* transaction) {
 	{
 		switch (transaction->c_iso_msg_type) {
 		case isoSale:
-		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
 		case isoNormalCharge:
-		case isoSale:
-		case isoSale:
 			break;
 		}
 	}
@@ -1272,13 +1193,8 @@ void transaction_send_confirmation_after_reciept(Transaction* transaction) {
 	{
 		switch (transaction->c_iso_msg_type) {
 		case isoSale:
-		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
 		case isoNormalCharge:
-		case isoSale:
-		case isoSale:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			break;
 		default:
@@ -1291,12 +1207,7 @@ void transaction_send_confirmation_after_reciept(Transaction* transaction) {
 	{
 		switch (transaction->c_iso_msg_type) {
 		case isoSale:
-		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
-		case isoSale:
-		case isoSale:
 		case isoNormalCharge:
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			terminal_confirmation_of_financial_send(transaction);
@@ -1609,13 +1520,13 @@ bool common_check_national_code(const char* p) {
 int common_get_res_value(int n_process_code) {
 	switch (n_process_code) {
 	case 0:
-		return IDS_return TR("مشتری", "Customer Purchase");
+		return TR("مشتری", "Customer Purchase");
 	case 310000:
 		return TR("شماره پایانه", "Customer Balance");
 	case 170000:
 		return TR("انجام گردید", "Customer Mobile Top-Up");
 	default:
-		return TR("را بکشید", "TR("منو", "Menu")"); //for next use
+		return TR("را بکشید", TR("منو", "Menu")); //for next use
 	}
 }
 
@@ -1632,7 +1543,6 @@ int _nOriginalAmount = 0;
 int _nMerchantAmt = 0;
 char fixedAmount[12 + 1] = { 0 };
 bool fixedOtherAmount = false;
-int prePrintFlag = 0;
 
 
 bool transaction_save_to_default_file(Transaction *thisTransaction, const char *filename) {

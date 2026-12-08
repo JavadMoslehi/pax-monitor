@@ -32,6 +32,16 @@
 extern "C" {
 #endif
 
+#include "hps/base/hps_bool.h"
+
+#ifndef DEBUG
+#define DEBUG(message) LOG_MARK(LOG_MOD_APP)
+#endif
+#ifndef DEBUGDWORD
+#define DEBUGDWORD(value) LOG_DBG(LOG_MOD_APP, "%s = %ld", #value, (long)(value))
+#endif
+#define string_boolalpha(value) hps_bool_to_cstr(value)
+
 #define DEBUG_MAXIMUM_LENGTH_BUFFER  HPS_LOG_LINE_BUF_SIZE
 
 /* ============================================================================

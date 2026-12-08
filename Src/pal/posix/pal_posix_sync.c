@@ -1,5 +1,7 @@
 #include "pal/posix/pal_posix_sync.h"
-#include <errno.h>
+
+#if defined(__unix__) || defined(__APPLE__) || (defined(__linux__) && !defined(_S80_POS))
+#  include <errno.h>
 
 static hps_status posix_lock(void *ctx) {
     pthread_mutex_t *m = (pthread_mutex_t *)ctx;
@@ -22,6 +24,33 @@ static hps_status posix_unlock(void *ctx) {
     if (!m) return HPS_ERR_NULL_ARG;
     return (pthread_mutex_unlock(m) == 0) ? HPS_OK : HPS_ERR_CORRUPT_STATE;
 }
+
+#else
+
+static hps_status posix_lock(void *ctx) {
+    pthread_mutex_t *m = (pthread_mutex_t *)ctx;
+    if (!m) return HPS_ERR_NULL_ARG;
+    if (m->locked) return HPS_ERR_BUSY;
+    m->locked = 1;
+    return HPS_OK;
+}
+
+static hps_status posix_try_lock(void *ctx) {
+    pthread_mutex_t *m = (pthread_mutex_t *)ctx;
+    if (!m) return HPS_ERR_NULL_ARG;
+    if (m->locked) return HPS_ERR_BUSY;
+    m->locked = 1;
+    return HPS_OK;
+}
+
+static hps_status posix_unlock(void *ctx) {
+    pthread_mutex_t *m = (pthread_mutex_t *)ctx;
+    if (!m) return HPS_ERR_NULL_ARG;
+    m->locked = 0;
+    return HPS_OK;
+}
+
+#endif
 
 static const hps_lock_ops_t s_posix_lock_ops = {
     posix_lock,

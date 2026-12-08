@@ -96,7 +96,7 @@ void merchant_change_shift(void) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("گزارش ستونی خریدها", "Print Change Shift Report Header"));
+	printform_print_report_date_header2_1(&tran_info, TR("گزارش ستونی خریدها", "Print Change Shift Report Header"));
 	printform_print_current_date_time_legacy();
 	{
 		char buffer[32];
@@ -130,7 +130,6 @@ void merchant_change_shift(void) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				if (false == b_check) {
 					b_check = true;
 				}
@@ -142,16 +141,7 @@ void merchant_change_shift(void) {
 					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[13] = { 0 };
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-					common_add_amounts_report(tran_info.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
+
 			case isoNormalCharge:
 			case isoDirectCharge:
 				n_counter[2]++;
@@ -315,7 +305,7 @@ void merchant_reset_current_shift_report(void) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("گزارش ستونی خریدها", "Print Change Shift Report Header"));
+	printform_print_report_date_header2_1(&tran_info, TR("گزارش ستونی خریدها", "Print Change Shift Report Header"));
 	printform_print_current_date_time_legacy();
 	{
 		char buffer[32];
@@ -347,7 +337,6 @@ void merchant_reset_current_shift_report(void) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				if (false == b_check) {
 					b_check = true;
 				}
@@ -359,16 +348,7 @@ void merchant_reset_current_shift_report(void) {
 					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[32] = { 0 };
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-					common_add_amounts_report(tran_info.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
+
 			case isoNormalCharge:
 			case isoDirectCharge:
 				n_counter[2]++;
@@ -579,7 +559,7 @@ void merchant_show_shiftsby_date(void) {
 	n_counter = 0;
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("فایل شیفت یافت نشد", "Merchant Shift Report"));
+	printform_print_report_date_header2_1(&tran_info, TR("فایل شیفت یافت نشد", "Merchant Shift Report"));
 	{
 		char s_date_pr[64], sUserPr[64] = { 0 };
 		DateTime dt1, dt2;
@@ -695,7 +675,7 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 			if (!b_check) {
 				char s_pr[64];
 				DateTime dt1, dt2;
-				printform_PrintReportDateHeader2(&tran_info, title);
+				printform_print_report_date_header2_1(&tran_info, title);
 
 				terminal_get_date_time(&dt1);
 				date_time_convert_date_from_gregorian_to_persian(&dt2, &dt1);
@@ -814,7 +794,7 @@ void merchant_show_shifts_all(void) {
 	n_counter = 0;
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("فایل شیفت یافت نشد", "Merchant Shift Report"));
+	printform_print_report_date_header2_1(&tran_info, TR("فایل شیفت یافت نشد", "Merchant Shift Report"));
 	{
 
 		/////////////////////
@@ -1077,8 +1057,7 @@ bool merchant_reset_shift(const char* sz_terminal_id) {
 
 	// Second implementation //Better Memory management
 	{
-		file_management* pFsTemp;
-		pFsTemp = file_management_create_file(FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS);
+		 file_management* pFsTemp = file_management_create_file(FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS);
 
 		if ((fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(sz_terminal_id))) != 0 ) {
 				file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_START);
@@ -1194,18 +1173,10 @@ void merchant_add_trans2_shift(const Transaction* pTrans) {
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_AddTrans2Shift");
 	switch (pTrans->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
 	case isoSalewID:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
 		terminal_config_get_merchant_current_shift(pTrans->terminalId)->number_of_purchase_transactions++;
 		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_purchase_transactions, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_purchase_transactions);
 		break;
-	case isoSale:
-	case isoSale:
-			break;
 	case isoNormalCharge:
 	case isoDirectCharge:
 		terminal_config_get_merchant_current_shift(pTrans->terminalId)->number_of_charge_transactions++;

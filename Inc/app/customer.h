@@ -60,8 +60,8 @@ CustomerResult customer_oil_inquiery(int);
 
 
 CustomerResult customer_account_get_balance(void);
-CustomerResult customer_normal_charge(operator, unsigned long amount);
-CustomerResult customer_direct_charge(topup_type type, char * i_amount, char * i_n_mobile_no, operator i_OperatorType);
+CustomerResult customer_normal_charge(simcard_operator, unsigned long amount);
+CustomerResult customer_direct_charge(topup_type type, char * i_amount, char * i_n_mobile_no, simcard_operator i_OperatorType);
 CustomerResult cust_Nikookari(void);
 CustomerResult customer_bill_inquiry( Transaction* pti);
 int cust_change_auto_connection_type(int b_flag_connect, int TryCount);

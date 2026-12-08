@@ -819,7 +819,7 @@ cleanup:
 	
     return customerResult;
 }
-CustomerResult customer_normal_charge(operator type, unsigned long amount) {
+CustomerResult customer_normal_charge(simcard_operator type, unsigned long amount) {
 	CustomerResult ret = CUSTOMER_OK;
 	Transaction transaction;
 	int i;
@@ -951,7 +951,7 @@ cleanup:
 	printform_pre_print_failed_charge(&transaction);
 	return ret;
 }
-CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_MobileNo, operator o_OperatorType) {
+CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_MobileNo, simcard_operator o_OperatorType) {
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 1");
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() %s", (const char*)(i_amount));
@@ -2691,7 +2691,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 
 		if (_key_pressed == KEYENTER) {//Print
 			if (first_flag == 1) {
-				printform_PrintReportDateHeader2(&tran_info, TR("شیفت غیر فعال میباشد", "Show Transactions"));
+				printform_print_report_date_header2_1(&tran_info, TR("شیفت غیر فعال میباشد", "Show Transactions"));
 				printform_print_current_date_time_legacy();
 			}
 			_print_rep_scroll_trans_details(&tran_info);

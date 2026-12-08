@@ -38,6 +38,7 @@ void reciept_paper_print_date_time(const Transaction*);
 void printform_print_current_date_time_legacy(void);
 void reciept_paper_print_merchant_id(Transaction* pti);
 void reciept_paper_print_terminal_id(Transaction* pti);
+void printform_print_report_date_header2_1(Transaction* transaction, const char* title);
 void printform_print_settlement_header(Transaction* Tran_info);
 void printform_print_settlement_header2(Transaction* Tran_info);
 void reciept_paper_print_card_number(Transaction *transaction);

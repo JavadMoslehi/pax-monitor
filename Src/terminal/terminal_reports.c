@@ -146,18 +146,10 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 	//====================================================================================================
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
 
-	case isoSale:
-	case isoSale:
 
 	case isoSalewID:
 
-	case isoSale:
 
 	case isoBillPayment:
 
@@ -478,7 +470,7 @@ void terminal_show_transactionsby_number(void) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("تعداد تراکنشها", "Merchant Reportnumber"));
+	printform_print_report_date_header2_1(&tran_info, TR("تعداد تراکنشها", "Merchant Reportnumber"));
 	{
 		char s_date_pr[64];
 		DateTime dt1;
@@ -509,12 +501,6 @@ void terminal_show_transactionsby_number(void) {
 		switch (tran_info.c_iso_msg_type) {
 		case isoSale:
 		case isoSalewID:
-		case isoSale:
-		case isoSale:
-		case isoSale:
-		case isoSale:
-		case isoSale:
-		case isoSale:
 			n_counter[1]++;
 			{
 				char amttmp[32];
@@ -523,45 +509,7 @@ void terminal_show_transactionsby_number(void) {
 				common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 			}
 			break;
-		case isoSale:
-		case isoSale:
-			n_counter[4]++;
-			{
-				char amttmp_oil[32] = { 0 };
-				char weigh_tmp[32] = { 0 };
 
-				if (tran_info.c_iso_msg_type == isoSale) {//Gas 
-					if (atoi(tran_info.billId) == 1) {	//cylinder
-						long cal_weight;
-						char weigh_tmp2[32];
-
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						memset(weigh_tmp2, 0, sizeof(weigh_tmp2));
-						strcpy(weigh_tmp, weigh_total_c);
-						cal_weight = atol(tran_info.saleId) * atol(tran_info.payId); //numOfCylinder * KG
-						sprintf(weigh_tmp2, "%d", cal_weight);
-						//common_AddAmounts(weighTmp2, weighTmp, weighTotal_C);
-						common_add_amounts_report(weigh_tmp2, weigh_tmp, weigh_total_c);
-					}
-					else if (atoi(tran_info.billId) == 2) { //Bulk
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						strcpy(weigh_tmp, weigh_total_b);
-						//common_AddAmounts(tran_info.saleId, weighTmp, weighTotal_B);
-						common_add_amounts_report(tran_info.saleId, weigh_tmp, weigh_total_b);
-					}
-				}
-				else if (tran_info.c_iso_msg_type == isoSale) {//Oil
-					memset(weigh_tmp, 0, sizeof(weigh_tmp));
-					strcpy(weigh_tmp, volume_total);
-					//common_AddAmounts(tran_info.saleId, weighTmp, volumeTotal);
-					common_add_amounts_report(tran_info.saleId, weigh_tmp, volume_total);
-				}
-
-				strcpy(amttmp_oil, amttotal_oil);
-				//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-				common_add_amounts_report(tran_info.amount, amttmp_oil, amttotal_oil);
-			}
-			break;
 		case isoNormalCharge:
 		case isoDirectCharge:
 			n_counter[2]++;
@@ -713,7 +661,7 @@ void terminal_show_transaction_totally_current_date(void) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(transaction.terminalId, sz_terminal_id);
 	strcpy(transaction.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&transaction, TR("گزارش سرجمع کل", "Merchant Reporttotally Currentdate"));
+	printform_print_report_date_header2_1(&transaction, TR("گزارش سرجمع کل", "Merchant Reporttotally Currentdate"));
 
 	printform_print_current_date_time_legacy();
 
@@ -736,13 +684,7 @@ void terminal_show_transaction_totally_current_date(void) {
 			switch (transaction.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
 				n_counter[1]++;
 				{
 					char amttmp[32];
@@ -752,45 +694,7 @@ void terminal_show_transaction_totally_current_date(void) {
 
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[32] = { 0 };
-					char weigh_tmp[32] = { 0 };
 
-					if (transaction.c_iso_msg_type == isoSale) {//Gas 
-						if (atoi(transaction.billId) == 1) {//cylinder
-							long cal_weight;
-							char weigh_tmp2[32];
-
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							memset(weigh_tmp2, 0, sizeof(weigh_tmp2));
-							strcpy(weigh_tmp, weigh_total_c);
-							cal_weight = atol(transaction.saleId) * atol(transaction.payId); //numOfCylinder * KG
-							sprintf(weigh_tmp2, "%d", cal_weight);
-							//common_AddAmounts(weighTmp2, weighTmp, weighTotal_C);
-							common_add_amounts_report(weigh_tmp2, weigh_tmp, weigh_total_c);
-						}
-						else if (atoi(transaction.billId) == 2) {	 //Bulk
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							strcpy(weigh_tmp, weigh_total_b);
-							//common_AddAmounts(transaction.saleId, weighTmp, weighTotal_B);
-							common_add_amounts_report(transaction.saleId, weigh_tmp, weigh_total_b);
-						}
-					}
-					else if (transaction.c_iso_msg_type == isoSale) {//Oil
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						strcpy(weigh_tmp, volume_total);
-						//common_AddAmounts(transaction.saleId, weighTmp, volumeTotal);
-						common_add_amounts_report(transaction.saleId, weigh_tmp, volume_total);
-					}
-
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(transaction.amount, amttmpOil, amttotalOil);
-					common_add_amounts_report(transaction.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
 			case isoNormalCharge:
 			case isoDirectCharge:
 				n_counter[2]++;
@@ -918,7 +822,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, TR("لغو توسط کاربر", "Merchant Reporttotally"));
+	printform_print_report_date_header2_1(&tran_info, TR("لغو توسط کاربر", "Merchant Reporttotally"));
 	{
 		char s_date_pr[64] = { 0 };
 		char s_time_pr[64] = { 0 };
@@ -953,13 +857,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
 				n_counter[1]++;
 				{
 					char amttmp[32];
@@ -968,45 +866,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[32] = { 0 };
-					char weigh_tmp[32] = { 0 };
 
-					if (tran_info.c_iso_msg_type == isoSale) {//Gas
-						if (atoi(tran_info.billId) == 1) {//cylinder
-							long cal_weight;
-							char weigh_tmp2[32];
-
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							memset(weigh_tmp2, 0, sizeof(weigh_tmp2));
-							strcpy(weigh_tmp, weigh_total_c);
-							cal_weight = atol(tran_info.saleId) * atol(tran_info.payId); //numOfCylinder * KG
-							sprintf(weigh_tmp2, "%d", cal_weight);
-							//common_AddAmounts(weighTmp2, weighTmp, weighTotal_C);
-							common_add_amounts_report(weigh_tmp2, weigh_tmp, weigh_total_c);
-						}
-						else if (atoi(tran_info.billId) == 2) {//Bulk
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							strcpy(weigh_tmp, weigh_total_b);
-							//common_AddAmounts(tran_info.saleId, weighTmp, weighTotal_B);
-							common_add_amounts_report(tran_info.saleId, weigh_tmp, weigh_total_b);
-						}
-					}
-					else if (tran_info.c_iso_msg_type == isoSale) {//Oil
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						strcpy(weigh_tmp, volume_total);
-						//common_AddAmounts(tran_info.saleId, weighTmp, volumeTotal);
-						common_add_amounts_report(tran_info.saleId, weigh_tmp, volume_total);
-					}
-
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-					common_add_amounts_report(tran_info.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
 			case isoNormalCharge:
 			case isoDirectCharge:
 				n_counter[2]++;
@@ -1148,7 +1008,7 @@ void terminal_show_transactions_all(bool b_just_print) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("چاپ تراکنش ها", "Reports Transactions All"));
+	printform_print_report_date_header2_1(&tran_info, TR("چاپ تراکنش ها", "Reports Transactions All"));
 
 	printform_print_current_date_time_legacy();
 
@@ -1171,13 +1031,7 @@ void terminal_show_transactions_all(bool b_just_print) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
 				n_counter[1]++;
 				{
 					char amttmp[32];
@@ -1186,45 +1040,7 @@ void terminal_show_transactions_all(bool b_just_print) {
 					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[32] = { 0 };
-					char weigh_tmp[32] = { 0 };
 
-					if (tran_info.c_iso_msg_type == isoSale) {//Gas 
-						if (atoi(tran_info.billId) == 1) {	//cylinder
-							long cal_weight;
-							char weigh_tmp2[32];
-
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							memset(weigh_tmp2, 0, sizeof(weigh_tmp2));
-							strcpy(weigh_tmp, weigh_total_c);
-							cal_weight = atol(tran_info.saleId) * atol(tran_info.payId); //numOfCylinder * KG
-							sprintf(weigh_tmp2, "%d", cal_weight);
-							//common_AddAmounts(weighTmp2, weighTmp, weighTotal_C);
-							common_add_amounts_report(weigh_tmp2, weigh_tmp, weigh_total_c);
-						}
-						else if (atoi(tran_info.billId) == 2) { //Bulk
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							strcpy(weigh_tmp, weigh_total_b);
-							//common_AddAmounts(tran_info.saleId, weighTmp, weighTotal_B);
-							common_add_amounts_report(tran_info.saleId, weigh_tmp, weigh_total_b);
-						}
-					}
-					else if (tran_info.c_iso_msg_type == isoSale) {//Oil
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						strcpy(weigh_tmp, volume_total);
-						//common_AddAmounts(tran_info.saleId, weighTmp, volumeTotal);
-						common_add_amounts_report(tran_info.saleId, weigh_tmp, volume_total);
-					}
-
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-					common_add_amounts_report(tran_info.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
 
 			case isoNormalCharge:
 			case isoDirectCharge:
@@ -1656,7 +1472,7 @@ void terminal_show_transactionby_date(void) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
-	printform_PrintReportDateHeader2(&tran_info, TR("گزارش تا تاریخ", "Merchant Reportdate"));
+	printform_print_report_date_header2_1(&tran_info, TR("گزارش تا تاریخ", "Merchant Reportdate"));
 	//strcpy(amttotal, "000000000000");
 	memset(amttotal, 0, sizeof(amttotal));
 	memset(amttotal_oil, 0, sizeof(amttotal_oil));
@@ -1689,7 +1505,6 @@ void terminal_show_transactionby_date(void) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				n_counter[1]++;
 				{
 					char amttmp[32];
@@ -1698,45 +1513,7 @@ void terminal_show_transactionby_date(void) {
 					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[32] = { 0 };
-					char weigh_tmp[32] = { 0 };
 
-					if (tran_info.c_iso_msg_type == isoSale) {//Gas 
-						if (atoi(tran_info.billId) == 1) {	//cylinder
-							long cal_weight;
-							char weigh_tmp2[32];
-
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							memset(weigh_tmp2, 0, sizeof(weigh_tmp2));
-							strcpy(weigh_tmp, weigh_total_c);
-							cal_weight = atol(tran_info.saleId) * atol(tran_info.payId); //numOfCylinder * KG
-							sprintf(weigh_tmp2, "%d", cal_weight);
-							//common_AddAmounts(weighTmp2, weighTmp, weighTotal_C);
-							common_add_amounts_report(weigh_tmp2, weigh_tmp, weigh_total_c);
-						}
-						else if (atoi(tran_info.billId) == 2) {//Bulk
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							strcpy(weigh_tmp, weigh_total_b);
-							//common_AddAmounts(tran_info.saleId, weighTmp, weighTotal_B);
-							common_add_amounts_report(tran_info.saleId, weigh_tmp, weigh_total_b);
-						}
-					}
-					else if (tran_info.c_iso_msg_type == isoSale) {//Oil
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						strcpy(weigh_tmp, volume_total);
-						//common_AddAmounts(tran_info.saleId, weighTmp, volumeTotal);
-						common_add_amounts_report(tran_info.saleId, weigh_tmp, volume_total);
-					}
-
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-					common_add_amounts_report(tran_info.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
 			case isoNormalCharge:
 			case isoDirectCharge:
 				n_counter[2]++;
@@ -1858,7 +1635,7 @@ void terminal_show_date_time_transaction(void) {
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
-	printform_PrintReportDateHeader2(&tran_info, TR("بر اساس تاریخ-ساعت", "Merchant Reportdatetime"));
+	printform_print_report_date_header2_1(&tran_info, TR("بر اساس تاریخ-ساعت", "Merchant Reportdatetime"));
 
 	//strcpy(amttotal, "000000000000");
 	memset(amttotal, 0, sizeof(amttotal));
@@ -1891,13 +1668,7 @@ void terminal_show_date_time_transaction(void) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
 				n_counter[1]++;
 				{
 					char amttmp[32];
@@ -1906,45 +1677,7 @@ void terminal_show_date_time_transaction(void) {
 					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
 				}
 				break;
-			case isoSale:
-			case isoSale:
-				n_counter[4]++;
-				{
-					char amttmp_oil[32] = { 0 };
-					char weigh_tmp[32] = { 0 };
 
-					if (tran_info.c_iso_msg_type == isoSale) {//Gas 
-						if (atoi(tran_info.billId) == 1) {	//cylinder
-							long cal_weight;
-							char weigh_tmp2[32];
-
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							memset(weigh_tmp2, 0, sizeof(weigh_tmp2));
-							strcpy(weigh_tmp, weigh_total_c);
-							cal_weight = atol(tran_info.saleId) * atol(tran_info.payId); //numOfCylinder * KG
-							sprintf(weigh_tmp2, "%d", cal_weight);
-							//common_AddAmounts(weighTmp2, weighTmp, weighTotal_C);
-							common_add_amounts_report(weigh_tmp2, weigh_tmp, weigh_total_c);
-						}
-						else if (atoi(tran_info.billId) == 2) {//Bulk
-							memset(weigh_tmp, 0, sizeof(weigh_tmp));
-							strcpy(weigh_tmp, weigh_total_b);
-							//common_AddAmounts(tran_info.saleId, weighTmp, weighTotal_B);
-							common_add_amounts_report(tran_info.saleId, weigh_tmp, weigh_total_b);
-						}
-					}
-					else if (tran_info.c_iso_msg_type == isoSale) {//Oil
-						memset(weigh_tmp, 0, sizeof(weigh_tmp));
-						strcpy(weigh_tmp, volume_total);
-						//common_AddAmounts(tran_info.saleId, weighTmp, volumeTotal);
-						common_add_amounts_report(tran_info.saleId, weigh_tmp, volume_total);
-					}
-
-					strcpy(amttmp_oil, amttotal_oil);
-					//common_AddAmounts(tran_info.amount, amttmpOil, amttotalOil);
-					common_add_amounts(tran_info.amount, amttmp_oil, amttotal_oil);
-				}
-				break;
 			case isoNormalCharge:
 			case isoDirectCharge:
 				n_counter[2]++;
@@ -2093,9 +1826,6 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 					switch (tran_info.c_iso_msg_type) {
 					case isoSale:
 					case isoSalewID:
-					case isoSale:
-					case isoSale: //Put back
-					case isoSale:
 						n_counter[1]++;
 						{
 							char amttmp[32];
@@ -2129,9 +1859,6 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 					switch (tran_info.c_iso_msg_type) {
 					case isoSale:
 					case isoSalewID:
-					case isoSale:
-					case isoSale: //Put back
-					case isoSale:
 						n_counter[1]++;
 						{
 							char amttmp[32];
@@ -2459,15 +2186,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
 				case isoSalewID:
-				case isoSale:
-				case isoSale:
-				case isoSale: //Put back
-				case isoSale:
 					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-				case isoSale:
-				case isoSale:
-				case isoSale:
-				case isoSale:
 					n_counter[1]++;
 					{
 						char amttmp[32];
@@ -2500,15 +2219,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
 				case isoSalewID:
-				case isoSale:
-				case isoSale:
-				case isoSale: //Put back
-				case isoSale:
 					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-				case isoSale:
-				case isoSale:
-				case isoSale:
-				case isoSale:
 					n_counter[1]++;
 					{
 						char amttmp[32];
@@ -2888,32 +2599,11 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	break;
 
 	case isoSale:
-	case isoSale:
-	{
-		strcpy(title, TR_CP1256("مشتری", "Customer Purchase"));
-	}
-	break;
-
-	case isoSale:
-	{
-		strcpy(title, TR_CP1256("گزارش نازل(سوخت)", "Purchase Terme"));
-	}
-	break;
-
-	case isoSale:
 	case isoSalewID:
-	case isoSale:
-	case isoSale:
 	{
-		if (transaction->c_iso_msg_type != isoSale) {
-			if (0) {}
-			else {
-				strcpy(title, fontManagement_utf8ToPaxPSRing(transaction->c_iso_msg_type == isoSale ? TR("مشتری", "Customer Purchase") : TR("شناسه پرداخت:", "Customer Sale with ID")));
-			}
-		}
-		else {
-			strcpy(title, TR_CP1256("عدم ارتباط با مرکز", "Customer Purchase Parmiss"));
-		}
+		strcpy(title, transaction->c_iso_msg_type == isoSale
+			? TR_CP1256("مشتری", "Customer Purchase")
+			: TR_CP1256("شناسه پرداخت:", "Customer Sale with ID"));
 		screen_show_string_on_center(line, title);
 		line++;
 		if (transaction->c_iso_msg_type == isoSalewID) {
@@ -3027,18 +2717,6 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	}
 	break;
 
-	case isoSale:
-	case isoSale:
-		strcpy(title, TR_CP1256("مشتری", "Customer Purchase"));
-		screen_show_string_on_center(line, title);
-		line++;
-		break;
-
-	case isoSale:		
-		strcpy(title, TR_CP1256("ارتباط با مرکز مقدور نمیباشد", "Purchase With Emv"));
-		screen_show_string_on_center(line, title);
-		line++;
-		break;
 	}
 	//3.auditNumber================================================================================================================
 	switch (transaction->c_iso_msg_type) {
@@ -3124,13 +2802,6 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	
 	//4.szTrack2Data===============================================================================================================
 	switch (transaction->c_iso_msg_type) {
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
 	case isoSale:
 
 		switch (screen_is_color()) {
@@ -3393,16 +3064,12 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 	break;
 
 	case isoSale:
-	case isoSale:
-	{
-		strcpy(title, TR_CP1256("مشتری", "Customer Purchase"));
-	}
-	break;
-
-	case isoSale:
 	case isoSalewID:
-	case isoSale:
-
+		strcpy(title, pTranInfo->c_iso_msg_type == isoSale
+			? TR_CP1256("مشتری", "Customer Purchase")
+			: TR_CP1256("شناسه پرداخت:", "Customer Sale with ID"));
+		screen_show_string_on_center(line++, title);
+		break;
 	case isoBillPayment:
 	{
 		strcpy(title, TR_CP1256("همراه اول", "Customer Bill Payment"));
@@ -3687,10 +3354,10 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
 	if (!b_by_ref) {
-		printform_PrintReportDateHeader2(&tran_info, TR("تایید میشود", "Print Summary Report Header"));
+		printform_print_report_date_header2_1(&tran_info, TR("تایید میشود", "Print Summary Report Header"));
 	}
 	else {
-		printform_PrintReportDateHeader2(&tran_info, TR("ارتباط برقرار نمی باشد", "Print Summary Report Header Ref"));
+		printform_print_report_date_header2_1(&tran_info, TR("ارتباط برقرار نمی باشد", "Print Summary Report Header Ref"));
 	}
 	{
 		DateTime dt1;
@@ -3718,16 +3385,8 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		if (ret == 2) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
-			case isoSale:
-			case isoSale:
 			case isoSalewID:
-			case isoSale:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
-			case isoSale:
 				if (false == b_check && b_summary == 0x01) {
 					if (b_by_ref)
 						printform_print_trans_col_reference(0);

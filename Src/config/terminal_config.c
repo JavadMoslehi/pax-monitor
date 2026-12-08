@@ -549,7 +549,7 @@ bool terminal_config_initialize() {
 	break;
 	}
 	//=========================================================================================================================
-	fontManagement_arabic_initialize();
+	(void)font_init();
 	screen_arabic_font_initialize();
 	printer_arabic_font_initialize();
 	//=========================================================================================================================
@@ -1571,13 +1571,7 @@ bool terminal_config_print_has_condition(Transaction* transaction) {
 	bool result = false;
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
-	case isoSale:
-	case isoSalewID:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	case isoSale:
-	{
+	case isoSalewID:{
 		uint64_t transaction_amount = string_convert_string_as_decimal_base_to_unsigned_long_long(transaction->amount);
 		char minimum_amount[12 + 1] = { 0 };
 		terminal_config_get_minimum_amount_for_print(minimum_amount);
@@ -1586,12 +1580,7 @@ bool terminal_config_print_has_condition(Transaction* transaction) {
 			LOG_MARK(LOG_MOD_CUSTOMER);
 		}
 		LOG_MARK(LOG_MOD_CUSTOMER);
-	}
-	break;
-	case isoSale:
-		result = true;
-		LOG_MARK(LOG_MOD_CUSTOMER);
-		break;
+	} break;
 	default:
 		LOG_MARK(LOG_MOD_CUSTOMER);
 		break;

@@ -25,11 +25,11 @@ unsigned char response_apdu_get_sw2(response_apdu* thisResponseApdu) {
 	return thisResponseApdu->SWB;
 }
 unsigned short response_apdu_get_output_length(response_apdu* thisResponseApdu) {
-	return thisResponseApdu->len_out;
+	return thisResponseApdu->LenOut;
 }
 void response_apdu_get_output(response_apdu* thisResponseApdu, unsigned char output_data[], unsigned short* outputDataLength) {
-	*outputDataLength = thisResponseApdu->len_out;
-	memcpy(output_data, thisResponseApdu->data_out, thisResponseApdu->len_out);
+	*outputDataLength = thisResponseApdu->LenOut;
+	memcpy(output_data, thisResponseApdu->DataOut, thisResponseApdu->LenOut);
 }
 //====================================================================================================================
 void response_apdu_parse(response_apdu* thisResponseApdu, unsigned short* outputDataLength, unsigned char* output_data, unsigned char* outputSw1, unsigned char* outputSw2) {
