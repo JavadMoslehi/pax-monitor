@@ -77,6 +77,7 @@ unsigned char transaction_is_equal_financial_to_verify(Transaction* transaction1
 bool transaction_save_in_last_transaction_file(Transaction* thisTransaction);
 void transaction_set_ok_last_transaction(void);
 int transaction_send(Transaction* transaction, int is_established_network);
+void transaction_send_bill_inquiry(Transaction* transaction);
 bool transaction_is_successful(Transaction* thisTransaction);
 bool transaction_confirmation_of_financial_send(const Transaction* inputFinancialTransaction, bool b_connect, bool b_change_connection);
 bool transaction_correction_of_financial_send(const Transaction* inputFinancialTransaction, bool b_connect, bool b_change_connection);
@@ -108,7 +109,7 @@ bool common_check_bill_amount(char* bufferID, char* bufferAmount);
 bool common_check_bill_id_new(char* Bbuffer);
 bool common_check_bill_amount_new(char* bufferID, char* bufferAmount);
 bool common_check_national_code(const char* p);
-int common_get_res_value(int n_process_code);
+const char*common_get_res_value(int n_process_code);
 int common_generate_random_number(int floor, int ceil, DateTime transactionDateTime);
 
 

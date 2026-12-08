@@ -357,106 +357,76 @@ void transaction_set_ok_last_transaction(void) {
 	terminalConfig.reserved[9] = 0x00;
 	terminal_config_save_file();
 }
+static bool transaction_exchange(Transaction* transaction, int connected, bool bill_inquiry) {
+    unsigned int attempt;
+
+    for (attempt = 0; attempt < 2; ++attempt) {
+        if (!connected) {
+            if (!bill_inquiry) {
+                m_force_disconnect = true;
+            }
+            connected = net_connect();
+        }
+        if (!connected) {
+            m_force_disconnect = true;
+            transaction->communication_error = COMM_ERR_NOSERVER;
+            return false;
+        }
+
+        if (net_send(transaction)) {
+            if (!bill_inquiry) {
+                switch (transaction->c_iso_msg_type) {
+                case isoSale:
+                case isoSalewID:
+                case isoNormalCharge:
+                case isoDirectCharge:
+                    break;
+                default:
+                    net_disconnect();
+                    break;
+                }
+            }
+            return true;
+        }
+
+        if (transaction->communication_error == COMM_ERR_SENDINGFAILED && attempt == 0) {
+            m_force_disconnect = true;
+            net_disconnect();
+            connected = false;
+            continue;
+        }
+        break;
+    }
+
+    if (transaction->communication_error == 0 &&
+        (bill_inquiry || transaction->actionCode < 0)) {
+        transaction->communication_error = COMM_ERR_BADFORMAT;
+    }
+    m_force_disconnect = true;
+    net_disconnect();
+    return false;
+}
+
 int transaction_send(Transaction* transaction, int is_established_network) {
-	int b_res = true;
-	int Counter = 0;
-	LOG_MARK(LOG_MOD_TXN);
+    bool sent;
 
-	//v2.2.30-PF990624
-	//common_EncryptPin(pTranInfo);
-	if (terminalConfig.reserved[15] != SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
-		LOG_MARK(LOG_MOD_TXN);
-		common_encrypt_pin(transaction);
-	}
-	else {
-		LOG_MARK(LOG_MOD_TXN);
-		if (strlen(customer_magnetic_card_ciphered_text_pin1) > 0) {
-			LOG_MARK(LOG_MOD_TXN);
-			strcpy(transaction->encrypted_pin1, customer_magnetic_card_ciphered_text_pin1);
-		}
-		else {
-			LOG_MARK(LOG_MOD_TXN);
-			common_encrypt_pin(transaction);
-		}
-	}
-	LOG_MARK(LOG_MOD_TXN);
-	//=============================================================================================================================
-	transaction_debug(transaction);
-	//=============================================================================================================================
-	LOG_MARK(LOG_MOD_TXN);
-	//=============================================================================================================================
-FirstLine:
-	if (is_established_network == false) {
-		LOG_MARK(LOG_MOD_TXN);
-		m_force_disconnect = true;
-		is_established_network = net_connect();
+    if (terminalConfig.reserved[15] == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE &&
+        customer_magnetic_card_ciphered_text_pin1[0] != '\0') {
+        strcpy(transaction->encrypted_pin1, customer_magnetic_card_ciphered_text_pin1);
+    } else {
+        common_encrypt_pin(transaction);
+    }
 
-	}
-	LOG_MARK(LOG_MOD_TXN);
-	//common_EncryptPin(pTranInfo);
-	if (is_established_network == true) {
-		LOG_MARK(LOG_MOD_TXN);
-
-		if (net_send(transaction)) {
-			LOG_DBG(LOG_MOD_TXN, "11");
-			b_res = true;
-			switch (transaction->c_iso_msg_type) {
-			case isoSale:
-			case isoSalewID:
-
-			case isoNormalCharge:
-			case isoDirectCharge:
-
-
-
-				LOG_DBG(LOG_MOD_TXN, "12");
-				break;
-
-			default:
-				LOG_DBG(LOG_MOD_TXN, "13");
-				net_disconnect();
-				break;
-			}
-		}
-		else {
-			if (transaction->communication_error == COMM_ERR_SENDINGFAILED && Counter == 0) {
-				LOG_MARK(LOG_MOD_TXN);
-				is_established_network = false;
-				Counter++;
-				m_force_disconnect = true;
-				net_disconnect();
-				goto FirstLine;
-			}
-			if (transaction->communication_error == 0) {
-				LOG_MARK(LOG_MOD_TXN);
-				if (transaction->actionCode < 0) {//danger
-					LOG_MARK(LOG_MOD_TXN);
-					transaction->communication_error = COMM_ERR_BADFORMAT;
-				}
-			}
-			m_force_disconnect = true;
-			net_disconnect();
-		}
-	}
-	else {
-		LOG_MARK(LOG_MOD_TXN);
-		transaction->communication_error = COMM_ERR_NOSERVER;
-	}
-	//---------------------------------------------------------------------------------------------------------
-	if (_CharityIndex > 0 && _CharityParentIndex > 0) {
-		LOG_MARK(LOG_MOD_TXN);
-	}
-	//---------------------------------------------------------------------------------------------------------
-	LOG_MARK(LOG_MOD_TXN);
-	transaction_save_in_last_transaction_file(transaction);
-	//---------------------------------------------------------------------------------------------------------
-	switch (transaction->c_iso_msg_type) {
-}
-	LOG_DBG(LOG_MOD_TXN, "24, bRes: %hhd", b_res);
-	return b_res;
+    transaction_debug(transaction);
+    sent = transaction_exchange(transaction, is_established_network, false);
+    transaction_save_in_last_transaction_file(transaction);
+    return sent;
 }
 
-
+void transaction_send_bill_inquiry(Transaction* transaction) {
+    /* The inquiry leaves its connection available for the payment step. */
+    (void)transaction_exchange(transaction, false, true);
+}
 
 bool transaction_has_communication_error(Transaction* thisTransaction) {
 	switch (thisTransaction->communication_error) {
@@ -1517,16 +1487,12 @@ bool common_check_national_code(const char* p) {
 		return true;
 	return (sum + reminder == 11);
 }
-int common_get_res_value(int n_process_code) {
+const char*common_get_res_value(int n_process_code) {
 	switch (n_process_code) {
-	case 0:
-		return TR("مشتری", "Customer Purchase");
-	case 310000:
-		return TR("شماره پایانه", "Customer Balance");
-	case 170000:
-		return TR("انجام گردید", "Customer Mobile Top-Up");
-	default:
-		return TR("را بکشید", TR("منو", "Menu")); //for next use
+	case 0: return TR("مشتری", "Customer Purchase");
+	case 310000: return TR("شماره پایانه", "Customer Balance");
+	case 170000: return TR("انجام گردید", "Customer Mobile Top-Up");
+	default: return TR("را بکشید", TR("منو", "Menu")); //for next use
 	}
 }
 

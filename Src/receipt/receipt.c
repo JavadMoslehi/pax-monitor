@@ -672,7 +672,7 @@ void printform_print_header(const char* sz_terminal_id) {
 	}
 }
 
-void printer_print_transaction_title(char* sz_text) {
+void printer_print_transaction_title(const char* sz_text) {
 	switch (terminal_config_get_paper_reciept_high_light_status()) {
 	case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON:
 		printer_print_line_rev(sz_text);

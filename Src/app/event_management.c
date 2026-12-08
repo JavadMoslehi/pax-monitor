@@ -120,12 +120,12 @@ void event_management_manage_all_events() {
 		else {
 			thisDevice.has_contact_reader = false;
 		}
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-		char i;
-		for (i = 0; i < ARRAY_LENGTH(terminal_information); i++) {
-			LOG_DBG(LOG_MOD_APP, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminal_information[i]));
-		}
-#endif
+//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
+//		uint8_t i;
+//		for (i = 0; i < ARRAY_LENGTH(terminal_information); i++) {
+//			LOG_DBG(LOG_MOD_APP, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminal_information[i]));
+//		}
+//#endif
 		//=========================================================================================================================
 		switch (terminal_information[0]) {
 		case 16:
@@ -252,7 +252,8 @@ void event_management_manage_all_events() {
 	//===========================================================================================================================================
 	terminal_config_load_all_shifts();
 	//===========================================================================================================================================
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"),
+		TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
 	//===========================================================================================================================================
 	if (!net_init()) {
 		// BUGGY: Handle Error

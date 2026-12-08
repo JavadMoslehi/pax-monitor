@@ -25,7 +25,7 @@
  * ========================================================================== */
 bool printform_print_force(bool b_ui, bool b_feed);
 void printform_print_header(const char* sz_terminal_id);
-void printer_print_transaction_title(char* sz_text);
+void printer_print_transaction_title(const char* sz_text);
 void reciept_paper_print_title_of_charge_type(Transaction* transaction, int b_sec);
 void printform_print_charge_help(Transaction*);
 void printform_print_charge_code(Transaction*);

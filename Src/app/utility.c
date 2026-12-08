@@ -161,11 +161,10 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 	char cp_message[96] = { 0 };
 	const char *p_title_cp = "";
 	const char *p_msg_cp = NULL;
-	if (szTitle && szTitle[0] != '\0') { fontManagement_utf8ToPaxPS(szTitle, cp_title, sizeof(cp_title)); p_title_cp = cp_title; }
+	if (szTitle && szTitle[0] != '\0') { fontManagement_utf8ToPaxPS(szTitle, cp_title, sizeof(cp_title)); p_title_cp = cp_title;}
 	if (szMessage && szMessage[0] != '\0') { fontManagement_utf8ToPaxPS(szMessage, cp_message, sizeof(cp_message)); p_msg_cp = cp_message; }
 	int n_width = 0;
 	int n_height = 0;
-
 	int gif_no = 0;
 	//=============================================================================================================================
 	ScrGetLcdSize(&n_width, &n_height);

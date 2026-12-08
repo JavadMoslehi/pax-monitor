@@ -402,6 +402,38 @@ CustomerResult customer_turning_print_current_turn_for_customer() {
 	printform_print_current_turn_of_business_turning(NULL, 0);
 	return CUSTOMER_OK;
 }
+typedef enum {
+    CUSTOMER_TRANSACTION_HANDLED,
+    CUSTOMER_TRANSACTION_RESULT_FAILED,
+    CUSTOMER_TRANSACTION_PIN_CANCELLED
+} customer_transaction_result_t;
+
+static customer_transaction_result_t customer_execute_transaction(
+    Transaction* transaction, int connected, bool retry_kahroba_pin)
+{
+    transaction_send(transaction, connected);
+
+    if (retry_kahroba_pin && transaction_is_kahroba(transaction) &&
+        transaction->actionCode == 76 && !transaction_kahroba_get_pin_requirement(transaction)) {
+        transaction_kahroba_set_pin_requirement(transaction, true);
+        transaction_debug(transaction);
+        screen_clear();
+        if (!cust_get_pin_for_kahroba(transaction, false, transaction->amount)) {
+            return CUSTOMER_TRANSACTION_PIN_CANCELLED;
+        }
+
+        strcpy(transaction->encrypted_pin1, customer_magnetic_card_plained_text_pin1);
+        transaction->trace_number = ++terminalConfig.transactionSetting.current_trace_number;
+        terminal_config_save_file();
+        transaction_send(transaction, connected);
+    }
+
+    /* Even a failed exchange goes through error, receipt and recovery handling. */
+    return customer_check_transaction_result(transaction)
+        ? CUSTOMER_TRANSACTION_HANDLED
+        : CUSTOMER_TRANSACTION_RESULT_FAILED;
+}
+
 CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "bWID: %s", string_boolalpha(b_wid));
 	LOG_DBG(LOG_MOD_CUSTOMER, "bPcPos: %s", string_boolalpha(b_pc_pos));
@@ -554,36 +586,12 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 		strcpy(transaction.balance, amt_balance);
 	}
 
-	transaction_send(&transaction, b_connect);
-
-
-	if (transaction_is_kahroba(&transaction) && (transaction.actionCode == 76) && (transaction_kahroba_get_pin_requirement(&transaction) == false)) {
-		//================================================================
-		transaction_kahroba_set_pin_requirement(&transaction, true);
-		//================================================================
-		transaction_debug(&transaction);
-		//================================================================
-		screen_clear();
-		//if (!cust_GetPin(false, amt)) {
-		if (!cust_get_pin_for_kahroba(&transaction, false, transaction.amount)) {
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}
-		//================================================================
-		strcpy(transaction.encrypted_pin1, customer_magnetic_card_plained_text_pin1);
-		//================================================================
-		transaction.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
-		terminal_config_save_file();
-		//================================================================
-		transaction_send(&transaction, b_connect);
-		//================================================================
-	}
-
-	if (0) {}
-
-
-
-	bool customerResult = customer_check_transaction_result(&transaction);
+    customer_transaction_result_t result = customer_execute_transaction(&transaction, b_connect, true);
+    if (result == CUSTOMER_TRANSACTION_PIN_CANCELLED) {
+        ret = CUSTOMER_NOK;
+        goto cleanup;
+    }
+    bool customerResult = result == CUSTOMER_TRANSACTION_HANDLED;
 	LOG_DBG(LOG_MOD_CUSTOMER, "customerResult: %s", string_boolalpha(customerResult));
 	if (!transaction_is_successful(&transaction)) {
 		LOG_MARK(LOG_MOD_CUSTOMER);
@@ -714,15 +722,7 @@ CustomerResult customer_terme_card_get_balance(void) {
 	customer_initialize_transaction(&transaction, isoSale);
 	//cust_GenerateAndSetRRNForTransaction(&transaction);
 
-	transaction_send(&transaction, b_connect);
-	LOG_DBG(LOG_MOD_CUSTOMER, "transaction.amount: %s", transaction.amount);
-	LOG_DBG(LOG_MOD_CUSTOMER, "transaction.balance: %s", transaction.balance);
-
-
-	customer_check_transaction_result(&transaction);
-
-
-
+    (void)customer_execute_transaction(&transaction, b_connect, false);
 
 	return customerResult;
 cleanup:
@@ -804,8 +804,7 @@ CustomerResult customer_account_get_balance(void) {
 
 
 
-	transaction_send(&transaction, b_connect);
-    bool customer_response = customer_check_transaction_result(&transaction);
+	bool customer_response = customer_execute_transaction(&transaction, b_connect, false) == CUSTOMER_TRANSACTION_HANDLED;
 	if (customer_response == true) {
 		return customerResult;
 	}
@@ -909,11 +908,8 @@ CustomerResult customer_normal_charge(simcard_operator type, unsigned long amoun
 #ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 12, tran_info.balance: %s", (const char*)(transaction.balance));
 #endif
-		if (!transaction_send(&transaction, b_connect)) {
-			//goto cleanup;
-		}
-
-		bool customerResult = customer_check_transaction_result(&transaction);
+        bool customerResult = customer_execute_transaction(&transaction, b_connect, false)
+            == CUSTOMER_TRANSACTION_HANDLED;
 		if (transaction_is_successful(&transaction)) {
 			net_disconnect(); //BUGGY
 			timer_create_delay(500);
@@ -1027,17 +1023,8 @@ CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_M
 	transaction.OperatorType = o_OperatorType;
 	transaction.service_type = SERVICE_TYPE_CHARGE;
 	sprintf(transaction.amount, "%012d", amount);
-	if (!transaction_send(&transaction, b_connect)) {
-		//goto cleanup;
- 
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 9");
-
-	}
- 
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 10");
-
-
-	bool customerResult = customer_check_transaction_result(&transaction);
+    bool customerResult = customer_execute_transaction(&transaction, b_connect, false)
+        == CUSTOMER_TRANSACTION_HANDLED;
 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 11");
 
@@ -1073,41 +1060,8 @@ CustomerResult customer_bill_inquiry(Transaction* pti) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 1");
 
 
-	int b_connect = false;
-	int Counter = 0;;
-FirstLine:
-	//if(terminalConfig.connectionType == CONNECTION_TYPE_GPRS || terminalConfig.connectionType == CONNECTION_TYPE_WIFI)danger
-	b_connect = net_connect();
+    transaction_send_bill_inquiry(pti);
 
-	if (!b_connect) {
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 2");
-		m_force_disconnect = true;
-		pti->communication_error = COMM_ERR_NOSERVER;
-	}
-	else {
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 3");
-
-		//net_send(pti);
-		if (!net_send(pti)) {
-			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 4");
-
-			if (pti->communication_error == COMM_ERR_SENDINGFAILED && Counter == 0) {
-				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 5");
-
-				b_connect = false;
-				Counter++;
-				m_force_disconnect = true;
-				net_disconnect();
-				goto FirstLine;
-			}
-			if (pti->communication_error == 0) {
-				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 6");
-				pti->communication_error = COMM_ERR_BADFORMAT;
-			}
-			m_force_disconnect = true;
-			net_disconnect();
-		}
-	}
 	if (transaction_is_successful(pti)) {
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 7");
 		pti->actionCode = -1;
@@ -1222,8 +1176,7 @@ CustomerResult customer_bill_pay_1(bool pc_pos) {
 						transaction.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
 						terminal_config_save_file();
 						
-						transaction_send(&transaction, b_connect);
-						customer_response = customer_check_transaction_result(&transaction);
+						customer_response = customer_execute_transaction(&transaction, b_connect, false) == CUSTOMER_TRANSACTION_HANDLED;
 						if (customer_response == true) {
 							return ret;
 						}
@@ -1363,8 +1316,7 @@ CustomerResult customer_bill_pay(bool pc_pos) {
 					transaction.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
 					terminal_config_save_file();
 
-					transaction_send(&transaction, b_connect);
-					customer_response = customer_check_transaction_result(&transaction);
+					customer_response = customer_execute_transaction(&transaction, b_connect, false) == CUSTOMER_TRANSACTION_HANDLED;
 					if (customer_response == true) {
 						fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
 						return ret;
@@ -1609,9 +1561,8 @@ CustomerResult customer_contact_less_transaction() {
 	}
 	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 18");
 	//----------------------------------------------------------------------------------------------------
-	transaction_send(&transaction, b_connect);
-	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 19");
-	bool customerResult = customer_check_transaction_result(&transaction);
+    bool customerResult = customer_execute_transaction(&transaction, b_connect, false)
+        == CUSTOMER_TRANSACTION_HANDLED;
 	LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 20");
 	if (!terminal_config_print_has_condition(&transaction) /*|| terminalConfig_printHasCondition(&transaction) == 2*/) {
 		LOG_DBG(LOG_MOD_CARD, "customer_contactLessTransaction() 21");
@@ -3258,10 +3209,7 @@ CustomerResult test_unit_purchase(bool b_wid, bool b_pc_pos) {
 	customer_initialize_transaction(&transaction, isoSalewID);
 
 
-	transaction_send(&transaction, b_connect);
-
-
-	bool customerResult = customer_check_transaction_result(&transaction);
+	bool customerResult = customer_execute_transaction(&transaction, b_connect, false) == CUSTOMER_TRANSACTION_HANDLED;
 	
 	//terminal_checkIsThereAnyTransactionForSending()
 	if (!transaction_is_successful(&transaction)) {
