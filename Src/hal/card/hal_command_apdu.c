@@ -136,18 +136,16 @@ command_apdu* command_apdu_create_case1(command_apdu* thisCommandApdu, unsigned 
 
 //====================================================================================================================
 void command_apdu_debug(command_apdu* thisCommandApdu) {
-#ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
 	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
 	{
-		LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->command, ARRAY_LENGTH(thisCommandApdu->command));
+		LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->Command, ARRAY_LENGTH(thisCommandApdu->Command));
 		if (thisCommandApdu->Lc != NULL) {
 			LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfSendingData: %04X},", (unsigned int)(unsigned short)(thisCommandApdu->Lc));
-			LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->sendingData: ", thisCommandApdu->data_in, thisCommandApdu->Lc);
+			LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->sendingData: ", thisCommandApdu->DataIn, thisCommandApdu->Lc);
 		}
-		LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfExpectedData: %04X}, ", (unsigned int)(unsigned short)(thisCommandApdu->le));
+		LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfExpectedData: %04X}, ", (unsigned int)(unsigned short)(thisCommandApdu->Le));
 	}
 	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
-#endif
 }
 //====================================================================================================================
 

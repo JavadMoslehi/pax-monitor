@@ -2,6 +2,7 @@
 //============================================================================================================
 #include "pal/pal_serial.h"
 #include "hps/memory/hps_mempool.h"
+#include <app/debug.h>
 HPS_MEMPOOL_DEFINE(rsp_apdu_pool, response_apdu, 8u)
 //============================================================================================================
 void response_apdu_reset(response_apdu* thisResponseApdu) {
@@ -1266,14 +1267,13 @@ char* response_apdu_get_description_of_sw1_sw2(response_apdu* thisResponseApdu, 
 
 //This is main function
 void response_apdu_debug1(response_apdu* thisResponseApdu) {
-#ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
 	{
-		if (thisResponseApdu->len_out != 0) {
-			LOG_DBG(LOG_MOD_CARD, "lengthOfOutputData: %04X, ", (unsigned int)(unsigned short)(thisResponseApdu->len_out));
+		if (thisResponseApdu->LenOut != 0) {
+			LOG_DBG(LOG_MOD_CARD, "lengthOfOutputData: %04X, ", (unsigned int)(unsigned short)(thisResponseApdu->LenOut));
 			int i;
-			for (i = 0; i < thisResponseApdu->len_out; i++) {
-				LOG_DBG(LOG_MOD_CARD, "dataOut[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(thisResponseApdu->data_out[i]));
+			for (i = 0; i < thisResponseApdu->LenOut; i++) {
+				LOG_DBG(LOG_MOD_CARD, "dataOut[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(thisResponseApdu->DataOut[i]));
 			}
 
 		}
@@ -1281,21 +1281,18 @@ void response_apdu_debug1(response_apdu* thisResponseApdu) {
 		LOG_DBG(LOG_MOD_CARD, "sw2: %02X, ", (unsigned int)(unsigned char)(thisResponseApdu->SWB));
 	}
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
-#endif
 }
 void response_apdu_debug(response_apdu* thisResponseApdu) {
-#ifdef DEBUG_LEVEL_ON_SMART_CARD_APDU
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
-	{
-		if (thisResponseApdu->len_out != 0) {
-			LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->lengthOfRecievingData: %04X}, ", (unsigned int)(unsigned short)(thisResponseApdu->len_out));
-			LOG_HEX(LOG_MOD_CARD, "{thisResponseApdu->recievingData: ", thisResponseApdu->data_out, thisResponseApdu->len_out);
-		}
-		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 1: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWA));
-		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 2: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWB));
+
+	if (thisResponseApdu->LenOut != 0) {
+		LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->lengthOfRecievingData: %04X}, ", (unsigned int)(unsigned short)(thisResponseApdu->LenOut));
+		LOG_HEX(LOG_MOD_CARD, "{thisResponseApdu->recievingData: ", thisResponseApdu->DataOut, thisResponseApdu->LenOut);
 	}
+	LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 1: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWA));
+	LOG_DBG(LOG_MOD_CARD, "{thisResponseApdu->status word 2: %02X}, ", (unsigned int)(unsigned char)(thisResponseApdu->SWB));
+
 	LOG_DBG(LOG_MOD_CARD, "Pos<-------------------Card, ");
-#endif
 }
 
 

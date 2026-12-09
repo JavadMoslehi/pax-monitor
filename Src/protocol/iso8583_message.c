@@ -268,7 +268,11 @@ static t_pmf_record dftPmf[] = {
 
 
 
-
+//==================================================================================================
+//typedef unsigned char	uint8;
+//typedef unsigned char	byte;     //< 0x00..0xFF
+//typedef unsigned short word;    //< 0x0000..0xFFFF*
+//typedef unsigned long	card;
 
 int m_trn;
 
@@ -295,19 +299,11 @@ char _F63[512];
 **/
 
 void iso8583_message_reset(iso8583_message* thisIso8583Message) {
-
     VERIFY(thisIso8583Message);
-
     VERIFY(thisIso8583Message->data);
-
     VERIFY(thisIso8583Message->number_of_bytes_in_data);
-
-
-
     memset(thisIso8583Message->data, 0, thisIso8583Message->number_of_bytes_in_data);
-
 	thisIso8583Message->current_position = 0;
-
 }
 
 
@@ -540,68 +536,35 @@ lblKO:
 
 //int bufIns(Iso8583Message *thisIso8583Message, unsigned short insertionOffset, const unsigned char *dataToBeInserted, int numberOfBytesToBeInserted) {
 
-int iso8583_message_insert_data(iso8583_message* thisIso8583Message, unsigned short insertion_offset, const unsigned char* dataToBeInserted, int number_of_bytes_to_be_inserted) {
+static int iso8583_message_insert_data(iso8583_message* self, uint16_t insertion_offset, const uint8_t* dataToBeInserted, int32_t number_of_bytes_to_be_inserted) {
+	uint16_t number;
 
-	unsigned short number;
-
-	VERIFY(thisIso8583Message);
-
-	VERIFY(thisIso8583Message->data);
-
-	VERIFY(thisIso8583Message->number_of_bytes_in_data);
-
-	VERIFY(insertion_offset <= thisIso8583Message->current_position);
-
-
-
+	VERIFY(self);
+	VERIFY(self->data);
+	VERIFY(self->number_of_bytes_in_data);
+	VERIFY(insertion_offset <= self->current_position);
 	number = (unsigned short)number_of_bytes_to_be_inserted;//number of bytes from dat to operate
 
 	if (number_of_bytes_to_be_inserted <= 0) {//calculate it if a special case
-
 		VERIFY(number_of_bytes_to_be_inserted >= -1);
-
 		number = (unsigned short)strlen((char*)dataToBeInserted);
-
 	}
-
-
-
-	CHECK(thisIso8583Message->current_position + number <= thisIso8583Message->number_of_bytes_in_data, lblKO);//is there enough space?
-
+	CHECK(self->current_position + number <= self->number_of_bytes_in_data, lblKO);//is there enough space?
 	if (!number_of_bytes_to_be_inserted) {//special case: add zero at the end
-
-		VERIFY(insertion_offset == thisIso8583Message->current_position);//adding ending zero is valid only in case of append
-
-		CHECK(thisIso8583Message->current_position + number < thisIso8583Message->number_of_bytes_in_data, lblKO);
-
+		VERIFY(insertion_offset == self->current_position);//adding ending zero is valid only in case of append
+		CHECK(self->current_position + number < self->number_of_bytes_in_data, lblKO);
 	}
-
-
-
-	if (insertion_offset != thisIso8583Message->current_position) {//if not at the end, the data will be inserted
-
-		memmove(thisIso8583Message->data + insertion_offset + number, thisIso8583Message->data + insertion_offset, thisIso8583Message->current_position - insertion_offset);
-
+	if (insertion_offset != self->current_position) {//if not at the end, the data will be inserted
+		memmove(self->data + insertion_offset + number, self->data + insertion_offset, self->current_position - insertion_offset);
 	}
-
-
-
-	memcpy(thisIso8583Message->data + insertion_offset, dataToBeInserted, number);//now perform the copy operation
-
-	thisIso8583Message->current_position += number;//and move current position
-
+	memcpy(self->data + insertion_offset, dataToBeInserted, number);//now perform the copy operation
+	self->current_position += number;//and move current position
 	if (!number_of_bytes_to_be_inserted) {//for the special case append zero
-
-		VERIFY(thisIso8583Message->current_position < thisIso8583Message->number_of_bytes_in_data);
-
-		thisIso8583Message->data[thisIso8583Message->current_position] = 0;
-
+		VERIFY(self->current_position < self->number_of_bytes_in_data);
+		self->data[self->current_position] = 0;
 	}
-
-	return thisIso8583Message->current_position;
-
+	return self->current_position;
 lblKO:
-
 	return -1;
 
 }
@@ -636,11 +599,11 @@ lblKO:
 
 */
 
-int buf_owr(iso8583_message *buf, word ofs, const unsigned char * dat, int len) {
+int buf_owr(iso8583_message *buf, uint16_t ofs, const unsigned char * dat, int len) {
 
     int ret;
 
-    word oldPos;
+	uint16_t oldPos;
 
 
 
@@ -708,7 +671,7 @@ int buf_owr(iso8583_message *buf, word ofs, const unsigned char * dat, int len) 
 
 */
 
-int buf_del(iso8583_message *buf, word ofs, int len) {
+int buf_del(iso8583_message *buf, uint16_t ofs, int len) {
 
 	VERIFY(buf);
 
@@ -856,7 +819,7 @@ int buf_get(iso8583_message * buf, unsigned char * dat) {
 
 //get number of digits in the numeric value based on base
 
-static unsigned char get_num_len(card num, unsigned char  base) {
+static unsigned char get_num_len(unsigned long num, unsigned char  base) {
 
 	unsigned char  ret;
 
@@ -908,7 +871,7 @@ static unsigned char get_num_len(card num, unsigned char  base) {
 
  */
 
-unsigned char num2dec(char* dec, card num, unsigned char  len) {
+unsigned char num2dec(char* dec, unsigned long num, unsigned char  len) {
 
 	unsigned char  ret;                   //to be returned: number of characters processed
 
@@ -1366,7 +1329,7 @@ lblKO:
 
  */
 
-unsigned char dec2num(card* num, const char* dec, unsigned char  len) {
+unsigned char dec2num(unsigned long* num, const char* dec, unsigned char  len) {
 
 	unsigned char  ret;                   //to be returned: number of characters processed
 
@@ -1482,7 +1445,7 @@ lblKO:
 
  */
 
-unsigned char num2hex(char *hex, card num, unsigned char  len) {
+unsigned char num2hex(char *hex, unsigned long num, unsigned char  len) {
 
 	unsigned char  ret;                   //to be returned: number of characters processed
 
@@ -2000,7 +1963,7 @@ static int get_tok(char * tok, const char * buf, char sep) { //parse a token fro
 
 }
 
-int num2bcd(unsigned char * bin, card num, int len) {
+int num2bcd(unsigned char * bin, unsigned long num, int len) {
 
 	int ret;
 
@@ -2052,7 +2015,7 @@ lblKO:
 
 }
 
-static int bcd2num(unsigned char * bin, card* num, int len) {
+static int bcd2num(unsigned char * bin, unsigned long* num, int len) {
 
 	int ret;
 
@@ -2084,7 +2047,6 @@ lblKO:
 
 void iso8583_debug(iso8583_message *iso8583Message) {
 
-#ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
 
 	int i;
 
@@ -2098,7 +2060,7 @@ void iso8583_debug(iso8583_message *iso8583Message) {
 
 	LOG_DBG(LOG_MOD_ISO, "iso8583Message->currentPosition: %d, ", (int)(iso8583Message->current_position));
 
-#endif
+
 
 }
 
@@ -2167,18 +2129,15 @@ static int req_tpdu(iso8583_message* thisIso8583Message) {
 
 
 
+	{
+		int i;
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
+		for (i = 0; i < 5; i++) {
 
-	int i;
+			LOG_DBG(LOG_MOD_ISO, "Request Tpdu[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tpdu[i]));
 
-	for (i = 0; i < 5; i++) {
-
-		LOG_DBG(LOG_MOD_ISO, "Request Tpdu[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(tpdu[i]));
-
+		}
 	}
-
-#endif
 
 	
 
@@ -2213,91 +2172,41 @@ static int req_msg_typ_id(iso8583_message* iso8583Message) {
 	ret = hex2bin(msg_typ_id, dftPmf[m_trn - 1]._isoReqMsgId, _LEN_MSG_TYPE);
 
 	CHECK(ret >= 0, lblKO);
-
-
-
-
-
-
-
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	LOG_DBG(LOG_MOD_ISO, "Request msgTypId: %s,", (const char*)(dftPmf[m_trn - 1]._isoReqMsgId));
-
-#endif 
-
-
 
 	ret = iso8583_message_append(iso8583Message, msg_typ_id, _LEN_MSG_TYPE);
 
 	CHECK(ret >= 0, lblKO);
+	{
+		int i;
+		for (i = 0; i < _LEN_MSG_TYPE; i++) {
 
+			LOG_DBG(LOG_MOD_ISO, "Request MessageTypeId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(msg_typ_id[i]));
 
-
-
-
-
-
-
-
-
-
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
-	int i;
-
-	for (i = 0; i < _LEN_MSG_TYPE; i++) {
-
-		LOG_DBG(LOG_MOD_ISO, "Request MessageTypeId[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(msg_typ_id[i]));
-
+		}
 	}
-
-#endif 
-
-
-
-	
-
 	return 0;
-
-
-
 lblKO:
-
 	return -1;
 
 }
 
 static int unsigned_char_get_valid_bit_number(unsigned char* input, int bit_number) {
-
 	if (!input) {
-
 		return -1;
-
 	}
-
 	return (bit_number % (sizeof(*input) * 8));
-
 }
 
 static int unsigned_char_set_bit_value_to0(unsigned char* input, int bit_number) {
-
 	if (!input) {
-
 		return -1;
-
 	}
-
 	if (bit_number < 0) {
-
 		return -2;
-
 	}
-
 	*input &= ~(1ULL << unsigned_char_get_valid_bit_number(input, bit_number));
-
 	return 0;
-
 }
 
 static int req_bmp(iso8583_message* req, unsigned char* bmp, Transaction* transaction) {
@@ -2396,19 +2305,16 @@ static int req_bmp(iso8583_message* req, unsigned char* bmp, Transaction* transa
 
 
 
+	{
 
+		int i;
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
+		for (i = 0; i < _LEN_MSG_BMP; i++) {
 
-	int i;
+			LOG_DBG(LOG_MOD_ISO, "Request BitMap[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(bmp[i]));
 
-	for (i = 0; i < _LEN_MSG_BMP; i++) {
-
-		LOG_DBG(LOG_MOD_ISO, "Request BitMap[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(bmp[i]));
-
+		}
 	}
-
-#endif 
 
 
 
@@ -2480,14 +2386,8 @@ static int req_pan(iso8583_message* req, const Transaction* transaction) {
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	LOG_DBG(LOG_MOD_ISO, "Request Pan: %s, ", (const char*)(sz_buffer));
-
-#endif 
-
 	return 0;
-
 lblKO:
 
 	return -1;
@@ -2668,22 +2568,10 @@ static int req_amount(iso8583_message* req, char* amtReq) {
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	LOG_DBG(LOG_MOD_ISO, "Rquest Amount: %s, ", (const char*)(amt_tmp));
-
-#endif 
-
-
-
     return 0;
-
-
-
 lblKO:
-
 	return -1;
-
 }
 
 static int req_current_date_time(iso8583_message *req, const Transaction* pti) {
@@ -2752,30 +2640,14 @@ static int req_current_date_time(iso8583_message *req, const Transaction* pti) {
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	int i;
-
 	for (i = 0; i < _LEN_DATETIME; i++) {
 
 		LOG_DBG(LOG_MOD_ISO, "Request DateTime[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(date[i]));
 
 	}
-
-#endif 
-
-
-
-
-
-
-
-
-
 	return 0;
-
 lblKO:
-
 	return -1;
 
 }
@@ -2784,7 +2656,7 @@ static int req_sequence_number(iso8583_message *req, unsigned long trace_number)
 
 	int ret;
 
-	card stan;
+	unsigned long stan;
 
 	unsigned char seq_num[_LEN_SEQ_NUM + 1];
 
@@ -2844,7 +2716,6 @@ static int req_sequence_number(iso8583_message *req, unsigned long trace_number)
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 
 	int i;
 
@@ -2854,7 +2725,6 @@ static int req_sequence_number(iso8583_message *req, unsigned long trace_number)
 
 	}
 
-#endif 
 
 
 
@@ -2922,7 +2792,6 @@ static int req_current_time(iso8583_message *req, const Transaction* pti) {
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
 
 	int i;
 
@@ -2932,7 +2801,7 @@ static int req_current_time(iso8583_message *req, const Transaction* pti) {
 
 	}
 
-#endif
+
 
 
 
@@ -3000,8 +2869,6 @@ static int req_current_date(iso8583_message *req, const Transaction* pti) {
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	int i;
 
 	for (i = 0; i < _LEN_DATETIME; i++) {
@@ -3010,17 +2877,7 @@ static int req_current_date(iso8583_message *req, const Transaction* pti) {
 
 	}
 
-#endif 
-
-
-
-
-
-
-
-
-
-    return 0;
+   return 0;
 
 lblKO:
 
@@ -3060,21 +2917,15 @@ static int req_expiry_date(iso8583_message* req, const Transaction* transaction)
 
 	hex2bin(expire_date, transaction->track2 + position + 1, (_LEN_EXP_DATE / 2));
 
-	ret = iso8583_message_append(req, (byte*)expire_date, (_LEN_EXP_DATE / 2));
+	ret = iso8583_message_append(req, (uint8_t*)expire_date, (_LEN_EXP_DATE / 2));
 
 	CHECK(ret >= 0, lblKO);
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	int i;
-
 	for (i = 0; i < _LEN_EXP_DATE / 2; i++) {
-
-		LOG_DBG(LOG_MOD_ISO, "Request Expire Date[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(expDat[i]));
-
+		LOG_DBG(LOG_MOD_ISO, "Request Expire Date[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(expire_date[i]));
 	}
 
-#endif
 
 	return 0;
 
@@ -3183,23 +3034,18 @@ static int req_entry_mode(iso8583_message* req, const Transaction* transaction) 
 	pos_ent_mod[0] = 0x00;
 
 	switch (transaction->c_iso_msg_type) {
-
-				default:
-
-					break;
-
-				}
+	default:
+		break;
+	}
 
 
 
 	ret = num2bcd(lenAd, iso8583_message_get_current_position(&bAd), _LEN_LLLVAR);
-
 	CHECK(ret > 0, lblKO);
 
 
 
 	ret = iso8583_message_insert_data(&bAd, 0, lenAd + 1, _LEN_LLLVAR - 1);
-
 	CHECK(ret >= 0, lblKO);
 
 
@@ -3224,8 +3070,6 @@ static int req_entry_mode(iso8583_message* req, const Transaction* transaction) 
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
-
 	int i;
 
 	for (i = 0; i < _LEN_LLLVAR; i++) {
@@ -3239,17 +3083,9 @@ static int req_entry_mode(iso8583_message* req, const Transaction* transaction) 
 		LOG_DBG(LOG_MOD_ISO, "Request Field63[%d]: 0x%02X, ", (int)(i), (unsigned int)(unsigned char)(dAd[i]));
 
 	}
-
-#endif
-
 	return 0;
-
-
-
 lblKO:
-
 	return -1;
-
 }
 
 //=========================================================================================================================
@@ -3542,17 +3378,16 @@ static int req_mac(iso8583_message* iso8583Message) {
 
 
 
-#ifdef DEBUG_LEVEL_ON_FIELDS_OF_ISO_MESSAGE
+	{
+		int j;
 
-	int j;
+		for (j = 0; j < sizeof(mac_data); j++) {
 
-	for (j = 0; j < sizeof(mac_data); j++) {
+			LOG_DBG(LOG_MOD_ISO, "macData[%d]: 0x%02X,", (int)(j), (unsigned int)(unsigned char)(mac_data[j]));
 
-		LOG_DBG(LOG_MOD_ISO, "macData[%d]: 0x%02X,", (int)(j), (unsigned int)(unsigned char)(mac_data[j]));
+		}
+	}
 
-	}	
-
-#endif 
 
 	return 0;
 
@@ -3610,11 +3445,8 @@ int iso8583_message_pack_message(iso8583_message* iso8583Message, Transaction* t
 
 	return monitor_ecd_pack_message(iso8583Message, transaction);
 
-#ifdef DEBUG_LEVEL_ON_ISO_8583_MESSAGE_OPERATIONS
-
 	LOG_DBG(LOG_MOD_ISO, "Entrance to: iso8583Message_packMessage(), ");
 
-#endif
 
 
 

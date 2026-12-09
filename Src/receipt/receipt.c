@@ -528,9 +528,7 @@ void str_pad_with_space(char* io_lpszText, uint16_t i_wLen) {
 	strcpy(io_lpszText, tmp);
 }
 void printform_print_header(const char* sz_terminal_id) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintHeader()");
-#endif
 	char buffer[256] = { 0 };
 	char tmp1[100] = { 0 };
 	char tmp2[100] = { 0 };
@@ -1185,14 +1183,10 @@ bool reciept_paper_print_transaction(Transaction* transaction, int n_print_numbe
 		b_res = printform_print_billpayment(transaction, n_print_number);
 
 		//		if (bRes && terminalConfig_getBillRecieptStatus() && (transaction_isSuccessful(transaction)/*transaction->actionCode == 0*/)) {
-		//#ifdef DEBUG_LEVEL_ON_PRINTER
 		//			communicationPort_usb_string_send("reciept_paper_printTransaction() 13", "", "");
-		//#endif
 		//
 		//			if (terminalConfig_getBillRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_BILL_IS_ON) {
-		//#ifdef DEBUG_LEVEL_ON_PRINTER
 		//				communicationPort_usb_string_send("reciept_paper_printTransaction() 14", "", "");
-		//#endif
 		//				timer_setTimeOut(&menuTimer, 5 SECONDS);
 		//			}
 		//
@@ -1201,17 +1195,13 @@ bool reciept_paper_print_transaction(Transaction* transaction, int n_print_numbe
 		//				terminalConfig_getBillRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_BILL_IS_ON ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK,
 		//				2, //				TR("محل امضای مشتری", "Print Merchant Receipt"), //				TR("آیا رسید فروشگاه", "Print Merchant Receipt"))
 		//				) {
-		//#ifdef DEBUG_LEVEL_ON_PRINTER
 		//				communicationPort_usb_string_send("reciept_paper_printTransaction() 15", "", "");
-		//#endif
 		//				transaction->nPrintType = PRINT_TYPE_FULL;
 		//				timer_setTimeOut(&menuTimer, 15 SECONDS);
 		//				//bRes = printform_PrintBillpayment(transaction, 0x01);
 		//				bRes = printform_PrintBillpayment(transaction, nPrintNumber);
 		//			}
-		//#ifdef DEBUG_LEVEL_ON_PRINTER
 		//			communicationPort_usb_string_send("reciept_paper_printTransaction() 16", "", "");
-		//#endif
 		//			timer_setTimeOut(&menuTimer, 15 SECONDS);
 		//		}
 		break;
@@ -1525,9 +1515,7 @@ void reciept_print_trans_type_and_owner_and_result(Transaction* pTranInfo ,int n
 
 	if (pTranInfo->test_status == false) {
 		if(n_print_number!=-2){
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintPurchase() 17");
-#endif
 		strcat(buffer, " - ");
 		strcat(buffer, fontManagement_utf8ToPaxPSRing(n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مبلغ(ریال)", "Customer Receipt") : TR("رسید مشتری", "Merchant Receipt")));
 		}
@@ -1931,21 +1919,6 @@ bool printform_print_purchase(Transaction* pTranInfo, int n_print_number) {
 			}
 
 			//=====================================================================================================================
-
-//			if (pTranInfo->cIsoMsgType != isoSale) {
-//				reciept_paper_printTerminalId(pTranInfo);
-//#ifdef DEBUG_LEVEL_ON_PRINTER
-//				communicationPort_usb_string_send("printform_PrintPurchase() 20", "", "");
-//#endif
-//			}
-//			else {
-//				fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
-//				reciept_paper_printTerminalIdAndDateTime(pTranInfo);
-//				fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
-//#ifdef DEBUG_LEVEL_ON_PRINTER
-//				communicationPort_usb_string_send("printform_PrintPurchase() 21", "", "");
-//#endif
-//			}
 			reciept_paper_print_terminal_id(pTranInfo);
 			if (strlen(pTranInfo->pos_id) != 0) {
 				printform_print_field(TR("باتری پر است. لطفا شارژر را جدا کنید.", "POS"), pTranInfo->pos_id);
@@ -2044,20 +2017,6 @@ bool printform_print_purchase(Transaction* pTranInfo, int n_print_number) {
 			}
 			//=====================================================================================================================
 
-//			if (pTranInfo->cIsoMsgType != isoSale) {
-//#ifdef DEBUG_LEVEL_ON_PRINTER
-//				communicationPort_usb_string_send("printform_PrintPurchase() 26", "", "");
-//#endif
-//				reciept_paper_printDateTime(pTranInfo);
-//			}
-//			else {
-//				;//if isoSale exists, datetime has been printed in terminal id line
-//
-//#ifdef DEBUG_LEVEL_ON_PRINTER
-//				communicationPort_usb_string_send("printform_PrintPurchase() 27", "", "");
-//#endif
-//
-//			}
 			reciept_paper_print_date_time(pTranInfo);
 		}
 		//=========================================================================================================================
@@ -2303,41 +2262,33 @@ void reciept_bill_payment_type(char* billID, char* outputBillType) {
 	}
 }
 bool printform_print_billpayment(Transaction* transaction, char b_store) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
+
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 1"); 
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 2, bStore: %d", (int)(b_store));
-#endif
 	fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT);
 	
 	char bill_type[32] = { 0 };
 	char buffer[64] = { 0 };
 	printform_print_header(transaction->terminalId);
 	if (pv_is_printing_header(transaction)) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 4");
-#endif
 		reciept_bill_payment_type(transaction->billId, bill_type);
 		strcpy(buffer, bill_type);
 		strcat(buffer, " - ");
 		switch (b_store) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 5");
-#endif
 			strcat(buffer, TR_CP1256("مبلغ(ریال)", "Customer Receipt"));
 			break;
 		case RECIEPT_PAPER_FOR_AGAIN:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 6");
-#endif
+
 			strcat(buffer, TR_CP1256("وجود ندارد", "Print Secondary Receipt"));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 7");
-#endif
 			strcat(buffer, TR_CP1256("رسید مشتری", "Merchant Receipt"));
 			break;
 		}
@@ -2375,9 +2326,7 @@ bool printform_print_billpayment(Transaction* transaction, char b_store) {
 
 	}
 	if (pv_is_printing_remnent(transaction)) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 8");
-#endif
 		printform_print_amount(TR("شماره مرجع", "Print Amount Rial"), transaction->amount, 1);
 
 		
@@ -2389,9 +2338,7 @@ bool printform_print_billpayment(Transaction* transaction, char b_store) {
 		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
 		return printform_print_force(pv_is_printing_remnent(transaction), false);
 	}
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 9");
-#endif
 	//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 	//reciept_paper_printTitleAndResponseCode(transaction, bStore);
 	//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
@@ -2481,10 +2428,7 @@ bool reciept_paper_print_normal_charge(Transaction* transaction, int n_print_num
 }
 
 bool reciept_paper_print_direct_charge(Transaction* transaction, int n_print_number) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 1");
-#endif
-
 	char buffer[64] = { 0 };
 	char mobileNumber[11 + 1] = { 0 };
 	printform_print_header(transaction->terminalId);
@@ -2506,14 +2450,12 @@ bool reciept_paper_print_direct_charge(Transaction* transaction, int n_print_num
 		reciept_paper_print_rrn_and_trace_number(transaction);
 		reciept_paper_print_date_time(transaction);
 		////printform_PrintResponseCode(transaction);
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 2");
-#endif
+
 	}
 	if (pv_is_printing_remnent(transaction)) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 3");
-#endif
+
 		memset(mobileNumber, 0, sizeof(mobileNumber));
 		memcpy(mobileNumber, transaction->saleId, 11);
 		printform_print_field(TR("خرید شارژ مستقیم", "Charge Mobile No"), mobileNumber);
@@ -2548,26 +2490,22 @@ bool reciept_paper_print_direct_charge(Transaction* transaction, int n_print_num
 	//fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
 	
 	printform_print_response_code(transaction);
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printDirectCharge() 4");
-#endif
+
 	return printform_print_force(false, false);
 }
 //This is test  function for get balance
 bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 1");
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 2, transaction->cIsoMsgType: %d", (int)(pTranInfo->c_iso_msg_type));
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 3, transaction->actionCode: %d", (int)(pTranInfo->actionCode));
-#endif
 
 
 
 	//----------------------------------------------------------------------------------------------------------------
 	if (pv_is_printing_header(pTranInfo)) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 3");
-#endif
+
 		printform_print_header(pTranInfo->terminalId);
 
 
@@ -2605,18 +2543,16 @@ bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
 		
 		
 		if (pTranInfo->c_iso_msg_type != isoBalanceInquiry) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 4");
-#endif
+
 			reciept_paper_print_terminal_id(pTranInfo);
 			if (strlen(pTranInfo->pos_id) != 0) {
 				printform_print_field(TR("باتری پر است. لطفا شارژر را جدا کنید.", "POS"), pTranInfo->pos_id);
 			}
 		}
 		else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 5");
-#endif
+
 			fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 			reciept_paper_print_terminal_id_and_date_time(pTranInfo);
 			if (strlen(pTranInfo->pos_id) != 0) {
@@ -2634,15 +2570,13 @@ bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
 		reciept_paper_print_rrn_and_trace_number(pTranInfo);
 
 		if (pTranInfo->c_iso_msg_type != isoBalanceInquiry) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 6");
-#endif
+
 			reciept_paper_print_date_time(pTranInfo);
 		}
 		else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 7");
-#endif
+
 		}
 		
 		//reciept_paper_printDateTime(pTranInfo);
@@ -2650,35 +2584,30 @@ bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
 	}
 	//----------------------------------------------------------------------------------------------------------------
 	if (pv_is_printing_remnent(pTranInfo)) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 8");
-#endif
+
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoBalanceInquiry:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 9");
-#endif
+
 			printform_print_amount(TR("با تشکر", "Print Balance"), pTranInfo->balance, 2);
 			break;
 		case isoSale:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 10");
-#endif
+
 			printform_print_amount(TR("با تشکر", "Print Balance"), pTranInfo->balance, 2);
 			break;
 		case isoSalewID:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 11");
-#endif
+
 			printform_print_volum(TR("موجودی (کیلوگرم):", "Print Balance Volum"), pTranInfo->balance, 2);
 			break;
 		}
 		//=========================================================================================================================
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoBalanceInquiry:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 13");
-#endif
+
 			
 
 			fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
@@ -2688,9 +2617,8 @@ bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
 
 			break;
 		default:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 14");
-#endif
+
 			printform_print_response_code(pTranInfo);
 			break;
 		}
@@ -2701,9 +2629,8 @@ bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
 		case isoBalanceInquiry:
 		case isoSale:
 			printer_print_line(TR_CP1256("خرید شارژ", "Print Balance Wage"), 'C');
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 15");
-#endif
+
 			break;
 		}//=========================================================================================================================
 		printform_print_brand_footer();
@@ -2713,18 +2640,16 @@ bool reciept_paper_print_account_balance(Transaction* pTranInfo) {
 		//printform_PrintResponseCode(pTranInfo);
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoBalanceInquiry:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 16");
-#endif
+
 			fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 			reciept_paper_print_title_and_response_code(pTranInfo, RECIEPT_PAPER_IS_FOR_CUSTOMER);
 			fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_DEFAULT);
 
 			break;
 		default:
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printAccountBalance() 17");
-#endif
+
 			printform_print_response_code(pTranInfo);
 			break;
 		}
@@ -3304,19 +3229,16 @@ int reciept_title_and_response_code_get_string_of_successfull_transaction(char* 
 	return 0;
 }
 void reciept_paper_print_title_and_response_code(Transaction* transaction, int n_print_number) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode() 1: nPrintNumber: %d", (int)(n_print_number));
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode() 2: transaction->cIsoMsgType: %d", (int)(transaction->c_iso_msg_type));
-#endif
+
 
 	char un_succeful[128] = { 0 };
 	char value[64] = { 0 };
 
 	//Changed CommunicationError & ActionCode check orders
 	if (transaction->communication_error) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 3");
-#endif
 		//=========================================================================================================================
 		reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(value, ARRAY_LENGTH(value), transaction, n_print_number);
 		//=========================================================================================================================
@@ -3329,31 +3251,22 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 		case isoNormalCharge:
 		case isoDirectCharge:
 		{
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 4");
-#endif
 			if (transaction->communication_error) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 5");
-#endif
+
 				if (transaction->communication_error == COMM_ERR_RECEIVETIMEOUT || transaction->communication_error == COMM_ERR_RECEIVEERROR) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 6");
-#endif
 					char buffer[256] = { 0 };
 					//sprintf(buffer, "***%s***", TR_CP1256("پیگیری/مرجع", "Tran Error Unsucessfull Operation"));
 					//printer_PrintLine(buffer, 'c');
 					
 					if (transaction->c_iso_msg_type == isoDirectCharge || transaction->c_iso_msg_type == isoBillPayment) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 						LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 7");
-#endif
 						;
 					}
 					else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 						LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 8");
-#endif
 						memset(buffer, 0, sizeof(buffer));
 						strcpy(buffer, TR_CP1256("درصورت کسروجه از حساب شما مبلغ مذکور ظرف 72 ساعت به حساب شما عودت خواهد شد درغیر اینصورت جهت پیگیری لطفا با شماره تلفن 1688 تماس حاصل فرمائید.", "If debited, amount will be refunded within 72 hours; otherwise call 1688."));
 						/* already CP1256 */
@@ -3361,17 +3274,13 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 					}
 				}
 				else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 9");
-#endif
 					//sprintf(buffer, "***%s***", TR_CP1256("گزارش ستونی با مرجع", "Tran Error Unsucessfull Connectin"));
 					//printer_PrintLine(buffer, 'c');
 				}
 			}
 			else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 10");
-#endif
 				printform_print_response_code(transaction);
 			}
 		}
@@ -3379,9 +3288,8 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 		//=========================================================================================================================
 		default:
 		{
-#ifdef DEBUG_LEVEL_ON_PRINTER
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 11");
-#endif
+
 			{
 				int n_message[3];
 				char message_text[128] = { 0 };
@@ -3389,20 +3297,17 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 				for (i = 0; i < 3; i++) {
 					n_message[i] = -1;
 				}
-#ifdef DEBUG_LEVEL_ON_PRINTER
 				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 12");
 				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 3 10, transaction->communicationError %d", (int)(transaction->communication_error));
-#endif
+
 				//-----------------------------------------------------------------------------------------------------------------
 				if ((transaction->c_iso_msg_type == isoSale) && (transaction->communication_error == COMM_ERR_RECEIVETIMEOUT || transaction->communication_error == COMM_ERR_RECEIVEERROR)) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 13");
-#endif
+
 				}
 				else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 14");
-#endif
+
 					{
 						const char* szNetMsg[3] = { NULL, NULL, NULL };
 						{
@@ -3435,10 +3340,7 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 	}
 	}
 	else if (transaction->actionCode == 0) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 15");
-#endif
-		
 		reciept_title_and_response_code_get_string_of_successfull_transaction(value, ARRAY_LENGTH(value), transaction, n_print_number);
 		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
 		printer_print_line(value, 'c');
@@ -3451,34 +3353,10 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 
 		}
 		//=========================================================================================================================
-
-		/*if(bAddData){
-			memset(buffer,0,sizeof(buffer));
-			memset(buffer_hex,0,sizeof(buffer_hex));
-
-			//strTrimSpace(buffer);
-			Hexstring_to_Hex(buffer , buffer_hex);
-			strTrimSpace(buffer_hex);//
-			fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-			printer_PrintLine(buffer_hex, 'c');
 		}
-		if(bAddData_2){
-		if (0) {}
-		if(bAddData_3){
-			memset(buffer,0,sizeof(buffer));
-			memset(buffer_hex,0,sizeof(buffer_hex));
-
-			strcpy(buffer, lpTran->addData_3);
-			Hexstring_to_Hex(buffer , buffer_hex);
-			//strTrimSpace(buffer_hex);
-			fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-			printer_PrintLine(buffer_hex, 'c');
-		}*/
-	}
 	else {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 16");
-#endif
+
 		//=========================================================================================================================
 		reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(value, ARRAY_LENGTH(value), transaction, n_print_number);
 		fontManagement_arabic_selectPrinterFont(printerFontFileHandle, FONET_MANAGEMENT_PRINTER_INDEX_OF_40_DOTS_HEIGHT_BOLD);
@@ -3493,21 +3371,20 @@ void reciept_paper_print_title_and_response_code(Transaction* transaction, int n
 		printer_print_line(value, 'c');
 
 
-		{
-			if (transaction->c_iso_msg_type == isoBillPaymentInq && transaction->actionCode == 48) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
-				LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 18");
-#endif
-				string_copy(value, ARRAY_LENGTH(value), "*");
-				string_concatenate(value, ARRAY_LENGTH(value), TR_CP1256("کاربران تعریف شده", "Billpaymnt Receipt"));
-				string_concatenate(value, ARRAY_LENGTH(value), "\x28");
-				string_concatenate(value, ARRAY_LENGTH(value), fontManagement_utf8ToPaxPSRing(n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal")));
-				string_concatenate(value, ARRAY_LENGTH(value), "\x29");
-				string_concatenate(value, ARRAY_LENGTH(value), TR_CP1256("صادرکننده", "Transaction Successful"));
-				string_concatenate(value, ARRAY_LENGTH(value), "*");
-				printer_print_line(value, 'c');
-			}
+		
+		if (transaction->c_iso_msg_type == isoBillPaymentInq && transaction->actionCode == 48) {
+			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 18");
+
+			string_copy(value, ARRAY_LENGTH(value), "*");
+			string_concatenate(value, ARRAY_LENGTH(value), TR_CP1256("کاربران تعریف شده", "Billpaymnt Receipt"));
+			string_concatenate(value, ARRAY_LENGTH(value), "\x28");
+			string_concatenate(value, ARRAY_LENGTH(value), fontManagement_utf8ToPaxPSRing(n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal")));
+			string_concatenate(value, ARRAY_LENGTH(value), "\x29");
+			string_concatenate(value, ARRAY_LENGTH(value), TR_CP1256("صادرکننده", "Transaction Successful"));
+			string_concatenate(value, ARRAY_LENGTH(value), "*");
+			printer_print_line(value, 'c');
 		}
+		
 	}
 }
 void printform_print_response_code(Transaction* transaction) {
@@ -3518,9 +3395,7 @@ void printform_print_response_code(Transaction* transaction) {
 
 	//Changed CommunicationError & ActionCode check orders
 	if (transaction->communication_error) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 1");
-#endif
 
 		int n_message[3];
 		char message_text[128] = { 0 };
@@ -3555,47 +3430,13 @@ void printform_print_response_code(Transaction* transaction) {
 		//=========================================================================================================================
 	}
 	else if (transaction->actionCode == 0) {
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 2");
-#endif
 		char value[32] = { 0 };
 		sprintf(value, "***%s***", TR_CP1256("صادرکننده", "Transaction Successful"));
 		printer_print_line(value, 'c'); 
-
-		{
-			int i = 0;
-
-		}
-
-
-		/*if(bAddData){
-			memset(buffer,0,sizeof(buffer));
-			memset(buffer_hex,0,sizeof(buffer_hex));
-
-			//strTrimSpace(buffer);
-			Hexstring_to_Hex(buffer , buffer_hex);
-			strTrimSpace(buffer_hex);//
-			fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-			printer_PrintLine(buffer_hex, 'c');
-		}
-		if(bAddData_2){
-		if (0) {}
-		if(bAddData_3){
-			memset(buffer,0,sizeof(buffer));
-			memset(buffer_hex,0,sizeof(buffer_hex));
-
-			strcpy(buffer, lpTran->addData_3);
-			Hexstring_to_Hex(buffer , buffer_hex);
-			//strTrimSpace(buffer_hex);
-			fontManagement_arabic_convertStringToPaxPS(buffer_hex, -1, 1);
-			printer_PrintLine(buffer_hex, 'c');
-		}*/
-
 	}
 	else{
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 3");
-#endif
 		char buffer[64] = { 0 };
 		const char* szErrorMsg = NULL;
 
@@ -3621,17 +3462,6 @@ void printform_print_response_code(Transaction* transaction) {
 		sprintf(un_succesful, "*%s*", TR_CP1256("پیگیری/مرجع", "Tran Error Unsucessfull Operation"));
 		printer_print_line(un_succesful, 'c');
 		printer_print_line(buffer, 'c');
-
-
-
-		////If the billInquiry response is 48, there is no requirement for printing this below line
-		//{
-		//	if (transaction->cIsoMsgType == isoBillPaymentInq && transaction->actionCode == 48) {
-		//		char value[32] = { 0 };
-		//		sprintf(value, "***%s***", TR_CP1256("صادرکننده", "Transaction Successful"));
-		//		printer_PrintLine(value, 'c');
-		//	}
-		//}
 	}
 }
 
@@ -4009,9 +3839,7 @@ void printform_print_report_date_header2_1( Transaction* Tran_info, const char* 
 }
 void printform_print_advertising_text() {
 	//	if (*m_managementCenter.advertisingText) {
-	//#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	//		communicationPort_usb_string_send("printform_printBrandFooter() m_managementCenter.advertisingText: ", m_managementCenter.advertisingText, "");
-	//#endif
 	//
 	//		char buffer[192];
 	//		char* p2;
@@ -4875,11 +4703,9 @@ void printform_pre_print(Transaction* lpTran) {
 	prePrintFlag = true;
 }
 void printform_pre_print_failed(Transaction* pTranInfo, int n_shift) { //Check for printing without amount bug
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 1");
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 2, pTranInfo->cIsoMsgType%d", (int)(pTranInfo->c_iso_msg_type));
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed() 3, nShift: %d", (int)(n_shift));
-#endif
 
 	char sz_temp[64] = { 0 };
 
@@ -5095,21 +4921,16 @@ void printform_pre_print_failed(Transaction* pTranInfo, int n_shift) { //Check f
 }
 void printform_pre_print_failed_charge(Transaction* pTranInfo) {
 
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed_Charge() 1");
-#endif
+
 	char buffer[64] = { 0 };
 
 	if (!prePrintFlag)
 		return;
 
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed_Charge() 2");
-#endif
 	reciept_paper_print_title_of_charge_type(pTranInfo, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
-#ifdef DEBUG_LEVEL_ON_PRINTER
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrePrint_Failed_Charge() 3");
-#endif
 
 	switch (pTranInfo->c_iso_msg_type)	{
 	case isoNormalCharge:
@@ -5391,9 +5212,7 @@ void reciept_demo_show_transaction_2(Transaction* transaction) {
 	switch (screen_is_color()) {
 	case true:
 	{
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_demo_showTransaction 1");
-#endif
 		//-----------------------------------------------------------------------------------------------------------------------------
 		screen_clear();
 		//-----------------------------------------------------------------------------------------------------------------------------
@@ -5505,9 +5324,7 @@ void reciept_demo_show_transaction_2(Transaction* transaction) {
 	break;
 	case false:
 	{
-#ifdef DEBUG_LEVEL_ON_PRINTER
 		LOG_DBG(LOG_MOD_RECEIPT, "reciept_demo_showTransaction 2");
-#endif
 
 		//-----------------------------------------------------------------------------------------------------------------------------
 		//screen_clear();

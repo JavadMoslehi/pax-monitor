@@ -7172,57 +7172,49 @@ int ui_get_idof_shift_user(const char* txt ,char * o_data) {
 
 
 bool ui_is_finished_get_business_id_by_user(char* outputTerminalId, char* outputMerchantId, char b_pass) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 1, bPass: %d", (int)(b_pass));
-#endif
+
 	switch (b_pass) {
 	case 0x00:
 		if ((terminal_config_get_sub_length_business_id() > 0)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 2");
-#endif
+
 		}
 		else {
 			strcpy(outputTerminalId, terminal_config_get_main_terminal_id());
 			strcpy(outputMerchantId, terminal_config_get_main_merchant_id());
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 3, outputTerminalId: %s", (const char*)(outputTerminalId));
 			LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 4, outputMerchantId: %s", (const char*)(outputMerchantId));
-#endif
+
 			return true;
 		}
 		break;
 	case 0x01:
 		strcpy(outputTerminalId, terminal_config_get_main_terminal_id());
 		strcpy(outputMerchantId, terminal_config_get_main_merchant_id());
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 5, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 6, outputMerchantId: %s", (const char*)(outputMerchantId));
-#endif
+
 		return true;
 	case 0x02:
 		strcpy(outputTerminalId, terminal_config_get_charge_terminal_id());
 		strcpy(outputMerchantId, terminal_config_get_charge_merchant_id());
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 7, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 8, outputMerchantId: %s", (const char*)(outputMerchantId));
-#endif
 		return true;
 	case 0x03:
 		//strcpy(szTerminalID, _AGHSAT_TERMID);
 		//strcpy(szMerchantID, _AGHSAT_MERCHID);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 9, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 10, outputMerchantId: %s", (const char*)(outputMerchantId));
-#endif
+
 		return true;
 	default:
 		strcpy(outputTerminalId, terminal_config_get_main_terminal_id());
 		strcpy(outputMerchantId, terminal_config_get_main_merchant_id());
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 11, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_isFinishedGetBusinessIdByUser() 12, outputMerchantId: %s", (const char*)(outputMerchantId));
-#endif
+
 		return true;
 	}
 
@@ -7230,9 +7222,7 @@ bool ui_is_finished_get_business_id_by_user(char* outputTerminalId, char* output
 }
 bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* outputMerchantId, char b_pass) {
 	//BusinessId* outputBusinessId;
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 1");
-#endif
 	int i;
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	char text[(1/*main*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT)][24 + 1] = { 0 };
@@ -7253,13 +7243,12 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	terminal_config_get_current_main_and_sub_business_id(businessId, &business_id_length);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 13, businessIdLength: %d", (int)(business_id_length));
 	for (i = 0; i < business_id_length; i++) {
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 14, terminalId[%d]: %s", (int)(i), (const char*)(business_id_get_terminal_id(&businessId[i])));
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 15, merchantId[%d]: %s", (int)(i), (const char*)(business_id_get_merchant_id(&businessId[i])));
 	}
-#endif
+
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	for (i = 0; i < business_id_length; i++) {
 		if (strlen(business_id_get_merchant_name(&businessId[i])) <= 15) {
@@ -7290,18 +7279,13 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 	screen_clear();
 	menuFunction = ui_show_menu(businessIdMenu);
 	if (menuFunction == MENU_EXIT_ALL) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 17, businessIdMenu->selected_index: %d", (int)(businessIdMenu->selected_index));
-#endif
-
 		strcpy(outputTerminalId, business_id_get_terminal_id(&businessId[businessIdMenu->selected_index - 1]));
 		strcpy(outputMerchantId, business_id_get_merchant_id(&businessId[businessIdMenu->selected_index - 1]));
 
 		//*outputBusinessId = businessId[businessIdMenu->selected_index - 1];
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 18, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 19, outputMerchantId: %s", (const char*)(outputMerchantId));
-#endif
 	}
 	return menuFunction;
 }

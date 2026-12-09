@@ -240,7 +240,7 @@ void event_management_manage_all_events() {
 		printer_arabic_font_initialize();
 		//=========================================================================================================================
 		if (deviceModel == DEVICE_MODEL_UNKNOWN || thisDevice.model == DEVICE_MODEL_UNKNOWN) {
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("بازه تاریخ اشتباه است", "Unknown Device"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("دستگاه ناشناخته", "Unknown Device"));
 			return;
 		}
 		//=========================================================================================================================
@@ -252,8 +252,9 @@ void event_management_manage_all_events() {
 	//===========================================================================================================================================
 	terminal_config_load_all_shifts();
 	//===========================================================================================================================================
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"),
-		TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
+	//show_message_box(TR("در حال بارگذاری ...", "Please Wait"),
+	//	TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"),NULL, MB_LOADING, BOTTOM, NULL);
 	//===========================================================================================================================================
 	if (!net_init()) {
 		// BUGGY: Handle Error

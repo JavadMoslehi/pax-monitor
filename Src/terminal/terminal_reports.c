@@ -168,25 +168,19 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 	if (saving_status) {
 		if (0) {}
 		if (transaction_write_at_the_end_of_file(transaction, fileName) > 0) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 9");
-#endif
 			if (terminal_config_get_shift_status()) {
 				merchant_add_trans2_shift(transaction);
 			}
 			b_res = true;
 		}
 		//if (fileManagement_saveTransactionObjectWithoutPassword(fileManagement, transaction)) {
-		// #ifdef DEBUG_LEVEL_ON_CUSTOMER
 		//communicationPort_usb_string_send("merchant_SaveAllTransaction() 9", "", "");
-		//#endif
 		//	merchant_AddTrans2Shift(transaction);
 		//	bRes = true;
 		//}
 		else {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 10");
-#endif
 			b_res = false;
 		}
 		if (0) {}
@@ -205,9 +199,7 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 		transaction->c_iso_msg_type = (-999);
 		must_be_changed_from_iso_fuel_verify_to_iso_fuel = false;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 12");
-#endif
 	return b_res;
 }
 

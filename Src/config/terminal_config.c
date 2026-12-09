@@ -561,16 +561,12 @@ bool terminal_config_initialize() {
 	//=========================================================================================================================
 }
 int terminal_config_load_config() {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 1");
-#endif
 	char minimum_amount_to_print[12 + 1] = { 0 };
 
 	memset(&terminalConfig, 0, sizeof(terminalConfig));
 	if (!terminalconfig_load_file()) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
-#endif
 		sprintf(minimum_amount_to_print, "%d", MINIMUM_AMOUNT_TO_PRINT);
 
 		terminal_config_set_default_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_DARK_BLUE));
@@ -692,15 +688,10 @@ int terminal_config_load_config() {
 		//=========================================================================================================================
 
 		//terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID , true);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 3");
-#endif
-
 		//if (*terminalConfig.businessId.main.merchant.id == '\0') {
 		if (terminal_config_get_main_merchant_id()== NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 4");
-#endif
 			terminalConfig.supportSetting.static_password = 1356;
 			terminalConfig.merchant_password = 0;
 			terminal_config_set_key_beep_status(false);
@@ -736,19 +727,13 @@ int terminal_config_load_config() {
 
 				//terminalConfig.menuStatus[8] = 0;
 
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 5");
-#endif
 			}
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 6");
-#endif
 	}
 	else {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 7");
-#endif
 		terminal_load_management();
 	}
 	//===========================================================================================================================================
@@ -770,9 +755,7 @@ int terminal_config_load_config() {
 		strcpy(terminalConfig.netSetting.lan.host_ip, SERVER_IP_CSTR);
 		terminalConfig.netSetting.lan.host_port = SERVER_PORT_U16;
 	}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 8");
-#endif
 	lang_set((app_lang_t)(unsigned char)terminalConfig.reserved[21]);
 	//===========================================================================================================================================
 	return 0;
@@ -780,45 +763,32 @@ int terminal_config_load_config() {
 //=================================================================================================================================
 //=================================================================================================================================
 void terminal_config_load_all_shifts() {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 1");
-#endif
+
 	int i;
 	{
 		memset(&mainShift, 0, sizeof(mainShift));
 
 		for (i = 0; i < terminal_config_get_total_sub_length_business_id(); i++) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 2");
-#endif
 			memset(&subShift[i], 0, sizeof(subShift[i]));
 		}
 	}
 	{
 		Shift* pShift;
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 3");
-#endif
 		pShift = terminal_config_get_merchant_current_shift(terminal_config_get_main_terminal_id());
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 4");
-#endif
 		if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_main_terminal_id())) != -1)) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 5");
-#endif
 			merchant_load_current_shift_v2(terminal_config_get_main_terminal_id());
 		}
 
 		for (i = 0; i < terminal_config_get_sub_length_business_id()/*terminalConfig_getTotalSubLengthBusinessId()*/; i++) {
 			pShift = terminal_config_get_merchant_current_shift(terminal_config_get_sub_terminal_id(i));
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 6");
-#endif
 			if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_sub_terminal_id(i))) != -1)) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CONFIG
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 7");
-#endif
 				merchant_load_current_shift_v2(terminal_config_get_sub_terminal_id(i));
 			}
 		}
@@ -1280,27 +1250,21 @@ int terminal_config_get_current_main_and_sub_business_id(BusinessId outputBusine
 	bool finished_business_id_status = false;
 	int i = 0;
 	for (i = 0; i < (1 /*Main*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT); i++) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CONFIG, "i: %d", (int)(i));
-#endif
 		switch (i) {
 		case 0:
 		{
 			if (terminal_config_get_main_terminal_id()) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainTerminalId(): %s", (const char*)(terminal_config_get_main_terminal_id()));
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getMainMerchantId(): %s", (const char*)(terminal_config_get_main_merchant_id()));
-#endif
 				business_id_set_terminal_id(&outputBusinessId[i], terminal_config_get_main_terminal_id());
 				business_id_set_merchant_id(&outputBusinessId[i], terminal_config_get_main_merchant_id());
 				business_id_set_merchant_name(&outputBusinessId[i], terminal_config_get_main_merchant_name());
 				business_id_set_merchant_address(&outputBusinessId[i], terminal_config_get_main_merchant_address());
 				business_id_set_merchant_phone_number(&outputBusinessId[i], terminal_config_get_main_merchant_phone_number());
 				business_id_set_merchant_postal_code(&outputBusinessId[i], terminal_config_get_main_merchant_postal_code());
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(business_id_get_terminal_id(&outputBusinessId[i])));
 				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(business_id_get_merchant_id(&outputBusinessId[i])));
-#endif
 			}
 			else {
 				finished_business_id_status = true;
@@ -1310,20 +1274,16 @@ int terminal_config_get_current_main_and_sub_business_id(BusinessId outputBusine
 		default:
 		{
 			if (terminal_config_get_sub_terminal_id(i - 1)) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubTerminalId(%d): %s", (int)(i - 1), (const char*)(terminal_config_get_sub_terminal_id(i - 1)));
 				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_getSubMerchantId(%d): %s", (int)(i - 1), (const char*)(terminal_config_get_sub_merchant_id(i - 1)));
-#endif
 				business_id_set_terminal_id(&outputBusinessId[i], terminal_config_get_sub_terminal_id(i - 1));
 				business_id_set_merchant_id(&outputBusinessId[i], terminal_config_get_sub_merchant_id(i - 1));
 				business_id_set_merchant_name(&outputBusinessId[i], terminal_config_get_sub_merchant_name(i - 1));
 				business_id_set_merchant_address(&outputBusinessId[i], terminal_config_get_sub_merchant_address(i - 1));
 				business_id_set_merchant_phone_number(&outputBusinessId[i], terminal_config_get_sub_merchant_phone_number(i - 1));
 				business_id_set_merchant_postal_code(&outputBusinessId[i], terminal_config_get_sub_merchant_postal_code(i - 1));
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 				LOG_DBG(LOG_MOD_CONFIG, "businessId_getTerminalId(%d): %s", (int)(i), (const char*)(business_id_get_terminal_id(&outputBusinessId[i])));
 				LOG_DBG(LOG_MOD_CONFIG, "businessId_getMerchantId(%d): %s", (int)(i), (const char*)(business_id_get_merchant_id(&outputBusinessId[i])));
-#endif
 			}
 			else {
 				finished_business_id_status = true;
@@ -1332,9 +1292,7 @@ int terminal_config_get_current_main_and_sub_business_id(BusinessId outputBusine
 		break;
 		}
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CONFIG, "-------------------------------------------------------------------");
-#endif
 		if (finished_business_id_status == true) {
 			break;
 		}

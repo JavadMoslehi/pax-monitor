@@ -577,8 +577,8 @@ int eth_send(Transaction *pti, int flag_show_title) {
 
 static int net_send_hdlc(Transaction *transaction, bool show_ui) {
     iso8583_message b;
-    byte b_buff[512];
-    byte bBuffRes[512];
+    uint8_t b_buff[512] = { 0 };
+    uint8_t bBuffRes[512] = { 0 };
     unsigned short u_size = sizeof(bBuffRes);
 
     iso8583_message_initialize(&b, b_buff, sizeof(b_buff));

@@ -242,33 +242,8 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 	else {
 		//=======================================================================================================================================
 
-//		emv_selectMasterFile_getCommandApdu(commandApdu);
-//		switch (transmittingResult = iso14443_transmit(commandApdu, responseApdu)) {
-//		case 0:
-//			break;
-//		default:
-//#ifdef DEBUG_LEVEL_ON_KAHROBA
-//			communicationPort_usb_character_sendAsHexaDecimal("transmittingResult: ", transmittingResult, "");
-//#endif
-//			goto deletingObjects;
-//		}
-//#ifdef DEBUG_LEVEL_ON_KAHROBA
-//		iso14443_getDescriptionOfResponseApdu(responseApdu, description);
-//		communicationPort_usb_string_send("description: ", description, ", ");
-//#endif
-//		unsignedCharArray_reset(outputArray, OUTPUT_ARRAY_MAXIMUM_LENGTH);
-//		iso14443_parseResponseApdu(responseApdu, &outputArrayLength, &outputArray[0], &sw1, &sw2);
-//		if (sw1 == 0x90 && sw2 == 0x00) {
-//#ifdef DEBUG_LEVEL_ON_KAHROBA
-//			communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("{Master file selecting result: ", outputArray, outputArrayLength, "},");
-//#endif
-//			//tlvArray_reset(outputTlvArray, OUTPUT_TLV_ARRAY_MAXIMUM_LENGTH);
-//			//tlv_findTagsListFromThisUnsignedCharArrayAsTlv(outputTlvArray, &outputTlvArrayLength, outputArray, outputArrayLength, inputTagArray, inputTagArrayLength);
-//			//tlvArray_debug(outputTlvArray, outputTlvArrayLength);
-//		}
-//		else {
-//			return -3;
-//		}
+
+
 
 		//=======================================================================================================================================
 		emv_select_file_by_name_get_command_apdu(commandApdu, EMV_PAYMENT_SYSTEM_DIRECTORY_2);
@@ -373,9 +348,7 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 		unsigned char afl[100] = { 0 };
 		unsigned short afl_length = 0;
 		tlv_getValue(foundTlv, afl, &afl_length);
-#ifdef DEBUG_LEVEL_ON_KAHROBA
 		LOG_HEX(LOG_MOD_CARD, "{AFL: ", afl, afl_length);
-#endif
 		//=======================================================================================================================================
 		LOG_DBG(LOG_MOD_CARD, "reading record number: %hhd", afl[1]);
 		emv_read_record_get_command_apdu(commandApdu, afl[1]);
@@ -411,9 +384,7 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 		unsigned char cdol1[100] = { 0 };
 		unsigned short cdol1_length = 0;
 		tlv_getValue(foundTlv, cdol1, &cdol1_length);
-#ifdef DEBUG_LEVEL_ON_KAHROBA
 		LOG_HEX(LOG_MOD_CARD, "{cdol1: ", cdol1, cdol1_length);
-#endif
 		//=======================================================================================================================================
 		//transaction_kahroba_setPinRequirement(transaction, true);
 		//=======================================================================================================================================

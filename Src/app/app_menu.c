@@ -393,9 +393,7 @@ void menu_show_customer_menu_after_getting_card_track2(char* inputMagneticCardTr
 	}
 	_netConnect2Management = 0;//danger
 	strcpy(customer_magnetic_card_track2, inputMagneticCardTrack2);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_TERM_CHG, "customer_magneticCard_track2: %s", (const char*)(customer_magnetic_card_track2));
-#endif
 	menu_customer_show_menu();
 	magnetic_card_reader_read_without_waitting(NULL);
 }
@@ -956,9 +954,7 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 menu_result menu_test(void) {
 	bool b_res=true;
 	if (terminal_check_is_there_any_transaction_for_sending()) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERM_CHG, "menu_terminalConfig_changeBusinessId() 1-3");
-#endif
 		int i;
 		b_res = false;
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {

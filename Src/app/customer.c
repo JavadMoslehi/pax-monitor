@@ -825,9 +825,8 @@ CustomerResult customer_normal_charge(simcard_operator type, unsigned long amoun
 	int n_number;
 	char s_temp[12 + 1];
 	int b_connect = false;
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 1");
-#endif
+
 
 	if (!cust_check_printer_paper()) {
 		ret = CUSTOMER_NOK;
@@ -837,37 +836,29 @@ CustomerResult customer_normal_charge(simcard_operator type, unsigned long amoun
 		ret = false;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 2, transaction.terminalId: %s", (const char*)(transaction.terminalId));
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 2, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-#endif
 	if (!cust_check_trans_limit(&transaction)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 3");
-#endif
-
 	if ((n_number = ui_get_numberof_charges()) == 0) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 4, nNumber: %d", (int)(n_number));
-#endif
+
 
 	sprintf(s_temp, "%012d", n_number * amount);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 5, sTemp: %s", (const char*)(s_temp));
-#endif
+
 	if (!cust_get_pin(false, s_temp)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 6");
-#endif
+
 	if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS || terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 		b_connect = net_connect();
 		if (!b_connect) {
@@ -879,35 +870,29 @@ CustomerResult customer_normal_charge(simcard_operator type, unsigned long amoun
 			}
 		}
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 7");
-#endif
+
 	
 	//printform_PrePrint(&transaction);
 
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 8");
-#endif
+
 	for (i = 0; i < n_number; i++) {
 		ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("چاپ شود", "Processing Transaction"), TR("در حال انجام", "Processing Transaction"));
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 9");
-#endif
+
 		customer_initialize_transaction(&transaction, isoNormalCharge);
 		//cust_GenerateAndSetRRNForTransaction(&transaction);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 10");
-#endif
+
 		transaction.OperatorType = type;
 		transaction.service_type = SERVICE_TYPE_CHARGE;
 		sprintf(transaction.amount, "%012d", amount);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 11, transaction.amount: %s", (const char*)(transaction.amount));
-#endif
+
 		sprintf(transaction.balance, "%012d", amount);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 12, tran_info.balance: %s", (const char*)(transaction.balance));
-#endif
+
         bool customerResult = customer_execute_transaction(&transaction, b_connect, false)
             == CUSTOMER_TRANSACTION_HANDLED;
 		if (transaction_is_successful(&transaction)) {
@@ -948,10 +933,8 @@ cleanup:
 	return ret;
 }
 CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_MobileNo, simcard_operator o_OperatorType) {
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 1");
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() %s", (const char*)(i_amount));
-#endif
 
 	unsigned long amount = 0;
 	CustomerResult ret = CUSTOMER_OK;
@@ -966,38 +949,33 @@ CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_M
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 2");
-#endif
+
 	if (!ui_get_merchant_id_and_terminal_id_from_user(transaction.terminalId, transaction.merchantId, 0x02)) {
 		ret = false;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 3, transaction.terminalId: %s", (const char*)(transaction.terminalId));
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 4, transaction.merchantId: %s", (const char*)(transaction.merchantId));
-#endif
+
 	if (!cust_check_trans_limit(&transaction)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 5");
-#endif
+
 
 	common_convert_string2_amount(i_amount, &amount);
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 6");
-#endif
+
 
 	sprintf(s_temp, "%012d", amount);
 	if (!cust_get_pin(false, s_temp)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 7");
-#endif
+
 	if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS || terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 		b_connect = net_connect();
 		if (!b_connect) {
@@ -1009,9 +987,8 @@ CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_M
 			}
 		}
 	}
-#ifdef DEBUG_LEVEL_ON_CUSTOMER
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 8");
-#endif
+
 	//printform_PrePrint(&transaction);
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("چاپ شود", "Processing Transaction"), TR("در حال انجام", "Processing Transaction"));
 

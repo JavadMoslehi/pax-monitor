@@ -367,12 +367,7 @@ bool merchant_do_management_adv_min_amt(unsigned char update_status) {
 	default:
 		return true;
 	}
-
-
-
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 1, updateStatus: %d", (int)(update_status));
-#endif
 	char* p;
 	char* buffer;
 	char tmp[192];
@@ -382,28 +377,20 @@ bool merchant_do_management_adv_min_amt(unsigned char update_status) {
 
 	buffer = m_managementCenter.response;
 	//DEBUG(buffer);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 2, m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
-#endif
 
 	if (0 == (p = pv_read_param(buffer, 0, tmp))) {
 		return false;
 	}
 	n_cmd[0] = atoi(p);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 3, p: %s", (const char*)(p));
-#endif
 	if (0 == (p = pv_read_param(buffer, 1, tmp))) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 4, p: %s", (const char*)(p));
-#endif
 		n_cmd[1] = 99;
 	}
 	else {
 		n_cmd[1] = atoi(p);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 5, p: %s", (const char*)(p));
-#endif
 	}
 
 	if (n_cmd[0] == n_cmd[1]) {
@@ -415,9 +402,7 @@ bool merchant_do_management_adv_min_amt(unsigned char update_status) {
 	for (i = 0; i < 2; i++) {
 		if (n_cmd[i] == 11) { //temp
 			if (0 == (p = pv_read_param(buffer, 34, tmp))) {  //34
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 				LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 6, p: %s", (const char*)(p));
-#endif
 				return false;
 			}
 			strcpy(m_managementCenter.advertising_text, p);
@@ -429,11 +414,9 @@ bool merchant_do_management_adv_min_amt(unsigned char update_status) {
 				strcpy(m_managementCenter.tmp_min_amount, tmp_min_amount);
 			}
 
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 7, p: %s", (const char*)(p));
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, m_managementCenter.advertisingText: %s", (const char*)(m_managementCenter.advertising_text));
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_doManagement_Adv_MinAmt() 8, terminalConfig.advertisingText: %s", (const char*)(terminalConfig.advertising_text));
-#endif
 		}
 	}
 	return true;
@@ -876,10 +859,8 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 					LOG_MARK(LOG_MOD_MGMT);
 					terminalConfig.menu_status[lc] = ((tmp[lc] == '1') ? 1 : 0);
 					lc++;
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 					LOG_DBG(LOG_MOD_TERMINAL, "MenuPrivilege[%d]:%c, ", (int)(lc), (char)(tmp[lc]));
 					//communicationPort_usb_integerArray_sendElementAsDecimal("MenuPrivilege[", lc, "]:", tmp[lc], ", ");
-#endif
 				}
 				if (tmp[0] == '2') {
 					LOG_MARK(LOG_MOD_MGMT);
@@ -1485,9 +1466,8 @@ bool terminal_get_sharing_config(void) {
 	int c_tashims;
 
 	buffer = m_managementCenter.response;
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_getSharingConfig() 1, m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
-#endif
+
 
 
 	if (0 == (p = pv_read_param(buffer, 2, tmp))) {
@@ -1610,22 +1590,15 @@ bool terminal_connect_to_get_multi_merchant_config(void) {
 	char* buffer, tmp[192];
 	int index;
 	int c_merchant;
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 1 m_managementCenter.response: %s", (const char*)(m_managementCenter.response));
-#endif
 	buffer = m_managementCenter.response;
 
 	if (0 == (p = pv_read_param(buffer, 0, tmp))) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 2");
-#endif
 		return false;
 	}
 	c_merchant = atoi(p);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 3 cMerchant: %d", (int)(c_merchant));
-#endif
-
 	
 	//index = 1;//This is not true
 	index = 7;
@@ -1634,122 +1607,81 @@ bool terminal_connect_to_get_multi_merchant_config(void) {
 	terminal_config_reset_all_sub_business_id();
 	//===========================================================================================================================================
 	if (c_merchant > terminal_config_get_total_sub_length_business_id()) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4 cMerchant > terminalConfig_getTotalSubLengthBusinessId()");
-#endif
 		return false;
 	}
 	//===========================================================================================================================================
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 4-1, terminalConfig_getSubLengthBusinessId():%d", (int)(terminal_config_get_sub_length_business_id()));
-#endif
 	//===========================================================================================================================================
 	
 	int i;
 	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 5, in for loop, i: %d", (int)(i));
-#endif
+
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 6 ");
-#endif
 			return false;
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 7, p: %s", (const char*)(p));
-#endif
 		terminal_config_set_sub_merchant_id(p, i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 8 ");
-#endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 9 ");
-#endif
 			return false;
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 10, p: %s", (const char*)(p));
-#endif
 		terminal_config_set_sub_terminal_id(p, i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 11 ");
-#endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 12 ");
-#endif
 			return false;
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 13, p: %s", (const char*)(p));
-#endif
 		terminal_config_reset_sub_merchant_name(i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 14 ");
-#endif
 		char merchant_name[BUSINESS_ID_MAXIMUM_MERCHANT_NAME_LENGTH + 1] = { 0 };
 		hex2bin(merchant_name, p, strlen(p) / 2);
 		terminal_config_set_sub_merchant_name(merchant_name, i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 15 ");
-#endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 16 ");
-#endif
 			return false;
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 17, p: %s", (const char*)(p));
-#endif
 		terminal_config_reset_sub_merchant_address(i);
 		char merchant_address[BUSINESS_ID_MAXIMUM_MERCHANT_ADDRESS_LENGTH + 1] = { 0 };
 		hex2bin(merchant_address, p, strlen(p) / 2);
 		terminal_config_set_sub_merchant_address(merchant_address, i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 18");
-#endif
-		//--------------------------------------------------------------------------------
+	//--------------------------------------------------------------------------------
 		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 19");
-#endif
+
 			return false;
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 20, p: %s", (const char*)(p));
-#endif
+
 		terminal_config_set_sub_merchant_phone_number(p, i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 21");
-#endif
 		//-------------------------------------------------------------------------------------------------------------------------------------------
 		if ((p = pv_read_param(buffer, index++, tmp)) == NULL) {
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 22");
-#endif
 			return false;
 		}
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 23, p: %s", (const char*)(p));
-#endif
 		terminal_config_set_sub_merchant_postal_code(p, i);
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 24");
-#endif
+
 		//-------------------------------------------------------------------------------------------------------------------------------------------
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
+
 		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
-#endif
+
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
-#ifdef DEBUG_LEVEL_ON_TERMINAL_CHANGING
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 25, terminalConfig_getSubLengthBusinessId(): %d", (int)(terminal_config_get_sub_length_business_id()));
 	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
 		char string[1024] = { 0 };
@@ -1758,7 +1690,7 @@ bool terminal_connect_to_get_multi_merchant_config(void) {
 		LOG_DBG(LOG_MOD_TERMINAL, "----------------------------------------------------------");
 	}
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 27");
-#endif
+
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	return true;
 }

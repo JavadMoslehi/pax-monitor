@@ -33,9 +33,8 @@ void emv_get_processing_option_get_tlvs(Tlv outputTlvsOfPdol[], int* outputTlvsO
 //void emv_getProcessingOption_getCommandApdu(CommandApdu* outputCommandApdu, unsigned char inputArray[], int inputArrayLength) {
 void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform) {
 	int i;
-#ifdef DEBUG_LEVEL_ON_KAHROBA
 	LOG_HEX(LOG_MOD_CARD, "{ pdol: ", input_array, input_array_length);
-#endif
+
 	//================================================================================================================
 #define TLV_ARRAY_LENGTH_MAXIMUM	20
 	Tlv *tlvs = tlvArray_new(TLV_ARRAY_LENGTH_MAXIMUM);//Tlv tlvs[20] = { 0 };
@@ -93,16 +92,14 @@ void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu,
 			memmove(data + data_length, temporary, temporary_length);
 			data_length += temporary_length;
 		}
-#ifdef DEBUG_LEVEL_ON_KAHROBA
 		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, data_length);
-#endif
+
 		//------------------------------------------------------------------------------------------------------------
 		memmove(data + unsigned_long_long_get_number_of_byte_of_value(data_length), data, data_length);
 		memmove(data, &data_length, unsigned_long_long_get_number_of_byte_of_value(data_length));
 		data_length += unsigned_long_long_get_number_of_byte_of_value(data_length);
-#ifdef DEBUG_LEVEL_ON_KAHROBA
 		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, data_length);
-#endif
+
 		//------------------------------------------------------------------------------------------------------------
 		memmove(data + unsigned_long_long_get_number_of_byte_of_value(EMV_TAG_COMMAND_TEMPLATE), data, data_length);
 		switch (unsigned_long_long_get_number_of_byte_of_value(EMV_TAG_COMMAND_TEMPLATE)) {
@@ -120,9 +117,8 @@ void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu,
 			break;
 		}
 		data_length += unsigned_long_long_get_number_of_byte_of_value(EMV_TAG_COMMAND_TEMPLATE);//This is for tag extended
-#ifdef DEBUG_LEVEL_ON_KAHROBA
 		LOG_HEX(LOG_MOD_CARD, "{ data: ", data, data_length);
-#endif
+
 		//------------------------------------------------------------------------------------------------------------
 	}
 	//================================================================================================================
@@ -216,9 +212,6 @@ void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCo
 		memmove(data + data_length, output, output_length);
 		data_length += output_length;
 	}
-//#ifdef DEBUG_LEVEL_ON_KAHROBA
-//	communicationPort_usb_unsignedCharArray_sendAsHexaDecimal("emv_generateApplicationCryptogram_getCommandApdu() {data: ", data, dataLength, "}, ");
-//#endif
 	//================================================================================================================
 	iso14443_create_command_apdu_case4(
 		outputCommandApdu,

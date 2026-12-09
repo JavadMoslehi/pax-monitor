@@ -40,11 +40,7 @@
 #include <posapi.h>
 #include "app/customer.h"
 
-//==================================================================================================
-typedef unsigned char	uint8;
-typedef unsigned char	byte;     //< 0x00..0xFF
-typedef unsigned short	word;    //< 0x0000..0xFFFF*
-typedef unsigned long	card;
+
 //==================================================================================================
 enum eIso {
 	isoBeg,///<start sentinel
@@ -87,8 +83,8 @@ isoEnd///<end sentinel
 */
 //buffer descriptor
 typedef struct sBuffer {
-	unsigned char *data;                  // buffer containing the data
-	unsigned short number_of_bytes_in_data;       // number of bytes in the buffer
+	unsigned char *data;// buffer containing the data
+	unsigned short number_of_bytes_in_data;// number of bytes in the buffer
 	unsigned short current_position;
 } iso8583_message;
 
@@ -96,13 +92,7 @@ int iso8583_message_pack_message(iso8583_message* iso8583Message, Transaction* t
 int iso8583_message_unpack_message(const unsigned char* res, int len, Transaction* pti);
 void iso8583_message_initialize(iso8583_message* thisIso8583Message, unsigned char *input_array, unsigned short input_array_length);
 void iso8583_message_reset(iso8583_message* buf);
-int bin2hex(char* hex, const byte* bin, int len);
-int hex2bin(byte* bin, const char* hex, int len);
-//int bcd2num(byte* bin, card* num, int len) ;
-int bin2hex(char* hex, const byte* bin, int len);
-byte dec2num(card* num, const char* dec, byte len);
 bool is_this_recieving_transaction_for_this_sending_transaction();
-unsigned char num2dec(char* dec, card num, unsigned char  len);
-unsigned char num2hex(char* hex, card num, unsigned char  len);
+
 #endif
 
