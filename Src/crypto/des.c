@@ -984,15 +984,6 @@ void hexstring_to_hex(char* hex_string, char* hex) {
 	//DEBUG("Convert");
 
 	{
-		/*
-		char buff[1024];
-		char slen[2], slencnv[8];
-		//slen[0] = ((char*)&temp)[1];
-		//slen[1] = ((char*)&temp)[0];
-		bin2hex(slencnv, (byte*)slen, 2);
-		PrnStr("%s\n", slencnv);
-		bin2hex(buff, req->ptr, req->pos);
-		*/
 		//printform_PrePrint();
 		//printform_PrintHeader();
 		//strcpy(buffer, TR_CP1256("موجودی سوخت", "Device Type Rahan"));

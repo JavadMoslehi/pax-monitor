@@ -1,3 +1,4 @@
+#include "hps/encoding/hps_hex.h"
 #include "emv/kahroba.h"
 #include "pal/pal_system.h"
 
@@ -153,8 +154,11 @@ int kahroba_transmit(Transaction* transaction) {
 			case EMV_TAG_APPLICATION_LABLE:
 			{
 				uint8_t o[(16 * 2) + 1] = { 0 };
-				hex2bin(o, hex_string + 2 + 2, strlen(hex_string + 2 + 2));
-				transaction_kahroba_set_application_lable(transaction, o);
+				const char *label_hex = (const char *)hex_string;
+                const size_t hex_length = strlen(label_hex);
+                if (hex_length >= 4u &&
+                    hps_hex_decode(label_hex + 4u, hex_length - 4u, o, sizeof(o) - 1u) == HPS_OK)
+                    transaction_kahroba_set_application_lable(transaction, o);
 			}
 			break;
 

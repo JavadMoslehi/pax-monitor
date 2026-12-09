@@ -98,7 +98,7 @@
 
 /* 64-bit exact-width */
 #  if defined(__INT64_TYPE__) && defined(__UINT64_TYPE__)
-#    if defined(__GNUC__) && ((!defined(__cplusplus) && !defined(__STDC_VERSION__)) || (defined(__cplusplus) && __cplusplus < 201103L))
+#    if defined(__GNUC__) && ((!defined(__cplusplus) && (!defined(__STDC_VERSION__) || __STDC_VERSION__ < 199901L)) || (defined(__cplusplus) && __cplusplus < 201103L))
     __extension__ typedef __INT64_TYPE__  int64_t;
     __extension__ typedef __UINT64_TYPE__ uint64_t;
 #    else
@@ -293,6 +293,14 @@ typedef uint64_t uintmax_t;
 #  error "HPS stdint fallback requires compiler INTMAX/UINTMAX type and limit metadata"
 # endif
 
+# if (defined(__GNUC__) || defined(__clang__)) && \
+     ((!defined(__cplusplus) && (!defined(__STDC_VERSION__) || __STDC_VERSION__ < 199901L)) || \
+      (defined(__cplusplus) && __cplusplus < 201103L))
+#  define HPS_DETAIL_STDINT_WIDE_DECL __extension__
+# else
+#  define HPS_DETAIL_STDINT_WIDE_DECL
+# endif
+
 typedef __INT8_TYPE__ int8_t;
 typedef __UINT8_TYPE__ uint8_t;
 # define INT8_MIN (-__INT8_MAX__ - 1)
@@ -311,8 +319,8 @@ typedef __UINT32_TYPE__ uint32_t;
 # define INT32_MAX __INT32_MAX__
 # define UINT32_MAX __UINT32_MAX__
 
-typedef __INT64_TYPE__ int64_t;
-typedef __UINT64_TYPE__ uint64_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __INT64_TYPE__ int64_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __UINT64_TYPE__ uint64_t;
 # define INT64_MIN (-__INT64_MAX__ - 1)
 # define INT64_MAX __INT64_MAX__
 # define UINT64_MAX __UINT64_MAX__
@@ -335,8 +343,8 @@ typedef __UINT_LEAST32_TYPE__ uint_least32_t;
 # define INT_LEAST32_MAX __INT_LEAST32_MAX__
 # define UINT_LEAST32_MAX __UINT_LEAST32_MAX__
 
-typedef __INT_LEAST64_TYPE__ int_least64_t;
-typedef __UINT_LEAST64_TYPE__ uint_least64_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __INT_LEAST64_TYPE__ int_least64_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __UINT_LEAST64_TYPE__ uint_least64_t;
 # define INT_LEAST64_MIN (-__INT_LEAST64_MAX__ - 1)
 # define INT_LEAST64_MAX __INT_LEAST64_MAX__
 # define UINT_LEAST64_MAX __UINT_LEAST64_MAX__
@@ -359,14 +367,15 @@ typedef __UINT_FAST32_TYPE__ uint_fast32_t;
 # define INT_FAST32_MAX __INT_FAST32_MAX__
 # define UINT_FAST32_MAX __UINT_FAST32_MAX__
 
-typedef __INT_FAST64_TYPE__ int_fast64_t;
-typedef __UINT_FAST64_TYPE__ uint_fast64_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __INT_FAST64_TYPE__ int_fast64_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __UINT_FAST64_TYPE__ uint_fast64_t;
 # define INT_FAST64_MIN (-__INT_FAST64_MAX__ - 1)
 # define INT_FAST64_MAX __INT_FAST64_MAX__
 # define UINT_FAST64_MAX __UINT_FAST64_MAX__
 
-typedef __INTMAX_TYPE__ intmax_t;
-typedef __UINTMAX_TYPE__ uintmax_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __INTMAX_TYPE__ intmax_t;
+HPS_DETAIL_STDINT_WIDE_DECL typedef __UINTMAX_TYPE__ uintmax_t;
+# undef HPS_DETAIL_STDINT_WIDE_DECL
 # define INTMAX_MIN (-__INTMAX_MAX__ - 1)
 # define INTMAX_MAX __INTMAX_MAX__
 # define UINTMAX_MAX __UINTMAX_MAX__

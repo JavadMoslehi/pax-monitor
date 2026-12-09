@@ -212,32 +212,35 @@ error:
 }
 
 int wl_send_transaction(Transaction* transaction, int flag_show_title) {
-	iso8583_message iso8583Message = { 0 };
+	hps_byte_buffer_t iso8583Message = { 0 };
 	unsigned char sending_buffer[1024] = { 0 };
 	unsigned char recieving_buffer[1024] = { 0 };
 	int ret = 0;
+	size_t tx_len;
+	size_t rx_len;
+	int use_ssl;
 
 	memset(recieving_buffer, 0, sizeof(recieving_buffer));
 	memset(sending_buffer, 0, sizeof(sending_buffer));
 
-	////iso8583Message_initialize(&b, bBuff + 2, 512);
-	iso8583_message_initialize(&iso8583Message, sending_buffer + 2, sizeof(sending_buffer) - 2);
-
-	if ((ret = iso8583_message_pack_message(&iso8583Message, transaction)) < 0) {
+	if (hps_byte_buffer_init(&iso8583Message, sending_buffer + 2, sizeof(sending_buffer) - 2) != HPS_OK ||
+	    iso8583_message_pack_message(&iso8583Message, transaction) < 0) {
 		return false;
 	}
 
-	sending_buffer[0] = ((char *)&iso8583Message.current_position)[1];
-	sending_buffer[1] = ((char *)&iso8583Message.current_position)[0];
+	tx_len = hps_byte_buffer_length(&iso8583Message);
+	sending_buffer[0] = (uint8_t)(tx_len >> 8);
+	sending_buffer[1] = (uint8_t)tx_len;
 	
 
-	if (terminal_config_get_ssl_status() == true) {
+	use_ssl = terminal_config_get_ssl_status() == true;
+	if (use_ssl) {
 	
 		//----------------------------------------------------------
 		if (flag_show_title) {
 			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
-		if ((ret = ssl_send((char*)sending_buffer, iso8583Message.current_position + 2)) < 0) {
+		if ((ret = ssl_send((char*)sending_buffer, (int)(tx_len + 2u))) < 0) {
 			transaction->communication_error = COMM_ERR_SENDINGFAILED;
 			switch (transaction->c_iso_msg_type) {
 }
@@ -268,7 +271,7 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 		if (flag_show_title) {
 			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
-		if (NetSend(_netSock, (char*)sending_buffer, iso8583Message.current_position + 2, 0) < 0) {
+		if (NetSend(_netSock, (char*)sending_buffer, (int)(tx_len + 2u), 0) < 0) {
 
 			transaction->communication_error = COMM_ERR_SENDINGFAILED;
 			
@@ -296,16 +299,20 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 
 	transaction->communication_error = 0;
 	
-	iso8583_message_reset(&iso8583Message);
-	((char*)&iso8583Message.current_position)[1] = recieving_buffer[0];
-	((char*)&iso8583Message.current_position)[0] = recieving_buffer[1];
+	/* SSL returns its final read size, while TCP returns the full frame size. */
+	if (ret == 0 || (!use_ssl && ret < 2)) {
+		transaction->communication_error = COMM_ERR_RECEIVEERROR;
+		return false;
+	}
 
-	if (iso8583Message.current_position > 1000) {
+	rx_len = ((size_t)recieving_buffer[0] << 8) | (size_t)recieving_buffer[1];
+	if (rx_len == 0u || rx_len > 1000u || (!use_ssl && rx_len > (size_t)(ret - 2))) {
 		transaction->communication_error = COMM_ERR_NOTIMPLEMENTED;
 		return false;
 	}
-	memcpy(iso8583Message.data, (recieving_buffer + 2), iso8583Message.current_position);
-	if (0 > (ret = iso8583_message_unpack_message(iso8583Message.data, iso8583Message.current_position, transaction))) {
+	if (hps_byte_buffer_reset(&iso8583Message) != HPS_OK ||
+	    hps_byte_buffer_assign(&iso8583Message, recieving_buffer + 2, rx_len) != HPS_OK ||
+	    iso8583_message_unpack_message(hps_byte_buffer_data(&iso8583Message), (int)rx_len, transaction) < 0) {
 		return false;
 	}
 	return true;

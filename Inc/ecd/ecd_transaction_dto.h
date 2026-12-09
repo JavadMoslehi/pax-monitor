@@ -2,7 +2,7 @@
 #define ECD_TRANSACTION_DTO_H
 
 #include "hps/container/hps_containers.h"
-#include "hps/iso8583/iso8583_types.h"
+#include "hps/base/hps_stdint.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -106,7 +106,7 @@ HPS_STR_FIXED_DEFINE(ecd_orig_date,       ECD_ORIG_DATE_LEN,      hps_char_digit
 
 HPS_STR_FIXED_DEFINE(ecd_pan,             ECD_PAN_LEN,            hps_char_digit)
 HPS_STR_FIXED_DEFINE(ecd_track2,          ECD_TRACK2_LEN,         ecd_char_track2)
-HPS_ARRAY_FIXED_DEFINE(ecd_pin_block,     iso_u8_t, ECD_PIN_BLOCK_BYTES, NULL)
+HPS_ARRAY_FIXED_DEFINE(ecd_pin_block,     uint8_t, ECD_PIN_BLOCK_BYTES, NULL)
 
 HPS_STR_FIXED_DEFINE(ecd_amount,          ECD_AMOUNT_LEN,         hps_char_digit)
 HPS_STR_FIXED_DEFINE(ecd_balance,         ECD_BALANCE_LEN,        hps_char_digit)
@@ -169,7 +169,7 @@ typedef struct ecd_transaction_dto_s {
     ecd_ip_addr          terminal_ip;
 
     /* Timing & trace */
-    iso_u32_t            stan;
+    uint32_t            stan;
     ecd_local_time       local_time;
     ecd_local_date       local_date;
     ecd_orig_date        orig_date_yyyymmdd;

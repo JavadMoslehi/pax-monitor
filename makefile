@@ -27,6 +27,12 @@ GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-e
 GCC_HPS   = $(GCC_CORE) -ffreestanding -fno-builtin
 
 LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)
+ISO8583_HEADERS = ".\Inc\hps\iso8583\iso8583_format.h" ".\Inc\hps\iso8583\iso8583_mti.h" ".\Inc\hps\iso8583\iso8583_bitmap.h" \
+    ".\Inc\hps\iso8583\iso8583_field.h" ".\Inc\hps\iso8583\iso8583_field_codec.h" ".\Inc\hps\iso8583\iso8583_field_content.h" \
+    ".\Inc\hps\iso8583\iso8583_field_def.h" ".\Inc\hps\iso8583\iso8583_len_type.h" ".\Inc\hps\iso8583\iso8583_length.h" \
+    ".\Inc\hps\iso8583\iso8583_length_encoding.h" ".\Inc\hps\iso8583\iso8583_pad.h" ".\Inc\hps\iso8583\iso8583_profile.h" \
+    ".\Inc\hps\iso8583\iso8583_dto.h" ".\Inc\hps\iso8583\iso8583_wire.h" ".\Inc\hps\iso8583\iso8583_engine.h"
+
 OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\CppInit.o \
             $(LOCOBJ)\Src\app_main.o \
@@ -41,7 +47,9 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\app\transaction.o \
             $(LOCOBJ)\Src\app\utility.o \
             $(LOCOBJ)\Src\config\terminal_config.o \
+            $(LOCOBJ)\Src\crypto\des_block.o \
             $(LOCOBJ)\Src\crypto\des.o \
+            $(LOCOBJ)\Src\ecd\ecd_iso8583_profile.o \
             $(LOCOBJ)\Src\ecd\ecd_switch_codec.o \
             $(LOCOBJ)\Src\ecd\ecd_tlv.o \
             $(LOCOBJ)\Src\ecd\ecd_transaction_dto.o \
@@ -60,14 +68,18 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\hal\device\hal_keyboard.o \
             $(LOCOBJ)\Src\hal\device\hal_lcd.o \
             $(LOCOBJ)\Src\hal\device\hal_timer.o \
+            $(LOCOBJ)\Src\hps\encoding\hps_hex.o \
+            $(LOCOBJ)\Src\hps\encoding\hps_number_text.o \
             $(LOCOBJ)\Src\hps\encoding\hps_bcd.o \
             $(LOCOBJ)\Src\pal\pal_bitmap.o \
+            $(LOCOBJ)\Src\hps\container\hps_bitmap.o \
             $(LOCOBJ)\Src\hps\container\hps_fixed_vec.o \
             $(LOCOBJ)\Src\hps\geometry\coordinate.o \
             $(LOCOBJ)\Src\hps\string\hps_fixed_str.o \
             $(LOCOBJ)\Src\hps\base\hps_policy.o \
             $(LOCOBJ)\Src\hps\time\hps_datetime.o \
             $(LOCOBJ)\Src\hps\log\hps_log.o \
+            $(LOCOBJ)\Src\hps\memory\hps_byte_buffer.o \
             $(LOCOBJ)\Src\hps\memory\hps_mem.o \
             $(LOCOBJ)\Src\hps\memory\hps_region.o \
             $(LOCOBJ)\Src\hps\memory\hps_mempool.o \
@@ -84,7 +96,12 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\hps_hash_map.o \
             $(LOCOBJ)\hps_hash_map_result.o \
             $(LOCOBJ)\hps_cstr.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_bitmap.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_field_codec.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_dto.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_wire.o \
             $(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o \
+            $(LOCOBJ)\Src\iso8583\iso_transaction_mapper.o \
             $(LOCOBJ)\Src\iso8583\iso_dto.o \
             $(LOCOBJ)\Src\merchant\business_id.o \
             $(LOCOBJ)\Src\pal\pal_display.o \
@@ -172,7 +189,7 @@ $(LOCOBJ)\Src\app\app_menu.o: ".\Src\app\app_menu.c"
 	$(GCC) ".\Src\app\app_menu.c" -o "$(LOCOBJ)\Src\app\app_menu.o"
 $(LOCOBJ)\Src\app\app_ui.o: ".\Src\app\app_ui.c"
 	$(GCC) ".\Src\app\app_ui.c" -o "$(LOCOBJ)\Src\app\app_ui.o"
-$(LOCOBJ)\Src\app\customer.o: ".\Src\app\customer.c"
+$(LOCOBJ)\Src\app\customer.o: ".\Src\app\customer.c" ".\Inc\hps\encoding\hps_hex.h"
 	$(GCC) ".\Src\app\customer.c" -o "$(LOCOBJ)\Src\app\customer.o"
 $(LOCOBJ)\Src\app\debug.o: ".\Src\app\debug.c"
 	$(GCC) ".\Src\app\debug.c" -o "$(LOCOBJ)\Src\app\debug.o"
@@ -188,9 +205,13 @@ $(LOCOBJ)\Src\app\utility.o: ".\Src\app\utility.c"
 	$(GCC) ".\Src\app\utility.c" -o "$(LOCOBJ)\Src\app\utility.o"
 $(LOCOBJ)\Src\config\terminal_config.o: ".\Src\config\terminal_config.c"
 	$(GCC) ".\Src\config\terminal_config.c" -o "$(LOCOBJ)\Src\config\terminal_config.o"
+$(LOCOBJ)\Src\crypto\des_block.o: ".\Src\crypto\des_block.c" ".\Inc\crypto\des_block.h" ".\Inc\hps\memory\hps_memory.h"
+	$(GCC_HPS) ".\Src\crypto\des_block.c" -o "$(LOCOBJ)\Src\crypto\des_block.o"
 $(LOCOBJ)\Src\crypto\des.o: ".\Src\crypto\des.c"
 	$(GCC) ".\Src\crypto\des.c" -o "$(LOCOBJ)\Src\crypto\des.o"
-$(LOCOBJ)\Src\ecd\ecd_switch_codec.o: ".\Src\ecd\ecd_switch_codec.c"
+$(LOCOBJ)\Src\ecd\ecd_iso8583_profile.o: ".\Src\ecd\ecd_iso8583_profile.c" ".\Inc\ecd\ecd_iso8583_profile.h" $(ISO8583_HEADERS)
+	$(GCC_CORE) ".\Src\ecd\ecd_iso8583_profile.c" -o "$(LOCOBJ)\Src\ecd\ecd_iso8583_profile.o"
+$(LOCOBJ)\Src\ecd\ecd_switch_codec.o: ".\Src\ecd\ecd_switch_codec.c" ".\Inc\ecd\ecd_switch_codec.h" ".\Inc\ecd\ecd_iso8583_profile.h" $(ISO8583_HEADERS)
 	$(GCC_CORE) ".\Src\ecd\ecd_switch_codec.c" -o "$(LOCOBJ)\Src\ecd\ecd_switch_codec.o"
 $(LOCOBJ)\Src\ecd\ecd_tlv.o: ".\Src\ecd\ecd_tlv.c"
 	$(GCC_CORE) ".\Src\ecd\ecd_tlv.c" -o "$(LOCOBJ)\Src\ecd\ecd_tlv.o"
@@ -198,11 +219,11 @@ $(LOCOBJ)\Src\ecd\ecd_transaction_dto.o: ".\Src\ecd\ecd_transaction_dto.c"
 	$(GCC_CORE) ".\Src\ecd\ecd_transaction_dto.c" -o "$(LOCOBJ)\Src\ecd\ecd_transaction_dto.o"
 $(LOCOBJ)\Src\emv\emv.o: ".\Src\emv\emv.c"
 	$(GCC) ".\Src\emv\emv.c" -o "$(LOCOBJ)\Src\emv\emv.o"
-$(LOCOBJ)\Src\emv\kahroba.o: ".\Src\emv\kahroba.c"
+$(LOCOBJ)\Src\emv\kahroba.o: ".\Src\emv\kahroba.c" ".\Inc\hps\encoding\hps_hex.h"
 	$(GCC) ".\Src\emv\kahroba.c" -o "$(LOCOBJ)\Src\emv\kahroba.o"
 $(LOCOBJ)\Src\hal\hal.o: ".\Src\hal\hal.c"
 	$(GCC) ".\Src\hal\hal.c" -o "$(LOCOBJ)\Src\hal\hal.o"
-$(LOCOBJ)\Src\hal\hal_net.o: ".\Src\hal\hal_net.c"
+$(LOCOBJ)\Src\hal\hal_net.o: ".\Src\hal\hal_net.c" ".\Inc\hps\memory\hps_byte_buffer.h"
 	$(GCC) ".\Src\hal\hal_net.c" -o "$(LOCOBJ)\Src\hal\hal_net.o"
 $(LOCOBJ)\Src\hal\card\hal_command_apdu.o: ".\Src\hal\card\hal_command_apdu.c"
 	$(GCC) ".\Src\hal\card\hal_command_apdu.c" -o "$(LOCOBJ)\Src\hal\card\hal_command_apdu.o"
@@ -226,10 +247,16 @@ $(LOCOBJ)\Src\hal\device\hal_lcd.o: ".\Src\hal\device\hal_lcd.c"
 	$(GCC) ".\Src\hal\device\hal_lcd.c" -o "$(LOCOBJ)\Src\hal\device\hal_lcd.o"
 $(LOCOBJ)\Src\hal\device\hal_timer.o: ".\Src\hal\device\hal_timer.c"
 	$(GCC) ".\Src\hal\device\hal_timer.c" -o "$(LOCOBJ)\Src\hal\device\hal_timer.o"
+$(LOCOBJ)\Src\hps\encoding\hps_hex.o: ".\Src\hps\encoding\hps_hex.c" ".\Inc\hps\encoding\hps_hex.h"
+	$(GCC_HPS) ".\Src\hps\encoding\hps_hex.c" -o "$(LOCOBJ)\Src\hps\encoding\hps_hex.o"
+$(LOCOBJ)\Src\hps\encoding\hps_number_text.o: ".\Src\hps\encoding\hps_number_text.c" ".\Inc\hps\encoding\hps_number_text.h"
+	$(GCC_HPS) ".\Src\hps\encoding\hps_number_text.c" -o "$(LOCOBJ)\Src\hps\encoding\hps_number_text.o"
 $(LOCOBJ)\Src\hps\encoding\hps_bcd.o: ".\Src\hps\encoding\hps_bcd.c"
 	$(GCC_HPS) ".\Src\hps\encoding\hps_bcd.c" -o "$(LOCOBJ)\Src\hps\encoding\hps_bcd.o"
 $(LOCOBJ)\Src\pal\pal_bitmap.o: ".\Src\pal\pal_bitmap.c"
 	$(GCC) ".\Src\pal\pal_bitmap.c" -o "$(LOCOBJ)\Src\pal\pal_bitmap.o"
+$(LOCOBJ)\Src\hps\container\hps_bitmap.o: ".\Src\hps\container\hps_bitmap.c" ".\Inc\hps\container\hps_bitmap.h"
+	$(GCC_HPS) ".\Src\hps\container\hps_bitmap.c" -o "$(LOCOBJ)\Src\hps\container\hps_bitmap.o"
 $(LOCOBJ)\Src\hps\container\hps_fixed_vec.o: ".\Src\hps\container\hps_fixed_vec.c"
 	$(GCC_HPS) ".\Src\hps\container\hps_fixed_vec.c" -o "$(LOCOBJ)\Src\hps\container\hps_fixed_vec.o"
 $(LOCOBJ)\Src\hps\geometry\coordinate.o: ".\Src\hps\geometry\coordinate.c"
@@ -242,6 +269,8 @@ $(LOCOBJ)\Src\hps\time\hps_datetime.o: ".\Src\hps\time\hps_datetime.c"
 	$(GCC_HPS) ".\Src\hps\time\hps_datetime.c" -o "$(LOCOBJ)\Src\hps\time\hps_datetime.o"
 $(LOCOBJ)\Src\hps\log\hps_log.o: ".\Src\hps\log\hps_log.c"
 	$(GCC_HPS) ".\Src\hps\log\hps_log.c" -o "$(LOCOBJ)\Src\hps\log\hps_log.o"
+$(LOCOBJ)\Src\hps\memory\hps_byte_buffer.o: ".\Src\hps\memory\hps_byte_buffer.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\hps\memory\hps_memory.h"
+	$(GCC_HPS) ".\Src\hps\memory\hps_byte_buffer.c" -o "$(LOCOBJ)\Src\hps\memory\hps_byte_buffer.o"
 $(LOCOBJ)\Src\hps\memory\hps_mem.o: ".\Src\hps\memory\hps_mem.c"
 	$(GCC_HPS) ".\Src\hps\memory\hps_mem.c" -o "$(LOCOBJ)\Src\hps\memory\hps_mem.o"
 $(LOCOBJ)\Src\hps\memory\hps_region.o: ".\Src\hps\memory\hps_region.c"
@@ -274,9 +303,19 @@ $(LOCOBJ)\hps_hash_map_result.o: ".\Src\hps\container\hash_map_result.c"
 	$(GCC_HPS) ".\Src\hps\container\hash_map_result.c" -o "$(LOCOBJ)\hps_hash_map_result.o"
 $(LOCOBJ)\hps_cstr.o: ".\Src\hps\string\cstr.c"
 	$(GCC_HPS) ".\Src\hps\string\cstr.c" -o "$(LOCOBJ)\hps_cstr.o"
-$(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o: ".\Src\hps\iso8583\iso8583_engine.c"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_bitmap.o: ".\Src\hps\iso8583\iso8583_bitmap.c" ".\Src\hps\iso8583\iso8583_internal.h" $(ISO8583_HEADERS) ".\Inc\hps\container\hps_bitmap.h" ".\Inc\hps\encoding\hps_hex.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_bitmap.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_bitmap.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_field_codec.o: ".\Src\hps\iso8583\iso8583_field_codec.c" ".\Src\hps\iso8583\iso8583_internal.h" $(ISO8583_HEADERS) ".\Inc\hps\container\hps_bitmap.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_field_codec.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_field_codec.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_dto.o: ".\Src\hps\iso8583\iso8583_dto.c" ".\Src\hps\iso8583\iso8583_internal.h" $(ISO8583_HEADERS)
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_dto.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_dto.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_wire.o: ".\Src\hps\iso8583\iso8583_wire.c" ".\Src\hps\iso8583\iso8583_internal.h" $(ISO8583_HEADERS)
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_wire.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_wire.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o: ".\Src\hps\iso8583\iso8583_engine.c" ".\Src\hps\iso8583\iso8583_internal.h" $(ISO8583_HEADERS) ".\Inc\hps\encoding\hps_hex.h"
 	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o"
-$(LOCOBJ)\Src\iso8583\iso_dto.o: ".\Src\iso8583\iso_dto.c"
+$(LOCOBJ)\Src\iso8583\iso_transaction_mapper.o: ".\Src\iso8583\iso_transaction_mapper.c" ".\Inc\iso8583\iso_dto.h" ".\Inc\iso8583\iso_transaction_mapper.h"
+	$(GCC_CORE) ".\Src\iso8583\iso_transaction_mapper.c" -o "$(LOCOBJ)\Src\iso8583\iso_transaction_mapper.o"
+$(LOCOBJ)\Src\iso8583\iso_dto.o: ".\Src\iso8583\iso_dto.c" ".\Inc\iso8583\iso_dto.h" ".\Inc\iso8583\iso_transaction_mapper.h"
 	$(GCC_CORE) ".\Src\iso8583\iso_dto.c" -o "$(LOCOBJ)\Src\iso8583\iso_dto.o"
 $(LOCOBJ)\Src\merchant\business_id.o: ".\Src\merchant\business_id.c"
 	$(GCC) ".\Src\merchant\business_id.c" -o "$(LOCOBJ)\Src\merchant\business_id.o"
@@ -294,7 +333,7 @@ $(LOCOBJ)\Src\pal\pal_storage.o: ".\Src\pal\pal_storage.c"
 	$(GCC) ".\Src\pal\pal_storage.c" -o "$(LOCOBJ)\Src\pal\pal_storage.o"
 $(LOCOBJ)\Src\pal\pal_wifi.o: ".\Src\pal\pal_wifi.c"
 	$(GCC) ".\Src\pal\pal_wifi.c" -o "$(LOCOBJ)\Src\pal\pal_wifi.o"
-$(LOCOBJ)\Src\pal\pal_wireless.o: ".\Src\pal\pal_wireless.c"
+$(LOCOBJ)\Src\pal\pal_wireless.o: ".\Src\pal\pal_wireless.c" ".\Inc\hps\memory\hps_byte_buffer.h"
 	$(GCC) ".\Src\pal\pal_wireless.c" -o "$(LOCOBJ)\Src\pal\pal_wireless.o"
 $(LOCOBJ)\Src\pal\monitor\pal_clock.o: ".\Src\pal\monitor\pal_clock.c"
 	$(GCC) ".\Src\pal\monitor\pal_clock.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_clock.o"
@@ -306,7 +345,7 @@ $(LOCOBJ)\Src\pal\monitor\pal_monotonic.o: ".\Src\pal\monitor\pal_monotonic.c"
 	$(GCC) ".\Src\pal\monitor\pal_monotonic.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_monotonic.o"
 $(LOCOBJ)\Src\pal\monitor\pal_serial.o: ".\Src\pal\monitor\pal_serial.c"
 	$(GCC) ".\Src\pal\monitor\pal_serial.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_serial.o"
-$(LOCOBJ)\Src\pal\monitor\pal_system.o: ".\Src\pal\monitor\pal_system.c"
+$(LOCOBJ)\Src\pal\monitor\pal_system.o: ".\Src\pal\monitor\pal_system.c" ".\Inc\pal\pal_system.h" ".\Inc\hps\memory\hps_memory.h"
 	$(GCC) ".\Src\pal\monitor\pal_system.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_system.o"
 $(LOCOBJ)\Src\pal\monitor\pal_timer.o: ".\Src\pal\monitor\pal_timer.c"
 	$(GCC) ".\Src\pal\monitor\pal_timer.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_timer.o"
@@ -314,11 +353,11 @@ $(LOCOBJ)\Src\pal\posix\pal_posix_sync.o: ".\Src\pal\posix\pal_posix_sync.c"
 	$(GCC) ".\Src\pal\posix\pal_posix_sync.c" -o "$(LOCOBJ)\Src\pal\posix\pal_posix_sync.o"
 $(LOCOBJ)\Src\pal\win32\pal_win32_sync.o: ".\Src\pal\win32\pal_win32_sync.c"
 	$(GCC) ".\Src\pal\win32\pal_win32_sync.c" -o "$(LOCOBJ)\Src\pal\win32\pal_win32_sync.o"
-$(LOCOBJ)\Src\protocol\iso8583_message.o: ".\Src\protocol\iso8583_message.c"
+$(LOCOBJ)\Src\protocol\iso8583_message.o: ".\Src\protocol\iso8583_message.c" ".\Inc\protocol\iso8583_message.h" ".\Inc\protocol\monitor_ecd_bridge.h"
 	$(GCC) ".\Src\protocol\iso8583_message.c" -o "$(LOCOBJ)\Src\protocol\iso8583_message.o"
 $(LOCOBJ)\Src\protocol\messaging.o: ".\Src\protocol\messaging.c"
 	$(GCC) ".\Src\protocol\messaging.c" -o "$(LOCOBJ)\Src\protocol\messaging.o"
-$(LOCOBJ)\Src\protocol\monitor_ecd_bridge.o: ".\Src\protocol\monitor_ecd_bridge.c"
+$(LOCOBJ)\Src\protocol\monitor_ecd_bridge.o: ".\Src\protocol\monitor_ecd_bridge.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\crypto\des_block.h" ".\Inc\pal\pal_system.h"
 	$(GCC) ".\Src\protocol\monitor_ecd_bridge.c" -o "$(LOCOBJ)\Src\protocol\monitor_ecd_bridge.o"
 $(LOCOBJ)\Src\protocol\tms.o: ".\Src\protocol\tms.c"
 	$(GCC) ".\Src\protocol\tms.c" -o "$(LOCOBJ)\Src\protocol\tms.o"
@@ -326,7 +365,7 @@ $(LOCOBJ)\Src\protocol\tms_comm_params.o: ".\Src\protocol\tms_comm_params.c"
 	$(GCC) ".\Src\protocol\tms_comm_params.c" -o "$(LOCOBJ)\Src\protocol\tms_comm_params.o"
 $(LOCOBJ)\Src\receipt\receipt.o: ".\Src\receipt\receipt.c"
 	$(GCC) ".\Src\receipt\receipt.c" -o "$(LOCOBJ)\Src\receipt\receipt.o"
-$(LOCOBJ)\Src\terminal\terminal_management.o: ".\Src\terminal\terminal_management.c"
+$(LOCOBJ)\Src\terminal\terminal_management.o: ".\Src\terminal\terminal_management.c" ".\Inc\hps\encoding\hps_hex.h"
 	$(GCC) ".\Src\terminal\terminal_management.c" -o "$(LOCOBJ)\Src\terminal\terminal_management.o"
 $(LOCOBJ)\Src\terminal\terminal_queue.o: ".\Src\terminal\terminal_queue.c"
 	$(GCC) ".\Src\terminal\terminal_queue.c" -o "$(LOCOBJ)\Src\terminal\terminal_queue.o"

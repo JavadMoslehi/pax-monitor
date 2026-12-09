@@ -255,8 +255,14 @@
     <ClCompile Include="Src\config\terminal_config.c">
       <Filter>Src\config</Filter>
     </ClCompile>
+    <ClCompile Include="Src\crypto\des_block.c">
+      <Filter>Src\crypto</Filter>
+    </ClCompile>
     <ClCompile Include="Src\crypto\des.c">
       <Filter>Src\crypto</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\ecd\ecd_iso8583_profile.c">
+      <Filter>Src\ecd</Filter>
     </ClCompile>
     <ClCompile Include="Src\ecd\ecd_switch_codec.c">
       <Filter>Src\ecd</Filter>
@@ -330,8 +336,17 @@
     <ClCompile Include="Src\hps\container\hash_map_result.c">
       <Filter>Src\hps\container</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\container\hps_bitmap.c">
+      <Filter>Src\hps\container</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\container\hps_fixed_vec.c">
       <Filter>Src\hps\container</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\encoding\hps_hex.c">
+      <Filter>Src\hps\encoding</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\encoding\hps_number_text.c">
+      <Filter>Src\hps\encoding</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\encoding\hps_bcd.c">
       <Filter>Src\hps\encoding</Filter>
@@ -339,11 +354,26 @@
     <ClCompile Include="Src\hps\geometry\coordinate.c">
       <Filter>Src\hps\geometry</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_bitmap.c">
+      <Filter>Src\hps\iso8583</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_field_codec.c">
+      <Filter>Src\hps\iso8583</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_dto.c">
+      <Filter>Src\hps\iso8583</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_wire.c">
+      <Filter>Src\hps\iso8583</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_engine.c">
       <Filter>Src\hps\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\log\hps_log.c">
       <Filter>Src\hps\log</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\memory\hps_byte_buffer.c">
+      <Filter>Src\hps\memory</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_mem.c">
       <Filter>Src\hps\memory</Filter>
@@ -386,6 +416,9 @@
     </ClCompile>
     <ClCompile Include="Src\hps\ui\hps_rgb_color.c">
       <Filter>Src\hps\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\iso8583\iso_transaction_mapper.c">
+      <Filter>Src\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\iso8583\iso_dto.c">
       <Filter>Src\iso8583</Filter>
@@ -536,8 +569,14 @@
     <ClInclude Include="Inc\config\terminal_config.h">
       <Filter>Inc\config</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\crypto\des_block.h">
+      <Filter>Inc\crypto</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\crypto\des.h">
       <Filter>Inc\crypto</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\ecd\ecd_iso8583_profile.h">
+      <Filter>Inc\ecd</Filter>
     </ClInclude>
     <ClInclude Include="Inc\ecd\ecd_switch_codec.h">
       <Filter>Inc\ecd</Filter>
@@ -701,6 +740,9 @@
     <ClInclude Include="Inc\hps\container\hps_containers.h">
       <Filter>Inc\hps\container</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\hps\container\hps_bitmap.h">
+      <Filter>Inc\hps\container</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\hps\container\hps_fixed_vec.h">
       <Filter>Inc\hps\container</Filter>
     </ClInclude>
@@ -722,6 +764,12 @@
     <ClInclude Include="Inc\hps\container\vector.h">
       <Filter>Inc\hps\container</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\hps\encoding\hps_hex.h">
+      <Filter>Inc\hps\encoding</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\encoding\hps_number_text.h">
+      <Filter>Inc\hps\encoding</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\hps\encoding\hps_bcd.h">
       <Filter>Inc\hps\encoding</Filter>
     </ClInclude>
@@ -737,14 +785,56 @@
     <ClInclude Include="Inc\hps\geometry\size.h">
       <Filter>Inc\hps\geometry</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h">
+    <ClInclude Include="Inc\hps\iso8583\iso8583_mti.h">
       <Filter>Inc\hps\iso8583</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\hps\iso8583\iso8583_types.h">
+    <ClInclude Include="Inc\hps\iso8583\iso8583_format.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_bitmap.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_field.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_field_codec.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_field_content.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_field_def.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_len_type.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_length.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_length_encoding.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_pad.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_profile.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_dto.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_wire.h">
+      <Filter>Inc\hps\iso8583</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h">
       <Filter>Inc\hps\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\log\hps_log.h">
       <Filter>Inc\hps\log</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\memory\hps_byte_buffer.h">
+      <Filter>Inc\hps\memory</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\memory\hps_memory.h">
       <Filter>Inc\hps\memory</Filter>
@@ -790,6 +880,9 @@
     </ClInclude>
     <ClInclude Include="Inc\hps\ui\hps_rgb_color.h">
       <Filter>Inc\hps\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\iso8583\iso_transaction_mapper.h">
+      <Filter>Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\iso8583\iso_dto.h">
       <Filter>Inc\iso8583</Filter>
@@ -908,6 +1001,9 @@
     <ClInclude Include="Inc\pal\win32\pal_win32_sync.h">
       <Filter>Inc\pal\win32</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\protocol\monitor_iso8583_lengths.h">
+      <Filter>Inc\protocol</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\protocol\iso8583_message.h">
       <Filter>Inc\protocol</Filter>
     </ClInclude>
@@ -934,6 +1030,9 @@
     </ClInclude>
     <ClInclude Include="Inc\tx\transaction_record.h">
       <Filter>Inc\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\hps\iso8583\iso8583_internal.h">
+      <Filter>Src\hps\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Src\hps\cache\cache_internal.h">
       <Filter>Src\hps\cache</Filter>

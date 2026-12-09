@@ -1,6 +1,7 @@
 #ifndef HPS_STRING_CSTR_H
 #define HPS_STRING_CSTR_H
 #include "hps/base/hps_bool.h"
+#include "hps/base/hps_status.h"
 #include <stdarg.h>
 
 #ifdef __cplusplus
@@ -11,6 +12,15 @@ extern "C" {
 bool hps_cstr_is_empty(const char *self);
 bool hps_cstr_has_content(const char *self);
 size_t hps_cstr_length(const char *self);
+
+
+/* Pad a terminated string up to width. Existing longer strings are kept.
+ * Capacity includes NUL. The fill character must be nonzero. */
+hps_status_t hps_cstr_pad(char *text, size_t capacity, size_t width, char fill, bool pad_left);
+
+/* Read a token as a borrowed span and advance past the delimiter, or leave
+ * cursor at the final NUL. Empty interior tokens have length zero. */
+bool hps_cstr_next_token(const char **cursor, char delimiter, const char **token, size_t *length);
 
 /* Copy */
 char *hps_cstr_copy(char *self, const size_t self_capacity, const char *input);

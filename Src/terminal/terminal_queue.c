@@ -243,7 +243,8 @@ connection_config get_connection_config() {
 	default:
 		break;
 	}
-	strcpy(connectionConfig.sale_and_balancetpdu, get_sale_and_balance_tpdu());
+	memcpy(connectionConfig.sale_and_balancetpdu, get_sale_and_balance_tpdu(), sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance));
+    connectionConfig.sale_and_balancetpdu[sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance)] = '\0';
 	return connectionConfig;
 }
 void set_connection_config(connection_config connectionConfig) {
@@ -278,7 +279,8 @@ void set_connection_config(connection_config connectionConfig) {
 	default: {}
 		   break;
 	}
-	set_sale_and_balance_tpdu(connectionConfig.sale_and_balancetpdu);
+	memcpy(terminalConfig.transactionSetting.tpdu.sale_and_balance,
+           connectionConfig.sale_and_balancetpdu, sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance));
 }
 
 
@@ -352,7 +354,7 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 					break;
 				}*/
 				//strcpy(tpdu, terminalConfig.transactionSetting.tpdu.saleAndBalance);
-				//hex2bin(terminalConfig.transactionSetting.tpdu.saleAndBalance, "60010C0001", 6);
+
 				//=====================================================================================================================
 				DateTime currentDateTime;
 				terminal_get_date_time(&currentDateTime);

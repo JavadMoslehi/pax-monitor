@@ -128,6 +128,55 @@ size_t hps_cstr_length(const char *self) {
     return hps__strlen(self);
 }
 
+
+hps_status_t hps_cstr_pad(char *text, size_t capacity, size_t width, char fill, bool pad_left)
+{
+    size_t length = 0u;
+    size_t padding;
+
+    if (text == NULL)
+        return HPS_ERR_NULL_ARG;
+    if (width >= capacity)
+        return HPS_ERR_OVERFLOW;
+    if (fill == '\0')
+        return HPS_ERR_INVALID_ARG;
+    while (length < capacity && text[length] != '\0')
+        ++length;
+    if (length == capacity)
+        return HPS_ERR_EXACT_LEN;
+    if (length >= width)
+        return HPS_OK;
+
+    padding = width - length;
+    if (pad_left) {
+        hps_memmove(text + padding, text, length);
+        hps_memset(text, fill, padding);
+    } else {
+        hps_memset(text + length, fill, padding);
+    }
+    text[width] = '\0';
+    return HPS_OK;
+}
+
+bool hps_cstr_next_token(const char **cursor, char delimiter, const char **token, size_t *length)
+{
+    const char *start;
+    const char *end;
+
+    if (cursor == NULL || *cursor == NULL || token == NULL || length == NULL ||
+        delimiter == '\0' || **cursor == '\0')
+        return false;
+
+    start = *cursor;
+    end = start;
+    while (*end != '\0' && *end != delimiter)
+        ++end;
+    *token = start;
+    *length = (size_t)(end - start);
+    *cursor = *end == delimiter ? end + 1 : end;
+    return true;
+}
+
 /* ================================ Copy ==================================== */
 
 char *hps_cstr_copy_n(char *self, const size_t self_capacity, const char *input, const size_t length) {

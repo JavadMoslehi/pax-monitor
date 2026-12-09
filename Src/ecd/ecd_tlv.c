@@ -6,7 +6,7 @@ void ecd_tlv_init(ecd_tlv_list_t *list) {
     if (list) memset(list, 0, sizeof(*list));
 }
 
-bool ecd_tlv_add_str(ecd_tlv_list_t *list, iso_u8_t tag, const char *val) {
+bool ecd_tlv_add_str(ecd_tlv_list_t *list, uint8_t tag, const char *val) {
     if (!list || !val) return false;
     const size_t vlen = strlen(val);
     if (vlen > 255u || vlen >= ECD_TLV_MAX_VAL_LEN) return false;
@@ -14,7 +14,7 @@ bool ecd_tlv_add_str(ecd_tlv_list_t *list, iso_u8_t tag, const char *val) {
 
     ecd_tlv_item_t *it = &list->items[list->count++];
     it->tag    = tag;
-    it->length = (iso_u16_t)vlen;
+    it->length = (uint16_t)vlen;
     memcpy(it->value, val, vlen);
     it->value[vlen] = '\0';
     return true;
@@ -29,7 +29,7 @@ size_t ecd_tlv_serialize(const ecd_tlv_list_t *HPS_RESTRICT list, char *HPS_REST
         const ecd_tlv_item_t *it = &list->items[i];
         if (pos + 4u + it->length + 1u > out_cap) return 0u;
 
-        const iso_u8_t hdr_bytes[2] = { it->tag, (iso_u8_t)(it->length & 0xFFu) };
+        const uint8_t hdr_bytes[2] = { it->tag, (uint8_t)(it->length & 0xFFu) };
         char hdr_hex[5];
         if (iso_bin_to_hex(hdr_bytes, 2u, hdr_hex, sizeof(hdr_hex)) != 4u) return 0u;
 
@@ -50,12 +50,12 @@ bool ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_lis
 
     size_t pos = 0u;
     while (pos + 4u <= tlv_len) {
-        iso_u8_t hdr[2];
+        uint8_t hdr[2];
         if (iso_hex_to_bin(&tlv_str[pos], 4u, hdr, sizeof(hdr)) != 2u) {
             return false;
         }
-        const iso_u8_t  tag  = hdr[0];
-        const iso_u16_t vlen = hdr[1];
+        const uint8_t  tag  = hdr[0];
+        const uint16_t vlen = hdr[1];
         pos += 4u;
 
         if (pos + vlen > tlv_len) return false;
@@ -76,7 +76,7 @@ bool ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_lis
     return (pos == tlv_len);
 }
 
-const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, iso_u8_t tag) {
+const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, uint8_t tag) {
     if (!list) return NULL;
     for (size_t i = 0u; i < list->count; ++i) {
         if (list->items[i].tag == tag) return &list->items[i];

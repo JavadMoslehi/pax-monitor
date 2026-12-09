@@ -1,4 +1,5 @@
 #include "pal/pal_system.h"
+#include "hps/memory/hps_memory.h"
 #include <posapi.h>
 
 uint8_t pal_system_init(void) {
@@ -30,6 +31,24 @@ void pal_system_read_sn(uint8_t *serial_out) {
         return;
     }
     ReadSN((uchar *)serial_out);
+}
+
+hps_status_t pal_system_read_serial_number(char *serial, size_t capacity) {
+    uint8_t raw[32] = { 0 };
+    size_t length = 0u;
+
+    if (serial == NULL) return HPS_ERR_NULL_ARG;
+    if (capacity == 0u) return HPS_ERR_OVERFLOW;
+    serial[0] = '\0';
+
+    pal_system_read_sn(raw);
+    while (length < sizeof(raw) && raw[length] != 0u)
+        ++length;
+    if (length == sizeof(raw) || length >= capacity)
+        return HPS_ERR_OVERFLOW;
+
+    hps_memcpy(serial, raw, length + 1u);
+    return HPS_OK;
 }
 
 int32_t pal_system_get_term_info(uint8_t *info_out) {

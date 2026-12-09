@@ -4,6 +4,7 @@
 #include "app/debug.h"
 #include "config/terminal_config.h"
 #include "crypto/des.h"
+#include "crypto/des_block.h"
 #include "hal/device/hal_hw_spec.h"
 #include "hps/container/hps_containers.h"
 #include "hps/iso8583/iso8583_engine.h"
@@ -11,8 +12,6 @@
 #include "ecd/ecd_switch_codec.h"
 #include <string.h>
 #include <stdlib.h>
-
-extern void calculate_mac_data(unsigned char *_result_mac, unsigned char *_Data, int _data_len, unsigned char *_Key);
 
 static int  g_last_tx_stan = 0;
 static int  g_last_rx_stan = 0;
@@ -75,10 +74,11 @@ void monitor_ecd_3des_decrypt_hex32(const char *enc_hex32, const char *key_hex32
 }
 
 /* MAC callback matching Tianyu reqMac(): 1C1C...1C for 0800, macKey for financial */
-static bool monitor_ecd_mac_cb(const iso_u8_t *data, size_t data_len, iso_u8_t out_mac[8], void *ctx) {
+static bool monitor_ecd_mac_cb(const uint8_t *data, size_t data_len, uint8_t out_mac[8], void *ctx) {
     txn_op_type_t op = *(txn_op_type_t *)ctx;
     char key_hex[33];
-    iso_u8_t key_bin[16];
+    uint8_t key_bin[DES_LEGACY_MAC_KEY_BYTES];
+    bool result;
 
     memset(key_hex, 0, sizeof(key_hex));
     memset(key_bin, 0, sizeof(key_bin));
@@ -96,11 +96,11 @@ static bool monitor_ecd_mac_cb(const iso_u8_t *data, size_t data_len, iso_u8_t o
         return false;
     }
 
-    calculate_mac_data(out_mac, (unsigned char *)data, (int)data_len, key_bin);
+    result = des_calculate_legacy_mac(out_mac, data, data_len, key_bin);
 
     hps_secure_zero(key_hex, sizeof(key_hex));
     hps_secure_zero(key_bin, sizeof(key_bin));
-    return true;
+    return result;
 }
 
 static txn_op_type_t map_monitor_op(const Transaction *tr) {
@@ -136,22 +136,22 @@ static const char *map_operator_code(simcard_operator op) {
     }
 }
 
-int monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr) {
+int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
     transaction_dto_t dto;
-    iso_u8_t wire_buf[1024];
+    uint8_t wire_buf[1024];
     size_t wire_len = 0;
-    unsigned char sn_raw[40];
+    char serial[40];
     char dt_buf[9];
     char pan_tmp[20];
-    iso_u8_t pin_bin[8];
+    uint8_t pin_bin[8];
     txn_op_type_t op;
     char *tid_cfg = NULL;
 
-    if (!msg || !msg->data || !tr) return -1;
+    if (!hps_byte_buffer_data(msg) || !tr) return -1;
     op = map_monitor_op(tr);
     if (op == TXN_OP_NONE) return -1;
 
-    memset(sn_raw, 0, sizeof(sn_raw));
+    if (pal_system_read_serial_number(serial, sizeof(serial)) != HPS_OK) return -1;
     txndto_init(&dto, op);
     ecd_nii_set(&dto.nii, "129");
     ecd_app_info_set(&dto.app_info, "BPS3.18");
@@ -162,8 +162,7 @@ int monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr) {
         ecd_ip_addr_set(&dto.terminal_ip, "192.168.1.50");
     }
 
-    pal_system_read_sn(sn_raw);
-    ecd_serial_number_set(&dto.serial_number, (const char *)sn_raw);
+    ecd_serial_number_set(&dto.serial_number, serial);
 
     tid_cfg = terminal_config_get_main_terminal_id();
     if (tr->terminalId[0] != '\0') {
@@ -176,7 +175,7 @@ int monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr) {
     if (tr->trace_number <= 0) {
         tr->trace_number = ++terminalConfig.transactionSetting.current_trace_number;
     }
-    dto.stan = (iso_u32_t)tr->trace_number;
+    dto.stan = (uint32_t)tr->trace_number;
 
     /* DateTime fields in Inc/DateTime.h: year, month, day, hour, minutes, seconds */
     write_2d(&dt_buf[0], (int)tr->gregorianDateTime.hour);
@@ -231,14 +230,10 @@ int monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr) {
     LOG_HEX(LOG_MOD_ECD, "TX ECD", wire_buf, wire_len);
 
     /* net.c / wl.c prepend the 2-byte length themselves, so copy payload starting at wire_buf + 2 */
-    if (wire_len <= 2 || (wire_len - 2) > msg->number_of_bytes_in_data) {
+    if (wire_len <= 2 || hps_byte_buffer_assign(msg, wire_buf + 2, wire_len - 2) != HPS_OK) {
         txndto_clear_sensitive(&dto);
         return -1;
     }
-
-    memcpy(msg->data, wire_buf + 2, wire_len - 2);
-    msg->current_position = (unsigned short)(wire_len - 2);
-    msg->number_of_bytes_in_data = msg->current_position;
 
     g_last_tx_stan = tr->trace_number;
     strncpy(g_last_tx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
@@ -246,7 +241,7 @@ int monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr) {
     g_last_tx_is_info = (op == TXN_OP_GET_TERMINAL_INFO);
 
     txndto_clear_sensitive(&dto);
-    return (int)msg->current_position;
+    return (int)hps_byte_buffer_length(msg);
 }
 
 int monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *tr) {

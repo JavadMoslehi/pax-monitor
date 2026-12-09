@@ -9,8 +9,8 @@
  */
 
 #include "hps/base/hps_common.h"
-#include "hps/iso8583/iso8583_types.h"
-#include "tx/transaction_record.h"
+#include "hps/base/hps_stdint.h"
+#include "iso8583/iso_transaction_mapper.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -57,12 +57,12 @@ typedef struct iso_dto_s {
     char         terminal_id[ISO_DTO_TERMINAL_ID_LEN + 1];
     char         merchant_id[ISO_DTO_MERCHANT_ID_LEN + 1];
     char         serial_number[ISO_DTO_SERIAL_LEN + 1];
-    iso_u32_t    stan;
+    uint32_t    stan;
     char         local_time[ISO_DTO_LOCAL_TIME_LEN + 1];
     char         local_date[ISO_DTO_LOCAL_DATE_LEN + 1];
     char         pan[ISO_DTO_PAN_LEN + 1];
     char         track2[ISO_DTO_TRACK2_LEN + 1];
-    iso_u8_t     pin_block[ISO_DTO_PIN_BLOCK_BYTES];
+    uint8_t     pin_block[ISO_DTO_PIN_BLOCK_BYTES];
     bool         has_pin_block;
     char         amount[ISO_DTO_AMOUNT_LEN + 1];
     char         avail_balance[ISO_DTO_BALANCE_LEN + 1];
@@ -81,18 +81,16 @@ typedef struct iso_dto_s {
     char         pin_kcv_hex[ISO_DTO_KCV_HEX_LEN + 1];
     char         data_key_hex[ISO_DTO_KEY_HEX_LEN + 1];
     char         data_kcv_hex[ISO_DTO_KCV_HEX_LEN + 1];
-    iso_u8_t     de48[ISO_DTO_DE48_CAP];
+    uint8_t     de48[ISO_DTO_DE48_CAP];
     size_t       de48_len;
-    iso_u8_t     de55[ISO_DTO_DE55_CAP];
+    uint8_t     de55[ISO_DTO_DE55_CAP];
     size_t       de55_len;
-    iso_u8_t     de63[ISO_DTO_DE63_CAP];
+    uint8_t     de63[ISO_DTO_DE63_CAP];
     size_t       de63_len;
 } iso_dto_t;
 
 void iso_dto_init(iso_dto_t *dto, tx_op_type_t op);
 void iso_dto_clear_sensitive(iso_dto_t *dto);
-void iso_dto_apply_record_fields(iso_dto_t *dto, const transaction_record_t *rec);
-void iso_dto_update_record_from_response(const iso_dto_t *dto, transaction_record_t *rec);
 
 typedef struct switch_adapter_ops_s {
     const char *switch_name;

@@ -1,3 +1,4 @@
+#include "hps/encoding/hps_hex.h"
 #include "app/customer.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
@@ -2929,10 +2930,10 @@ char* get_sale_and_balance_tpdu() {
 	return terminalConfig.transactionSetting.tpdu.sale_and_balance;
 }
 void set_sale_and_balance_tpdu(char* tpdu) {
-	if (!tpdu) {
-		return;
-	}
-	hex2bin(terminalConfig.transactionSetting.tpdu.sale_and_balance, tpdu, 6);
+	char *destination = terminalConfig.transactionSetting.tpdu.sale_and_balance;
+    const size_t capacity = sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance);
+    if (tpdu != NULL && strlen(tpdu) == capacity * 2u)
+        (void)hps_hex_decode(tpdu, capacity * 2u, (uint8_t *)destination, capacity);
 }
 void set_transaction_amount(Transaction* transaction, char* amount) {
 	if (!amount) {
@@ -2977,7 +2978,9 @@ test_unit_config get_default_config()  {
 connection_config get_test_unit_connection_config() {
 	connection_config connectionConfig;
 
-	strcpy(connectionConfig.sale_and_balancetpdu,"60010C0001");
+	memset(connectionConfig.sale_and_balancetpdu, 0, sizeof(connectionConfig.sale_and_balancetpdu));
+    (void)hps_hex_decode("60010C0001", 10u, (uint8_t *)connectionConfig.sale_and_balancetpdu,
+                         sizeof(connectionConfig.sale_and_balancetpdu) - 1u);
 	strcpy(connectionConfig.netSetting.hdlc.telephone_number1, "23059");
 	strcpy(connectionConfig.netSetting.hdlc.telephone_number2, "23069");
 	strcpy(connectionConfig.netSetting.gprs.host_ip,   "185.79.63.100");

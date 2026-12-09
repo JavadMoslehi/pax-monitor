@@ -1,3 +1,4 @@
+#include "hps/encoding/hps_hex.h"
 #include "app/terminal.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
@@ -804,21 +805,33 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 			if (p) {
 				char tmp_ver[128] = { 0 };
 				p = pv_read_param2(p, tmp_ver);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.sale_and_balance, tmp_ver, strlen(tmp_ver) / 2);
+				const size_t tpdu_capacity = sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance);
+				if (tmp_ver[0] != '\0' &&
+				    (strlen(tmp_ver) != tpdu_capacity * 2u ||
+				     hps_hex_decode(tmp_ver, tpdu_capacity * 2u, (uint8_t *)terminalConfig.transactionSetting.tpdu.sale_and_balance, tpdu_capacity) != HPS_OK))
+					return false;
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.saleAndBalance: %s", tmp_ver);
 			}
 			if (p) {
 				char tmp_ver[128] = { 0 };
 				p = pv_read_param2(p, tmp_ver);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.vas, tmp_ver, strlen(tmp_ver) / 2);
+				const size_t tpdu_capacity = sizeof(terminalConfig.transactionSetting.tpdu.vas);
+				if (tmp_ver[0] != '\0' &&
+				    (strlen(tmp_ver) != tpdu_capacity * 2u ||
+				     hps_hex_decode(tmp_ver, tpdu_capacity * 2u, (uint8_t *)terminalConfig.transactionSetting.tpdu.vas, tpdu_capacity) != HPS_OK))
+					return false;
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.vas: %s", tmp_ver);
 			}
 			if (p) {
 				char tmp_ver[64] = { 0 };
 				p = pv_read_param2(p, tmp_ver);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.bill_payment, tmp_ver, strlen(tmp_ver) / 2);
+				const size_t tpdu_capacity = sizeof(terminalConfig.transactionSetting.tpdu.bill_payment);
+				if (tmp_ver[0] != '\0' &&
+				    (strlen(tmp_ver) != tpdu_capacity * 2u ||
+				     hps_hex_decode(tmp_ver, tpdu_capacity * 2u, (uint8_t *)terminalConfig.transactionSetting.tpdu.bill_payment, tpdu_capacity) != HPS_OK))
+					return false;
 				LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.billPayment: %s", tmp_ver);
 			}
@@ -834,13 +847,21 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 			if (p) {
 				char tmp_ver[64] = { 0 };
 				p = pv_read_param2(p, tmp_ver);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.charge, tmp_ver, strlen(tmp_ver) / 2);
+				const size_t tpdu_capacity = sizeof(terminalConfig.transactionSetting.tpdu.charge);
+				if (tmp_ver[0] != '\0' &&
+				    (strlen(tmp_ver) != tpdu_capacity * 2u ||
+				     hps_hex_decode(tmp_ver, tpdu_capacity * 2u, (uint8_t *)terminalConfig.transactionSetting.tpdu.charge, tpdu_capacity) != HPS_OK))
+					return false;
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.charge: %s", tmp_ver);
 			}
 			if (p) {
 				char tmp_ver[64] = { 0 };
 				p = pv_read_param2(p, tmp_ver);
-				hex2bin((unsigned char*)terminalConfig.transactionSetting.tpdu.topup, tmp_ver, strlen(tmp_ver) / 2);
+				const size_t tpdu_capacity = sizeof(terminalConfig.transactionSetting.tpdu.topup);
+				if (tmp_ver[0] != '\0' &&
+				    (strlen(tmp_ver) != tpdu_capacity * 2u ||
+				     hps_hex_decode(tmp_ver, tpdu_capacity * 2u, (uint8_t *)terminalConfig.transactionSetting.tpdu.topup, tpdu_capacity) != HPS_OK))
+					return false;
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.tpdu.topup: %s", tmp_ver);
 			}
 			//---------------------------------------------------------------------------------------
@@ -1643,7 +1664,8 @@ bool terminal_connect_to_get_multi_merchant_config(void) {
 		terminal_config_reset_sub_merchant_name(i);
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 14 ");
 		char merchant_name[BUSINESS_ID_MAXIMUM_MERCHANT_NAME_LENGTH + 1] = { 0 };
-		hex2bin(merchant_name, p, strlen(p) / 2);
+		if (hps_hex_decode(p, strlen(p), (uint8_t *)merchant_name, sizeof(merchant_name) - 1u) != HPS_OK)
+            return false;
 		terminal_config_set_sub_merchant_name(merchant_name, i);
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 15 ");
 		//-------------------------------------------------------------------------------------------------------------------------------------------
@@ -1654,7 +1676,8 @@ bool terminal_connect_to_get_multi_merchant_config(void) {
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 17, p: %s", (const char*)(p));
 		terminal_config_reset_sub_merchant_address(i);
 		char merchant_address[BUSINESS_ID_MAXIMUM_MERCHANT_ADDRESS_LENGTH + 1] = { 0 };
-		hex2bin(merchant_address, p, strlen(p) / 2);
+		if (hps_hex_decode(p, strlen(p), (uint8_t *)merchant_address, sizeof(merchant_address) - 1u) != HPS_OK)
+            return false;
 		terminal_config_set_sub_merchant_address(merchant_address, i);
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_connectToGetMultiMerchantConfig() 18");
 	//--------------------------------------------------------------------------------

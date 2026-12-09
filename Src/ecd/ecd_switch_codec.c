@@ -1,55 +1,12 @@
 #include "ecd/ecd_switch_codec.h"
 
-#define ISO_DEF(num, maxl, ltype, lfmt, vfmt, pad) \
-    { \
-        .number   = (iso_u16_t)(num), \
-        .max_len  = (iso_u16_t)(maxl), \
-        .len_type = (ltype), \
-        .len_fmt  = (lfmt), \
-        .val_fmt  = (vfmt), \
-        .pad_mode = (pad) \
-    }
-#include "hps/memory/hps_memory.h"
+#include "ecd/ecd_iso8583_profile.h"
 #include "ecd/ecd_tlv.h"
+#include "hps/iso8583/iso8583_engine.h"
+#include "hps/memory/hps_memory.h"
 #include <string.h>
 
-const iso_field_def_t ECD_SWITCH_FIELD_DEFS[] = {
-    ISO_DEF(  2,  19, ISO_LEN_LLVAR,  ISO_FMT_BCD,    ISO_FMT_BCD,    ISO_PAD_RIGHT_F    ),
-    ISO_DEF(  3,   6, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF(  4,  12, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF(  5,  12, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF(  6,  12, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF(  7,  10, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF(  9,   8, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 10,   8, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 11,   6, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 12,   6, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 13,   4, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 14,   4, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 22,   3, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 24,   3, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 25,   2, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BCD,    ISO_PAD_LEFT_ZERO  ),
-    ISO_DEF( 35,  37, ISO_LEN_LLVAR,  ISO_FMT_BCD,    ISO_FMT_BCD,    ISO_PAD_RIGHT_F    ),
-    ISO_DEF( 37,  12, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_RIGHT_SPACE),
-    ISO_DEF( 38,   6, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_RIGHT_SPACE),
-    ISO_DEF( 39,   2, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 41,   8, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_RIGHT_SPACE),
-    ISO_DEF( 42,  15, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_RIGHT_SPACE),
-    ISO_DEF( 44,  99, ISO_LEN_LLLVAR, ISO_FMT_BCD,    ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 48, 999, ISO_LEN_LLLVAR, ISO_FMT_BCD,    ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 49,   3, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 50,   3, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 51,   3, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 52,   8, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BINARY, ISO_PAD_NONE       ),
-    ISO_DEF( 54, 120, ISO_LEN_LLLVAR, ISO_FMT_BCD,    ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 55, 999, ISO_LEN_LLLVAR, ISO_FMT_BCD,    ISO_FMT_BINARY, ISO_PAD_NONE       ),
-    ISO_DEF( 62, 999, ISO_LEN_LLLVAR, ISO_FMT_BCD,    ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 63, 999, ISO_LEN_LLLVAR, ISO_FMT_BCD,    ISO_FMT_ASCII,  ISO_PAD_NONE       ),
-    ISO_DEF( 64,   8, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BINARY, ISO_PAD_NONE       ),
-    ISO_DEF(128,   8, ISO_LEN_FIXED,  ISO_FMT_ASCII,  ISO_FMT_BINARY, ISO_PAD_NONE       )
-};
-
-const size_t ECD_SWITCH_FIELD_DEFS_COUNT = HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS);
+enum { ECD_LENGTH_BYTES = 2, ECD_TPDU_BYTES = 5, ECD_MAC_BYTES = 8, ECD_MAC_FIELD = 64 };
 
 typedef struct {
     txn_op_type_t op;
@@ -76,7 +33,7 @@ static const ecd_op_meta_t ECD_OP_TABLE[] = {
     { .op = TXN_OP_BILL_REVERSAL,     .mti = "0420", .proc = "500000", .func = "400" }
 };
 
-static void u32_to_zpad_dec(iso_u32_t val, int width, char *out) {
+static void u32_to_zpad_dec(uint32_t val, int width, char *out) {
     for (int i = width - 1; i >= 0; --i) {
         out[i] = (char)('0' + (val % 10u));
         val /= 10u;
@@ -112,9 +69,9 @@ static void left_pad_str(const char *src, char pad_ch, size_t width, char *dst, 
     dst[width] = '\0';
 }
 
-static void build_tpdu(const char *nii_str, iso_u8_t out_tpdu[5]) {
+static void build_tpdu(const char *nii_str, uint8_t out_tpdu[5]) {
     char nii4[5];
-    iso_u8_t nii_bin[2] = { 0x01, 0x29 };
+    uint8_t nii_bin[2] = { 0x01, 0x29 };
     left_pad_str((nii_str && nii_str[0]) ? nii_str : "129", '0', 4u, nii4, sizeof(nii4));
     iso_hex_to_bin(nii4, 4u, nii_bin, 2u);
     out_tpdu[0] = 0x60;
@@ -203,16 +160,17 @@ static bool build_de48_tlv(const transaction_dto_t *HPS_RESTRICT dto, char *HPS_
 
 bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
                           iso_mac_fn_t mac_fn, void *mac_ctx,
-                          iso_u8_t *HPS_RESTRICT out_wire, size_t out_cap, size_t *HPS_RESTRICT out_len) {
-    if (!dto || !out_wire || !out_len) return false;
+                          uint8_t *HPS_RESTRICT out_wire, size_t out_cap, size_t *HPS_RESTRICT out_len) {
+    const size_t header_size = ECD_LENGTH_BYTES + ECD_TPDU_BYTES;
+    if (!dto || !out_wire || !out_len || out_cap < header_size) return false;
+    hps_byte_buffer_t body = { out_wire + header_size, out_cap - header_size, 0u };
 
     char mti[5], proc[7], func[4];
     if (!ecd_switch_get_op_codes(dto->op, mti, proc, func)) return false;
 
-    iso8583_t msg;
+    iso8583_dto_t msg;
     iso8583_init(&msg);
-    iso8583_set_mti(&msg, ISO_FMT_BCD, mti);
-    iso8583_set_bitmap_format(&msg, ISO_FMT_BINARY);
+    if (!iso8583_message_set_mti(&msg, mti)) return false;
 
     bool ok = true;
     char pan_local[20] = { 0 };
@@ -262,8 +220,8 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
 
     if (!ecd_raw_de48_is_empty(&dto->raw_de48)) {
         ok = ok && iso8583_put_bytes(&msg, 48,
-                                     (const iso_u8_t *)ecd_raw_de48_const_data(&dto->raw_de48),
-                                     (iso_u16_t)ecd_raw_de48_len(&dto->raw_de48));
+                                     (const uint8_t *)ecd_raw_de48_const_data(&dto->raw_de48),
+                                     (uint16_t)ecd_raw_de48_len(&dto->raw_de48));
     } else {
         char de48_buf[512];
         ok = ok && build_de48_tlv(dto, de48_buf, sizeof(de48_buf));
@@ -276,7 +234,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
 
     if (!is_config_op(dto->op) && !is_confirm_op(dto->op) && !is_reversal_op(dto->op)) {
         if (dto->has_pin_block) {
-            ok = ok && iso8583_put_bytes(&msg, 52, dto->pin_block.data, (iso_u16_t)ecd_pin_block_size());
+            ok = ok && iso8583_put_bytes(&msg, 52, dto->pin_block.data, (uint16_t)ecd_pin_block_size());
         }
     }
 
@@ -291,33 +249,49 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     de62_buf[17] = '\0';
     ok = ok && iso8583_put_str(&msg, 62, de62_buf);
 
-    if (!ok) {
-        hps_secure_zero(&msg, sizeof(msg));
-        return false;
+    if (ok && mac_fn) {
+        const uint8_t placeholder[ECD_MAC_BYTES] = { 0 };
+        ok = iso8583_put_bytes(&msg, ECD_MAC_FIELD, placeholder, sizeof(placeholder));
     }
-
-    iso_u8_t tpdu[5];
-    build_tpdu(nii_str, tpdu);
-    const bool packed = iso8583_wire_pack(&msg, ECD_SWITCH_FIELD_DEFS, ECD_SWITCH_FIELD_DEFS_COUNT,
-                                          true, tpdu, mac_fn, mac_ctx, out_wire, out_cap, out_len);
+    if (ok) {
+        ok = iso8583_message_pack(&body, &msg, &ecd_iso8583_request_profile) == HPS_OK;
+    }
     hps_secure_zero(&msg, sizeof(msg));
-    return packed;
+
+    if (!ok || body.length > 0xFFFFu - ECD_TPDU_BYTES) return false;
+    if (mac_fn) {
+        uint8_t mac[ECD_MAC_BYTES] = { 0 };
+        if (body.length < ECD_MAC_BYTES) return false;
+        const size_t mac_offset = body.length - ECD_MAC_BYTES;
+        if (!mac_fn(body.data, mac_offset, mac, mac_ctx)) return false;
+        hps_memcpy(body.data + mac_offset, mac, sizeof(mac));
+    }
+    build_tpdu(nii_str, out_wire + ECD_LENGTH_BYTES);
+    const size_t payload_size = ECD_TPDU_BYTES + body.length;
+    out_wire[0] = (uint8_t)(payload_size >> 8);
+    out_wire[1] = (uint8_t)payload_size;
+    *out_len = ECD_LENGTH_BYTES + payload_size;
+    return true;
 }
 
-bool ecd_switch_unpack_wire(const iso_u8_t *HPS_RESTRICT in_wire, size_t in_len,
+bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
                             bool has_2byte_len,
                             transaction_dto_t *HPS_RESTRICT io_dto) {
     if (!in_wire || !io_dto) return false;
 
-    iso8583_t msg;
-    iso8583_init(&msg);
-    iso8583_set_mti(&msg, ISO_FMT_BCD, "0000");
-    iso8583_set_bitmap_format(&msg, ISO_FMT_BINARY);
-
-    if (!iso8583_wire_unpack(&msg, ECD_SWITCH_FIELD_DEFS, ECD_SWITCH_FIELD_DEFS_COUNT,
-                             has_2byte_len, true, NULL, in_wire, in_len)) {
-        return false;
+    if (has_2byte_len) {
+        if (in_len < ECD_LENGTH_BYTES) return false;
+        const size_t declared = ((size_t)in_wire[0] << 8) | in_wire[1];
+        if (declared != in_len - ECD_LENGTH_BYTES) return false;
+        in_wire += ECD_LENGTH_BYTES;
+        in_len -= ECD_LENGTH_BYTES;
     }
+    if (in_len < ECD_TPDU_BYTES) return false;
+
+    const hps_bytes_view body = hps_bytes_view_make(in_wire + ECD_TPDU_BYTES, in_len - ECD_TPDU_BYTES);
+    iso8583_dto_t msg;
+    if (iso8583_message_unpack(&msg, body, &ecd_iso8583_response_profile) != HPS_OK)
+        return false;
 
     char tmp_str[64];
     if (iso8583_get_str(&msg, 39, tmp_str, sizeof(tmp_str)) > 0) ecd_response_code_set(&io_dto->response_code, tmp_str);
@@ -333,7 +307,7 @@ bool ecd_switch_unpack_wire(const iso_u8_t *HPS_RESTRICT in_wire, size_t in_len,
     }
 
     char de54_str[128];
-    const iso_u16_t n54 = iso8583_get_str(&msg, 54, de54_str, sizeof(de54_str));
+    const uint16_t n54 = iso8583_get_str(&msg, 54, de54_str, sizeof(de54_str));
     if (n54 >= 20) {
         ecd_balance_set_n(&io_dto->avail_balance, &de54_str[8], 12u);
         if (n54 >= 40) {
@@ -342,7 +316,7 @@ bool ecd_switch_unpack_wire(const iso_u8_t *HPS_RESTRICT in_wire, size_t in_len,
     }
 
     char de48_str[1024];
-    const iso_u16_t n48 = iso8583_get_str(&msg, 48, de48_str, sizeof(de48_str));
+    const uint16_t n48 = iso8583_get_str(&msg, 48, de48_str, sizeof(de48_str));
     if (n48 > 0) {
         const size_t store_n = (n48 <= ecd_raw_de48_capacity()) ? (size_t)n48 : ecd_raw_de48_capacity();
         ecd_raw_de48_set(&io_dto->raw_de48, de48_str, store_n);

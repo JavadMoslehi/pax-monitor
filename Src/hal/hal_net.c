@@ -523,7 +523,7 @@ int net_recv_framed(int sock, net_transport_proto proto, unsigned char *buf, int
  * ========================================================================== */
 
 int eth_send(Transaction *pti, int flag_show_title) {
-    iso8583_message iso8583Message;
+    hps_byte_buffer_t iso8583Message;
     unsigned char sending_buffer[1024];
     unsigned char recieving_buffer[1024];
     net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
@@ -531,8 +531,8 @@ int eth_send(Transaction *pti, int flag_show_title) {
     int rx_len;
 
     LOG_DBG(LOG_MOD_NET, "eth_send() 1");
-    iso8583_message_initialize(&iso8583Message, sending_buffer, sizeof(sending_buffer));
-    if (iso8583_message_pack_message(&iso8583Message, pti) < 0) {
+    if (hps_byte_buffer_init(&iso8583Message, sending_buffer, sizeof(sending_buffer)) != HPS_OK ||
+        iso8583_message_pack_message(&iso8583Message, pti) < 0) {
         LOG_DBG(LOG_MOD_NET, "eth_send() 3");
         return false;
     }
@@ -540,7 +540,7 @@ int eth_send(Transaction *pti, int flag_show_title) {
     if (flag_show_title) {
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
     }
-    if (net_send_framed(_netSock, proto, sending_buffer, iso8583Message.current_position) < 0) {
+    if (net_send_framed(_netSock, proto, sending_buffer, (int)hps_byte_buffer_length(&iso8583Message)) < 0) {
         pti->communication_error = COMM_ERR_SENDINGFAILED;
         net_save_special_transaction(pti);
         return false;
@@ -561,14 +561,14 @@ int eth_send(Transaction *pti, int flag_show_title) {
 
     pti->communication_error = 0;
     rx_len = (((int)recieving_buffer[0]) << 8) | (int)recieving_buffer[1];
-    if (rx_len <= 0 || rx_len > 1000) {
+    if (rx_len <= 0 || rx_len > 1000 || (proto == NET_PROTO_TCP && rx_len > ret - 2)) {
         pti->communication_error = COMM_ERR_NOTIMPLEMENTED;
         return false;
     }
 
-    iso8583_message_reset(&iso8583Message);
-    memcpy(iso8583Message.data, recieving_buffer + 2, (size_t)rx_len);
-    if (iso8583_message_unpack_message(iso8583Message.data, rx_len, pti) < 0) {
+    if (hps_byte_buffer_reset(&iso8583Message) != HPS_OK ||
+        hps_byte_buffer_assign(&iso8583Message, recieving_buffer + 2, (size_t)rx_len) != HPS_OK ||
+        iso8583_message_unpack_message(hps_byte_buffer_data(&iso8583Message), rx_len, pti) < 0) {
         pti->communication_error = COMM_ERR_BADFORMAT;
         return false;
     }
@@ -576,20 +576,20 @@ int eth_send(Transaction *pti, int flag_show_title) {
 }
 
 static int net_send_hdlc(Transaction *transaction, bool show_ui) {
-    iso8583_message b;
+    hps_byte_buffer_t b;
     uint8_t b_buff[512] = { 0 };
     uint8_t bBuffRes[512] = { 0 };
     unsigned short u_size = sizeof(bBuffRes);
 
-    iso8583_message_initialize(&b, b_buff, sizeof(b_buff));
-    if (iso8583_message_pack_message(&b, transaction) < 0) {
+    if (hps_byte_buffer_init(&b, b_buff, sizeof(b_buff)) != HPS_OK ||
+        iso8583_message_pack_message(&b, transaction) < 0) {
         return false;
     }
 
     if (show_ui) {
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
     }
-    if (!mdm_send(b_buff, b.current_position)) {
+    if (!mdm_send(b_buff, (int)hps_byte_buffer_length(&b))) {
         transaction->communication_error = COMM_ERR_SENDINGFAILED;
         net_save_special_transaction(transaction);
         return false;

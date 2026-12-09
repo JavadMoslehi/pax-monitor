@@ -20,6 +20,9 @@ int32_t pal_system_sleep(const uint8_t *down_ctrl);
 uint8_t pal_system_battery_level(void);
 
 void    pal_system_read_sn(uint8_t *serial_out);
+/* Read a NUL-terminated serial string. Capacity includes the terminator.
+ * On failure, a writable destination is left as an empty string. */
+hps_status_t pal_system_read_serial_number(char *serial, size_t capacity);
 int32_t pal_system_get_term_info(uint8_t *info_out);
 uint8_t pal_system_read_ver_info(uint8_t *ver_out);
 

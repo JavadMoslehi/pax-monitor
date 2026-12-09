@@ -43,7 +43,7 @@
 #define ECD_MGMT_PROC_GET_INFO  990001
 #define ECD_MGMT_PROC_GET_KEYS  990002
 
-int  monitor_ecd_pack_message(iso8583_message *msg, Transaction *tr);
+int  monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr);
 int  monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *tr);
 bool monitor_ecd_is_matching_response(void);
 void monitor_ecd_3des_decrypt_hex32(const char *enc_hex32, const char *key_hex32, char out_plain_hex32[33]);
