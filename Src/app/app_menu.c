@@ -812,7 +812,7 @@ menu_result menu_change_connection_type_gprs_test_unit(void) {
 		if (net_init() == -1) {
 		    goto cleanup;
 		}
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("اینترنت", "Change Connection Type Succeeded"), TR("تلفن", "Connection Type GPRS"), TR("نوع ارتباط به", "Change Connection Type Succeeded"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("اینترنت", "Change Connection Type Succeeded"), TR("داده سیم کارت", "Connection Type GPRS"), TR("نوع ارتباط به", "Change Connection Type Succeeded"));
 		RouteSetDefault(GPRS_ROUTE_NUM);
 	}
 
@@ -875,15 +875,15 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 	switch (deviceModel) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
 			{
 				unsigned char s_term_info[32] = { 0 };
 				pal_system_get_term_info(s_term_info);
 				if (s_term_info[11] != 0) {
-					menu_create_sub_menu(connectionTypeMenu, TR("شناسه اشتباه است", "Connection Type WiFi"), menu_change_connection_type_wifi_test_unit, NULL);
+					menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_test_unit, NULL);
 				}
 			}
 		}
@@ -894,17 +894,17 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				connectionTypeMenu->selected_index = 1;
@@ -916,31 +916,31 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 				connectionTypeMenu->selected_index = 3;
 			}
 
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem_test_unit, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("جی پی آر اس", "Connection Type LAN"), menu_change_connection_type_lan_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_test_unit, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem_test_unit, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("جی پی آر اس", "Connection Type LAN"), menu_change_connection_type_lan_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_test_unit, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem_test_unit, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_test_unit, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
 		}
 	}
 	break;
@@ -2557,10 +2557,10 @@ menu_result menu_change_wifi_dhcp(void) {
 
 	merchant_change_wifi_dhcp();
 	if (terminalConfig.netSetting.wifi.dhcp_flag == STATIC_IP) {
-		pMenu = menu_create_menu(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL);
-		menu_create_sub_menu(pMenu, TR("تون یا پالس", "Manager Connection LAN Host IP"), menu_terminal_setting_wifi_ip, NULL);
-		menu_create_sub_menu(pMenu, TR("درگاه اتصال", "Manager Connection LAN Subnet Mask"), menu_terminal_setting_wifi_mask, NULL);
-		menu_create_sub_menu(pMenu, TR("آی پی محلی", "Manager Connection LAN Gateway"), menu_terminal_setting_wifi_gat, NULL);
+		pMenu = menu_create_menu(TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), NULL, NULL);
+		menu_create_sub_menu(pMenu, TR("آدرس آی پی سرور", "Manager Connection LAN Host IP"), menu_terminal_setting_wifi_ip, NULL);
+		menu_create_sub_menu(pMenu, TR("ماسک زیرشبکه", "Manager Connection LAN Subnet Mask"), menu_terminal_setting_wifi_mask, NULL);
+		menu_create_sub_menu(pMenu, TR("دروازه شبکه", "Manager Connection LAN Gateway"), menu_terminal_setting_wifi_gat, NULL);
 
 		ui_show_menu(pMenu);
 		menu_destroy_menu(pMenu);
@@ -2623,7 +2623,7 @@ menu_result menu2_get_multi_merchant(void) {
 	return MENU_STAY;
 }
 int menu_terminal_config_change_business_id(void) {
-	LOG_MARK(LOG_MOD_TERM_CHG);
+	LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration requested from menu");
 	
 	bool b_res = true;
 	//bool res_ResetShift = false;
@@ -2657,24 +2657,19 @@ int menu_terminal_config_change_business_id(void) {
 	//================================================================================================
 	strcpy(sz_terminal_id, terminal_config_get_main_terminal_id());
 	strcpy(sz_merchant_id, terminal_config_get_main_merchant_id());
-	LOG_DBG(LOG_MOD_TERM_CHG, "szMerchantID: %s", sz_merchant_id);
-	LOG_DBG(LOG_MOD_TERM_CHG, "szMerchantID: %s", sz_terminal_id);
 	//================================================================================================
 	if (connectionType == CONNECTION_TYPE_HDLC) {
 		int counter = 1;
 		int ret = false;
 		do {			
 			ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, true);
-			LOG_DBG(LOG_MOD_TERM_CHG, "ret: %d", ret);
 			if (ret == true) {
-				LOG_MARK(LOG_MOD_TERM_CHG);
 				break;
 			}
 			counter++;
 
 		} while (counter < 1);
 		if (ret == false) {
-			LOG_MARK(LOG_MOD_TERM_CHG);
 			_netConnect2Management = 0;
 			screen_clear();
 			return MENU_STAY;
@@ -2682,9 +2677,7 @@ int menu_terminal_config_change_business_id(void) {
 	}
 	else {
 				ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, true);
-		LOG_DBG(LOG_MOD_TERM_CHG, "ret: %d", ret);
 		if (!ret) {
-			LOG_MARK(LOG_MOD_TERM_CHG);
 			_netConnect2Management = 0;//danger
 			screen_clear();
 			return MENU_STAY;
@@ -2697,10 +2690,8 @@ int menu_terminal_config_change_business_id(void) {
 	}
 	//=============================================================================================================================
 	if (ret == 0x02) {
-		LOG_MARK(LOG_MOD_TERM_CHG);
 		b_updated = true;
 	}
-	LOG_DBG(LOG_MOD_TERM_CHG, "bUpdated: %d", b_updated);
 	//=============================================================================================================================
 	new_connection_type = terminal_config_get_connection_type();
 	terminal_config_set_connection_type(connectionType);
@@ -2751,28 +2742,6 @@ int menu_terminal_config_change_business_id(void) {
 	
 	
 	
-
-	{
-		char output_string[1024];
-		//-------------------------------------------------------------------------------------------------------------------------------------------
-		memset(output_string, 0, sizeof(output_string));
-		terminal_config_to_string_main_business_id(output_string);
-		LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getMainTerminalId(): %s", output_string);
-		//-------------------------------------------------------------------------------------------------------------------------------------------
-		memset(output_string, 0, sizeof(output_string));
-		terminal_config_to_string_charge_business_id(output_string);
-		LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getChargeTerminalId(): %s", output_string);
-		//-------------------------------------------------------------------------------------------------------------------------------------------
-		if (terminal_config_get_sub_length_business_id() > 0) {
-			int i;
-			for (i = 0; i < terminal_config_get_total_sub_length_business_id(); i++) {
-				memset(output_string, 0, sizeof(output_string));
-				terminal_config_to_string_sub_business_id(output_string, i);
-				LOG_DBG(LOG_MOD_TERM_CHG, "businessId.sub[%d]: %s", i, output_string);
-			}
-		}
-		//-------------------------------------------------------------------------------------------------------------------------------------------
-	}
 
 	////TODO: Uncommnt or comment
 	//screen_clear();
@@ -2908,23 +2877,23 @@ menu_result menu_connection_settings(void) {
 	case DEVICE_MODEL_S58_MONO:
 	{
 		{
-			pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("نوع اتصال", "Connection Type Modem"), NULL, NULL);
+			pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("خط تلفن", "Connection Type Modem"), NULL, NULL);
 			{
-				menu_create_sub_menu(pConnectionSettingsTel, TR("تغییر یافت", "Manager Connection Dialup Phone Number"), menu_terminal_config_change_hdlc_tel1, NULL);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن 1", "Manager Connection Dialup Phone Number"), menu_change_hdlc_tel2, NULL);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("IIN", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, NULL);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("خط متصل نمیباشد", "Connect To Management Code"), menu2_connect2_management_code, NULL);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("مهلت برگشت خریدتمام شده", "Set Baud Rate"), menu2_set_baudrate, NULL);
+				menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن مرکز", "Server phone number"), menu_terminal_config_change_hdlc_tel1, NULL);
+				menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن دوم", "Secondary phone number"), menu_change_hdlc_tel2, NULL);
+				menu_create_sub_menu(pConnectionSettingsTel, TR("نوع شماره گیری", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, NULL);
+				menu_create_sub_menu(pConnectionSettingsTel, TR("پیش شماره تماس با مرکز", "Connect To Management Code"), menu2_connect2_management_code, NULL);
+				menu_create_sub_menu(pConnectionSettingsTel, TR("سرعت مودم", "Set Baud Rate"), menu2_set_baudrate, NULL);
 			}
 		}
 		{
-			pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("تلفن", "Connection Type GPRS"), NULL, NULL);
+			pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL);
 			{
-				menu_create_sub_menu(pConnectionSettingsLan, TR("تنظیمات اتصال", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("آی پی سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی", "Manager Connection APN"), menu2_manager_connection_apn, NULL);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+				menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
+				menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
+				menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
+				menu_create_sub_menu(pConnectionSettingsLan, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, NULL);
+				menu_create_sub_menu(pConnectionSettingsLan, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 			}
 		}
 	}
@@ -2934,93 +2903,97 @@ menu_result menu_connection_settings(void) {
 		unsigned char s_term_info[32] = { 0 };
 		pal_system_get_term_info(s_term_info);
 		if (s_term_info[11] != 0) {
-			pConnectionSettingsWifi = menu_create_sub_menu(pConnectionSettings, TR("شناسه اشتباه است", "Connection Type WiFi"), NULL, NULL);
-			menu_create_sub_menu(pConnectionSettingsWifi, TR("پورت سرور", "Manager Connection LAN DHCP"), menu_change_wifi_dhcp, NULL);
+			pConnectionSettingsWifi = menu_create_sub_menu(pConnectionSettings, TR("وای فای", "Connection Type WiFi"), NULL, NULL);
+			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("انتخاب شبکه وای فای", "Select a Wi-Fi network"), menu_wifi_search_networks, NULL);
+			menu_create_sub_menu(pConnectionSettingsWifi, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_wifi_dhcp, NULL);
+			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("آدرس آی پی سرور", "Server IPv4 address"), menu_terminal_setting_host_ip, NULL);
+			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("پورت سرور", "Server port"), menu_terminal_setting_host_port, NULL);
+			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("امنیت اتصال (TLS)", "Connection security (TLS)"), menu2_manager_connection_ssl, NULL);
 		}
 	}
 	{
-		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TR("تلفن", "Connection Type GPRS"), NULL, NULL);
+		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL);
 		{
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("تنظیمات اتصال", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("آی پی سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت سرور", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت محلی", "Manager Connection APN"), menu2_manager_connection_apn, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت محلی", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S910_COLOR:
 	case DEVICE_MODEL_S910_MONO:
-		// pConnectionSettingsGprs = menu_CreateSubMenu(pConnectionSettings, TR("تلفن", "Connection Type GPRS"), NULL, NULL);
+		// pConnectionSettingsGprs = menu_CreateSubMenu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL);
 	{
-		menu_create_sub_menu(pConnectionSettings, TR("تنظیمات اتصال", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("آی پی سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت سرور", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت محلی", "Manager Connection APN"), menu2_manager_connection_apn, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("پورت محلی", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 	}
 	break;
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
-		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TR("تلفن", "Connection Type GPRS"), NULL, NULL); {
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("تنظیمات اتصال", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("آی پی سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت سرور", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت محلی", "Manager Connection APN"), menu2_manager_connection_apn, NULL);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL); {
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت محلی", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, NULL);
+			menu_create_sub_menu(pConnectionSettingsGprs, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 		}
-		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("نوع اتصال", "Connection Type Modem"), NULL, NULL);
+		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("خط تلفن", "Connection Type Modem"), NULL, NULL);
 		{
-			menu_create_sub_menu(pConnectionSettingsTel, TR("تغییر یافت", "Manager Connection Dialup Phone Number"), menu_terminal_config_change_hdlc_tel1, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن 1", "Manager Connection Dialup Phone Number"), menu_change_hdlc_tel2, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("IIN", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("خط متصل نمیباشد", "Connect To Management Code"), menu2_connect2_management_code, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("مهلت برگشت خریدتمام شده", "Set Baud Rate"), menu2_set_baudrate, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن مرکز", "Server phone number"), menu_terminal_config_change_hdlc_tel1, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن دوم", "Secondary phone number"), menu_change_hdlc_tel2, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("نوع شماره گیری", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("پیش شماره تماس با مرکز", "Connect To Management Code"), menu2_connect2_management_code, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("سرعت مودم", "Set Baud Rate"), menu2_set_baudrate, NULL);
 		}
-		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("جی پی آر اس", "Connection Type LAN"), NULL, NULL);
+		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("شبکه کابلی", "Connection Type LAN"), NULL, NULL);
 		{
-			menu_create_sub_menu(pConnectionSettingsLan, TR("تون یا پالس", "Manager Connection LAN Host IP"), menu_change_lan_host_ip, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آی پی سرور", "Manager Connection LAN Portno"), menu_change_lan_port_no, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection LAN DHCP"), menu_change_lan_dhcp, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("دی اچ سی پی", "Manager Connection LAN Local IP"), menu_change_lan_local_ip, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("سیم لن متصل نمیباشد", "Manager Connection LAN Localportno"), menu_change_lan_local_port_no, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آی پی محلی", "Manager Connection LAN Gateway"), menu_change_lan_default_gateway, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("درگاه اتصال", "Manager Connection LAN Subnet Mask"), menu_change_lan_subnet_mask, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی سرور", "Manager Connection LAN Host IP"), menu_change_lan_host_ip, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection LAN Portno"), menu_change_lan_port_no, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_lan_dhcp, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی دستگاه", "Manager Connection LAN Local IP"), menu_change_lan_local_ip, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی دستگاه", "Manager Connection LAN Localportno"), menu_change_lan_local_port_no, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("دروازه شبکه", "Manager Connection LAN Gateway"), menu_change_lan_default_gateway, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("ماسک زیرشبکه", "Manager Connection LAN Subnet Mask"), menu_change_lan_subnet_mask, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
-		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("نوع اتصال", "Connection Type Modem"), NULL, NULL);
+		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("خط تلفن", "Connection Type Modem"), NULL, NULL);
 		{
-			menu_create_sub_menu(pConnectionSettingsTel, TR("تغییر یافت", "Manager Connection Dialup Phone Number"), menu_terminal_config_change_hdlc_tel1, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن 1", "Manager Connection Dialup Phone Number"), menu_change_hdlc_tel2, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("IIN", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("خط متصل نمیباشد", "Connect To Management Code"), menu2_connect2_management_code, NULL);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("مهلت برگشت خریدتمام شده", "Set Baud Rate"), menu2_set_baudrate, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن مرکز", "Server phone number"), menu_terminal_config_change_hdlc_tel1, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن دوم", "Secondary phone number"), menu_change_hdlc_tel2, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("نوع شماره گیری", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("پیش شماره تماس با مرکز", "Connect To Management Code"), menu2_connect2_management_code, NULL);
+			menu_create_sub_menu(pConnectionSettingsTel, TR("سرعت مودم", "Set Baud Rate"), menu2_set_baudrate, NULL);
 		}
-		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("جی پی آر اس", "Connection Type LAN"), NULL, NULL);
+		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("شبکه کابلی", "Connection Type LAN"), NULL, NULL);
 		{
-			menu_create_sub_menu(pConnectionSettingsLan, TR("تون یا پالس", "Manager Connection LAN Host IP"), menu_change_lan_host_ip, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آی پی سرور", "Manager Connection LAN Portno"), menu_change_lan_port_no, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection LAN DHCP"), menu_change_lan_dhcp, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("دی اچ سی پی", "Manager Connection LAN Local IP"), menu_change_lan_local_ip, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("سیم لن متصل نمیباشد", "Manager Connection LAN Localportno"), menu_change_lan_local_port_no, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آی پی محلی", "Manager Connection LAN Gateway"), menu_change_lan_default_gateway, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("درگاه اتصال", "Manager Connection LAN Subnet Mask"), menu_change_lan_subnet_mask, NULL);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی سرور", "Manager Connection LAN Host IP"), menu_change_lan_host_ip, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection LAN Portno"), menu_change_lan_port_no, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_lan_dhcp, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی دستگاه", "Manager Connection LAN Local IP"), menu_change_lan_local_ip, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی دستگاه", "Manager Connection LAN Localportno"), menu_change_lan_local_port_no, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("دروازه شبکه", "Manager Connection LAN Gateway"), menu_change_lan_default_gateway, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("ماسک زیرشبکه", "Manager Connection LAN Subnet Mask"), menu_change_lan_subnet_mask, NULL);
+			menu_create_sub_menu(pConnectionSettingsLan, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 		}
 		break;
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		menu_create_sub_menu(pConnectionSettings, TR("تنظیمات اتصال", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("آی پی سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت سرور", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت محلی", "Manager Connection APN"), menu2_manager_connection_apn, NULL);
-		menu_create_sub_menu(pConnectionSettings, TR("ای پی ان", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("پورت محلی", "Manager Connection Local Port"), menu2_manager_connection_local_port, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, NULL);
+		menu_create_sub_menu(pConnectionSettings, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, NULL);
 	}
 	break;
 	}
@@ -3160,7 +3133,7 @@ menu_result menu_support(void) {
 	if (!managerMenu) return MENU_STAY;
 
 	{
-		Menu* netDiagMenu = menu_add_sub_i18n(managerMenu, I18N_FA_EN("تست شبکه (پینگ)", "Network Test (Ping)"), NULL, NULL);
+		Menu* netDiagMenu = menu_add_sub_i18n(managerMenu, I18N_FA_EN("آزمون شبکه", "Network diagnostics"), NULL, NULL);
 		if (netDiagMenu) {
 			menu_add_sub_i18n(netDiagMenu, I18N_FA_EN("ورود IP تست",     "Set Test IP"),     menu_support_set_test_ip,   NULL);
 			menu_add_sub_i18n(netDiagMenu, I18N_FA_EN("ورود پورت تست", "Set Test Port"),   menu_support_set_test_port, NULL);
@@ -3249,15 +3222,15 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	switch (deviceModel) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
 			{
 				unsigned char s_term_info[32] = { 0 };
 				pal_system_get_term_info(s_term_info);
 				if (s_term_info[11] != 0) {
-					menu_create_sub_menu(connectionTypeMenu, TR("شناسه اشتباه است", "Connection Type WiFi"), menu_change_connection_type_wifi_shortkey, NULL);
+					menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_shortkey, NULL);
 				}
 			}
 		}
@@ -3268,17 +3241,17 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				connectionTypeMenu->selected_index = 1;
@@ -3290,31 +3263,31 @@ menu_result menu2_manager_connection_type_short_key(void) {
 				connectionTypeMenu->selected_index = 3;
 			}
 
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("جی پی آر اس", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("جی پی آر اس", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 	{
-		connectionTypeMenu = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
-			menu_create_sub_menu(connectionTypeMenu, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
+			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
 		}
 	}
 		break;
@@ -3348,17 +3321,17 @@ menu_result menu2_manager_connection_type(void) {
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		pManagerConnectionType = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			pManagerConnectionType->selected_index = 1;
-			menu_create_sub_menu(pManagerConnectionType, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS: 
 	{
-		pManagerConnectionType = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				pManagerConnectionType->selected_index = 1;
@@ -3370,16 +3343,16 @@ menu_result menu2_manager_connection_type(void) {
 				pManagerConnectionType->selected_index = 3;
 			}
 
-			menu_create_sub_menu(pManagerConnectionType, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
-			menu_create_sub_menu(pManagerConnectionType, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem, NULL);
-			menu_create_sub_menu(pManagerConnectionType, TR("جی پی آر اس", "Connection Type LAN"), menu_change_connection_type_lan, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		pManagerConnectionType = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
 				pManagerConnectionType->selected_index = 2;
@@ -3390,14 +3363,14 @@ menu_result menu2_manager_connection_type(void) {
 			else {
 				pManagerConnectionType->selected_index = 1;//danger
 			}
-			menu_create_sub_menu(pManagerConnectionType, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem, NULL);
-			menu_create_sub_menu(pManagerConnectionType, TR("جی پی آر اس", "Connection Type LAN"), menu_change_connection_type_lan, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan, NULL);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
-		pManagerConnectionType = menu_create_menu(TR("شیفت جدید آغاز شد", "Connection Type"), NULL, NULL);
+		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
 		{
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				pManagerConnectionType->selected_index = 2;
@@ -3408,8 +3381,8 @@ menu_result menu2_manager_connection_type(void) {
 			else {
 				pManagerConnectionType->selected_index = 1;//danger
 			}
-			menu_create_sub_menu(pManagerConnectionType, TR("نوع اتصال", "Connection Type Modem"), menu_change_connection_type_modem, NULL);
-			menu_create_sub_menu(pManagerConnectionType, TR("تلفن", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem, NULL);
+			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
 		}
 		break;
 	}

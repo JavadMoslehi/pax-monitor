@@ -149,7 +149,11 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
 
     if (!hps_byte_buffer_data(msg) || !tr) return -1;
     op = map_monitor_op(tr);
-    if (op == TXN_OP_NONE) return -1;
+    if (op == TXN_OP_NONE) {
+        LOG_ERR(LOG_MOD_ECD, "Request operation has no ECD mapping: transaction_type=%u",
+                (unsigned)tr->c_iso_msg_type);
+        return -1;
+    }
 
     if (pal_system_read_serial_number(serial, sizeof(serial)) != HPS_OK) return -1;
     txndto_init(&dto, op);
@@ -220,21 +224,21 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
     ecd_operator_code_set(&dto.operator_code, map_operator_code(tr->OperatorType));
 
     if (!ecd_switch_pack_wire(&dto, monitor_ecd_mac_cb, &op, wire_buf, sizeof(wire_buf), &wire_len)) {
-        LOG_ERR(LOG_MOD_ECD, "ecd_switch_pack_wire failed (op=%d, sn='%s')", (int)op, ecd_serial_number_cstr(&dto.serial_number));
+        LOG_ERR(LOG_MOD_ECD, "ECD request encoding failed: op=%d stan=%lu", (int)op, (unsigned long)dto.stan);
         txndto_clear_sensitive(&dto);
         return -1;
     }
-    LOG_INFO(LOG_MOD_ECD, "PACK op=%d stan=%u tid='%s' sn='%s' wire=%uB",
-             (int)op, (unsigned int)dto.stan, ecd_terminal_id_cstr(&dto.terminal_id),
-             ecd_serial_number_cstr(&dto.serial_number), (unsigned int)wire_len);
-    LOG_HEX(LOG_MOD_ECD, "TX ECD", wire_buf, wire_len);
 
     /* net.c / wl.c prepend the 2-byte length themselves, so copy payload starting at wire_buf + 2 */
     if (wire_len <= 2 || hps_byte_buffer_assign(msg, wire_buf + 2, wire_len - 2) != HPS_OK) {
+        LOG_ERR(LOG_MOD_ECD, "Could not stage encoded ECD request: op=%d wire_bytes=%u",
+                (int)op, (unsigned)wire_len);
         txndto_clear_sensitive(&dto);
         return -1;
     }
 
+    LOG_DBG(LOG_MOD_ECD, "ECD request encoded: op=%d stan=%lu payload_bytes=%u",
+            (int)op, (unsigned long)dto.stan, (unsigned)(wire_len - 2u));
     g_last_tx_stan = tr->trace_number;
     strncpy(g_last_tx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
     g_last_tx_tid[8] = '\0';
@@ -254,14 +258,10 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *t
     op = map_monitor_op(tr);
     txndto_init(&dto, op);
 
-    LOG_HEX(LOG_MOD_ECD, "RX ECD", res, (size_t)len);
     if (!ecd_switch_unpack_wire(res, (size_t)len, false, &dto)) {
-        LOG_ERR(LOG_MOD_ECD, "ecd_switch_unpack_wire failed (op=%d, len=%d)", (int)op, len);
+        LOG_ERR(LOG_MOD_ECD, "ECD response decoding failed: op=%d payload_bytes=%d", (int)op, len);
         return -1;
     }
-    LOG_INFO(LOG_MOD_ECD, "UNPACK op=%d rc='%s' tid='%s' mid='%s' rrn='%s'",
-             (int)op, ecd_response_code_cstr(&dto.response_code), ecd_terminal_id_cstr(&dto.terminal_id),
-             ecd_merchant_id_cstr(&dto.merchant_id), ecd_rrn_cstr(&dto.rrn));
 
     tr->actionCode = !ecd_response_code_is_empty(&dto.response_code)
                      ? atoi((char *)ecd_response_code_cstr(&dto.response_code)) : -1;
@@ -294,6 +294,8 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *t
         tr->field48[copy_n] = '\0';
     }
 
+    LOG_DBG(LOG_MOD_ECD, "ECD response decoded: op=%d stan=%d response_code=%d payload_bytes=%d",
+            (int)op, tr->trace_number, tr->actionCode, len);
     g_last_rx_stan = tr->trace_number;
     strncpy(g_last_rx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
     g_last_rx_tid[8] = '\0';
@@ -361,9 +363,14 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *t
 }
 
 bool monitor_ecd_is_matching_response(void) {
-    if (g_last_tx_is_info) {
-        return (g_last_tx_stan == g_last_rx_stan);
+    if (g_last_tx_stan != g_last_rx_stan) {
+        LOG_DBG(LOG_MOD_ECD, "Response STAN mismatch: expected=%lu received=%lu",
+                (unsigned long)g_last_tx_stan, (unsigned long)g_last_rx_stan);
+        return false;
     }
-    return (g_last_tx_stan == g_last_rx_stan) &&
-           (strcmp(g_last_tx_tid, g_last_rx_tid) == 0);
+    if (!g_last_tx_is_info && strcmp(g_last_tx_tid, g_last_rx_tid) != 0) {
+        LOG_DBG(LOG_MOD_ECD, "Response terminal ID mismatch");
+        return false;
+    }
+    return true;
 }

@@ -54,45 +54,28 @@ void merchant_change_wifi_dhcp(void) {
 	if (ui_net_setting_wifi_change_dhcp())
 		terminal_config_save_file();
 }
-void merchant_wifi_search(void) {
-	unsigned char signal_level = -1;
-	bool is_empty_param = true;
-	bool first_time_flag= true;
-	wifi_connection_config wifiConnectionConfig;
-	memset(&wifiConnectionConfig, 0, sizeof(wifiConnectionConfig));
+bool merchant_wifi_search(void) {
+	unsigned char signal_level = 0;
+	wifi_connection_config config = { 0 };
+	bool scan;
+	bool change_type = terminal_config_get_connection_type() != CONNECTION_TYPE_WIFI;
 
-	screen_clear();
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("رمز وای فای :", "Connecting WiFi"), NULL/*MB_LOADING*/, BOTTOM, NULL);
+	wifi_get_wifi_connection_config(&config);
+	scan = !config.ssid[0] ||
+	       ui_show_dialog(DIALOG_OK_CANCEL, 3,
+	                      TR("تنظیمات وای فای", "Wi-Fi setup"),
+	                      TR("جستجوی شبکه جدید؟", "Search for a new network?"),
+	                      TR("لغو: شبکه ذخیره شده", "Cancel: use saved network"));
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-
-	if (strlen(terminalConfig.netSetting.wifi.ssid) == 0) {
-		is_empty_param = true;
+	if (wifi_search_network(&config, terminalConfig.netSetting.wifi.dhcp_flag,
+	                        &signal_level, scan, false, false) != SUCCESSFULL) {
+		screen_color_gif_stop(0);
+		return false;
 	}
-	else {
-		is_empty_param = false;
-		wifi_get_wifi_connection_config(&wifiConnectionConfig);
-	}
-
-	if (!is_empty_param) {
-		unsigned char user_pessed_key = NONE_KEY;
-		if (ui_show_dialog(DIALOG_OK_CANCEL, 2, TR("تنظیمات وای فای", "WiFi Search Again"), TR("عدم ارتباط با وای فای", "WiFi Search Again"))) {
-			first_time_flag = true;
-		}
-		else {
-			first_time_flag = false;
-		}
-	}
-	else {
-		first_time_flag = true;
-	}
-	if (wifi_search_network(&wifiConnectionConfig, terminalConfig.netSetting.wifi.dhcp_flag, &signal_level, first_time_flag, false, false) == SUCCESSFULL) {
-		terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
-		terminal_config_save_file();
-		m_force_disconnect = true;
-		LOG_INFO(LOG_MOD_WIFI, "Connection type switched to WIFI (%d) and saved", (int)CONNECTION_TYPE_WIFI);
-	}
-
+	terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
+	m_force_disconnect = true;
 	screen_color_gif_stop(0);
+	return !change_type || terminal_config_save_file();
 }
 void merchant_wifi_off(void) {
 	int f_ret = wifi_close_wifi();

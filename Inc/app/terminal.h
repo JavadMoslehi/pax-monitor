@@ -148,7 +148,7 @@ void merchant_change_wifi_dhcp(void);
 void merchant_change_wifi_ip(void); 
 void merchant_change_wifi_mask(void);
 void merchant_change_wifi_gat(void);
-void merchant_wifi_search(void);
+bool merchant_wifi_search(void);
 void merchant_wifi_off(void);
 void merchant_wifi_on(void);
 

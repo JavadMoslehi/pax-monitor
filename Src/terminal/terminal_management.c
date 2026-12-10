@@ -1126,15 +1126,21 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 	return true;
 }
 void management_center_initialize() {
-	LOG_MARK(LOG_MOD_TERM_CHG);
-	strcpy(m_managementCenter.transaction_ip, SERVER_IP_CSTR);
-	strcpy(m_managementCenter.transaction_port, SERVER_PORT_CSTR);
-	
-	
-	strcpy(m_managementCenter.transaction_telephone, "81094000");//danger
-	//strcpy(m_managementCenter.transactionTelephone, "43685000");//danger
-	//memcpy(m_managementCenter.tpdu, "\x60\x00\x19\x00\x01", 5);
-	memcpy(m_managementCenter.tpdu, "\x60\x08\x00\x00\x01", 5); //danger
+	unsigned char connection = terminal_config_get_connection_type();
+	const char *host = terminalConfig.netSetting.gprs.host_ip;
+	unsigned short port = terminalConfig.netSetting.gprs.host_port;
+	const char *telephone = terminalConfig.netSetting.hdlc.telephone_number1;
+
+	if (connection == CONNECTION_TYPE_LAN) {
+		host = terminalConfig.netSetting.lan.host_ip;
+		port = terminalConfig.netSetting.lan.host_port;
+	}
+	strcpy(m_managementCenter.transaction_ip, host[0] ? host : SERVER_IP_CSTR);
+	sprintf(m_managementCenter.transaction_port, "%u", (unsigned)(port ? port : SERVER_PORT_U16));
+	snprintf(m_managementCenter.transaction_telephone, sizeof(m_managementCenter.transaction_telephone),
+	         "%.*s", (int)(sizeof(m_managementCenter.transaction_telephone) - 1u),
+	         telephone[0] ? telephone : "81094000");
+	memcpy(m_managementCenter.tpdu, "\x60\x08\x00\x00\x01", 5);
 }
 bool terminal_minimum_amount_for_print_change(unsigned char update_status) {
 	char default_min_amount[12 + 1] = { 0 };
@@ -1167,6 +1173,50 @@ bool terminal_minimum_amount_for_print_change(unsigned char update_status) {
 	}
 
 }
+static bool terminal_exchange_management(Transaction *transaction, unsigned function_code, const char *stage) {
+	const char *error;
+	const char *failure_phase;
+
+	LOG_INFO(LOG_MOD_TERM_CHG, "0800 connecting: function=%u stan=%d", function_code, transaction->trace_number);
+
+	if (!net_connect()) {
+		transaction->communication_error = COMM_ERR_NOSERVER;
+		error = TR("اتصال به سرور برقرار نشد", "Could not connect to server");
+		failure_phase = "connect";
+	} else {
+		LOG_INFO(LOG_MOD_TERM_CHG, "0800 transport connected: function=%u stan=%d; starting message exchange",
+		         function_code, transaction->trace_number);
+		if (net_send(transaction)) {
+			if (transaction->actionCode == 0) {
+				LOG_INFO(LOG_MOD_TERM_CHG, "0800 response accepted: function=%u stan=%d response_code=%02d",
+				         function_code, transaction->trace_number, transaction->actionCode);
+				return true;
+			}
+			failure_phase = "response";
+			error = TR("درخواست توسط سرور رد شد", "Server rejected the request");
+		} else {
+			failure_phase = "exchange";
+			if (transaction->communication_error == COMM_ERR_RECEIVETIMEOUT) {
+				failure_phase = "receive_timeout";
+				error = TR("مهلت دریافت پاسخ تمام شد", "Server response timed out");
+			} else {
+				error = TR("تبادل پیام با سرور ناموفق بود", "Server message exchange failed");
+			}
+		}
+	}
+
+	LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=%u stan=%d stage=%s comm_error=%d response_code=%d",
+	        function_code, transaction->trace_number, failure_phase,
+	        (int)transaction->communication_error, transaction->actionCode);
+	(void)failure_phase;
+	(void)function_code;
+	net_disconnect();
+	_netConnect2Management = 0;
+	net_post_disconnect();
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, stage, error);
+	return false;
+}
+
 int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print) {
 	Transaction trInfo;
 	Transaction trKeys;
@@ -1180,14 +1230,21 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	management_center_initialize();
 	_netConnect2Management = 1;
 
-	LOG_INFO(LOG_MOD_TERM_CHG, "0800 Config start: connType=%d ssl=%d sim=%d dst=%s:%s",
-	         (int)terminal_config_get_connection_type(), terminal_config_get_ssl_status() ? 1 : 0,
-	         g_sim_card ? 1 : 0, m_managementCenter.transaction_ip, m_managementCenter.transaction_port);
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
+	if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {
+		LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration started: network=dialup");
+	} else {
+		LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration started: network=%s transport=%s endpoint=%s:%s",
+		         net_connection_type_name(terminal_config_get_connection_type()),
+		         terminal_config_get_ssl_status() ? "tls" : "tcp",
+		         m_managementCenter.transaction_ip, m_managementCenter.transaction_port);
+	}
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("آماده سازی اتصال شبکه", "Preparing network connection"));
 	if (!net_preconnect(false)) {
-		LOG_ERR(LOG_MOD_TERM_CHG, "0800 Config aborted: net_preconnect() failed (connType=%d, g_simCard=%d)",
-		        (int)terminal_config_get_connection_type(), g_sim_card ? 1 : 0);
+		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=995 stage=network_prepare network=%s",
+		        net_connection_type_name(terminal_config_get_connection_type()));
 		_netConnect2Management = 0;
+		net_post_disconnect();
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شبکه آماده اتصال نیست", "Network is not ready"));
 		return false;
 	}
 
@@ -1199,18 +1256,20 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	terminal_get_date_time(&trInfo.gregorianDateTime);
 	date_time_convert_date_from_gregorian_to_persian(&trInfo.solarDateTime, &trInfo.gregorianDateTime);
 
-	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 (0800/995 Info) stan=%d", trInfo.trace_number);
-	if (!net_connect() || !net_send(&trInfo) || trInfo.actionCode != 0) {
-		LOG_ERR(LOG_MOD_TERM_CHG, "Step 1 (0800/995) failed: actionCode=%d commErr=%d",
-		        trInfo.actionCode, (int)trInfo.communication_error);
-		net_disconnect();
-		_netConnect2Management = 0;
-		net_post_disconnect();
-		show_message_box(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
+	if (!terminal_exchange_management(&trInfo, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
 		return false;
 	}
-	LOG_INFO(LOG_MOD_TERM_CHG, "Step 1 OK: TID='%s' MID='%s'", trInfo.terminalId, trInfo.merchantId);
 	net_disconnect();
+
+	if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC && !net_preconnect(false)) {
+		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=996 stage=network_prepare network=dialup");
+		_netConnect2Management = 0;
+		net_post_disconnect();
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("دریافت کلیدهای پایانه", "Get terminal keys"),
+		               TR("تماس با مرکز برقرار نشد", "Could not dial the server"));
+		return false;
+	}
 
 	/* Step 2: 0800 Get Terminal Keys (Func 996, MAC with TestKey 1C1C...1C, 3DES decrypt tags 45/46/47) */
 	trKeys.c_iso_msg_type = isoManagement;
@@ -1221,23 +1280,21 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	terminal_get_date_time(&trKeys.gregorianDateTime);
 	date_time_convert_date_from_gregorian_to_persian(&trKeys.solarDateTime, &trKeys.gregorianDateTime);
 
-	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 (0800/996 Keys) stan=%d tid='%s'", trKeys.trace_number, trKeys.terminalId);
-	if (!net_connect() || !net_send(&trKeys) || trKeys.actionCode != 0) {
-		LOG_ERR(LOG_MOD_TERM_CHG, "Step 2 (0800/996) failed: actionCode=%d commErr=%d",
-		        trKeys.actionCode, (int)trKeys.communication_error);
-		net_disconnect();
-		_netConnect2Management = 0;
-		net_post_disconnect();
-		show_message_box(TR("گزارش 001 تراکنش آخر", "Error Add Data"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت کلیدهای پایانه", "Get terminal keys"));
+	if (!terminal_exchange_management(&trKeys, 996u, TR("دریافت کلیدهای پایانه", "Get terminal keys"))) {
 		return false;
 	}
-	LOG_INFO(LOG_MOD_TERM_CHG, "Step 2 OK: Working keys saved!");
 
 	net_disconnect();
 	_netConnect2Management = 0;
 	net_post_disconnect();
-	terminal_config_save_file();
-	show_message_box(TR("صادرکننده", "Transaction Successful"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
+	if (!terminal_config_save_file()) {
+		LOG_ERR(LOG_MOD_TERM_CHG, "Terminal configuration stopped: stage=save_settings");
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("ذخیره تنظیمات انجام نشد", "Could not save settings"));
+		return false;
+	}
+	LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration complete: responses accepted for 995 and 996; settings saved");
+	show_message_box(TR("راه اندازی پایانه انجام شد", "Terminal setup complete"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
 }
 

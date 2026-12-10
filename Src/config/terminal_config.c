@@ -393,10 +393,13 @@ bool terminalconfig_load_file(void) {
 		fileName[0] = 'M';
 		strcpy(fileName + 1, sz_sn + (len - 11));
 	}
-	LOG_DBG(LOG_MOD_CONFIG, "fileName: %s", fileName);
 	if (fs = file_management_open_file(fileName)) {
-		if (file_management_read_from_file(fs, &terminalConfig, sizeof(terminalConfig)) == sizeof(terminalConfig)) {
+		int bytes_read = file_management_read_from_file(fs, &terminalConfig, sizeof(terminalConfig));
+		if (bytes_read == (int)sizeof(terminalConfig)) {
 			b_ret = true;
+		} else {
+			LOG_WARN(LOG_MOD_CONFIG, "Stored configuration read failed: bytes_read=%d expected_bytes=%u",
+			         bytes_read, (unsigned)sizeof(terminalConfig));
 		}
 		file_management_close_file(fs);
 	}
@@ -561,12 +564,11 @@ bool terminal_config_initialize() {
 	//=========================================================================================================================
 }
 int terminal_config_load_config() {
-	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 1");
 	char minimum_amount_to_print[12 + 1] = { 0 };
 
 	memset(&terminalConfig, 0, sizeof(terminalConfig));
 	if (!terminalconfig_load_file()) {
-		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
+		LOG_INFO(LOG_MOD_CONFIG, "Stored terminal configuration unavailable; loading defaults");
 		sprintf(minimum_amount_to_print, "%d", MINIMUM_AMOUNT_TO_PRINT);
 
 		terminal_config_set_default_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_DARK_BLUE));
@@ -659,8 +661,6 @@ int terminal_config_load_config() {
 			//DEBUGDWORD(terminalConfig.hdlc.baudrate);
 			strcpy(m_managementCenter.management_code, "0");
 
-			net_cleanup();
-			net_init();
 		}
 		break;
 		case DEVICE_MODEL_D210_COLOR:
@@ -671,15 +671,10 @@ int terminal_config_load_config() {
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 		{
-			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2");
 			terminal_config_set_connection_type(CONNECTION_TYPE_GPRS);
 			terminal_config_set_ssl_status(false);
-			menu_apn_set_apn();
-			if (*terminalConfig.netSetting.gprs.apn == '\0') {
-				menu_apn_set_apn_for_iran_kish();
-			}
-			//terminal_changeConnectionAPN();
-			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 2.1");
+			strcpy(terminalConfig.netSetting.gprs.apn, "KICCC");
+			terminalConfig.netSetting.wifi.dhcp_flag = DHCP_IP;
 		}
 		break;
 		}
@@ -688,10 +683,8 @@ int terminal_config_load_config() {
 		//=========================================================================================================================
 
 		//terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID , true);
-		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 3");
 		//if (*terminalConfig.businessId.main.merchant.id == '\0') {
 		if (terminal_config_get_main_merchant_id()== NULL) {
-			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 4");
 			terminalConfig.supportSetting.static_password = 1356;
 			terminalConfig.merchant_password = 0;
 			terminal_config_set_key_beep_status(false);
@@ -727,13 +720,11 @@ int terminal_config_load_config() {
 
 				//terminalConfig.menuStatus[8] = 0;
 
-				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 5");
 			}
 		}
-		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 6");
 	}
 	else {
-		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 7");
+		LOG_INFO(LOG_MOD_CONFIG, "Stored terminal configuration loaded");
 		terminal_load_management();
 	}
 	//===========================================================================================================================================
@@ -755,7 +746,6 @@ int terminal_config_load_config() {
 		strcpy(terminalConfig.netSetting.lan.host_ip, SERVER_IP_CSTR);
 		terminalConfig.netSetting.lan.host_port = SERVER_PORT_U16;
 	}
-	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadConfig() 8");
 	lang_set((app_lang_t)(unsigned char)terminalConfig.reserved[21]);
 	//===========================================================================================================================================
 	return 0;
@@ -763,36 +753,36 @@ int terminal_config_load_config() {
 //=================================================================================================================================
 //=================================================================================================================================
 void terminal_config_load_all_shifts() {
-	LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 1");
 
 	int i;
+	bool main_loaded = false;
+	unsigned sub_loaded = 0;
+	(void)main_loaded;
 	{
 		memset(&mainShift, 0, sizeof(mainShift));
 
 		for (i = 0; i < terminal_config_get_total_sub_length_business_id(); i++) {
-			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 2");
 			memset(&subShift[i], 0, sizeof(subShift[i]));
 		}
 	}
 	{
 		Shift* pShift;
-		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 3");
 		pShift = terminal_config_get_merchant_current_shift(terminal_config_get_main_terminal_id());
-		LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 4");
 		if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_main_terminal_id())) != -1)) {
-			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 5");
-			merchant_load_current_shift_v2(terminal_config_get_main_terminal_id());
+			main_loaded = merchant_load_current_shift_v2(terminal_config_get_main_terminal_id());
 		}
 
 		for (i = 0; i < terminal_config_get_sub_length_business_id()/*terminalConfig_getTotalSubLengthBusinessId()*/; i++) {
 			pShift = terminal_config_get_merchant_current_shift(terminal_config_get_sub_terminal_id(i));
-			LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 6");
 			if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_sub_terminal_id(i))) != -1)) {
-				LOG_DBG(LOG_MOD_CONFIG, "terminalConfig_loadAllShifts() 7");
-				merchant_load_current_shift_v2(terminal_config_get_sub_terminal_id(i));
+				if (merchant_load_current_shift_v2(terminal_config_get_sub_terminal_id(i))) {
+					++sub_loaded;
+				}
 			}
 		}
 	}
+	LOG_DBG(LOG_MOD_CONFIG, "Shift load complete: main_loaded=%d sub_loaded=%u sub_configured=%d",
+	        (int)main_loaded, sub_loaded, (int)terminal_config_get_sub_length_business_id());
 }
 //=================================================================================================================================
 

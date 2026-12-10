@@ -199,8 +199,8 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
     char dns[20] = { 0 };
 
     while (tries++ < 100) {
-        if (allow_cancel && keyboard_get_key() == KEYCANCEL) {
-            LOG_WARN(LOG_MOD_WIFI, "WiFi association canceled by user");
+        if (allow_cancel && keyboard_get_key() == KBD_CANCEL) {
+            LOG_WARN(LOG_MOD_WIFI, "Wi-Fi association canceled by user");
             return -1;
         }
         status = wifi_get_current_status_of_wifi_information(apInfo);
@@ -211,8 +211,7 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
     }
 
     if (status <= 0) {
-        LOG_ERR(LOG_MOD_WIFI, "WiFi association failed/timeout: status=%d ssid='%s'",
-                status, apInfo ? apInfo->Ssid : "");
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi association failed: sdk_status=%d", status);
         return -1;
     }
 
@@ -226,8 +225,8 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
         int dhcp_tries = 0;
         bool dhcp_triggered = false;
         while (dhcp_tries++ < 40) {
-            if (allow_cancel && keyboard_get_key() == KEYCANCEL) {
-                LOG_WARN(LOG_MOD_WIFI, "WiFi DHCP canceled by user");
+            if (allow_cancel && keyboard_get_key() == KBD_CANCEL) {
+                LOG_WARN(LOG_MOD_WIFI, "Wi-Fi DHCP canceled by user");
                 return -1;
             }
             memset(ip, 0, sizeof(ip));
@@ -249,9 +248,6 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
         NetDevGet(WIFI_ROUTE_NUM, ip, mask, gw, dns);
     }
 
-    LOG_INFO(LOG_MOD_WIFI, "WiFi ready: ssid='%s' sig=%d ip=%s mask=%s gw=%s dns=%s",
-             apInfo ? apInfo->Ssid : "", status, ip, mask, gw, dns);
-
     if (outCfg) {
         if (ip[0] != '\0') {
             strncpy(outCfg->local_ip_address, ip, sizeof(outCfg->local_ip_address) - 1u);
@@ -272,14 +268,16 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
     }
 
     if (dhcp_status == DHCP_IP && (ip[0] == '\0' || strcmp(ip, "0.0.0.0") == 0)) {
-        LOG_ERR(LOG_MOD_WIFI, "WiFi DHCP failed to acquire IP on route %d", WIFI_ROUTE_NUM);
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi DHCP did not assign IPv4: route=%d", WIFI_ROUTE_NUM);
         return -2;
     }
 
+    LOG_INFO(LOG_MOD_WIFI, "Wi-Fi link ready: signal=%d ip=%s mask=%s gateway=%s",
+             status, ip, mask, gw);
     return status;
 }
 
-static void wifi_save_verified_config(wifi_connection_config *targetCfg,
+static int wifi_save_verified_config(wifi_connection_config *targetCfg,
                                     const wifi_connection_config *assignedCfg,
                                     const wifi_information *apInfo,
                                     const char *password,
@@ -310,67 +308,55 @@ static void wifi_save_verified_config(wifi_connection_config *targetCfg,
     if (targetCfg) {
         *targetCfg = toSave;
     }
-    wifi_set_wifi_connection_config(&toSave);
+    return wifi_set_wifi_connection_config(&toSave);
 }
 
-static int wifi_select_ap_from_list(const wifi_information *apList, int ap_count) {
-    int total_page = (ap_count / 5) + (((ap_count % 5) == 0) ? 0 : 1);
-    int current_page = 0;
-    int tot_index = 0;
+static int wifi_select_ap_from_list(const wifi_information *ap_list, int ap_count) {
+    enum { ROWS_PER_PAGE = 3 };
+    int selected = 0;
 
-    if (!apList || ap_count <= 0) return -1;
-
-    while (1) {
-        int page_count = (current_page == total_page - 1)
-            ? (((ap_count % 5) == 0) ? 5 : (ap_count % 5))
-            : 5;
+    if (!ap_list || ap_count <= 0) {
+        return -1;
+    }
+    for (;;) {
+        int start = (selected / ROWS_PER_PAGE) * ROWS_PER_PAGE;
         int i;
 
         screen_clear();
-        for (i = 0; i < page_count; ++i) {
-            int idx = (current_page * 5) + i;
-            char short_ssid[16] = { 0 };
-            char lineBuf[32] = { 0 };
-
-            strncpy(short_ssid, apList[idx].Ssid, sizeof(short_ssid) - 1u);
-            sprintf(lineBuf, "%d-%s\n", idx + 1, short_ssid);
-            screen_color_gif_stop(0);
-            if (i == (tot_index % 5)) {
-                screen_arabic_font_set_reverse_mode(1, 1);
-                display_show_text(i, 1, lineBuf);
-                screen_arabic_font_set_reverse_mode(0, 1);
+        show_message_box(TR("شبکه وای فای را انتخاب کنید", "Select a Wi-Fi network"),
+                         NULL, NULL, UNKHOWN, NULL);
+        for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
+            char line[24];
+            sprintf(line, "%d-%.15s", i + 1, ap_list[i].Ssid);
+            if (i == selected) {
+                display_show_text_hightlight(i - start + 1, 0, line);
             } else {
-                display_show_text(i, 1, lineBuf);
+                display_show_text(i - start + 1, 0, line);
             }
         }
 
         timer_start(&menuTimer);
-        while (!timer_is_timed_out(&menuTimer)) {
-            char key = keyboard_get_key();
-            if (!key) {
-                timer_create_delay(100);
-                continue;
-            }
-            if (key == KEYDOWN && tot_index < ap_count - 1) {
-                int old_tot = tot_index++;
-                if ((old_tot % 5 == 4 && tot_index % 5 == 0) && (current_page < total_page)) {
-                    current_page = (current_page + 1) % total_page;
-                }
-                break;
-            }
-            if (key == KEYUP && tot_index > 0) {
-                int old_tot = tot_index--;
-                if ((old_tot % 5 == 0 && tot_index % 5 == 4) && (current_page > 0)) {
-                    current_page = (current_page - 1) % total_page;
-                }
-                break;
-            }
-            if (key == KEYENTER) {
-                return tot_index;
-            }
-            if (key == KEYCANCEL) {
+        for (;;) {
+            char key;
+            if (timer_is_timed_out(&menuTimer)) {
                 return -1;
             }
+            key = keyboard_get_key();
+            if (key == KEYENTER) {
+                return selected;
+            }
+            if (key == KBD_CANCEL) {
+                return -1;
+            }
+            if (key == KEYDOWN && selected + 1 < ap_count) {
+                ++selected;
+                break;
+            }
+            if (key == KEYUP && selected > 0) {
+                --selected;
+                break;
+            }
+            timer_create_delay(100);
         }
     }
 }
@@ -400,7 +386,7 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
 
     wifi_close_wifi_module();
     if (wifi_open_wifi_module() != 0) {
-        show_message_box(TR("توجه", "Warning"), TR("کاربری", "Connection WiFi Not Found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        show_message_box(TR("توجه", "Warning"), TR("وای فای روشن نشد", "Could not start Wi-Fi"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
         wifi_close_wifi_module();
         return FAIL;
     }
@@ -408,28 +394,31 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
     if (first_time_flag == true) {
         int ap_count;
         screen_clear();
-        gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("وای فای", "Connection WiFi Search"), 0, BOTTOM, 0);
+        gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("جستجوی شبکه های وای فای", "Scanning for Wi-Fi networks"), 0, BOTTOM, 0);
         ap_count = wifi_scan(apList, 32);
         display_gif_stop(gif_no);
         if (ap_count <= 0) {
-            show_message_box(TR("توجه", "Warning"), TR("کاربری", "Connection WiFi Not Found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+            LOG_WARN(LOG_MOD_WIFI, "Wi-Fi scan found no usable network: scan_rc=%d", ap_count);
+            show_message_box(TR("توجه", "Warning"), TR("شبکه وای فای یافت نشد", "No Wi-Fi networks found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
             wifi_close_wifi_module();
             return FAIL;
         }
 
         selected_idx = wifi_select_ap_from_list(apList, ap_count);
         if (selected_idx < 0) {
+            LOG_INFO(LOG_MOD_WIFI, "Wi-Fi setup ended without a network selection");
             wifi_close_wifi_module();
             return FAIL;
         }
 
         if (apList[selected_idx].SecMode != WLAN_SEC_UNSEC) {
             if (!ui_ente_wifi_pass(wifi_password)) {
+                LOG_INFO(LOG_MOD_WIFI, "Wi-Fi password entry ended without confirmation");
                 wifi_close_wifi_module();
                 return FAIL;
             }
             screen_clear();
-            gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("رمز وای فای :", "Connecting WiFi"), 0, BOTTOM, 0);
+            gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال اتصال به وای فای", "Connecting to Wi-Fi"), 0, BOTTOM, 0);
         }
     } else if (thisWifiConnectionConfig) {
         strncpy(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
@@ -440,9 +429,9 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
     wifi_build_connect_param(&apList[selected_idx], wifi_password, thisWifiConnectionConfig, dhcp_status, &wifiParam);
     ret = wifi_connect_to_wifi_information(&apList[selected_idx], &wifiParam);
     if (ret != 0) {
-        LOG_ERR(LOG_MOD_WIFI, "WifiConnect failed: ret=%d ssid='%s'", ret, apList[selected_idx].Ssid);
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi connect request failed: sdk_rc=%d", ret);
         display_gif_stop(gif_no);
-        show_message_box(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
         wifi_close_wifi_module();
         return FAIL;
     }
@@ -452,7 +441,8 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
     display_gif_stop(gif_no);
     if (ret < 0) {
         screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-        show_message_box(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        show_message_box(ret == -2 ? TR("آدرس آی پی دریافت نشد", "Wi-Fi did not get an IP address")
+                                   : TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
         wifi_close_wifi_module();
         return FAIL;
     }
@@ -462,7 +452,13 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
         return SUCCESSFULL;
     }
 
-    wifi_save_verified_config(thisWifiConnectionConfig, &assignedCfg, &apList[selected_idx], wifi_password, dhcp_status);
+    if (wifi_save_verified_config(thisWifiConnectionConfig, &assignedCfg, &apList[selected_idx],
+                                  wifi_password, dhcp_status) != SUCCESSFULL) {
+        show_message_box(TR("ذخیره تنظیمات وای فای انجام نشد", "Could not save Wi-Fi settings"),
+                         NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
     return SUCCESSFULL;
 }
 
@@ -498,7 +494,7 @@ int wifi_search_wifi_in_idle_mode(wifi_connection_config *wifiConnectionConfig,
     wifi_build_connect_param(&ap, wifi_password, wifiConnectionConfig, dhcp_status, &wifiParam);
     ret = wifi_connect_to_wifi_information(&ap, &wifiParam);
     if (ret != 0) {
-        LOG_ERR(LOG_MOD_WIFI, "Idle WifiConnect failed: ret=%d ssid='%s'", ret, ap.Ssid);
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi reconnect request failed: sdk_rc=%d", ret);
         wifi_close_wifi_module();
         return FAIL;
     }

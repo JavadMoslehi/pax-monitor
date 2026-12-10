@@ -1228,34 +1228,57 @@ bool ui_get_amount(char* pAmount, bool is_market) {
 		return false;
 	}
 }
-bool ui_get_merchant_host_ip(void) {
-	char sz_data[17] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-	strcpy(sz_data, terminalConfig.netSetting.gprs.host_ip);
-	screen_clear();
-	show_message_box(TR("شماره تلفن مرکز:", "Host Ip"), NULL, NULL, UNKHOWN, NULL);
-	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		strcpy(terminalConfig.netSetting.gprs.host_ip, sz_data);
-		return true;
-	}
-	else {
-		return false;
+static bool ui_edit_network_ipv4(char *value, const char *title) {
+	char input[16];
+	uint8_t octets[4];
+	int line = screen_is_color() ? 3 : 2;
+
+	strncpy(input, value, sizeof(input) - 1u);
+	input[sizeof(input) - 1u] = '\0';
+	for (;;) {
+		screen_clear();
+		show_message_box(title, NULL, NULL, UNKHOWN, NULL);
+		if (!ui_get_number(input, 15, line, 0x01, false, false, true)) {
+			return false;
+		}
+		if (hps_net_ipv4_parse(input, octets) == HPS_NET_OK) {
+			strcpy(value, input);
+			return true;
+		}
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("آدرس آی پی نامعتبر است", "Invalid IPv4 address"));
 	}
 }
+
+static bool ui_edit_network_port(unsigned short *value) {
+	char input[6] = { 0 };
+	int line = screen_is_color() ? 3 : 2;
+
+	if (*value != 0u) {
+		sprintf(input, "%u", (unsigned int)*value);
+	}
+	for (;;) {
+		unsigned long port;
+		screen_clear();
+		show_message_box(TR("پورت سرور", "Server port"), NULL, NULL, UNKHOWN, NULL);
+		if (!ui_get_number(input, 5, line, false, false, true, true)) {
+			return false;
+		}
+		port = (unsigned long)atol(input);
+		if (port >= 1ul && port <= 65535ul) {
+			*value = (unsigned short)port;
+			return true;
+		}
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("پورت نامعتبر است", "Invalid port"),
+		               TR("عدد بین ۱ تا ۶۵۵۳۵", "Enter 1 to 65535"));
+	}
+}
+
+bool ui_get_merchant_host_ip(void) {
+	return ui_edit_network_ipv4(terminalConfig.netSetting.gprs.host_ip,
+	                            TR("آدرس آی پی سرور", "Server IPv4 address"));
+}
 bool ui_get_merchant_host_port(void) {
-	char sz_data[17] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-	sprintf(sz_data, "%d", terminalConfig.netSetting.gprs.host_port);
-	screen_clear();
-	show_message_box(TR("آدرس آی پی سرور", "Host Port"), NULL, NULL, UNKHOWN, NULL);
-	// displayShowText(1, 0, TR_CP1256("آدرس آی پی سرور", "Host Port"));
-	if (ui_get_number(sz_data, 16, ln, false, false, true, true)) {
-		terminalConfig.netSetting.gprs.host_port = (short)atoi(sz_data);
-		return true;
-	}
-	else {
-		return false;
-	}
+	return ui_edit_network_port(&terminalConfig.netSetting.gprs.host_port);
 }
 
 bool ui_support_get_test_ip(char *ip_buf, size_t ip_cap) {
@@ -1270,7 +1293,7 @@ bool ui_support_get_test_ip(char *ip_buf, size_t ip_cap) {
 	strncpy(sz_data, ip_buf, sizeof(sz_data) - 1u);
 
 	screen_clear();
-	show_message_box(TR("شماره تلفن مرکز:", "Host Ip"), NULL, NULL, UNKHOWN, NULL);
+	show_message_box(TR("آدرس آی پی آزمایشی", "Test IPv4 address"), NULL, NULL, UNKHOWN, NULL);
 	if (ui_get_number(sz_data, 15, ln, 0x01, false, false, true)) {
 		if (hps_net_ipv4_parse(sz_data, octets) == HPS_NET_OK) {
 			strncpy(ip_buf, sz_data, ip_cap - 1u);
@@ -1279,7 +1302,7 @@ bool ui_support_get_test_ip(char *ip_buf, size_t ip_cap) {
 			return true;
 		}
 		screen_clear();
-		display_show_text(1, 0, "Invalid IPv4!");
+		display_show_text(1, 0, TR_CP1256("آدرس آی پی نامعتبر", "Invalid IPv4 address"));
 		display_show_text(2, 0, sz_data);
 		keyboard_wait_for_pressing_key();
 	}
@@ -1298,7 +1321,7 @@ bool ui_support_get_test_port(unsigned short *out_port) {
 	sprintf(sz_data, "%u", (unsigned int)(*out_port));
 
 	screen_clear();
-	show_message_box(TR("آدرس آی پی سرور", "Host Port"), NULL, NULL, UNKHOWN, NULL);
+	show_message_box(TR("پورت آزمایشی", "Test port"), NULL, NULL, UNKHOWN, NULL);
 	if (ui_get_number(sz_data, 5, ln, false, false, true, true)) {
 		val = (unsigned long)atol(sz_data);
 		if (val >= 1ul && val <= 65535ul) {
@@ -1307,7 +1330,7 @@ bool ui_support_get_test_port(unsigned short *out_port) {
 			return true;
 		}
 		screen_clear();
-		display_show_text(1, 0, "Invalid Port!");
+		display_show_text(1, 0, TR_CP1256("پورت نامعتبر", "Invalid port"));
 		display_show_text(2, 0, "Range: 1..65535");
 		keyboard_wait_for_pressing_key();
 	}
@@ -3798,45 +3821,48 @@ bool ui_change_terminal_number(void) {
 		return false;
 	}
 }
-bool ui_ente_wifi_pass(char * sz_data) {
-	bool f_ret = false;
-	memset(sz_data, 0, sizeof(sz_data));
+static bool ui_get_text_core(char *buffer, int max_length, int line, int shift, bool masked);
+
+bool ui_ente_wifi_pass(char *sz_data) {
+	sz_data[0] = '\0';
 	screen_color_gif_stop(0);
 	screen_clear();
-	show_message_box(TR("شورانگیز(رایتل)", "Connection WiFi Password"), NULL, NULL, UNKHOWN, NULL);
-	f_ret = ui_get_text(sz_data, 16, 2, 1);
-	return f_ret;
+	show_message_box(TR("رمز وای فای را وارد کنید", "Enter Wi-Fi password"), NULL, NULL, UNKHOWN, NULL);
+	return ui_get_text_core(sz_data, 63, 2, 0, true);
 }
 bool ui_change_connection_apn(void) {
-	char sz_data[17] = { 0 };
-	strcpy(sz_data, terminalConfig.netSetting.gprs.apn);
-	screen_clear();
-	show_message_box(TR("پورت محلی", "Manager Connection APN"), NULL, NULL, UNKHOWN, NULL);
-	if (ui_get_text(sz_data, 16, 2, 1)) {
-		if (strcmp(terminalConfig.netSetting.gprs.apn, sz_data) != 0) {
-			strcpy(terminalConfig.netSetting.gprs.apn, sz_data);
+	char input[17];
+	strcpy(input, terminalConfig.netSetting.gprs.apn);
+	for (;;) {
+		screen_clear();
+		show_message_box(TR("آدرس APN سیم کارت", "Mobile data APN"), NULL, NULL, UNKHOWN, NULL);
+		if (!ui_get_text(input, 16, 2, 1)) {
+			return false;
+		}
+		if (input[0] != '\0') {
+			strcpy(terminalConfig.netSetting.gprs.apn, input);
 			return true;
 		}
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("APN را وارد کنید", "Enter an APN"));
 	}
-	return false;
 }
 bool ui_change_connection_ssl(void) {
 	char c;
 	char buffer1[32] = { 0 };
 	char buffer2[32] = { 0 };
-	int line_select = 0;
+	int line_select = terminal_config_get_ssl_status() ? 1 : 2;
 
 
 	screen_clear();
-	show_message_box(TR("ای پی ان", "Manager Connection SSL"), NULL, NULL, UNKHOWN, NULL);
+	show_message_box(TR("امنیت اتصال (TLS)", "Connection security (TLS)"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowText(1, 0, TR_CP1256("ای پی ان", "Manager Connection SSL"));
-	sprintf(buffer1, "%d - %s", 1, TR_CP1256("شماره مرجع وارد شود:", "Enable"));
+	sprintf(buffer1, "%d - %s", 1, TR_CP1256("اتصال امن", "TLS"));
 	if (terminal_config_get_ssl_status())
 		display_show_text_hightlight(2, 0, buffer1);
 	else
 		display_show_text(2, 0, buffer1);
 
-	sprintf(buffer2, "%d - %s", 2, TR_CP1256("فعال شود", "Disable"));
+	sprintf(buffer2, "%d - %s", 2, TR_CP1256("اتصال TCP", "TCP"));
 	if (terminal_config_get_ssl_status())
 		display_show_text(3, 0, buffer2);
 	else
@@ -3868,7 +3894,7 @@ bool ui_change_connection_ssl(void) {
 
 		case KBD_DOWN:
 			screen_clear();
-			show_message_box(TR("ای پی ان", "Manager Connection SSL"), NULL, NULL, UNKHOWN, NULL);
+			show_message_box(TR("امنیت اتصال (TLS)", "Connection security (TLS)"), NULL, NULL, UNKHOWN, NULL);
 
 			display_show_text(2, 0, buffer1);
 			display_show_text_hightlight(3, 0, buffer2);
@@ -3877,7 +3903,7 @@ bool ui_change_connection_ssl(void) {
 
 		case KBD_UP:
 			screen_clear();
-			show_message_box(TR("ای پی ان", "Manager Connection SSL"), NULL, NULL, UNKHOWN, NULL);
+			show_message_box(TR("امنیت اتصال (TLS)", "Connection security (TLS)"), NULL, NULL, UNKHOWN, NULL);
 
 			display_show_text_hightlight(2, 0, buffer1);
 			display_show_text(3, 0, buffer2);
@@ -4500,7 +4526,20 @@ bool ui_change_connection_wifi_local_port(void) {
 
 #define _UP_CHAR(c) (('a' <= (c) && (c) <= 'z') ? ((c) - 32) : (c))
 
-bool ui_get_text(char* buffer, int n_max_length, int n_line, int bShiftOn) {
+static void ui_draw_text_input(char *buffer, int length, int line, bool masked) {
+	char visible[13];
+	int column = 8 * screen_get_character_width() + 15;
+	if (masked) {
+		int count = length < 12 ? length : 12;
+		memset(visible, '*', (size_t)count);
+		visible[count] = '\0';
+		CLcdTextOut(column, line * screen_get_row_height(), visible);
+	} else {
+		CLcdTextOut(column, line * screen_get_row_height(), buffer);
+	}
+}
+
+static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bShiftOn, bool masked) {
 	//const char cAlphas[][22] = { "0_@:+-*!#%$^&~?(),\/ ", "1Qqz.", "2abc", "3def", "4ghi", "5jkl", "6mno", "7prs", "8tuv", "9wxy" };
 	const char c_alphas[][22] = { "0_@:+-*!#%$^&~?(),\\/ ", "1Qqz.", "2abc", "3def", "4ghi", "5jkl", "6mno", "7prs", "8tuv", "9wxy" };
 	const char c_alpha_lens[] = { 21, 5, 4, 4, 4, 4, 4, 4, 4, 4 };
@@ -4522,7 +4561,7 @@ bool ui_get_text(char* buffer, int n_max_length, int n_line, int bShiftOn) {
 	switch (screen_is_color()) {
 	case true:
 		screen_color_clear_line((n_line * 2) - 1, (n_line * 2) + 2);
-		CLcdTextOut(8 * screen_get_character_width() + 15, n_line* screen_get_row_height(), buffer);
+		ui_draw_text_input(buffer, n_length, n_line, masked);
 		break;
 	case false:
 		break;
@@ -4549,7 +4588,7 @@ bool ui_get_text(char* buffer, int n_max_length, int n_line, int bShiftOn) {
 		case KBD_KEY8:
 		case KBD_KEY9:
 			c_index = c - KBD_KEY0;
-			if (c == c_last &&
+			if (n_length > 0 && c == c_last &&
 				pal_timer_remaining_ticks(0) > 0) { // twice pressed
 				idx = (++idx%c_alpha_lens[c_index]);
 
@@ -4581,11 +4620,10 @@ bool ui_get_text(char* buffer, int n_max_length, int n_line, int bShiftOn) {
 			break;
 		case KBD_FUNC:
 			if (n_length < n_max_length) {
-				buffer[n_length] = '%';
-				n_length++;
+				buffer[n_length++] = '%';
+				buffer[n_length] = '\0';
 			}
-			else
-				buffer[n_length + 1] = '\0';
+			c_last = -1;
 			break;
 		case KBD_CANCEL:
 			return false;
@@ -4599,11 +4637,15 @@ bool ui_get_text(char* buffer, int n_max_length, int n_line, int bShiftOn) {
 		else*/
 		{
 			screen_color_clear_line((n_line * 2) - 1, (n_line * 2) + 2);
-			CLcdTextOut((8 * screen_get_character_width()) + 15, n_line* screen_get_row_height(), buffer);
+			ui_draw_text_input(buffer, n_length, n_line, masked);
 		}
 
 	}
 	return false;
+}
+
+bool ui_get_text(char *buffer, int max_length, int line, int shift) {
+	return ui_get_text_core(buffer, max_length, line, shift, false);
 }
 
 bool ui_get_text_farsi(char* buffer, int n_max_length, int n_line) {
@@ -5387,9 +5429,9 @@ bool ui_net_setting_hdlc_change_tel_number(int index) {
 	int ln = (screen_is_color() == true) ? 3 : 2;
 	strcpy(sz_data, p);
 	screen_clear();
-	show_message_box(index == 1 ? TR("تغییر یافت", "Manager Connection Dialup Phone Number") : TR("شماره تلفن 1", "Manager Connection Dialup Phone Number"), NULL, NULL, UNKHOWN, NULL);
-	//displayShowText(1, 0, fontManagement_utf8ToPaxPSRing(index == 1 ? TR("تغییر یافت", "Manager Connection Dialup Phone Number") : TR("شماره تلفن 1", "Manager Connection Dialup Phone Number")));
-	if (ui_get_number(sz_data, 16, ln, 0x02, false, false, false)) {
+	show_message_box(index == 1 ? TR("شماره تلفن مرکز", "Server phone number") : TR("شماره تلفن دوم", "Secondary phone number"), NULL, NULL, UNKHOWN, NULL);
+	//displayShowText(1, 0, fontManagement_utf8ToPaxPSRing(index == 1 ? TR("شماره تلفن مرکز", "Server phone number") : TR("شماره تلفن دوم", "Secondary phone number")));
+	if (ui_get_number(sz_data, index == 1 ? 15 : 16, ln, 0x02, false, false, false)) {
 		strcpy(p, sz_data);
 		return true;
 	}
@@ -5691,19 +5733,19 @@ bool ui_net_setting_wifi_change_dhcp(void) {
 
 	char buffer1[32] = { 0 };
 	char buffer2[32] = { 0 };
-	int line_select = 0;
+	int line_select = (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) ? 1 : 2;
 
 	screen_clear();
-	show_message_box(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL, UNKHOWN, NULL);
+	show_message_box(TR("آدرس دهی وای فای", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 
 	//enable
-	sprintf(buffer1, "%d - %s", 1, TR_CP1256("شماره مرجع وارد شود:", "Enable"));
+	sprintf(buffer1, "%d - %s", 1, TR_CP1256("خودکار (DHCP)", "Automatic (DHCP)"));
 	if (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP)
 		display_show_text_hightlight(2, 0, buffer1);
 	else
 		display_show_text(2, 0, buffer1);
 	//disable
-	sprintf(buffer2, "%d - %s", 2, TR_CP1256("فعال شود", "Disable"));
+	sprintf(buffer2, "%d - %s", 2, TR_CP1256("دستی", "Manual"));
 	if (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP)
 		display_show_text(3, 0, buffer2);
 	else
@@ -5739,7 +5781,7 @@ bool ui_net_setting_wifi_change_dhcp(void) {
 
 		case KBD_DOWN:
 			screen_clear();
-			show_message_box(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL, UNKHOWN, NULL);
+			show_message_box(TR("آدرس دهی وای فای", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 
 			display_show_text(2, 0, buffer1);
 			display_show_text_hightlight(3, 0, buffer2);
@@ -5748,7 +5790,7 @@ bool ui_net_setting_wifi_change_dhcp(void) {
 
 		case KBD_UP:
 			screen_clear();
-			show_message_box(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL, UNKHOWN, NULL);
+			show_message_box(TR("آدرس دهی وای فای", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 
 			display_show_text_hightlight(2, 0, buffer1);
 			display_show_text(3, 0, buffer2);
@@ -5881,17 +5923,17 @@ bool ui_net_setting_lan_change_dhcp(void) {
 
 	char buffer1[32] = { 0 };
 	char buffer2[32] = { 0 };
-	int line_select = 0;
+	int line_select = (strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0) ? 1 : 2;
 
 	screen_clear();
-	show_message_box(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL, UNKHOWN, NULL);
-	sprintf(buffer1, "%d - %s", 1, TR_CP1256("شماره مرجع وارد شود:", "Enable"));
+	show_message_box(TR("آدرس دهی شبکه کابلی", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
+	sprintf(buffer1, "%d - %s", 1, TR_CP1256("خودکار (DHCP)", "Automatic (DHCP)"));
 	if (strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0)  //dhcp off
 		display_show_text(2, 0, buffer1);
 	else
 		display_show_text_hightlight(2, 0, buffer1);  //if dhcp is on highlight it
 
-	sprintf(buffer2, "%d - %s", 2, TR_CP1256("فعال شود", "Disable"));
+	sprintf(buffer2, "%d - %s", 2, TR_CP1256("دستی", "Manual"));
 	if (strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0)
 		display_show_text_hightlight(3, 0, buffer2);
 	else
@@ -5923,7 +5965,7 @@ bool ui_net_setting_lan_change_dhcp(void) {
 
 		case KBD_DOWN:
 			screen_clear();
-			show_message_box(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL, UNKHOWN, NULL);
+			show_message_box(TR("آدرس دهی شبکه کابلی", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 
 			display_show_text(2, 0, buffer1);
 			display_show_text_hightlight(3, 0, buffer2);
@@ -5932,7 +5974,7 @@ bool ui_net_setting_lan_change_dhcp(void) {
 
 		case KBD_UP:
 			screen_clear();
-			show_message_box(TR("پورت سرور", "Manager Connection LAN DHCP"), NULL, NULL, UNKHOWN, NULL);
+			show_message_box(TR("آدرس دهی شبکه کابلی", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 
 			display_show_text_hightlight(2, 0, buffer1);
 			display_show_text(3, 0, buffer2);
@@ -5961,32 +6003,11 @@ bool ui_net_setting_lan_change_dhcp(void) {
 	return false;
 }
 bool ui_net_setting_lan_change_host_ip(void) {
-	char sz_data[17] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-	strcpy(sz_data, terminalConfig.netSetting.lan.host_ip);
-	screen_clear();
-	show_message_box(TR("تون یا پالس", "Manager Connection LAN Host IP"), NULL, NULL, UNKHOWN, NULL);
-	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		strcpy(terminalConfig.netSetting.lan.host_ip, sz_data);
-		return true;
-	}
-	else {
-		return false;
-	}
+	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.host_ip,
+	                            TR("آدرس آی پی سرور", "Server IPv4 address"));
 }
 bool ui_net_setting_lan_change_port_number(void) {
-	char sz_data[7] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-	sprintf(sz_data, "%u", terminalConfig.netSetting.lan.host_port);
-	screen_clear();
-	show_message_box(TR("آی پی سرور", "Manager Connection LAN Portno"), NULL, NULL, UNKHOWN, NULL);
-	if (ui_get_number(sz_data, 6, ln, false, false, true, true)) {
-		terminalConfig.netSetting.lan.host_port = (unsigned short)atoi(sz_data);
-		return true;
-	}
-	else {
-		return false;
-	}
+	return ui_edit_network_port(&terminalConfig.netSetting.lan.host_port);
 }
 bool ui_net_setting_lan_change_local_port_number(void) {
 	char sz_data[7] = { 0 };
@@ -6003,62 +6024,17 @@ bool ui_net_setting_lan_change_local_port_number(void) {
 	}
 }
 bool ui_net_setting_lan_change_local_ip(void) {
-
-	char sz_data[17] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-
-	if (EthGet(ip_get, NULL, NULL, NULL, NULL) == NET_OK)
-		strcpy(terminalConfig.netSetting.lan.local_ip, ip_get);
-
-	strcpy(sz_data, terminalConfig.netSetting.lan.local_ip);
-	screen_clear();
-	show_message_box(TR("دی اچ سی پی", "Manager Connection LAN Local IP"), NULL, NULL, UNKHOWN, NULL);
-
-	if (ui_get_number_new(sz_data, 16, ln, 0x01, false, false, true)) {
-		strcpy(terminalConfig.netSetting.lan.local_ip, sz_data);
-		return true;
-	}
-	else {
-		return false;
-	}
+	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.local_ip,
+	                            TR("آدرس آی پی دستگاه", "Terminal IPv4 address"));
 }
 bool ui_net_setting_lan_change_gateway_ip(void) {
-	char sz_data[17] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-
-	if (EthGet(NULL, NULL, NULL, gw_get, NULL) == NET_OK)
-		strcpy(terminalConfig.netSetting.lan.broadcast_ip_address, gw_get);
-
-	strcpy(sz_data, terminalConfig.netSetting.lan.broadcast_ip_address);
-	screen_clear();
-	show_message_box(TR("آی پی محلی", "Manager Connection LAN Gateway"), NULL, NULL, UNKHOWN, NULL);
-	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		strcpy(terminalConfig.netSetting.lan.broadcast_ip_address, sz_data);
-		return true;
-	}
-	else {
-		return false;
-	}
+	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.broadcast_ip_address,
+	                            TR("دروازه شبکه", "Default gateway"));
 }
 bool ui_net_setting_lan_change_subnet_mask_ip(void) {
-	char sz_data[17] = { 0 };
-	int ln = (screen_is_color() == true) ? 3 : 2;
-
-	if (EthGet(NULL, mask_get, NULL, NULL, NULL) == NET_OK)
-		strcpy(terminalConfig.netSetting.lan.sub_network_mask, mask_get);
-
-	strcpy(sz_data, terminalConfig.netSetting.lan.sub_network_mask);
-	screen_clear();
-	show_message_box(TR("درگاه اتصال", "Manager Connection LAN Subnet Mask"), NULL, NULL, UNKHOWN, NULL);
-	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		strcpy(terminalConfig.netSetting.lan.sub_network_mask, sz_data);
-		return true;
-	}
-	else {
-		return false;
-	}
+	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.sub_network_mask,
+	                            TR("ماسک زیرشبکه", "Subnet mask"));
 }
-//=========================================================================================================================
 bool ui_business_setting_turning_ratings_enable(void) {
 	char buffer1[32] = { 0 };
 	char buffer2[32] = { 0 };

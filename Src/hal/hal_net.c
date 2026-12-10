@@ -148,13 +148,22 @@ int mdm_recv(unsigned char *buffer, unsigned short *p_buff_len) {
 }
 
 void mdm_hangup(void) {
-    LOG_DBG(LOG_MOD_NET, "mdm_hangup() 1");
     OnHook();
 }
 
 /* ==========================================================================
  * 3. Connection Lifecycle (Switch-Case, Zero Duplicate Code)
  * ========================================================================== */
+
+const char *net_connection_type_name(unsigned char type) {
+    switch (type) {
+    case CONNECTION_TYPE_WIFI: return "wifi";
+    case CONNECTION_TYPE_GPRS: return "gprs";
+    case CONNECTION_TYPE_LAN: return "ethernet";
+    case CONNECTION_TYPE_HDLC: return "dialup";
+    default: return "unknown";
+    }
+}
 
 int net_init(void) {
     switch (terminal_config_get_connection_type()) {
@@ -180,97 +189,83 @@ int net_preconnect(bool b_change_connection) {
     unsigned char connType = terminal_config_get_connection_type();
     int tryCount = 3;
 
-    LOG_DBG(LOG_MOD_NET, "net_preconnect() 1");
     switch (deviceModel) {
     case DEVICE_MODEL_S910_COLOR:
     case DEVICE_MODEL_S910_MONO:
     case DEVICE_MODEL_D210_COLOR:
         b_change_connection = false;
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 2");
         break;
     default:
         break;
     }
     if (!b_change_connection) {
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 3");
         tryCount = 1;
     }
 
     switch (connType) {
     case CONNECTION_TYPE_HDLC:
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 5");
         mdm_hangup();
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 6");
+        LOG_DBG(LOG_MOD_NET, "Dial-up: starting server call");
         return mdm_dial();
 
     case CONNECTION_TYPE_LAN: {
         long state = 0;
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 7");
-        if (EthGet(0, 0, 0, 0, &state) != 0) {
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 8");
+        int ret = EthGet(0, 0, 0, 0, &state);
+        if (ret != 0) {
+            LOG_WARN(LOG_MOD_NET, "Could not read Ethernet link state: sdk_rc=%d", ret);
             return false;
         }
         if ((state & 0x1) == 0) {
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 10");
+            LOG_WARN(LOG_MOD_NET, "Ethernet link is down");
             return false;
         }
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 9");
+        LOG_DBG(LOG_MOD_NET, "Ethernet link is up");
         return true;
     }
 
     case CONNECTION_TYPE_WIFI:
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 11");
         RouteSetDefault(WIFI_ROUTE_NUM);
         if (wifi_is_established_network() != SUCCESSFULL) {
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 12");
+            LOG_INFO(LOG_MOD_NET, "Wi-Fi link inactive; reconnecting to the saved network");
             if (wifi_initialize_wifi(false, false) == 0) {
-                LOG_DBG(LOG_MOD_NET, "net_preconnect() 13");
+                LOG_DBG(LOG_MOD_NET, "Wi-Fi link restored");
                 return true;
             }
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 14");
             if (cust_change_auto_connection_type(false, tryCount) != 1) {
-                LOG_DBG(LOG_MOD_NET, "net_preconnect() 15");
+                LOG_WARN(LOG_MOD_NET, "Wi-Fi reconnect and configured fallback did not establish a link");
                 return false;
             }
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 16");
             return true;
         }
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 17");
         return true;
 
     case CONNECTION_TYPE_GPRS: {
         int ret;
         if (!g_sim_card) {
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 4");
+            LOG_WARN(LOG_MOD_NET, "GPRS preconnect skipped: SIM unavailable");
             return false;
         }
         ret = RouteSetDefault(GPRS_ROUTE_NUM);
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 18, ret: %d", ret);
+        LOG_DBG(LOG_MOD_NET, "GPRS default route setup: sdk_rc=%d", ret);
         if (terminal_config_get_auto_change_connection_type_status()) {
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 19");
             while ((ret = WlPppCheck()) == 1) {
-                LOG_DBG(LOG_MOD_NET, "net_preconnect() 20");
                 timer_create_delay(100);
             }
             if (ret == 0) {
-                LOG_DBG(LOG_MOD_NET, "net_preconnect() 21");
+                LOG_DBG(LOG_MOD_NET, "GPRS data link is up");
                 return true;
             }
             ret = cust_change_auto_connection_type(false, tryCount);
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 22 ret: %d", ret);
             if (ret == -1) {
-                LOG_DBG(LOG_MOD_NET, "net_preconnect() 23");
+                LOG_WARN(LOG_MOD_NET, "GPRS data link and configured fallback unavailable");
                 return false;
             }
-            LOG_DBG(LOG_MOD_NET, "net_preconnect() 24");
             return true;
         }
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 25");
         return true;
     }
 
     default:
-        LOG_DBG(LOG_MOD_NET, "net_preconnect() 26");
         return true;
     }
 }
@@ -278,9 +273,8 @@ int net_preconnect(bool b_change_connection) {
 int net_connect(void) {
     unsigned char connType = terminal_config_get_connection_type();
 
-    LOG_DBG(LOG_MOD_NET, "net_connect() 1");
     if (connType == CONNECTION_TYPE_GPRS && !g_sim_card) {
-        LOG_DBG(LOG_MOD_NET, "net_connect() 2");
+        LOG_WARN(LOG_MOD_NET, "GPRS connection skipped: SIM unavailable");
         return false;
     }
     if (connType != CONNECTION_TYPE_GPRS &&
@@ -292,13 +286,11 @@ int net_connect(void) {
     switch (connType) {
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
-        LOG_DBG(LOG_MOD_NET, "net_connect() 3");
         return (wl_connect() == 0);
 
     case CONNECTION_TYPE_HDLC: {
         unsigned char uc_ret = 0xFF;
         int tries = 0;
-        LOG_DBG(LOG_MOD_NET, "net_connect() 4");
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
         while (tries++ < 600) {
             uc_ret = ModemCheck();
@@ -308,7 +300,9 @@ int net_connect(void) {
             }
             break;
         }
-        LOG_DBG(LOG_MOD_NET, "net_connect() 8, ucRet: %hhx", uc_ret);
+        if (uc_ret != 0) {
+            LOG_WARN(LOG_MOD_NET, "Dial-up connection failed: modem_rc=0x%02X", (unsigned)uc_ret);
+        }
         return (uc_ret == 0);
     }
 
@@ -330,7 +324,6 @@ int net_connect(void) {
         break;
     }
 
-    LOG_DBG(LOG_MOD_NET, "net_connect() 23");
     return true;
 }
 
@@ -346,7 +339,7 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf) {
         LOG_ERR(LOG_MOD_NET, "TCP invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
         return -1;
     }
-    LOG_INFO(LOG_MOD_NET, "TCP connecting to %s:%u (bindLan=%d)", ip, (unsigned int)port, bindLanIf ? 1 : 0);
+    LOG_INFO(LOG_MOD_NET, "Connecting: transport=tcp endpoint=%s:%u bind_ethernet=%d", ip, (unsigned int)port, bindLanIf ? 1 : 0);
     memset(&saddr, 0, sizeof(saddr));
     if ((ret = SockAddrSet(&saddr, (char *)ip, (unsigned short)port)) != 0) {
         LOG_ERR(LOG_MOD_NET, "SockAddrSet failed: ret=%d", ret);
@@ -369,7 +362,7 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf) {
         int r_dev = NetDevGet(WIFI_ROUTE_NUM, w_ip, wMask, wGw, wDns);
         int r_ping_gw = (wGw[0] != '\0') ? NetPing(wGw, 1000, 32) : -99;
         int r_ping_srv = NetPing((char *)ip, 1000, 32);
-        LOG_INFO(LOG_MOD_WIFI, "WiFi net: route=%d dev=%d ip=%s gw=%s pingGw=%d pingSrv=%d",
+        LOG_DBG(LOG_MOD_WIFI, "Wi-Fi diagnostics: route_rc=%d interface_rc=%d ip=%s gateway=%s ping_gateway_rc=%d ping_server_rc=%d",
                  r_route, r_dev, w_ip, wGw, r_ping_gw, r_ping_srv);
     }
 
@@ -379,12 +372,13 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf) {
             LOG_INFO(LOG_MOD_NET, "TCP already connected (ret=%d, sock=%d)", ret, _netSock);
             return 0;
         }
-        LOG_ERR(LOG_MOD_NET, "NetConnect(%s:%u) failed: ret=%d", ip, (unsigned int)port, ret);
+        LOG_ERR(LOG_MOD_NET, "TCP connect failed: endpoint=%s:%u reason=%s sdk_rc=%d",
+                ip, (unsigned int)port, ret == -13 ? "timeout" : "sdk_error", ret);
         NetCloseSocket(_netSock);
         _netSock = -1;
         return ret;
     }
-    LOG_INFO(LOG_MOD_NET, "TCP connected OK (sock=%d)", _netSock);
+    LOG_INFO(LOG_MOD_NET, "TCP connected: socket=%d", _netSock);
     return 0;
 }
 
@@ -398,21 +392,18 @@ int net_connect_ssl(const char *ip, unsigned short port, bool initSsl) {
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
         ssl_init();
     }
-    LOG_INFO(LOG_MOD_SSL, "SSL connecting to %s:%u", ip, (unsigned int)port);
+    LOG_INFO(LOG_MOD_SSL, "Connecting: transport=tls endpoint=%s:%u", ip, (unsigned int)port);
     sret = ssl_connect((char *)ip, (short)port);
     if (sret < 0) {
-        LOG_ERR(LOG_MOD_SSL, "ssl_Connect(%s:%u) failed: ret=%d", ip, (unsigned int)port, sret);
+        LOG_ERR(LOG_MOD_SSL, "TLS connect failed: endpoint=%s:%u sdk_rc=%d", ip, (unsigned int)port, sret);
         return -1;
     }
-    LOG_INFO(LOG_MOD_SSL, "SSL connected OK (handle=%d)", handleOfSslSocket);
+    LOG_INFO(LOG_MOD_SSL, "TLS connected: handle=%d", handleOfSslSocket);
     return 0;
 }
 
 int net_connect_endpoint(const char *ip, unsigned short port, net_transport_proto proto,
                         bool bindLanIf, bool initSsl) {
-    LOG_INFO(LOG_MOD_NET, "Endpoint %s:%u proto=%s",
-             ip ? ip : "", (unsigned int)port,
-             (proto == NET_PROTO_SSL) ? "SSL" : "TCP");
     return (proto == NET_PROTO_SSL)
         ? net_connect_ssl(ip, port, initSsl)
         : net_connect_tcp(ip, port, bindLanIf);
@@ -481,7 +472,7 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     while (got < 2) {
         r = NetRecv(sock, (char *)(buf + got), 2 - got, 0);
         if (r <= 0) {
-            LOG_ERR(LOG_MOD_NET, "TCP recv len header failed: r=%d got=%d", r, got);
+            LOG_ERR(LOG_MOD_NET, "TCP frame header read failed: sdk_rc=%d bytes_read=%d", r, got);
             return (r < 0) ? r : -1;
         }
         got += r;
@@ -494,12 +485,12 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     while (got < (expected + 2)) {
         r = NetRecv(sock, (char *)(buf + got), (expected + 2) - got, 0);
         if (r <= 0) {
-            LOG_ERR(LOG_MOD_NET, "TCP recv body failed: r=%d got=%d/%d", r, got, expected + 2);
+            LOG_ERR(LOG_MOD_NET, "TCP frame read failed: sdk_rc=%d bytes_read=%d expected_bytes=%d", r, got, expected + 2);
             return (r < 0) ? r : -1;
         }
         got += r;
     }
-    LOG_INFO(LOG_MOD_NET, "TCP recv framed OK: %d bytes (payload=%d)", got, expected);
+    LOG_INFO(LOG_MOD_NET, "TCP frame received: wire_bytes=%d payload_bytes=%d", got, expected);
     return got;
 }
 
@@ -686,37 +677,31 @@ void net_disconnect(void) {
         ? CONNECTION_TYPE_HDLC
         : terminal_config_get_connection_type();
 
-    LOG_DBG(LOG_MOD_NET, "net_disconnect() 1");
+    if (_netSock >= 0 || connType == CONNECTION_TYPE_HDLC) {
+        LOG_DBG(LOG_MOD_NET, "Closing connection: network=%s", net_connection_type_name(connType));
+    }
     switch (connType) {
     case CONNECTION_TYPE_HDLC:
-        LOG_DBG(LOG_MOD_NET, "net_disconnect() 2");
         OnHook();
         break;
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
-        LOG_DBG(LOG_MOD_NET, "net_disconnect() 3");
         wl_disconnect();
         break;
     case CONNECTION_TYPE_LAN:
-        LOG_DBG(LOG_MOD_NET, "net_disconnect() 4");
         wl_disconnect();
         break;
     default:
         break;
     }
-    LOG_DBG(LOG_MOD_NET, "net_disconnect() 5");
 }
 
 void net_post_disconnect(void) {
-    LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 1");
     if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC || _net_temp_dial) {
-        LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 2");
         (void)ModemReset();
-        LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 4");
         mdm_hangup();
         _net_temp_dial = 0;
     }
-    LOG_DBG(LOG_MOD_NET, "net_postDisconnect() 5");
 }
 
 void net_post_disconnect_new(void) {
@@ -743,7 +728,9 @@ void net_cleanup(void) {
 int net_lan_check(void) {
     if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
         long state = 0;
-        if (EthGet(0, 0, 0, 0, &state) != 0) {
+        int ret = EthGet(0, 0, 0, 0, &state);
+        if (ret != 0) {
+            LOG_WARN(LOG_MOD_NET, "Could not read Ethernet link state: sdk_rc=%d", ret);
             return false;
         }
         return ((state & 0x1) != 0);

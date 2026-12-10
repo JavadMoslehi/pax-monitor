@@ -67,6 +67,7 @@ int  mdm_send(unsigned char *p_data, int len);
 int  mdm_recv(unsigned char *buffer, unsigned short *p_buff_len);
 void mdm_hangup(void);
 
+const char *net_connection_type_name(unsigned char type);
 int  net_init(void);
 int  net_refresh(void);
 int  net_preconnect(bool b_change_connection);

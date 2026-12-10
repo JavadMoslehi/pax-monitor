@@ -40,15 +40,10 @@ const size_t ECD_SWITCH_FIELD_DEFS_COUNT = HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS);
 
 /* The current ECD request and response have equal definitions and encodings.
  * Either direction can use its own table when the switch specification differs. */
-//const iso8583_profile_t ecd_iso8583_request_profile = { ECD_SWITCH_FIELD_DEFS, HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS), ISO_MTI_BCD, ISO_FMT_BINARY };
-//
-//const iso8583_profile_t ecd_iso8583_response_profile = { ECD_SWITCH_FIELD_DEFS, HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS), ISO_MTI_BCD, ISO_FMT_BINARY };
+const iso8583_profile_t ecd_iso8583_request_profile = {
+    ECD_SWITCH_FIELD_DEFS, HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS), ISO_MTI_BCD, ISO_FMT_BINARY
+};
 
-
-
-
-
-
-const iso8583_profile_t ecd_iso8583_request_profile = ISO8583_PROFILE_INIT(ECD_SWITCH_FIELD_DEFS, HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS), ISO_MTI_BCD, ISO_FMT_BINARY);
-const iso8583_profile_t ecd_iso8583_response_profile = ISO8583_PROFILE_INIT(ECD_SWITCH_FIELD_DEFS, HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS), ISO_MTI_BCD, ISO_FMT_BINARY);
-
+const iso8583_profile_t ecd_iso8583_response_profile = {
+    ECD_SWITCH_FIELD_DEFS, HPS_ARR_LEN(ECD_SWITCH_FIELD_DEFS), ISO_MTI_BCD, ISO_FMT_BINARY
+};

@@ -49,32 +49,32 @@ int wl_init(const char* sSIMPIN) {
 	WlPppLogout();
 	WlSelSim(0);
 
-	LOG_INFO(LOG_MOD_GPRS, "WlInit start (apn='%s')", terminalConfig.netSetting.gprs.apn);
+	LOG_DBG(LOG_MOD_GPRS, "Initializing cellular modem");
 	ret = WlInit((unsigned char*)sSIMPIN);
-	LOG_INFO(LOG_MOD_GPRS, "WlInit ret=%d", ret);
 	if (ret != 0) {
 		display_gif_stop(0);
 		if (ret == -212) { /* already initialized */
 			ret = 0;
 		}
 		else if (ret == -209) {
-			LOG_ERR(LOG_MOD_GPRS, "No SIM card detected (ret=-209) -> g_simCard=false");
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("سیمکارت دوم", "Error No SIM Card"), TR("سیمکارت وجود ندارد", "Error No SIM Card"), TR("سیمکارت را وارد کنید یا", "Error No SIM Card"));
+			LOG_ERR(LOG_MOD_GPRS, "Cellular modem reports no SIM: sdk_rc=-209");
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("سیم کارت شناسایی نشد", "No SIM card detected"),
+			               TR("سیم کارت را بررسی کنید", "Check the SIM card"));
 			g_sim_card = false;
 			return -1;
 		}
 		else {
-			LOG_ERR(LOG_MOD_GPRS, "WlInit failed: ret=%d", ret);
+			LOG_ERR(LOG_MOD_GPRS, "Cellular modem initialization failed: sdk_rc=%d", ret);
 			return -1;
 		}
 	}
 	ret = WlPppLogin((unsigned char*)terminalConfig.netSetting.gprs.apn, 0, 0, 0x01, -1, 10000);
-	LOG_INFO(LOG_MOD_GPRS, "WlPppLogin(apn='%s') ret=%d", terminalConfig.netSetting.gprs.apn, ret);
+	LOG_DBG(LOG_MOD_GPRS, "Cellular data login returned: sdk_rc=%d", ret);
 	if (ret != 0) {
 		if (ret == -13) { /* timeout: continue async */
 			return 0;
 		}
-		LOG_ERR(LOG_MOD_GPRS, "WlPppLogin failed: ret=%d", ret);
+		LOG_ERR(LOG_MOD_GPRS, "Cellular data login failed: sdk_rc=%d", ret);
 		return -1;
 	}
 	return 0;
@@ -130,8 +130,9 @@ void wl_disconnect(void) {
 }
 
 int wl_connect(void) {
-	int gif_no = 0;
-	gif_no = show_message_box(TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"), MB_WAITING, BOTTOM, NULL);
+	int gif_no;
+	const char *error_message = TR("اتصال به سرور برقرار نشد", "Could not connect to server");
+	gif_no = show_message_box(TR("اتصال به سرور", "Connecting to server"), TR("لطفا صبر کنید", "Please wait"), MB_WAITING, BOTTOM, NULL);
 
 	wl_disconnect();
 
@@ -153,21 +154,18 @@ int wl_connect(void) {
 				}
 			}
 		}
-		LOG_INFO(LOG_MOD_WIFI, "wl_Connect WiFi: route=%d dev=%d ip=%s gw=%s",
-		         r_route, r_dev, w_ip, wGw);
 		if (r_dev != 0 || w_ip[0] == '\0' || strcmp(w_ip, "0.0.0.0") == 0) {
-			LOG_ERR(LOG_MOD_WIFI, "wl_Connect aborted: WiFi has no valid IP");
-			display_gif_stop(gif_no);
+			LOG_ERR(LOG_MOD_WIFI, "Wi-Fi transport unavailable: no IPv4 address; route_rc=%d interface_rc=%d", r_route, r_dev);
+			error_message = TR("وای فای آدرس آی پی ندارد", "Wi-Fi has no IP address");
 			goto error;
+		}
+		if (r_route != 0) {
+			LOG_WARN(LOG_MOD_WIFI, "Wi-Fi default route setup returned sdk_rc=%d", r_route);
 		}
 		break;
 	}
 	case CONNECTION_TYPE_GPRS:
 		RouteSetDefault(GPRS_ROUTE_NUM);
-		LOG_MARK(LOG_MOD_GPRS);
-		break;
-	default:
-		LOG_MARK(LOG_MOD_GPRS);
 		break;
 	}
 	//==================================================================================================
@@ -176,39 +174,18 @@ int wl_connect(void) {
 		unsigned short dst_port = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transaction_port) : terminalConfig.netSetting.gprs.host_port;
 		net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
 		if (net_connect_endpoint(dst_ip, dst_port, proto, false, false) != 0) {
-			display_gif_stop(gif_no);
 			goto error;
 		}
 	}
-	LOG_MARK(LOG_MOD_GPRS);
 	display_gif_stop(gif_no);
 	return 0;
 
 error:
-	{
-		LOG_MARK(LOG_MOD_GPRS);
-		if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI || terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-			show_message_box(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_ERROR, TOP, NULL);
-			{
-				char ch;
-				Timer ts;
-				LOG_MARK(LOG_MOD_GPRS);
-				timer_set_timer_number(&ts, 0);
-				timer_set_time_out(&ts, 10 SECONDS);
-				timer_start(&ts);
-				while (!(ch = keyboard_get_key())) {
-					if (timer_is_timed_out(&ts))
-						break;
-					timer_create_delay(100);
-					continue;
-				}
-				timer_start(&ts);
-			}
-		}
-		LOG_MARK(LOG_MOD_GPRS);
-		display_gif_stop(gif_no);
-		return -1;
+	display_gif_stop(gif_no);
+	if (!_netConnect2Management) {
+		show_message_box(error_message, NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
 	}
+	return -1;
 }
 
 int wl_send_transaction(Transaction* transaction, int flag_show_title) {
@@ -241,12 +218,15 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
 		if ((ret = ssl_send((char*)sending_buffer, (int)(tx_len + 2u))) < 0) {
+			LOG_ERR(LOG_MOD_SSL, "TLS request write failed: sdk_rc=%d", ret);
 			transaction->communication_error = COMM_ERR_SENDINGFAILED;
 			switch (transaction->c_iso_msg_type) {
 }
 
 			return false;
 		}
+		LOG_DBG(LOG_MOD_NET, "Request write returned: transport=%s requested_bytes=%u sdk_rc=%d",
+		        use_ssl ? "tls" : "tcp", (unsigned)(tx_len + 2u), ret);
 		transaction->communication_error = COMM_ERR_RECEIVEERROR;
 		switch (transaction->c_iso_msg_type) {
 }
@@ -259,6 +239,7 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 
 		//if (0 > (ret = ssl_Recv((char*)bBuffRes, 512))) {
 		if ((ret = ssl_recv((char*)recieving_buffer, 1024)) < 0) {
+			LOG_ERR(LOG_MOD_SSL, "TLS response read failed: sdk_rc=%d", ret);
 
 			/*DEBUG("rec.....fail");
 			DEBUGDWORD(ret);*/
@@ -271,7 +252,8 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 		if (flag_show_title) {
 			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
 		}
-		if (NetSend(_netSock, (char*)sending_buffer, (int)(tx_len + 2u), 0) < 0) {
+		if ((ret = NetSend(_netSock, (char*)sending_buffer, (int)(tx_len + 2u), 0)) < 0) {
+			LOG_ERR(LOG_MOD_NET, "TCP request write failed: sdk_rc=%d", ret);
 
 			transaction->communication_error = COMM_ERR_SENDINGFAILED;
 			
@@ -280,6 +262,8 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 
 			return false;
 		}
+		LOG_DBG(LOG_MOD_NET, "Request write returned: transport=%s requested_bytes=%u sdk_rc=%d",
+		        use_ssl ? "tls" : "tcp", (unsigned)(tx_len + 2u), ret);
 		transaction->communication_error = COMM_ERR_RECEIVEERROR;
 		switch (transaction->c_iso_msg_type) {
 }

@@ -60,7 +60,7 @@ void display_string_on_lcd(char* input_string, int x_coordinate, int y_coordinat
 void display_to_user_this_version_is_debug() {
 #ifndef RELEASE
 	LOG_INIT();
-	LOG_DBG(LOG_MOD_APP, "Com USB has been opened,");
+	LOG_INFO(LOG_MOD_APP, "Application boot: USB debug logging enabled");
 	screen_clear();
 	//-----------------------------------------------------------------------------------------------------------------------------
 	screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_YELLOW_GREEN));
@@ -256,8 +256,10 @@ void event_management_manage_all_events() {
 	//	TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"),NULL, MB_LOADING, BOTTOM, NULL);
 	//===========================================================================================================================================
-	if (!net_init()) {
-		// BUGGY: Handle Error
+	if (terminal_has_business_id()) {
+		net_init();
+	} else {
+		g_sim_card = false;
 	}
 	display_gif_stop(gif_no);
 	//===========================================================================================================================================
@@ -308,6 +310,9 @@ void event_management_manage_all_events() {
 	//	break;
 	//}
 	//===========================================================================================================================================
+	if (!terminal_has_business_id()) {
+		event_management_detect_time_connect_to_configuration_server(NULL, NULL);
+	}
 	while (true) {//34 20 43
 		//=======================================================================================================================================
 		event_management_detect_has_timers_been_timedout(NULL, NULL);
@@ -880,10 +885,13 @@ static menu_result first_boot_pick_gprs(void)  { s_first_boot_selected_conn = CO
 static menu_result first_boot_pick_lan(void)   { s_first_boot_selected_conn = CONNECTION_TYPE_LAN;  return MENU_EXIT_ALL; }
 static menu_result first_boot_pick_modem(void) { s_first_boot_selected_conn = CONNECTION_TYPE_HDLC; return MENU_EXIT_ALL; }
 
-static void event_management_run_first_boot_connection_wizard(void) {
+static bool event_management_run_first_boot_connection_wizard(void) {
 	unsigned char term_info[32] = { 0 };
 	bool has_modem, hasLan, hasGprs, hasWifi;
 	Menu *connMenu;
+	net_setting previous_settings;
+	bool previous_sim = g_sim_card;
+	bool ready = false;
 
 	pal_system_get_term_info(term_info);
 	has_modem = (term_info[2]  != 0);
@@ -891,74 +899,103 @@ static void event_management_run_first_boot_connection_wizard(void) {
 	hasGprs  = (term_info[9]  != 0);
 	hasWifi  = (term_info[11] != 0);
 
-	LOG_INFO(LOG_MOD_APP, "First-boot wizard: hw capabilities wifi=%d gprs=%d lan=%d modem=%d",
+	LOG_INFO(LOG_MOD_APP, "Network capabilities: wifi=%d gprs=%d ethernet=%d dialup=%d",
 	         (int)hasWifi, (int)hasGprs, (int)hasLan, (int)has_modem);
 
+	if (!hasWifi && !hasGprs && !hasLan && !has_modem) {
+		LOG_WARN(LOG_MOD_APP, "Network setup unavailable: no supported interface found");
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("امکان اتصال شبکه یافت نشد", "No network interface found"));
+		return false;
+	}
+
 	s_first_boot_selected_conn = 0;
-	connMenu = menu_create_i18n(I18N_FA_EN("\xD8\xAA\xD9\x86\xD8\xB8\xDB\x8C\xD9\x85 \xD9\x86\xD9\x88\xD8\xB9 \xD8\xA7\xD8\xB1\xD8\xAA\xD8\xA8\xD8\xA7\xD8\xB7", "Connection Setup"), NULL, NULL);
+	connMenu = menu_create_i18n(I18N_FA_EN("نوع اتصال را انتخاب کنید", "Select network type"), NULL, NULL);
 	if (!connMenu) {
-		return;
+		LOG_ERR(LOG_MOD_APP, "Could not create the network selection menu");
+		return false;
 	}
 
-	if (hasWifi)  menu_add_sub_i18n(connMenu, I18N_FA_EN("\xD9\x88\xD8\xA7\xDB\x8C\xE2\x80\x8C\xD9\x81\xD8\xA7\xDB\x8C (WiFi)", "WiFi"),   first_boot_pick_wifi,  NULL);
-	if (hasGprs)  menu_add_sub_i18n(connMenu, I18N_FA_EN("\xD8\xB3\xDB\x8C\xD9\x85\xE2\x80\x8C\xDA\xA9\xD8\xA7\xD8\xB1\xD8\xAA (GPRS)", "GPRS"), first_boot_pick_gprs,  NULL);
-	if (hasLan)   menu_add_sub_i18n(connMenu, I18N_FA_EN("\xD8\xB4\xD8\xA8\xDA\xA9\xD9\x87 (LAN)", "LAN"),     first_boot_pick_lan,   NULL);
-	if (has_modem) menu_add_sub_i18n(connMenu, I18N_FA_EN("\xD9\x85\xD9\x88\xD8\xAF\xD9\x85 (Dialup)", "Modem"), first_boot_pick_modem, NULL);
+	if (hasWifi) menu_add_sub_i18n(connMenu, I18N_FA_EN("وای فای", "Wi-Fi"), first_boot_pick_wifi, NULL);
+	if (hasGprs) menu_add_sub_i18n(connMenu, I18N_FA_EN("سیم کارت", "Mobile data (GPRS)"), first_boot_pick_gprs, NULL);
+	if (hasLan) menu_add_sub_i18n(connMenu, I18N_FA_EN("شبکه کابلی", "Ethernet (LAN)"), first_boot_pick_lan, NULL);
+	if (has_modem) menu_add_sub_i18n(connMenu, I18N_FA_EN("خط تلفن", "Dial-up"), first_boot_pick_modem, NULL);
 
-	if (connMenu->submenu.length == 1) {
-		/* Only one hardware connection exists -> auto-select without asking */
-		if (hasWifi)       s_first_boot_selected_conn = CONNECTION_TYPE_WIFI;
-		else if (hasGprs)  s_first_boot_selected_conn = CONNECTION_TYPE_GPRS;
-		else if (hasLan)   s_first_boot_selected_conn = CONNECTION_TYPE_LAN;
-		else if (has_modem) s_first_boot_selected_conn = CONNECTION_TYPE_HDLC;
-	} else if (connMenu->submenu.length > 1) {
-		ui_show_menu(connMenu);
-	}
+	ui_show_menu(connMenu);
 	menu_destroy_menu(connMenu);
-
 	if (s_first_boot_selected_conn == 0) {
-		LOG_WARN(LOG_MOD_APP, "First-boot connection wizard canceled by user");
-		return;
+		LOG_INFO(LOG_MOD_APP, "Network setup ended without a network selection");
+		return false;
 	}
 
+	LOG_INFO(LOG_MOD_APP, "Network selected: %s", net_connection_type_name(s_first_boot_selected_conn));
+	previous_settings = terminalConfig.netSetting;
 	terminal_config_set_connection_type(s_first_boot_selected_conn);
-	terminal_config_save_file();
-	m_force_disconnect = true;
-
-	/* 1) Media-specific setup */
 	switch (s_first_boot_selected_conn) {
 	case CONNECTION_TYPE_WIFI:
-		merchant_wifi_search();
+		ready = ui_get_merchant_host_ip() &&
+		        ui_get_merchant_host_port() &&
+		        ui_change_connection_ssl() &&
+		        merchant_wifi_search();
 		break;
 	case CONNECTION_TYPE_GPRS:
-		ui_change_connection_apn();
+		if (ui_change_connection_apn() &&
+		    ui_get_merchant_host_ip() &&
+		    ui_get_merchant_host_port() &&
+		    ui_change_connection_ssl()) {
+			ready = net_init() == 0;
+			if (!ready && g_sim_card) {
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1,
+				               TR("اتصال سیم کارت برقرار نشد", "Mobile data setup failed"));
+			}
+		}
 		break;
 	case CONNECTION_TYPE_LAN:
-		ui_net_setting_lan_change_dhcp();
+		ready = ui_net_setting_lan_change_dhcp();
+		if (ready && strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0) {
+			ready = ui_net_setting_lan_change_local_ip() &&
+			        ui_net_setting_lan_change_subnet_mask_ip() &&
+			        ui_net_setting_lan_change_gateway_ip();
+		}
+		if (ready && ui_net_setting_lan_change_host_ip() &&
+		    ui_net_setting_lan_change_port_number() && ui_change_connection_ssl()) {
+			ready = net_init() != 0;
+			if (!ready) {
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1,
+				               TR("اتصال شبکه کابلی برقرار نشد", "Ethernet setup failed"));
+			}
+		} else {
+			ready = false;
+		}
 		break;
-	default:
+	case CONNECTION_TYPE_HDLC:
+		ready = ui_net_setting_hdlc_change_tel_number(1) &&
+		        terminalConfig.netSetting.hdlc.telephone_number1[0] != '\0';
+		if (ready) {
+			terminal_config_set_ssl_status(false);
+		}
 		break;
 	}
 
-	/* 2) Server IP & Port */
-	if (s_first_boot_selected_conn == CONNECTION_TYPE_LAN) {
-		ui_net_setting_lan_change_host_ip();
-		ui_net_setting_lan_change_port_number();
-	} else if (s_first_boot_selected_conn == CONNECTION_TYPE_WIFI ||
-	           s_first_boot_selected_conn == CONNECTION_TYPE_GPRS) {
-		ui_get_merchant_host_ip();
-		ui_get_merchant_host_port();
+	if (!ready) {
+		LOG_WARN(LOG_MOD_APP, "Network setup incomplete: network=%s", net_connection_type_name(s_first_boot_selected_conn));
+		if (s_first_boot_selected_conn == CONNECTION_TYPE_LAN) {
+			DhcpStop();
+		}
+		terminalConfig.netSetting = previous_settings;
+		g_sim_card = previous_sim;
+		return false;
 	}
-
-	/* 3) SSL enable / disable */
-	ui_change_connection_ssl();
-
-	terminal_config_save_file();
-	LOG_INFO(LOG_MOD_APP, "First-boot wizard completed: connType=%d ssl=%d host=%s:%u",
-	         (int)terminal_config_get_connection_type(),
-	         (int)terminal_config_get_ssl_status(),
-	         terminalConfig.netSetting.gprs.host_ip,
-	         (unsigned int)terminalConfig.netSetting.gprs.host_port);
+	if (s_first_boot_selected_conn != CONNECTION_TYPE_WIFI && !terminal_config_save_file()) {
+		LOG_ERR(LOG_MOD_APP, "Could not save network settings");
+		terminalConfig.netSetting = previous_settings;
+		g_sim_card = previous_sim;
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("ذخیره تنظیمات انجام نشد", "Could not save settings"));
+		return false;
+	}
+	m_force_disconnect = true;
+	LOG_INFO(LOG_MOD_APP, "Network setup complete: network=%s",
+	         net_connection_type_name(s_first_boot_selected_conn));
+	return true;
 }
 
 int event_management_detect_time_connect_to_configuration_server(char* output_string, char* input_string) {
@@ -973,33 +1010,33 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 		static bool s_auto_config_tried = false;
 		if (!s_auto_config_tried) {
 			s_auto_config_tried = true;
-			LOG_INFO(LOG_MOD_APP, "No TID/MID yet -> running first-boot connection wizard + 0800 config");
-			event_management_run_first_boot_connection_wizard();
-			menu_terminal_config_change_business_id();
+			LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; starting network setup");
+			if (!event_management_run_first_boot_connection_wizard()) {
+				break;
+			}
+			if (!terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, false)) {
+				break;
+			}
 			terminal_config_configuration_server_set_next_date_time_to_schedule();
 			terminal_config_configuration_server_set_need_to_connect_today(false);
 			terminal_config_save_file();
-			if (!terminal_has_business_id()) {
-				LOG_WARN(LOG_MOD_APP, "Initial config failed; loop paused so you can configure WiFi/GPRS/LAN from menu");
-			}
+
 		}
 		break;
 	}
 	case true:
-		LOG_DBG(LOG_MOD_EVENT, "-------------------------------------------------------------");
 		//--------------------------------------------------------------------------------------------------------------------
 		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
 		if (string_has_content(input_string)) {
 			first_time_status = (strcmp(input_string, "{firstTimeStatus: true}") == 0);
 		}
-		LOG_DBG(LOG_MOD_EVENT, "firstTimeStatus: %s", string_boolalpha(first_time_status));
 		//--------------------------------------------------------------------------------------------------------------------
 		DateTime currentDateTime = { 0 };
 		terminal_get_date_time(&currentDateTime);
 		//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 		if ((result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
 			int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-			LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
+			LOG_DBG(LOG_MOD_EVENT, "Scheduled terminal configuration result=%d", ret);
 			terminal_config_save_file();
 			terminal_save_management();
 			//--------------------------------------------------------------------------------------------------------------------
@@ -1009,7 +1046,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			if (terminal_config_get_sub_length_business_id() > 0) {
 				management_center m = m_managementCenter;//V2.3.61
 				ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-				LOG_DBG(LOG_MOD_EVENT, "ret: %d", ret);
+				LOG_DBG(LOG_MOD_EVENT, "Scheduled secondary configuration result=%d", ret);
 				m_managementCenter = m;//V2.3.61
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminal_config_save_file();//V2.3.61
@@ -1033,7 +1070,6 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			ret ? pal_system_reboot() : NULL;
 			//=====================================================================================================================
 		}
-		LOG_DBG(LOG_MOD_EVENT, "-------------------------------------------------------------");
 		break;
 	}
 
@@ -1049,7 +1085,6 @@ int event_management_detect_time_to_download_application(char* output_string, ch
 		terminal_save_management();
 		terminal_config_save_file();
 	}
-	LOG_DBG(LOG_MOD_EVENT, "resultOfConnectingToTms: %s", string_boolalpha(result_of_connecting_to_tms));
 	return 0;
 
 	
