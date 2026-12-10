@@ -39,32 +39,25 @@ bool iso8583_bitmap_test(const iso8583_bitmap_t *bm, uint16_t field) {
 
 bool iso8583_bitmap_pack(const iso8583_bitmap_t *bitmap, iso8583_format_t encoding,
                          uint8_t *out_buf, size_t out_cap, size_t *written) {
-    size_t pos = 0u;
     const size_t bm_bytes = (size_t)bitmap->count * 8u;
+    const size_t wire_size = encoding == ISO_FMT_BINARY ? bm_bytes : bm_bytes * 2u;
     uint8_t bitmap_bytes[24];
-    if (bm_bytes != 8u && bm_bytes != 16u && bm_bytes != 24u) return false;
+    if ((bm_bytes != 8u && bm_bytes != 16u && bm_bytes != 24u) || wire_size > out_cap)
+        return false;
     hps_memcpy(bitmap_bytes, bitmap->primary, sizeof(bitmap->primary));
     if (bm_bytes >= 16u)
         hps_memcpy(bitmap_bytes + 8u, bitmap->secondary, sizeof(bitmap->secondary));
     if (bm_bytes == 24u)
         hps_memcpy(bitmap_bytes + 16u, bitmap->tertiary, sizeof(bitmap->tertiary));
-    switch (encoding) {
-    case ISO_FMT_BINARY:
-        if (pos + bm_bytes > out_cap) return false;
-        hps_memcpy(&out_buf[pos], bitmap_bytes, bm_bytes);
-        pos += bm_bytes;
-        break;
-    default: {
-        char hex_tmp[49];
-        const size_t hlen = bm_bytes * 2u;
-        if (pos + hlen > out_cap ||
-            hps_hex_encode(bitmap_bytes, bm_bytes, hex_tmp, sizeof(hex_tmp)) != HPS_OK) return false;
-        hps_memcpy(&out_buf[pos], hex_tmp, hlen);
-        pos += hlen;
-        break;
+    if (encoding == ISO_FMT_BINARY) {
+        hps_memcpy(out_buf, bitmap_bytes, bm_bytes);
+    } else {
+        char hex[49];
+        if (hps_hex_encode(bitmap_bytes, bm_bytes, hex, sizeof(hex)) != HPS_OK)
+            return false;
+        hps_memcpy(out_buf, hex, wire_size);
     }
-    }
-    *written = pos;
+    *written = wire_size;
     return true;
 }
 

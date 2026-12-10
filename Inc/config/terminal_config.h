@@ -205,6 +205,34 @@ typedef struct {
 
 //=========================================================================================================================
 
+typedef enum {
+    TERMINAL_PURCHASE_STANDARD = 0,
+    TERMINAL_PURCHASE_WITH_TIP = 1,
+    TERMINAL_PURCHASE_UP50 = 2,
+    TERMINAL_PURCHASE_FIXED_AMOUNT = 3
+} terminal_purchase_mode_t;
+
+typedef struct {
+    struct {
+        uint8_t compact_mode;
+        uint8_t language;
+    } display;
+    struct {
+        uint8_t customer_mode;
+        uint8_t merchant_mode;
+        uint8_t bill_mode;
+    } receipts;
+    struct {
+        uint8_t pin_entry_mode;
+        uint8_t magstripe_enabled;
+        uint8_t pin_entry_on_both_devices;
+    } pinpad;
+    struct {
+        uint8_t purchase_mode; /* terminal_purchase_mode_t */
+        uint8_t purchase_id_is_national_id;
+    } sales;
+} terminal_options_t;
+
 typedef struct {
 	//---------------------------------------------------------------------------------------------------------------------
 	unsigned char multi_merchant_status;
@@ -280,45 +308,7 @@ typedef struct {
 	//--------------------------------------------------------------------------------------------------------
 
 	//--------------------------------------------------------------------------------------------------------
-	char reserved[25];
-	/*
-	terminalConfig.reserved[0] = RFU and has not usage
-	terminalConfig.reserved[1] = RFU and has not usage
-	terminalConfig.reserved[2] = RFU and has not usage
-	terminalConfig.reserved[3] = RFU and has not usage
-	terminalConfig.reserved[4] = RFU and has not usage
-	terminalConfig.reserved[5] = RFU and has not usage
-	terminalConfig.reserved[6] = RFU and has not usage
-
-	terminalConfig.reserved[7] = About charity
-	terminalConfig.reserved[8] = About charity
-
-	terminalConfig.reserved[9] = About Parmis
-	terminalConfig.reserved[10] = About Iso
-
-	terminalConfig.reserved[11] = About lcd
-
-	terminalConfig.reserved[12] = terminalConfig.settingsOfPaperReciept.bill
-
-	terminalConfig.reserved[13] = RFU and has not usage
-	terminalConfig.reserved[14] = RFU and has not usage
-
-	terminalConfig.reserved[15] = terminalConfig.settings.pinpad
-
-	terminalConfig.reserved[16] = terminalConfig.settingsOfPaperReciept.merchant
-
-	terminalConfig.reserved[17] = terminalConfig.saleFeature
-
-	terminalConfig.reserved[18] = terminalConfig.settingsOfPaperReciept.customer
-
-	terminalConfig.reserved[19] = terminalConfig.settings.pinpad.cardSwipe
-	terminalConfig.reserved[20] = terminalConfig.settings.pinpad.getPin1ActiveSimultaneouslyOnPinPadAndPos
-
-	terminalConfig.reserved[21] = app_Lang_t (0=LANG_FA, 1=LANG_EN, ...)
-	terminalConfig.reserved[22] = RFU and has not usage
-	terminalConfig.reserved[23] = RFU and has not usage
-	terminalConfig.reserved[24] = RFU and has not usage
-	*/
+	terminal_options_t options;
 
 	//-----------------------------------------------------------------------------------------------------------------------------
 
@@ -372,7 +362,7 @@ typedef struct {
 
 } terminal_config;
 
-terminal_config terminalConfig;
+extern terminal_config terminalConfig;
 
 
 char* terminal_config_get_main_all_transactions_file_name();

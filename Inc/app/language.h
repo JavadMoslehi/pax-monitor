@@ -49,14 +49,10 @@ const char *lang_native_name(app_lang_t lang);
 const char *lang_resolve(const i18n_text_t *item);
 const char *lang_pick(const char *fa_utf8, const char *en_utf8);
 
+/* TR selects UTF-8 for application text. Display and printer drivers handle encoding. */
 #ifndef TR
 #  define TR(fa_str_, en_str_) lang_pick((fa_str_), (en_str_))
 #endif
-
-#ifndef TR_CP1256
-#  define TR_CP1256(fa_str_, en_str_) fontManagement_utf8ToPaxPSRing(TR((fa_str_), (en_str_)))
-#endif
-
 
 
 typedef struct i18n_s {

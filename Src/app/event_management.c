@@ -20,7 +20,6 @@ unsigned long m_h_main_handle = 0;
 #include "hal/card/hal_picc_reader.h"
 #include "config/shift.h"
 #include "pal/sdk/FileManagement.h"
-#include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
@@ -51,305 +50,84 @@ unsigned long m_h_main_handle = 0;
 //=================================================================================================================================
 
 //=================================================================================================================================
-int i_ImageIndex = 0;
 //===============================================================================================================================
-void display_string_on_lcd(char* input_string, int x_coordinate, int y_coordinate) {
-	ScrGotoxy(x_coordinate, y_coordinate);
-	Lcdprintf(input_string);
-}
-void display_to_user_this_version_is_debug() {
+bool b_is_menu_second;
+
+static bool event_management_initialize(void) {
 #ifndef RELEASE
 	LOG_INIT();
 	LOG_INFO(LOG_MOD_APP, "Application boot: USB debug logging enabled");
-	screen_clear();
-	//-----------------------------------------------------------------------------------------------------------------------------
-	screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_YELLOW_GREEN));
-	//-----------------------------------------------------------------------------------------------------------------------------
-	screen_color_set_back_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_CYAN));
-	//-----------------------------------------------------------------------------------------------------------------------------
-	ScrFontSet(ASCII);
-	//-----------------------------------------------------------------------------------------------------------------------------
-	display_string_on_lcd("Debug Version is", 0, 0);
-	display_string_on_lcd("active on com port", 0, 2);
-	display_string_on_lcd("Press Enter key", 0, 4);
-	display_string_on_lcd("to continue", 0, 6);
-	while (true) {
-		if (keyboard_get_key() == KEYENTER) {
-			screen_clear();
-
-			break;
-		}
-	}
 #endif
-}
-//=================================================================================================================================
-bool b_is_menu_second;
-
-void event_management_manage_all_events() {
-	int gif_no = 0;
-	DateTime local = { 0 };
-	char serialNumber[50 + 1] = { 0 };
-	pal_system_read_sn(serialNumber);
-	//=========================================================================================================
-	display_to_user_this_version_is_debug();
-	//=========================================================================================================
 	timer_initialize_timers();
-	//=========================================================================================================
 	m_auto_change_connection = false;
 	m_force_disconnect = false;
 	b_is_menu_second = false;
-	//===========================================================================================================================================
+
 	beh_initialize_device();
 	beh_initialize_classes();
-	//===========================================================================================================================================
-	{
-		unsigned char terminal_information[32] = { 0 };
-		memset(&terminal_information, 0, sizeof(terminal_information));
-		pal_system_get_term_info(terminal_information);
-		//=========================================================================================================================
-		if (terminal_information[12] != 0) {
-			thisDevice.has_contactless_reader = true;
-		}
-		else {
-			thisDevice.has_contactless_reader = false;
-		}
-		//=========================================================================================================================
-		if (terminal_information[15] != 0) {
-			thisDevice.has_contact_reader = true;
-		}
-		else {
-			thisDevice.has_contact_reader = false;
-		}
-//#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-//		uint8_t i;
-//		for (i = 0; i < ARRAY_LENGTH(terminal_information); i++) {
-//			LOG_DBG(LOG_MOD_APP, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminal_information[i]));
-//		}
-//#endif
-		//=========================================================================================================================
-		switch (terminal_information[0]) {
-		case 16:
-		{
-			deviceModel = DEVICE_MODEL_D210_COLOR;
-			thisDevice.model = DEVICE_MODEL_D210_COLOR;
-		}
-		break;
+	hal_hw_spec_detect_device();
 
-		case 7:
-		{
-			ST_LCD_INFO lcd;
-			memset(&lcd, 0, sizeof(lcd));
-			if (terminal_information[9] == 0) {
-				pal_system_read_ver_info(terminal_information);
-				if (terminal_information[1] == 3) {
-					CLcdGetInfo(&lcd);
-					if (lcd.height > 65) {
-						deviceModel = DEVICE_MODEL_S80_COLOR;
-						thisDevice.model = DEVICE_MODEL_S80_COLOR;
-					}
-					else {
-						deviceModel = DEVICE_MODEL_S80_MONO;
-						thisDevice.model = DEVICE_MODEL_S80_MONO;
-					}
-				}
-			}
-			else {
-				pal_system_read_ver_info(terminal_information);
-				if (terminal_information[1] == 3) {
-					CLcdGetInfo(&lcd);
-					if (lcd.height > 65) {
-						deviceModel = DEVICE_MODEL_S80_COLOR_GPRS;
-						thisDevice.model = DEVICE_MODEL_S80_COLOR_GPRS;
-					}
-					else {
-						deviceModel = DEVICE_MODEL_S80_MONO_GPRS;
-						thisDevice.model = DEVICE_MODEL_S80_MONO_GPRS;
-					}
-				}
-			}
-		}
-		break;
-
-		case 10:
-		{
-			ST_LCD_INFO lcd;
-			memset(&lcd, 0, sizeof(ST_LCD_INFO));
-			pal_system_read_ver_info(terminal_information);
-			if (terminal_information[1] == 3) {
-				CLcdGetInfo(&lcd);
-				if (lcd.height > 65) {
-					deviceModel = DEVICE_MODEL_S90_COLOR;
-					thisDevice.model = DEVICE_MODEL_S90_COLOR;
-				}
-				else {
-					deviceModel = DEVICE_MODEL_S90_MONO;
-					thisDevice.model = DEVICE_MODEL_S90_MONO;
-				}
-			}
-		}
-		break;
-
-		case 26:
-		{
-			ST_LCD_INFO lcd;
-			memset(&lcd, 0, sizeof(ST_LCD_INFO));
-			pal_system_read_ver_info(terminal_information);
-			if (terminal_information[1] == 3) {
-				CLcdGetInfo(&lcd);
-				if (lcd.height > 65) {
-					deviceModel = DEVICE_MODEL_S910_COLOR;
-					thisDevice.model = DEVICE_MODEL_S910_COLOR;
-				}
-				else {
-					deviceModel = DEVICE_MODEL_S910_MONO;
-					thisDevice.model = DEVICE_MODEL_S910_MONO;
-				}
-			}
-		}
-		break;
-
-		case 14:
-		{
-			ST_LCD_INFO lcd;
-			memset(&lcd, 0, sizeof(ST_LCD_INFO));
-			pal_system_read_ver_info(terminal_information);
-			if (terminal_information[1] == 3) {
-				CLcdGetInfo(&lcd);
-				if (lcd.height > 65) {
-					deviceModel = DEVICE_MODEL_S58_COLOR;
-					thisDevice.model = DEVICE_MODEL_S58_COLOR;
-				}
-				else {
-					deviceModel = DEVICE_MODEL_S58_MONO;
-					thisDevice.model = DEVICE_MODEL_S58_MONO;
-				}
-			}
-		}
-		break;
-
-		default:
-		{
-			deviceModel = DEVICE_MODEL_UNKNOWN;
-			thisDevice.model = DEVICE_MODEL_UNKNOWN;
-		}
-		break;
-		}
-		//=========================================================================================================================
-		(void)font_init();
-		screen_arabic_font_initialize();
-		printer_arabic_font_initialize();
-		//=========================================================================================================================
-		if (deviceModel == DEVICE_MODEL_UNKNOWN || thisDevice.model == DEVICE_MODEL_UNKNOWN) {
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("دستگاه ناشناخته", "Unknown Device"));
-			return;
-		}
-		//=========================================================================================================================
+	(void)font_init();
+	screen_arabic_font_initialize();
+	printer_arabic_font_initialize();
+	if (deviceModel == DEVICE_MODEL_UNKNOWN) {
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("مدل دستگاه شناسایی نشد", "Terminal model not recognized"));
+		return false;
 	}
-	//===========================================================================================================================================
+
 	terminal_config_load_config();
-	//===========================================================================================================================================
+#ifndef RELEASE
+	ui_show_boot_debug_notice();
+#endif
 	keyboard_set_key_beep_status(terminal_config_get_key_beep_status());
-	//===========================================================================================================================================
 	terminal_config_load_all_shifts();
-	//===========================================================================================================================================
-	//show_message_box(TR("در حال بارگذاری ...", "Please Wait"),
-	//	TR("کد خطا", "System Loading"), MB_LOADING, BOTTOM, NULL);
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"),NULL, MB_LOADING, BOTTOM, NULL);
-	//===========================================================================================================================================
+	return true;
+}
+
+static void event_management_start_runtime(void) {
+	int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
+	                               NULL, MB_LOADING, BOTTOM, 0);
 	if (terminal_has_business_id()) {
 		net_init();
 	} else {
 		g_sim_card = false;
 	}
-	display_gif_stop(gif_no);
-	//===========================================================================================================================================
+	display_gif_stop(loading);
+
 	beh_reset_idle();
-	//===========================================================================================================================================
 	screen_set_back_light(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
-	//===========================================================================================================================================
 	terminal_config_resume_current_pc_pos_status();
-	//===========================================================================================================================================
-	//===========================================================================================================================================
-	if (terminalConfig.sleep_status == true) {
+	if (terminalConfig.sleep_status) {
 		timer_start(&sleepTimer);
 	}
 	timer_start(&backlightTimer);
 	timer_start(&sslDisconnectTimer);
 
-
-	//tms_changeNextDateTimeToSchedule(&local, serialNumber);
-	//terminalConfig_setLocalDateTimeToConnectToTms(&local);
-
-	//terminalConfig_debugTime(&local);
-
-	////===========================================================================================================================================
-	//switch (thisDevice.hasContactlessReader) {
-	//case true:
-	//{
-	//	unsigned char result = iso14443_openPiccReader();
-	//	//communicationPort_usb_int_sendAsDecimal("result of opening picc reader: ", result, ", ");
-	//	////result = piccReader_setupParameters('r', piccReaderParameters);
-	//	////communicationPort_usb_int_sendAsDecimal("result of setting up parameters picc reader: ", result, ", ");
-	//}
-	//break;
-	//case 0:
-	//	break;
-	//}
-	//===========================================================================================================================================
-	//switch (thisDevice.hasContactlessReader) {
-	//case true:
-	//{
-	//	unsigned char result = iso14443_openPiccReader();
-	//	////result = piccReader_setupParameters('r', piccReaderParameters);
-	//	////communicationPort_usb_int_sendAsDecimal("result of setting up parameters picc reader: ", result, ", ");
-	//	
-	//	
-	//}
-	//break;
-	//case 0:
-	//	break;
-	//}
-	//===========================================================================================================================================
 	if (!terminal_has_business_id()) {
 		event_management_detect_time_connect_to_configuration_server(NULL, NULL);
 	}
-	while (true) {//34 20 43
-		//=======================================================================================================================================
-		event_management_detect_has_timers_been_timedout(NULL, NULL);
-		//=======================================================================================================================================
-		event_management_detect_time_to_sending_reverse_transaction(NULL, NULL);
-		//=======================================================================================================================================
-		event_management_detect_magnetic_card_swipping(NULL, NULL);
-		//=======================================================================================================================================
-		event_management_detect_pc_pos(NULL, NULL);
-		//=======================================================================================================================================
-		event_management_detectkey_pressed(NULL, NULL);
-		//=======================================================================================================================================
-		
-		//eventManagement_detectTimeToGettingSharing(NULL, NULL);//commented by Moslehi		
-		//eventManagement_detectTimeToGetUpdatingConfigFromManagementCenter(NULL, NULL);//last connecting to tms
-		
-		//=======================================================================================================================================
-		event_management_detect_time_connect_to_configuration_server(NULL, NULL);
-		event_management_detect_time_to_download_application(NULL, NULL);
-		//if (m_managementCenter.updateStatus) {
-		//	bool resultOfConnectingToTms = (terminal_connectToTmsAndDownloadingAndInstalling());
-		//	terminal_saveManagement();
-		//	terminalConfig_saveFile();
-		//}
-		//=======================================================================================================================================
-
-		pal_system_idle();
-		//=======================================================================================================================================
-	}
-	//=============================================================================================================================
-	beh_uninitialize_device();
-	//=============================================================================================================================
-	net_cleanup();
-	//=========================================================================================================================
 }
 
+static void event_management_poll_once(void) {
+	event_management_detect_has_timers_been_timedout(NULL, NULL);
+	event_management_detect_time_to_sending_reverse_transaction(NULL, NULL);
+	event_management_detect_magnetic_card_swipping(NULL, NULL);
+	event_management_detect_pc_pos(NULL, NULL);
+	event_management_detectkey_pressed(NULL, NULL);
+	event_management_detect_time_connect_to_configuration_server(NULL, NULL);
+	event_management_detect_time_to_download_application(NULL, NULL);
+	pal_system_idle();
+}
 
+void event_management_manage_all_events(void) {
+	if (!event_management_initialize()) {
+		return;
+	}
+	event_management_start_runtime();
+	while (true) {
+		event_management_poll_once();
+	}
+}
 
 void beh_initialize_device(void) {
 	pal_system_init();
@@ -407,7 +185,7 @@ void beh_reset_idle(void) {
 	//==================================================================================================================
 	screen_clear();
 	//==================================================================================================================
-	bmp_draw_logo();
+	ui_show_idle_screen();
 	//==================================================================================================================
 	switch (deviceModel) {
 	case DEVICE_MODEL_S80_COLOR:
@@ -459,7 +237,7 @@ void beh_reset_idle(void) {
 	//==================================================================================================================
 	timer_start(&menuTimer);
 	//==================================================================================================================
-	i_ImageIndex++;
+	ui_advance_idle_frame();
 	//==================================================================================================================
 }
 
@@ -511,7 +289,7 @@ int event_management_detect_has_timers_been_timedout(char* output_string, char* 
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S90_MONO:case DEVICE_MODEL_S90_COLOR:
 		case DEVICE_MODEL_S910_COLOR:case DEVICE_MODEL_S910_MONO:
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 3, TR("گزارش تغییر شیفت", "System Sleep Msg"), TR("در حال ذخیره انرژی", "System Sleep Msg"), TR("برای شروع کلیدی", "System Sleep Msg"));
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 3, TR("حالت خواب", "Sleep mode"), TR("در حال صرفه جویی انرژی", "Saving power"), TR("کلیدی را فشار دهید", "Press any key to wake"));
 			break;
 		}
 		//============================================================================================================================================
@@ -757,12 +535,11 @@ int event_management_detect_time_connect_to_configuration_server_1(char* output_
 			//m_managementCenter.updateStatus = false;//V2.3.61
 			terminal_config_save_file();//V2.3.61
 		}
-		if (0) {}
 		//=====================================================================================================================
 		DateTime dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 		date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 		terminal_config_configuration_server_set_last_connection_date_time(&dt);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 		//=====================================================================================================================
 		terminal_config_save_file();
 		//=====================================================================================================================
@@ -804,13 +581,12 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 			//m_managementCenter.updateStatus = false;//V2.3.61
 			terminal_config_save_file();//V2.3.61
 		}
-		if (0) {}
 		//=====================================================================================================================
 		if (terminal_has_business_id()) {
 			DateTime dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 			date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 			terminal_config_configuration_server_set_last_connection_date_time(&dt);
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 		}
 		//=====================================================================================================================
 		terminal_config_save_file();
@@ -858,13 +634,12 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminal_config_save_file();//V2.3.61
 			}
-			if (0) {}
 			//=====================================================================================================================
 			if (terminal_has_business_id()) {
 				DateTime dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 				date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 				terminal_config_configuration_server_set_last_connection_date_time(&dt);
-				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 			}
 			//=====================================================================================================================
 			terminal_config_save_file();
@@ -1024,7 +799,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 		}
 		break;
 	}
-	case true:
+	case true: {
 		//--------------------------------------------------------------------------------------------------------------------
 		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
 		if (string_has_content(input_string)) {
@@ -1051,7 +826,6 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 				//m_managementCenter.updateStatus = false;//V2.3.61
 				terminal_config_save_file();//V2.3.61
 			}
-			if (0) {}
 			//=====================================================================================================================
 			if (ret) {
 				//DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
@@ -1062,7 +836,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 
 				terminal_config_configuration_server_set_next_date_time_to_schedule();
 				terminal_config_configuration_server_set_need_to_connect_today(false);
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 			}
 			//=====================================================================================================================
 			terminal_config_save_file();
@@ -1070,7 +844,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			ret ? pal_system_reboot() : NULL;
 			//=====================================================================================================================
 		}
-		break;
+	} break;
 	}
 
 
@@ -1141,7 +915,7 @@ void key_pressed_detect_key(char character) {
 	case KEYUP:{
 		switch (screen_is_color()) {
 		case true:{
-			if (menu_check_terminal_password(TR("شیفت غیر فعال میباشد", "Show Transactions"))) {
+			if (menu_check_terminal_password(TR("نمایش تراکنش ها", "Show transactions"))) {
 				report_trans_scroll();
 			}
 		}break;
@@ -1153,7 +927,7 @@ void key_pressed_detect_key(char character) {
 		switch (screen_is_color()) {
 		case true:
 		{
-			if (menu_check_terminal_password(TR("بر اساس تاریخ", "Merchant Reports Last Transaction"))) {
+			if (menu_check_terminal_password(TR("آخرین تراکنش", "Last transaction"))) {
 				 terminal_show_transaction_last();
 			}
 		}
@@ -1184,7 +958,7 @@ void key_pressed_detect_key(char character) {
 		if (terminal_has_business_id()) {
 			if (!net_preconnect(true)) {
 				if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-					show_message_box(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_WARRNING, TOP, NULL);
+					show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
 					timer_start(&menuTimer);
 					while (!(keyboard_get_key())) {
 						if (timer_is_timed_out(&menuTimer)) {
@@ -1196,7 +970,7 @@ void key_pressed_detect_key(char character) {
 					net_post_disconnect();
 				}
 				else if (terminal_config_get_connection_type() != CONNECTION_TYPE_WIFI) {
-					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 				}
 				net_post_disconnect();
 			}
@@ -1209,7 +983,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KEY1:
 	{
-		if (menu_check_manager_dynamic_password(TR("پشتیبان", "Printcnnsettings"))) {
+		if (menu_check_manager_dynamic_password(TR("چاپ تنظیمات ارتباط", "Print network settings"))) {
 			merchant_print_cnn_settings();
 		}
 	}
@@ -1217,7 +991,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KEY2:
 	{
-		if (menu_check_terminal_password(TR("شیفت جدید آغاز شد", "Connection Type"))) {
+		if (menu_check_terminal_password(TR("نوع اتصال", "Connection type"))) {
 			switch (deviceModel) {
 			case DEVICE_MODEL_D210_COLOR:
 			case DEVICE_MODEL_S910_COLOR:
@@ -1257,7 +1031,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KEY4:
 	{
-		if (menu_check_terminal_password(TR("تراکنشها", "Merchant Reports"))) {
+		if (menu_check_terminal_password(TR("گزارش ها", "Reports"))) {
 			menu_transaction_show_reports_menu();
 		}
 	}
@@ -1274,8 +1048,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KEY6:
 	{
-		char nfield[32];
-		sprintf(nfield, "%d", TR("تنظیمات اولیه", "Change Merchant"));
+		char nfield[32] = { 0 };
 		if (menu_check_manager_static_password(nfield)) {
 			if (strcmp(nfield, "0852") == 0) {
 				menu_test();
@@ -1328,15 +1101,7 @@ void beh_show_menu(bool Index) {
 	if (last_index == Index)
 		return;
 	last_index = Index;
-
-
-	if (Index) {
-		bmp_draw_logo();
-	}
-	else {
-		bmp_draw_logo();
-		// ui_showMenuSecond();
-	}
+	ui_show_idle_screen();
 }
 
 void beh_showmenu_card() {
@@ -1368,7 +1133,7 @@ int on_sleep_wifi(void) {
 	strcpy((char*)aps.Ssid, s_wifi_conn.ssid);
 
 	if (strlen((char*)aps.Ssid) == 0) {
-		show_message_box(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
+		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
 		WifiClose();
 		return false;
 	}
@@ -1388,7 +1153,7 @@ int on_sleep_wifi(void) {
 	i_ret = WifiConnect(&aps, &WifiParam);
 	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 2, iRet: %d", i_ret);
 	if (i_ret != SUCCESSFULL) {
-		show_message_box(TR("در حال اتصال به وای فای", "Can Not Connect WiFi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
+		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
 		WifiClose();
 		return false;
 	}

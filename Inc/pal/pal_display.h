@@ -43,6 +43,7 @@ typedef struct display_ops_s {
 const display_ops_t *display_ops_get(void);
 
 void display_show_text(int n_line, int n_row, const char *sz_text);
+/* Text drawing accepts UTF-8. The PAX driver encodes it for the device. */
 void display_show_text_l(int n_line, int n_row, const char *sz_text);
 void display_show_text_from_right(int n_line, int n_row, const char *sz_text);
 void display_show_text_hightlight(int n_line, int n_row, const char *sz_text);

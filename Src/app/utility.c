@@ -137,17 +137,8 @@ unsigned char ok_image[]={
    0xff,0xc0,0xc0,0xc0,0xc7,0xce,0xdc,0xce,0xc7,0xc3,0xc1,0xc0,0xc0,0xc0,0xc0,0xc0,
    0xc0,0xc0,0xff 
 };
-void show_messaege_caption(char *i_pby_title) {
-	char main_buffer[20 + 1] = { 0 };
-	if (strlen(i_pby_title) > 20)
-		strncpy(main_buffer, i_pby_title, 20);
-	else
-		strcpy(main_buffer, i_pby_title);
-
-	str_trim_space(main_buffer);
-	main_buffer[20] = 0;
-	
-	display_show_text_title(main_buffer);
+void show_messaege_caption(const char *title) {
+	display_show_text_title(title);
 }
 
 int	dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width, unsigned long i_dw_image_height, unsigned long i_dw_x_offset, unsigned long i_dw_y_offset) {
@@ -157,53 +148,47 @@ int	dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width
 }
 
 int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, IconPosition icon_position, int n_dlg_type) {
-	char cp_title[96] = { 0 };
-	char cp_message[96] = { 0 };
-	const char *p_title_cp = "";
-	const char *p_msg_cp = NULL;
-	if (szTitle && szTitle[0] != '\0') { fontManagement_utf8ToPaxPS(szTitle, cp_title, sizeof(cp_title)); p_title_cp = cp_title;}
-	if (szMessage && szMessage[0] != '\0') { fontManagement_utf8ToPaxPS(szMessage, cp_message, sizeof(cp_message)); p_msg_cp = cp_message; }
 	int n_width = 0;
 	int n_height = 0;
 	int gif_no = 0;
 	//=============================================================================================================================
-	ScrGetLcdSize(&n_width, &n_height);
+	screen_get_size(&n_width, &n_height);
 	screen_clear();
 	//=============================================================================================================================
 	if (icon_position == TOP) {
 		switch (screen_is_color()) {
 		case true:
-			screen_show_string_on_center(3, (char*)p_title_cp);
-			if (p_msg_cp != NULL) {
-				screen_show_string_on_center(4, (char*)p_msg_cp);
+			screen_show_string_on_center(3, szTitle);
+			if (szMessage && szMessage[0] != '\0') {
+				screen_show_string_on_center(4, szMessage);
 			}
 			break;
 		case false:
 			////TODO: This below line added by Moslehi======================================
 			//screen_showStringOnCenter(2, (char*)pTitleCp);
-			screen_show_string_on_center(1, (char*)p_title_cp);
+			screen_show_string_on_center(1, szTitle);
 			////============================================================================
-			if (p_msg_cp != NULL) {
-				screen_show_string_on_center(2, (char*)p_msg_cp);
+			if (szMessage && szMessage[0] != '\0') {
+				screen_show_string_on_center(2, szMessage);
 			}
 			break;
 		}
 	}
 	else if (icon_position == BOTTOM) {
-		screen_show_string_on_center(0, (char*)p_title_cp);
-		if (p_msg_cp != NULL) {
-			screen_show_string_on_center(1, (char*)p_msg_cp);
+		screen_show_string_on_center(0, szTitle);
+		if (szMessage && szMessage[0] != '\0') {
+			screen_show_string_on_center(1, szMessage);
 		}
 	}
 	else if (icon_position == UNKHOWN) {
-		show_messaege_caption((char*)p_title_cp);
-		if (p_msg_cp != NULL) {
+		show_messaege_caption(szTitle);
+		if (szMessage && szMessage[0] != '\0') {
 			switch (screen_is_color()) {
 			case true:
-				screen_show_string_on_center(2, (char*)p_msg_cp);
+				screen_show_string_on_center(2, szMessage);
 				break;
 			case false:
-				screen_show_string_on_center(1, (char*)p_msg_cp);
+				screen_show_string_on_center(1, szMessage);
 				break;
 			}
 		}
@@ -215,7 +200,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			bmp_draw_icon_image("ok.jpg", 0);
 			break;
 		case false:
-			screen_show_string_on_center(1, (char*)p_title_cp);
+			screen_show_string_on_center(1, szTitle);
 			dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
 			break;
 		}
@@ -227,7 +212,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			bmp_draw_icon_image("icon_tran_ok.jpg", 0);
 			break;
 		case false:
-			screen_show_string_on_center(1, (char*)p_title_cp);
+			screen_show_string_on_center(1, szTitle);
 			dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
 			break;
 		}
@@ -250,7 +235,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			break;
 		case false:
 			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, TR_CP1256("توجه", "Warning"));
+			screen_show_string_on_center(0, TR("توجه", "Warning"));
 			dmg_show_image(Cancle_Image, 0, 0, 0, 0);
 			screen_arabic_font_set_reverse_mode(0, 0);
 			break;
@@ -264,7 +249,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			break;
 		case false:
 			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, TR_CP1256("توجه", "Warning"));
+			screen_show_string_on_center(0, TR("توجه", "Warning"));
 			dmg_show_image(Cancle_Image, 0, 0, 0, 0);
 			screen_arabic_font_set_reverse_mode(0, 0);
 			break;

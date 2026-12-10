@@ -94,9 +94,9 @@ bool wl_check(void) {
 		if (ret == -202) {
 			char buffer[64];
 			screen_clear();
-			strcpy(buffer, TR_CP1256("آنتن پیدا نشد", "No Signal"));
+			strcpy(buffer, TR("آنتن پیدا نشد", "No Signal"));
 			screen_show_string_on_center(0, buffer);
-			strcpy(buffer, TR_CP1256("راه اندازی مجدد", "Restarting"));
+			strcpy(buffer, TR("راه اندازی مجدد", "Restarting"));
 			screen_show_string_on_center(2, buffer);
 			pal_timer_delay_ms(5000u);
 			Reboot();
@@ -215,7 +215,7 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 	
 		//----------------------------------------------------------
 		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
 		}
 		if ((ret = ssl_send((char*)sending_buffer, (int)(tx_len + 2u))) < 0) {
 			LOG_ERR(LOG_MOD_SSL, "TLS request write failed: sdk_rc=%d", ret);
@@ -234,7 +234,7 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 
 		//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<============================================
 		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
 		}
 
 		//if (0 > (ret = ssl_Recv((char*)bBuffRes, 512))) {
@@ -250,7 +250,7 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 	else {
 		//---------------------------------------------------------------
 		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
 		}
 		if ((ret = NetSend(_netSock, (char*)sending_buffer, (int)(tx_len + 2u), 0)) < 0) {
 			LOG_ERR(LOG_MOD_NET, "TCP request write failed: sdk_rc=%d", ret);
@@ -270,7 +270,7 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 		transaction_save_in_last_transaction_file(transaction);
 		//---------------------------------------------------------------
 		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
 		}
 
 		//if (0 > NetRecv(_netSock, (char*)bBuffRes, 512, 0)) {

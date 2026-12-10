@@ -171,12 +171,3 @@ const char* card_get_issuer_bank_name_utf8(const char* szBin) {
 	}
 	return TR("بانک نامشخص", "Unknown Issuer");
 }
-
-const char* card_get_issuer_bank_name_cp1256(const char* szBin) {
-	static char s_bank_cp1256[64];
-	const char *utf8 = card_get_issuer_bank_name_utf8(szBin);
-	memset(s_bank_cp1256, 0, sizeof(s_bank_cp1256));
-	fontManagement_utf8ToPaxPS(utf8, s_bank_cp1256, (unsigned int)sizeof(s_bank_cp1256));
-	return s_bank_cp1256;
-}
-

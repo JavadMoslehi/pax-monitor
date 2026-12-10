@@ -268,7 +268,7 @@ int tms_connect(bool test_status) {
 			date_time_set_day(&local, date_time_get_day(&local) + 1);
 			terminal_config_set_local_date_time_to_connect_to_tms(&local);
 			terminal_config_save_file();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
 		}
 		break;
 	}

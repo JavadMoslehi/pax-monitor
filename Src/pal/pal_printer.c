@@ -1,4 +1,5 @@
 #include "receipt/printer.h"
+#include "pal/pal_font.h"
 
 char m_PrintText[5 * 1024];
 
@@ -5467,7 +5468,9 @@ void printer_set_font_height(int single_coding_font_height, int multi_coding_fon
 //=============================================================================================================
 
 unsigned char printer_arabic_print_string_on_this_position(unsigned char *input_string) {
-	return ArPrnPrint(input_string);
+	char text[512];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArPrnPrint((unsigned char *)text);
 }
 unsigned short printer_arabic_set_left_indent(unsigned short indent) {
 	return ArPrnLeftIndent(indent);
@@ -5493,8 +5496,10 @@ void printer_arabic_set_reverse_mode_printing(unsigned char flag, unsigned char 
 void printer_arabic_set_align(unsigned char align) {
 	ArPrnAlign(align);
 }
-int printer_arabic_get_string_width_based_on_current_printer_font(unsigned char *input_string) {
-	return ArPrnGetStrWidth(input_string);
+int printer_arabic_get_string_width_based_on_current_printer_font(const unsigned char *input_string) {
+	char text[512];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArPrnGetStrWidth((unsigned char *)text);
 
 }
 //=============================================================================================================
@@ -5516,6 +5521,11 @@ void printer_arabic_font_initialize() {
 
 
 
+size_t printer_text_columns(const char *text) {
+	char encoded[512];
+	return (size_t)font_prepare_pax_text(text, encoded, sizeof(encoded));
+}
+
 int printer_get_length_width(void) {
 	return 32;
 }
@@ -5534,42 +5544,30 @@ unsigned char printer_is_exsit_paper() {
 	return ((printer_status != PRINTER_HAS_NOT_PAPER) && (printer_status != PRINTER_HAS_PROBLEM));
 }
 
-void printer_print_line_rev(char* sz_text) {
-	switch (deviceModel) {
-	case DEVICE_MODEL_D210_COLOR:
-	case DEVICE_MODEL_S910_COLOR:
-	case DEVICE_MODEL_S910_MONO:
-	case DEVICE_MODEL_S90_MONO:
-	case DEVICE_MODEL_S90_COLOR:
-	{
-		//if (battery_isReadyForPrinter() == true) {
-			//printer_arabic_setAlign(AR_ALIGN_CENTER);
-			//printer_arabic_printStringOnThisPosition((unsigned char*)szText);
-		//}
-		//else {
-			printer_arabic_set_align(AR_ALIGN_CENTER);
-			printer_arabic_set_reverse_mode_printing(1, 1);
-			printer_arabic_print_string_on_this_position((unsigned char *)sz_text);
-			printer_arabic_set_reverse_mode_printing(0, 0);
-		//}
-	}
-	break;
-	case DEVICE_MODEL_S80_MONO:
-	case DEVICE_MODEL_S80_COLOR:
-	case DEVICE_MODEL_S80_MONO_GPRS:
-	case DEVICE_MODEL_S80_COLOR_GPRS:
-	case DEVICE_MODEL_S58_MONO:
-	case DEVICE_MODEL_S58_COLOR:
-	{
-		printer_arabic_set_align(AR_ALIGN_CENTER);
-		printer_arabic_set_reverse_mode_printing(1, 1);
-		printer_arabic_print_string_on_this_position((unsigned char*)sz_text);
-		printer_arabic_set_reverse_mode_printing(0, 0);
-	}
-	break;
-	}
+void printer_print_line_rev(const char *text)
+{
+    switch (deviceModel) {
+    case DEVICE_MODEL_D210_COLOR:
+    case DEVICE_MODEL_S910_COLOR:
+    case DEVICE_MODEL_S910_MONO:
+    case DEVICE_MODEL_S90_MONO:
+    case DEVICE_MODEL_S90_COLOR:
+    case DEVICE_MODEL_S80_MONO:
+    case DEVICE_MODEL_S80_COLOR:
+    case DEVICE_MODEL_S80_MONO_GPRS:
+    case DEVICE_MODEL_S80_COLOR_GPRS:
+    case DEVICE_MODEL_S58_MONO:
+    case DEVICE_MODEL_S58_COLOR:
+        printer_arabic_set_align(AR_ALIGN_CENTER);
+        printer_arabic_set_reverse_mode_printing(1, 1);
+        printer_arabic_print_string_on_this_position((unsigned char *)text);
+        printer_arabic_set_reverse_mode_printing(0, 0);
+        break;
+    default:
+        break;
+    }
 }
-void printer_print_line(char* input_text, char align) {
+void printer_print_line(const char *input_text, char align) {
 	switch (align) {
 	case 'C':
 	case 'c':

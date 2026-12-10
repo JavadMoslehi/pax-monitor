@@ -53,17 +53,12 @@ static void display_copy_bounded(char *dst, size_t dst_cap, const char *src) {
     dst[dst_cap - 1u] = '\0';
 }
 
-static void display_render_aligned(int line, int col, const char *text, int align, bool to_pax_ps) {
-    char buf[256];
-    display_copy_bounded(buf, sizeof(buf), text);
-    if (to_pax_ps) {
-        font_str_to_pax_ps(buf, screen_get_maximum_column(), false);
-    }
+static void display_render_aligned(int line, int col, const char *text, int align) {
     if (align >= 0) {
         screen_arabic_font_set_align((unsigned char)align);
     }
     screen_arabic_font_display_string_at_coordinate(
-        (unsigned char *)buf,
+        (unsigned char *)text,
         (unsigned short)(col * screen_get_character_width()),
         (unsigned short)(line * screen_get_row_height())
     );
@@ -78,7 +73,7 @@ static void display_clear_and_center(int n_line, const char *sz_text, bool wide_
     } else if (n_line != 0) {
         ScrClrLine((unsigned char)(n_line * 2), (unsigned char)(n_line * 2));
     }
-    display_render_aligned(n_line, 0, sz_text, AR_ALIGN_CENTER, false);
+    display_render_aligned(n_line, 0, sz_text, AR_ALIGN_CENTER);
 }
 
 int display_gif_start(int starting_x_coordinate, int starting_y_coordinate, char *image_file_name) {
@@ -110,11 +105,11 @@ void display_convert_number_to_persian(char *sz_text) {
 }
 
 void display_show_text_l(int n_line, int n_row, const char *sz_text) {
-    display_render_aligned(n_line, n_row, sz_text, AR_ALIGN_LEFT, true);
+    display_render_aligned(n_line, n_row, sz_text, AR_ALIGN_LEFT);
 }
 
 void display_show_text(int n_line, int n_row, const char *sz_text) {
-    display_render_aligned(n_line, n_row, sz_text, -1, false);
+    display_render_aligned(n_line, n_row, sz_text, -1);
 }
 
 void display_show_text_hightlight(int n_line, int n_row, const char *sz_text) {
@@ -124,27 +119,23 @@ void display_show_text_hightlight(int n_line, int n_row, const char *sz_text) {
 }
 
 void display_show_text_from_right(int n_line, int n_row, const char *sz_text) {
-    display_render_aligned(n_line, n_row, sz_text, AR_ALIGN_LEFT, false);
+    display_render_aligned(n_line, n_row, sz_text, AR_ALIGN_LEFT);
 }
 
 void display_show_text_center_new(int n_line, const char *sz_text) {
-    display_render_aligned(n_line, 0, sz_text, AR_ALIGN_CENTER, false);
+    display_render_aligned(n_line, 0, sz_text, AR_ALIGN_CENTER);
 }
 
 void screen_show_string_on_center(int n_line, const char *sz_text) {
-    display_render_aligned(n_line, 0, sz_text, AR_ALIGN_CENTER, false);
+    display_render_aligned(n_line, 0, sz_text, AR_ALIGN_CENTER);
 }
 
-int display_image(const char *fileName, int i_line) {
-    int n_width = 0;
-    int n_height = 0;
-    if (!fileName) return -1;
-    ScrGetLcdSize(&n_width, &n_height);
-    return bmp_draw_bg_image(n_width - 20, i_line * 20, fileName);
+int display_image(const char *file_name, int line) {
+    return bmp_draw_icon_image(file_name, line);
 }
 
 void display_message(const char *input_message, int line_number, int how_to_align) {
-    display_render_aligned(line_number, 0, input_message, how_to_align, false);
+    display_render_aligned(line_number, 0, input_message, how_to_align);
 }
 
 void display_get_text_center(int n_line, const char *sz_text) {
@@ -157,7 +148,7 @@ void display_get_text_center_new(int n_line, const char *sz_text) {
 
 void display_show_text_title(const char *sz_text) {
     screen_arabic_font_set_reverse_mode(1, 1);
-    display_render_aligned(0, 0, sz_text, AR_ALIGN_CENTER, false);
+    display_render_aligned(0, 0, sz_text, AR_ALIGN_CENTER);
     screen_arabic_font_set_reverse_mode(0, 1);
 }
 
@@ -171,7 +162,7 @@ void display_show_menu(Menu *menu) {
     max_visible = screen_get_maximum_menu_items_which_can_be_showed();
     if (max_visible <= 0) return;
     {
-        char titleBuf[64] = { 0 };
+        char titleBuf[2 * MENU_TITLE_LENGTH + 1] = { 0 };
         display_show_menu_title(menu_get_rendered_title(menu, titleBuf, sizeof(titleBuf)));
     }
     if (menu->selected_index > menu->top_index + (max_visible - 1)) {
@@ -193,7 +184,7 @@ void display_show_menu(Menu *menu) {
 
     for (row = 0; row < visible_count; ++row) {
         hps_cstr_define(szTempMenu, 256);
-        hps_cstr_define(itemTitle, 64);
+        hps_cstr_define(itemTitle, 2 * MENU_TITLE_LENGTH + 1);
 
         int item_idx = menu->top_index + row - 1;
         Menu *item = (item_idx >= 0 && item_idx < (int)menu->submenu.length) ? menu->submenu.data[item_idx] : NULL;
@@ -225,7 +216,7 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
     if (!result) return;
     {
         hps_cstr_define(temp, 256);
-        hps_cstr_define(menu_title, 64);
+        hps_cstr_define(menu_title, 2 * MENU_TITLE_LENGTH + 1);
         display_copy_bounded(menu_title, sizeof(menu_title), sz_menu_title);
         if (lang_is_rtl(lang_get())) {
             snprintf(temp, sizeof(temp), " %d-%s", menu_number, menu_title);
@@ -239,7 +230,7 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
                 n_width = 300;
             } else {
                 int n_temp = 0;
-                ScrGetLcdSize(&n_width, &n_temp);
+                screen_get_size(&n_width, &n_temp);
             }
             {
                 int n_str_width = screen_arabic_font_get_string_width((unsigned char *)temp);
@@ -255,7 +246,7 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
 }
 
 void display_show_menu_title(const char *sz_menu_title) {
-    char sz_temp[64];
+    char sz_temp[2 * MENU_TITLE_LENGTH + 2];
     snprintf(sz_temp, sizeof(sz_temp), " %s", sz_menu_title ? sz_menu_title : "");
     screen_show_string_on_center(0, sz_temp);
 }

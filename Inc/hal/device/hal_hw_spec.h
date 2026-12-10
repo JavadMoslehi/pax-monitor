@@ -136,7 +136,16 @@ char* harware_specification_get_serial_number(hardware_specification* thisHardwa
 #define DEVICE_MODEL_S80_COLOR_GPRS 11
 #define DEVICE_MODEL_S80_MONO_GPRS  12
 
+typedef struct {
+    unsigned char model;
+    unsigned char has_contactless_reader;
+    unsigned char has_contact_reader;
+} device;
+
+extern device thisDevice;
 extern int deviceModel;
+
+void hal_hw_spec_detect_device(void);
 
 #endif
 

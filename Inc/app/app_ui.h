@@ -12,7 +12,7 @@ enum TEXT_ALIGNMENT {
 };
 
 struct UI_PAGE {
-    char sz_line[3][20];
+    char sz_line[3][96];
     enum TEXT_ALIGNMENT m_LineAlignment[3];
 };
 
@@ -75,14 +75,17 @@ bool ui_change_reciept_paper_highlight(void);
 bool ui_display_string(const char* ids_string);
 
 bool ui_change_confirmation_transaction_status(void);
+#ifndef RELEASE
+void ui_show_boot_debug_notice(void);
+#endif
 menu_result ui_show_menu(Menu* p);
-bool ui_get_manager_pin_for_dynamic_password(char* sz_pin, int n_field);
+bool ui_get_manager_pin_for_dynamic_password(char* sz_pin, const char *n_field);
 bool pv_get_pin_prompt(char* sz_pin, const char* szLine1, const char* szLine2, char* amt);
 bool pv_get_pin_prompt_show_box(char* sz_pin, const char* szField, const char* szLine1, const char* szLine2);
-bool pv_get_dynamic_password_from_user(char* sz_pin, int n_field, int n_line1, int n_line2);
+bool pv_get_dynamic_password_from_user(char* sz_pin, const char *title, const char *prompt);
 bool ui_get_pin(char* sz_pin, bool b_sec, char* amt);
-bool ui_get_terminal_pin(char* sz_pin, int n_field);
-bool ui_get_manager_pin(char* sz_pin, int n_field);
+bool ui_get_terminal_pin(char* sz_pin, const char *n_field);
+bool ui_get_manager_pin(char* sz_pin, const char *n_field);
 bool ui_get_s_hift_user_pin(char* sz_pin);
 bool ui_get_private_pin(char* sz_pin);
 bool ui_get_new_pin(char* sz_pin);
@@ -125,7 +128,7 @@ void ui_show_pick_your_receipt_up(void);
 void ui_show_terminal_info(void);
 void ui_show_service_inactive(void);
 void ui_show_amount(unsigned long amountpass, int line_num);
-void ui_show_text_with_alignment(int n_line,enum TEXT_ALIGNMENT alignment,char* sz_text);
+void ui_show_text_with_alignment(int n_line,enum TEXT_ALIGNMENT alignment,const char* sz_text);
 void ui_show_page(struct UI_PAGE* lpPages,int n_count);
 void ui_show_secondary_receipt_error(void);
 void ui_show_transaction_not_found(void);
@@ -167,7 +170,7 @@ bool ui_get_sale_id(char* buffer);
 int ui_get_numberof_report(bool);
 bool ui_get_trace_numberfor_rep(char* buffer);
 bool ui_get_rerefence_numberfor_rep(char* buffer);
-bool ui_get_rerefence_number(int n_field, char* buffer);
+bool ui_get_rerefence_number(const char *n_field, char* buffer);
 int ui_get_numberof_charges(void);
 int ui_get_numberof_shift_user(void);
 int ui_get_idof_shift_user(const char* txt,char* o_data);
@@ -239,7 +242,8 @@ bool ui_confirm(const char* amt);
 int ui_confirm_amount(const char* amt);
 int ui_confirm_amount2(const char* amt);
 bool ui_confirm_id(const char* txt , const char* id);
-void ui_show_space_separated(const char* sText1, const char* sText2, char* pout);
+void ui_show_idle_screen(void);
+void ui_advance_idle_frame(void);
 bool ui_net_setting_hdlc_change_baudrate(void);
 bool ui_change_auto_merchant_receipt(void);
 bool ui_change_customer_receipt(void);

@@ -986,7 +986,7 @@ void hexstring_to_hex(char* hex_string, char* hex) {
 	{
 		//printform_PrePrint();
 		//printform_PrintHeader();
-		//strcpy(buffer, TR_CP1256("موجودی سوخت", "Device Type Rahan"));
+		//strcpy(buffer, TR("موجودی سوخت", "Device Type Rahan"));
 		//printform_PrintField(TR("تغییر بستر ارتباطی", "Trace"), hex);
 		//printer_PrintLine(temp, 'C');
 	}

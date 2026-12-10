@@ -113,7 +113,7 @@ void           printer_arabic_set_font_height(unsigned char flag);
 void           printer_arabic_optimize_line_from_top_and_bottom(unsigned char flag, unsigned char maxBlank);
 void           printer_arabic_set_reverse_mode_printing(unsigned char flag, unsigned char fillLine);
 void           printer_arabic_set_align(unsigned char align);
-int            printer_arabic_get_string_width_based_on_current_printer_font(unsigned char *input_string);
+int            printer_arabic_get_string_width_based_on_current_printer_font(const unsigned char *input_string);
 void           printer_arabic_font_initialize(void);
 
 int            printer_get_length_width(void);
@@ -121,8 +121,10 @@ void           printer_feed_paper(void);
 void           printer_open(void);
 void           printer_close(void);
 unsigned char  printer_is_exsit_paper(void);
-void           printer_print_line_rev(char *sz_text);
-void           printer_print_line(char *input_text, char Align);
+/* Text output and width measurement accept UTF-8. */
+size_t         printer_text_columns(const char *text);
+void           printer_print_line_rev(const char *sz_text);
+void           printer_print_line(const char *input_text, char Align);
 unsigned char  printer_flush(unsigned char *result);
 void           printer_print_special_services_logo(void);
 void           printer_print_shaparak_logo(unsigned char b_header);

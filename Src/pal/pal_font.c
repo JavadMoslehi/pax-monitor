@@ -1,41 +1,8 @@
-#include "pal/sdk/Font.h"
-#include "app/primitive_types.h"
-#include "hps/string/cstr.h"
-#include "app/date_time.h"
-#include "hal/device/hal_timer.h"
-#include "hal/device/hal_battery.h"
-#include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
-#include "app/transaction_types.h"
-#include "app/menu_types.h"
-#include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
-#include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
-#include "hal/card/hal_smart.h"
-#include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/pal_bitmap.h"
-#include "app/menu.h"
-#include "app/customer.h"
-#include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
-#include "app/transaction.h"
-#include "receipt/receipt.h"
-#include "app/terminal.h"
-#include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/pal_serial.h"
 #include "pal/pal_font.h"
-#include "app/language.h"
-#include "hal/device/hal_hw_spec.h"
-#include "app/version.h"
+
 #include "config/terminal_config.h"
-#include "hal/device/hal_lcd.h"
+#include "hal/device/hal_hw_spec.h"
+#include "pal/sdk/arabic_farsi_api.h"
 #include <string.h>
 
 uint32_t g_display_font_handle = 0u;
@@ -147,7 +114,7 @@ uint8_t font_resolve_display_index(uint8_t size_index) {
     case DEVICE_MODEL_S58_COLOR:
     case DEVICE_MODEL_S80_COLOR_GPRS:
     case DEVICE_MODEL_S80_MONO_GPRS:
-        return (uint8_t)(terminalConfig.reserved[11] ? (2u + size_index) : size_index);
+        return (uint8_t)(terminalConfig.options.display.compact_mode ? (2u + size_index) : size_index);
     case DEVICE_MODEL_S910_MONO:
         return size_index;
     case DEVICE_MODEL_S90_MONO:
@@ -163,11 +130,26 @@ uint8_t font_select_raw(font_target target, uint32_t handle, uint8_t raw_index) 
     return ArScrFontSelect(handle, raw_index);
 }
 
+uint8_t font_select_display_raw(uint8_t raw_index)
+{
+    return font_select_raw(FONT_TARGET_DISPLAY, g_display_font_handle, raw_index);
+}
+
+font_size font_default_screen_size(void)
+{
+    return deviceModel == DEVICE_MODEL_S910_MONO ? FONT_SIZE_16 : FONT_SIZE_08;
+}
+
+void font_select_default_screen(void)
+{
+    font_select_display_raw(font_default_screen_size());
+}
+
 uint8_t font_select(font_target target, uint8_t size_index) {
     if (target == FONT_TARGET_PRINTER) {
-        return ArPrnFontSelect(g_printer_font_handle, size_index);
+        return font_select_raw(FONT_TARGET_PRINTER, g_printer_font_handle, size_index);
     }
-    return ArScrFontSelect(g_display_font_handle, font_resolve_display_index(size_index));
+    return font_select_display_raw(font_resolve_display_index(size_index));
 }
 
 int32_t font_init(void) {
@@ -214,7 +196,7 @@ void font_deinit(void) {
 }
 
 void font_toggle_display_density(void) {
-    terminalConfig.reserved[11] = terminalConfig.reserved[11] ? 0x00 : 0x01;
+    terminalConfig.options.display.compact_mode = terminalConfig.options.display.compact_mode ? 0x00 : 0x01;
     terminal_config_save_file();
 
     switch (deviceModel) {
@@ -237,8 +219,6 @@ void font_toggle_display_density(void) {
     }
 }
 
-uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap);
-
 static const font_ops_t s_font_ops = {
     font_init,
     font_deinit,
@@ -252,20 +232,22 @@ static const font_ops_t s_font_ops = {
     font_char_to_pax_ps,
     font_str_to_ascii,
     font_str_to_pax_ps,
-    font_utf8_to_pax_ps
+    font_utf8_to_pax_ps,
+    font_pax_ps_to_utf8
 };
 
 const font_ops_t *font_ops_get(void) {
     return &s_font_ops;
 }
 
-uint32_t font_utf8_to_pax_ps(const char *utf8, char *outCp1256, uint32_t outCap) {
+static uint32_t font_encode_pax_text(const char *utf8, char *outCp1256, uint32_t outCap,
+                                     bool preserve_legacy) {
 	unsigned int i = 0u;
 	unsigned int o = 0u;
-	if (!utf8 || !outCp1256 || outCap == 0u) {
+	if (!outCp1256 || outCap == 0u) {
 		return 0u;
 	}
-	while (utf8[i] != '\0' && (o + 1u) < outCap) {
+	while (utf8 && utf8[i] != '\0' && (o + 1u) < outCap) {
 		unsigned char c0 = (unsigned char)utf8[i];
 
 		/* Direct ASCII (English letters, digits, punctuation) */
@@ -276,7 +258,9 @@ uint32_t font_utf8_to_pax_ps(const char *utf8, char *outCp1256, uint32_t outCap)
 		}
 
 		/* 2-byte UTF-8 sequence (Persian & Arabic block U+0600..U+06FF) */
-		if ((c0 & 0xE0u) == 0xC0u && utf8[i + 1u] != '\0') {
+		if (c0 >= 0xC2u && c0 <= 0xDFu &&
+		    ((unsigned char)utf8[i + 1u] & 0xC0u) == 0x80u &&
+		    (!preserve_legacy || (c0 >= 0xD8u && c0 <= 0xDBu))) {
 			unsigned char c1 = (unsigned char)utf8[i + 1u];
 			unsigned int cp = ((unsigned int)(c0 & 0x1Fu) << 6) | (unsigned int)(c1 & 0x3Fu);
 			unsigned char out = '?';
@@ -336,24 +320,39 @@ uint32_t font_utf8_to_pax_ps(const char *utf8, char *outCp1256, uint32_t outCap)
 				}
 				break;
 			}
-			outCp1256[o++] = (char)out;
-			i += 2u;
+			if (out != '?' || !preserve_legacy) {
+				outCp1256[o++] = (char)out;
+				i += 2u;
+				continue;
+			}
+		}
+
+		/* ZWNJ is rendered as a space with the PAX fonts. */
+		if (c0 == 0xE2u && (unsigned char)utf8[i + 1u] == 0x80u &&
+		    (unsigned char)utf8[i + 2u] == 0x8Cu) {
+			outCp1256[o++] = ' ';
+			i += 3u;
 			continue;
 		}
 
-		/* 3-byte UTF-8 sequence (e.g. ZWNJ U+200C -> space for PAX font) */
-		if ((c0 & 0xF0u) == 0xE0u && utf8[i + 1u] != '\0' && utf8[i + 2u] != '\0') {
-			if (c0 == 0xE2u && (unsigned char)utf8[i + 1u] == 0x80u && (unsigned char)utf8[i + 2u] == 0x8Cu) {
-				outCp1256[o++] = ' ';
-			}
-			i += 3u;
-			continue;
+		/* Configuration and receipt fields can contain legacy single-byte
+		 * PAX text next to translated UTF-8 labels. Preserve those bytes. */
+		if (preserve_legacy) {
+			outCp1256[o++] = (char)c0;
 		}
 
 		i += 1u;
 	}
 	outCp1256[o] = '\0';
 	return o;
+}
+
+uint32_t font_utf8_to_pax_ps(const char *utf8, char *out_cp1256, uint32_t out_cap) {
+    return font_encode_pax_text(utf8, out_cp1256, out_cap, false);
+}
+
+uint32_t font_prepare_pax_text(const char *text, char *out, uint32_t out_cap) {
+    return font_encode_pax_text(text, out, out_cap, true);
 }
 
 uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap) {
@@ -401,26 +400,4 @@ uint32_t font_pax_ps_to_utf8(const char *cp1256, char *outUtf8, uint32_t outCap)
 	}
 	outUtf8[o] = '\0';
 	return o;
-}
-
-void fontManagement_arabic_convertStringToPaxPS(char *str, int len, int mode) {
-    font_str_to_pax_ps(str, (int32_t)len, mode != 0);
-}
-
-#define FONT_PAX_RING_SLOTS 8u
-#define FONT_PAX_RING_BUF_LEN 128u
-
-const char *fontManagement_utf8ToPaxPSRing(const char *utf8) {
-    static char s_ring[FONT_PAX_RING_SLOTS][FONT_PAX_RING_BUF_LEN];
-    static unsigned int s_slot = 0u;
-    char *dst;
-
-    if (!utf8) {
-        return "";
-    }
-    dst = s_ring[s_slot % FONT_PAX_RING_SLOTS];
-    s_slot = (s_slot + 1u) % FONT_PAX_RING_SLOTS;
-    dst[0] = '\0';
-    (void)font_utf8_to_pax_ps(utf8, dst, FONT_PAX_RING_BUF_LEN);
-    return dst;
 }

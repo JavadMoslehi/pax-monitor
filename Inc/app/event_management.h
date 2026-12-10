@@ -9,12 +9,7 @@
 #include "app/debug.h"
 #include "protocol/tms.h"
 //===============================================================================================================================================
-typedef struct {
-	unsigned char model;
-	unsigned char has_contactless_reader;
-	unsigned char has_contact_reader;
-} device;
-device thisDevice;
+#include "hal/device/hal_hw_spec.h"
 //===============================================================================================================================================
 void beh_initialize_device(void);
 void beh_uninitialize_device(void);

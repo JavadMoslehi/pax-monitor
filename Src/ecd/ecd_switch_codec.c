@@ -2,6 +2,7 @@
 
 #include "ecd/ecd_iso8583_profile.h"
 #include "ecd/ecd_tlv.h"
+#include "hps/encoding/hps_number_text.h"
 #include "hps/iso8583/iso8583_engine.h"
 #include "hps/memory/hps_memory.h"
 #include <string.h>
@@ -32,14 +33,6 @@ static const ecd_op_meta_t ECD_OP_TABLE[] = {
     { .op = TXN_OP_BILL_CONFIRM,      .mti = "0220", .proc = "500000", .func = "215" },
     { .op = TXN_OP_BILL_REVERSAL,     .mti = "0420", .proc = "500000", .func = "400" }
 };
-
-static void u32_to_zpad_dec(uint32_t val, int width, char *out) {
-    for (int i = width - 1; i >= 0; --i) {
-        out[i] = (char)('0' + (val % 10u));
-        val /= 10u;
-    }
-    out[width] = '\0';
-}
 
 bool ecd_switch_get_op_codes(txn_op_type_t op,
                              char out_req_mti[5],
@@ -194,8 +187,9 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     }
 
     char stan_str[7];
-    u32_to_zpad_dec(dto->stan % 1000000u, 6, stan_str);
-    ok = ok && iso8583_put_str(&msg, 11, stan_str);
+    ok = ok && hps_uint32_format_decimal(dto->stan % 1000000u, stan_str,
+                                          sizeof(stan_str), 6u) == HPS_OK
+            && iso8583_put_str(&msg, 11, stan_str);
     ok = ok && iso8583_put_str(&msg, 12, !ecd_local_time_is_empty(&dto->local_time) ? ecd_local_time_cstr(&dto->local_time) : "000000");
     ok = ok && iso8583_put_str(&msg, 13, !ecd_local_date_is_empty(&dto->local_date) ? ecd_local_date_cstr(&dto->local_date) : "0101");
 

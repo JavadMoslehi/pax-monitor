@@ -29,6 +29,7 @@ typedef ST_LCD_INFO lcd_information;
 typedef TS_ATTR_T touch_lcd_attribute;
 typedef TS_POINT_T touch_lcd_point;
 //=============================================================================================================
+/* Text output and width measurement accept UTF-8. */
 unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate);
 unsigned char screen_arabic_font_display_string_at_current_coordinate(unsigned char *input_string);
 unsigned char screen_arabic_font_display_string_at_x_coordinate(unsigned char *input_string, unsigned short x_coordinate);
@@ -44,6 +45,7 @@ void screen_arabic_font_set_align(unsigned char align);
 int screen_arabic_font_get_string_width(unsigned char *input_string);
 //=============================================================================================================
 int screen_get_maximum_menu_items_which_can_be_showed(void);
+void screen_get_size(int *width, int *height);
 int screen_get_maximum_column(void);
 int screen_get_maximum_row(void);
 int screen_get_character_width(void);

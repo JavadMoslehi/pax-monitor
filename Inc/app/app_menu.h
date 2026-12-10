@@ -104,9 +104,9 @@ const char* menu_get_rendered_title(const Menu* menu, char* outBuf, unsigned int
 void menu_destroy_menu(Menu*);
 void menu_destroy_sub_menu(Menu*);
 menu_result menu_change_language(void);
-bool menu_check_terminal_password(int n_field);
+bool menu_check_terminal_password(const char *n_field);
 bool get_terminal_password();
-bool menu_check_manager_dynamic_password(int n_field);
+bool menu_check_manager_dynamic_password(const char *n_field);
 bool menu_check_manager_static_password(char* n_field);
 bool get_manager_password();
 
@@ -282,7 +282,6 @@ Menu* menu_add_sub_legacy_cp1256(Menu* pMenu, char* title, menu_action_fn_t acti
 menu_result menu_test(void);
 menu_result menu_supporter(void);
 
-bool font_special_device_model();
 
 menu_result menu_show_customer_direct_charge_type(char* i_amount);
 menu_result menu_show_customer_direct_charge_normal_mci(void);

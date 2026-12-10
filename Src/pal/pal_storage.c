@@ -64,7 +64,7 @@ file_management *file_management_create_file(char *fileName) {
 
 file_management *file_management_open_file(char *fileName) {
     file_management *fileManagement;
-    if(hps_cstr_has_content(fileName)) {
+    if (!hps_cstr_has_content(fileName)) {
         return NULL;
     }
     fileManagement = (file_management *)storage_file_pool_malloc(sizeof(file_management));

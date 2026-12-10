@@ -166,7 +166,6 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 	LOG_DBG(LOG_MOD_FILE, "savingStatus: %s", string_boolalpha(saving_status));
 
 	if (saving_status) {
-		if (0) {}
 		if (transaction_write_at_the_end_of_file(transaction, fileName) > 0) {
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 9");
 			if (terminal_config_get_shift_status()) {
@@ -183,7 +182,6 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_SaveAllTransaction() 10");
 			b_res = false;
 		}
-		if (0) {}
 	}
 
 
@@ -208,7 +206,7 @@ void merchant_show_transaction_by_factor_number(void) {
 	Transaction tran_info;
 	int FactorNum = ui_get_factor_number();
 	if (pv_find_transaction_by_factor_number(FactorNum, &tran_info)) {
-		if (FactorNum != -1 && ui_get_shamsi_date(&dtGerg, TR("سرویس غیر فعال", "Please Enter Invoice Date"), TR("تاریخ فاکتور را", "Please Enter Invoice Date"))) {
+		if (FactorNum != -1 && ui_get_shamsi_date(&dtGerg, TR("تاریخ فاکتور", "Invoice date"), TR("تاریخ فاکتور را وارد کنید", "Enter invoice date"))) {
 			if (pv_find_transaction(FactorNum, &dtGerg, &tran_info)) {
 				if (tran_info.process_code == 0 && tran_info.message_type_id == 200) {
 					tran_info.n_print_type = PRINT_TYPE_FULL;
@@ -447,14 +445,14 @@ void terminal_show_transactionsby_number(void) {
 	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!fileManagement) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		file_management_close_file(fileManagement);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
@@ -472,7 +470,7 @@ void terminal_show_transactionsby_number(void) {
 		date_time_convert_date_from_gregorian_to_persian(&dt2, &dt1);
 
 		sprintf(s_date_pr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_print_field(TR("را فشار دهید", "Print Current Date"), s_date_pr);
+		printform_print_field(TR("تاریخ چاپ", "Print date"), s_date_pr);
 	}
 
 	//strcpy(amttotal, "000000000000");
@@ -483,7 +481,7 @@ void terminal_show_transactionsby_number(void) {
 	memset(weigh_total_b, 0, sizeof(weigh_total_b));
 	LOG_MARK(LOG_MOD_TERMINAL);
 
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
 		b_check = true;
 		if (b_summary == 0x01) {
@@ -527,40 +525,40 @@ void terminal_show_transactionsby_number(void) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		char s_tmp[32];
 
-		printer_print_line_rev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
+		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
 		sprintf(s_tmp, "%u", n_counter[0]);
-		printform_print_amount(TR("جستجو با شماره مرجع", "Reports All Transactions"), s_tmp, 0);
+		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[4]);
-		printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنشهای خرید", "Reports All Charges"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
 		printform_print_solid_line();
 
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 
 		if (n_counter[4] > 0) {
 			printform_print_solid_line();
-			printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+			printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 
 			if (strlen(volume_total) > 0)
-				printform_print_volum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volume_total, 0);
+				printform_print_volum(TR("حجم کل", "Total volume"), volume_total, 0);
 			if (strlen(weigh_total_c) > 0)
-				printform_print_volum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weigh_total_c, 0);
+				printform_print_volum(TR("وزن کل سیلندر (کیلوگرم)", "Total cylinder weight (kg)"), weigh_total_c, 0);
 			if (strlen(weigh_total_b) > 0)
-				printform_print_volum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weigh_total_b, 0);
+				printform_print_volum(TR("وزن کل فله (کیلوگرم)", "Total bulk weight (kg)"), weigh_total_b, 0);
 		}
 
 		printform_print_serialand_version();
@@ -574,8 +572,8 @@ void terminal_show_transactionsby_number(void) {
 	}
 	else {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -637,19 +635,19 @@ void terminal_show_transaction_totally_current_date(void) {
 	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!fileManagement) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		file_management_close_file(fileManagement);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	//print header
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(transaction.terminalId, sz_terminal_id);
 	strcpy(transaction.merchantId, sz_merchant_id);
@@ -720,36 +718,36 @@ void terminal_show_transaction_totally_current_date(void) {
 		char s_tmp[32];
 
 		sprintf(s_tmp, "%u", n_counter[0]);
-		printform_print_amount(TR("جستجو با شماره مرجع", "Reports All Transactions"), s_tmp, 0);
+		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[4]);
-		printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
-		printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 
 		if (n_counter[4] > 0) {
 			if (strlen(volume_total) > 0)
-				printform_print_volum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volume_total, 0);
+				printform_print_volum(TR("حجم کل", "Total volume"), volume_total, 0);
 			if (strlen(weigh_total_c) > 0)
-				printform_print_volum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weigh_total_c, 0);
+				printform_print_volum(TR("وزن کل سیلندر (کیلوگرم)", "Total cylinder weight (kg)"), weigh_total_c, 0);
 			if (strlen(weigh_total_b) > 0)
-				printform_print_volum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weigh_total_b, 0);
+				printform_print_volum(TR("وزن کل فله (کیلوگرم)", "Total bulk weight (kg)"), weigh_total_b, 0);
 		}
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنشهای خرید", "Reports All Charges"), s_tmp, 0);
-		printform_print_amount(TR("مبلغ کل قبض", "Reports All Charge Amounts"), amttotal_charge, 0);
+		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل شارژ", "Total top-ups"), amttotal_charge, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), s_tmp, 0);
-		printform_print_amount(TR("گزارش شیفتها", "Reports All Bill Amounts"), amttotal_bill, 0);
+		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل قبض", "Total bill amount"), amttotal_bill, 0);
 
 		printform_print_serialand_version();
 
@@ -761,8 +759,8 @@ void terminal_show_transaction_totally_current_date(void) {
 	}
 	else {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 	LOG_MARK(LOG_MOD_TERMINAL);
@@ -799,32 +797,32 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(reportTerminalID));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
 	}
 
 	//print header
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
-	printform_print_report_date_header2_1(&tran_info, TR("لغو توسط کاربر", "Merchant Reporttotally"));
+	printform_print_report_date_header2_1(&tran_info, TR("گزارش سرجمع", "Totals report"));
 	{
 		char s_date_pr[64] = { 0 };
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		sprintf(s_date_pr, "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
-		fontManagement_arabic_convertStringToPaxPS(s_date_pr, -1, 0);
+		font_str_to_pax_ps(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		sprintf(s_time_pr, "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
-		fontManagement_arabic_convertStringToPaxPS(s_time_pr, -1, 0);
+		font_str_to_pax_ps(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 	}
@@ -892,36 +890,36 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 		char s_tmp[32];
 
 		sprintf(s_tmp, "%u", n_counter[0]);
-		printform_print_amount(TR("جستجو با شماره مرجع", "Reports All Transactions"), s_tmp, 0);
+		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[4]);
-		printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
-		printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 
 		if (n_counter[4] > 0) {
 			if (strlen(volume_total) > 0)
-				printform_print_volum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volume_total, 0);
+				printform_print_volum(TR("حجم کل", "Total volume"), volume_total, 0);
 			if (strlen(weigh_total_c) > 0)
-				printform_print_volum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weigh_total_c, 0);
+				printform_print_volum(TR("وزن کل سیلندر (کیلوگرم)", "Total cylinder weight (kg)"), weigh_total_c, 0);
 			if (strlen(weigh_total_b) > 0)
-				printform_print_volum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weigh_total_b, 0);
+				printform_print_volum(TR("وزن کل فله (کیلوگرم)", "Total bulk weight (kg)"), weigh_total_b, 0);
 		}
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنشهای خرید", "Reports All Charges"), s_tmp, 0);
-		printform_print_amount(TR("مبلغ کل قبض", "Reports All Charge Amounts"), amttotal_charge, 0);
+		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل شارژ", "Total top-ups"), amttotal_charge, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), s_tmp, 0);
-		printform_print_amount(TR("گزارش شیفتها", "Reports All Bill Amounts"), amttotal_bill, 0);
+		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل قبض", "Total bill amount"), amttotal_bill, 0);
 
 		printform_print_serialand_version();
 
@@ -934,8 +932,8 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 	
@@ -985,18 +983,18 @@ void terminal_show_transactions_all(bool b_just_print) {
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	//print header
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, sz_terminal_id);
 	strcpy(tran_info.merchantId, sz_merchant_id);
@@ -1068,36 +1066,36 @@ void terminal_show_transactions_all(bool b_just_print) {
 		char s_tmp[32];
 
 		sprintf(s_tmp, "%u", n_counter[0]);
-		printform_print_amount(TR("جستجو با شماره مرجع", "Reports All Transactions"), s_tmp, 0);
+		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[4]);
-		printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
-		printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 
 		if (n_counter[4] > 0) {
 			if (strlen(volume_total) > 0)
-				printform_print_volum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volume_total, 0);
+				printform_print_volum(TR("حجم کل", "Total volume"), volume_total, 0);
 			if (strlen(weigh_total_c) > 0)
-				printform_print_volum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weigh_total_c, 0);
+				printform_print_volum(TR("وزن کل سیلندر (کیلوگرم)", "Total cylinder weight (kg)"), weigh_total_c, 0);
 			if (strlen(weigh_total_b) > 0)
-				printform_print_volum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weigh_total_b, 0);
+				printform_print_volum(TR("وزن کل فله (کیلوگرم)", "Total bulk weight (kg)"), weigh_total_b, 0);
 		}
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنشهای خرید", "Reports All Charges"), s_tmp, 0);
-		printform_print_amount(TR("مبلغ کل قبض", "Reports All Charge Amounts"), amttotal_charge, 0);
+		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل شارژ", "Total top-ups"), amttotal_charge, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), s_tmp, 0);
-		printform_print_amount(TR("گزارش شیفتها", "Reports All Bill Amounts"), amttotal_bill, 0);
+		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل قبض", "Total bill amount"), amttotal_bill, 0);
 
 		printform_print_serialand_version();
 
@@ -1109,8 +1107,8 @@ void terminal_show_transactions_all(bool b_just_print) {
 
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -1145,13 +1143,13 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 
@@ -1244,7 +1242,7 @@ void terminal_show_transactionby_trace(void) {
 	trace_no = atoi(buffer);
 	transaction.b_secondary_print = false;
 
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	//for (i = 0; i < (1/*Main and charge*/ + BUSINESS_ID_MAXIMUM_SUB_COUNT); i++) {
 	
 	for (i = 0; i < 1/*Main and Charge*/ + terminal_config_get_sub_length_business_id(); i++) {
@@ -1293,7 +1291,7 @@ void terminal_show_transactionby_trace(void) {
 		file_management_close_file(fileManagement);
 	}
 	screen_clear();
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 	return;
 }
 void terminal_show_transactionby_reference(void) {
@@ -1309,7 +1307,7 @@ void terminal_show_transactionby_reference(void) {
 	tran_info.b_secondary_print = false;
 
 
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	for (i = 0; i < 1/*Main and Charge*/ + terminal_config_get_sub_length_business_id(); i++) {
 		char* p;
 		if (
@@ -1358,7 +1356,7 @@ void terminal_show_transactionby_reference(void) {
 		}
 		file_management_close_file(fileManagment);
 	}
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 	return;
 }
 
@@ -1409,7 +1407,7 @@ void terminal_show_transaction_last(void) {
 	else {
 		LOG_MARK(LOG_MOD_TERMINAL);
 
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 	}
 	LOG_MARK(LOG_MOD_TERMINAL);
 
@@ -1436,9 +1434,9 @@ void terminal_show_transactionby_date(void) {
 	}
 
 	tran_info.b_secondary_print = false;
-	if (!ui_get_shamsi_date(&startDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش", "Merchant Reportsartdate")))
+	if (!ui_get_shamsi_date(&startDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از تاریخ", "Report start date")))
 		return;
-	if (!ui_get_shamsi_date(&endDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از تاریخ", "Merchant Reportenddate")))
+	if (!ui_get_shamsi_date(&endDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش تا تاریخ", "Report end date")))
 		return;
 
 	screen_clear();
@@ -1450,12 +1448,12 @@ void terminal_show_transactionby_date(void) {
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		file_management_close_file(pFs);
 		goto Cleanup;
 	}
@@ -1477,7 +1475,7 @@ void terminal_show_transactionby_date(void) {
 
 		sprintf(s_date_pr, "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
 		printer_arabic_set_reverse_mode_printing(1, 1);
-		fontManagement_arabic_convertStringToPaxPS(s_date_pr, -1, 0);
+		font_str_to_pax_ps(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 
@@ -1485,7 +1483,7 @@ void terminal_show_transactionby_date(void) {
 		date_time_convert_date_from_gregorian_to_persian(&dt2,&dt1);
 
 		sprintf(s_date_pr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_print_field(TR("را فشار دهید", "Print Current Date"), s_date_pr);
+		printform_print_field(TR("تاریخ چاپ", "Print date"), s_date_pr);
 	}
 
 	while ((ret = pv_merchant_receive_transaction2(pFs, &tran_info, &startDate, &endDate)) > 0) {
@@ -1529,40 +1527,40 @@ void terminal_show_transactionby_date(void) {
 	if (b_check) {
 		char s_tmp[32];
 
-		printer_print_line_rev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
+		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
 		sprintf(s_tmp, "%u", n_counter[0]);
-		printform_print_amount(TR("جستجو با شماره مرجع", "Reports All Transactions"), s_tmp, 0);
+		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[4]);
-		printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنشهای خرید", "Reports All Charges"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
 		printform_print_solid_line();
 
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 
 		if (n_counter[4] > 0) {
 			printform_print_solid_line();
-			printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+			printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 
 			if (strlen(volume_total) > 0)
-				printform_print_volum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volume_total, 0);
+				printform_print_volum(TR("حجم کل", "Total volume"), volume_total, 0);
 			if (strlen(weigh_total_c) > 0)
-				printform_print_volum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weigh_total_c, 0);
+				printform_print_volum(TR("وزن کل سیلندر (کیلوگرم)", "Total cylinder weight (kg)"), weigh_total_c, 0);
 			if (strlen(weigh_total_b) > 0)
-				printform_print_volum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weigh_total_b, 0);
+				printform_print_volum(TR("وزن کل فله (کیلوگرم)", "Total bulk weight (kg)"), weigh_total_b, 0);
 		}
 
 		printer_print_shaparak_logo(0);
@@ -1572,8 +1570,8 @@ void terminal_show_transactionby_date(void) {
 		printform_print_force(false, false);
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -1612,18 +1610,18 @@ void terminal_show_date_time_transaction(void) {
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(reportTerminalID));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	//memset(nCounter, 0, sizeof(int) * 4);
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
@@ -1640,11 +1638,11 @@ void terminal_show_date_time_transaction(void) {
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		sprintf(s_date_pr, "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
-		fontManagement_arabic_convertStringToPaxPS(s_date_pr, -1, 0);
+		font_str_to_pax_ps(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		sprintf(s_time_pr, "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
-		fontManagement_arabic_convertStringToPaxPS(s_time_pr, -1, 0);
+		font_str_to_pax_ps(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 
@@ -1694,41 +1692,41 @@ void terminal_show_date_time_transaction(void) {
 	if (b_check) {
 		char s_tmp[32];
 
-		printer_print_line_rev(TR_CP1256("عدم پاسخ از صادر کننده", "Merchant Date & Time Totalreport"));
+		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
 		sprintf(s_tmp, "%u", n_counter[0]);
-		printform_print_amount(TR("جستجو با شماره مرجع", "Reports All Transactions"), s_tmp, 0);
+		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[4]);
-		printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنشهای خرید", "Reports All Charges"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
 		printform_print_solid_line();
 
 		sprintf(s_tmp, "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنشهای خرید شارژ", "Reports All Biilpayments"), s_tmp, 0);
+		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
 		printform_print_solid_line();
 
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 
 
 		if (n_counter[4] > 0) {
 			printform_print_solid_line();
-			printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+			printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 
 			if (strlen(volume_total) > 0)
-				printform_print_volum(TR("مبلغ صحیح نمی باشد", "Reports All Volume"), volume_total, 0);
+				printform_print_volum(TR("حجم کل", "Total volume"), volume_total, 0);
 			if (strlen(weigh_total_c) > 0)
-				printform_print_volum(TR("حجم کل سوخت (لیتر)", "Reports All Weight Cylinder"), weigh_total_c, 0);
+				printform_print_volum(TR("وزن کل سیلندر (کیلوگرم)", "Total cylinder weight (kg)"), weigh_total_c, 0);
 			if (strlen(weigh_total_b) > 0)
-				printform_print_volum(TR("وزن کل سیلندری (کیلوگرم)", "Reports All Weight Bulk"), weigh_total_b, 0);
+				printform_print_volum(TR("وزن کل فله (کیلوگرم)", "Total bulk weight (kg)"), weigh_total_b, 0);
 		}
 
 		printform_print_serialand_version();
@@ -1742,8 +1740,8 @@ void terminal_show_date_time_transaction(void) {
 
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 
@@ -1778,14 +1776,14 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
 
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 	{
@@ -1799,7 +1797,7 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 		}
 		if (tran_info.n_shift != n_shift) {
 			file_management_close_file(pFs);
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 			return -2;
 		}
 		memset(&tran_info, 0, sizeof( Transaction));
@@ -1888,14 +1886,8 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 		case true:
 			break;
 		case false:
-			//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-			if (font_special_device_model()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
+			font_select_default_screen();
 			break;
 		}
 
@@ -1905,7 +1897,7 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			n_width = 300;
 			break;
 		case false:
-			ScrGetLcdSize(&n_width, &n_height);
+			screen_get_size(&n_width, &n_height);
 			break;
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
@@ -1930,8 +1922,8 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			char tmp_count[16];
 
 			sprintf(tmp_count, "% 4u", n_counter[1]);
-			strcpy(s_tmp, TR_CP1256("خرید", "Purchase"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("خرید", "Purchase"));
+
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -1958,8 +1950,8 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			char tmp_count[16];
 
 			sprintf(tmp_count, "% 4u", n_counter[3]);
-			strcpy(s_tmp, TR_CP1256("قبض", "Bill"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("قبض", "Bill"));
+
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -1984,8 +1976,8 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			char tmp_count[16];
 
 			sprintf(tmp_count, "% 4u", n_counter[2]);
-			strcpy(s_tmp, TR_CP1256("شارژ", "Charge"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("شارژ", "Charge"));
+
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -2037,9 +2029,8 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 				strcpy(s_tmp, "");
 			}
 			else {
-				strcpy(s_tmp, TR_CP1256("جمع خریدها", "Total Purchases"));
+				strcpy(s_tmp, TR("جمع خریدها", "Total Purchases"));
 			}
-			/* already CP1256 */
 
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp);
@@ -2067,10 +2058,9 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 				n_spaces = 0;
 				memset(tmp, 0, sizeof(tmp));
 
-				strcpy(tmp, TR_CP1256("عدم چاپ", "Not Printed"));
-				strcpy(s_tmp, TR_CP1256("چاپ", "Printed"));
-				/* already CP1256 */
-				/* already CP1256 */
+				strcpy(tmp, TR("عدم چاپ", "Not Printed"));
+				strcpy(s_tmp, TR("چاپ", "Printed"));
+
 
 				n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 				n_no = screen_arabic_font_get_string_width((uchar*)tmp);
@@ -2100,13 +2090,7 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 		case false:
 
 
-			if (font_special_device_model()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
+			font_select_default_screen();
 			break;
 		}
 		//------------------------------------------------------------------------------------------------------------
@@ -2125,7 +2109,7 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 		//------------------------------------------------------------------------------------------------------------
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 	return 0;
@@ -2153,14 +2137,14 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 	//=============================================================================================================================
 	fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!fileManagement) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 	//=============================================================================================================================
 	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(fileManagement);
 
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 	//=============================================================================================================================
@@ -2169,7 +2153,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 	memset(n_counter, 0, sizeof(n_counter));
 	//strcpy(amttotal, "000000000000");
 	memset(amttotal, 0, sizeof(amttotal));
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("پایانه/شیفت/زمان", "Calculating"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "Calculating"), NULL, BOTTOM, NULL);
 	//=============================================================================================================================
 	if (s_time == NULL && e_time == NULL) {
 		while ((ret = pv_merchant_receive_transaction2(fileManagement, &transaction, 0, 0)) > 0) {
@@ -2249,13 +2233,8 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 		case true:
 			break;
 		case false:
-			//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-			if (font_special_device_model()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
+
+			font_select_default_screen();
 			break;
 		}
 
@@ -2264,7 +2243,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			n_width = 300;
 			break;
 		case false:
-			ScrGetLcdSize(&n_width, &n_height);
+			screen_get_size(&n_width, &n_height);
 			break;
 		}
 		//1-sale-------------------------------------------------------------------------------------------------------------------
@@ -2288,8 +2267,8 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			char tmp_count[16];
 
 			sprintf(tmp_count, "% 4u", n_counter[1]);
-			strcpy(s_tmp, TR_CP1256("خرید", "Purchase"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("خرید", "Purchase"));
+
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -2315,8 +2294,8 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			char tmp_count[16];
 
 			sprintf(tmp_count, "% 4u", n_counter[3]);
-			strcpy(s_tmp, TR_CP1256("قبض", "Bill"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("قبض", "Bill"));
+
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -2342,8 +2321,8 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			char tmp_count[16];
 
 			sprintf(tmp_count, "% 4u", n_counter[2]);
-			strcpy(s_tmp, TR_CP1256("شارژ", "Charge"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("شارژ", "Charge"));
+
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -2393,9 +2372,8 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 				strcpy(s_tmp, "");
 			}
 			else {
-			    strcpy(s_tmp, TR_CP1256("جمع خریدها", "Total Purchases"));
+			    strcpy(s_tmp, TR("جمع خریدها", "Total Purchases"));
 			}
-			/* already CP1256 */
 
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp);
@@ -2424,10 +2402,9 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			int n_spaces = 0;
 			char tmp[16];
 
-			strcpy(tmp, TR_CP1256("عدم چاپ", "Not Printed"));
-			strcpy(s_tmp, TR_CP1256("چاپ", "Printed"));
-			/* already CP1256 */
-			/* already CP1256 */
+			strcpy(tmp, TR("عدم چاپ", "Not Printed"));
+			strcpy(s_tmp, TR("چاپ", "Printed"));
+
 
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp);
@@ -2456,13 +2433,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 		case false:
 
 
-			if (font_special_device_model()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
+			font_select_default_screen();
 			break;
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
@@ -2481,7 +2452,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 		//-------------------------------------------------------------------------------------------------------------------------
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 	return 0;
@@ -2506,17 +2477,12 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	case true:
 		break;
 	case false:
-		if (font_special_device_model()) {
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-		}
-		else {
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-		}
-		//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
+		font_select_default_screen();
+
 		break;
 	}
 	//=============================================================================================================================
-	screen_is_color() ? 	(n_width = 300) : (ScrGetLcdSize(&n_width, &n_height));	
+	screen_is_color() ? 	(n_width = 300) : (screen_get_size(&n_width, &n_height));	
 	//1. Title=====================================================================================================================
 	switch (transaction->c_iso_msg_type) {
 	case isoNormalCharge:
@@ -2535,7 +2501,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 			memset(title, 0, sizeof(title));
-			strcpy(title, fontManagement_utf8ToPaxPSRing(transaction->c_iso_msg_type == isoDirectCharge ? TR("رمز تغییر نیافت", "Print Direct Charge Purchase") : TR("نحوه شارژ:   #رمز*141*", "Print Charge Purchase")));
+			strcpy(title, transaction->c_iso_msg_type == isoDirectCharge ? TR("خرید شارژ مستقیم", "Direct top-up purchase") : TR("خرید کارت شارژ", "Voucher purchase"));
 			screen_show_string_on_center(line, title);
 			line++;
 			break;
@@ -2554,11 +2520,11 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 
 			if (transaction->c_iso_msg_type == isoDirectCharge) {
 				memcpy(tmp_value, transaction->saleId, 11);
-				strcpy(s_tmp, TR_CP1256("خرید شارژ مستقیم", "Charge Mobile No"));
+				strcpy(s_tmp, TR("شارژ مستقیم", "Direct top-up"));
 			}
 			else if (transaction->c_iso_msg_type == isoNormalCharge) {
 				memcpy(tmp_value, transaction->serial_code, strlen(transaction->serial_code));
-				strcpy(s_tmp, TR_CP1256("رمز شارژ", "Print Charge Serial"));
+				strcpy(s_tmp, TR("سریال کارت شارژ", "Voucher serial"));
 			}
 
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
@@ -2573,10 +2539,10 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 
 			if (transaction->c_iso_msg_type == isoNormalCharge) {
 
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD));
+				font_select_display_raw(FONT_SIZE_24_BOLD);
 				screen_show_string_on_center(line, s_tmp);
 			
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
+				font_select_display_raw(FONT_SIZE_08);
 			}
 			else {
 				screen_show_string_on_center(line, s_tmp);
@@ -2594,8 +2560,8 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	case isoSalewID:
 	{
 		strcpy(title, transaction->c_iso_msg_type == isoSale
-			? TR_CP1256("مشتری", "Customer Purchase")
-			: TR_CP1256("شناسه پرداخت:", "Customer Sale with ID"));
+			? TR("خرید", "Purchase")
+			: TR("خرید با شناسه", "Purchase with ID"));
 		screen_show_string_on_center(line, title);
 		line++;
 		if (transaction->c_iso_msg_type == isoSalewID) {
@@ -2609,12 +2575,11 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 				char tmp_value[31] = { 0 };
 
 				//TODO: If sale with Id is for Zanjan, saleId must not be displayed
-				if (0) {}
-				else {
+				{
 					memcpy(tmp_value, transaction->saleId, strlen(transaction->saleId));
 				}
 
-				strcpy(s_tmp, TR_CP1256("خرید با شناسه", "Print Sale ID Number"));
+				strcpy(s_tmp, TR("شناسه خرید", "Purchase ID"));
 
 				if (strlen(tmp_value) <= 15) {
 					n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
@@ -2656,7 +2621,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 
 	case isoBillPayment:
 	{
-		strcpy(title, TR_CP1256("همراه اول", "Customer Bill Payment"));
+		strcpy(title, TR("پرداخت قبض", "Bill payment"));
 		screen_show_string_on_center(line, title);
 		line++;
 
@@ -2669,7 +2634,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			char tmp_value[16] = { 0 };
 
 			memcpy(tmp_value, transaction->billId, strlen(transaction->billId));
-			strcpy(s_tmp, TR_CP1256("شماره خطا", "Print Billid"));
+			strcpy(s_tmp, TR("شناسه قبض", "Bill ID"));
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -2693,7 +2658,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			char tmp_value[16] = { 0 };
 
 			memcpy(tmp_value, transaction->payId, strlen(transaction->payId));
-			strcpy(s_tmp, TR_CP1256("شماره تلفن پشتیبانی", "Print Billamount"));
+			strcpy(s_tmp, TR("مبلغ قبض", "Bill amount"));
 			int n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			int n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
 			int n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
@@ -2733,8 +2698,8 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			char tmp_value[16] = { 0 };
 
 			sprintf(tmp_value, "%d", transaction->trace_number);
-			strcpy(s_tmp, TR_CP1256("ش پیگیری", "Trace No"));
-			/* already CP1256 */
+			strcpy(s_tmp, TR("شماره پیگیری", "Trace number"));
+
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
 			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
@@ -2772,7 +2737,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	//			char tmpValue[16] = { 0 };
 	//
 	//			sprintf(tmpValue, "%d", transaction->traceNumber);
-	//			strcpy(sTmp, TR_CP1256("ش پیگیری", "Trace No"));
+	//			strcpy(sTmp, TR("ش پیگیری", "Trace No"));
 	//			/* already CP1256 */
 	//			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
 	//			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
@@ -2812,16 +2777,16 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 				strncat(tmp_value, transaction_kahroba_get_last4_digits_of_pan(transaction), 4);
 				strcat(tmp_value, "**");
 				strncat(tmp_value, transaction_kahroba_get_bin(transaction), 6);
-				strcpy(sz_temp2, card_get_issuer_bank_name_cp1256(transaction_kahroba_get_bin(transaction)));
+				strcpy(sz_temp2, card_get_issuer_bank_name_utf8(transaction_kahroba_get_bin(transaction)));
 			}
 			else {
 				strncat(tmp_value, transaction->track2 + 12, 4);
 				strcat(tmp_value, "**");
 				strncat(tmp_value, transaction->track2, 6);
-				strcpy(sz_temp2, card_get_issuer_bank_name_cp1256(transaction->track2));
+				strcpy(sz_temp2, card_get_issuer_bank_name_utf8(transaction->track2));
 			}
 
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD));
+			font_select_display_raw(FONT_SIZE_24_BOLD);
 
 
 
@@ -2838,7 +2803,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			screen_show_string_on_center(line, sz_temp2);
 			line++;
 		
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
+			font_select_display_raw(FONT_SIZE_08);
 		}
 		break;
 		case false:
@@ -2876,7 +2841,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			strcpy(s_tmp, "");
 		}
 		else {
-			strcpy(s_tmp, TR_CP1256("شماره مرجع", "Print Amount Rial"));
+			strcpy(s_tmp, TR("مبلغ (ریال)", "Amount (rial)"));
 		}
 		
 		n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
@@ -2900,10 +2865,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		int n_spaces = 0;
 		char tmp[16];
 
-		strcpy(tmp, TR_CP1256("عدم چاپ", "Not Printed"));
-		strcpy(s_tmp, TR_CP1256("چاپ", "Printed"));
-		/* already CP1256 */
-		/* already CP1256 */
+		strcpy(tmp, TR("عدم چاپ", "Not Printed"));
+		strcpy(s_tmp, TR("چاپ", "Printed"));
+
 
 		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp);
@@ -2922,13 +2886,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		case false:
 			screen_show_string_on_center(3, s_tmp);
 
-			if (font_special_device_model()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
+			font_select_default_screen();
 			break;
 		}
 	}
@@ -2964,14 +2922,8 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		break;
 	case false:
 
-		if (font_special_device_model()) {
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
+		font_select_default_screen();
 
-		}
-		else {
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-		}
-		//fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
 		break;
 	}
 	switch (screen_is_color()) {
@@ -2979,7 +2931,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		n_width = 300;
 		break;
 	case false:
-		ScrGetLcdSize(&n_width, &n_height);
+		screen_get_size(&n_width, &n_height);
 		break;
 	}
 	//1. Title---------------------------------------------------------------------------------------------------------------------
@@ -3001,7 +2953,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 			memset(title, 0, sizeof(title));
-			strcpy(title, fontManagement_utf8ToPaxPSRing(pTranInfo->c_iso_msg_type == isoDirectCharge ? TR("رمز تغییر نیافت", "Print Direct Charge Purchase") : TR("نحوه شارژ:   #رمز*141*", "Print Charge Purchase")));
+			strcpy(title, pTranInfo->c_iso_msg_type == isoDirectCharge ? TR("خرید شارژ مستقیم", "Direct top-up purchase") : TR("خرید کارت شارژ", "Voucher purchase"));
 			screen_show_string_on_center(line, title);
 			line++;
 			break;
@@ -3018,11 +2970,11 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 
 			if (pTranInfo->c_iso_msg_type == isoDirectCharge) {
 				memcpy(tmp_value, pTranInfo->saleId, 11);
-				strcpy(s_tmp, TR_CP1256("خرید شارژ مستقیم", "Charge Mobile No"));
+				strcpy(s_tmp, TR("شارژ مستقیم", "Direct top-up"));
 			}
 			else if (pTranInfo->c_iso_msg_type == isoNormalCharge) {
 				memcpy(tmp_value, pTranInfo->serial_code, strlen(pTranInfo->serial_code));
-				strcpy(s_tmp, TR_CP1256("رمز شارژ", "Print Charge Serial"));
+				strcpy(s_tmp, TR("سریال کارت شارژ", "Voucher serial"));
 			}
 
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
@@ -3037,10 +2989,10 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 
 			if (pTranInfo->c_iso_msg_type == isoNormalCharge) {
 
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD));
+				font_select_display_raw(FONT_SIZE_24_BOLD);
 				screen_show_string_on_center(line, s_tmp);
 
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
+				font_select_display_raw(FONT_SIZE_08);
 			}
 			else {
 				screen_show_string_on_center(line, s_tmp);
@@ -3058,13 +3010,13 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 	case isoSale:
 	case isoSalewID:
 		strcpy(title, pTranInfo->c_iso_msg_type == isoSale
-			? TR_CP1256("مشتری", "Customer Purchase")
-			: TR_CP1256("شناسه پرداخت:", "Customer Sale with ID"));
+			? TR("خرید", "Purchase")
+			: TR("خرید با شناسه", "Purchase with ID"));
 		screen_show_string_on_center(line++, title);
 		break;
 	case isoBillPayment:
 	{
-		strcpy(title, TR_CP1256("همراه اول", "Customer Bill Payment"));
+		strcpy(title, TR("پرداخت قبض", "Bill payment"));
 		screen_show_string_on_center(line, title);
 		line++;
 
@@ -3077,7 +3029,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 			char tmp_value[16] = { 0 };
 
 			memcpy(tmp_value, pTranInfo->billId, strlen(pTranInfo->billId));
-			strcpy(s_tmp, TR_CP1256("شماره خطا", "Print Billid"));
+			strcpy(s_tmp, TR("شناسه قبض", "Bill ID"));
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -3102,7 +3054,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 			char tmp_value[16] = { 0 };
 
 			memcpy(tmp_value, pTranInfo->payId, strlen(pTranInfo->payId));
-			strcpy(s_tmp, TR_CP1256("شماره تلفن پشتیبانی", "Print Billamount"));
+			strcpy(s_tmp, TR("مبلغ قبض", "Bill amount"));
 			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
 			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -3141,8 +3093,8 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 					char tmp_value[16] = { 0 };
 
 					sprintf(tmp_value, "%d", pTranInfo->trace_number);
-					strcpy(s_tmp, TR_CP1256("ش پیگیری", "Trace No"));
-					/* already CP1256 */
+					strcpy(s_tmp, TR("شماره پیگیری", "Trace number"));
+
 					n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 					n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
 					n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
@@ -3176,12 +3128,12 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 			char sz_temp2[256] = { 0 };
 
 
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_24_DOTS_HEIGHT_BOLD));
+			font_select_display_raw(FONT_SIZE_24_BOLD);
 			strncat(tmp_value, pTranInfo->track2 + 12, 4);
 			strcat(tmp_value, "**");
 			strncat(tmp_value, pTranInfo->track2, 6);
 
-			strcpy(sz_temp2, card_get_issuer_bank_name_cp1256(pTranInfo->track2));
+			strcpy(sz_temp2, card_get_issuer_bank_name_utf8(pTranInfo->track2));
 
 			n_yes = screen_arabic_font_get_string_width((uchar*)sz_temp2);
 			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
@@ -3195,7 +3147,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 			strcat(sz_temp2, tmp_value);
 			screen_show_string_on_center(line, sz_temp2);
 			line++;
-			fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
+			font_select_display_raw(FONT_SIZE_08);
 
 		}
 		break;
@@ -3235,7 +3187,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 			strcpy(s_tmp, "");
 		}
 		else {
-			strcpy(s_tmp, TR_CP1256("شماره مرجع", "Print Amount Rial"));
+			strcpy(s_tmp, TR("مبلغ (ریال)", "Amount (rial)"));
 		}
 		n_yes = screen_arabic_font_get_string_width((unsigned char *)s_tmp);
 		n_no = screen_arabic_font_get_string_width((unsigned char *)tmp_value);
@@ -3258,12 +3210,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		int n_no;
 		int n_space;
 		int n_spaces = 0;
-		char tmp[16];
+		const char *tmp = TR("عدم تایید", "Not Verified");
+		strcpy(s_tmp,     TR("تایید", "Verified"));
 
-		strcpy(tmp, TR_CP1256("عدم تایید", "Not Verified"));
-		strcpy(s_tmp,     TR_CP1256("تایید", "Verified"));
-		/* already CP1256 */
-		/* already CP1256 */
 
 		n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
 		n_no = screen_arabic_font_get_string_width((uchar*)tmp);
@@ -3282,13 +3231,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		case false:
 			screen_show_string_on_center(3, s_tmp);
 		
-			if (font_special_device_model()) {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_16_DOTS_HEIGHT));
-
-			}
-			else {
-				fontManagement_arabic_selectScreenFont(screenFontFileHandle, fontManagement_arabic_getDisplay(FONET_MANAGEMENT_SCREEN_INDEX_OF_08_DOTS_HEIGHT));
-			}
+			font_select_default_screen();
 			break;
 		}
 	}
@@ -3330,26 +3273,26 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(reportTerminalID));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	//memset(nCounter, 0, sizeof(int) * 4);
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "In In Progress"), NULL, BOTTOM, NULL);
+	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	memset(n_counter, 0, sizeof(n_counter));
 	strcpy(tran_info.terminalId, reportTerminalID);
 	strcpy(tran_info.merchantId, reportMerchantID);
 	if (!b_by_ref) {
-		printform_print_report_date_header2_1(&tran_info, TR("تایید میشود", "Print Summary Report Header"));
+		printform_print_report_date_header2_1(&tran_info, TR("گزارش خلاصه", "Summary report"));
 	}
 	else {
-		printform_print_report_date_header2_1(&tran_info, TR("ارتباط برقرار نمی باشد", "Print Summary Report Header Ref"));
+		printform_print_report_date_header2_1(&tran_info, TR("خلاصه با شماره مرجع", "Summary with reference"));
 	}
 	{
 		DateTime dt1;
@@ -3358,11 +3301,11 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		sprintf(s_date_pr, "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
-		fontManagement_arabic_convertStringToPaxPS(s_date_pr, -1, 0);
+		font_str_to_pax_ps(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		sprintf(s_time_pr, "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
-		fontManagement_arabic_convertStringToPaxPS(s_time_pr, -1, 0);
+		font_str_to_pax_ps(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 
@@ -3370,7 +3313,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		date_time_convert_date_from_gregorian_to_persian(&dt2,&dt1);
 
 		sprintf(s_date_pr, "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_print_field(TR("را فشار دهید", "Print Current Date"), s_date_pr);
+		printform_print_field(TR("تاریخ چاپ", "Print date"), s_date_pr);
 	}
 
 	while ((ret = pv_merchant_receive_transaction_date_time(pFs, &tran_info, &reportStartDate, &reportEndDate, &reportStartTime, &reportEndTime)) > 0) {
@@ -3395,7 +3338,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 						date_time_convert_date_from_gregorian_to_persian(&dt, &tran_info.gregorianDateTime);
 
 						sprintf(s_date_pr, "%02d/%02d/%04d", dt.day, dt.month, dt.year);
-						fontManagement_arabic_convertStringToPaxPS(s_date_pr, -1, 0);
+						font_str_to_pax_ps(s_date_pr, -1, false);
 						printer_arabic_set_reverse_mode_printing(1, 1);
 						printer_print_line(s_date_pr, 'C');
 						printer_arabic_set_reverse_mode_printing(0, 0);
@@ -3439,14 +3382,14 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 	if (b_check) {
 		char s_tmp[32];
 		sprintf(s_tmp, "%u", n_counter[1]);
-		printform_print_amount(TR("تعداد کل تراکنشها", "Reports All Sales"), s_tmp, 0);
-		printform_print_amount(TR("تراکنشهای پرداخت قبض", "Reports All Sale Amounts"), amttotal, 0);
+		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
+		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
 
 		if (n_counter[4] > 0) {
 			printform_print_solid_line();
 			sprintf(s_tmp, "%u", n_counter[4]);
-			printform_print_amount(TR("مبلغ کل سوخت", "Reports All Oil"), s_tmp, 0);
-			printform_print_amount(TR("وزن کل بالکی (کیلوگرم)", "Reports All Oilsale Amounts"), amttotal_oil, 0);
+			printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
+			printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
 		}
 
 		printform_print_serialand_version();
@@ -3459,8 +3402,8 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		printform_print_force(false, false);
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
-		printform_print_line_resource(TR("انجام گردید", "Merchant Reportdate Notfound"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
 Cleanup:

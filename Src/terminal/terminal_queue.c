@@ -43,14 +43,14 @@ bool terminal_send_the_remaining_transaction_with_changes(bool b_change_connecti
 			case 0:
 			//case 8://danger
 			//case 16:
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
 				if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
 					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
 				}
 				else {
 					//DateTime dt;
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
 					//terminal_getDateTime(&dt);
 					//if (transaction.gregorianDateTime.day != dt.day
 					//	&&
@@ -72,15 +72,15 @@ bool terminal_send_the_remaining_transaction_with_changes(bool b_change_connecti
 			//case isoNormalCharge:
 			//case isoDirectCharge:
 
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
 				if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش موفق بود", "Reversal successful"), TR("برگشت تراکنش موفق بود", "Reversal successful"));
 				}
 				else {
 
 					//DateTime dt;
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("برگشت تراکنش انجام نشد", "Reversal failed"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 					//terminal_getDateTime(&dt);
 					//
@@ -138,13 +138,13 @@ bool terminal_send_the_remaining_transaction_1(bool b_change_connection) {
 			case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 				//case 8://danger
 				//case 16:
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
 				if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
 					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
 				}
 				else {
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
 					if (transaction.gregorianDateTime.day != currentDateTime.day
 						&&
 						transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -168,16 +168,16 @@ bool terminal_send_the_remaining_transaction_1(bool b_change_connection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
 				if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش موفق بود", "Reversal successful"), TR("برگشت تراکنش موفق بود", "Reversal successful"));
 				}
 				else {
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("برگشت تراکنش انجام نشد", "Reversal failed"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
@@ -364,13 +364,13 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 					//if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
 					if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
 						transaction_set_ok_last_transaction();
-						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
 					}
 					else {
-						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -396,16 +396,16 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
 					if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 						transaction_set_ok_last_transaction();
-						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش موفق بود", "Reversal successful"), TR("برگشت تراکنش موفق بود", "Reversal successful"));
 					}
 					else {
-						ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("برگشت تراکنش انجام نشد", "Reversal failed"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
@@ -438,13 +438,13 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 				case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("دریافت موجودی اعتباری", "Merchant Verify Processing"), TR("در حال انجام", "Merchant Verify Processing"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
 					if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
 						transaction_set_ok_last_transaction();
-						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش تایید", "Merchant Verify Success"), TR("تراکنش تایید", "Merchant Verify Success"));
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
 					}
 					else {
-						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("انجام شد", "Merchant Verify Not Done"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -469,16 +469,16 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
 #endif
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
+					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
 					if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
 #endif
 						transaction_set_ok_last_transaction();
-						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش اصلاحیه", "Merchant Reversal Success"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"));
+						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش موفق بود", "Reversal successful"), TR("برگشت تراکنش موفق بود", "Reversal successful"));
 					}
 					else {
-						ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
+						ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("برگشت تراکنش انجام نشد", "Reversal failed"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
 						//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");

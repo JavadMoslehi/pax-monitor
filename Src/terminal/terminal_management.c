@@ -16,10 +16,10 @@ bool terminal_connect_to_tms(void) {
 		if ((n_ret = tms_remote_download()) == 0) {
 			m_managementCenter.update_status = false;
 			terminal_save_management();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("عملیات TMS انجام شد", "TMS operation completed"));
 			pal_system_reboot();
 		}
-		else if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
+		else if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("عملیات TMS ناموفق بود", "TMS operation failed"), TR("دوباره تلاش کنید", "Try again"))) {
 			break;
 		}
 	}
@@ -41,7 +41,7 @@ bool terminal_connect_to_tms_and_downloading_and_installing(void) {
 			m_managementCenter.update_status = false;
 			LOG_DBG(LOG_MOD_TMS, "m_managementCenter.updateStatus: %s", string_boolalpha(m_managementCenter.update_status));
 			terminal_save_management();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال به تی ام اس", "TMS Operation Succeeded"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("عملیات TMS انجام شد", "TMS operation completed"));
 			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 			pal_system_reboot();
 			break;
@@ -56,7 +56,7 @@ bool terminal_connect_to_tms_and_downloading_and_installing(void) {
 			break;
 
 		default:
-			if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("تراکنش موفق بود.", "TMS Operation Failed"), TR("کاغذ تمام شد", "Try Again"))) {
+			if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("عملیات TMS ناموفق بود", "TMS operation failed"), TR("دوباره تلاش کنید", "Try again"))) {
 				LOG_MARK(LOG_MOD_TMS);
 				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 				try_number = 0;
@@ -200,7 +200,7 @@ bool terminal_parse_additional_data(void) { return true; }
 void terminal_erase_all_services_and_transactions(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 	transaction_set_ok_last_transaction();
-	memset(&terminalConfig.reserved, 0, sizeof(terminalConfig.reserved));
+	memset(&terminalConfig.options, 0, sizeof(terminalConfig.options));
 
 	terminalConfig.merchant_password = 0;
 	terminal_config_set_shift_printing_status(false); //print shift number on receipt
@@ -219,20 +219,17 @@ void terminal_erase_all_services_and_transactions(void) {
 	terminal_config_set_minimum_amount_for_print(minimum_amount_to_print);
 	terminal_config_set_shift_status(false);
 	//terminalConfig_setCustomerRecieptStatus(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
-	terminalConfig.reserved[9] = 0x00;
-	terminalConfig.reserved[8] = 0x00;
-	terminalConfig.reserved[7] = 0x00;
 	//v2.2.30-PF990624
-	terminalConfig.reserved[15] = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
-	terminalConfig.reserved[19] = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;
-	terminalConfig.reserved[20] = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
+	terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
+	terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;
+	terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
 	terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status = false;
 
 	switch (screen_is_color()) {
 	case true:
 		break;
 	case false:
-		terminalConfig.reserved[11] = 0x01;
+		terminalConfig.options.display.compact_mode = 0x01;
 		break;
 	}
 	//=========================================================================================================
@@ -411,7 +408,7 @@ bool merchant_do_management_adv_min_amt(unsigned char update_status) {
 
 			{//parsing Adv to get MinAmount
 				pv_read_param3(p, 4, tmp_min_amount, '|');
-				fontManagement_arabic_convertStringToPaxPS(tmp_min_amount, -1, 1);
+				font_str_to_pax_ps(tmp_min_amount, -1, true);
 				strcpy(m_managementCenter.tmp_min_amount, tmp_min_amount);
 			}
 
@@ -793,7 +790,6 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 				LOG_DBG(LOG_MOD_MGMT, "terminalConfig.configUpdateDateTime: %s", terminalConfig.config_update_date_time);
 				//----------------------------------------------------------------------------------------------------------
 				//change for nikookari managment
-				if (0) {}
 				LOG_MARK(LOG_MOD_MGMT);
 				LOG_MARK(LOG_MOD_MGMT);
 			}
@@ -885,27 +881,27 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 				}
 				if (tmp[0] == '2') {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.reserved[17] = 0x01;//anaam
+					terminalConfig.options.sales.purchase_mode = TERMINAL_PURCHASE_WITH_TIP;
 				}
 				else if (tmp[0] == '3') {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.reserved[17] = 0x02;//Up50
+					terminalConfig.options.sales.purchase_mode = TERMINAL_PURCHASE_UP50;
 				}
 				else if (tmp[0] == '4') {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.reserved[17] = 0x03;//market fixamount
+					terminalConfig.options.sales.purchase_mode = TERMINAL_PURCHASE_FIXED_AMOUNT;
 				}
 				else {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.reserved[17] = 0x00;
+					terminalConfig.options.sales.purchase_mode = TERMINAL_PURCHASE_STANDARD;
 				}
 				if (tmp[4] == '2') {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.reserved[10] = 0x01;
+					terminalConfig.options.sales.purchase_id_is_national_id = 0x01;
 				}
 				else {
 					LOG_MARK(LOG_MOD_MGMT);
-					terminalConfig.reserved[10] = 0x00;
+					terminalConfig.options.sales.purchase_id_is_national_id = 0x00;
 				}
 			}
 			LOG_DBG(LOG_MOD_MGMT, "menuStatus: %s", p);
@@ -1331,7 +1327,7 @@ void terminal_save_management(void) {
 void merchant_reset_app_all(void) {
 	transaction_set_ok_last_transaction();
 	m_force_disconnect = true;
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("صادرکننده", "Transaction Successful"));
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("تراکنش موفق", "Transaction successful"));
 }
 void merchant_print_cnn_settings(void) {
 	char sz_buffer[1000 + 1];

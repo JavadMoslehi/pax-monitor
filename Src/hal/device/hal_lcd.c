@@ -38,16 +38,24 @@
 #include "app/version.h"
 //=============================================================================================================
 unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate) {
-	return ArScrPrintAtXY(x_coordinate, y_coordinate, input_string);
+	char text[256];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArScrPrintAtXY(x_coordinate, y_coordinate, (unsigned char *)text);
 }
 unsigned char screen_arabic_font_display_string_at_current_coordinate(unsigned char *input_string) {
-	return ArScrPrint(input_string);
+	char text[256];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArScrPrint((unsigned char *)text);
 }
 unsigned char screen_arabic_font_display_string_at_x_coordinate(unsigned char *input_string, unsigned short x_coordinate) {
-	return ArScrPrintAtX(x_coordinate, input_string);
+	char text[256];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArScrPrintAtX(x_coordinate, (unsigned char *)text);
 }
 unsigned char screen_arabic_font_display_string_at_y_coordinate(unsigned char *input_string, unsigned short y_coordinate) {
-	return ArScrPrintAtY(y_coordinate, input_string);
+	char text[256];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArScrPrintAtY(y_coordinate, (unsigned char *)text);
 }
 unsigned short screen_arabic_font_set_left_indent(unsigned short indent) {
 	return ArScrLeftIndent(indent);
@@ -74,18 +82,25 @@ void screen_arabic_font_set_align(unsigned char align) {
 	ArScrAlign(align);
 }
 int screen_arabic_font_get_string_width(unsigned char *input_string) {
-	return ArScrGetStrWidth(input_string);
+	char text[256];
+	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	return ArScrGetStrWidth((unsigned char *)text);
 }
 //=============================================================================================================
 int screen_get_maximum_menu_items_which_can_be_showed(void) {
 	switch (screen_is_color()) {
 	case true:
-		return terminalConfig.reserved[11] ? 3 : 4;
+		return terminalConfig.options.display.compact_mode ? 3 : 4;
 	case false:
 		return 3;
 	}
 	return 4;
 }
+void screen_get_size(int *width, int *height)
+{
+    ScrGetLcdSize(width, height);
+}
+
 int screen_get_maximum_column(void) {
 	return 26;
 }
@@ -95,7 +110,7 @@ int screen_get_maximum_row(void) {
 int screen_get_character_width(void) {
 	switch (screen_is_color()) {
 	case true:
-		return terminalConfig.reserved[11] ? 6 : 12;
+		return terminalConfig.options.display.compact_mode ? 6 : 12;
 	case false:
 		return 6;
 
@@ -105,7 +120,7 @@ int screen_get_character_width(void) {
 int screen_get_row_height(void) {
 	switch (screen_is_color()) {
 	case true:
-		return terminalConfig.reserved[11] ? 16 : 36;
+		return terminalConfig.options.display.compact_mode ? 16 : 36;
 	case false:
 		return 16;
 	}

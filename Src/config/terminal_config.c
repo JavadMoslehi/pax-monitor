@@ -1,5 +1,6 @@
 #include "config/terminal_config.h"
 #include "pal/pal_system.h"
+#include "hps/memory/hps_memory.h"
 //=========================================================================================================================
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
@@ -36,6 +37,8 @@
 #include "app/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/version.h"
+
+terminal_config terminalConfig;
 
 Shift mainShift;
 Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
@@ -371,77 +374,223 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 
 
 //=================================================================================================================================
-bool terminalconfig_load_file(void) {
-	bool b_ret = false;
-	file_management* fs;
-	char fileName[64];
-	char sz_sn[32];
-	int len;
+/* Keep the original raw file layout for deployed terminals and older firmware.
+ * This type describes disk bytes only. Terminal code uses terminal_options_t. */
+typedef struct {
+    unsigned char multi_merchant_status;
+    struct {
+        BusinessId main;
+        BusinessId sub[BUSINESS_ID_MAXIMUM_SUB_COUNT];
+        int sub_length;
+        BusinessId charge;
+    } businessId;
+    business_setting businessSetting;
+    transaction_setting transactionSetting;
+    net_setting netSetting;
+    support_setting supportSetting;
+    Qr qr;
+    pinpad_setting pinpadSetting;
+    int merchant_password;
+    hardware_specification hardwareSpecification;
+    unsigned char menu_status[9 + 1];
+    uint8_t option_bytes[25];
+    unsigned char pc_pos_connection_type;
+    unsigned char pc_pos_status;
+    unsigned char external_device;
+    unsigned short u_ecr_port;
+    unsigned char reciept_paper_high_light_status;
+    unsigned char shift_printing_status;
+    unsigned char key_beep_status;
+    unsigned char sleep_status;
+    unsigned char two_line_status;
+    unsigned char receipt_sign_status;
+    unsigned int default_back_ground_color;
+    unsigned int default_fore_ground_color;
+    int receipt_sign_lines;
+    char additional_data[150];
+    char advertising_text[192];
+    char minimum_amount_for_print[12 + 1];
+    bool shift_status;
+    char pos_id[12 + 1];
+    sharing sharings[5];
+    DateTime localDateTimeToConnectToTms;
+    bool today_downloading_status;
+    uint8_t tryCount;
+    struct {
+        DateTime lastConnectionDateTime;
+        bool need_to_connect_today;
+        uint8_t today_try_count;
+    } configuration_server;
+    char config_update_date_time[12 + 1];
+    struct {
+        DateTime lastConnectingDateTime;
+        uint8_t today_try_count;
+    } tms_server;
+} terminal_config_disk_t;
 
-	memset(sz_sn, 0, 32);
-	pal_system_read_sn((unsigned char*)sz_sn);
-	len = strlen(sz_sn);
-	memset(fileName, 0, 64);
-	if (len < 12) {
-		int i;
-		fileName[0] = 'M';
-		for (i = 1; i < 12 - len; i++)
-			fileName[i] = '0';
-		strcpy(fileName + i, sz_sn);
-	}
-	else {
-		fileName[0] = 'M';
-		strcpy(fileName + 1, sz_sn + (len - 11));
-	}
-	if (fs = file_management_open_file(fileName)) {
-		int bytes_read = file_management_read_from_file(fs, &terminalConfig, sizeof(terminalConfig));
-		if (bytes_read == (int)sizeof(terminalConfig)) {
-			b_ret = true;
-		} else {
-			LOG_WARN(LOG_MOD_CONFIG, "Stored configuration read failed: bytes_read=%d expected_bytes=%u",
-			         bytes_read, (unsigned)sizeof(terminalConfig));
-		}
-		file_management_close_file(fs);
-	}
-	return b_ret;
+enum {
+    TERMINAL_DISK_SALE_ID_AS_NATIONAL_ID = 10,
+    TERMINAL_DISK_COMPACT_DISPLAY = 11,
+    TERMINAL_DISK_BILL_RECEIPT = 12,
+    TERMINAL_DISK_PIN_ENTRY_MODE = 15,
+    TERMINAL_DISK_MERCHANT_RECEIPT = 16,
+    TERMINAL_DISK_PURCHASE_MODE = 17,
+    TERMINAL_DISK_CUSTOMER_RECEIPT = 18,
+    TERMINAL_DISK_PINPAD_CARD_READER = 19,
+    TERMINAL_DISK_PIN_ENTRY_ON_BOTH = 20,
+    TERMINAL_DISK_LANGUAGE = 21
+};
+
+/* Configuration I/O is synchronous. Keep the record off the PAX stack. */
+static terminal_config_disk_t terminal_disk_record;
+
+/* The ARM compiler can align the runtime options beyond the legacy byte slot.
+ * Copy matching fields by name so the record does not depend on runtime padding. */
+#define TERMINAL_CONFIG_COPY_FIELDS(COPY_CONFIG_FIELD) \
+    COPY_CONFIG_FIELD(multi_merchant_status); \
+    COPY_CONFIG_FIELD(businessId); \
+    COPY_CONFIG_FIELD(businessSetting); \
+    COPY_CONFIG_FIELD(transactionSetting); \
+    COPY_CONFIG_FIELD(netSetting); \
+    COPY_CONFIG_FIELD(supportSetting); \
+    COPY_CONFIG_FIELD(qr); \
+    COPY_CONFIG_FIELD(pinpadSetting); \
+    COPY_CONFIG_FIELD(merchant_password); \
+    COPY_CONFIG_FIELD(hardwareSpecification); \
+    COPY_CONFIG_FIELD(menu_status); \
+    COPY_CONFIG_FIELD(pc_pos_connection_type); \
+    COPY_CONFIG_FIELD(pc_pos_status); \
+    COPY_CONFIG_FIELD(external_device); \
+    COPY_CONFIG_FIELD(u_ecr_port); \
+    COPY_CONFIG_FIELD(reciept_paper_high_light_status); \
+    COPY_CONFIG_FIELD(shift_printing_status); \
+    COPY_CONFIG_FIELD(key_beep_status); \
+    COPY_CONFIG_FIELD(sleep_status); \
+    COPY_CONFIG_FIELD(two_line_status); \
+    COPY_CONFIG_FIELD(receipt_sign_status); \
+    COPY_CONFIG_FIELD(default_back_ground_color); \
+    COPY_CONFIG_FIELD(default_fore_ground_color); \
+    COPY_CONFIG_FIELD(receipt_sign_lines); \
+    COPY_CONFIG_FIELD(additional_data); \
+    COPY_CONFIG_FIELD(advertising_text); \
+    COPY_CONFIG_FIELD(minimum_amount_for_print); \
+    COPY_CONFIG_FIELD(shift_status); \
+    COPY_CONFIG_FIELD(pos_id); \
+    COPY_CONFIG_FIELD(sharings); \
+    COPY_CONFIG_FIELD(localDateTimeToConnectToTms); \
+    COPY_CONFIG_FIELD(today_downloading_status); \
+    COPY_CONFIG_FIELD(tryCount); \
+    COPY_CONFIG_FIELD(configuration_server); \
+    COPY_CONFIG_FIELD(config_update_date_time); \
+    COPY_CONFIG_FIELD(tms_server);
+
+#define CHECK_FIELD_SIZE(name) \
+    HPS_STATIC_ASSERT(terminal_config_disk_field_size_##name, \
+                      sizeof(((terminal_config *)0)->name) == \
+                      sizeof(((terminal_config_disk_t *)0)->name))
+TERMINAL_CONFIG_COPY_FIELDS(CHECK_FIELD_SIZE)
+#undef CHECK_FIELD_SIZE
+
+#define TERMINAL_CONFIG_COPY_OPTIONS(COPY_CONFIG_OPTION) \
+    COPY_CONFIG_OPTION(sales.purchase_id_is_national_id, TERMINAL_DISK_SALE_ID_AS_NATIONAL_ID); \
+    COPY_CONFIG_OPTION(display.compact_mode, TERMINAL_DISK_COMPACT_DISPLAY); \
+    COPY_CONFIG_OPTION(receipts.bill_mode, TERMINAL_DISK_BILL_RECEIPT); \
+    COPY_CONFIG_OPTION(pinpad.pin_entry_mode, TERMINAL_DISK_PIN_ENTRY_MODE); \
+    COPY_CONFIG_OPTION(receipts.merchant_mode, TERMINAL_DISK_MERCHANT_RECEIPT); \
+    COPY_CONFIG_OPTION(sales.purchase_mode, TERMINAL_DISK_PURCHASE_MODE); \
+    COPY_CONFIG_OPTION(receipts.customer_mode, TERMINAL_DISK_CUSTOMER_RECEIPT); \
+    COPY_CONFIG_OPTION(pinpad.magstripe_enabled, TERMINAL_DISK_PINPAD_CARD_READER); \
+    COPY_CONFIG_OPTION(pinpad.pin_entry_on_both_devices, TERMINAL_DISK_PIN_ENTRY_ON_BOTH); \
+    COPY_CONFIG_OPTION(display.language, TERMINAL_DISK_LANGUAGE);
+
+static void terminal_config_decode_disk(terminal_config *config, const terminal_config_disk_t *disk)
+{
+#define COPY_FIELD(name) memcpy(&config->name, &disk->name, sizeof(disk->name))
+    TERMINAL_CONFIG_COPY_FIELDS(COPY_FIELD);
+#undef COPY_FIELD
+#define COPY_OPTION(member, slot) config->options.member = disk->option_bytes[slot]
+    TERMINAL_CONFIG_COPY_OPTIONS(COPY_OPTION);
+#undef COPY_OPTION
 }
 
+static void terminal_config_encode_disk(terminal_config_disk_t *disk, const terminal_config *config)
+{
+    memset(disk, 0, sizeof(*disk));
+#define COPY_FIELD(name) memcpy(&disk->name, &config->name, sizeof(disk->name))
+    TERMINAL_CONFIG_COPY_FIELDS(COPY_FIELD);
+#undef COPY_FIELD
+#define COPY_OPTION(member, slot) disk->option_bytes[slot] = config->options.member
+    TERMINAL_CONFIG_COPY_OPTIONS(COPY_OPTION);
+#undef COPY_OPTION
+}
 
-bool terminal_config_save_file(void) {
+#undef TERMINAL_CONFIG_COPY_FIELDS
+#undef TERMINAL_CONFIG_COPY_OPTIONS
 
-	bool b_ret = false;
-	file_management* fileManagement;
-	char fileName[64];
-	char sz_sn[32];
-	int len;
+static void terminal_config_file_name(char name[13])
+{
+    char serial[32] = { 0 };
+    size_t suffix_length;
+    size_t serial_length;
 
-	memset(sz_sn, 0, 32);
-	pal_system_read_sn((unsigned char*)sz_sn);
-	len = strlen(sz_sn);
-	memset(fileName, 0, 64);
-	if (len < 12) {
-		int i;
-		fileName[0] = 'M';
-		for (i = 1; i < 12 - len; i++) {
-			fileName[i] = '0';
-		}
-		strcpy(fileName + i, sz_sn);
-	}
-	else {
-		fileName[0] = 'M';
-		strcpy(fileName + 1, sz_sn + (len - 11));
-	}
-	if (!(fileManagement = file_management_open_file(fileName))) {
-		if (!(fileManagement = file_management_create_file(fileName))) {
-		}
-	}
-	if (fileManagement) {
-		if ((b_ret = file_management_write_in_file(fileManagement, &terminalConfig, sizeof(terminalConfig))) > 0) {
-			//if it is need do sth
-		}
-		file_management_close_file(fileManagement);
-	}
-	return b_ret;
+    pal_system_read_sn((unsigned char *)serial);
+    serial[sizeof(serial) - 1u] = '\0';
+    serial_length = strlen(serial);
+    suffix_length = serial_length < 11u ? serial_length : 11u;
+
+    name[0] = 'M';
+    memset(name + 1, '0', 11u - suffix_length);
+    memcpy(name + 12u - suffix_length, serial + serial_length - suffix_length, suffix_length);
+    name[12] = '\0';
+}
+
+bool terminalconfig_load_file(void)
+{
+    char name[13];
+    file_management *file;
+    int bytes_read;
+    const int expected = (int)sizeof(terminal_disk_record);
+
+    terminal_config_file_name(name);
+    file = file_management_open_file(name);
+    if (!file)
+        return false;
+
+    bytes_read = file_management_read_from_file(file, &terminal_disk_record, expected);
+    if (bytes_read == expected) {
+        terminal_config_decode_disk(&terminalConfig, &terminal_disk_record);
+    } else {
+        LOG_WARN(LOG_MOD_CONFIG, "Stored configuration read failed: bytes_read=%d expected_bytes=%d",
+                 bytes_read, expected);
+    }
+    hps_secure_zero(&terminal_disk_record, sizeof(terminal_disk_record));
+    file_management_close_file(file);
+    return bytes_read == expected;
+}
+
+bool terminal_config_save_file(void)
+{
+    char name[13];
+    file_management *file;
+    int bytes_written;
+    const int expected = (int)sizeof(terminal_disk_record);
+
+    terminal_config_file_name(name);
+    file = file_management_open_file(name);
+    if (!file)
+        file = file_management_create_file(name);
+    if (!file)
+        return false;
+
+    terminal_config_encode_disk(&terminal_disk_record, &terminalConfig);
+    bytes_written = file_management_write_in_file(file, &terminal_disk_record, expected);
+    hps_secure_zero(&terminal_disk_record, sizeof(terminal_disk_record));
+    file_management_close_file(file);
+    if (bytes_written != expected) {
+        LOG_WARN(LOG_MOD_CONFIG, "Stored configuration write failed: bytes_written=%d expected_bytes=%d",
+                 bytes_written, expected);
+    }
+    return bytes_written == expected;
 }
 //=================================================================================================================================
 bool terminal_config_initialize() {
@@ -557,7 +706,7 @@ bool terminal_config_initialize() {
 	printer_arabic_font_initialize();
 	//=========================================================================================================================
 	if (deviceModel == DEVICE_MODEL_UNKNOWN ) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("بازه تاریخ اشتباه است", "Unknown Device"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("دستگاه ناشناخته", "Unknown terminal"));
 		return 0;
 	}
 	return 1;
@@ -613,13 +762,10 @@ int terminal_config_load_config() {
 
 
 		//terminalConfig.settingsOfPaperReciept.customer = SETTINGS_OF_PAPER_RECIEPT_IS_PRINTING;
-		terminalConfig.reserved[9] = 0x00;
-		terminalConfig.reserved[8] = 0x00;
-		terminalConfig.reserved[7] = 0x00;
 		//v2.2.30-PF990624
-		terminalConfig.reserved[15] = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
-		terminalConfig.reserved[19] = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;//0x01;
-		terminalConfig.reserved[20] = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
+		terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
+		terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;//0x01;
+		terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
 
 		switch (deviceModel) {
 		case DEVICE_MODEL_D210_COLOR:
@@ -630,12 +776,12 @@ int terminal_config_load_config() {
 		case DEVICE_MODEL_S90_COLOR:
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
-			terminalConfig.reserved[11] = 0;
+			terminalConfig.options.display.compact_mode = 0;
 			break;
 		case DEVICE_MODEL_S80_MONO:
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S58_MONO:
-			terminalConfig.reserved[11] = 1;
+			terminalConfig.options.display.compact_mode = 1;
 			break;
 		}
 
@@ -746,7 +892,7 @@ int terminal_config_load_config() {
 		strcpy(terminalConfig.netSetting.lan.host_ip, SERVER_IP_CSTR);
 		terminalConfig.netSetting.lan.host_port = SERVER_PORT_U16;
 	}
-	lang_set((app_lang_t)(unsigned char)terminalConfig.reserved[21]);
+	lang_set((app_lang_t)terminalConfig.options.display.language);
 	//===========================================================================================================================================
 	return 0;
 }
@@ -786,16 +932,6 @@ void terminal_config_load_all_shifts() {
 }
 //=================================================================================================================================
 
-typedef struct {
-	struct {
-		unsigned char status;
-		unsigned char print_status_for_larger_than50000_rials_status;
-	} customer;
-	
-	unsigned char merchant;
-	unsigned char bill;
-	
-} reciept_setting;
 void terminal_config_set_special_tpdu_status(unsigned char special_tpdu_status) {
 	terminalConfig.transactionSetting.special_tpdu_status = special_tpdu_status;
 }
@@ -803,24 +939,24 @@ unsigned char terminal_config_get_special_tpdu_status() {
 	return terminalConfig.transactionSetting.special_tpdu_status;
 }
 unsigned char terminal_config_get_customer_reciept_status() {
-	return terminalConfig.reserved[18];
+	return terminalConfig.options.receipts.customer_mode;
 }
 void terminal_config_set_customer_reciept_status(unsigned char customerRecieptStatus) {
-	terminalConfig.reserved[18] = customerRecieptStatus;
+	terminalConfig.options.receipts.customer_mode = customerRecieptStatus;
 }
 
 unsigned char terminal_config_get_merchant_reciept_status() {
-	return terminalConfig.reserved[16];
+	return terminalConfig.options.receipts.merchant_mode;
 }
 void terminal_config_set_merchant_reciept_status(unsigned char merchant_reciept_status) {
-	terminalConfig.reserved[16] = merchant_reciept_status;
+	terminalConfig.options.receipts.merchant_mode = merchant_reciept_status;
 }
 
 unsigned char terminal_config_get_bill_reciept_status() {
-	return terminalConfig.reserved[12];
+	return terminalConfig.options.receipts.bill_mode;
 }
 void terminal_config_set_bill_reciept_status(unsigned char bill_reciept_status) {
-	terminalConfig.reserved[12] = bill_reciept_status;
+	terminalConfig.options.receipts.bill_mode = bill_reciept_status;
 }
 
 unsigned char terminal_config_get_paper_reciept_high_light_status() {

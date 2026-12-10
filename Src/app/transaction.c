@@ -354,7 +354,6 @@ bool transaction_save_in_last_transaction_file(Transaction* thisTransaction) {
 void transaction_set_ok_last_transaction(void) {
 	file_management_delete_file_by_name(FILE_NAME_OF_LAST_TRANSACTION);
 	screen_icon_set(SCREEN_ICON_LOCK, SCREEN_ICON_DISABLE);
-	terminalConfig.reserved[9] = 0x00;
 	terminal_config_save_file();
 }
 static bool transaction_exchange(Transaction* transaction, int connected, bool bill_inquiry) {
@@ -410,7 +409,7 @@ static bool transaction_exchange(Transaction* transaction, int connected, bool b
 int transaction_send(Transaction* transaction, int is_established_network) {
     bool sent;
 
-    if (terminalConfig.reserved[15] == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE &&
+    if (terminalConfig.options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE &&
         customer_magnetic_card_ciphered_text_pin1[0] != '\0') {
         strcpy(transaction->encrypted_pin1, customer_magnetic_card_ciphered_text_pin1);
     } else {
@@ -613,23 +612,22 @@ bool transaction_confirmation_of_financial_send_with_cahnge(const Transaction* i
 	if (b_connect == true) {
 		if (!net_preconnect(b_change_connection)) {
 			m_force_disconnect = true;
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_force_disconnect = true;
 			net_disconnect();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 	}
-	if (terminalConfig.reserved[17] == 0x02 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
+	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
-	if (terminalConfig.reserved[10] && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
+	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
-	if (0) {}
 
 	net_send_in_background(&confirmationOfInputFinancialTransaction);
 
@@ -711,21 +709,21 @@ bool transaction_correction_of_financial_send_with_cahnge(const Transaction* inp
 	if (b_connect) {
 		if (!net_preconnect(b_change_connection)) {
 			m_force_disconnect = true;
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_force_disconnect = true;
 			net_disconnect();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 	}
 
-	if (terminalConfig.reserved[17] == 0x02 && inputFinancialTransaction->c_iso_msg_type == isoSale)
+	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 
-	if (terminalConfig.reserved[10] && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
+	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 	//--------------------------------------------------------------------------------------------------------
 	net_send(&correctionOfInputFinancialTransaction);
@@ -813,23 +811,22 @@ bool transaction_confirmation_of_financial_send(const Transaction* inputFinancia
 	if (b_connect == true) {
 		if (!net_preconnect(b_change_connection)) {
 			m_force_disconnect = true;
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_force_disconnect = true;
 			net_disconnect();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 	}
-	if (terminalConfig.reserved[17] == 0x02 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
+	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
-	if (terminalConfig.reserved[10] && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
+	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
-	if (0) {}
 
 	net_send_in_background(&confirmationOfInputFinancialTransaction);
 
@@ -907,21 +904,21 @@ bool transaction_correction_of_financial_send(const Transaction* inputFinancialT
 	if (b_connect) {
 		if (!net_preconnect(b_change_connection)) {
 			m_force_disconnect = true;
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 		if (!net_connect()) {
 			m_force_disconnect = true;
 			net_disconnect();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
 			return false;
 		}
 	}
 	//--------------------------------------------------------------------------------------------------------
-	if (terminalConfig.reserved[17] == 0x02 && inputFinancialTransaction->c_iso_msg_type == isoSale)
+	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 
-	if (terminalConfig.reserved[10] && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
+	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 	//--------------------------------------------------------------------------------------------------------
 	net_send(&correctionOfInputFinancialTransaction);
@@ -1016,12 +1013,12 @@ Transaction* transaction_get_last_transaction(Transaction* outputTransaction) {
 
 	file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (file == NULL) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return NULL;
 	}
 
 	if (!file_management_seek_in_file(file, 0, FILE_SEEK_FROM_END)) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		file_management_close_file(file);
 		return NULL;
 	}
@@ -1038,7 +1035,7 @@ Transaction* transaction_get_last_transaction(Transaction* outputTransaction) {
 		//}
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Transaction Not Found"), TR("هیچ تراکنشی", "Transaction Not Found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 	}
 	file_management_close_file(file);
 
@@ -1489,9 +1486,9 @@ bool common_check_national_code(const char* p) {
 }
 const char*common_get_res_value(int n_process_code) {
 	switch (n_process_code) {
-	case 0: return TR("مشتری", "Customer Purchase");
-	case 310000: return TR("شماره پایانه", "Customer Balance");
-	case 170000: return TR("انجام گردید", "Customer Mobile Top-Up");
+	case 0: return TR("خرید", "Purchase");
+	case 310000: return TR("موجودی کارت", "Balance inquiry");
+	case 170000: return TR("خرید شارژ", "Mobile top-up");
 	default: return TR("را بکشید", TR("منو", "Menu")); //for next use
 	}
 }

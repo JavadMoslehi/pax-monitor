@@ -96,7 +96,7 @@ static bool net_build_dial_string(char *sz_tel, size_t cap) {
         sprintf(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number2);
         return true;
     }
-    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
     return false;
 }
 
@@ -131,7 +131,7 @@ int mdm_dial(void) {
     }
 
     LOG_DBG(LOG_MOD_NET, "mdm_dial failed: ucRet=%hhx", uc_ret);
-    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تغییر خودکار", "Can Not Connect"));
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
     return false;
 }
 
@@ -291,7 +291,7 @@ int net_connect(void) {
     case CONNECTION_TYPE_HDLC: {
         unsigned char uc_ret = 0xFF;
         int tries = 0;
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Connecting Data"), TR("در حال برقراری", "Com Connecting Data"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("به سرور", "To server"), TR("در حال اتصال", "Connecting"));
         while (tries++ < 600) {
             uc_ret = ModemCheck();
             if (uc_ret == 0x0a) {
@@ -389,7 +389,7 @@ int net_connect_ssl(const char *ip, unsigned short port, bool initSsl) {
         return -1;
     }
     if (initSsl) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("کد خطا", "System Loading"), TR("در حال بارگذاری ...", "Please Wait"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
         ssl_init();
     }
     LOG_INFO(LOG_MOD_SSL, "Connecting: transport=tls endpoint=%s:%u", ip, (unsigned int)port);
@@ -529,7 +529,7 @@ int eth_send(Transaction *pti, int flag_show_title) {
     }
 
     if (flag_show_title) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
     }
     if (net_send_framed(_netSock, proto, sending_buffer, (int)hps_byte_buffer_length(&iso8583Message)) < 0) {
         pti->communication_error = COMM_ERR_SENDINGFAILED;
@@ -542,7 +542,7 @@ int eth_send(Transaction *pti, int flag_show_title) {
     transaction_save_in_last_transaction_file(pti);
 
     if (flag_show_title) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
     }
     ret = net_recv_framed(_netSock, proto, recieving_buffer, sizeof(recieving_buffer));
     if (ret < 2) {
@@ -578,7 +578,7 @@ static int net_send_hdlc(Transaction *transaction, bool show_ui) {
     }
 
     if (show_ui) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("اطلاعات", "Com Send Data"), TR("در حال ارسال", "Com Send Data"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
     }
     if (!mdm_send(b_buff, (int)hps_byte_buffer_length(&b))) {
         transaction->communication_error = COMM_ERR_SENDINGFAILED;
@@ -591,7 +591,7 @@ static int net_send_hdlc(Transaction *transaction, bool show_ui) {
     transaction_save_in_last_transaction_file(transaction);
 
     if (show_ui) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش باموفقیتانجامشد", "Com Receiving Data"), TR("در حال دریافت", "Com Receiving Data"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
     }
     if (!mdm_recv(bBuffRes, &u_size)) {
         transaction->communication_error = COMM_ERR_RECEIVEERROR;
@@ -623,7 +623,7 @@ int net_send(Transaction *transaction) {
         connType = CONNECTION_TYPE_HDLC;
     }
 
-    ScrGetLcdSize(&n_width, &n_height);
+    screen_get_size(&n_width, &n_height);
     gif_no = display_gif_start(n_width - 40, n_height + 30, "waitting_green.gif");
 
     switch (connType) {
@@ -638,7 +638,7 @@ int net_send(Transaction *transaction) {
         ret = eth_send(transaction, true);
         break;
     default:
-        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("است آیا تمایل دارید", "Conntype Unkhown"));
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("نوع اتصال نامشخص است", "Unknown connection type"));
         display_gif_stop(gif_no);
         return false;
     }

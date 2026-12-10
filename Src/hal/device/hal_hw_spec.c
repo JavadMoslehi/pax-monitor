@@ -1,4 +1,6 @@
 #include "hal/device/hal_hw_spec.h"
+#include "hal/device/hal_lcd.h"
+#include "pal/pal_system.h"
 
 //===============================================================================================================================================
 void harware_specification_set_model(hardware_specification* thisHardwareSpecification, unsigned char model) {
@@ -284,3 +286,53 @@ char* harware_specification_get_serial_number(hardware_specification* thisHardwa
 //}
 
 int deviceModel = 0;
+
+static unsigned char hal_hw_spec_model(const uint8_t terminal_info[32]) {
+    uint8_t version_info[32] = { 0 };
+    bool color;
+
+    switch (terminal_info[0]) {
+    case TERMINAL_MODEL_D210:
+        return DEVICE_MODEL_D210_COLOR;
+    case TERMINAL_MODEL_S80:
+    case TERMINAL_MODEL_S90:
+    case TERMINAL_MODEL_S910:
+    case TERMINAL_MODEL_S58:
+        break;
+    default:
+        return DEVICE_MODEL_UNKNOWN;
+    }
+
+    (void)pal_system_read_ver_info(version_info);
+    if (version_info[1] != 3u) {
+        return DEVICE_MODEL_UNKNOWN;
+    }
+    color = lcd_is_color() != 0;
+    switch (terminal_info[0]) {
+    case TERMINAL_MODEL_S80:
+        if (terminal_info[9] != 0u) {
+            return color ? DEVICE_MODEL_S80_COLOR_GPRS : DEVICE_MODEL_S80_MONO_GPRS;
+        }
+        return color ? DEVICE_MODEL_S80_COLOR : DEVICE_MODEL_S80_MONO;
+    case TERMINAL_MODEL_S90:
+        return color ? DEVICE_MODEL_S90_COLOR : DEVICE_MODEL_S90_MONO;
+    case TERMINAL_MODEL_S910:
+        return color ? DEVICE_MODEL_S910_COLOR : DEVICE_MODEL_S910_MONO;
+    case TERMINAL_MODEL_S58:
+        return color ? DEVICE_MODEL_S58_COLOR : DEVICE_MODEL_S58_MONO;
+    default:
+        return DEVICE_MODEL_UNKNOWN;
+    }
+}
+
+device thisDevice;
+
+void hal_hw_spec_detect_device(void) {
+    uint8_t terminal_info[32] = { 0 };
+
+    (void)pal_system_get_term_info(terminal_info);
+    thisDevice.has_contactless_reader = terminal_info[12] != 0u;
+    thisDevice.has_contact_reader = terminal_info[15] != 0u;
+    thisDevice.model = hal_hw_spec_model(terminal_info);
+    deviceModel = thisDevice.model;
+}
