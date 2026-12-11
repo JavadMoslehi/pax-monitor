@@ -6,7 +6,7 @@
  * Zero separate .c translation unit required.
  */
 
-#include <stdbool.h>
+#include "hps/base/hps_bool_type.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "hps/time/hps_datetime.h"

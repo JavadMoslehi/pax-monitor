@@ -15,15 +15,15 @@ GCCDIR    = $(SDKDIRECTORY)\build\gcc410
 GCCBIN    = $(GCCDIR)\bin
 GCCLIB    = -L. -L$(GCCDIR)\lib
 LOCOBJ    = .\obj_Sxx
-LOCINC    = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include
 POSLIBDIR = $(SDKDIRECTORY)\postype\Sxx
 POSLIB    = s80api
 
+# GCC runtime headers are needed by all C targets. PAL adds the vendor SDK separately.
 COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(GCCDIR)\include -isystem $(GCCDIR)\arm-elf\include
 
 ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -Wall
-GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections $(LOCINC) -c -w
-PALINC    = $(LOCINC) -I.\Src -I.\Src\pal\sdk -I$(SDKDIRECTORY)\include
+GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -w
+PALINC    = $(COREINC) -I.\Src -I.\Src\pal\sdk -I$(SDKDIRECTORY)\include
 GCC_PAL   = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -w
 GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
 GCC_HPS   = $(GCC_CORE) -ffreestanding -fno-builtin
