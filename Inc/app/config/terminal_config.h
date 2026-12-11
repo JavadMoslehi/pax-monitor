@@ -1,14 +1,14 @@
 #ifndef _TERMINALCONFIG_H
 #define _TERMINALCONFIG_H
 //==================================================================================================
-#include "app/primitive_types.h"
+#include "app/base/primitive_types.h"
 #define MAXIMUM_OF_DISCOUNT_NAME_LENGTH  24
 #include "app/config/sharing.h"
 
-#include "app/transaction_types.h"
+#include "app/tx/transaction_types.h"
 #include "hal/card/hal_smart.h"
 #include "app/config/shift.h"
-#include "pal/sdk/net.h"
+#include "hal/net/hal_net.h"
 #include "hal/device/hal_hw_spec.h"
 
 
@@ -37,8 +37,6 @@
 #define _MI2_ECR_EXT_DEVICE_TYPE_RAHAN		0x04	
 #define _MI2_ECR_EXT_DEVICE_TYPE_CALC       0x05
 //--------------------------------------------------------------------------------------------------
-#define GPRS_ROUTE_NUM 11
-#define WIFI_ROUTE_NUM 12
 //-----------------------------------------------------------------------------------------------
 //=========================================================================================================================
 

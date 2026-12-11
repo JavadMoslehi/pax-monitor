@@ -1,5 +1,5 @@
 #include "app/ecd/ecd_switch_codec.h"
-#include "app/debug.h"
+#include "app/log/debug.h"
 #include "hps/string/cstr.h"
 
 #include "app/ecd/ecd_iso8583_profile.h"

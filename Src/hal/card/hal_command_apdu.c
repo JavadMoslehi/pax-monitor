@@ -1,41 +1,40 @@
 #include "hal/card/hal_command_apdu.h"
 #include "hps/memory/hps_memory.h"
 //============================================================================================================
-#include "app/primitive_types.h"
+#include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
-#include "app/date_time.h"
+#include "app/time/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
 #include "app/merchant/business_id.h"
-#include "app/transaction_types.h"
-#include "app/menu_types.h"
+#include "app/tx/transaction_types.h"
+#include "app/menu/menu_types.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
+#include "hal/ui/hal_display.h"
 #include "hal/card/hal_magcard_reader.h"
 #include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
 #include "app/config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/pal_bitmap.h"
-#include "app/menu.h"
-#include "app/customer.h"
-#include "pal/sdk/UI.h"
+#include "hal/storage/hal_storage.h"
+#include "pal/ui/pal_bitmap.h"
+#include "app/menu/menu.h"
+#include "app/customer/customer.h"
+#include "app/ui/app_ui.h"
 #include "app/protocol/messaging.h"
-#include "app/transaction.h"
+#include "app/tx/transaction.h"
 #include "app/receipt/receipt.h"
-#include "app/terminal.h"
-#include "hal/hal_net.h"
+#include "app/terminal/terminal.h"
+#include "hal/net/hal_net.h"
 #include "app/crypto/des.h"
 #include "app/protocol/iso8583_message.h"
 #include "app/config/terminal_config.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_font.h"
-#include "app/language.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/ui/pal_font.h"
+#include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"
-#include "app/version.h"
+#include "app/base/version.h"
 #include "hps/memory/hps_mempool.h"
 HPS_MEMPOOL_DEFINE(cmd_apdu_pool, command_apdu, 8u)
 //============================================================================================================
@@ -332,7 +331,7 @@ void apdu_debug(command_apdu* commandApdu, response_apdu* responseApdu) {
 //	return ret;
 //}
 //unsigned char trancievePICCAPDU(unsigned char CLA, unsigned char INS, unsigned char P1, unsigned char P2, unsigned char* Data, unsigned char LC, unsigned char LE, ResponseApdu* response, unsigned short expectedSW12) {
-//	uchar ret = 0;
+//	unsigned char ret = 0;
 //	CommandApdu apdu;
 //
 //	apdu.Command[0] = CLA;
@@ -394,7 +393,7 @@ void apdu_debug(command_apdu* commandApdu, response_apdu* responseApdu) {
 //	return ret;
 //}
 //unsigned char getAID(ResponseApdu* response) {
-//	uchar ret;
+//	unsigned char ret;
 //	CommandApdu apdu;
 //	int iRet = 0xFF;
 //

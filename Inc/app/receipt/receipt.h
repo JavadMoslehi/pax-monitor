@@ -10,7 +10,7 @@
 #ifndef _RECIEPT_H_
 #define _RECIEPT_H_
 
-#include "app/transaction_types.h"
+#include "app/tx/transaction_types.h"
 #include "app/config/shift.h"
 
 #define RECIEPT_PAPER_IS_FOR_CUSTOMER                   0

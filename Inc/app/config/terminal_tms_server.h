@@ -1,7 +1,7 @@
 #ifndef APP_CONFIG_TERMINAL_TMS_SERVER_H
 #define APP_CONFIG_TERMINAL_TMS_SERVER_H
 
-#include "app/date_time_type.h"
+#include "app/time/date_time_type.h"
 #include "hps/base/hps_common.h"
 
 typedef struct terminal_tms_server_s {

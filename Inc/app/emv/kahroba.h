@@ -4,7 +4,7 @@
 
 #include "hal/card/hal_iso7816.h"
 #include "hal/card/hal_iso14443.h"
-#include "pal/pal_serial.h"
+#include "pal/monitor/pal_serial.h"
 #include "app/tlv/ber_tlv.h"
 #include "app/emv/emv.h"
 

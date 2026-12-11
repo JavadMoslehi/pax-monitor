@@ -1,7 +1,7 @@
 #ifndef APP_CONFIG_MANAGEMENT_CENTER_H
 #define APP_CONFIG_MANAGEMENT_CENTER_H
 
-#include "app/date_time_type.h"
+#include "app/time/date_time_type.h"
 
 typedef struct management_center {
     char tpdu[5];

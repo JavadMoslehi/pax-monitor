@@ -1,5 +1,5 @@
-#include "pal/pal_monotonic.h"
-#include "pal/pal_timer.h"
+#include "pal/monitor/pal_monotonic.h"
+#include "pal/monitor/pal_timer.h"
 
 static hps_status pal_monotonic_now_ms_impl(void *ctx, uint64_t *out_ms) {
     pal_monotonic_t *clock = (pal_monotonic_t *)ctx;

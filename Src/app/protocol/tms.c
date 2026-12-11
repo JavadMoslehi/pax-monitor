@@ -1,7 +1,8 @@
+#include "app/protocol/tms_comm_params.h"
 #include "app/protocol/tms.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/pal_system.h"
+#include "pal/monitor/pal_system.h"
 
 
 
@@ -216,34 +217,34 @@ DateTime* tms_change_next_date_time_to_schedule(DateTime* const thisLocalDateTim
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
-int32_t tms_download() {
-	screen_clear();
-	int32_t result;
-	tms_communication_parameters tmsCommunicationParameters;
-	if (0 != (result = tms_communication_parameters_set_default_config(&tmsCommunicationParameters, tms_communication_parameters_get_connection_type()))) {
-		LOG_DBG(LOG_MOD_TMS, "result: %d", result);
-		return result;
-	}
-	result = RemoteLoadApp(&tmsCommunicationParameters); // start to download
-	LOG_DBG(LOG_MOD_TMS, "result of downloading: %d", result);
-	tms_communication_parameters_free_default_config_memory(&tmsCommunicationParameters);
-	return result;
+int32_t tms_download(void)
+{
+    pal_tms_request_t request;
+    int result;
+    screen_clear();
+    request.connection_type = tms_communication_parameters_get_connection_type();
+    request.mask = terminalConfig.netSetting.lan.sub_network_mask;
+    request.local_ip = terminalConfig.netSetting.lan.local_ip;
+    request.gateway = terminalConfig.netSetting.lan.broadcast_ip_address;
+    request.apn = terminalConfig.netSetting.gprs.apn;
+    request.ssid = terminalConfig.netSetting.wifi.ssid;
+    request.wifi_password = terminalConfig.netSetting.wifi.password;
+    request.server = m_managementCenter.tms_ip;
+    request.port = m_managementCenter.tms_port;
+    request.dial_prefix = m_managementCenter.management_code;
+    request.telephone = m_managementCenter.tms_telephone;
+    request.username = m_managementCenter.tms_username;
+    request.password = m_managementCenter.tms_password;
+    result = pal_tms_download(&request);
+    LOG_DBG(LOG_MOD_TMS, "TMS download result=%d", result);
+    return result;
 }
-int tms_remote_download() {
-	screen_clear();
-	uint8_t by_connection_type = tms_communication_parameters_get_connection_type();
-	int32_t result;
-	tms_communication_parameters sCommPara;
-	hps_memset(&sCommPara, 0, sizeof(tms_communication_parameters));
-	if (0 != (result = tms_communication_parameters_set_default_config(&sCommPara, by_connection_type))) {
-		LOG_DBG(LOG_MOD_TMS, "result: %d", result);
-		return result;
-	}
-	result = RemoteLoadApp(&sCommPara); // start to download
-	LOG_DBG(LOG_MOD_TMS, "result: %d", result);
-	tms_communication_parameters_free_default_config_memory(&sCommPara);
-	return result;
+
+int tms_remote_download(void)
+{
+    return tms_download();
 }
+
 
 int tms_connect(bool test_status) {
 	//--------------------------------------------------------------------------------------------------------------------

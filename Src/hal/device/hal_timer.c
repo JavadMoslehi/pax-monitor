@@ -1,7 +1,7 @@
 #include "hal/device/hal_timer.h"
 #include "hps/memory/hps_memory.h"
 //=============================================================================================================
-#include "pal/pal_timer.h"
+#include "pal/monitor/pal_timer.h"
 //=============================================================================================================
 Timer* timer_reset(Timer* thisTimer) {
 	if (!thisTimer)

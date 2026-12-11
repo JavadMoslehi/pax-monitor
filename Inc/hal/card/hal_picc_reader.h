@@ -6,8 +6,6 @@ extern unsigned char hasDevicePiccReader;
 #include "hal/card/hal_command_apdu.h"
 #include "hal/card/hal_response_apdu.h"
 //==================================================================================================
-#include "hal/card/picc_reader_parameters.h"
-picc_reader_parameters* piccReaderParameters;
 //==================================================================================================
 #include "hal/card/response_of_picc.h"
 #define PICC_READER_RETURN_SUCCESS										0x00
@@ -64,8 +62,8 @@ picc_reader_parameters* piccReaderParameters;
 //--------------------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------------------
-unsigned char picc_reader_open();
-unsigned char picc_reader_setup_parameters(unsigned char mode, picc_reader_parameters *piccReaderParameters);
+unsigned char picc_reader_open(void);
+unsigned char picc_reader_setup_parameters(unsigned char mode);
 unsigned char picc_reader_detect_picc(unsigned char detect_mode, unsigned char *output_card_type, unsigned char *output_card_serial_number, unsigned char *card_logical_channel, unsigned char *output_card_response_information);
 unsigned char picc_reader_transmit(command_apdu* commandApdu, response_apdu *responseApdu);
 unsigned char picc_reader_send_stop_command_to_picc(unsigned char stop_mode, unsigned char card_logical_channel);

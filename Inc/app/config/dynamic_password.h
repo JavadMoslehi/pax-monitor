@@ -1,7 +1,7 @@
 #ifndef APP_CONFIG_DYNAMIC_PASSWORD_H
 #define APP_CONFIG_DYNAMIC_PASSWORD_H
 
-#include "app/date_time_type.h"
+#include "app/time/date_time_type.h"
 
 typedef struct {
 	unsigned char has_been_entered_wrong_by_user;

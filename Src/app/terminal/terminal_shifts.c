@@ -1,9 +1,9 @@
-#include "app/terminal.h"
+#include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/pal_system.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_clock.h"
+#include "pal/monitor/pal_system.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/monitor/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
 #include "app/protocol/monitor_ecd_bridge.h"
@@ -567,7 +567,7 @@ void merchant_show_shiftsby_date(void) {
 		DateTime dt1, dt2;
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
-		font_str_to_pax_ps(s_date_pr, -1, false);
+		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		terminal_get_date_time(&dt1);
@@ -607,7 +607,7 @@ void merchant_show_shiftsby_date(void) {
 		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
 		//printform_printForce(true,true);
 	}
-	PrnInit();
+	printer_initialize();
 	file_management_close_file(pFs);
 }
 void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char* szMerchant) {
@@ -710,7 +710,7 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 	else {
 	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
     }
-	PrnInit();
+	printer_initialize();
 	file_management_close_file(fileManagement);
 }
 bool merchant_load_current_shift(const char* sz_terminal_id) {//terminalConfig_loadShift
@@ -826,13 +826,13 @@ void merchant_show_shifts_all(void) {
 		//sprintf(sDatePr, "%04d/%02d/%02d - %04d/%02d/%02d", startDate.Year, startDate.Month, startDate.Day, endDate.Year, endDate.Month, endDate.Day);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d:%02d  %02d/%02d/%02d     %02d:%02d  %02d/%02d/%02d", startDate.hour, startDate.minutes, startDate.day,
 			startDate.month, startDate.year % 100, endDate.hour, endDate.minutes, endDate.day, endDate.month, endDate.year % 100);
-		font_str_to_pax_ps(s_date_pr, -1, false);
+		font_convert_legacy_text(s_date_pr, -1, false);
 		//printer_PrintLine(sDatePr, 'C');
 		printer_print_line(s_date_pr, 'C');
 
 		/*
 		sprintf(sDatePr, "%02d/%02d/%04d - %02d/%02d/%04d", startDate.Day, startDate.Month, startDate.Year, endDate.Day, endDate.Month, endDate.Year);
-		font_str_to_pax_ps(sDatePr, -1, false);
+		font_convert_legacy_text(sDatePr, -1, false);
 		printer_PrintLine(sDatePr, 'C');
 
 		terminal_getDateTime(&dt1);
@@ -875,7 +875,7 @@ void merchant_show_shifts_all(void) {
 	}
 	file_management_close_file(pFs);
 Reset:
-	PrnInit();
+	printer_initialize();
 	return;
 }
 void merchant_show_current_shift(void) {
@@ -968,9 +968,9 @@ void merchant_show_current_shift(void) {
 		hps_cstr_copy(no, sizeof(no), TR("خیر", "No"));
 
 
-		n_yes = screen_arabic_font_get_string_width((uchar*)yes);
-		n_no = screen_arabic_font_get_string_width((uchar*)no);
-		n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+		n_yes = screen_arabic_font_get_string_width((unsigned char*)yes);
+		n_no = screen_arabic_font_get_string_width((unsigned char*)no);
+		n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 		switch (screen_is_color()) {
 		case true:
@@ -1272,7 +1272,7 @@ void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 
 
 	//Reset:
-	PrnInit();
+	printer_initialize();
 	if (!ui_show_dialog(DIALOG_CANCEL_OK,
 		3,
 		inputboolean ? TR("تراکنش ها حذف می شوند", "Transactions will be deleted") : TR("بازنشانی شیفت ها", "Reset shifts"), terminal_config_get_shift_status() ? TR("تراکنش ها و شیفت ها", "Transactions and shifts") : -1, TR("حذف می شوند", "Will be deleted"))) {

@@ -1,15 +1,15 @@
-#include "app/terminal.h"
+#include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/pal_system.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_clock.h"
+#include "pal/monitor/pal_system.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/monitor/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
 #include "app/protocol/monitor_ecd_bridge.h"
 
 bool terminal_check_is_there_any_transaction_for_sending(void) {
-	bool b_ret = (fexist(FILE_NAME_OF_LAST_TRANSACTION) != -1);
+	bool b_ret = (pal_storage_file_exists_status(FILE_NAME_OF_LAST_TRANSACTION) != -1);
 	LOG_DBG(LOG_MOD_TERMINAL, "bRet: %s", string_boolalpha(b_ret));
 	return b_ret;
 }

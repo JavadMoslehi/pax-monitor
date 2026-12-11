@@ -1,42 +1,41 @@
 #include "app/config/terminal_config.h"
-#include "pal/pal_system.h"
+#include "pal/monitor/pal_system.h"
 #include "hps/memory/hps_memory.h"
 //=========================================================================================================================
-#include "app/primitive_types.h"
+#include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
-#include "app/date_time.h"
+#include "app/time/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
 #include "app/merchant/business_id.h"
-#include "app/transaction_types.h"
-#include "app/menu_types.h"
+#include "app/tx/transaction_types.h"
+#include "app/menu/menu_types.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
+#include "hal/ui/hal_display.h"
 #include "hal/card/hal_magcard_reader.h"
 #include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
 #include "app/config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/pal_bitmap.h"
-#include "app/menu.h"
-#include "app/customer.h"
-#include "pal/sdk/UI.h"
+#include "hal/storage/hal_storage.h"
+#include "pal/ui/pal_bitmap.h"
+#include "app/menu/menu.h"
+#include "app/customer/customer.h"
+#include "app/ui/app_ui.h"
 #include "app/protocol/messaging.h"
-#include "app/transaction.h"
+#include "app/tx/transaction.h"
 #include "app/receipt/receipt.h"
-#include "app/terminal.h"
-#include "hal/hal_net.h"
+#include "app/terminal/terminal.h"
+#include "hal/net/hal_net.h"
 #include "app/crypto/des.h"
 #include "app/protocol/iso8583_message.h"
 #include "app/config/terminal_config.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_font.h"
-#include "app/language.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/ui/pal_font.h"
+#include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"
-#include "app/version.h"
+#include "app/base/version.h"
 
 terminal_config terminalConfig;
 
@@ -594,113 +593,7 @@ bool terminal_config_save_file(void)
 }
 //=================================================================================================================================
 bool terminal_config_initialize() {
-	unsigned char terminal_information[32] = { 0 };
-	hps_zero_obj(terminal_information);
-	pal_system_get_term_info(terminal_information);
-	//=========================================================================================================================
-	if (terminal_information[12] != 0) {
-		//thisDevice.hasContactlessReader = true;
-	}
-	else {
-		//thisDevice.hasContactlessReader = false;
-	}
-	//=========================================================================================================================
-	if (terminal_information[15] != 0) {
-		//thisDevice.hasContactReader = true;
-	}
-	else {
-		//thisDevice.hasContactReader = false;
-	}
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-	char i;
-	for (i = 0; i < sizeof(terminal_information); i++) {
-		LOG_DBG(LOG_MOD_CONFIG, "terminalInformation[%d]: %d, ", (int)(i), (int)(terminal_information[i]));
-	}
-#endif
-	//=========================================================================================================================
-	switch (terminal_information[0]) {
-	case 16:
-	{
-		deviceModel = DEVICE_MODEL_D210_COLOR;		
-	}
-	break;
-
-	case 7:
-	{
-		pal_system_read_ver_info(terminal_information);
-		if (terminal_information[1] == 3) {
-
-			switch (lcd_is_color()) {
-			case true:
-				deviceModel = DEVICE_MODEL_S80_COLOR;
-				break;
-			case false:
-				deviceModel = DEVICE_MODEL_S80_MONO;
-				break;
-			}
-		}
-	}
-	break;
-
-	case 10:
-	{
-
-		pal_system_read_ver_info(terminal_information);
-		if (terminal_information[1] == 3) {
-			switch (lcd_is_color()) {
-			case true:
-				deviceModel = DEVICE_MODEL_S90_COLOR;
-				break;
-			case false:
-				deviceModel = DEVICE_MODEL_S90_MONO;
-				break;
-			}
-		}
-	}
-	break;
-
-	case 26:
-	{
-		
-
-		pal_system_read_ver_info(terminal_information);
-		if (terminal_information[1] == 3) {
-			switch (lcd_is_color()) {
-			case true:
-				deviceModel = DEVICE_MODEL_S910_COLOR;
-				break;
-			case false:
-				deviceModel = DEVICE_MODEL_S910_MONO;
-				break;
-			}
-		}
-	}
-	break;
-
-	case 14:
-	{
-		
-		pal_system_read_ver_info(terminal_information);
-		if (terminal_information[1] == 3) {
-			switch (lcd_is_color()) {
-			case true:
-				deviceModel = DEVICE_MODEL_S58_COLOR;
-				break;
-			case false:
-				deviceModel = DEVICE_MODEL_S58_MONO;
-				break;
-			}
-		}
-	}
-	break;
-
-	default:
-	{
-		deviceModel = DEVICE_MODEL_UNKNOWN;
-	}
-	break;
-	}
-	//=========================================================================================================================
+	hal_hw_spec_detect_device();
 	(void)font_init();
 	screen_arabic_font_initialize();
 	printer_arabic_font_initialize();
@@ -789,7 +682,7 @@ int terminal_config_load_config() {
 		//Bootup Default PCPOS Settings
 		//DEBUG("Bootup");
 		terminalConfig.pc_pos_connection_type = PC_POS_CONNECTION_TYPE_IS_SERIAL;
-		terminalConfig.u_ecr_port = COM_USB;
+		terminalConfig.u_ecr_port = pal_serial_usb_channel();
 		terminalConfig.pc_pos_status = false;
 		terminalConfig.external_device = _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
 		hps_cstr_copy_unbounded(stxPCPOS, "02");
@@ -914,13 +807,13 @@ void terminal_config_load_all_shifts() {
 	{
 		Shift* pShift;
 		pShift = terminal_config_get_merchant_current_shift(terminal_config_get_main_terminal_id());
-		if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_main_terminal_id())) != -1)) {
+		if (pShift && (pal_storage_file_exists_status((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_main_terminal_id())) != -1)) {
 			main_loaded = merchant_load_current_shift_v2(terminal_config_get_main_terminal_id());
 		}
 
 		for (i = 0; i < terminal_config_get_sub_length_business_id()/*terminalConfig_getTotalSubLengthBusinessId()*/; i++) {
 			pShift = terminal_config_get_merchant_current_shift(terminal_config_get_sub_terminal_id(i));
-			if (pShift && (fexist((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_sub_terminal_id(i))) != -1)) {
+			if (pShift && (pal_storage_file_exists_status((char*)terminal_config_get_merchant_shifts_file_name(terminal_config_get_sub_terminal_id(i))) != -1)) {
 				if (merchant_load_current_shift_v2(terminal_config_get_sub_terminal_id(i))) {
 					++sub_loaded;
 				}

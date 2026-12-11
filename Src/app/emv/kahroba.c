@@ -2,11 +2,11 @@
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/emv/kahroba.h"
-#include "pal/pal_system.h"
+#include "pal/monitor/pal_system.h"
 
 //====================================================================================================================
-#include "app/customer.h"
-#include "app/transaction.h"
+#include "app/customer/customer.h"
+#include "app/tx/transaction.h"
 //====================================================================================================================
 
 int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* inputTransaction) {

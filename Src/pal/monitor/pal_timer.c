@@ -1,4 +1,4 @@
-#include "pal/pal_timer.h"
+#include "pal/monitor/pal_timer.h"
 #include <posapi.h>
 
 void pal_timer_set(uint8_t timer_id, uint16_t ticks) {

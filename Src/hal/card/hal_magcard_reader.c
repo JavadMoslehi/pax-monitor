@@ -1,8 +1,8 @@
 #include "hal/card/hal_magcard_reader.h"
-#include "app/debug.h"
+#include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/pal_magcard.h"
+#include "pal/monitor/pal_magcard.h"
 
 
 

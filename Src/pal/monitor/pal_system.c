@@ -1,4 +1,6 @@
-#include "pal/pal_system.h"
+#include "hal/device/hal_hw_spec.h"
+#include "pal/ui/pal_screen_io.h"
+#include "pal/monitor/pal_system.h"
 #include "hps/memory/hps_memory.h"
 #include <posapi.h>
 
@@ -51,19 +53,71 @@ hps_status_t pal_system_read_serial_number(char *serial, size_t capacity) {
     return HPS_OK;
 }
 
-int32_t pal_system_get_term_info(uint8_t *info_out) {
-    if (!info_out) {
-        return -1;
+static unsigned char monitor_device_model(const uint8_t terminal_info[32]) {
+    uint8_t version_info[32] = { 0 };
+    bool color;
+
+    switch (terminal_info[0]) {
+    case TERMINAL_MODEL_D210:
+        return DEVICE_MODEL_D210_COLOR;
+    case TERMINAL_MODEL_S80:
+    case TERMINAL_MODEL_S90:
+    case TERMINAL_MODEL_S910:
+    case TERMINAL_MODEL_S58:
+        break;
+    default:
+        return DEVICE_MODEL_UNKNOWN;
     }
-    return (int32_t)GetTermInfo((uchar *)info_out);
+
+    (void)ReadVerInfo(version_info);
+    if (version_info[1] != 3u) {
+        return DEVICE_MODEL_UNKNOWN;
+    }
+    {
+        unsigned int width = 0u;
+        unsigned int height = 0u;
+        (void)pal_screen_dimensions(&width, &height);
+        color = height > 65u;
+    }
+    switch (terminal_info[0]) {
+    case TERMINAL_MODEL_S80:
+        if (terminal_info[9] != 0u) {
+            return color ? DEVICE_MODEL_S80_COLOR_GPRS : DEVICE_MODEL_S80_MONO_GPRS;
+        }
+        return color ? DEVICE_MODEL_S80_COLOR : DEVICE_MODEL_S80_MONO;
+    case TERMINAL_MODEL_S90:
+        return color ? DEVICE_MODEL_S90_COLOR : DEVICE_MODEL_S90_MONO;
+    case TERMINAL_MODEL_S910:
+        return color ? DEVICE_MODEL_S910_COLOR : DEVICE_MODEL_S910_MONO;
+    case TERMINAL_MODEL_S58:
+        return color ? DEVICE_MODEL_S58_COLOR : DEVICE_MODEL_S58_MONO;
+    default:
+        return DEVICE_MODEL_UNKNOWN;
+    }
 }
 
-uint8_t pal_system_read_ver_info(uint8_t *ver_out) {
-    if (!ver_out) {
-        return 0xFFu;
-    }
-    return (uint8_t)ReadVerInfo((uchar *)ver_out);
+unsigned char pal_system_get_model(void)
+{
+    uint8_t info[32] = { 0 };
+
+    (void)GetTermInfo(info);
+    return monitor_device_model(info);
 }
+
+void pal_system_get_capabilities(pal_terminal_capabilities_t *out)
+{
+    uint8_t info[32] = { 0 };
+
+    if (!out) return;
+    (void)GetTermInfo(info);
+    out->has_modem = info[2] != 0u;
+    out->has_ethernet = info[8] != 0u;
+    out->has_cellular = info[9] != 0u;
+    out->has_wifi = info[11] != 0u;
+    out->has_contactless = info[12] != 0u;
+    out->has_contact = info[15] != 0u;
+}
+
 
 uint32_t pal_system_random_u32(void) {
     uint8_t random_bytes[8] = { 0 };

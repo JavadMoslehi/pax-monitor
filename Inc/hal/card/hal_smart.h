@@ -1,7 +1,9 @@
 #ifndef _SMART_H
 #define _SMART_H
 
-#include "app/primitive_types.h"
+#include "hal/card/hal_command_apdu.h"
+#include "hal/card/hal_response_apdu.h"
+#include "app/base/primitive_types.h"
 #include "hal/device/hal_timer.h"
 
 #define SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE                      0
@@ -13,44 +15,43 @@
 
 #include "hal/card/pinpad_setting.h"
 
-#include "app/primitive_types.h"
+#include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
-#include "app/date_time.h"
+#include "app/time/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
 #include "app/merchant/business_id.h"
-#include "app/transaction_types.h"
-#include "app/menu_types.h"
+#include "app/tx/transaction_types.h"
+#include "app/menu/menu_types.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
+#include "hal/ui/hal_display.h"
 #include "hal/card/hal_magcard_reader.h"
 #include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
 #include "app/config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/pal_bitmap.h"
-#include "app/menu.h"
-#include "app/customer.h"
-#include "pal/sdk/UI.h"
+#include "hal/storage/hal_storage.h"
+#include "pal/ui/pal_bitmap.h"
+#include "app/menu/menu.h"
+#include "app/customer/customer.h"
+#include "app/ui/app_ui.h"
 #include "app/protocol/messaging.h"
-#include "app/transaction.h"
+#include "app/tx/transaction.h"
 #include "app/receipt/receipt.h"
-#include "app/terminal.h"
-#include "hal/hal_net.h"
+#include "app/terminal/terminal.h"
+#include "hal/net/hal_net.h"
 #include "app/crypto/des.h"
 #include "app/protocol/iso8583_message.h"
 #include "app/config/terminal_config.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_font.h"
-#include "app/language.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/ui/pal_font.h"
+#include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"
-#include "app/version.h"
+#include "app/base/version.h"
 
 // ICC Send command 
-#define ICC_COMMAND_RET_OK									RET_OK
+#define ICC_COMMAND_RET_OK 0u
 #define ICC_COMMAND_ERR										-1
 #define ICC_COMMAND_REQ_ERR								    -2
 #define ICC_COMMAND_RES_ERR								    -3
@@ -80,7 +81,7 @@
 int smrt_wait_for_smart_card_insertion(void);
 unsigned char smrt_init_smart_card(unsigned char i_by_slot, unsigned char* o_pbyATRLen, unsigned char* o_pbyATR);
 int smrt_icc_detect();
-int smrt_icc_command(APDU_SEND* i_sRequest, APDU_RESP* o_sResponse);
+int smrt_icc_command(command_apdu *request, response_apdu *response);
 int smrt_send_command(icc_command *io_commands);
 unsigned short smrt_get_smart_card_status();
 void smrt_wait_for_smart_card_removal(void);

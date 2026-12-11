@@ -1,5 +1,5 @@
 #include "app/tlv/ber_tlv.h"
-#include "app/debug.h"
+#include "app/log/debug.h"
 
 void ber_tlv_debug_node(bool enabled, const char *file, const char *func, long line, const ber_tlv_t *node) {
     int32_t i;

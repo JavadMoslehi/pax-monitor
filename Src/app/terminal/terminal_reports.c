@@ -1,9 +1,11 @@
-#include "app/terminal.h"
+#include "pal/net/pal_network_io.h"
+#include "pal/ui/pal_screen_io.h"
+#include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/pal_system.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_clock.h"
+#include "pal/monitor/pal_system.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/monitor/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
 #include "app/protocol/monitor_ecd_bridge.h"
@@ -585,7 +587,7 @@ void terminal_show_transactionsby_number(void) {
 Cleanup:
 	LOG_MARK(LOG_MOD_TERMINAL);
 	file_management_close_file(fileManagement);
-	PrnInit();
+	printer_initialize();
 	return;
 }
 void terminal_show_transaction_totally_current_date(void) {
@@ -769,7 +771,7 @@ void terminal_show_transaction_totally_current_date(void) {
 Cleanup:
 	LOG_MARK(LOG_MOD_TERMINAL);
 	file_management_close_file(fileManagement);
-	PrnInit();
+	printer_initialize();
 	return;
 }
 void terminal_show_transaction_totally(void) { //in Date Time report
@@ -820,11 +822,11 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
-		font_str_to_pax_ps(s_date_pr, -1, false);
+		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
-		font_str_to_pax_ps(s_time_pr, -1, false);
+		font_convert_legacy_text(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 	}
@@ -942,7 +944,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 
 //Cleanup:
 	file_management_close_file(pFs);
-	PrnInit();
+	printer_initialize();
 
 	return;
 }
@@ -1116,7 +1118,7 @@ void terminal_show_transactions_all(bool b_just_print) {
 
 Cleanup:
 	file_management_close_file(pFs);
-	PrnInit();
+	printer_initialize();
 
 	return;
 }
@@ -1169,7 +1171,7 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 		if (terminalConfig.external_device == _MI2_ECR_EXT_DEVICE_TYPE_RAHAN) {
 			hps_memset(sn_buff, 0, 64);
 			hps_cstr_copy(sn_buff, sizeof(sn_buff), "0000");
-			pal_system_read_sn((uchar*)(sn_buff + 4));
+			pal_system_read_sn((unsigned char*)(sn_buff + 4));
 			if (8 != hps_cstr_length(sn_buff + 4))
 				hps_cstr_copy_unbounded(sn_buff + 4, "22222222"); //_TEMP_SERIAL_NO
 
@@ -1217,7 +1219,7 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 			pal_serial_send((unsigned char)terminalConfig.u_ecr_port, (unsigned char*)send_buff, (unsigned short)hps_cstr_length(send_buff));
 		}
 		else if (terminalConfig.pc_pos_connection_type == PC_POS_CONNECTION_TYPE_IS_LAN) {
-			NetSend(new_socket, &send_buff, hps_cstr_length(send_buff), 0);
+			pal_net_socket_send(new_socket, &send_buff, hps_cstr_length(send_buff), 0);
 		}
 
 		return 1;
@@ -1477,7 +1479,7 @@ void terminal_show_transactionby_date(void) {
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
 		printer_arabic_set_reverse_mode_printing(1, 1);
-		font_str_to_pax_ps(s_date_pr, -1, false);
+		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 
@@ -1579,7 +1581,7 @@ void terminal_show_transactionby_date(void) {
 
 Cleanup:
 	file_management_close_file(pFs);
-	PrnInit();
+	printer_initialize();
 
 	return;
 }
@@ -1640,11 +1642,11 @@ void terminal_show_date_time_transaction(void) {
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
-		font_str_to_pax_ps(s_date_pr, -1, false);
+		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
-		font_str_to_pax_ps(s_time_pr, -1, false);
+		font_convert_legacy_text(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 
@@ -1749,7 +1751,7 @@ void terminal_show_date_time_transaction(void) {
 
 Cleanup:
 	file_management_close_file(pFs);
-	PrnInit();
+	printer_initialize();
 
 	return;
 }
@@ -1926,9 +1928,9 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[1]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("خرید", "Purchase"));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_count);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -1954,9 +1956,9 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[3]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("قبض", "Bill"));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_count);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -1980,9 +1982,9 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[2]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شارژ", "Charge"));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_count);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2034,9 +2036,9 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 				hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("جمع خریدها", "Total Purchases"));
 			}
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2064,9 +2066,9 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 				hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("چاپ", "Printed"));
 
 
-				n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-				n_no = screen_arabic_font_get_string_width((uchar*)tmp);
-				n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+				n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+				n_no = screen_arabic_font_get_string_width((unsigned char*)tmp);
+				n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 				while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 					hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2101,7 +2103,7 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 			switch (keyboard_get_key()) {
 			case KBD_ENTER:
 				return 1;
-			case KEYALPHA:
+			case KBD_ALPHA:
 				return 2;
 			case KBD_CANCEL:
 				return 0;
@@ -2271,9 +2273,9 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[1]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("خرید", "Purchase"));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_count);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2298,9 +2300,9 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[3]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("قبض", "Bill"));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_count);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2325,9 +2327,9 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[2]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شارژ", "Charge"));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_count);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_count);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2377,9 +2379,9 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			    hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("جمع خریدها", "Total Purchases"));
 			}
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2408,9 +2410,9 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("چاپ", "Printed"));
 
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2444,7 +2446,7 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 			switch (keyboard_get_key()) {
 			case KBD_ENTER:
 				return 1;
-			case KEYALPHA:
+			case KBD_ALPHA:
 				return 2;
 			case KBD_CANCEL:
 				return 0;
@@ -2529,9 +2531,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 				hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("سریال کارت شارژ", "Voucher serial"));
 			}
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2604,10 +2606,10 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 					hps_cstr_copy_padded(temporary1_value, tmp_value + 0, 15);
 					hps_cstr_copy_padded(temporary2_value, tmp_value + 15, 15);
 
-					screen_arabic_font_set_align(AR_ALIGN_LEFT);
+					screen_arabic_font_set_align(PAL_TEXT_ALIGN_LEFT);
 					screen_arabic_font_display_string_at_coordinate((unsigned char*)temporary1_value, 1 * screen_get_character_width(), (line * screen_get_row_height()) - (screen_get_row_height() / 4));
 					screen_arabic_font_display_string_at_coordinate((unsigned char*)temporary2_value, 1 * screen_get_character_width(), (line * screen_get_row_height()) + (screen_get_row_height() / 4));
-					screen_arabic_font_set_align(AR_ALIGN_RIGHT);
+					screen_arabic_font_set_align(PAL_TEXT_ALIGN_RIGHT);
 				}
 				//void displayShowText(int nLine, int nRow, const char* szText) {
 
@@ -2637,9 +2639,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 
 			hps_memcpy(tmp_value, transaction->billId, hps_cstr_length(transaction->billId));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شناسه قبض", "Bill ID"));
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2741,9 +2743,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	//			sprintf(tmpValue, "%d", transaction->traceNumber);
 	//			strcpy(sTmp, TR("ش پیگیری", "Trace No"));
 	//			/* already CP1256 */
-	//			nYes = screen_arabicFont_getStringWidth((uchar*)sTmp);
-	//			nNo = screen_arabicFont_getStringWidth((uchar*)tmpValue);
-	//			nSpace = screen_arabicFont_getStringWidth((uchar*)"\x20");
+	//			nYes = screen_arabicFont_getStringWidth((unsigned char*)sTmp);
+	//			nNo = screen_arabicFont_getStringWidth((unsigned char*)tmpValue);
+	//			nSpace = screen_arabicFont_getStringWidth((unsigned char*)"\x20");
 	//
 	//			while (nYes + nNo + (nSpaces + 1) * nSpace < nWidth) {
 	//				strcat(sTmp, "\x20");
@@ -2846,9 +2848,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ (ریال)", "Amount (rial)"));
 		}
 		
-		n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-		n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-		n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+		n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 		while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
 			hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -2979,9 +2981,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 				hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("سریال کارت شارژ", "Voucher serial"));
 			}
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -3032,9 +3034,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 
 			hps_memcpy(tmp_value, pTranInfo->billId, hps_cstr_length(pTranInfo->billId));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شناسه قبض", "Bill ID"));
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -3057,9 +3059,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 
 			hps_memcpy(tmp_value, pTranInfo->payId, hps_cstr_length(pTranInfo->payId));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ قبض", "Bill amount"));
-			n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -3097,9 +3099,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 					hps_cstr_format(tmp_value, sizeof(tmp_value), "%d", pTranInfo->trace_number);
 					hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شماره پیگیری", "Trace number"));
 
-					n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-					n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-					n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+					n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+					n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+					n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 					while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 						hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -3137,9 +3139,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 
 			hps_cstr_copy(sz_temp2, sizeof(sz_temp2), card_get_issuer_bank_name_utf8(pTranInfo->track2));
 
-			n_yes = screen_arabic_font_get_string_width((uchar*)sz_temp2);
-			n_no = screen_arabic_font_get_string_width((uchar*)tmp_value);
-			n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+			n_yes = screen_arabic_font_get_string_width((unsigned char*)sz_temp2);
+			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
+			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 			while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 				hps_cstr_append(sz_temp2, sizeof(sz_temp2), "\x20");
@@ -3216,9 +3218,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		hps_cstr_copy(s_tmp, sizeof(s_tmp),     TR("تایید", "Verified"));
 
 
-		n_yes = screen_arabic_font_get_string_width((uchar*)s_tmp);
-		n_no = screen_arabic_font_get_string_width((uchar*)tmp);
-		n_space = screen_arabic_font_get_string_width((uchar*)"\x20");
+		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
+		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp);
+		n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
 
 		while (n_yes + n_no + (n_spaces + 1)*n_space < n_width) {
 			hps_cstr_append(s_tmp, sizeof(s_tmp), "\x20");
@@ -3303,11 +3305,11 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
-		font_str_to_pax_ps(s_date_pr, -1, false);
+		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
 		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
-		font_str_to_pax_ps(s_time_pr, -1, false);
+		font_convert_legacy_text(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 
@@ -3340,7 +3342,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 						date_time_convert_date_from_gregorian_to_persian(&dt, &tran_info.gregorianDateTime);
 
 						hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d", dt.day, dt.month, dt.year);
-						font_str_to_pax_ps(s_date_pr, -1, false);
+						font_convert_legacy_text(s_date_pr, -1, false);
 						printer_arabic_set_reverse_mode_printing(1, 1);
 						printer_print_line(s_date_pr, 'C');
 						printer_arabic_set_reverse_mode_printing(0, 0);
@@ -3410,7 +3412,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 	}
 Cleanup:
 	file_management_close_file(pFs);
-	PrnInit();
+	printer_initialize();
 	return;
 }
 int pv_find_transaction_refound(int n_factor_number, DateTime* dtDate,  Transaction* result) {

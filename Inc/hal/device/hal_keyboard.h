@@ -2,7 +2,7 @@
 #ifndef __KEYBOARD_H__
 #define __KEYBOARD_H__
 
-#include "app/primitive_types.h"
+#include "app/base/primitive_types.h"
 #include "hal/device/hal_timer.h"
 
 #define KBD_KEY0        48
@@ -27,15 +27,20 @@
 #define KBD_BACKWARD    KBD_UP
 #define KBD_FORWARD     KBD_DOWN
 
-#define KEY_ENTER				KEYENTER
-#define KEY_CLEAR				KEYCANCEL
-#define KEY_BCKSP				KEYCLEAR
-#define KEY_F1					KEYATM1
-#define KEY_F2					KEYATM2
-#define KEY_F3					KEYATM3
-#define KEY_F4					KEYATM4
-#define KEY_00_PT				KEYALPHA
-#define KEY_ALPHA				KEYALPHA
+#define KBD_SOFT_F1     0x3B
+#define KBD_SOFT_F2     0x3C
+#define KBD_SOFT_F3     0x3D
+#define KBD_SOFT_F4     0x3E
+
+#define KEY_ENTER				KBD_ENTER
+#define KEY_CLEAR				KBD_CANCEL
+#define KEY_BCKSP				KBD_CLEAR
+#define KEY_F1					KBD_SOFT_F1
+#define KEY_F2					KBD_SOFT_F2
+#define KEY_F3					KBD_SOFT_F3
+#define KEY_F4					KBD_SOFT_F4
+#define KEY_00_PT				KBD_ALPHA
+#define KEY_ALPHA				KBD_ALPHA
 
 #define NONE_KEY				250
 #define GLOBAL_KEY				220

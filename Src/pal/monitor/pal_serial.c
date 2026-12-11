@@ -1,4 +1,4 @@
-#include "pal/pal_serial.h"
+#include "pal/monitor/pal_serial.h"
 #include <posapi.h>
 
 uint8_t pal_serial_open(uint8_t channel, const uint8_t *para) {
@@ -31,4 +31,8 @@ int32_t pal_serial_recv(uint8_t channel, uint8_t *buf, uint16_t max_len, uint16_
 
 uint8_t pal_serial_tx_pending(uint8_t channel) {
     return (uint8_t)PortTxPoolCheck((uchar)channel);
+}
+
+uint8_t pal_serial_usb_channel(void) {
+    return COM_USB;
 }

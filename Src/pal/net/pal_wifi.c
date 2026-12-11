@@ -1,0 +1,630 @@
+#include "pal/net/pal_network_io.h"
+#include <posapi.h>
+#include "app/base/primitive_types.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
+#include "app/time/date_time.h"
+#include "hal/device/hal_timer.h"
+#include "hal/device/hal_battery.h"
+#include "hps/ui/hps_rgb_color.h"
+#include "app/merchant/business_id.h"
+#include "app/tx/transaction_types.h"
+#include "app/menu/menu_types.h"
+#include "hal/device/hal_keyboard.h"
+#include "pal/sdk/Display.h"
+#include "hal/card/hal_magcard_reader.h"
+#include "app/receipt/printer.h"
+#include "hal/card/hal_smart.h"
+#include "hal/card/hal_picc_reader.h"
+#include "app/config/shift.h"
+#include "pal/sdk/FileManagement.h"
+#include "pal/ui/pal_bitmap.h"
+#include "app/menu/menu.h"
+#include "app/customer/customer.h"
+#include "pal/sdk/UI.h"
+#include "app/protocol/messaging.h"
+#include "app/tx/transaction.h"
+#include "app/receipt/receipt.h"
+#include "app/terminal/terminal.h"
+#include "hal/net/hal_net.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "pal/sdk/BarcodePrint.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/ui/pal_font.h"
+#include "app/i18n/language.h"
+#include "hal/device/hal_hw_spec.h"
+#include "app/base/version.h"
+#include "pal/sdk/Wifi.h"
+
+/* ==========================================================================
+ * 1. Low-Level PAX Wi-Fi Module Wrappers
+ * ========================================================================== */
+
+int wifi_open_wifi_module(void) {
+    return WifiOpen();
+}
+
+int wifi_close_wifi_module(void) {
+    return WifiClose();
+}
+
+int wifi_scan(ST_WIFI_AP *outputWifiInformation, int number_of_wifi_information) {
+    return WifiScan(outputWifiInformation, number_of_wifi_information);
+}
+
+int wifi_connect_to_wifi_information(ST_WIFI_AP *wifiInformation, ST_WIFI_PARAM *wifiParameter) {
+    return WifiConnect(wifiInformation, wifiParameter);
+}
+
+int wifi_get_current_status_of_wifi_information(ST_WIFI_AP *outputWifiInformation) {
+    return WifiCheck(outputWifiInformation);
+}
+
+int wifi_dis_connect_from_current_wifi_information(void) {
+    return WifiDisconnect();
+}
+
+int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, unsigned char *source_ip_address) {
+    int i;
+    int j = 0;
+    int count = 0;
+    unsigned char tmp[4];
+
+    if (!destination_ip_address || !source_ip_address) {
+        return FAIL;
+    }
+
+    hps_zero_obj(tmp);
+    for (i = 0; i < 16; ++i) {
+        if (source_ip_address[i] != '.' && source_ip_address[i] != '\0') {
+            if (j < 3) {
+                tmp[j++] = source_ip_address[i];
+            }
+        } else {
+            if (count < 4) {
+                destination_ip_address[count++] = (unsigned char)hps_cstr_to_int((char *)tmp);
+            }
+            hps_zero_obj(tmp);
+            j = 0;
+            if (source_ip_address[i] == '\0') {
+                break;
+            }
+        }
+    }
+    return SUCCESSFULL;
+}
+
+int wifi_is_connected_wifi_information(void) {
+    ST_WIFI_AP ap;
+    hps_zero_obj(ap);
+    return (wifi_get_current_status_of_wifi_information(&ap) > 0) ? SUCCESSFULL : FAIL;
+}
+
+/* ==========================================================================
+ * 2. Decoupled Wi-Fi Configuration State & Persistence Hook
+ * ========================================================================== */
+static wifi_connection_config      s_wifi_cfg;
+static unsigned char             s_wifi_dhcp_flag = DHCP_IP;
+static const wifi_config_ops_t  *s_wifi_cfg_ops   = NULL;
+
+void wifi_bind_config_ops(const wifi_config_ops_t *ops) {
+    s_wifi_cfg_ops = ops;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
+        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
+    }
+}
+
+int wifi_set_wifi_connection_config(wifi_connection_config *cfg) {
+    int f_ret;
+    if (!cfg) return FAIL;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
+        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
+    }
+    f_ret = NetDevGet(PAL_NET_ROUTE_WIFI,
+                     s_wifi_cfg.local_ip_address,
+                     s_wifi_cfg.sub_network_mask,
+                     s_wifi_cfg.gate_way,
+                     s_wifi_cfg.dns1);
+    if (f_ret != 0 && cfg->local_ip_address[0] != '\0') {
+        hps_cstr_copy_unbounded(s_wifi_cfg.local_ip_address, cfg->local_ip_address);
+        hps_cstr_copy_unbounded(s_wifi_cfg.sub_network_mask, cfg->sub_network_mask);
+        hps_cstr_copy_unbounded(s_wifi_cfg.gate_way, cfg->gate_way);
+        hps_cstr_copy_unbounded(s_wifi_cfg.dns1, cfg->dns1);
+    }
+    hps_cstr_copy_unbounded(s_wifi_cfg.ssid, cfg->ssid);
+    hps_cstr_copy_unbounded(s_wifi_cfg.password, cfg->password);
+    s_wifi_cfg.secure_mode_status = cfg->secure_mode_status;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->save_config) {
+        return s_wifi_cfg_ops->save_config(&s_wifi_cfg) ? SUCCESSFULL : FAIL;
+    }
+    return SUCCESSFULL;
+}
+
+void wifi_get_wifi_connection_config(wifi_connection_config *cfg) {
+    if (!cfg) return;
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
+        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
+    }
+    *cfg = s_wifi_cfg;
+}
+
+void wifi_reset_wifi_connection_config(void) {
+    hps_zero_obj(s_wifi_cfg);
+    if (s_wifi_cfg_ops && s_wifi_cfg_ops->reset_config) {
+        s_wifi_cfg_ops->reset_config();
+    }
+}
+
+/* ==========================================================================
+ * 3. Modular DRY Helpers for Connection, DHCP, AP Selection & Config Save
+ * ========================================================================== */
+
+static void wifi_build_connect_param(const ST_WIFI_AP *apInfo,
+                                   const char *password,
+                                   const wifi_connection_config *cfg,
+                                   unsigned char dhcp_status,
+                                   ST_WIFI_PARAM *outParam) {
+    hps_zero_obj(*outParam);
+
+    if (dhcp_status == STATIC_IP && cfg) {
+        outParam->DhcpEnable = 0;
+        wifi_copy_ip_address_format_for_wifi((unsigned char *)outParam->Ip, (unsigned char *)cfg->local_ip_address);
+        wifi_copy_ip_address_format_for_wifi((unsigned char *)outParam->Mask, (unsigned char *)cfg->sub_network_mask);
+        wifi_copy_ip_address_format_for_wifi((unsigned char *)outParam->Gate, (unsigned char *)cfg->gate_way);
+        if (cfg->dns1[0] != '\0') {
+            wifi_copy_ip_address_format_for_wifi((unsigned char *)outParam->Dns, (unsigned char *)cfg->dns1);
+        }
+    } else {
+        outParam->DhcpEnable = 1;
+    }
+
+    if (apInfo && password && password[0] != '\0') {
+        if (apInfo->SecMode == WLAN_SEC_WEP) {
+            outParam->Wep.Idx = 0;
+            hps_cstr_copy_padded(outParam->Wep.Key[0], password, sizeof(outParam->Wep.Key[0]) - 1u);
+        } else if (apInfo->SecMode != WLAN_SEC_UNSEC) {
+            hps_cstr_copy_padded(outParam->Wpa, password, sizeof(outParam->Wpa) - 1u);
+        }
+    }
+}
+
+static int wifi_wait_for_association_and_ip(ST_WIFI_AP *apInfo,
+                                        unsigned char dhcp_status,
+                                        unsigned char *out_signal_level,
+                                        unsigned char allow_cancel,
+                                        wifi_connection_config *outCfg) {
+    int status = 0;
+    int tries = 0;
+    char ip[20] = { 0 };
+    char mask[20] = { 0 };
+    char gw[20] = { 0 };
+    char dns[20] = { 0 };
+
+    while (tries++ < 100) {
+        if (allow_cancel && keyboard_get_key() == KBD_CANCEL) {
+            LOG_WARN(LOG_MOD_WIFI, "Wi-Fi association canceled by user");
+            return -1;
+        }
+        status = wifi_get_current_status_of_wifi_information(apInfo);
+        if (status != 0) {
+            break;
+        }
+        timer_create_delay(150);
+    }
+
+    if (status <= 0) {
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi association failed: sdk_status=%d", status);
+        return -1;
+    }
+
+    if (out_signal_level) {
+        *out_signal_level = (unsigned char)status;
+    }
+
+    RouteSetDefault(PAL_NET_ROUTE_WIFI);
+
+    if (dhcp_status == DHCP_IP) {
+        int dhcp_tries = 0;
+        bool dhcp_triggered = false;
+        while (dhcp_tries++ < 40) {
+            if (allow_cancel && keyboard_get_key() == KBD_CANCEL) {
+                LOG_WARN(LOG_MOD_WIFI, "Wi-Fi DHCP canceled by user");
+                return -1;
+            }
+            hps_zero_obj(ip);
+            hps_zero_obj(mask);
+            hps_zero_obj(gw);
+            hps_zero_obj(dns);
+            if (NetDevGet(PAL_NET_ROUTE_WIFI, ip, mask, gw, dns) == 0 &&
+                ip[0] != '\0' && hps_cstr_compare(ip, "0.0.0.0") != 0) {
+                break;
+            }
+            if (!dhcp_triggered && dhcp_tries == 10) {
+                RouteSetDefault(PAL_NET_ROUTE_WIFI);
+                DhcpStart();
+                dhcp_triggered = true;
+            }
+            timer_create_delay(150);
+        }
+    } else {
+        NetDevGet(PAL_NET_ROUTE_WIFI, ip, mask, gw, dns);
+    }
+
+    if (outCfg) {
+        if (ip[0] != '\0') {
+            hps_cstr_copy_padded(outCfg->local_ip_address, ip, sizeof(outCfg->local_ip_address) - 1u);
+            outCfg->local_ip_address[sizeof(outCfg->local_ip_address) - 1u] = '\0';
+        }
+        if (mask[0] != '\0') {
+            hps_cstr_copy_padded(outCfg->sub_network_mask, mask, sizeof(outCfg->sub_network_mask) - 1u);
+            outCfg->sub_network_mask[sizeof(outCfg->sub_network_mask) - 1u] = '\0';
+        }
+        if (gw[0] != '\0') {
+            hps_cstr_copy_padded(outCfg->gate_way, gw, sizeof(outCfg->gate_way) - 1u);
+            outCfg->gate_way[sizeof(outCfg->gate_way) - 1u] = '\0';
+        }
+        if (dns[0] != '\0') {
+            hps_cstr_copy_padded(outCfg->dns1, dns, sizeof(outCfg->dns1) - 1u);
+            outCfg->dns1[sizeof(outCfg->dns1) - 1u] = '\0';
+        }
+    }
+
+    if (dhcp_status == DHCP_IP && (ip[0] == '\0' || hps_cstr_compare(ip, "0.0.0.0") == 0)) {
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi DHCP did not assign IPv4: route=%d", PAL_NET_ROUTE_WIFI);
+        return -2;
+    }
+
+    LOG_INFO(LOG_MOD_WIFI, "Wi-Fi link ready: signal=%d ip=%s mask=%s gateway=%s",
+             status, ip, mask, gw);
+    return status;
+}
+
+static int wifi_save_verified_config(wifi_connection_config *targetCfg,
+                                    const wifi_connection_config *assignedCfg,
+                                    const ST_WIFI_AP *apInfo,
+                                    const char *password,
+                                    unsigned char dhcp_status) {
+    wifi_connection_config toSave;
+    hps_zero_obj(toSave);
+
+    if (apInfo) {
+        hps_cstr_copy_padded(toSave.ssid, apInfo->Ssid, sizeof(toSave.ssid) - 1u);
+        toSave.secure_mode_status = (unsigned char)apInfo->SecMode;
+    }
+    if (password) {
+        hps_cstr_copy_padded(toSave.password, password, sizeof(toSave.password) - 1u);
+    }
+
+    if (dhcp_status == STATIC_IP && targetCfg) {
+        hps_memcpy(toSave.local_ip_address, targetCfg->local_ip_address, sizeof(toSave.local_ip_address));
+        hps_memcpy(toSave.gate_way, targetCfg->gate_way, sizeof(toSave.gate_way));
+        hps_memcpy(toSave.sub_network_mask, targetCfg->sub_network_mask, sizeof(toSave.sub_network_mask));
+        hps_memcpy(toSave.dns1, targetCfg->dns1, sizeof(toSave.dns1));
+    } else if (assignedCfg) {
+        hps_memcpy(toSave.local_ip_address, assignedCfg->local_ip_address, sizeof(toSave.local_ip_address));
+        hps_memcpy(toSave.gate_way, assignedCfg->gate_way, sizeof(toSave.gate_way));
+        hps_memcpy(toSave.sub_network_mask, assignedCfg->sub_network_mask, sizeof(toSave.sub_network_mask));
+        hps_memcpy(toSave.dns1, assignedCfg->dns1, sizeof(toSave.dns1));
+    }
+
+    if (targetCfg) {
+        *targetCfg = toSave;
+    }
+    return wifi_set_wifi_connection_config(&toSave);
+}
+
+static int wifi_select_ap_from_list(const ST_WIFI_AP *ap_list, int ap_count) {
+    enum { ROWS_PER_PAGE = 3 };
+    int selected = 0;
+
+    if (!ap_list || ap_count <= 0) {
+        return -1;
+    }
+    for (;;) {
+        int start = (selected / ROWS_PER_PAGE) * ROWS_PER_PAGE;
+        int i;
+
+        screen_clear();
+        show_message_box(TR("شبکه وای فای را انتخاب کنید", "Select a Wi-Fi network"),
+                         NULL, NULL, UNKHOWN, NULL);
+        for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
+            char line[24];
+            hps_cstr_format(line, sizeof(line), "%d-%.15s", i + 1, ap_list[i].Ssid);
+            if (i == selected) {
+                display_show_text_hightlight(i - start + 1, 0, line);
+            } else {
+                display_show_text(i - start + 1, 0, line);
+            }
+        }
+
+        timer_start(&menuTimer);
+        for (;;) {
+            char key;
+            if (timer_is_timed_out(&menuTimer)) {
+                return -1;
+            }
+            key = keyboard_get_key();
+            if (key == KEYENTER) {
+                return selected;
+            }
+            if (key == KBD_CANCEL) {
+                return -1;
+            }
+            if (key == KEYDOWN && selected + 1 < ap_count) {
+                ++selected;
+                break;
+            }
+            if (key == KEYUP && selected > 0) {
+                --selected;
+                break;
+            }
+            timer_create_delay(100);
+        }
+    }
+}
+
+/* ==========================================================================
+ * 4. High-Level Wi-Fi Orchestrators (Clean, Short, Easy to Debug)
+ * ========================================================================== */
+
+int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
+                       unsigned char dhcp_status,
+                       unsigned char *signal_level,
+                       unsigned char first_time_flag,
+                       unsigned char hidden_flag,
+                       unsigned char idle_flag) {
+    ST_WIFI_AP apList[32];
+    ST_WIFI_PARAM wifiParam;
+    wifi_connection_config assignedCfg;
+    char wifi_password[64] = { 0 };
+    int selected_idx = 0;
+    int ret;
+    int gif_no = 0;
+
+    (void)hidden_flag;
+    hps_memset(apList, 0, sizeof(apList));
+    hps_zero_obj(assignedCfg);
+    display_gif_stop(0);
+
+    wifi_close_wifi_module();
+    if (wifi_open_wifi_module() != 0) {
+        show_message_box(TR("توجه", "Warning"), TR("وای فای روشن نشد", "Could not start Wi-Fi"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+
+    if (first_time_flag == true) {
+        int ap_count;
+        screen_clear();
+        gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("جستجوی شبکه های وای فای", "Scanning for Wi-Fi networks"), 0, BOTTOM, 0);
+        ap_count = wifi_scan(apList, 32);
+        display_gif_stop(gif_no);
+        if (ap_count <= 0) {
+            LOG_WARN(LOG_MOD_WIFI, "Wi-Fi scan found no usable network: scan_rc=%d", ap_count);
+            show_message_box(TR("توجه", "Warning"), TR("شبکه وای فای یافت نشد", "No Wi-Fi networks found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+            wifi_close_wifi_module();
+            return FAIL;
+        }
+
+        selected_idx = wifi_select_ap_from_list(apList, ap_count);
+        if (selected_idx < 0) {
+            LOG_INFO(LOG_MOD_WIFI, "Wi-Fi setup ended without a network selection");
+            wifi_close_wifi_module();
+            return FAIL;
+        }
+
+        if (apList[selected_idx].SecMode != WLAN_SEC_UNSEC) {
+            if (!ui_ente_wifi_pass(wifi_password)) {
+                LOG_INFO(LOG_MOD_WIFI, "Wi-Fi password entry ended without confirmation");
+                wifi_close_wifi_module();
+                return FAIL;
+            }
+            screen_clear();
+            gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال اتصال به وای فای", "Connecting to Wi-Fi"), 0, BOTTOM, 0);
+        }
+    } else if (thisWifiConnectionConfig) {
+        hps_cstr_copy_padded(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
+        apList[0].SecMode = thisWifiConnectionConfig->secure_mode_status;
+        hps_cstr_copy_padded(wifi_password, thisWifiConnectionConfig->password, sizeof(wifi_password) - 1u);
+    }
+
+    wifi_build_connect_param(&apList[selected_idx], wifi_password, thisWifiConnectionConfig, dhcp_status, &wifiParam);
+    ret = wifi_connect_to_wifi_information(&apList[selected_idx], &wifiParam);
+    if (ret != 0) {
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi connect request failed: sdk_rc=%d", ret);
+        display_gif_stop(gif_no);
+        show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+
+    ret = wifi_wait_for_association_and_ip(&apList[selected_idx], dhcp_status, signal_level,
+                                       (unsigned char)(!idle_flag), &assignedCfg);
+    display_gif_stop(gif_no);
+    if (ret < 0) {
+        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+        show_message_box(ret == -2 ? TR("آدرس آی پی دریافت نشد", "Wi-Fi did not get an IP address")
+                                   : TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+
+    screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(signal_level ? *signal_level : 1));
+    if (idle_flag) {
+        return SUCCESSFULL;
+    }
+
+    if (wifi_save_verified_config(thisWifiConnectionConfig, &assignedCfg, &apList[selected_idx],
+                                  wifi_password, dhcp_status) != SUCCESSFULL) {
+        show_message_box(TR("ذخیره تنظیمات وای فای انجام نشد", "Could not save Wi-Fi settings"),
+                         NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+    return SUCCESSFULL;
+}
+
+int wifi_search_wifi_in_idle_mode(wifi_connection_config *wifiConnectionConfig,
+                              unsigned char dhcp_status,
+                              unsigned char *signal_level,
+                              unsigned char first_time_flag,
+                              unsigned char hidden_flag,
+                              unsigned char idle_flag) {
+    ST_WIFI_AP ap;
+    ST_WIFI_PARAM wifiParam;
+    wifi_connection_config assignedCfg;
+    char wifi_password[64] = { 0 };
+    int ret;
+
+    (void)first_time_flag;
+    (void)hidden_flag;
+    hps_zero_obj(ap);
+    hps_zero_obj(assignedCfg);
+
+    wifi_close_wifi_module();
+    if (wifi_open_wifi_module() != 0) {
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+
+    if (wifiConnectionConfig) {
+        hps_cstr_copy_padded(ap.Ssid, wifiConnectionConfig->ssid, sizeof(ap.Ssid) - 1u);
+        ap.SecMode = wifiConnectionConfig->secure_mode_status;
+        hps_cstr_copy_padded(wifi_password, wifiConnectionConfig->password, sizeof(wifi_password) - 1u);
+    }
+
+    wifi_build_connect_param(&ap, wifi_password, wifiConnectionConfig, dhcp_status, &wifiParam);
+    ret = wifi_connect_to_wifi_information(&ap, &wifiParam);
+    if (ret != 0) {
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi reconnect request failed: sdk_rc=%d", ret);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+
+    ret = wifi_wait_for_association_and_ip(&ap, dhcp_status, signal_level, 0, &assignedCfg);
+    if (ret < 0) {
+        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+        wifi_close_wifi_module();
+        return FAIL;
+    }
+
+    screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(signal_level ? *signal_level : 1));
+    if (idle_flag) {
+        return SUCCESSFULL;
+    }
+
+    wifi_save_verified_config(wifiConnectionConfig, &assignedCfg, &ap, wifi_password, dhcp_status);
+    return SUCCESSFULL;
+}
+
+int wifi_close_wifi(void) {
+    wifi_dis_connect_from_current_wifi_information();
+    wifi_close_wifi_module();
+    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+    return SUCCESSFULL;
+}
+
+int wifi_is_established_network(void) {
+    ST_WIFI_AP ap;
+    int level;
+
+    hps_zero_obj(ap);
+    level = wifi_get_current_status_of_wifi_information(&ap);
+    if (level > 0) {
+        screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)level);
+        return SUCCESSFULL;
+    }
+    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+    return FAIL;
+}
+
+int wifi_power_on_wifi(unsigned char hidden_flag, unsigned char search_flag, unsigned char idle_flag) {
+    wifi_connection_config cfg;
+    unsigned char signal_level = 0;
+
+    hps_zero_obj(cfg);
+    wifi_get_wifi_connection_config(&cfg);
+
+    if (idle_flag) {
+        return wifi_search_wifi_in_idle_mode(&cfg, s_wifi_dhcp_flag,
+                                         &signal_level, search_flag, hidden_flag, idle_flag);
+    }
+    return wifi_search_network(&cfg, s_wifi_dhcp_flag,
+                              &signal_level, search_flag, hidden_flag, idle_flag);
+}
+
+int wifi_initialize_wifi(unsigned char search_flag, unsigned char idle_flag) {
+    return wifi_power_on_wifi(false, search_flag, idle_flag);
+}
+
+int wifi_refresh_wifi(unsigned char must_be_searched, unsigned char is_in_idle_mode) {
+    return wifi_initialize_wifi(must_be_searched, is_in_idle_mode);
+}
+
+int pal_wifi_resume(void) {
+	
+
+	
+	int i_ret = false;
+	
+	wifi_connection_config s_wifi_conn;
+	ST_WIFI_AP aps;
+	ST_WIFI_PARAM WifiParam;
+	uchar wifiKey[64] = { 0 };
+
+	hps_memset((void*)&s_wifi_conn, 0, sizeof(wifi_connection_config));
+	hps_memset((void*)&aps, 0, sizeof(ST_WIFI_AP));
+	hps_zero_obj(WifiParam);
+
+	WifiClose();
+	i_ret = WifiOpen();
+	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 1, iRet: %d", i_ret);
+
+
+
+	wifi_get_wifi_connection_config(&s_wifi_conn);
+	hps_cstr_copy_unbounded((char*)aps.Ssid, s_wifi_conn.ssid);
+
+	if (hps_cstr_length((char*)aps.Ssid) == 0) {
+		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
+		WifiClose();
+		return false;
+	}
+
+	aps.SecMode = s_wifi_conn.secure_mode_status;
+	hps_cstr_copy_unbounded((char*)wifiKey, s_wifi_conn.password);
+
+	WifiParam.DhcpEnable = 1;
+
+	if (aps.SecMode == WLAN_SEC_WEP) {
+		hps_cstr_copy_unbounded((char*)WifiParam.Wep.Key[WifiParam.Wep.Idx], (char*)wifiKey);
+	}
+	else if (aps.SecMode != WLAN_SEC_UNSEC) {
+		hps_cstr_copy_unbounded((char*)WifiParam.Wpa, (char*)wifiKey);
+	}
+
+	i_ret = WifiConnect(&aps, &WifiParam);
+	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 2, iRet: %d", i_ret);
+	if (i_ret != SUCCESSFULL) {
+		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
+		WifiClose();
+		return false;
+	}
+	//=============================================================================================================================================
+	i_ret = -1;
+	int sig_level = 0;
+	while (i_ret <= 0) {
+		i_ret = WifiCheck(&aps);
+		if (i_ret > 0) {
+			sig_level = i_ret;
+			break;
+		}
+		if (i_ret == 0) {
+			screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_ENABLE);
+		}
+	}
+	screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(sig_level));
+	//=============================================================================================================================================
+	return true;
+}

@@ -1,10 +1,8 @@
 #ifndef _COMMAND_APDU_H_INCLUDED
 #define _COMMAND_APDU_H_INCLUDED
 //==================================================================================================
-#include <posapi.h>
 //============================================================================================================
-#define COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH 512
-typedef APDU_SEND command_apdu;
+#include "pal/card/pal_apdu_command.h"
 //============================================================================================================
 void command_apdu_reset(command_apdu* thisCommandApdu);
 command_apdu* command_apdu_new();

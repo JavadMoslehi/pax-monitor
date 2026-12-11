@@ -1,4 +1,4 @@
-#include "pal/pal_magcard.h"
+#include "pal/monitor/pal_magcard.h"
 #include <posapi.h>
 
 void pal_magcard_open(void) {

@@ -1,4 +1,4 @@
-#include "pal/pal_keyboard.h"
+#include "pal/monitor/pal_keyboard.h"
 #include <posapi.h>
 
 uint8_t pal_keyboard_hit(void) {

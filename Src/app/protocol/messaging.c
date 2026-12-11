@@ -1,6 +1,6 @@
 #include "app/protocol/messaging.h"
-#include "hal/hal_net.h"
-#include "app/language.h"
+#include "hal/net/hal_net.h"
+#include "app/i18n/language.h"
 #include <stddef.h>
 
 const char* msg_get_error_message2(int n_error_code) {

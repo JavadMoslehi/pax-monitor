@@ -1,7 +1,6 @@
 #ifndef _LCD_H_
 #define _LCD_H_
 //=============================================================================================================
-#include <posapi.h>
 //=============================================================================================================
 #include "hps/geometry/coordinate.h"
 //=============================================================================================================
@@ -9,25 +8,23 @@
 #define SCREEN_BACK_LIGHT_TURN_ON_FOR_1_MINUTE		1
 #define SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS		2
 //=================================================================================================================================
-#define SCREEN_ICON_ENABLE							(unsigned char)OPENICON
-#define SCREEN_ICON_DISABLE							(unsigned char)CLOSEICON
+#define SCREEN_ICON_ENABLE							(unsigned char)1
+#define SCREEN_ICON_DISABLE							(unsigned char)0
 //=================================================================================================================================
-#define SCREEN_ICON_PHONE							(unsigned char)ICON_PHONE
-#define SCREEN_ICON_SIGNAL							(unsigned char)ICON_SIGNAL
-#define SCREEN_ICON_PRINTER							(unsigned char)ICON_PRINTER
-#define SCREEN_ICON_IC_CARD							(unsigned char)ICON_ICCARD
-#define SCREEN_ICON_LOCK							(unsigned char)ICON_LOCK
-#define SCREEN_ICON_SPEACKER						(unsigned char)ICON_SPEAKER
-#define SCREEN_ICON_BATTERY							(unsigned char)ICON_BATTERY
-#define SCREEN_ICON_UP								(unsigned char)ICON_UP
-#define SCREEN_ICON_DOWN							(unsigned char)ICON_DOWN
-#define SCREEN_ICON_BLUETOOTH						(unsigned char)ICON_BT
-#define SCREEN_ICON_WIFI							(unsigned char)ICON_WIFI
-#define SCREEN_ICON_LAN								(unsigned char)ICON_LAN
+#define SCREEN_ICON_PHONE							(unsigned char)1
+#define SCREEN_ICON_SIGNAL							(unsigned char)2
+#define SCREEN_ICON_PRINTER							(unsigned char)3
+#define SCREEN_ICON_IC_CARD							(unsigned char)4
+#define SCREEN_ICON_LOCK							(unsigned char)5
+#define SCREEN_ICON_SPEACKER						(unsigned char)6
+#define SCREEN_ICON_BATTERY							(unsigned char)6
+#define SCREEN_ICON_UP								(unsigned char)7
+#define SCREEN_ICON_DOWN							(unsigned char)8
+#define SCREEN_ICON_BLUETOOTH						(unsigned char)11
+#define SCREEN_ICON_WIFI							(unsigned char)12
+#define SCREEN_ICON_LAN								(unsigned char)13
 //=================================================================================================================================
 #include "hal/device/lcd_information.h"
-#include "hal/device/touch_lcd_attribute.h"
-#include "hal/device/touch_lcd_point.h"
 //=============================================================================================================
 /* Text output and width measurement accept UTF-8. */
 unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate);

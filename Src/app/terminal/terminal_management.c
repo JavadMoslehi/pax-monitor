@@ -1,10 +1,11 @@
+#include "pal/net/pal_network_io.h"
 #include "hps/encoding/hps_hex.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "app/terminal.h"
-#include "pal/pal_system.h"
-#include "pal/pal_serial.h"
-#include "pal/pal_clock.h"
+#include "app/terminal/terminal.h"
+#include "pal/monitor/pal_system.h"
+#include "pal/monitor/pal_serial.h"
+#include "pal/monitor/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
 #include "app/protocol/monitor_ecd_bridge.h"
@@ -405,7 +406,7 @@ bool merchant_do_management_adv_min_amt(unsigned char update_status) {
 
 			{//parsing Adv to get MinAmount
 				pv_read_param3(p, 4, tmp_min_amount, '|');
-				font_str_to_pax_ps(tmp_min_amount, -1, true);
+				font_convert_legacy_text(tmp_min_amount, -1, true);
 				hps_cstr_copy_unbounded(m_managementCenter.tmp_min_amount, tmp_min_amount);
 			}
 
@@ -952,7 +953,7 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 						if (!bDHCP) {
 							hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255");
-							DhcpStart();
+							pal_net_dhcp_start();
 							LOG_MARK(LOG_MOD_MGMT);
 						}
 						index += 3;
@@ -991,7 +992,7 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 
 						if (bDHCP) {
 							LOG_MARK(LOG_MOD_MGMT);
-							DhcpStop();
+							pal_net_dhcp_stop();
 						}
 						LOG_DBG(LOG_MOD_MGMT, "index: %d", index);
 						LOG_DBG(LOG_MOD_MGMT, "terminalConfig.netSetting.lan.subNetworkMask: %s", p);
@@ -1313,7 +1314,7 @@ void merchant_print_cnn_settings(void) {
 
 		bool bDHCP = hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0;
 		if (bDHCP) {
-			EthGet(sz_local_ip, sz_subnet, sz_gateway, 0, 0);
+			pal_net_ethernet_get(sz_local_ip, sz_subnet, sz_gateway, 0, 0);
 		}
 		//=========================================================================================
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {
@@ -1432,7 +1433,7 @@ void merchant_print_cnn_settings(void) {
 		
 		bool bDHCP = hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0;
 		if (bDHCP) {
-			EthGet(sz_local_ip, sz_subnet, sz_gateway, 0, 0);
+			pal_net_ethernet_get(sz_local_ip, sz_subnet, sz_gateway, 0, 0);
 		}
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC)
 			hps_cstr_copy(tmp, sizeof(tmp), "Dial");

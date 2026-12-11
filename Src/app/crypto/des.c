@@ -878,7 +878,7 @@ void des_decrypt_pf_full(char* _cipher, char* _key, char* _fulltext, bool PAD) {
 		}
 	}
 	else
-		des_decrypt_pf((uchar*)cipher, (uchar*)key, (uchar*)fulltext, PAD);
+		des_decrypt_pf((unsigned char*)cipher, (unsigned char*)key, (unsigned char*)fulltext, PAD);
 
 	len = hps_cstr_length(fulltext);
 	DEBUG("len");

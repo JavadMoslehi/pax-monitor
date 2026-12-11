@@ -1,4 +1,4 @@
-#include "pal/pal_clock.h"
+#include "pal/monitor/pal_clock.h"
 #include <posapi.h>
 
 void pal_clock_read_bcd(uint8_t out[PAL_CLOCK_BCD_READ_SIZE]) {

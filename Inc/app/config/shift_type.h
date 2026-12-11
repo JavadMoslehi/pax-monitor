@@ -1,7 +1,7 @@
 #ifndef APP_CONFIG_SHIFT_TYPE_H
 #define APP_CONFIG_SHIFT_TYPE_H
 
-#include "app/date_time.h"
+#include "app/time/date_time.h"
 
 typedef struct {
 	char     shift_code[3 + 1];

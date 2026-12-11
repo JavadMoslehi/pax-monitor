@@ -1,6 +1,6 @@
 #include "hal/device/hal_battery.h"
 #include "hps/string/cstr.h"
-#include "pal/pal_system.h"
+#include "pal/monitor/pal_system.h"
 
 int power_management_set_sleep_mode(const char*const input_string) {
 	if (!input_string) {

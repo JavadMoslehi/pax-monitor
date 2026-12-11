@@ -1,8 +1,8 @@
 #ifndef _PE_SHIFT_BATCH_H_GENERATION_
 #define _PE_SHIFT_BATCH_H_GENERATION_
 
-#include "app/primitive_types.h"
-#include "app/date_time.h"
+#include "app/base/primitive_types.h"
+#include "app/time/date_time.h"
 #include "app/merchant/business_id.h"
 
 

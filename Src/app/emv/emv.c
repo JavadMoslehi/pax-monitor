@@ -1,5 +1,5 @@
 #include "app/emv/emv.h"
-#include "pal/pal_system.h"
+#include "pal/monitor/pal_system.h"
 #include "hps/memory/hps_memory.h"
 //====================================================================================================================
 void emv_select_master_file_get_command_apdu(command_apdu* outputCommandApdu) {
