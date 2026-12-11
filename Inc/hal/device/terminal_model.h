@@ -1,0 +1,33 @@
+#ifndef HAL_DEVICE_TERMINAL_MODEL_H
+#define HAL_DEVICE_TERMINAL_MODEL_H
+
+#include "hps/enum/traits.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum {
+	TERMINAL_MODEL_UNKNOWN = 0,
+	TERMINAL_MODEL_D210 = 16,
+	TERMINAL_MODEL_S910 = 26,
+	TERMINAL_MODEL_S80 = 7,
+	TERMINAL_MODEL_S90 = 10,
+	TERMINAL_MODEL_S58 = 14,
+} terminal_model;
+
+#define TERMINAL_MODEL_ITEMS(item_) \
+    item_(TERMINAL_MODEL_UNKNOWN, "TERMINAL_MODEL_UNKNOWN") \
+    item_(TERMINAL_MODEL_D210, "TERMINAL_MODEL_D210") \
+    item_(TERMINAL_MODEL_S910, "TERMINAL_MODEL_S910") \
+    item_(TERMINAL_MODEL_S80, "TERMINAL_MODEL_S80") \
+    item_(TERMINAL_MODEL_S90, "TERMINAL_MODEL_S90") \
+    item_(TERMINAL_MODEL_S58, "TERMINAL_MODEL_S58")
+
+HPS_ENUM_DECLARE(terminal_model, terminal_model, TERMINAL_MODEL_ITEMS);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* HAL_DEVICE_TERMINAL_MODEL_H */

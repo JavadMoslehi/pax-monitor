@@ -11,9 +11,7 @@
 #define SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS   0
 #define SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS       1
 
-typedef struct {
-    Timer timer;
-} pinpad_setting;
+#include "hal/card/pinpad_setting.h"
 
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
@@ -77,24 +75,7 @@ typedef struct {
 #define CR2_GET_PINBLK_OK				CR2_PPK_OK+1
 
 #define CR2_GET_PINBLK_FAIL				CR2_PPK_OK-1
-typedef struct {
-
-	unsigned char  data_in[512];
-	unsigned char command[5 + 1];
-	unsigned char  data_out[512];
-
-	unsigned char com_type;
-
-	unsigned short data_in_len;  // absolute data in len
-	unsigned short command_len; // absolute Command len
-	unsigned short Lc;
-	unsigned short le;
-	unsigned short len_out;
-
-	unsigned char  SWA;
-	unsigned char  SWB;
-
-} icc_command;
+#include "hal/card/icc_command.h"
 
 int smrt_wait_for_smart_card_insertion(void);
 unsigned char smrt_init_smart_card(unsigned char i_by_slot, unsigned char* o_pbyATRLen, unsigned char* o_pbyATR);
@@ -106,6 +87,5 @@ void smrt_wait_for_smart_card_removal(void);
 int smrt_getd_pin_blk(void);
 int smrt_cmnd_pin_blk(unsigned char* o_byaPinblk);
 #endif
-
 
 

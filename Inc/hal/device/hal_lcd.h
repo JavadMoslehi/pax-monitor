@@ -25,9 +25,9 @@
 #define SCREEN_ICON_WIFI							(unsigned char)ICON_WIFI
 #define SCREEN_ICON_LAN								(unsigned char)ICON_LAN
 //=================================================================================================================================
-typedef ST_LCD_INFO lcd_information;
-typedef TS_ATTR_T touch_lcd_attribute;
-typedef TS_POINT_T touch_lcd_point;
+#include "hal/device/lcd_information.h"
+#include "hal/device/touch_lcd_attribute.h"
+#include "hal/device/touch_lcd_point.h"
 //=============================================================================================================
 /* Text output and width measurement accept UTF-8. */
 unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate);

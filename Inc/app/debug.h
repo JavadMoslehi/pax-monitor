@@ -60,32 +60,7 @@ extern "C" {
 /* ============================================================================
  * 2. Module IDs (for hps_log) & Bitmask Aliases (for legacy LOG_MOD_* calls)
  * ============================================================================ */
-enum {
-	LOG_ID_APP       = 0u,
-	LOG_ID_NET       = 1u,
-	LOG_ID_GPRS      = 2u,
-	LOG_ID_WIFI      = 3u,
-	LOG_ID_SSL       = 4u,
-	LOG_ID_ECD       = 5u,
-	LOG_ID_ISO       = 6u,
-	LOG_ID_TXN       = 7u,
-	LOG_ID_CUSTOMER  = 8u,
-	LOG_ID_TERMINAL  = 9u,
-	LOG_ID_TERM_CHG  = 10u,
-	LOG_ID_MGMT      = 11u,
-	LOG_ID_CONFIG    = 12u,
-	LOG_ID_EVENT     = 13u,
-	LOG_ID_RECEIPT   = 14u,
-	LOG_ID_DEMO_RCPT = 15u,
-	LOG_ID_PRINTER   = 16u,
-	LOG_ID_CARD      = 17u,
-	LOG_ID_TLV       = 18u,
-	LOG_ID_TMS       = 19u,
-	LOG_ID_FILE      = 20u,
-	LOG_ID_BATTERY   = 21u,
-	LOG_ID_UI        = 22u,
-	LOG_ID_COUNT     = 23u
-};
+#include "app/log_id_app.h"
 
 #define LOG_MOD_APP       (1u << LOG_ID_APP)
 #define LOG_MOD_NET       (1u << LOG_ID_NET)
@@ -166,7 +141,7 @@ void debug_log_hex(unsigned char level, unsigned int mod_mask,
                    const char* title, const void* data, size_t len);
 
 /* Strict C89 currying entry point & RELEASE no-op sink */
-typedef void (*debug_log_fn_t)(unsigned int mod, const char* fmt, ...);
+#include "app/debug_log_fn.h"
 debug_log_fn_t debug_log_at(unsigned char level, const char* file, const char* func,
                             long line, int scope_en, int file_en);
 void           debug_log_noop(unsigned int mod, const char* fmt, ...);

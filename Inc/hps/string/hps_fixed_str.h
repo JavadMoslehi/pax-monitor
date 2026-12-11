@@ -4,26 +4,14 @@
 /*
  * hps_fixed_str.h -- Policy-enforced fixed-capacity owned strings (C89..C23 & C++).
  *
- * Three ergonomic tiers (all validated by HPS_CHECKED_CAP_ / HPS_STR_LIT_CHECK_):
+ * Declare each raw or length-tracked string type once.
  *
- *  1) Local / File-Scope Raw C-String (100% compatible with legacy char* APIs):
- *       hps_cstr_define(pass, 4);                        // char pass[5] = {0};
- *       hps_cstr_define_from(pass, 4, "1234");           // char pass[5] = "1234";
- *       hps_cstr_define_from_ex(static const, tag, 3, "PAX");
- *       hps_cstr_set(pass, "9876", hps_char_digit);
- *       hps_cstr_wipe(pass);
+ *     hps_cstr_declare(pin_text, 4);
+ *     hps_cstr_define_from(pin, pin_text_t, "1234");
+ *     hps_str_declare(menu_text, 32);
+ *     hps_str_define(text, menu_text_t);
  *
- *  2) Local / File-Scope Owned Struct String (O(1) length, zero-cost bounds):
- *       hps_str_define(buf, 32);                         // works INSIDE any function!
- *       hps_str_define_from(pin, 4, "1234");             // compile error if lit > cap!
- *       hps_str_append(buf, "OK", hps_char_alpha);
- *       hps_str_wipe(pin);
- *
- *  3) Reusable Named Typed String (file scope, generates struct + typed methods):
- *       HPS_STR_FIXED_DEFINE(ecd_terminal_id, 8, hps_char_digit)
- *       HPS_STR_FIXED_DEFINE_EX(static hps_inline, my_str, 16, hps_char_alnum)
- *       HPS_STR_STORAGE_DEFINE(my_disk_str, 15, hps_char_digit)
- *     NOTE: Generated type name is `name_` (no `_t` suffix).
+ * The uppercase generators provide typed operations and character policies.
  */
 
 #include "hps/base/hps_common.h"
@@ -60,36 +48,33 @@ hps_status hps_str_st_normalize(char *buf, size_t cap, hps_char_policy_fn policy
 hps_status hps_str_st_assign_n(char *buf, size_t cap, const char *src, size_t src_len, hps_char_policy_fn policy);
 hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_policy_fn policy);
 
-/* ======================================================================
- * Tier 1: Function-Local & File-Scope Raw C-String Macros
- *   char name[cap + 1] with compile-time capacity & literal-fit checks
- * ====================================================================== */
+/* Raw C string with a byte reserved for the terminator. */
+#define hps_cstr_declare(name_, cap_) \
+    typedef char name_##_t[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
 
+#define hps_cstr_field(name_, cstr_type_) \
+    cstr_type_ name_
 
+#define hps_cstr_extern(name_, cstr_type_) \
+    extern hps_cstr_field(name_, cstr_type_)
 
-/* ۱) فیلد داخل struct / union (بدون مقداردهی اولیه و بدون linkage) */
-#define hps_cstr_field(name_, cap_) \
-    char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
+#define hps_cstr_define(name_, cstr_type_) \
+    hps_cstr_field(name_, cstr_type_) = HPS_ZERO_INIT_
 
-/* ۲) اعلان extern در فایل هدر (.h) — بدون مقداردهی اولیه */
-#define hps_cstr_extern(name_, cap_) \
-    extern hps_cstr_field(name_, cap_)
+#define hps_cstr_define_ex(linkage_, name_, cstr_type_) \
+    linkage_ hps_cstr_define(name_, cstr_type_)
 
-/* ۳) تعریف متغیر صفرشده (درون تابع یا سطح فایل) */
-#define hps_cstr_define(name_, cap_) \
-    hps_cstr_field(name_, cap_) = HPS_ZERO_INIT_
+/* Check the terminator fits even when the C compiler accepts a full array. */
+#define HPS_STR_LITERAL_CHECK_(name_, bytes_, lit_) \
+    enum { name_##_literal_fits_ = HPS_CT_CHECK_(sizeof(lit_) <= (bytes_)) }
 
-#define hps_cstr_define_ex(linkage_, name_, cap_) \
-    linkage_ hps_cstr_field(name_, cap_) = HPS_ZERO_INIT_
+#define hps_cstr_define_from(name_, cstr_type_, lit_) \
+    HPS_STR_LITERAL_CHECK_(name_, sizeof(cstr_type_), lit_); \
+    hps_cstr_field(name_, cstr_type_) = lit_
 
-/* ۴) تعریف متغیر با رشته ثابت (با ولیدیشن طول رشته در زمان کامپایل) */
-#define hps_cstr_define_from(name_, cap_, lit_) \
-    char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
-
-#define hps_cstr_define_from_ex(linkage_, name_, cap_, lit_) \
-    linkage_ char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
-
-
+#define hps_cstr_define_from_ex(linkage_, name_, cstr_type_, lit_) \
+    HPS_STR_LITERAL_CHECK_(name_, sizeof(cstr_type_), lit_); \
+    linkage_ hps_cstr_field(name_, cstr_type_) = lit_
 
 /* Safe operations on arrays declared with hps_cstr_define* (pass array directly, NOT char*) */
 #define hps_cstr_cap(arr_)                   (sizeof(arr_) - 1u)
@@ -101,30 +86,32 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
 #define hps_cstr_normalize(arr_, pol_)       hps_str_st_normalize((arr_), sizeof(arr_) - 1u, (pol_))
 #define hps_cstr_view(arr_)                  hps_str_view_make((arr_), hps_str_st_length((arr_), sizeof(arr_) - 1u))
 
-/* ======================================================================
- * Tier 2: Function-Local & File-Scope Owned Struct String Macros
- *   { size_t length; char data[cap + 1]; } — usable inside ANY function!
- * ====================================================================== */
-#define hps_str_field(name_, cap_) \
-    struct { \
+/* Length-tracked string with inline capacity. */
+#define HPS_STR_FIXED_TYPE_(tag_, type_, cap_) \
+    typedef struct tag_ { \
         size_t length; \
-        char   data[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]; \
-    } name_
+        char data[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]; \
+    } type_
 
-#define hps_str_define(name_, cap_) \
-    hps_str_field(name_, cap_) = HPS_ZERO_INIT_
+#define hps_str_declare(name_, cap_) \
+    HPS_STR_FIXED_TYPE_(name_##_s, name_##_t, cap_)
 
-#define hps_str_define_from(name_, cap_, lit_) \
-    struct { \
-        size_t length; \
-        char   data[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u]; \
-    } name_ = { sizeof(lit_) - 1u, lit_ }
+#define hps_str_field(name_, str_type_) \
+    str_type_ name_
 
-#define hps_str_define_ex(linkage_, name_, cap_) \
-    linkage_ hps_str_define(name_, cap_)
+#define hps_str_define(name_, str_type_) \
+    hps_str_field(name_, str_type_) = HPS_ZERO_INIT_
 
-#define hps_str_define_from_ex(linkage_, name_, cap_, lit_) \
-    linkage_ hps_str_define_from(name_, cap_, lit_)
+#define hps_str_define_ex(linkage_, name_, str_type_) \
+    linkage_ hps_str_define(name_, str_type_)
+
+#define hps_str_define_from(name_, str_type_, lit_) \
+    HPS_STR_LITERAL_CHECK_(name_, sizeof(((str_type_ *)0)->data), lit_); \
+    hps_str_field(name_, str_type_) = { sizeof(lit_) - 1u, lit_ }
+
+#define hps_str_define_from_ex(linkage_, name_, str_type_, lit_) \
+    HPS_STR_LITERAL_CHECK_(name_, sizeof(((str_type_ *)0)->data), lit_); \
+    linkage_ hps_str_field(name_, str_type_) = { sizeof(lit_) - 1u, lit_ }
 
 /* Generic operations on ANY runtime fixed string (both Tier 2 local & Tier 3 named) */
 #define hps_str_cap(s_)                      (sizeof((s_).data) - 1u)
@@ -156,10 +143,7 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
  *   Generates type `name_` (no `_t` suffix) + typed methods with `linkage_`
  * ====================================================================== */
 #define HPS_STR_FIXED_DEFINE_EX(linkage_, name_, cap_, policy_fn_) \
-    typedef struct name_##_s { \
-        size_t length; \
-        char   data[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]; \
-    } name_; \
+    HPS_STR_FIXED_TYPE_(name_##_s, name_, cap_); \
     linkage_ size_t name_##_capacity(void) { return (size_t)(cap_); } \
     linkage_ void name_##_init(name_ *self) { \
         if (self) hps_str_rt_init(self->data, &self->length, (size_t)(cap_)); \

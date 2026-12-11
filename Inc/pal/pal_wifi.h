@@ -29,19 +29,10 @@
 #define ERROR_WIFI_IS_PARAMETER_ERROR					WIFI_RET_ERROR_PARAMERROR
 #define ERROR_WIFI_IS_STATUS_ERROR						WIFI_RET_ERROR_STATUSERROR
 
-typedef ST_WEP_KEY web_secure_key;
-typedef ST_WIFI_AP wifi_information;
-typedef ST_WIFI_PARAM wifi_parameter;
-typedef struct tagWifiConfig {
-	char			local_ip_address[15 + 1];
-	char			sub_network_mask[15 + 1];
-	char			gate_way[15 + 1];
-	char			dns1[15 + 1];
-	char			dns2[15 + 1];
-	char			ssid[21/*31*/ + 1];
-	char			password[63 + 1];
-	unsigned char   secure_mode_status;
-} wifi_connection_config;
+#include "pal/web_secure_key.h"
+#include "pal/wifi_information.h"
+#include "pal/wifi_parameter.h"
+#include "pal/wifi_connection_config.h"
 //===================================================================================================
 //int wifi_openWifiModule();
 //int wifi_closeWifiModule();
@@ -63,11 +54,7 @@ int wifi_refresh_wifi(unsigned char must_be_searched, unsigned char is_in_idle_m
 int wifi_copy_ip_address_format_for_wifi(unsigned char * destination_ip_address, unsigned char *source_ip_address);
 void wifi_reset_wifi_connection_config(void);
 
-typedef struct wifi_config_ops_s {
-    bool (*load_config)(wifi_connection_config *out_cfg, unsigned char *out_dhcp_flag);
-    bool (*save_config)(const wifi_connection_config *in_cfg);
-    void (*reset_config)(void);
-} wifi_config_ops_t;
+#include "pal/wifi_config_ops.h"
 
 void wifi_bind_config_ops(const wifi_config_ops_t *ops);
 

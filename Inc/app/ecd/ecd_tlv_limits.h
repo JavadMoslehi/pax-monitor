@@ -1,0 +1,8 @@
+#ifndef APP_ECD_ECD_TLV_LIMITS_H
+#define APP_ECD_ECD_TLV_LIMITS_H
+
+#define ECD_TLV_MAX_ITEMS     40
+
+#define ECD_TLV_MAX_VAL_LEN   256
+
+#endif /* APP_ECD_ECD_TLV_LIMITS_H */

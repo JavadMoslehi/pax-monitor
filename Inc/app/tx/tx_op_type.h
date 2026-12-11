@@ -1,0 +1,53 @@
+#ifndef APP_TX_TX_OP_TYPE_H
+#define APP_TX_TX_OP_TYPE_H
+
+#include "hps/enum/traits.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum tx_op_type_e {
+    TX_OP_NONE = 0,
+    TX_OP_GET_TERMINAL_INFO,
+    TX_OP_GET_TERMINAL_KEYS,
+    TX_OP_BALANCE_INQUIRY,
+    TX_OP_PURCHASE,
+    TX_OP_PURCHASE_CONFIRM,
+    TX_OP_PURCHASE_REVERSAL,
+    TX_OP_TOPUP,
+    TX_OP_TOPUP_CONFIRM,
+    TX_OP_TOPUP_REVERSAL,
+    TX_OP_VOUCHER,
+    TX_OP_VOUCHER_CONFIRM,
+    TX_OP_VOUCHER_REVERSAL,
+    TX_OP_BILL,
+    TX_OP_BILL_CONFIRM,
+    TX_OP_BILL_REVERSAL
+} tx_op_type_t;
+
+#define TX_OP_TYPE_ITEMS(item_) \
+    item_(TX_OP_NONE, "TX_OP_NONE") \
+    item_(TX_OP_GET_TERMINAL_INFO, "TX_OP_GET_TERMINAL_INFO") \
+    item_(TX_OP_GET_TERMINAL_KEYS, "TX_OP_GET_TERMINAL_KEYS") \
+    item_(TX_OP_BALANCE_INQUIRY, "TX_OP_BALANCE_INQUIRY") \
+    item_(TX_OP_PURCHASE, "TX_OP_PURCHASE") \
+    item_(TX_OP_PURCHASE_CONFIRM, "TX_OP_PURCHASE_CONFIRM") \
+    item_(TX_OP_PURCHASE_REVERSAL, "TX_OP_PURCHASE_REVERSAL") \
+    item_(TX_OP_TOPUP, "TX_OP_TOPUP") \
+    item_(TX_OP_TOPUP_CONFIRM, "TX_OP_TOPUP_CONFIRM") \
+    item_(TX_OP_TOPUP_REVERSAL, "TX_OP_TOPUP_REVERSAL") \
+    item_(TX_OP_VOUCHER, "TX_OP_VOUCHER") \
+    item_(TX_OP_VOUCHER_CONFIRM, "TX_OP_VOUCHER_CONFIRM") \
+    item_(TX_OP_VOUCHER_REVERSAL, "TX_OP_VOUCHER_REVERSAL") \
+    item_(TX_OP_BILL, "TX_OP_BILL") \
+    item_(TX_OP_BILL_CONFIRM, "TX_OP_BILL_CONFIRM") \
+    item_(TX_OP_BILL_REVERSAL, "TX_OP_BILL_REVERSAL")
+
+HPS_ENUM_DECLARE(tx_op_type_t, tx_op_type, TX_OP_TYPE_ITEMS);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* APP_TX_TX_OP_TYPE_H */

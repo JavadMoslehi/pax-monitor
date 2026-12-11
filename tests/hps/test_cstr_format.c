@@ -44,5 +44,15 @@ int main(void)
         !hps_cstr_equals(output, "receipt #009"))
         return 6;
 
+    if (hps_cstr_format(output, sizeof(output), "%ld", LONG_MAX) < 0 ||
+        hps_cstr_to_long(output) != LONG_MAX ||
+        hps_cstr_to_long("999999999999999999999999999999999999") != LONG_MAX ||
+        hps_cstr_to_long("-999999999999999999999999999999999999") != LONG_MIN ||
+        hps_cstr_to_int("-999999999999999999999999999999999999") != INT_MIN)
+        return 7;
+
+    if (hps_cstr_format(output, sizeof(output), "%*s", INT_MIN, empty) != -1)
+        return 8;
+
     return 0;
 }

@@ -1,6 +1,9 @@
 #ifndef _WL_H__INCLUDED
 #define _WL_H__INCLUDED
 
+#include "app/transaction_types.h"
+#include "app/primitive_types.h"
+
 
 
 

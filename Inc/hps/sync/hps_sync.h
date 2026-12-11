@@ -19,23 +19,11 @@
 extern "C" {
 #endif
 
-typedef struct hps_lock_ops_s {
-    hps_status (*lock)(void *ctx);
-    hps_status (*try_lock)(void *ctx); /* optional: may be NULL (returns HPS_ERR_UNSUPPORTED) */
-    hps_status (*unlock)(void *ctx);
-} hps_lock_ops_t;
+#include "hps/sync/hps_lock_ops.h"
 
-typedef enum hps_lock_mode_e {
-    HPS_LOCK_INVALID = 0,
-    HPS_LOCK_SINGLE_OWNER,
-    HPS_LOCK_SYNCHRONIZED
-} hps_lock_mode_t;
+#include "hps/sync/hps_lock_mode.h"
 
-typedef struct hps_lock_s {
-    const hps_lock_ops_t *ops;
-    void                 *ctx;
-    hps_lock_mode_t       mode;
-} hps_lock_t;
+#include "hps/sync/hps_lock.h"
 
 hps_lock_t hps_lock_single_owner(void);
 hps_status hps_lock_init(hps_lock_t *out, const hps_lock_ops_t *ops, void *ctx);

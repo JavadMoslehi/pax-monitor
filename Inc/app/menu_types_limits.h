@@ -1,0 +1,8 @@
+#ifndef APP_MENU_TYPES_LIMITS_H
+#define APP_MENU_TYPES_LIMITS_H
+
+#define MENU_TITLE_LENGTH               40
+
+#define MENU_MAXIMUM_NUMBER_OF_SUB_MENU 16
+
+#endif /* APP_MENU_TYPES_LIMITS_H */

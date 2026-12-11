@@ -14,8 +14,8 @@
 extern "C" {
 #endif
 
-typedef bool (*hps_char_policy_fn)(char ch);
-typedef bool (*hps_elem_policy_fn)(const void *elem);
+#include "hps/base/hps_char_policy_fn.h"
+#include "hps/base/hps_elem_policy_fn.h"
 
 /* Built-in ASCII character policies (locale-independent, signed-char safe) */
 bool hps_char_any(char ch);

@@ -5,12 +5,19 @@
 #include "pal/pal_system.h"
 #include "hps/container/hps_containers.h"
 
-hps_cstr_define(g_DirectChargeMobileNo, 12);
-hps_cstr_define(g_DirectChargeAmount, 12);
+hps_cstr_declare(menu_input_text, 12);
+hps_cstr_declare(menu_service_pin, 5);
+hps_cstr_declare(menu_user_pin, 4);
+hps_cstr_declare(menu_datetime_text, 20);
+hps_cstr_declare(menu_merchant_id, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
+hps_cstr_declare(menu_terminal_id, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
+
+hps_cstr_define(g_DirectChargeMobileNo, menu_input_text_t);
+hps_cstr_define(g_DirectChargeAmount, menu_input_text_t);
 simcard_operator g_OperatorType;
 int  g_oil_type = 0;
-hps_cstr_define(g_testUnitPassword, 5);
-hps_cstr_define_from_ex(const, testUnitPassword, 5, "0852");
+hps_cstr_define(g_testUnitPassword, menu_service_pin_t);
+hps_cstr_define_from_ex(const, testUnitPassword, menu_service_pin_t, "0852");
 topup_type g_TopUptype;
 
 /* ==========================================================================
@@ -133,9 +140,9 @@ menu_result menu_change_language(void) {
 }
 
 bool ui_change_minimum_amount_for_print(void) {
-	hps_cstr_define(sz_amount, 12);
-	hps_cstr_define(pAmount, 12);
-	hps_cstr_define(input, 12);
+	hps_cstr_define(sz_amount, menu_input_text_t);
+	hps_cstr_define(pAmount, menu_input_text_t);
+	hps_cstr_define(input, menu_input_text_t);
 	int n_l = 0;
 
     
@@ -1107,7 +1114,7 @@ menu_result menu_terminal_show_info(void) {
 	return MENU_STAY;
 }
 bool menu_check_terminal_password(const char *n_field) {
-	hps_cstr_define(sz_password, 4);
+	hps_cstr_define(sz_password, menu_user_pin_t);
 	bool ok = false;
 
 	if (n_field == NULL) {
@@ -1213,7 +1220,7 @@ char* get_dynamic_password(char *support_password) {
 
 
 bool menu_check_manager_static_password(char* n_field) {
-	hps_cstr_define(enteredPassword, 4);
+	hps_cstr_define(enteredPassword, menu_user_pin_t);
 	bool ok = false;
 
 
@@ -1308,12 +1315,12 @@ void get_testing_unit_password(char* testingUnitPassword) {
 
 bool menu_check_manager_dynamic_password(const char *n_field) {
 #ifndef RELEASE
-	hps_cstr_define_from(debugPassword, 5, "54321");
+	hps_cstr_define_from(debugPassword, menu_service_pin_t, "54321");
 #endif
-	hps_cstr_define(dynamicPassword, 5);
-	hps_cstr_define(develpmentUnitPass, 5);
-	hps_cstr_define(testingUnitPassword, 5);
-	hps_cstr_define(enteredPasswordByUser, 5);
+	hps_cstr_define(dynamicPassword, menu_service_pin_t);
+	hps_cstr_define(develpmentUnitPass, menu_service_pin_t);
+	hps_cstr_define(testingUnitPassword, menu_service_pin_t);
+	hps_cstr_define(enteredPasswordByUser, menu_service_pin_t);
 	hps_cstr_wipe(g_testUnitPassword);
 	get_dynamic_password(dynamicPassword);
 	get_develope_password(develpmentUnitPass);
@@ -1426,10 +1433,10 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 		if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 3) {
 
 			DateTime currentGregorianDateTime;
-			hps_cstr_define(stringOfCurrentGregorianDateTimeString, 20);
+			hps_cstr_define(stringOfCurrentGregorianDateTimeString, menu_datetime_text_t);
 
 			DateTime currentPersianDateTime;
-			hps_cstr_define(stringOfCurrentPersianDateTimeString, 20);
+			hps_cstr_define(stringOfCurrentPersianDateTimeString, menu_datetime_text_t);
 
 			char string_of_ending_lock_date_time[20 + 1];
 
@@ -1666,7 +1673,7 @@ bool get_manager_password() {
 }
 
 bool menu_check_manager_private_password(void) {
-	hps_cstr_define(sz_password, 4);
+	hps_cstr_define(sz_password, menu_user_pin_t);
 	bool ok = false;
 
 	if (ui_get_private_pin(sz_password)) {
@@ -1681,7 +1688,7 @@ bool menu_check_manager_private_password(void) {
 	return ok;
 }
 bool menu_check_manager_secret_password(void) {
-	hps_cstr_define(secretPassword, 4);
+	hps_cstr_define(secretPassword, menu_user_pin_t);
 	bool ok = false;
 
 	if (ui_get_private_pin(secretPassword)) {
@@ -2612,8 +2619,8 @@ int menu_terminal_config_change_business_id(void) {
 
 	//bool ret = false;
 	int ret = false;
-	hps_cstr_define(sz_merchant_id, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
-	hps_cstr_define(sz_terminal_id, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
+	hps_cstr_define(sz_merchant_id, menu_merchant_id_t);
+	hps_cstr_define(sz_terminal_id, menu_terminal_id_t);
 	bool b_updated = false;
 	//=============================================================================================================================
 	connectionType = terminal_config_get_connection_type();

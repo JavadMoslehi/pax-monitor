@@ -21,31 +21,11 @@
 extern "C" {
 #endif
 
-typedef enum hps_timer_state_e {
-    HPS_TIMER_IDLE = 0,
-    HPS_TIMER_RUNNING,
-    HPS_TIMER_PAUSED,
-    HPS_TIMER_STOPPED
-} hps_timer_state_t;
+#include "hps/time/hps_timer_state.h"
 
-typedef struct hps_timer_s {
-    hps_monotonic_t   clock;
-    hps_lock_t        lock;
-    uint64_t          started_ms;
-    uint64_t          duration_ms;
-    uint64_t          elapsed_ms;
-    hps_timer_state_t state;
-    bool              initialized;
-    bool              faulted;
-} hps_timer_t;
+#include "hps/time/hps_timer_type.h"
 
-typedef struct hps_timer_snapshot_s {
-    uint64_t          duration_ms;
-    uint64_t          elapsed_ms;
-    uint64_t          remaining_ms;
-    hps_timer_state_t state;
-    bool              expired;
-} hps_timer_snapshot_t;
+#include "hps/time/hps_timer_snapshot.h"
 
 hps_status hps_timer_init(hps_timer_t *timer, hps_monotonic_t clock, hps_lock_t lock);
 hps_status hps_timer_start(hps_timer_t *timer, uint64_t duration_ms);

@@ -19,43 +19,16 @@ extern "C" {
 /* ==========================================================================
  * 1. Core Network Types, Protocols, Media & Status Codes
  * ========================================================================== */
-typedef int32_t hps_net_handle_t;
+#include "hps/net/hps_net_handle.h"
 #define HPS_NET_INVALID_HANDLE  ((hps_net_handle_t)-1)
 
-typedef enum hps_net_proto_e {
-    HPS_NET_PROTO_TCP  = 0,
-    HPS_NET_PROTO_TLS  = 1,
-    HPS_NET_PROTO_SSL  = 1, /* alias for legacy POS code */
-    HPS_NET_PROTO_UDP  = 2,
-    HPS_NET_PROTO_SCTP = 3  /* e.g. 3GPP / Open5GS NGAP, S1AP, Diameter */
-} hps_net_proto_t;
+#include "hps/net/hps_net_proto.h"
 
-typedef enum hps_net_media_e {
-    HPS_NET_MEDIA_ANY      = 0,
-    HPS_NET_MEDIA_ETH      = 1,
-    HPS_NET_MEDIA_WIFI     = 2,
-    HPS_NET_MEDIA_CELLULAR = 3,
-    HPS_NET_MEDIA_MODEM    = 4
-} hps_net_media_t;
+#include "hps/net/hps_net_media.h"
 
-typedef enum hps_net_frame_e {
-    HPS_NET_FRAME_NONE   = 0, /* raw stream */
-    HPS_NET_FRAME_U16_BE = 1, /* 2-byte big-endian length prefix (ISO-8583) */
-    HPS_NET_FRAME_U32_BE = 2  /* 4-byte big-endian length prefix */
-} hps_net_frame_t;
+#include "hps/net/hps_net_frame.h"
 
-typedef enum hps_net_status_e {
-    HPS_NET_OK              = 0,
-    HPS_NET_ERR_INVALID_ARG = -1,
-    HPS_NET_ERR_OVERFLOW    = -2,
-    HPS_NET_ERR_NOT_READY   = -3,
-    HPS_NET_ERR_CONNECT     = -4,
-    HPS_NET_ERR_TIMEOUT     = -5,
-    HPS_NET_ERR_CLOSED      = -6,
-    HPS_NET_ERR_IO          = -7,
-    HPS_NET_ERR_PROTO       = -8,
-    HPS_NET_ERR_UNSUPPORTED = -9
-} hps_net_status_t;
+#include "hps/net/hps_net_status.h"
 
 /* Endpoint option flags (bitmask) */
 #define HPS_NET_FLAG_NONE       ((uint32_t)0x00u)
@@ -64,47 +37,24 @@ typedef enum hps_net_status_e {
 #define HPS_NET_FLAG_NODELAY    ((uint32_t)0x04u) /* TCP_NODELAY */
 #define HPS_NET_FLAG_KEEPALIVE  ((uint32_t)0x08u) /* SO_KEEPALIVE */
 
-typedef struct hps_net_endpoint_s {
-    const char      *host;
-    uint16_t         port;
-    hps_net_proto_t  proto;
-    hps_net_media_t  media;
-    uint32_t         connect_timeout_ms;
-    uint32_t         io_timeout_ms;
-    uint32_t         flags;
-} hps_net_endpoint_t;
+#include "hps/net/hps_net_endpoint.h"
 
 #define HPS_NET_ENDPOINT_INIT(host_, port_, proto_, media_, conn_ms_, io_ms_, flags_) \
     { (host_), (port_), (proto_), (media_), (conn_ms_), (io_ms_), (flags_) }
 
 /* Optional mutex hook for thread-safe multi-threaded stacks (NULL on single-threaded POS) */
-typedef void (*hps_net_lock_fn)(bool lock, void *lock_ctx);
+#include "hps/net/hps_net_lock_fn.h"
 
 /* ==========================================================================
  * 2. Platform-Independent Transport VTable (`hps_net_ops_t`)
  *    Every method receives `void *ctx` (zero hidden globals, 100% reentrant).
  * ========================================================================== */
-typedef struct hps_net_ops_s {
-    hps_net_status_t (*init)(void *ctx);
-    hps_net_status_t (*preconnect)(bool allow_fallback, void *ctx);
-    hps_net_status_t (*open)(const hps_net_endpoint_t *ep, hps_net_handle_t *out_handle, void *ctx);
-    void             (*close)(hps_net_handle_t handle, void *ctx);
-    int32_t          (*send_some)(hps_net_handle_t handle, const uint8_t *data, size_t len, void *ctx);
-    int32_t          (*recv_some)(hps_net_handle_t handle, uint8_t *buf, size_t cap, void *ctx);
-    void             (*cleanup)(void *ctx);
-} hps_net_ops_t;
+#include "hps/net/hps_net_ops.h"
 
 /* ==========================================================================
  * 3. Thread-Safe Network Channel (`hps_net_channel_t`)
  * ========================================================================== */
-typedef struct hps_net_channel_s {
-    const hps_net_ops_t *ops;
-    void                *ops_ctx;
-    hps_net_lock_fn      lock;
-    void                *lock_ctx;
-    hps_net_handle_t     handle;
-    hps_net_endpoint_t   endpoint;
-} hps_net_channel_t;
+#include "hps/net/hps_net_channel.h"
 
 /* Endpoint & IPv4 validation helpers (freestanding, zero libc atoi) */
 bool             hps_net_endpoint_is_valid(const hps_net_endpoint_t *ep);

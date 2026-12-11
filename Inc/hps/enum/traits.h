@@ -19,12 +19,10 @@
  * - Supports declaration / implementation / header-only modes.
  */
 
-#include "hps/base/hps_stddef.h"
-#include "hps/memory/hps_memory.h"
-#include "hps/base/hps_common.h"
-#include "hps/base/hps_common.h"
-#include "hps/base/hps_common.h"
+#include "hps/base/hps_bool_type.h"
 #include "hps/base/hps_inline.h"
+#include "hps/base/hps_stdint.h"
+#include "hps/memory/hps_memory_bytes.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -240,16 +238,16 @@ extern "C" {
 	  *====================================================================================================================*/
 
 #define HPS_ENUM_INT_IMPLEMENT_WITH_LINKAGE(enum_type, prefix, item_list, linkage) \
+	static const enum_type prefix##_values_table_[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
+	static const char *const prefix##_names_table_[] = { item_list(HPS_ENUM_EXPAND_NAME) }; \
 	linkage const char *prefix##_to_name(enum_type value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
-		static const char *names[] = { item_list(HPS_ENUM_EXPAND_NAME) }; \
 		size_t count; \
 		size_t i; \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		for (i = 0u; i < count; i++) { \
-			if (values[i] == value) { \
-				return names[i]; \
+			if (prefix##_values_table_[i] == value) { \
+				return prefix##_names_table_[i]; \
 			} \
 		} \
 		return HPS_ENUM_UNKNOWN_NAME; \
@@ -268,17 +266,15 @@ extern "C" {
 	} \
 	linkage bool prefix##_from_name(const char *name, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
-		static const char *names[] = { item_list(HPS_ENUM_EXPAND_NAME) }; \
 		size_t count; \
 		size_t i; \
 		if ((name == 0) || (out_value == 0)) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		for (i = 0u; i < count; i++) { \
-			if (hps_enum_cstr_equal(name, names[i])) { \
-				*out_value = values[i]; \
+			if (hps_enum_cstr_equal(name, prefix##_names_table_[i])) { \
+				*out_value = prefix##_values_table_[i]; \
 				return true; \
 			} \
 		} \
@@ -290,17 +286,15 @@ extern "C" {
 	} \
 	linkage bool prefix##_from_name_ignore_case(const char *name, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
-		static const char *names[] = { item_list(HPS_ENUM_EXPAND_NAME) }; \
 		size_t count; \
 		size_t i; \
 		if ((name == 0) || (out_value == 0)) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		for (i = 0u; i < count; i++) { \
-			if (hps_enum_cstr_equal_ignore_case(name, names[i])) { \
-				*out_value = values[i]; \
+			if (hps_enum_cstr_equal_ignore_case(name, prefix##_names_table_[i])) { \
+				*out_value = prefix##_values_table_[i]; \
 				return true; \
 			} \
 		} \
@@ -329,12 +323,11 @@ extern "C" {
 	} \
 	linkage bool prefix##_is_valid(enum_type value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t i; \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		for (i = 0u; i < count; i++) { \
-			if (values[i] == value) { \
+			if (prefix##_values_table_[i] == value) { \
 				return true; \
 			} \
 		} \
@@ -362,60 +355,55 @@ extern "C" {
 	} \
 	linkage size_t prefix##_count(void) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
-		return sizeof(values) / sizeof(values[0]); \
+		return sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 	} \
 	linkage size_t prefix##_values(enum_type *out_values, size_t out_capacity) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t copy_count; \
 		size_t i; \
 		if ((out_values == 0) || (out_capacity == 0u)) { \
 			return 0u; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		copy_count = (out_capacity < count) ? out_capacity : count; \
 		for (i = 0u; i < copy_count; i++) { \
-			out_values[i] = values[i]; \
+			out_values[i] = prefix##_values_table_[i]; \
 		} \
 		return copy_count; \
 	} \
 	linkage bool prefix##_value_at(size_t index, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		if (out_value == 0) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		if (index >= count) { \
 			return false; \
 		} \
-		*out_value = values[index]; \
+		*out_value = prefix##_values_table_[index]; \
 		return true; \
 	} \
 	linkage const char *prefix##_name_at(size_t index) \
 	{ \
-		static const char *names[] = { item_list(HPS_ENUM_EXPAND_NAME) }; \
 		size_t count; \
-		count = sizeof(names) / sizeof(names[0]); \
+		count = sizeof(prefix##_names_table_) / sizeof(prefix##_names_table_[0]); \
 		if (index >= count) { \
 			return HPS_ENUM_UNKNOWN_NAME; \
 		} \
-		return names[index]; \
+		return prefix##_names_table_[index]; \
 	} \
 	linkage bool prefix##_index_of(enum_type value, size_t *out_index) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t i; \
 		if (out_index != 0) { \
 			*out_index = HPS_ENUM_NPOS; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		for (i = 0u; i < count; i++) { \
-			if (values[i] == value) { \
+			if (prefix##_values_table_[i] == value) { \
 				if (out_index != 0) { \
 					*out_index = i; \
 				} \
@@ -426,49 +414,44 @@ extern "C" {
 	} \
 	linkage enum_type prefix##_first(void) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
-		return values[0]; \
+		return prefix##_values_table_[0]; \
 	} \
 	linkage enum_type prefix##_last(void) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
-		count = sizeof(values) / sizeof(values[0]); \
-		return values[count - 1u]; \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
+		return prefix##_values_table_[count - 1u]; \
 	} \
 	linkage enum_type prefix##_min_value(void) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t i; \
 		enum_type min_value; \
-		count = sizeof(values) / sizeof(values[0]); \
-		min_value = values[0]; \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
+		min_value = prefix##_values_table_[0]; \
 		for (i = 1u; i < count; i++) { \
-			if ((int32_t)values[i] < (int32_t)min_value) { \
-				min_value = values[i]; \
+			if ((int32_t)prefix##_values_table_[i] < (int32_t)min_value) { \
+				min_value = prefix##_values_table_[i]; \
 			} \
 		} \
 		return min_value; \
 	} \
 	linkage enum_type prefix##_max_value(void) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t i; \
 		enum_type max_value; \
-		count = sizeof(values) / sizeof(values[0]); \
-		max_value = values[0]; \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
+		max_value = prefix##_values_table_[0]; \
 		for (i = 1u; i < count; i++) { \
-			if ((int32_t)values[i] > (int32_t)max_value) { \
-				max_value = values[i]; \
+			if ((int32_t)prefix##_values_table_[i] > (int32_t)max_value) { \
+				max_value = prefix##_values_table_[i]; \
 			} \
 		} \
 		return max_value; \
 	} \
 	linkage bool prefix##_next(enum_type value, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t index; \
 		if (out_value == 0) { \
@@ -477,16 +460,15 @@ extern "C" {
 		if (!prefix##_index_of(value, &index)) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		if ((index + 1u) >= count) { \
 			return false; \
 		} \
-		*out_value = values[index + 1u]; \
+		*out_value = prefix##_values_table_[index + 1u]; \
 		return true; \
 	} \
 	linkage bool prefix##_previous(enum_type value, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t index; \
 		if (out_value == 0) { \
 			return false; \
@@ -497,12 +479,11 @@ extern "C" {
 		if (index == 0u) { \
 			return false; \
 		} \
-		*out_value = values[index - 1u]; \
+		*out_value = prefix##_values_table_[index - 1u]; \
 		return true; \
 	} \
 	linkage bool prefix##_next_wrap(enum_type value, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t index; \
 		if (out_value == 0) { \
@@ -511,13 +492,12 @@ extern "C" {
 		if (!prefix##_index_of(value, &index)) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
-		*out_value = values[(index + 1u) % count]; \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
+		*out_value = prefix##_values_table_[(index + 1u) % count]; \
 		return true; \
 	} \
 	linkage bool prefix##_previous_wrap(enum_type value, enum_type *out_value) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
 		size_t count; \
 		size_t index; \
 		if (out_value == 0) { \
@@ -526,11 +506,11 @@ extern "C" {
 		if (!prefix##_index_of(value, &index)) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		if (index == 0u) { \
-			*out_value = values[count - 1u]; \
+			*out_value = prefix##_values_table_[count - 1u]; \
 		} else { \
-			*out_value = values[index - 1u]; \
+			*out_value = prefix##_values_table_[index - 1u]; \
 		} \
 		return true; \
 	} \
@@ -559,16 +539,14 @@ extern "C" {
 	} \
 	linkage bool prefix##_for_each(bool (*callback)(enum_type value, const char *name, void *ctx), void *ctx) \
 	{ \
-		static const enum_type values[] = { item_list(HPS_ENUM_EXPAND_VALUE) }; \
-		static const char *names[] = { item_list(HPS_ENUM_EXPAND_NAME) }; \
 		size_t count; \
 		size_t i; \
 		if (callback == 0) { \
 			return false; \
 		} \
-		count = sizeof(values) / sizeof(values[0]); \
+		count = sizeof(prefix##_values_table_) / sizeof(prefix##_values_table_[0]); \
 		for (i = 0u; i < count; i++) { \
-			if (!callback(values[i], names[i], ctx)) { \
+			if (!callback(prefix##_values_table_[i], prefix##_names_table_[i], ctx)) { \
 				return false; \
 			} \
 		} \

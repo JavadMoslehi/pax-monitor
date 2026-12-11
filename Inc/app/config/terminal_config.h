@@ -3,20 +3,7 @@
 //==================================================================================================
 #include "app/primitive_types.h"
 #define MAXIMUM_OF_DISCOUNT_NAME_LENGTH  24
-typedef struct {
-    unsigned short u_overall_discount;
-    unsigned short u_mer_discount;
-    unsigned short u_mer_dis_part[9];
-    unsigned char  u_reserved[9];
-    unsigned char  ub_w_sale_id;
-    unsigned char  u_name[24 + 1];
-    unsigned char  organization_code[8];
-    unsigned char  u_service_code[8];
-    unsigned char  u_seq_code[8];
-    unsigned char  u_year_code[8];
-    unsigned char  u_period_code[8];
-    unsigned char  u_bank_code[8];
-} sharing;
+#include "app/config/sharing.h"
 
 #include "app/transaction_types.h"
 #include "hal/card/hal_smart.h"
@@ -82,16 +69,6 @@ typedef struct {
 #define SERVER_PORT_U16 60332
 
 
-
-
-
-
-
-
-
-
-
-
 //typedef struct {
 //	char support[20 + 1];
 //	char merchant[20 + 1];
@@ -101,265 +78,35 @@ typedef struct {
 //} Menu;
 
 //=========================================================================================================================
-typedef struct {
-	int current_trace_number;
-	char pin_block_key[32 + 1];
-	char mac_key[32 + 1];
-	char data_key[32 + 1];
-	char testKey[32 + 1];
-	struct {
-		char sale_and_balance[5];
-		char bill_payment[5];
-		char charge[5];
-		char topup[5];
-		char vas[5];
-	} tpdu;
-	unsigned char special_tpdu_status;
-	unsigned char sending_confirmation_before_paper_recipt_status;
-} transaction_setting;//is for terminalConfig
+#include "app/config/transaction_setting.h"
 
-typedef struct {
-	char apn[16 + 1];
-	char host_ip[16 + 1];
-	unsigned short host_port;
-	unsigned short localPort;
-	char reseved[30];
-} Gprs;
-typedef struct { 
-	char telephone_number1[16 + 1];
-	char telephone_number2[16 + 1];
-	unsigned char nii[5];
-	unsigned char tone_status;
-	unsigned char baudrate;
-	char reserved[27];
-} Hdlc;
-typedef struct {
-	char host_ip[16 + 1];
-	char local_ip[16 + 1];
-	unsigned short host_port;
-	char broadcast_ip_address[15 + 1];
-	char sub_network_mask[15 + 1];
-	unsigned short localPort;
-} Lan;
-typedef struct {
-	char local_ip[16 + 1];
-	unsigned short localPort;
+#include "app/config/gprs.h"
+#include "app/config/hdlc.h"
+#include "app/config/lan.h"
+#include "app/config/wifi.h"
 
-	char ssid[32];
-	char password[64];
+#include "app/config/net_setting.h"
 
-	char subnet_mask[16 + 1];
-	char gate_way[16 + 1];
-
-	char dns1[16 + 1];
-	char dns2[16 + 1];
-	int encrypted_mode;
-	int encrypted_index;
-	int dhcp_flag;
-	char reseved[30];
-} Wifi;
-
-typedef struct {
-	unsigned char connectionType;
-	unsigned char simcard_status;
-	unsigned char auto_change_connection_type_status;
-	unsigned char ssl_status;
-	Gprs gprs;
-	Hdlc hdlc;
-	Lan lan;
-	Wifi wifi;
-} net_setting;
-
-typedef struct connectionConfig
-{
-	char sale_and_balancetpdu[5 + 1];
-	net_setting netSetting;
-}connection_config;
+#include "app/config/connection_config.h"
 //=========================================================================================================================
 
 
-typedef struct {
-	int status;
-	int current_turn;
-	int printing_turn_status;
-} turning_ratings_setting;
-typedef struct {
-	turning_ratings_setting turningRatingsSetting;
-} business_setting;
+#include "app/config/turning_ratings_setting.h"
+#include "app/config/business_setting.h"
 //=========================================================================================================================
 
-typedef struct {
-	unsigned char has_been_entered_wrong_by_user;
-	char wrong_times_by_user;
-	DateTime startingLockDateTime;
-	DateTime endingLockDateTime;
-} dynamic_password;
-typedef struct {
-	int static_password;
-	dynamic_password dynamicPassword;
-	//char secretPassword[5 + 1];
-} support_setting;
+#include "app/config/dynamic_password.h"
+#include "app/config/support_setting.h"
 //=========================================================================================================================
 
 
 //=========================================================================================================================
 
-typedef enum {
-    TERMINAL_PURCHASE_STANDARD = 0,
-    TERMINAL_PURCHASE_WITH_TIP = 1,
-    TERMINAL_PURCHASE_UP50 = 2,
-    TERMINAL_PURCHASE_FIXED_AMOUNT = 3
-} terminal_purchase_mode_t;
+#include "app/config/terminal_purchase_mode.h"
 
-typedef struct {
-    struct {
-        uint8_t compact_mode;
-        uint8_t language;
-    } display;
-    struct {
-        uint8_t customer_mode;
-        uint8_t merchant_mode;
-        uint8_t bill_mode;
-    } receipts;
-    struct {
-        uint8_t pin_entry_mode;
-        uint8_t magstripe_enabled;
-        uint8_t pin_entry_on_both_devices;
-    } pinpad;
-    struct {
-        uint8_t purchase_mode; /* terminal_purchase_mode_t */
-        uint8_t purchase_id_is_national_id;
-    } sales;
-} terminal_options_t;
+#include "app/config/terminal_options.h"
 
-typedef struct {
-	//---------------------------------------------------------------------------------------------------------------------
-	unsigned char multi_merchant_status;
-	//---------------------------------------------------------------------------------------------------------------------
-	
-	////this can be replace with subLength and if subLength > 0 means multiMerchantStatus
-	////is true and if subLength == 0 then multiMerchantStatus is false
-	struct {
-		//-----------------
-		BusinessId main;
-		//-----------------
-		BusinessId sub[BUSINESS_ID_MAXIMUM_SUB_COUNT];
-		int sub_length;
-		//-----------------
-		BusinessId charge;
-		//-----------------
-	} businessId;//this is for test
-	
-	//---------------------------------------------------------------------------------------------------------------------
-	business_setting businessSetting;
-	transaction_setting transactionSetting;
-	net_setting netSetting;
-	support_setting supportSetting;
-	Qr qr;
-	pinpad_setting pinpadSetting;
-	//---------------------------------------------------------------------------------------------------------------------
-	int merchant_password;
-	//---------------------------------------------------------------------------------------------------------------------
-	hardware_specification hardwareSpecification;
-	//---------------------------------------------------------------------------------------------------------------------
-
-	//externaldeviceSetting
-
-	//TransactionSetting
-	//MerchantSetting
-	//HardwareSetting
-	//SoftwareSetting
-
-	//----------------------------------------------------------------------------------------------------------------
-
-
-
-	//struct {
-	//	struct {
-	//		unsigned char beepStatus;
-	//		unsigned char backlight;
-	//	} keypad;
-	//	struct {
-	//		struct {
-	//			unsigned char highLightStatus;
-	//			unsigned char customer;
-	//			unsigned char merchant;
-	//		} demo;//is displaying reciept
-	//		struct {
-	//			unsigned char highLightStatus;
-	//			unsigned char customer;
-	//			unsigned char merchant;
-	//		} paper;//is printing reciept
-	//	} reciept;
-	//} settings;
-
-	//------------------------------------------------------------------------------------------------
-	unsigned char menu_status[9 + 1];
-	//menuStatus[0] is menu privilege for sale, 0 is active and 1 is deactive 
-	//menuStatus[1] is menu privilege for Get Balance, 0 is active and 1 is deactive 
-	//menuStatus[2] is menu privilege for Bill payment, 0 is active and 1 is deactive 
-	//menuStatus[3] is menu privilege for Charge and topup, 0 is active and 1 is deactive 
-	//menuStatus[4] is menu privilege for Sale with Id, 0 is active and 1 is deactive 
-	//menuStatus[5] is menu privilege for Fuel, 0 is active and 1 is deactive 
-	//menuStatus[6] is menu privilege for 
-	//menuStatus[7] is menu privilege for Special services
-	//menuStatus[8] is menu privilege for Tashim which is in PAx is vice versa, 0 is deactive and 1 is active
-	//--------------------------------------------------------------------------------------------------------
-
-	//--------------------------------------------------------------------------------------------------------
-	terminal_options_t options;
-
-	//-----------------------------------------------------------------------------------------------------------------------------
-
-	//-----------------------------------------------------------------------------------------------------------------------------
-
-
-	//------------------------------------------------------------------------------------------------------------------
-	unsigned char pc_pos_connection_type;
-	unsigned char pc_pos_status;
-	unsigned char external_device;
-	unsigned short u_ecr_port;
-	//-----------------------------------------------------------------------------------------------------------------------------
-	unsigned char reciept_paper_high_light_status;
-	unsigned char shift_printing_status;
-	//-----------------------------------------------------------------------------------------------------------------------------
-	unsigned char key_beep_status;
-
-	unsigned char sleep_status;
-	unsigned char two_line_status;
-	unsigned char receipt_sign_status;
-	//---------------------------------------------------------------------------------------------------------------------
-	unsigned int default_back_ground_color;
-	unsigned int default_fore_ground_color;
-	//---------------------------------------------------------------------------------------------------------------------
-	int receipt_sign_lines;
-	char additional_data[150];
-	char advertising_text[192];
-	//---------------------------------------------------------------------------------------------------------------------
-	char minimum_amount_for_print[12 + 1];
-	bool shift_status;
-	char pos_id[12 + 1];
-	sharing sharings[5/*1 (for main) + BUSINESS_ID_MAXIMUM_SUB_COUNT*/];
-	//--------------------------------------------------------------------------------------------------------------------
-	DateTime localDateTimeToConnectToTms;
-	bool today_downloading_status;
-	uint8_t tryCount;
-	//--------------------------------------------------------------------------------------------------------------------
-	struct {
-		DateTime lastConnectionDateTime;
-		bool need_to_connect_today;
-		uint8_t today_try_count;
-		
-	} configuration_server;
-	//--------------------------------------------------------------------------------------------------------------------
-	char config_update_date_time[12 + 1];
-	struct {
-		DateTime lastConnectingDateTime;
-		uint8_t today_try_count;
-	} tms_server;
-	
-
-} terminal_config;
+#include "app/config/terminal_config_type.h"
 
 extern terminal_config terminalConfig;
 
@@ -621,32 +368,11 @@ void terminal_config_tms_server_set_today_try_count(uint8_t today_try_count);
 uint8_t terminal_config_tms_server_get_today_try_count();
 
 
-
-typedef struct management_center {
-    char tpdu[5];
-    char transaction_telephone[16];
-    char transaction_ip[16 + 1];
-    char transaction_port[5 + 1];
-    char response[800];
-    char tmp_min_amount[12 + 1];
-    unsigned char update_status;
-    char tms_telephone[16 + 1];
-    char tms_ip[16 + 1];
-    unsigned short tms_port;
-    char tms_username[16 + 1];
-    char tms_password[16 + 1];
-    char month_day_hour_minute_string_of_last_connection[8 + 1];
-    DateTime lastConnet;
-    char management_code[12];
-    char advertising_text[192];
-} management_center;
+#include "app/config/management_center.h"
 
 extern management_center m_managementCenter;
 extern char stxPCPOS[3];
 
 #endif
-
-
-
 
 

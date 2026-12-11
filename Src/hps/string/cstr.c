@@ -1,11 +1,14 @@
-#include <limits.h>
 #include "hps/base/hps_common.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "hps/string/ascii.h"
 
-#include "hps/string/cstr.h"
-#include "hps/string/ascii.h"
+/* Native two's-complement int and long limits on HPS targets. Compute them
+ * at their own widths to support both ILP32 and LP64 without SDK limits.h. */
+#define HPS_CSTR_INT_MAX  ((int)(~0U >> 1))
+#define HPS_CSTR_INT_MIN  (-HPS_CSTR_INT_MAX - 1)
+#define HPS_CSTR_LONG_MAX ((long)(~0UL >> 1))
+#define HPS_CSTR_LONG_MIN (-HPS_CSTR_LONG_MAX - 1L)
 
 /* =========================== Internal helpers ============================ */
 
@@ -587,27 +590,27 @@ long hps_cstr_to_long(const char *text) {
     if (negative || *text == '+') {
         ++text;
     }
-    limit = negative ? 0UL - (unsigned long)LONG_MIN : (unsigned long)LONG_MAX;
+    limit = negative ? 0UL - (unsigned long)HPS_CSTR_LONG_MIN : (unsigned long)HPS_CSTR_LONG_MAX;
     while (hps_ascii_is_digit((uint8_t)*text)) {
         const unsigned long digit = (unsigned long)(*text++ - '0');
         if (value > (limit - digit) / 10UL) {
-            return negative ? LONG_MIN : LONG_MAX;
+            return negative ? HPS_CSTR_LONG_MIN : HPS_CSTR_LONG_MAX;
         }
         value = value * 10UL + digit;
     }
     if (negative && value == limit) {
-        return LONG_MIN;
+        return HPS_CSTR_LONG_MIN;
     }
     return negative ? -(long)value : (long)value;
 }
 
 int hps_cstr_to_int(const char *text) {
     const long value = hps_cstr_to_long(text);
-    if (value < INT_MIN) {
-        return INT_MIN;
+    if (value < HPS_CSTR_INT_MIN) {
+        return HPS_CSTR_INT_MIN;
     }
-    if (value > INT_MAX) {
-        return INT_MAX;
+    if (value > HPS_CSTR_INT_MAX) {
+        return HPS_CSTR_INT_MAX;
     }
     return (int)value;
 }
@@ -658,7 +661,7 @@ typedef struct {
 static void hps_format_write(hps_format_buffer *out, const char *data, char fill, size_t count) {
     size_t available = 0U;
 
-    if (out->overflow || count > (size_t)INT_MAX - out->length) {
+    if (out->overflow || count > (size_t)HPS_CSTR_INT_MAX - out->length) {
         out->overflow = true;
         return;
     }
@@ -680,7 +683,7 @@ static int hps_format_decimal(const char **cursor) {
     int value = 0;
     while (hps_ascii_is_digit((uint8_t)**cursor)) {
         const int digit = **cursor - '0';
-        if (value > (INT_MAX - digit) / 10) {
+        if (value > (HPS_CSTR_INT_MAX - digit) / 10) {
             return -1;
         }
         value = value * 10 + digit;
@@ -740,7 +743,7 @@ int hps_cstr_vformat(char *dst, size_t capacity, const char *format, va_list arg
         if (*format == '*') {
             ++format;
             width = va_arg(args, int);
-            if (width == INT_MIN) { out.overflow = true; break; }
+            if (width == HPS_CSTR_INT_MIN) { out.overflow = true; break; }
             if (width < 0) { left = true; width = -width; }
         } else {
             width = hps_format_decimal(&format);

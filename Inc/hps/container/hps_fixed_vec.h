@@ -4,23 +4,15 @@
 /*
  * hps_fixed_vec.h -- Generic typed fixed-capacity containers (C89..C23 & C++, zero heap).
  *
- * Three ergonomic tiers (all validated by HPS_CHECKED_CAP_):
+ * Declare a type once, then use it for fields and objects.
  *
- *  1) Local / File-Scope Raw Array:
- *       hps_carray_define(buf, unsigned char, 16);
- *       hps_carray_define_from(hdr, unsigned char, 4, 0x60, 0x01, 0x29, 0x08); // C99+
- *       hps_carray_wipe(buf);
+ *     hps_carray_declare(rx_storage, unsigned char, 64);
+ *     hps_carray_define(raw, rx_storage_t);
+ *     hps_vec_declare(rx_vector, unsigned char, 64);
+ *     hps_vec_define(rx, rx_vector_t);
+ *     hps_vec_define_from(tpdu, rx_vector_t, unsigned char, 0x60, 0x01); // C99+
  *
- *  2) Local / File-Scope Owned Struct Vector (usable INSIDE any function!):
- *       hps_vec_define(rx, unsigned char, 64);
- *       hps_vec_define_from(tpdu, unsigned char, 8, 0x60, 0x01, 0x29);        // C99+
- *       hps_vec_push_ptr(rx, &byte_val, NULL);
- *       hps_vec_wipe(rx);
- *
- *  3) Reusable Named Typed Containers (file scope, type `name_` with no `_t` suffix):
- *       HPS_VEC_FIXED_DEFINE(ecd_raw_de48, char, 640, NULL)
- *       HPS_ARRAY_FIXED_DEFINE(ecd_pin_block, unsigned char, 8, NULL)
- *       HPS_SPAN_DEFINE(my_u8_span, unsigned char)
+ * The uppercase generators also provide typed operations and element policies.
  */
 
 #include "hps/base/hps_common.h"
@@ -48,62 +40,65 @@ hps_status hps_vec_rt_set_at(void *HPS_RESTRICT data, size_t len, size_t elem_sz
 hps_status hps_vec_rt_erase_at(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t elem_sz, size_t index);
 bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t len_b, size_t elem_sz);
 
-/* ======================================================================
- * Tier 1: Function-Local & File-Scope Raw Array Macros
- * ====================================================================== */
-#define hps_carray_field(name_, elem_type_, count_) \
-    elem_type_ name_[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)]
+/* Fixed raw array typedef and object definitions. */
+#define hps_carray_declare(name_, elem_type_, count_) \
+    typedef elem_type_ name_##_t[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)]
 
-#define hps_carray_define(name_, elem_type_, count_) \
-    hps_carray_field(name_, elem_type_, count_) = HPS_ZERO_INIT_
+#define hps_carray_field(name_, array_type_) \
+    array_type_ name_
 
-#define hps_carray_define_ex(linkage_, name_, elem_type_, count_) \
-    linkage_ elem_type_ name_[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)] = HPS_ZERO_INIT_
+#define hps_carray_define(name_, array_type_) \
+    hps_carray_field(name_, array_type_) = HPS_ZERO_INIT_
+
+#define hps_carray_define_ex(linkage_, name_, array_type_) \
+    linkage_ hps_carray_define(name_, array_type_)
 
 #define hps_carray_count(arr_)  HPS_ARR_LEN(arr_)
 #define hps_carray_wipe(arr_)   hps_secure_zero((arr_), sizeof(arr_))
 
-/* ======================================================================
- * Tier 2: Function-Local & File-Scope Owned Struct Vector Macros
- *   { size_t length; elem_type_ data[cap]; } — usable inside ANY function!
- * ====================================================================== */
-#define hps_vec_field(name_, elem_type_, cap_) \
-    struct { \
-        size_t     length; \
+/* Fixed vector typedef and object definitions. */
+#define HPS_VEC_TYPE_(tag_, type_, elem_type_, cap_) \
+    typedef struct tag_ { \
+        size_t length; \
         elem_type_ data[HPS_CHECKED_CAP_((cap_), HPS_VEC_MAX_CAP)]; \
-    } name_
+    } type_
 
-#define hps_vec_define(name_, elem_type_, cap_) \
-    hps_vec_field(name_, elem_type_, cap_) = HPS_ZERO_INIT_
+#define hps_vec_declare(name_, elem_type_, cap_) \
+    HPS_VEC_TYPE_(name_##_s, name_##_t, elem_type_, cap_)
 
-#define hps_vec_define_ex(linkage_, name_, elem_type_, cap_) \
-    linkage_ hps_vec_define(name_, elem_type_, cap_)
+#define hps_vec_field(name_, vec_type_) \
+    vec_type_ name_
 
-/* C99+ variadic initializers with compile-time element-count overflow validation */
+#define hps_vec_define(name_, vec_type_) \
+    hps_vec_field(name_, vec_type_) = HPS_ZERO_INIT_
+
+#define hps_vec_define_ex(linkage_, name_, vec_type_) \
+    linkage_ hps_vec_define(name_, vec_type_)
+
+/* C99+ value-list initializers. The vector count uses the declared element
+ * type passed as elem_type_. The compiler checks the array initializer size. */
 #if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
 #  define HPS_VEC_INIT_COUNT_(elem_type_, ...) \
        (sizeof((elem_type_[]){ __VA_ARGS__ }) / sizeof(elem_type_))
 
-#  define HPS_VEC_INIT_CHECK_(elem_type_, cap_, ...) \
-       ((cap_) + 0u * HPS_CT_CHECK_(((cap_) > 0) && ((cap_) <= HPS_VEC_MAX_CAP) && (HPS_VEC_INIT_COUNT_(elem_type_, __VA_ARGS__) <= (size_t)(cap_))))
+#  define hps_carray_define_from(name_, array_type_, ...) \
+       hps_carray_field(name_, array_type_) = { __VA_ARGS__ }
 
-#  define hps_carray_define_from(name_, elem_type_, count_, ...) \
-       elem_type_ name_[HPS_VEC_INIT_CHECK_(elem_type_, (count_), __VA_ARGS__)] = { __VA_ARGS__ }
+#  define hps_carray_define_from_ex(linkage_, name_, array_type_, ...) \
+       linkage_ hps_carray_define_from(name_, array_type_, __VA_ARGS__)
 
-#  define hps_carray_define_from_ex(linkage_, name_, elem_type_, count_, ...) \
-       linkage_ hps_carray_define_from(name_, elem_type_, count_, __VA_ARGS__)
+#  define hps_vec_define_from(name_, vec_type_, elem_type_, ...) \
+       enum { name_##_elements_fit_ = HPS_CT_CHECK_( \
+           HPS_VEC_INIT_COUNT_(elem_type_, __VA_ARGS__) <= \
+           HPS_ARR_LEN(((vec_type_ *)0)->data)) }; \
+       hps_vec_field(name_, vec_type_) = \
+           { HPS_VEC_INIT_COUNT_(elem_type_, __VA_ARGS__), { __VA_ARGS__ } }
 
-#  define hps_vec_define_from(name_, elem_type_, cap_, ...) \
-       struct { \
-           size_t     length; \
-           elem_type_ data[HPS_VEC_INIT_CHECK_(elem_type_, (cap_), __VA_ARGS__)]; \
-       } name_ = { HPS_VEC_INIT_COUNT_(elem_type_, __VA_ARGS__), { __VA_ARGS__ } }
-
-#  define hps_vec_define_from_ex(linkage_, name_, elem_type_, cap_, ...) \
-       linkage_ hps_vec_define_from(name_, elem_type_, cap_, __VA_ARGS__)
+#  define hps_vec_define_from_ex(linkage_, name_, vec_type_, elem_type_, ...) \
+       linkage_ hps_vec_define_from(name_, vec_type_, elem_type_, __VA_ARGS__)
 #endif
 
-/* Generic operations on ANY runtime fixed vector (both Tier 2 local & Tier 3 named) */
+/* Generic operations on inline fixed-capacity vectors. */
 #define hps_vec_elem_size(v_)                       sizeof((v_).data[0])
 #define hps_vec_cap(v_)                             (sizeof((v_).data) / sizeof((v_).data[0]))
 #define hps_vec_len(v_)                             ((v_).length)
@@ -129,7 +124,7 @@ bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t 
  * ====================================================================== */
 
 /* ---- Non-owning Typed Span Generator --------------------------------- */
-#define HPS_SPAN_DEFINE(name_, elem_type_) \
+#define HPS_FIXED_SPAN_DEFINE(name_, elem_type_) \
     typedef struct name_##_s { \
         const elem_type_ *data; \
         size_t            length; \
@@ -137,10 +132,7 @@ bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t 
 
 /* ---- Generic Fixed-Capacity Vector Generator ------------------------- */
 #define HPS_VEC_FIXED_DEFINE_EX(linkage_, name_, elem_type_, cap_, policy_fn_) \
-    typedef struct name_##_s { \
-        size_t     length; \
-        elem_type_ data[HPS_CHECKED_CAP_((cap_), HPS_VEC_MAX_CAP)]; \
-    } name_; \
+    HPS_VEC_TYPE_(name_##_s, name_, elem_type_, cap_); \
     linkage_ size_t name_##_capacity(void) { return (size_t)(cap_); } \
     linkage_ void name_##_init(name_ *self) { \
         if (self) hps_vec_rt_init(self->data, &self->length, (size_t)(cap_), sizeof(elem_type_)); \
@@ -197,10 +189,16 @@ bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t 
     HPS_VEC_FIXED_DEFINE_EX(static hps_inline, name_, elem_type_, cap_, policy_fn_)
 
 /* ---- Exact-Size Fixed Array Generator (like std::array<T, N>) -------- */
-#define HPS_ARRAY_FIXED_DEFINE_EX(linkage_, name_, elem_type_, count_, policy_fn_) \
-    typedef struct name_##_s { \
+#define HPS_ARRAY_FIXED_TYPE_(tag_, type_, elem_type_, count_) \
+    typedef struct tag_ { \
         elem_type_ data[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)]; \
-    } name_; \
+    } type_
+
+#define hps_fixed_array_declare(name_, elem_type_, count_) \
+    HPS_ARRAY_FIXED_TYPE_(name_##_s, name_##_t, elem_type_, count_)
+
+#define HPS_ARRAY_FIXED_DEFINE_EX(linkage_, name_, elem_type_, count_, policy_fn_) \
+    HPS_ARRAY_FIXED_TYPE_(name_##_s, name_, elem_type_, count_); \
     linkage_ size_t name_##_size(void) { return (size_t)(count_); } \
     linkage_ void name_##_init(name_ *self) { \
         size_t dummy_len = 0u; \

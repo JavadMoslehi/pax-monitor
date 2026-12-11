@@ -281,7 +281,8 @@ sh tests/hps/check_freestanding.sh
 | فایل | نقش |
 |---|---|
 | [hps_memory.h](memory/hps_memory.h) و [hps_mem.c](../../Src/hps/memory/hps_mem.c) | امضای عمومی و عملیات پایهٔ بایتی |
-| [hps_region.c](../../Src/hps/memory/hps_region.c) | pool با بلوک متغیر و Arena |
-| [hps_mempool.h](memory/hps_mempool.h) و [hps_mempool.c](../../Src/hps/memory/hps_mempool.c) | pool ثابت، pool نوع‌دار، کلاس‌های اندازه و رابط allocator |
+| [hps_pool.h](memory/hps_pool.h) و [hps_arena.h](memory/hps_arena.h) | رابط pool و arena با پیاده‌سازی‌های مستقل در `Src/hps/memory` |
+| [hps_mempool.h](memory/hps_mempool.h)، [hps_slab_pool.h](memory/hps_slab_pool.h) و [hps_allocator.h](memory/hps_allocator.h) | pool ثابت و نوع‌دار، slab و رابط allocator |
+| [enum/traits.h](enum/traits.h) | تولید توابع اعتبارسنجی، تبدیل نام و پیمایش enum با `HPS_ENUM_DECLARE` در هدر نوع و `HPS_ENUM_IMPLEMENT` در سورس همان نوع |
 | [hps_static_assert.h](base/hps_static_assert.h) | تعریف مشترک بررسی زمان کامپایل |
 | [tests/hps](../../tests/hps) | تست‌های رفتاری C، مصرف‌کنندهٔ C++ و کنترل وابستگی‌ها |

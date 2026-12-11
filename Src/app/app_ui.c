@@ -5097,14 +5097,17 @@ bool ui_display_string(const char* ids_string) {
 }
 #ifndef RELEASE
 void ui_show_boot_debug_notice(void) {
-	screen_clear();
-	screen_show_string_on_center(0, TR("نسخه اشکال زدایی", "Debug build"));
-	screen_show_string_on_center(1, TR("گزارش USB فعال است", "USB logging is on"));
-	screen_show_string_on_center(2, TR("کلید تایید را بزنید", "Press Enter"));
-	while (keyboard_get_key() != KBD_ENTER) {
-		timer_create_delay(50);
-	}
-	screen_clear();
+    hps_vec_define(lines, page_text_list_t);
+
+    lines.length = PAGE_TEXT_CAPACITY;
+    lines.data[0] = TR("نسخه اشکال زدایی", "Debug build");
+    lines.data[1] = TR("گزارش USB فعال است", "USB logging is on");
+    lines.data[2] = TR("کلید تایید را بزنید", "Press Enter");
+    (void)ui_show_cstr_items(DIALOG_SHOW_NO_SLEEP, &lines);
+    while (keyboard_get_key() != KBD_ENTER) {
+        timer_create_delay(50);
+    }
+    screen_clear();
 }
 #endif
 

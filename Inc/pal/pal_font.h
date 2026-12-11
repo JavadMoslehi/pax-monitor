@@ -7,41 +7,13 @@
 extern "C" {
 #endif
 
-typedef enum font_target_e {
-    FONT_TARGET_DISPLAY = 0,
-    FONT_TARGET_PRINTER
-} font_target;
+#include "pal/font_target.h"
 
-typedef enum font_size_e {
-    FONT_SIZE_08      = 1,
-    FONT_SIZE_12      = 2,
-    FONT_SIZE_16      = 3,
-    FONT_SIZE_24      = 4,
-    FONT_SIZE_24_BOLD = 5,
-    FONT_SIZE_32      = 6,
-    FONT_SIZE_32_BOLD = 7,
-    FONT_SIZE_40      = 8,
-    FONT_SIZE_40_BOLD = 9
-} font_size;
+#include "pal/font_size.h"
 
 #define FONT_PRINTER_DEFAULT_SIZE  FONT_SIZE_40
 
-typedef struct font_ops_s {
-    int32_t  (*init)(void);
-    void     (*deinit)(void);
-    uint32_t (*open_file)(const char *file_name);
-    void     (*close_file)(uint32_t handle);
-    uint8_t  (*select)(font_target target, uint8_t size_index);
-    uint8_t  (*select_raw)(font_target target, uint32_t handle, uint8_t raw_index);
-    uint8_t  (*resolve_display_index)(uint8_t size_index);
-    void     (*toggle_display_density)(void);
-    char     (*char_to_ascii)(char c);
-    char     (*char_to_pax_ps)(char c);
-    void     (*str_to_ascii)(char *text, int32_t len, bool reverse);
-    void     (*str_to_pax_ps)(char *text, int32_t len, bool reverse);
-    uint32_t (*utf8_to_pax_ps)(const char *utf8, char *out_cp1256, uint32_t out_cap);
-    uint32_t (*pax_ps_to_utf8)(const char *cp1256, char *out_utf8, uint32_t out_cap);
-} font_ops_t;
+#include "pal/font_ops.h"
 
 const font_ops_t *font_ops_get(void);
 

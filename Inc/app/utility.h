@@ -1,6 +1,8 @@
 #ifndef __UTILITY_H__
 #define __UTILITY_H__
 
+#include "hps/enum/traits.h"
+
 #include "app/primitive_types.h"
 #include "pal/pal_font.h"
 #include "app/language.h"
@@ -34,6 +36,20 @@ typedef enum {
 	BOTTOM,
 	UNKHOWN
 } IconPosition;
+
+#define ICON_POSITION_ITEMS(item_) \
+    item_(TOP, "TOP") \
+    item_(BOTTOM, "BOTTOM") \
+    item_(UNKHOWN, "UNKHOWN")
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+HPS_ENUM_DECLARE(IconPosition, icon_position, ICON_POSITION_ITEMS);
+#ifdef __cplusplus
+}
+#endif
+
 
 extern unsigned char Question_Image[];
 extern unsigned char Cancle_Image[];

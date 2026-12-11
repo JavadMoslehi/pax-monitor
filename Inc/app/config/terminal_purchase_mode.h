@@ -1,0 +1,29 @@
+#ifndef APP_CONFIG_TERMINAL_PURCHASE_MODE_H
+#define APP_CONFIG_TERMINAL_PURCHASE_MODE_H
+
+#include "hps/enum/traits.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum {
+    TERMINAL_PURCHASE_STANDARD = 0,
+    TERMINAL_PURCHASE_WITH_TIP = 1,
+    TERMINAL_PURCHASE_UP50 = 2,
+    TERMINAL_PURCHASE_FIXED_AMOUNT = 3
+} terminal_purchase_mode_t;
+
+#define TERMINAL_PURCHASE_MODE_ITEMS(item_) \
+    item_(TERMINAL_PURCHASE_STANDARD, "TERMINAL_PURCHASE_STANDARD") \
+    item_(TERMINAL_PURCHASE_WITH_TIP, "TERMINAL_PURCHASE_WITH_TIP") \
+    item_(TERMINAL_PURCHASE_UP50, "TERMINAL_PURCHASE_UP50") \
+    item_(TERMINAL_PURCHASE_FIXED_AMOUNT, "TERMINAL_PURCHASE_FIXED_AMOUNT")
+
+HPS_ENUM_DECLARE(terminal_purchase_mode_t, terminal_purchase_mode, TERMINAL_PURCHASE_MODE_ITEMS);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* APP_CONFIG_TERMINAL_PURCHASE_MODE_H */

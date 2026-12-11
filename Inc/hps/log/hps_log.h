@@ -98,24 +98,14 @@ extern "C" {
     /* ============================================================================
      * 5. Pluggable Sink VTable & Platform Hooks
      * ============================================================================ */
-    typedef void (*hps_log_write_fn)(const char* data, size_t len, void* ctx);
-    typedef void (*hps_log_flush_fn)(void* ctx);
-    typedef unsigned long (*hps_log_time_ms_fn)(void* ctx);
-    typedef void (*hps_log_lock_fn)(bool lock, void* ctx);
+#include "hps/log/hps_log_write_fn.h"
+#include "hps/log/hps_log_flush_fn.h"
+#include "hps/log/hps_log_time_ms_fn.h"
+#include "hps/log/hps_log_lock_fn.h"
 
-    typedef struct hps_log_sink_s {
-        hps_log_write_fn write;      /* required: output callback */
-        hps_log_flush_fn flush;      /* optional: flush callback (may be NULL) */
-        void* ctx;        /* opaque user context */
-        unsigned char      max_level;  /* max severity accepted (e.g. WARN for flash) */
-        bool               enabled;
-    } hps_log_sink;
+#include "hps/log/hps_log_sink.h"
 
-    typedef struct hps_log_hooks_s {
-        hps_log_time_ms_fn time_ms;  /* optional: monotonic ms since boot */
-        hps_log_lock_fn    lock;     /* optional: mutex lock/unlock for RTOS/Linux */
-        void* ctx;
-    } hps_log_hooks;
+#include "hps/log/hps_log_hooks.h"
 
     /* ============================================================================
      * 6. Runtime Configuration & Core Engine API
@@ -150,7 +140,7 @@ extern "C" {
         const char* title, const void* data, size_t len);
 
     /* Strict C89 currying entry point & compiled-out no-op sink */
-    typedef void (*hps_log_curried_fn)(const char* fmt, ...);
+#include "hps/log/hps_log_curried_fn.h"
     hps_log_curried_fn hps_log_at_(unsigned char level, unsigned int mod_id,
         const char* file, const char* func, long line,
         int scope_en, int file_en);

@@ -1,6 +1,8 @@
 #ifndef HPS_BCD_H
 #define HPS_BCD_H
 
+#include "hps/enum/traits.h"
+
 /*
  * hps_bcd.h -- Packed & Unpacked Binary-Coded Decimal (BCD) utilities.
  *
@@ -26,10 +28,16 @@ extern "C" {
 /* 9,999,999,999,999,999 == 0x002386F26FC0FFFF */
 #define HPS_BCD_UINT64_MAX_DEC  HPS_BCD_U64_FROM_HALVES_(0x002386F2ul, 0x6FC0FFFFul)
 
-    typedef enum hps_bcd_pad_e {
+typedef enum hps_bcd_pad_e {
         HPS_BCD_PAD_LEFT = 0,  /* e.g. "123" -> 0x01 0x23 (pad_nibble=0x0) */
         HPS_BCD_PAD_RIGHT = 1   /* e.g. "123" -> 0x12 0x3F (pad_nibble=0xF) */
     } hps_bcd_pad;
+
+#define HPS_BCD_PAD_ITEMS(item_) \
+    item_(HPS_BCD_PAD_LEFT, "HPS_BCD_PAD_LEFT") \
+    item_(HPS_BCD_PAD_RIGHT, "HPS_BCD_PAD_RIGHT")
+
+HPS_ENUM_DECLARE(hps_bcd_pad, hps_bcd_pad, HPS_BCD_PAD_ITEMS);
 
     /* ==========================================================================
      * 1. Nibble & Byte Validation (C89..C23 & C++ safe, single evaluation)

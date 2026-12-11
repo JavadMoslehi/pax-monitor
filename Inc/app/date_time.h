@@ -42,30 +42,11 @@ extern "C" {
 
 #define DATE_TIME_ZONE_GMT_TO_LOCAL_TIME(hours, minutes, seconds)     ((uint64_t)(((hours) * DATE_TIME_EPOC_HOUR) + ((minutes) * DATE_TIME_EPOC_MINUTE) + (seconds)))
 
-typedef enum {
-    SYSTEM_TIME,
-    Report_TIME
-} Time_type;
+#include "app/time_type.h"
 
-typedef enum {
-    WEEK_DAY_MONDAY    = 1,
-    WEEK_DAY_TUESDAY   = 2,
-    WEEK_DAY_WEDNESDAY = 3,
-    WEEK_DAY_THURSDAY  = 4,
-    WEEK_DAY_FRIDAY    = 5,
-    WEEK_DAY_SATURDAY  = 6,
-    WEEK_DAY_SUNDAY    = 7
-} WeekDay;
+#include "app/week_day.h"
 
-typedef struct {
-    short int year;
-    char month;
-    char day;
-    char hour;
-    char minutes;
-    char seconds;
-    char weekDay;
-} DateTime;
+#include "app/date_time_type.h"
 
 static inline void date_time_to_hps(const DateTime *src, hps_datetime_t *dst) {
     dst->year    = (uint16_t)((src->year >= 0) ? src->year : 0);
@@ -307,10 +288,7 @@ static inline void date_time_copy_time(DateTime *dst, const DateTime *const src)
 #endif
 
 
-typedef struct {
-    DateTime start;
-    DateTime end;
-} interval_date_time;
+#include "app/interval_date_time.h"
 
 static inline void interval_date_time_set_start(interval_date_time *iv, short y, char m, char d, char h, char min, char s, char wd) {
     if (!iv) return;

@@ -118,23 +118,29 @@
     }                                                                              \
     typedef name_##_t name_##_declaration_end_t
 
+#define hps_fixed_vector_declare(name_, type_, cap_) \
+    typedef struct name_##_s { \
+        type_ data[(cap_) + 0u * HPS_CT_CHECK_((cap_) > 0)]; \
+        size_t len; \
+    } name_##_t
+
 #define HPS_FIXED_VECTOR_DEFINE(type_, cap_, name_)                               \
-    typedef struct name_##_s {                                                     \
-        type_ data[(cap_)];                                                        \
-        size_t len;                                                                \
-    } name_##_t;                                                                   \
+    hps_fixed_vector_declare(name_, type_, cap_); \
     static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(void) {                              \
         name_##_t v_ = HPS_CONTAINER_ZERO_INIT;                                                        \
         return v_;                                                                 \
     }                                                                              \
     HPS_VECTOR_INTERNAL_METHODS(type_, name_, (cap_), 1)
 
+#define hps_buffer_vector_declare(name_, type_) \
+    typedef struct name_##_s { \
+        type_ *data; \
+        size_t len; \
+        size_t cap; \
+    } name_##_t
+
 #define HPS_VECTOR_DEFINE(type_, name_)                                           \
-    typedef struct name_##_s {                                                     \
-        type_ *data;                                                               \
-        size_t len;                                                                \
-        size_t cap;                                                                \
-    } name_##_t;                                                                   \
+    hps_buffer_vector_declare(name_, type_); \
     static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(type_ *data_, size_t cap_) {         \
         name_##_t v_;                                                              \
         v_.data = data_;                                                           \
@@ -155,13 +161,16 @@
  * to an opaque-by-convention handle. Never free data manually; call destroy.
  * realloc invalidates all pointers/iterators on growth. Element copies are
  * shallow and no element destructor exists. Not thread-safe. */
+#define hps_owning_vector_declare(name_, type_) \
+    typedef struct name_##_s { \
+        hps_allocator_t alloc; \
+        type_ *data; \
+        size_t len; \
+        size_t cap; \
+    } name_##_t
+
 #define HPS_OWNING_VECTOR_DEFINE(type_, name_)                                    \
-    typedef struct name_##_s {                                                     \
-        hps_allocator_t alloc;                                                     \
-        type_ *data;                                                               \
-        size_t len;                                                                \
-        size_t cap;                                                                \
-    } name_##_t;                                                                   \
+    hps_owning_vector_declare(name_, type_); \
     static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_make(hps_allocator_t alloc_) {          \
         name_##_t *v_ = (name_##_t *)hps_allocator_calloc(&alloc_, 1u, sizeof(name_##_t)); \
         if (v_) v_->alloc = alloc_;                                                \

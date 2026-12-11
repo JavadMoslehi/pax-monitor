@@ -41,6 +41,9 @@
 #include "hal/device/hal_lcd.h"
 #include "pal/pal_bitmap.h"
 
+hps_cstr_declare(pal_menu_format_buffer, 256);
+hps_cstr_declare(pal_menu_title_buffer, 2 * MENU_TITLE_LENGTH + 1);
+
 static void display_copy_bounded(char *dst, size_t dst_cap, const char *src) {
     if (!dst || dst_cap == 0u) return;
     if (!src) {
@@ -181,8 +184,8 @@ void display_show_menu(Menu *menu) {
     screen_arabic_font_set_align(lang_is_rtl(lang_get()) ? AR_ALIGN_RIGHT : AR_ALIGN_LEFT);
 
     for (row = 0; row < visible_count; ++row) {
-        hps_cstr_define(szTempMenu, 256);
-        hps_cstr_define(itemTitle, 2 * MENU_TITLE_LENGTH + 1);
+        hps_cstr_define(szTempMenu, pal_menu_format_buffer_t);
+        hps_cstr_define(itemTitle, pal_menu_title_buffer_t);
 
         int item_idx = menu->top_index + row - 1;
         Menu *item = (item_idx >= 0 && item_idx < (int)menu->submenu.length) ? menu->submenu.data[item_idx] : NULL;
@@ -213,8 +216,8 @@ void display_show_menu(Menu *menu) {
 void display_format_menu(char *result, int menu_number, char *sz_menu_title, bool b_last_item, bool b_first_item) {
     if (!result) return;
     {
-        hps_cstr_define(temp, 256);
-        hps_cstr_define(menu_title, 2 * MENU_TITLE_LENGTH + 1);
+        hps_cstr_define(temp, pal_menu_format_buffer_t);
+        hps_cstr_define(menu_title, pal_menu_title_buffer_t);
         display_copy_bounded(menu_title, sizeof(menu_title), sz_menu_title);
         if (lang_is_rtl(lang_get())) {
             hps_cstr_format(temp, sizeof(temp), " %d-%s", menu_number, menu_title);

@@ -12,8 +12,8 @@
 extern "C" {
 #endif
 
-typedef uint32_t hps_rgb_t;   /* 0x00RRGGBB */
-typedef uint32_t hps_argb_t;  /* 0xAARRGGBB */
+#include "hps/ui/hps_rgb.h"
+#include "hps/ui/hps_argb.h"
 
 /* Common standard colors */
 #define HPS_COLOR_BLACK       ((hps_rgb_t)0x000000ul)

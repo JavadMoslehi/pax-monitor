@@ -2,6 +2,8 @@
 #ifndef HPS_CONTAINER_MAP_H
 #define HPS_CONTAINER_MAP_H
 
+#include "hps/enum/traits.h"
+
 #include "hps/container/traits.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/base/hps_stddef.h"
@@ -20,11 +22,29 @@ typedef enum hps_flat_map_result_e {
     HPS_FLAT_MAP_ASSIGNED = 2
 } hps_flat_map_result_t;
 
+#define HPS_FLAT_MAP_RESULT_ITEMS(item_) \
+    item_(HPS_FLAT_MAP_INVALID_ARGUMENT, "HPS_FLAT_MAP_INVALID_ARGUMENT") \
+    item_(HPS_FLAT_MAP_FULL, "HPS_FLAT_MAP_FULL") \
+    item_(HPS_FLAT_MAP_INSERTED, "HPS_FLAT_MAP_INSERTED") \
+    item_(HPS_FLAT_MAP_ASSIGNED, "HPS_FLAT_MAP_ASSIGNED")
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+HPS_ENUM_DECLARE(hps_flat_map_result_t, hps_flat_map_result, HPS_FLAT_MAP_RESULT_ITEMS);
+#ifdef __cplusplus
+}
+#endif
+
+
+#define hps_map_pair_declare(name_, key_type_, val_type_) \
+    typedef struct name_##_s { \
+        key_type_ key; \
+        val_type_ value; \
+    } name_##_t
+
 #define HPS_MAP_PAIR_DEFINE(key_type_, val_type_, name_)                          \
-    typedef struct name_##_s {                                                     \
-        key_type_ key;                                                             \
-        val_type_ value;                                                           \
-    } name_##_t;                                                                   \
+    hps_map_pair_declare(name_, key_type_, val_type_); \
     static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(key_type_ k_, val_type_ v_) {        \
         name_##_t pair_;                                                           \
         pair_.key = k_;                                                            \
@@ -118,25 +138,31 @@ typedef enum hps_flat_map_result_e {
     }                                                                              \
     typedef name_##_t name_##_declaration_end_t
 
+#define hps_fixed_map_declare(name_, key_type_, val_type_, cap_) \
+    typedef struct name_##_s { \
+        key_type_ keys[(cap_) + 0u * HPS_CT_CHECK_((cap_) > 0)]; \
+        val_type_ values[(cap_) + 0u * HPS_CT_CHECK_((cap_) > 0)]; \
+        size_t len; \
+    } name_##_t
+
 #define HPS_FIXED_MAP_DEFINE(key_type_, val_type_, cap_, name_)                   \
-    typedef struct name_##_s {                                                     \
-        key_type_ keys[(cap_)];                                                    \
-        val_type_ values[(cap_)];                                                  \
-        size_t len;                                                                \
-    } name_##_t;                                                                   \
+    hps_fixed_map_declare(name_, key_type_, val_type_, cap_); \
     static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(void) {                              \
         name_##_t m_ = HPS_CONTAINER_ZERO_INIT;                                                        \
         return m_;                                                                 \
     }                                                                              \
     HPS_MAP_INTERNAL_METHODS(key_type_, val_type_, name_, (cap_), 1)
 
+#define hps_map_declare(name_, key_type_, val_type_) \
+    typedef struct name_##_s { \
+        key_type_ *keys; \
+        val_type_ *values; \
+        size_t len; \
+        size_t cap; \
+    } name_##_t
+
 #define HPS_MAP_DEFINE(key_type_, val_type_, name_)                               \
-    typedef struct name_##_s {                                                     \
-        key_type_ *keys;                                                           \
-        val_type_ *values;                                                         \
-        size_t len;                                                                \
-        size_t cap;                                                                \
-    } name_##_t;                                                                   \
+    hps_map_declare(name_, key_type_, val_type_); \
     static hps_inline HPS_CONTAINER_UNUSED name_##_t name_##_make(key_type_ *ks_,                      \
         val_type_ *vs_, size_t cap_) {                                             \
         name_##_t m_;                                                              \

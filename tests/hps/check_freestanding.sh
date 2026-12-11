@@ -36,7 +36,10 @@ for std in ${HPS_C_STANDARDS:-c89 iso9899:199409 c99 c11 c17 c23}; do
     "$cc" -std="$std" $c_flags -IInc tests/hps/test_cstr_format.c \
         "$work/$std/core.obj" -o "$work/$std/cstr"
     "$work/$std/cstr"
-    printf 'PASS %s: HPS objects, public headers and ISO 8583 and C-string conformance tests\n' "$std"
+    "$cc" -std="$std" $c_flags -IInc tests/hps/test_enum_traits.c \
+        "$work/$std/core.obj" -o "$work/$std/enum_traits"
+    "$work/$std/enum_traits"
+    printf 'PASS %s: HPS objects, public headers and ISO 8583, C-string and enum traits tests\n' "$std"
 done
 
 for std in ${HPS_CXX_STANDARDS-c++98 c++11 c++14 c++17 c++20 c++23}; do
@@ -47,7 +50,7 @@ for std in ${HPS_CXX_STANDARDS-c++98 c++11 c++14 c++17 c++20 c++23}; do
     printf 'PASS %s: HPS public headers\n' "$std"
 done
 
-for header in Src/hps/cache/cache_internal.h Src/hps/iso8583/iso8583_internal.h; do
+for header in Src/hps/cache/cache_internal.h Src/hps/iso8583/iso8583_internal.h Src/hps/memory/hps_region_internal.h; do
     printf '#include "%s"\nint hps_header_probe;\n' "$header" |
         "$cc" -x c -std=c89 $c_flags -I. -IInc -fsyntax-only -
 done

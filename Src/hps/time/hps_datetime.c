@@ -250,16 +250,6 @@ uint32_t hps_dt_random_seed(const hps_datetime_t *dt) {
            (uint32_t)dt->weekday;
 }
 
-bool hps_dt_interval_is_valid(const hps_interval_datetime_t *iv) {
-    if (!iv) return false;
-    return hps_dt_compare(&iv->start, &iv->end) <= 0;
-}
-
-bool hps_dt_interval_contains(const hps_interval_datetime_t *iv, const hps_datetime_t *dt) {
-    if (!iv || !dt) return false;
-    return (hps_dt_compare(&iv->start, dt) <= 0) && (hps_dt_compare(dt, &iv->end) <= 0);
-}
-
 hps_status hps_dt_format_date_slash(const hps_datetime_t *dt, char *out_buf, size_t out_cap) {
     if (!dt || !out_buf) return HPS_ERR_NULL_ARG;
     if (out_cap < 11u) return HPS_ERR_OVERFLOW;
@@ -408,16 +398,3 @@ hps_status hps_dt_parse_jalali_date(const char *str, hps_datetime_t *out_jalali)
     return HPS_OK;
 }
 
-hps_status hps_clock_now(const hps_clock_ops_t *ops, void *ctx, hps_datetime_t *out_dt) {
-    if (!ops || !ops->get_time || !out_dt) return HPS_ERR_NULL_ARG;
-    return ops->get_time(out_dt, ctx);
-}
-
-hps_status hps_clock_now_jalali(const hps_clock_ops_t *ops, void *ctx, hps_datetime_t *out_jalali) {
-    hps_datetime_t greg;
-    hps_status st;
-    if (!ops || !ops->get_time || !out_jalali) return HPS_ERR_NULL_ARG;
-    st = ops->get_time(&greg, ctx);
-    if (st != HPS_OK) return st;
-    return hps_dt_gregorian_to_jalali(&greg, out_jalali);
-}

@@ -1,0 +1,12 @@
+#ifndef HPS_UI_HPS_MENU_LIMITS_H
+#define HPS_UI_HPS_MENU_LIMITS_H
+
+#ifndef HPS_MENU_TITLE_MAX
+#  define HPS_MENU_TITLE_MAX    48u
+#endif
+
+#ifndef HPS_MENU_MAX_CHILDREN
+#  define HPS_MENU_MAX_CHILDREN 16u
+#endif
+
+#endif /* HPS_UI_HPS_MENU_LIMITS_H */

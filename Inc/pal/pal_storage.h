@@ -9,44 +9,20 @@
 extern "C" {
 #endif
 
-#define MAX_FILE_LENGTH (16)
+#include "pal/pal_storage_limits.h"
 
-typedef enum {
-    DIRECTION_OF_MOVE_IN_FILE_BACKWARD = -1,
-    DIRECTION_OF_MOVE_IN_FILE_STOP     = 0,
-    DIRECTION_OF_MOVE_IN_FILE_FORWARD  = +1
-} direction_of_move_in_file;
+#include "pal/direction_of_move_in_file.h"
 
-typedef enum {
-    FILE_SEEK_FROM_START = 0,
-    FILE_SEEK_FROM_CURRENT,
-    FILE_SEEK_FROM_END
-} file_seek;
+#include "pal/file_seek.h"
 
-typedef FILE_INFO file_information;
+#include "pal/file_information.h"
 
-typedef struct {
-    int  file_handle;
-    char fileName[MAX_FILE_LENGTH];
-} file_management;
+#include "pal/file_management.h"
 
 /* ==========================================================================
  * Generic Storage / File Interface (vtable pattern)
  * ========================================================================== */
-typedef struct storage_ops_s {
-    file_management *(*create)(const char *file_name);
-    file_management *(*open)(const char *file_name);
-    void            (*close)(file_management *handle);
-    void            (*remove)(const char *file_name);
-    bool            (*exists)(const char *file_name);
-    int32_t         (*read)(file_management *handle, void *buf, int32_t len);
-    int32_t         (*write)(file_management *handle, const void *buf, int32_t len);
-    bool            (*seek)(file_management *handle, int32_t offset, file_seek origin);
-    int32_t         (*size_of)(const char *file_name);
-    int32_t         (*rename)(const char *old_name, const char *new_name);
-} storage_ops_t;
-
-const storage_ops_t *storage_ops_get(void);
+#include "pal/storage_ops.h"
 
 file_management *file_management_create_file(char *sz_file_name);
 file_management *file_management_open_file(char *fileName);

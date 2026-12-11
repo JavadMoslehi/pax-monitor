@@ -55,11 +55,7 @@ extern "C" {
 #define SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF                 0
 #define SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON                  1
 
-typedef enum {
-    PRINT_TYPE_HEADER  = 1,
-    PRINT_TYPE_REMNENT = 2,
-    PRINT_TYPE_FULL    = 3
-} print_type;
+#include "pal/print_type.h"
 
 #define PRINTER_IS_Success                       0x00
 #define PRINTER_IS_BUSY                          0x01
@@ -72,24 +68,10 @@ typedef enum {
 #define PRINTER_HAS_NOT_FONT                     0xFC
 #define PRINTER_PACKAGE_IS_TOO_LONG              0xFE
 
-typedef ST_FONT printer_font;
+#include "pal/printer_font.h"
 extern char m_PrintText[5 * 1024];
 
-typedef struct printer_ops_s {
-    uint8_t (*init)(void);
-    void    (*open)(void);
-    void    (*close)(void);
-    uint8_t (*status)(void);
-    bool    (*has_paper)(void);
-    int32_t (*line_width_chars)(void);
-    void    (*feed_pixels)(int16_t pixels);
-    void    (*feed_line)(void);
-    void    (*print_line)(char *text, char align);
-    void    (*print_line_rev)(char *text);
-    uint8_t (*print_logo)(uint8_t *logo);
-    void    (*print_barcode)(char *text, char align);
-    bool    (*flush)(uint8_t *out_result);
-} printer_ops_t;
+#include "pal/printer_ops.h"
 
 const printer_ops_t *printer_ops_get(void);
 

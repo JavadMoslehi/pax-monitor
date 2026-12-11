@@ -8,19 +8,12 @@
 extern "C" {
 #endif
 
-#define ECD_TLV_MAX_ITEMS     40
-#define ECD_TLV_MAX_VAL_LEN   256
+#include "app/ecd/ecd_tlv_limits.h"
 
-typedef struct {
-    uint8_t  tag;
-    uint16_t length;
-    char      value[ECD_TLV_MAX_VAL_LEN];
-} ecd_tlv_item_t;
 
-typedef struct {
-    ecd_tlv_item_t items[ECD_TLV_MAX_ITEMS];
-    size_t         count;
-} ecd_tlv_list_t;
+#include "app/ecd/ecd_tlv_item.h"
+
+#include "app/ecd/ecd_tlv_list.h"
 
 void   ecd_tlv_init(ecd_tlv_list_t *list);
 bool   ecd_tlv_add_str(ecd_tlv_list_t *list, uint8_t tag, const char *val);

@@ -805,7 +805,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 		}
 		break;
 	}
-	case true:
+	case true: {
 		//--------------------------------------------------------------------------------------------------------------------
 		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
 		if (string_has_content(input_string)) {
@@ -851,6 +851,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			//=====================================================================================================================
 		}
 		break;
+	}
 	}
 
 

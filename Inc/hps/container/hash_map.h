@@ -14,13 +14,13 @@ extern "C" {
 
 /* Byte spans borrow their memory; no allocation/copy on construction. */
 
-HPS_SPAN_DEFINE(void, hps_bytes);
+#include "hps/container/hps_bytes.h"
 
 /* Input pair: a successful put copies both key and value bytes. */
 
-HPS_MAP_PAIR_DEFINE(hps_bytes_t, hps_bytes_t, hps_hash_map_pair);
+#include "hps/container/hps_hash_map_pair.h"
 
-typedef struct hps_hash_map_s hps_hash_map_t;
+#include "hps/container/hps_hash_map.h"
 
 /* General-purpose binary hash map. NOT internally thread-safe.
  * Synchronize externally if shared between concurrent threads.
@@ -77,8 +77,7 @@ hps_hash_map_result_t hps_hash_map_load_factor(const hps_hash_map_t *map,
  * or retain either view inside the callback; iteration order is unspecified.
  * An external cache lock must be held for the whole iteration if shared.
  * `visited` receives number of callbacks made (even if stopped early). */
-typedef int (*hps_hash_map_visit_fn)(const hps_bytes_t *key,
-    const hps_bytes_t *value, void *context);
+#include "hps/container/hps_hash_map_visit_fn.h"
 hps_hash_map_result_t hps_hash_map_foreach(const hps_hash_map_t *map,
     hps_hash_map_visit_fn visit, void *context, size_t *visited);
 

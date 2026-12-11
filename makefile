@@ -133,7 +133,63 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\app\terminal\terminal_shifts.o \
             $(LOCOBJ)\Src\app\tlv\ber_tlv_debug.o \
             $(LOCOBJ)\Src\hps\tlv\ber_tlv.o \
-            $(LOCOBJ)\Src\app\tx\transaction_record.o
+            $(LOCOBJ)\Src\app\tx\transaction_record.o \
+            $(LOCOBJ)\Src\app\app_lang.o \
+            $(LOCOBJ)\Src\app\config\terminal_purchase_mode.o \
+            $(LOCOBJ)\Src\app\customer_result.o \
+            $(LOCOBJ)\Src\app\ecd\txn_op_type.o \
+            $(LOCOBJ)\Src\app\menu_result.o \
+            $(LOCOBJ)\Src\app\page_text_list.o \
+            $(LOCOBJ)\Src\app\picc_test.o \
+            $(LOCOBJ)\Src\app\protocol\iso8583_message_traits.o \
+            $(LOCOBJ)\Src\app\protocol\tms_traits.o \
+            $(LOCOBJ)\Src\app\service_type.o \
+            $(LOCOBJ)\Src\app\simcard_operator.o \
+            $(LOCOBJ)\Src\app\text_alignment.o \
+            $(LOCOBJ)\Src\app\time_type.o \
+            $(LOCOBJ)\Src\app\topup_type.o \
+            $(LOCOBJ)\Src\app\tx\tx_op_type.o \
+            $(LOCOBJ)\Src\app\tx\tx_status.o \
+            $(LOCOBJ)\Src\app\utility_traits.o \
+            $(LOCOBJ)\Src\app\week_day.o \
+            $(LOCOBJ)\Src\hal\card\response_of_picc.o \
+            $(LOCOBJ)\Src\hal\connection_type.o \
+            $(LOCOBJ)\Src\hal\device\hal_battery_traits.o \
+            $(LOCOBJ)\Src\hal\device\hardware_specification.o \
+            $(LOCOBJ)\Src\hal\device\terminal_model.o \
+            $(LOCOBJ)\Src\hal\net_transport_proto.o \
+            $(LOCOBJ)\Src\hps\base\hps_status.o \
+            $(LOCOBJ)\Src\hps\container\map.o \
+            $(LOCOBJ)\Src\hps\encoding\hps_bcd_traits.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_field_content.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_format.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_len_type.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_length_encoding.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso8583_pad.o \
+            $(LOCOBJ)\Src\hps\iso8583\iso_mti_encoding.o \
+            $(LOCOBJ)\Src\hps\memory\hps_allocator.o \
+            $(LOCOBJ)\Src\hps\memory\hps_arena.o \
+            $(LOCOBJ)\Src\hps\memory\hps_pool.o \
+            $(LOCOBJ)\Src\hps\memory\hps_slab_pool.o \
+            $(LOCOBJ)\Src\hps\net\hps_net_frame.o \
+            $(LOCOBJ)\Src\hps\net\hps_net_media.o \
+            $(LOCOBJ)\Src\hps\net\hps_net_proto.o \
+            $(LOCOBJ)\Src\hps\net\hps_net_status.o \
+            $(LOCOBJ)\Src\hps\sync\hps_lock_mode.o \
+            $(LOCOBJ)\Src\hps\time\hps_clock_ops.o \
+            $(LOCOBJ)\Src\hps\time\hps_interval_datetime.o \
+            $(LOCOBJ)\Src\hps\time\hps_timer_state.o \
+            $(LOCOBJ)\Src\hps\time\hps_weekday.o \
+            $(LOCOBJ)\Src\hps\ui\hps_input_mode.o \
+            $(LOCOBJ)\Src\hps\ui\hps_key.o \
+            $(LOCOBJ)\Src\hps\ui\hps_menu_result.o \
+            $(LOCOBJ)\Src\hps\ui\hps_rgb_color_traits.o \
+            $(LOCOBJ)\Src\pal\direction_of_move_in_file.o \
+            $(LOCOBJ)\Src\pal\file_seek.o \
+            $(LOCOBJ)\Src\pal\font_size.o \
+            $(LOCOBJ)\Src\pal\font_target.o \
+            $(LOCOBJ)\Src\pal\print_type.o \
+            $(LOCOBJ)\Src\pal\storage_ops.o
 
 $(NAME).elf: $(OBJ) .\makefile
 	$(LINK) -o $(LOCOBJ)\$(NAME).elf $(OBJ) --start-group "C:\PaxPayPro2014\lib\libpaxarfa.a" "C:\PaxPayPro2014\lib\libssls80_Release.a" "C:\PaxPayPro2014\lib\libBarcodePrint(V03)_20160425.a"  -l$(POSLIB) -lc -lgcc --end-group
@@ -175,6 +231,8 @@ $(LOCOBJ)\directories.stamp: .\makefile
 	@if not exist "$(LOCOBJ)\Src\app\terminal" mkdir "$(LOCOBJ)\Src\app\terminal"
 	@if not exist "$(LOCOBJ)\Src\app\tlv" mkdir "$(LOCOBJ)\Src\app\tlv"
 	@if not exist "$(LOCOBJ)\Src\app\tx" mkdir "$(LOCOBJ)\Src\app\tx"
+	@if not exist "$(LOCOBJ)\Src\hal" mkdir "$(LOCOBJ)\Src\hal"
+	@if not exist "$(LOCOBJ)\Src\pal" mkdir "$(LOCOBJ)\Src\pal"
 	@type nul > "$@"
 
 $(LOCOBJ)\init.o: "$(POSLIBDIR)\init_s80.s"
@@ -379,6 +437,174 @@ $(LOCOBJ)\Src\hps\tlv\ber_tlv.o: ".\Src\hps\tlv\ber_tlv.c"
 	$(GCC_HPS) ".\Src\hps\tlv\ber_tlv.c" -o "$(LOCOBJ)\Src\hps\tlv\ber_tlv.o"
 $(LOCOBJ)\Src\app\tx\transaction_record.o: ".\Src\app\tx\transaction_record.c"
 	$(GCC_CORE) ".\Src\app\tx\transaction_record.c" -o "$(LOCOBJ)\Src\app\tx\transaction_record.o"
+
+$(LOCOBJ)\Src\app\app_lang.o: ".\Src\app\app_lang.c" ".\Inc\app\app_lang.h"
+	$(GCC) ".\Src\app\app_lang.c" -o "$(LOCOBJ)\Src\app\app_lang.o"
+
+$(LOCOBJ)\Src\app\config\terminal_purchase_mode.o: ".\Src\app\config\terminal_purchase_mode.c" ".\Inc\app\config\terminal_purchase_mode.h"
+	$(GCC) ".\Src\app\config\terminal_purchase_mode.c" -o "$(LOCOBJ)\Src\app\config\terminal_purchase_mode.o"
+
+$(LOCOBJ)\Src\app\customer_result.o: ".\Src\app\customer_result.c" ".\Inc\app\customer_result.h"
+	$(GCC) ".\Src\app\customer_result.c" -o "$(LOCOBJ)\Src\app\customer_result.o"
+
+$(LOCOBJ)\Src\app\ecd\txn_op_type.o: ".\Src\app\ecd\txn_op_type.c" ".\Inc\app\ecd\txn_op_type.h"
+	$(GCC) ".\Src\app\ecd\txn_op_type.c" -o "$(LOCOBJ)\Src\app\ecd\txn_op_type.o"
+
+$(LOCOBJ)\Src\app\menu_result.o: ".\Src\app\menu_result.c" ".\Inc\app\menu_result.h"
+	$(GCC) ".\Src\app\menu_result.c" -o "$(LOCOBJ)\Src\app\menu_result.o"
+
+$(LOCOBJ)\Src\app\page_text_list.o: ".\Src\app\page_text_list.c" ".\Inc\app\page_text_list.h"
+	$(GCC) ".\Src\app\page_text_list.c" -o "$(LOCOBJ)\Src\app\page_text_list.o"
+
+$(LOCOBJ)\Src\app\picc_test.o: ".\Src\app\picc_test.c" ".\Inc\app\picc_test.h"
+	$(GCC) ".\Src\app\picc_test.c" -o "$(LOCOBJ)\Src\app\picc_test.o"
+
+$(LOCOBJ)\Src\app\protocol\iso8583_message_traits.o: ".\Src\app\protocol\iso8583_message_traits.c" ".\Inc\app\protocol\iso8583_message.h"
+	$(GCC) ".\Src\app\protocol\iso8583_message_traits.c" -o "$(LOCOBJ)\Src\app\protocol\iso8583_message_traits.o"
+
+$(LOCOBJ)\Src\app\protocol\tms_traits.o: ".\Src\app\protocol\tms_traits.c" ".\Inc\app\protocol\tms.h"
+	$(GCC) ".\Src\app\protocol\tms_traits.c" -o "$(LOCOBJ)\Src\app\protocol\tms_traits.o"
+
+$(LOCOBJ)\Src\app\service_type.o: ".\Src\app\service_type.c" ".\Inc\app\service_type.h"
+	$(GCC) ".\Src\app\service_type.c" -o "$(LOCOBJ)\Src\app\service_type.o"
+
+$(LOCOBJ)\Src\app\simcard_operator.o: ".\Src\app\simcard_operator.c" ".\Inc\app\simcard_operator.h"
+	$(GCC) ".\Src\app\simcard_operator.c" -o "$(LOCOBJ)\Src\app\simcard_operator.o"
+
+$(LOCOBJ)\Src\app\text_alignment.o: ".\Src\app\text_alignment.c" ".\Inc\app\text_alignment.h"
+	$(GCC) ".\Src\app\text_alignment.c" -o "$(LOCOBJ)\Src\app\text_alignment.o"
+
+$(LOCOBJ)\Src\app\time_type.o: ".\Src\app\time_type.c" ".\Inc\app\time_type.h"
+	$(GCC) ".\Src\app\time_type.c" -o "$(LOCOBJ)\Src\app\time_type.o"
+
+$(LOCOBJ)\Src\app\topup_type.o: ".\Src\app\topup_type.c" ".\Inc\app\topup_type.h"
+	$(GCC) ".\Src\app\topup_type.c" -o "$(LOCOBJ)\Src\app\topup_type.o"
+
+$(LOCOBJ)\Src\app\tx\tx_op_type.o: ".\Src\app\tx\tx_op_type.c" ".\Inc\app\tx\tx_op_type.h"
+	$(GCC) ".\Src\app\tx\tx_op_type.c" -o "$(LOCOBJ)\Src\app\tx\tx_op_type.o"
+
+$(LOCOBJ)\Src\app\tx\tx_status.o: ".\Src\app\tx\tx_status.c" ".\Inc\app\tx\tx_status.h"
+	$(GCC) ".\Src\app\tx\tx_status.c" -o "$(LOCOBJ)\Src\app\tx\tx_status.o"
+
+$(LOCOBJ)\Src\app\utility_traits.o: ".\Src\app\utility_traits.c" ".\Inc\app\utility.h"
+	$(GCC) ".\Src\app\utility_traits.c" -o "$(LOCOBJ)\Src\app\utility_traits.o"
+
+$(LOCOBJ)\Src\app\week_day.o: ".\Src\app\week_day.c" ".\Inc\app\week_day.h"
+	$(GCC) ".\Src\app\week_day.c" -o "$(LOCOBJ)\Src\app\week_day.o"
+
+$(LOCOBJ)\Src\hal\card\response_of_picc.o: ".\Src\hal\card\response_of_picc.c" ".\Inc\hal\card\response_of_picc.h"
+	$(GCC) ".\Src\hal\card\response_of_picc.c" -o "$(LOCOBJ)\Src\hal\card\response_of_picc.o"
+
+$(LOCOBJ)\Src\hal\connection_type.o: ".\Src\hal\connection_type.c" ".\Inc\hal\connection_type.h"
+	$(GCC) ".\Src\hal\connection_type.c" -o "$(LOCOBJ)\Src\hal\connection_type.o"
+
+$(LOCOBJ)\Src\hal\device\hal_battery_traits.o: ".\Src\hal\device\hal_battery_traits.c" ".\Inc\hal\device\hal_battery.h"
+	$(GCC) ".\Src\hal\device\hal_battery_traits.c" -o "$(LOCOBJ)\Src\hal\device\hal_battery_traits.o"
+
+$(LOCOBJ)\Src\hal\device\hardware_specification.o: ".\Src\hal\device\hardware_specification.c" ".\Inc\hal\device\hardware_specification.h"
+	$(GCC) ".\Src\hal\device\hardware_specification.c" -o "$(LOCOBJ)\Src\hal\device\hardware_specification.o"
+
+$(LOCOBJ)\Src\hal\device\terminal_model.o: ".\Src\hal\device\terminal_model.c" ".\Inc\hal\device\terminal_model.h"
+	$(GCC) ".\Src\hal\device\terminal_model.c" -o "$(LOCOBJ)\Src\hal\device\terminal_model.o"
+
+$(LOCOBJ)\Src\hal\net_transport_proto.o: ".\Src\hal\net_transport_proto.c" ".\Inc\hal\net_transport_proto.h"
+	$(GCC) ".\Src\hal\net_transport_proto.c" -o "$(LOCOBJ)\Src\hal\net_transport_proto.o"
+
+$(LOCOBJ)\Src\hps\base\hps_status.o: ".\Src\hps\base\hps_status.c" ".\Inc\hps\base\hps_status.h"
+	$(GCC_HPS) ".\Src\hps\base\hps_status.c" -o "$(LOCOBJ)\Src\hps\base\hps_status.o"
+
+$(LOCOBJ)\Src\hps\container\map.o: ".\Src\hps\container\map.c" ".\Inc\hps\container\map.h"
+	$(GCC_HPS) ".\Src\hps\container\map.c" -o "$(LOCOBJ)\Src\hps\container\map.o"
+
+$(LOCOBJ)\Src\hps\encoding\hps_bcd_traits.o: ".\Src\hps\encoding\hps_bcd_traits.c" ".\Inc\hps\encoding\hps_bcd.h"
+	$(GCC_HPS) ".\Src\hps\encoding\hps_bcd_traits.c" -o "$(LOCOBJ)\Src\hps\encoding\hps_bcd_traits.o"
+
+$(LOCOBJ)\Src\hps\iso8583\iso8583_field_content.o: ".\Src\hps\iso8583\iso8583_field_content.c" ".\Inc\hps\iso8583\iso8583_field_content.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_field_content.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_field_content.o"
+
+$(LOCOBJ)\Src\hps\iso8583\iso8583_format.o: ".\Src\hps\iso8583\iso8583_format.c" ".\Inc\hps\iso8583\iso8583_format.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_format.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_format.o"
+
+$(LOCOBJ)\Src\hps\iso8583\iso8583_len_type.o: ".\Src\hps\iso8583\iso8583_len_type.c" ".\Inc\hps\iso8583\iso8583_len_type.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_len_type.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_len_type.o"
+
+$(LOCOBJ)\Src\hps\iso8583\iso8583_length_encoding.o: ".\Src\hps\iso8583\iso8583_length_encoding.c" ".\Inc\hps\iso8583\iso8583_length_encoding.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_length_encoding.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_length_encoding.o"
+
+$(LOCOBJ)\Src\hps\iso8583\iso8583_pad.o: ".\Src\hps\iso8583\iso8583_pad.c" ".\Inc\hps\iso8583\iso8583_pad.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_pad.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_pad.o"
+
+$(LOCOBJ)\Src\hps\iso8583\iso_mti_encoding.o: ".\Src\hps\iso8583\iso_mti_encoding.c" ".\Inc\hps\iso8583\iso_mti_encoding.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso_mti_encoding.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso_mti_encoding.o"
+
+$(LOCOBJ)\Src\hps\memory\hps_allocator.o: ".\Src\hps\memory\hps_allocator.c" ".\Inc\hps\memory\hps_allocator.h"
+	$(GCC_HPS) ".\Src\hps\memory\hps_allocator.c" -o "$(LOCOBJ)\Src\hps\memory\hps_allocator.o"
+
+$(LOCOBJ)\Src\hps\memory\hps_arena.o: ".\Src\hps\memory\hps_arena.c" ".\Inc\hps\memory\hps_arena.h"
+	$(GCC_HPS) ".\Src\hps\memory\hps_arena.c" -o "$(LOCOBJ)\Src\hps\memory\hps_arena.o"
+
+$(LOCOBJ)\Src\hps\memory\hps_pool.o: ".\Src\hps\memory\hps_pool.c" ".\Inc\hps\memory\hps_pool.h"
+	$(GCC_HPS) ".\Src\hps\memory\hps_pool.c" -o "$(LOCOBJ)\Src\hps\memory\hps_pool.o"
+
+$(LOCOBJ)\Src\hps\memory\hps_slab_pool.o: ".\Src\hps\memory\hps_slab_pool.c" ".\Inc\hps\memory\hps_slab_pool.h"
+	$(GCC_HPS) ".\Src\hps\memory\hps_slab_pool.c" -o "$(LOCOBJ)\Src\hps\memory\hps_slab_pool.o"
+
+$(LOCOBJ)\Src\hps\net\hps_net_frame.o: ".\Src\hps\net\hps_net_frame.c" ".\Inc\hps\net\hps_net_frame.h"
+	$(GCC_HPS) ".\Src\hps\net\hps_net_frame.c" -o "$(LOCOBJ)\Src\hps\net\hps_net_frame.o"
+
+$(LOCOBJ)\Src\hps\net\hps_net_media.o: ".\Src\hps\net\hps_net_media.c" ".\Inc\hps\net\hps_net_media.h"
+	$(GCC_HPS) ".\Src\hps\net\hps_net_media.c" -o "$(LOCOBJ)\Src\hps\net\hps_net_media.o"
+
+$(LOCOBJ)\Src\hps\net\hps_net_proto.o: ".\Src\hps\net\hps_net_proto.c" ".\Inc\hps\net\hps_net_proto.h"
+	$(GCC_HPS) ".\Src\hps\net\hps_net_proto.c" -o "$(LOCOBJ)\Src\hps\net\hps_net_proto.o"
+
+$(LOCOBJ)\Src\hps\net\hps_net_status.o: ".\Src\hps\net\hps_net_status.c" ".\Inc\hps\net\hps_net_status.h"
+	$(GCC_HPS) ".\Src\hps\net\hps_net_status.c" -o "$(LOCOBJ)\Src\hps\net\hps_net_status.o"
+
+$(LOCOBJ)\Src\hps\sync\hps_lock_mode.o: ".\Src\hps\sync\hps_lock_mode.c" ".\Inc\hps\sync\hps_lock_mode.h"
+	$(GCC_HPS) ".\Src\hps\sync\hps_lock_mode.c" -o "$(LOCOBJ)\Src\hps\sync\hps_lock_mode.o"
+
+$(LOCOBJ)\Src\hps\time\hps_clock_ops.o: ".\Src\hps\time\hps_clock_ops.c" ".\Inc\hps\time\hps_clock_ops.h"
+	$(GCC_HPS) ".\Src\hps\time\hps_clock_ops.c" -o "$(LOCOBJ)\Src\hps\time\hps_clock_ops.o"
+
+$(LOCOBJ)\Src\hps\time\hps_interval_datetime.o: ".\Src\hps\time\hps_interval_datetime.c" ".\Inc\hps\time\hps_interval_datetime.h"
+	$(GCC_HPS) ".\Src\hps\time\hps_interval_datetime.c" -o "$(LOCOBJ)\Src\hps\time\hps_interval_datetime.o"
+
+$(LOCOBJ)\Src\hps\time\hps_timer_state.o: ".\Src\hps\time\hps_timer_state.c" ".\Inc\hps\time\hps_timer_state.h"
+	$(GCC_HPS) ".\Src\hps\time\hps_timer_state.c" -o "$(LOCOBJ)\Src\hps\time\hps_timer_state.o"
+
+$(LOCOBJ)\Src\hps\time\hps_weekday.o: ".\Src\hps\time\hps_weekday.c" ".\Inc\hps\time\hps_weekday.h"
+	$(GCC_HPS) ".\Src\hps\time\hps_weekday.c" -o "$(LOCOBJ)\Src\hps\time\hps_weekday.o"
+
+$(LOCOBJ)\Src\hps\ui\hps_input_mode.o: ".\Src\hps\ui\hps_input_mode.c" ".\Inc\hps\ui\hps_input_mode.h"
+	$(GCC_HPS) ".\Src\hps\ui\hps_input_mode.c" -o "$(LOCOBJ)\Src\hps\ui\hps_input_mode.o"
+
+$(LOCOBJ)\Src\hps\ui\hps_key.o: ".\Src\hps\ui\hps_key.c" ".\Inc\hps\ui\hps_key.h"
+	$(GCC_HPS) ".\Src\hps\ui\hps_key.c" -o "$(LOCOBJ)\Src\hps\ui\hps_key.o"
+
+$(LOCOBJ)\Src\hps\ui\hps_menu_result.o: ".\Src\hps\ui\hps_menu_result.c" ".\Inc\hps\ui\hps_menu_result.h"
+	$(GCC_HPS) ".\Src\hps\ui\hps_menu_result.c" -o "$(LOCOBJ)\Src\hps\ui\hps_menu_result.o"
+
+$(LOCOBJ)\Src\hps\ui\hps_rgb_color_traits.o: ".\Src\hps\ui\hps_rgb_color_traits.c" ".\Inc\hps\ui\hps_rgb_color.h"
+	$(GCC_HPS) ".\Src\hps\ui\hps_rgb_color_traits.c" -o "$(LOCOBJ)\Src\hps\ui\hps_rgb_color_traits.o"
+
+$(LOCOBJ)\Src\pal\direction_of_move_in_file.o: ".\Src\pal\direction_of_move_in_file.c" ".\Inc\pal\direction_of_move_in_file.h"
+	$(GCC) ".\Src\pal\direction_of_move_in_file.c" -o "$(LOCOBJ)\Src\pal\direction_of_move_in_file.o"
+
+$(LOCOBJ)\Src\pal\file_seek.o: ".\Src\pal\file_seek.c" ".\Inc\pal\file_seek.h"
+	$(GCC) ".\Src\pal\file_seek.c" -o "$(LOCOBJ)\Src\pal\file_seek.o"
+
+$(LOCOBJ)\Src\pal\font_size.o: ".\Src\pal\font_size.c" ".\Inc\pal\font_size.h"
+	$(GCC) ".\Src\pal\font_size.c" -o "$(LOCOBJ)\Src\pal\font_size.o"
+
+$(LOCOBJ)\Src\pal\font_target.o: ".\Src\pal\font_target.c" ".\Inc\pal\font_target.h"
+	$(GCC) ".\Src\pal\font_target.c" -o "$(LOCOBJ)\Src\pal\font_target.o"
+
+$(LOCOBJ)\Src\pal\print_type.o: ".\Src\pal\print_type.c" ".\Inc\pal\print_type.h"
+	$(GCC) ".\Src\pal\print_type.c" -o "$(LOCOBJ)\Src\pal\print_type.o"
+
+$(LOCOBJ)\Src\pal\storage_ops.o: ".\Src\pal\storage_ops.c" ".\Inc\pal\storage_ops.h"
+	$(GCC) ".\Src\pal\storage_ops.c" -o "$(LOCOBJ)\Src\pal\storage_ops.o"
 
 clean:
 	@if exist "$(LOCOBJ)" del /s /q "$(LOCOBJ)\*.o"

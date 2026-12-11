@@ -9,21 +9,17 @@
 extern "C" {
 #endif
 
-#define MERCHANT_MAXIMUM_MERCHANT_ID_LENGTH            15
-#define MERCHANT_MAXIMUM_MERCHANT_NAME_LENGTH          32
-#define MERCHANT_MAXIMUM_MERCHANT_ADDRESS_LENGTH       32
-#define MERCHANT_MAXIMUM_MERCHANT_PHONE_NUMBER_LENGTH  18
-#define MERCHANT_MAXIMUM_MERCHANT_POSTAL_CODE_LENGTH   10
+#include "app/merchant/merchant_limits.h"
 
-typedef struct merchant_s {
-    hps_cstr_field(id, MERCHANT_MAXIMUM_MERCHANT_ID_LENGTH);
-    hps_cstr_field(name, MERCHANT_MAXIMUM_MERCHANT_NAME_LENGTH);
-    hps_cstr_field(address, MERCHANT_MAXIMUM_MERCHANT_ADDRESS_LENGTH);
-    hps_cstr_field(phoneNumber, MERCHANT_MAXIMUM_MERCHANT_PHONE_NUMBER_LENGTH);
-    hps_cstr_field(postalCode, MERCHANT_MAXIMUM_MERCHANT_POSTAL_CODE_LENGTH);
-} merchant_t;
 
-typedef merchant_t Merchant;
+#include "app/merchant/merchant_id_text.h"
+#include "app/merchant/merchant_name_text.h"
+#include "app/merchant/merchant_address_text.h"
+#include "app/merchant/merchant_phone_number_text.h"
+#include "app/merchant/merchant_postal_code_text.h"
+
+#include "app/merchant/merchant_type.h"
+
 
 static inline void  merchant_model_reset_id(Merchant *m)          { if (m) hps_memset(m->id, 0, sizeof(m->id)); }
 static inline void  merchant_model_reset_name(Merchant *m)        { if (m) hps_memset(m->name, 0, sizeof(m->name)); }

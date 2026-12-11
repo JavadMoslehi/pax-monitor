@@ -12,18 +12,11 @@
 extern "C" {
 #endif
 
-typedef enum {
-    LAN,
-    PPP,
-    GPRS
-} ConnectionType;
+#include "hal/connection_type.h"
 
-typedef enum {
-    NET_PROTO_TCP = HPS_NET_PROTO_TCP,
-    NET_PROTO_SSL = HPS_NET_PROTO_TLS
-} net_transport_proto;
+#include "hal/net_transport_proto.h"
 
-typedef hps_net_handle_t net_socket_t;
+#include "hal/net_socket.h"
 
 /* ==========================================================================
  * Thread-Safe HPS Network Ops Adapter (brand-agnostic, usable across POS/Linux)
@@ -31,33 +24,11 @@ typedef hps_net_handle_t net_socket_t;
 const hps_net_ops_t *pal_net_ops_get(void);
 
 /* Backward-compatible vtable typedef */
-typedef struct network_ops_s {
-    int32_t (*init)(void);
-    int32_t (*preconnect)(bool allow_fallback);
-    int32_t (*connect)(void);
-    void    (*disconnect)(void);
-    void    (*cleanup)(void);
-
-    int32_t (*connect_tcp)(const char *ip, uint16_t port, bool bind_lan);
-    int32_t (*connect_ssl)(const char *ip, uint16_t port, bool init_ssl);
-    int32_t (*connect_endpoint)(const char *ip, uint16_t port, net_transport_proto proto,
-                                bool bind_lan, bool init_ssl);
-
-    int32_t (*send_raw)(net_socket_t sock, net_transport_proto proto, const uint8_t *data, int32_t len);
-    int32_t (*recv_raw)(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf);
-    int32_t (*send_framed)(net_socket_t sock, net_transport_proto proto, const uint8_t *payload, int32_t len);
-    int32_t (*recv_framed)(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf);
-} network_ops_t;
+#include "hal/network_ops.h"
 
 const network_ops_t *network_ops_get(void);
 
-typedef struct net_endpoint_s {
-    const char       *ip;
-    uint16_t          port;
-    net_transport_proto proto;
-    bool              bind_lan_if;
-    bool              init_ssl;
-} net_endpoint_t;
+#include "hal/net_endpoint.h"
 
 #define NET_ENDPOINT_INIT(ipcstr_, portval_, proto_, bind_lan_if_, init_ssl_) \
     { (ipcstr_), (portval_), (proto_), (bind_lan_if_), (init_ssl_) }

@@ -17,19 +17,9 @@
 extern "C" {
 #endif
 
-    typedef enum app_Lang_e {
-        LANG_FA = 0,   /* فارسی (RTL) */
-        LANG_EN = 1,   /* English (LTR) */
-        /* Future languages can be appended right here:
-         * LANG_AR = 2,
-         * LANG_TR = 3,
-         */
-        LANG_COUNT
-    } app_lang_t;
+#include "app/app_lang.h"
 
-typedef struct i18n_text_s {
-    const char *text[LANG_COUNT]; /* UTF-8 string per language */
-} i18n_text_t;
+#include "app/i18n_text.h"
 
 #if !defined(__cplusplus) && defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
 #  define I18N_FA_EN(fa_str_, en_str_)  ((i18n_text_t){ .text = { [LANG_FA] = (fa_str_),    [LANG_EN] = (en_str_) } })
@@ -55,11 +45,7 @@ const char *lang_pick(const char *fa_utf8, const char *en_utf8);
 #endif
 
 
-typedef struct i18n_s {
-    i18n_text_t text;
-    bool has_text;
-    
-} i18n_t;
+#include "app/i18n.h"
 
 #ifdef __cplusplus
 }

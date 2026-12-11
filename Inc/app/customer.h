@@ -5,27 +5,10 @@
 #include "app/config/terminal_config.h"
 
 
+#include "app/picc_test.h"
 
 
-
-
-
-
-
-typedef enum {
-	PICC_NOT_OK,
-	PICC_OK,
-	PICC_NOT_EXIST,
-	PICC_CANCELED,
-}picc_test;
-
-
-
-typedef enum {
-	CUSTOMER_OK,
-	CUSTOMER_NOK,
-	CUSTOMER_FAIL
-} CustomerResult;
+#include "app/customer_result.h"
 
 
 ////-------------------------------------------------------------------------------------------------------------
@@ -49,7 +32,6 @@ void cust_customer_reset(void);
 bool cust_check_printer_paper(void);
 void customer_initialize_transaction(Transaction* transaction, char iso_message_type);
 bool customer_check_transaction_result(Transaction* transaction);
-
 
 
 int customer_tap_kahroba_or_swipe_magnetic_card(Transaction* outputTransaction, char* outputTrack2);
@@ -78,21 +60,16 @@ int _get_prior_position(int _cur_position, char _trans_kind);
 void _print_rep_scroll_trans_details( Transaction *tran_info);
 
 
-
 CustomerResult customer_bakery_print_current_turn_for_customer();
 CustomerResult customer_turning_print_current_turn_for_customer();
 bool cust_is_this_card_track2_for_noor_institute(char* inputTrack2);
 bool cust_check_shift_limit(const char* sz_terminal_id);
 
 
-
-
 CustomerResult customer_terme_card_get_balance(void);
 CustomerResult customer_contact_less_transaction();
 
 //----------------------------------------------------------------------------------------------
-
-
 
 
 void set_sale_and_balance_tpdu(char* tpdu);

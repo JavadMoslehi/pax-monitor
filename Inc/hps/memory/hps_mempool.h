@@ -21,105 +21,28 @@ extern "C" {
 #  define HPS_POOL_MAX_CAP  4096u
 #endif
 
-#ifndef HPS_SLAB_MAX_CLASSES
-#  define HPS_SLAB_MAX_CLASSES  8u
-#endif
+#include "hps/memory/hps_mempool_limits.h"
 
 /* ==========================================================================
  * 1. Standard Allocator Interface (malloc / calloc / realloc / free)
  * ========================================================================== */
-typedef struct hps_allocator_ops_s {
-    void *(*malloc)(void *ctx, size_t size);
-    void *(*calloc)(void *ctx, size_t count, size_t elem_size);
-    void *(*realloc)(void *ctx, void *ptr, size_t new_size);
-    void  (*free)(void *ctx, void *ptr);
-} hps_allocator_ops_t;
+#include "hps/memory/hps_allocator_ops.h"
 
-typedef struct hps_allocator_s {
-    const hps_allocator_ops_t *ops;
-    void                      *ctx;
-} hps_allocator_t;
-
-hps_status hps_allocator_init(hps_allocator_t *out, const hps_allocator_ops_t *ops, void *ctx);
-hps_status hps_allocator_validate(const hps_allocator_t *alloc);
-void      *hps_allocator_malloc(const hps_allocator_t *alloc, size_t size);
-void      *hps_allocator_calloc(const hps_allocator_t *alloc, size_t count, size_t elem_size);
-void      *hps_allocator_realloc(const hps_allocator_t *alloc, void *ptr, size_t new_size);
-void       hps_allocator_free(const hps_allocator_t *alloc, void *ptr);
+#include "hps/memory/hps_allocator.h"
 
 /* ==========================================================================
  * 2. Fixed-Block Static Memory Pool (`hps_mempool_t` / `hps_mempool`)
  * ========================================================================== */
-typedef struct hps_mempool_stats_s {
-    size_t capacity;
-    size_t used;
-    size_t peak_used;
-    size_t free_count;
-} hps_mempool_stats;
+#include "hps/memory/hps_mempool_stats.h"
 
-typedef hps_mempool_stats hps_mempool_stats_t;
 
-typedef struct hps_mempool_s {
-    unsigned char  *storage;     /* contiguous array of `capacity` blocks */
-    unsigned short *free_stack;  /* O(1) LIFO stack of free block indices */
-    unsigned char  *in_use;      /* 1 = allocated, 0 = released (double-free guard) */
-    size_t          block_size;
-    size_t          capacity;
-    size_t          free_top;
-    size_t          used;
-    size_t          peak_used;
-    hps_lock_t      lock;
-    bool            initialized;
-    bool            faulted;
-} hps_mempool;
+#include "hps/memory/hps_mempool_type.h"
 
-typedef hps_mempool hps_mempool_t;
-
-hps_status        hps_mempool_init_with_lock(hps_mempool *pool,
-                                             void *storage,
-                                             unsigned short *free_stack,
-                                             unsigned char *in_use,
-                                             size_t block_size,
-                                             size_t capacity,
-                                             hps_lock_t lock);
-
-void              hps_mempool_init(hps_mempool *pool,
-                                   void *storage,
-                                   unsigned short *free_stack,
-                                   unsigned char *in_use,
-                                   size_t block_size,
-                                   size_t capacity);
-
-void              hps_mempool_reset(hps_mempool *pool);
-void             *hps_mempool_alloc(hps_mempool *pool);
-
-/* Standard C allocator-style API on fixed-block mempool */
-void             *hps_mempool_malloc(hps_mempool *pool, size_t size);
-void             *hps_mempool_calloc(hps_mempool *pool, size_t count, size_t elem_size);
-void             *hps_mempool_realloc(hps_mempool *pool, void *ptr, size_t new_size);
-hps_status        hps_mempool_free(hps_mempool *pool, void *ptr);
-
-bool              hps_mempool_owns(const hps_mempool *pool, const void *ptr);
-hps_mempool_stats hps_mempool_get_stats(const hps_mempool *pool);
-hps_allocator_t   hps_mempool_allocator_view(hps_mempool *pool);
 
 /* ==========================================================================
  * 3. Multi-Size Static Slab Pool (`hps_slab_pool_t`)
  * ========================================================================== */
-typedef struct hps_slab_pool_s {
-    hps_mempool *classes[HPS_SLAB_MAX_CLASSES];
-    size_t       class_count;
-} hps_slab_pool_t;
-
-hps_status      hps_slab_pool_init(hps_slab_pool_t *slab,
-                                   hps_mempool *const *classes,
-                                   size_t class_count);
-void           *hps_slab_pool_malloc(hps_slab_pool_t *slab, size_t size);
-void           *hps_slab_pool_calloc(hps_slab_pool_t *slab, size_t count, size_t elem_size);
-void           *hps_slab_pool_realloc(hps_slab_pool_t *slab, void *ptr, size_t new_size);
-hps_status      hps_slab_pool_free(hps_slab_pool_t *slab, void *ptr);
-bool            hps_slab_pool_owns(const hps_slab_pool_t *slab, const void *ptr);
-hps_allocator_t hps_slab_pool_allocator_view(hps_slab_pool_t *slab);
+#include "hps/memory/hps_slab_pool.h"
 
 /* ==========================================================================
  * 4. Typed Static Memory Pool Generator (zero heap, per-module ownership)

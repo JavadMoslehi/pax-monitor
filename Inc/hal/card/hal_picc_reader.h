@@ -6,28 +6,10 @@ extern unsigned char hasDevicePiccReader;
 #include "hal/card/hal_command_apdu.h"
 #include "hal/card/hal_response_apdu.h"
 //==================================================================================================
-typedef PICC_PARA picc_reader_parameters;
+#include "hal/card/picc_reader_parameters.h"
 picc_reader_parameters* piccReaderParameters;
 //==================================================================================================
-typedef enum {
-	PICC_RESPONSE_SUCCESSFULLY_DETECTED = 0x00,
-	PICC_RESPONSE_PARAMETER_ERROR = 0x01,
-	PICC_RESPONSE_CLOSE_MODULE = 0x02,
-	PICC_RESPONSE_THERE_IS_NO_CARD = 0x03,
-	PICC_RESPONSE_THERE_IS_TOO_MUCH_CARD = 0x04,
-	PICC_RESPONSE_PROTOCOL_ERROR = 0x06,
-	PICC_RESPONSE_CARD_IS_NOT_ACTIVE = 0x13,
-	PICC_RESPONSE_THERE_IS_MULTI_CARD_CONFLICT = 0x14,
-	PICC_RESPONSE_NO_RESPONSE_TIMEOUT = 0x15,
-	PICC_RESPONSE_PROTOCOL_ERROR_0x16 = 0x16,
-	PICC_RESPONSE_COMMUNICATION_TRANSMITION_ERROR = 0x17,
-	PICC_RESPONSE_M1_CARD_AUTHENTICATION_FAILURE = 0x18,
-	PICC_RESPONSE_SECTOR_IS_NOT_CERTIFIED = 0x19,
-	PICC_RESPONSE_THE_DATA_FORMAT_OF_VALUE_BLOCK_IS_INCORRECT = 0x1A,
-	PICC_RESPONSE_CARD_STILL_IN_SENSING_AREA = 0x1B,
-	PICC_RESPONSE_CARD_STATUS_ERROR = 0x1C,
-	PICC_RESPONSE_INTERFACE_CHIP_DOES_NOT_EXIST_OR_ANORMAL = 0xff,
-} response_of_picc;
+#include "hal/card/response_of_picc.h"
 #define PICC_READER_RETURN_SUCCESS										0x00
 #define PICC_READER_RETURN_PARAMETER_ERROR								0x01
 #define PICC_READER_RETURN_MODULE_CLOSE									0x02
@@ -89,8 +71,6 @@ unsigned char picc_reader_transmit(command_apdu* commandApdu, response_apdu *res
 unsigned char picc_reader_send_stop_command_to_picc(unsigned char stop_mode, unsigned char card_logical_channel);
 void picc_reader_close_picc_reader();
 //==================================================================================================
-
-
 
 
 #endif // _PICCREADER_H

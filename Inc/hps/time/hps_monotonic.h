@@ -13,14 +13,9 @@
 extern "C" {
 #endif
 
-typedef struct hps_monotonic_ops_s {
-    hps_status (*now_ms)(void *ctx, uint64_t *out_ms);
-} hps_monotonic_ops_t;
+#include "hps/time/hps_monotonic_ops.h"
 
-typedef struct hps_monotonic_s {
-    const hps_monotonic_ops_t *ops;
-    void                      *ctx;
-} hps_monotonic_t;
+#include "hps/time/hps_monotonic_type.h"
 
 hps_status hps_monotonic_init(hps_monotonic_t *out, const hps_monotonic_ops_t *ops, void *ctx);
 hps_status hps_monotonic_validate(const hps_monotonic_t *clock);

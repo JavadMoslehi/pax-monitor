@@ -2,19 +2,13 @@
 #define __UI_H__
 
 #include "app/menu_types.h"
+#include "hps/container/hps_fixed_vec.h"
 #include "app/transaction_types.h"
 
 
-enum TEXT_ALIGNMENT {
-    ALIGN_LEFT,
-    ALIGN_CENTER,
-    ALIGN_RIGHT
-};
+#include "app/text_alignment.h"
 
-struct UI_PAGE {
-    char sz_line[3][96];
-    enum TEXT_ALIGNMENT m_LineAlignment[3];
-};
+#include "app/ui_page.h"
 
 #include "pal/sdk/arabic_farsi_api.h"
 #include "app/primitive_types.h"
@@ -221,7 +215,10 @@ void ui_show_no_sim_card();
 #define DIALOG_CANCEL_OK		4
 #define DIALOG_PLS_WAIT		    5
 
-bool ui_show_dialog_internal(int n_dlg_type, const char* szLine0, const char* szLine1, const char* szLine2, const char* szLine3, const char* szLine4);
+#include "app/page_text_capacity.h"
+#include "app/page_text_list.h"
+
+#include "app/ui_dialog_internal.h"
 bool ui_show_dialog(int n_dlg_type, int n_args, ...);
 bool ui_net_setting_hdlc_change_tel_number(int index);
 bool ui_net_setting_hdlc_change_nii();
@@ -249,8 +246,6 @@ int ui_get_numberof_shift(char *);
 bool ui_get_merchant_id_and_terminal_id_from_user(char* sz_terminal_id, char* sz_merchant_id, char b_pass);
 
 
-
-
 bool ui_kish_lover_second_market_do_you_want_to_use_from_your_credit(const char* amt);
 
 bool ui_get_amount_editable(char* pAmount, bool is_market);
@@ -261,9 +256,6 @@ bool ui_show_battery_percentage();
 bool ui_set_system_date_time();
 bool ui_show_developer_version();
 bool ui_show_default_date_time(char* dateTime, DateTime* dt);
-
-
-
 
 
 #endif
