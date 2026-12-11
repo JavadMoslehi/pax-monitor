@@ -5,29 +5,29 @@
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -40,8 +40,6 @@
 #include "app/menu.h"
 #include "hal/device/hal_lcd.h"
 #include "pal/pal_bitmap.h"
-#include <stdio.h>
-#include <string.h>
 
 static void display_copy_bounded(char *dst, size_t dst_cap, const char *src) {
     if (!dst || dst_cap == 0u) return;
@@ -49,7 +47,7 @@ static void display_copy_bounded(char *dst, size_t dst_cap, const char *src) {
         dst[0] = '\0';
         return;
     }
-    strncpy(dst, src, dst_cap - 1u);
+    hps_cstr_copy_padded(dst, src, dst_cap - 1u);
     dst[dst_cap - 1u] = '\0';
 }
 
@@ -96,7 +94,7 @@ void display_convert_number_to_persian(char *sz_text) {
     size_t i;
     size_t len;
     if (!sz_text) return;
-    len = strlen(sz_text);
+    len = hps_cstr_length(sz_text);
     for (i = 0u; i < len; ++i) {
         if ('0' <= sz_text[i] && sz_text[i] <= '9') {
             sz_text[i] = (char)(sz_text[i] + 80);
@@ -219,9 +217,9 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
         hps_cstr_define(menu_title, 2 * MENU_TITLE_LENGTH + 1);
         display_copy_bounded(menu_title, sizeof(menu_title), sz_menu_title);
         if (lang_is_rtl(lang_get())) {
-            snprintf(temp, sizeof(temp), " %d-%s", menu_number, menu_title);
+            hps_cstr_format(temp, sizeof(temp), " %d-%s", menu_number, menu_title);
         } else {
-            snprintf(temp, sizeof(temp), " %d. %s", menu_number, menu_title);
+            hps_cstr_format(temp, sizeof(temp), " %d. %s", menu_number, menu_title);
         }
 
         if (b_last_item || b_first_item) {
@@ -235,8 +233,8 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
             {
                 int n_str_width = screen_arabic_font_get_string_width((unsigned char *)temp);
                 int n_space_width = screen_arabic_font_get_string_width((unsigned char *)" ");
-                while (n_space_width > 0 && (n_str_width + n_space_width < n_width) && (strlen(temp) + 2u < sizeof(temp))) {
-                    strcat(temp, " ");
+                while (n_space_width > 0 && (n_str_width + n_space_width < n_width) && (hps_cstr_length(temp) + 2u < sizeof(temp))) {
+                    hps_cstr_append_unbounded(temp, " ");
                     n_str_width += n_space_width;
                 }
             }
@@ -247,7 +245,7 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
 
 void display_show_menu_title(const char *sz_menu_title) {
     char sz_temp[2 * MENU_TITLE_LENGTH + 2];
-    snprintf(sz_temp, sizeof(sz_temp), " %s", sz_menu_title ? sz_menu_title : "");
+    hps_cstr_format(sz_temp, sizeof(sz_temp), " %s", sz_menu_title ? sz_menu_title : "");
     screen_show_string_on_center(0, sz_temp);
 }
 

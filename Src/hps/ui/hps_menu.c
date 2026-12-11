@@ -538,8 +538,8 @@ hps_status hps_ui_read_number_range(const hps_ui_ops_t* ops,
     char* buf,
     size_t buf_cap) {
     hps_input_spec_t spec;
-    hps_memset(&spec, 0, sizeof(spec));
-    hps_memset(&spec, 0, sizeof(spec));
+    hps_zero_obj(spec);
+    hps_zero_obj(spec);
     spec.mode = group_thousands ? HPS_INPUT_AMOUNT : HPS_INPUT_DIGITS;
     spec.min_len = min_len;
     spec.max_len = max_len;
@@ -561,7 +561,7 @@ hps_status hps_ui_read_alpha_range(const hps_ui_ops_t* ops,
     char* buf,
     size_t buf_cap) {
     hps_input_spec_t spec;
-    hps_memset(&spec, 0, sizeof(spec));
+    hps_zero_obj(spec);
     spec.mode = alnum ? HPS_INPUT_ALNUM : HPS_INPUT_ALPHA;
     spec.min_len = min_len;
     spec.max_len = max_len;

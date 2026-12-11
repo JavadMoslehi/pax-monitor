@@ -1,17 +1,18 @@
 #include "hal/device/hal_battery.h"
+#include "hps/string/cstr.h"
 #include "pal/pal_system.h"
 
 int power_management_set_sleep_mode(const char*const input_string) {
 	if (!input_string) {
 		return pal_system_sleep((unsigned char*)input_string);
 	}
-	if ((strcmp(input_string, "00") == 0)
+	if ((hps_cstr_compare(input_string, "00") == 0)
 		||
-		(strcmp(input_string, "01") == 0)
+		(hps_cstr_compare(input_string, "01") == 0)
 		||
-		(strcmp(input_string, "10") == 0)
+		(hps_cstr_compare(input_string, "10") == 0)
 		||
-		(strcmp(input_string, "11") == 0)) {
+		(hps_cstr_compare(input_string, "11") == 0)) {
 		return pal_system_sleep((unsigned char*)input_string);
 	}
 	return -5;

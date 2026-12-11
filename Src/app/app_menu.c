@@ -1,5 +1,7 @@
 
 #include "app/menu.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "pal/pal_system.h"
 #include "hps/container/hps_containers.h"
 
@@ -58,7 +60,7 @@ const char* menu_get_rendered_title(const Menu* menu, char* outBuf, unsigned int
 	if (!menu || !outBuf || outCap == 0u) {
 		return "";
 	}
-	strncpy(outBuf, menu->i18n.has_text ? lang_resolve(&menu->i18n.text) : menu->title,
+	hps_cstr_copy_padded(outBuf, menu->i18n.has_text ? lang_resolve(&menu->i18n.text) : menu->title,
 	        outCap - 1u);
 	outBuf[outCap - 1u] = '\0';
 	return outBuf;
@@ -140,8 +142,8 @@ bool ui_change_minimum_amount_for_print(void) {
 	while (true) {
 
 		terminal_config_get_minimum_amount_for_print(pAmount);
-		if (atoi(pAmount) != 0) {
-			sprintf(input, "%d", atoi(pAmount));
+		if (hps_cstr_to_int(pAmount) != 0) {
+			hps_cstr_format_unbounded(input, "%d", hps_cstr_to_int(pAmount));
 		}
 		keyboard_clear_buffer();
 
@@ -169,11 +171,11 @@ bool ui_change_minimum_amount_for_print(void) {
 		}
 
 		if (ui_get_number_new(input, 12, n_l, false, true, false, false)) {
-			int len = strlen(input);
-			strcpy(sz_amount, "000000000000");
+			int len = hps_cstr_length(input);
+			hps_cstr_copy_unbounded(sz_amount, "000000000000");
 			if (len > 0) {
-				memcpy(sz_amount + (12 - len), input, len);
-				strcpy(input, sz_amount);
+				hps_memcpy(sz_amount + (12 - len), input, len);
+				hps_cstr_copy_unbounded(input, sz_amount);
 			}
 			switch (screen_is_color()) {
 			case true:
@@ -182,7 +184,7 @@ bool ui_change_minimum_amount_for_print(void) {
 			case false:
 				break;
 			}
-			if (atoi(input) < MINIMUM_AMOUNT_TO_PRINT) {
+			if (hps_cstr_to_int(input) < MINIMUM_AMOUNT_TO_PRINT) {
 				show_message_box(TR("مبلغ کمتر از حد مجاز است", "Amount is below the minimum"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_SLEEP);
 				screen_clear();
 				continue;
@@ -307,7 +309,7 @@ Menu* menu_create_i18n(i18n_text_t title, menu_action_fn_t action, menu_guard_fn
 	if (!menu) return NULL;
 	menu->i18n.text = title;
 	menu->i18n.has_text = true;
-	strncpy(menu->title, lang_resolve(&menu->i18n.text), sizeof(menu->title) - 1u);
+	hps_cstr_copy_padded(menu->title, lang_resolve(&menu->i18n.text), sizeof(menu->title) - 1u);
 	return menu;
 }
 Menu* menu_add_sub_i18n(Menu* parent, i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard) {
@@ -318,7 +320,7 @@ Menu* menu_create_text(const char* utf8Title, menu_action_fn_t action, menu_guar
 	if (!menu) return NULL;
 	menu->i18n.has_text = false;
 	if (utf8Title) {
-		strncpy(menu->title, utf8Title, sizeof(menu->title) - 1u);
+		hps_cstr_copy_padded(menu->title, utf8Title, sizeof(menu->title) - 1u);
 	}
 	return menu;
 }
@@ -331,7 +333,7 @@ Menu* menu_create_menu(const char* title, menu_action_fn_t action, menu_guard_fn
 	int line = 5;
 	if (!menu) return NULL;
 	if ((-line) <= code && code <= (-1)) {
-		strncpy(menu->title, (char*)terminalConfig.sharings[-1 - (int)code].u_name, MENU_TITLE_LENGTH);
+		hps_cstr_copy_padded(menu->title, (char*)terminalConfig.sharings[-1 - (int)code].u_name, MENU_TITLE_LENGTH);
 		font_str_to_pax_ps(menu->title, -1, true);
 	}
 	else if ((-(line * 2)) <= code && code <= (-(line + 1))) {
@@ -345,11 +347,11 @@ Menu* menu_create_menu(const char* title, menu_action_fn_t action, menu_guard_fn
 		char sz_display_number[32] = { 0 };
 		char tmp_utf8[48] = { 0 };
 		common_thousands_group(amount_market, sz_display_number);
-		sprintf(tmp_utf8, "%s %s", sz_display_number, TR("ریال", "Rial"));
-		strncpy(menu->title, tmp_utf8, sizeof(menu->title) - 1u);
+		hps_cstr_format(tmp_utf8, sizeof(tmp_utf8), "%s %s", sz_display_number, TR("ریال", "Rial"));
+		hps_cstr_copy_padded(menu->title, tmp_utf8, sizeof(menu->title) - 1u);
 	}
 	else if (title != NULL) {
-		strncpy(menu->title, title, sizeof(menu->title) - 1u);
+		hps_cstr_copy_padded(menu->title, title, sizeof(menu->title) - 1u);
 	}
 	menu->title[sizeof(menu->title) - 1u] = '\0';
 	return menu;
@@ -372,7 +374,7 @@ Menu* menu_create_legacy_cp1256(char* title, menu_action_fn_t action, menu_guard
 	if (!menu) return NULL;
 	if (title) {
 		font_str_to_pax_ps(title, -1, true);
-		strncpy(menu->title, title, MENU_TITLE_LENGTH);
+		hps_cstr_copy_padded(menu->title, title, MENU_TITLE_LENGTH);
 		menu->title[sizeof(menu->title) - 1u] = '\0';
 	}
 	return menu;
@@ -382,13 +384,12 @@ Menu* menu_add_sub_legacy_cp1256(Menu* parent, char* title, menu_action_fn_t act
 }
 //==================================================================================================
 void menu_show_customer_menu_after_getting_card_track2(char* inputMagneticCardTrack2) {
-	int input_magnetic_card_track2_length = strlen(inputMagneticCardTrack2);
+	int input_magnetic_card_track2_length = hps_cstr_length(inputMagneticCardTrack2);
 	if (0 > input_magnetic_card_track2_length || input_magnetic_card_track2_length > 37) {
 		return;
 	}
 	_netConnect2Management = 0;//danger
-	strcpy(customer_magnetic_card_track2, inputMagneticCardTrack2);
-	LOG_DBG(LOG_MOD_TERM_CHG, "customer_magneticCard_track2: %s", (const char*)(customer_magnetic_card_track2));
+	hps_cstr_copy_unbounded(customer_magnetic_card_track2, inputMagneticCardTrack2);
 	menu_customer_show_menu();
 	magnetic_card_reader_read_without_waitting(NULL);
 }
@@ -1114,7 +1115,7 @@ bool menu_check_terminal_password(const char *n_field) {
 	}
 
 	if (ui_get_terminal_pin(sz_password, n_field)) {
-		if (atol(sz_password) == terminalConfig.merchant_password) {
+		if (hps_cstr_to_long(sz_password) == terminalConfig.merchant_password) {
 			ok = true;
 		} else {
 			ui_show_invalid_pin();
@@ -1142,9 +1143,9 @@ char* get_dynamic_password(char *support_password) {
 	int spent_days_to_end_of_year;
 	int integer_of_two_last_digits_of_serial_number;
 	//==================================================================================================================
-	memset(support_password, 0, sizeof(support_password));
-	memset(&gregorianDateTime, 0, sizeof(gregorianDateTime));
-	memset(&solarDateTime, 0, sizeof(gregorianDateTime));
+	hps_memset(support_password, 0, sizeof(support_password));
+	hps_zero_obj(gregorianDateTime);
+	hps_memset(&solarDateTime, 0, sizeof(gregorianDateTime));
 
 	spent_days_to_end_of_year = 0;
 	integer_of_two_last_digits_of_serial_number = 0;
@@ -1167,25 +1168,25 @@ char* get_dynamic_password(char *support_password) {
 			remain_days_to_end_of_year_temporary = remain_days_to_end_of_year_temporary * 2 + 100;
 			break;
 		}
-		sprintf(support_password + 0, "%03d", remain_days_to_end_of_year_temporary);
+		hps_cstr_format_unbounded(support_password + 0, "%03d", remain_days_to_end_of_year_temporary);
 	}
 	{
 		char serialNumber[32 + 1] = { 0 };
 		char two_last_digits_of_serial_number[2 + 1];
 		char summation_of_integer_of_two_last_digits_of_serial_number;
 
-		memset(two_last_digits_of_serial_number, 0, sizeof(two_last_digits_of_serial_number));
-		memset(serialNumber, 0, sizeof(serialNumber));
+		hps_zero_obj(two_last_digits_of_serial_number);
+		hps_zero_obj(serialNumber);
 		//--------------------------------------------------------------------------------------------------------------		
 		pal_system_read_sn((unsigned char *)serialNumber);
 		//--------------------------------------------------------------------------------------------------------------
-		common_sub_string(two_last_digits_of_serial_number, serialNumber, strlen(serialNumber) - 2, 2);
+		common_sub_string(two_last_digits_of_serial_number, serialNumber, hps_cstr_length(serialNumber) - 2, 2);
 		//--------------------------------------------------------------------------------------------------------------
-		integer_of_two_last_digits_of_serial_number = atoi(two_last_digits_of_serial_number);
+		integer_of_two_last_digits_of_serial_number = hps_cstr_to_int(two_last_digits_of_serial_number);
 
 		summation_of_integer_of_two_last_digits_of_serial_number = ((integer_of_two_last_digits_of_serial_number % 100) / 10) + ((integer_of_two_last_digits_of_serial_number % 10) / 1);
 
-		sprintf(support_password + 3, "%01d", ((summation_of_integer_of_two_last_digits_of_serial_number % 10) / 1));
+		hps_cstr_format_unbounded(support_password + 3, "%01d", ((summation_of_integer_of_two_last_digits_of_serial_number % 10) / 1));
 	}
 	{
 		char digits_weight[4] = { 12, 14, 13, 15 };
@@ -1193,7 +1194,7 @@ char* get_dynamic_password(char *support_password) {
 		int i;
 		int summation = 0;
 
-		memset(digits_of_integer, 0, sizeof(digits_of_integer));
+		hps_zero_obj(digits_of_integer);
 
 		digits_of_integer[3] = integer_of_two_last_digits_of_serial_number;
 		digits_of_integer[0] = (spent_days_to_end_of_year % 1000) / 100;
@@ -1204,7 +1205,7 @@ char* get_dynamic_password(char *support_password) {
 			int result = digits_of_integer[i] * digits_weight[i];
 			summation += result;
 		}
-		sprintf(support_password + 4, "%01d", summation % 9);
+		hps_cstr_format_unbounded(support_password + 4, "%01d", summation % 9);
 
 	}
 	return support_password;
@@ -1217,11 +1218,11 @@ bool menu_check_manager_static_password(char* n_field) {
 
 
 	if (ui_get_manager_pin(enteredPassword, TR("پیکربندی پایانه", "Terminal setup"))) {
-		if (strcmp(enteredPassword, "1356") == 0) {
+		if (hps_cstr_compare(enteredPassword, "1356") == 0) {
 			ok = true;
 		}
-		else if (strcmp(enteredPassword, testUnitPassword) == 0) {
-			strcpy(n_field, enteredPassword);
+		else if (hps_cstr_compare(enteredPassword, testUnitPassword) == 0) {
+			hps_cstr_copy_unbounded(n_field, enteredPassword);
 			ok = true;
 		}
 		else {
@@ -1234,13 +1235,13 @@ bool menu_check_manager_static_password(char* n_field) {
 void reset_support_dynamic_password() {
 	terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user = false;
 	terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user = 0;
-	memset(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime));
-	memset(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime));
+	hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
+	hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
 	terminal_config_save_file();
 }
 
 void reverse_string(char* str) {
-    int len = strlen(str);
+    int len = hps_cstr_length(str);
     int i, j;
     char temp;
 
@@ -1262,17 +1263,17 @@ void get_develope_password(char* developUnitPassword) {
 	terminal_get_date_time(&dateTime);
 	pal_system_read_sn((uchar*)sn);
 
-	sn_len = strlen(sn);
+	sn_len = hps_cstr_length(sn);
 
 	for (i = sn_len - 4; i < sn_len ; i++) {
 		develope_pass[j] = sn[i];
 		j++;
 	}
 
-	sprintf(minute, "%d", dateTime.minutes%10);
-	strcat(develope_pass, minute);
+	hps_cstr_format(minute, sizeof(minute), "%d", dateTime.minutes%10);
+	hps_cstr_append(develope_pass, sizeof(develope_pass), minute);
 
-	strcpy(developUnitPassword, develope_pass);
+	hps_cstr_copy_unbounded(developUnitPassword, develope_pass);
 }
 void get_testing_unit_password(char* testingUnitPassword) {
 	DateTime dateTime;
@@ -1287,22 +1288,22 @@ void get_testing_unit_password(char* testingUnitPassword) {
 	terminal_get_date_time(&dateTime);
 	pal_system_read_sn((uchar*)sn);
 
-	sn_len = strlen(sn);
+	sn_len = hps_cstr_length(sn);
 
 	for (i = sn_len - 3; i < sn_len; i++) {
 		serial_last_digits[j] = sn[i];
 		j++;
 	}
 
-	sprintf(minute, "%02d", dateTime.minutes);
+	hps_cstr_format(minute, sizeof(minute), "%02d", dateTime.minutes);
 
 	reverse_string(serial_last_digits);
 	reverse_string(minute);
 
-	strcat(develope_pass, serial_last_digits);
-	strcat(develope_pass, minute);
+	hps_cstr_append(develope_pass, sizeof(develope_pass), serial_last_digits);
+	hps_cstr_append(develope_pass, sizeof(develope_pass), minute);
 
-	strcpy(testingUnitPassword, develope_pass);
+	hps_cstr_copy_unbounded(testingUnitPassword, develope_pass);
 }
 
 bool menu_check_manager_dynamic_password(const char *n_field) {
@@ -1332,29 +1333,29 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 			//Password has been entered by User
 #ifndef RELEASE
 
-			if (strcmp(enteredPasswordByUser, debugPassword) == 0) {
+			if (hps_cstr_compare(enteredPasswordByUser, debugPassword) == 0) {
 				reset_support_dynamic_password();
 				return true;
 			}
 #endif
-			if (strcmp(enteredPasswordByUser, develpmentUnitPass) == 0) {
+			if (hps_cstr_compare(enteredPasswordByUser, develpmentUnitPass) == 0) {
 				reset_support_dynamic_password();
 				return true;
 			}		
 
-			if (strcmp(enteredPasswordByUser, testingUnitPassword) == 0) {
+			if (hps_cstr_compare(enteredPasswordByUser, testingUnitPassword) == 0) {
 				reset_support_dynamic_password();
 				return true;
 			}
 
-			if (strcmp(enteredPasswordByUser, testUnitPassword) == 0) {
-				strcpy(g_testUnitPassword, enteredPasswordByUser);
+			if (hps_cstr_compare(enteredPasswordByUser, testUnitPassword) == 0) {
+				hps_cstr_copy_unbounded(g_testUnitPassword, enteredPasswordByUser);
 				reset_support_dynamic_password();
 				return true;
 			}
 
 
-			if (strcmp(enteredPasswordByUser, dynamicPassword) == 0) {
+			if (hps_cstr_compare(enteredPasswordByUser, dynamicPassword) == 0) {
 				reset_support_dynamic_password();
 				return true;
 			}
@@ -1386,15 +1387,15 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 						DateTime currentGregorianDateTime;
 						DateTime currentPersianDateTime;
 
-						memset(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime));
-						memset(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime));
+						hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
+						hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
 
 						terminal_get_date_time(&currentGregorianDateTime);
 						date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime,&currentGregorianDateTime);
 						date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
 
-						memcpy(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, &currentPersianDateTime, sizeof(currentPersianDateTime));
-						memcpy(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, &currentPersianDateTime, sizeof(currentPersianDateTime));
+						hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
+						hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 						{
 							int minutes = currentPersianDateTime.minutes + 15;
 							if (minutes < 45) {
@@ -1432,18 +1433,18 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 			char string_of_ending_lock_date_time[20 + 1];
 
-			memset(&currentGregorianDateTime, 0, sizeof(currentGregorianDateTime));
-			memset(&stringOfCurrentGregorianDateTimeString, 0, sizeof(stringOfCurrentGregorianDateTimeString));
+			hps_zero_obj(currentGregorianDateTime);
+			hps_zero_obj(stringOfCurrentGregorianDateTimeString);
 
-			memset(&currentPersianDateTime, 0, sizeof(currentPersianDateTime));
-			memset(&stringOfCurrentPersianDateTimeString, 0, sizeof(stringOfCurrentPersianDateTimeString));
+			hps_zero_obj(currentPersianDateTime);
+			hps_zero_obj(stringOfCurrentPersianDateTimeString);
 
-			memset(&string_of_ending_lock_date_time, 0, sizeof(string_of_ending_lock_date_time));
+			hps_zero_obj(string_of_ending_lock_date_time);
 			//----------------------------------------------------------------------------------------------------------
 			terminal_get_date_time(&currentGregorianDateTime);
 			date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime, &currentGregorianDateTime);
 			date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
-			sprintf(stringOfCurrentPersianDateTimeString, "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
+			hps_cstr_format(stringOfCurrentPersianDateTimeString, sizeof(stringOfCurrentPersianDateTimeString), "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
 				currentPersianDateTime.year,
 				currentPersianDateTime.month,
 				currentPersianDateTime.day,
@@ -1451,7 +1452,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 				currentPersianDateTime.minutes,
 				currentPersianDateTime.seconds);
 			//----------------------------------------------------------------------------------------------------------
-			sprintf(string_of_ending_lock_date_time, "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
+			hps_cstr_format(string_of_ending_lock_date_time, sizeof(string_of_ending_lock_date_time), "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.year,
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.month,
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.day,
@@ -1465,7 +1466,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 
 			////agarzamane konooni az 15 daghighe bad az sevomin bar eshtebah zadan bishtar bashad ejaze bede ta dobare ramz ra vared konad
-			if (strcmp(stringOfCurrentPersianDateTimeString, string_of_ending_lock_date_time) > 0) {
+			if (hps_cstr_compare(stringOfCurrentPersianDateTimeString, string_of_ending_lock_date_time) > 0) {
 				reset_support_dynamic_password();
 
 
@@ -1474,7 +1475,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 
 #ifndef RELEASE
-					if (strcmp(enteredPasswordByUser, debugPassword) == 0) {
+					if (hps_cstr_compare(enteredPasswordByUser, debugPassword) == 0) {
 						reset_support_dynamic_password();
 						return true;
 					}
@@ -1482,23 +1483,23 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 
 
-					if (strcmp(enteredPasswordByUser, develpmentUnitPass) == 0) {
+					if (hps_cstr_compare(enteredPasswordByUser, develpmentUnitPass) == 0) {
 						reset_support_dynamic_password();
 						return true;
 					}
 
-					if (strcmp(enteredPasswordByUser, testingUnitPassword) == 0) {
+					if (hps_cstr_compare(enteredPasswordByUser, testingUnitPassword) == 0) {
 						reset_support_dynamic_password();
 						return true;
 					}
 
-					if (strcmp(enteredPasswordByUser, testUnitPassword) == 0) {
-						strcpy(g_testUnitPassword, enteredPasswordByUser);
+					if (hps_cstr_compare(enteredPasswordByUser, testUnitPassword) == 0) {
+						hps_cstr_copy_unbounded(g_testUnitPassword, enteredPasswordByUser);
 						reset_support_dynamic_password();
 						return true;
 					}
 
-					if (strcmp(enteredPasswordByUser, dynamicPassword) == 0) {
+					if (hps_cstr_compare(enteredPasswordByUser, dynamicPassword) == 0) {
 						reset_support_dynamic_password();
 						return true;
 					}
@@ -1529,15 +1530,15 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 								DateTime currentPersianDateTime;
 
 
-								memset(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime));
-								memset(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime));
+								hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
+								hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
 
 								terminal_get_date_time(&currentGregorianDateTime);
 								date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime,&currentGregorianDateTime);
 								date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
 
-								memcpy(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, &currentPersianDateTime, sizeof(currentPersianDateTime));
-								memcpy(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, &currentPersianDateTime, sizeof(currentPersianDateTime));
+								hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
+								hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 								{
 									int minutes = currentPersianDateTime.minutes + 15;
 									if (minutes < 45) {
@@ -1572,29 +1573,29 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 
 #ifndef RELEASE
-				if (strcmp(enteredPasswordByUser, debugPassword) == 0) {
+				if (hps_cstr_compare(enteredPasswordByUser, debugPassword) == 0) {
 					reset_support_dynamic_password();
 					return true;
 				}
 #endif
 
-				if (strcmp(enteredPasswordByUser, develpmentUnitPass) == 0) {
+				if (hps_cstr_compare(enteredPasswordByUser, develpmentUnitPass) == 0) {
 					reset_support_dynamic_password();
 					return true;
 				}
 
-				if (strcmp(enteredPasswordByUser, testingUnitPassword) == 0) {
+				if (hps_cstr_compare(enteredPasswordByUser, testingUnitPassword) == 0) {
 					reset_support_dynamic_password();
 					return true;
 				}
 
-				if (strcmp(enteredPasswordByUser, testUnitPassword) == 0) {
-					strcpy(g_testUnitPassword, enteredPasswordByUser);
+				if (hps_cstr_compare(enteredPasswordByUser, testUnitPassword) == 0) {
+					hps_cstr_copy_unbounded(g_testUnitPassword, enteredPasswordByUser);
 					reset_support_dynamic_password();
 					return true;
 				}
 
-				if (strcmp(enteredPasswordByUser, dynamicPassword) == 0) {
+				if (hps_cstr_compare(enteredPasswordByUser, dynamicPassword) == 0) {
 					reset_support_dynamic_password();
 					return true;
 				}
@@ -1625,15 +1626,15 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 							DateTime currentPersianDateTime;
 
 
-							memset(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime));
-							memset(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, 0, sizeof(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime));
+							hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
+							hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
 
 							terminal_get_date_time(&currentGregorianDateTime);
 							date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime,&currentGregorianDateTime);
 							date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
 
-							memcpy(&terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, &currentPersianDateTime, sizeof(currentPersianDateTime));
-							memcpy(&terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, &currentPersianDateTime, sizeof(currentPersianDateTime));
+							hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
+							hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 							{
 								int minutes = currentPersianDateTime.minutes + 15;
 								if (minutes < 45) {
@@ -1669,7 +1670,7 @@ bool menu_check_manager_private_password(void) {
 	bool ok = false;
 
 	if (ui_get_private_pin(sz_password)) {
-		if (atol(sz_password) == 3201) {
+		if (hps_cstr_to_long(sz_password) == 3201) {
 			ok = true;
 		}
 		else {
@@ -1684,7 +1685,7 @@ bool menu_check_manager_secret_password(void) {
 	bool ok = false;
 
 	if (ui_get_private_pin(secretPassword)) {
-		if (strcmp(secretPassword, "1367") == 0) {
+		if (hps_cstr_compare(secretPassword, "1367") == 0) {
 			ok = true;
 		}
 		else {
@@ -1799,14 +1800,14 @@ menu_result menu_show_customer_direct_charge_normal_mci(void) {
 	Menu* menu = NULL;
 
 
-	memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
+	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
 
 	g_TopUptype = TOPUP_TYPE_NORMAL;
 	g_OperatorType = OPERATOR_MCI;
 	oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
-		memcpy(g_DirectChargeMobileNo, mobile_no, 11);
+		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		menu = menu_create_menu(TR("همراه اول", "MCI"), NULL, NULL);
 		if (menu == NULL)
 		return;
@@ -1829,15 +1830,15 @@ menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 	Menu* menu = NULL;
 
 
-	memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
-	memset(&g_TopUptype, 0, sizeof(g_TopUptype));
+	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
+	hps_zero_obj(g_TopUptype);
 
 	g_TopUptype = TOPUP_TYPE_NORMAL;
 	g_OperatorType = OPERATOR_MCI;
 	oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
-		memcpy(g_DirectChargeMobileNo, mobile_no, 11);
+		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		menu = menu_create_menu(TR("ایرانسل", "Irancell"), NULL, NULL);
 		if (menu == NULL)
 			return;
@@ -1862,14 +1863,14 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 	Menu* menu = NULL;
 
 
-	memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
+	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
 
 	g_TopUptype = TOPUP_TYPE_NORMAL;
 	g_OperatorType = OPERATOR_MCI;
 	oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
-		memcpy(g_DirectChargeMobileNo, mobile_no, 11);
+		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		menu = menu_create_menu(TR("رایتل", "Customer Mobile Top-Up Rightel"), NULL, NULL);
 		if (menu == NULL)
 			return;
@@ -1895,13 +1896,13 @@ menu_result menu_show_customer_direct_charge_wonderful(void) {
 	Menu* menu = NULL;
 
 
-	memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
+	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
 
 	g_TopUptype = TOPUP_TYPE_WONDERFUL;
 	oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
-		memcpy(g_DirectChargeMobileNo, mobile_no, 11);
+		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		g_OperatorType = OPERATOR_MTN;
 		menu = menu_create_menu(TR("ایرانسل", "Irancell"), NULL, NULL);
 		if (menu == NULL)
@@ -1925,13 +1926,13 @@ menu_result menu_show_customer_direct_charge_sensational(void) {
 	Menu* menu = NULL;
 
 
-	memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
+	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
 
 	g_TopUptype = TOPUP_TYPE_SENSATIONAL;
 	oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
-		memcpy(g_DirectChargeMobileNo, mobile_no, 11);
+		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		g_OperatorType = OPERATOR_RTL;
 		menu = menu_create_menu(TR("رایتل", "Customer Mobile Top-Up Rightel"), NULL, NULL);
 		if (menu == NULL)
@@ -1954,7 +1955,7 @@ menu_result menu_show_customer_direct_charge_sensational(void) {
 }
 menu_result menu_show_customer_direct_charge_normal(void) {
 	g_OperatorType = OPERATOR_MTN;
-	strcat(g_DirectChargeMobileNo, "n");
+	hps_cstr_append_unbounded(g_DirectChargeMobileNo, "n");
 	switch (customer_direct_charge(TOPUP_TYPE_NORMAL, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:
 		return MENU_EXIT_ALL;
@@ -1967,9 +1968,9 @@ menu_result menu_show_customer_direct_charge_normal(void) {
 }
 
 menu_result menu_show_customer_direct_charge_type(char * i_amount) {
-	memset(g_DirectChargeAmount, 0, sizeof(g_DirectChargeAmount));
-	strncpy(g_DirectChargeAmount, i_amount, strlen(i_amount) + 1);
-	strcat(g_DirectChargeMobileNo, "n");
+	hps_memset(g_DirectChargeAmount, 0, sizeof(g_DirectChargeAmount));
+	hps_cstr_copy_padded(g_DirectChargeAmount, i_amount, hps_cstr_length(i_amount) + 1);
+	hps_cstr_append_unbounded(g_DirectChargeMobileNo, "n");
 	LOG_DBG(LOG_MOD_TERM_CHG, "g_TopUptype%d", (int)(g_TopUptype));
 	switch (customer_direct_charge(g_TopUptype, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:
@@ -2255,7 +2256,7 @@ menu_result menu_transaction_get_report_by_date_time(void) {
 			date_time_convert_date_to_string(&reportStartDate, s_date);
 			date_time_convert_date_to_string(&reportEndDate, e_date);
 
-			if (strcmp(s_date, e_date) > 0) {//check for date
+			if (hps_cstr_compare(s_date, e_date) > 0) {//check for date
 				LOG_MARK(LOG_MOD_TERMINAL);
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("بازه زمانی نامعتبر است", "Invalid time range"), TR("تنظیمات ارتباطی", "Ppp Error Host Unreachable"));
 				goto GettingDateTime;
@@ -2268,7 +2269,7 @@ menu_result menu_transaction_get_report_by_date_time(void) {
 			date_time_convert_time_to_string(&reportStartTime, s_time);
 			date_time_convert_time_to_string(&reportEndTime, e_time);
 
-			if ((strcmp(s_date, e_date) == 0) && (strcmp(s_time, e_time) > 0)) {
+			if ((hps_cstr_compare(s_date, e_date) == 0) && (hps_cstr_compare(s_time, e_time) > 0)) {
 				LOG_MARK(LOG_MOD_TERMINAL);
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("بازه زمانی نامعتبر است", "Invalid time range"), TR("تنظیمات ارتباطی", "Ppp Error Host Unreachable"));
 				goto GettingDateTime;
@@ -2634,8 +2635,8 @@ int menu_terminal_config_change_business_id(void) {
 	}
 
 	//================================================================================================
-	strcpy(sz_terminal_id, terminal_config_get_main_terminal_id());
-	strcpy(sz_merchant_id, terminal_config_get_main_merchant_id());
+	hps_cstr_copy_unbounded(sz_terminal_id, terminal_config_get_main_terminal_id());
+	hps_cstr_copy_unbounded(sz_merchant_id, terminal_config_get_main_merchant_id());
 	//================================================================================================
 	if (connectionType == CONNECTION_TYPE_HDLC) {
 		int counter = 1;
@@ -2690,7 +2691,7 @@ int menu_terminal_config_change_business_id(void) {
 	//=============================================================================================================================
 
 	{
-		memset(terminalConfig.sharings, 0, sizeof(sharing) * ARRAY_LENGTH(terminalConfig.sharings));
+		hps_memset(terminalConfig.sharings, 0, sizeof(sharing) * ARRAY_LENGTH(terminalConfig.sharings));
 	}
 	{
 	}
@@ -2728,16 +2729,16 @@ int menu_terminal_config_change_business_id(void) {
 
 menu_result menu2_connect2_management_code(void) {
 	if (terminal_load_management() == false) {
-		memset(&m_managementCenter, 0, sizeof(m_managementCenter));
+		hps_zero_obj(m_managementCenter);
 
-		strcpy(m_managementCenter.transaction_ip, SERVER_IP_CSTR);
-		strcpy(m_managementCenter.transaction_port, SERVER_PORT_CSTR);
+		hps_cstr_copy_unbounded(m_managementCenter.transaction_ip, SERVER_IP_CSTR);
+		hps_cstr_copy_unbounded(m_managementCenter.transaction_port, SERVER_PORT_CSTR);
 
 
-		strcpy(m_managementCenter.transaction_telephone, "81094000");//danger
+		hps_cstr_copy_unbounded(m_managementCenter.transaction_telephone, "81094000");//danger
 		//strcpy(m_managementCenter.transactionTelephone, "43685000");//danger
 		//memcpy(m_managementCenter.tpdu, "\x60\x00\x19\x00\x01", 5);
-		memcpy(m_managementCenter.tpdu, "\x60\x08\x00\x00\x01", 5); //danger
+		hps_memcpy(m_managementCenter.tpdu, "\x60\x08\x00\x00\x01", 5); //danger
 		terminal_save_management();
 	}
 	if (ui_get_management_code()) {
@@ -3070,8 +3071,8 @@ menu_result menu_merchant(void) {
 
 //===============================================================================================================================================
 menu_result menu_supporter(void) {
-	if (strcmp(g_testUnitPassword, testUnitPassword) == 0) {
-		memset(g_testUnitPassword, 0, sizeof(g_testUnitPassword));
+	if (hps_cstr_compare(g_testUnitPassword, testUnitPassword) == 0) {
+		hps_memset(g_testUnitPassword, 0, sizeof(g_testUnitPassword));
 		return menu_test();
 	}
 	else {
@@ -3390,7 +3391,7 @@ menu_result menu_shift_get_reports(void) {
 }
 //==================================================================================================
 menu_result menu_apn_set_apn_for_mci(void) {
-	strcpy(terminalConfig.netSetting.gprs.apn, "MCINET");
+	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "MCINET");
 	terminal_config_save_file();
 
 
@@ -3400,7 +3401,7 @@ menu_result menu_apn_set_apn_for_mci(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_apn_set_apn_for_mtn(void) {
-	strcpy(terminalConfig.netSetting.gprs.apn, "MTNIRANCELL");
+	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "MTNIRANCELL");
 	terminal_config_save_file();
 
 
@@ -3410,7 +3411,7 @@ menu_result menu_apn_set_apn_for_mtn(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_apnset_apn_for_rightel(void) {
-	strcpy(terminalConfig.netSetting.gprs.apn, "RIGHTEL");
+	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "RIGHTEL");
 	terminal_config_save_file();
 
 
@@ -3420,7 +3421,7 @@ menu_result menu_apnset_apn_for_rightel(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_apn_set_apn_for_iran_kish(void) {
-	strcpy(terminalConfig.netSetting.gprs.apn, "KICCC");
+	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "KICCC");
 	terminal_config_save_file();
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
 	net_cleanup();
@@ -3444,7 +3445,7 @@ void menu_apn_set_apn(void) {
 }
 //market=============================================================================================
 menu_result menu_customer_market0(void) {
-	memset(fixedAmount, 0, sizeof(fixedAmount));
+	hps_memset(fixedAmount, 0, sizeof(fixedAmount));
 	fixedOtherAmount = true;
 
 	return MENU_EXIT_ALL;

@@ -1,4 +1,5 @@
 #include "hal/card/hal_command_apdu.h"
+#include "hps/memory/hps_memory.h"
 //============================================================================================================
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
@@ -6,29 +7,29 @@
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -39,7 +40,7 @@
 HPS_MEMPOOL_DEFINE(cmd_apdu_pool, command_apdu, 8u)
 //============================================================================================================
 void command_apdu_reset(command_apdu* thisCommandApdu) {
-	memset(thisCommandApdu, 0, sizeof(thisCommandApdu));
+	hps_memset(thisCommandApdu, 0, sizeof(thisCommandApdu));
 }
 command_apdu* command_apdu_new() {
 	command_apdu* commandApdu = (command_apdu*)cmd_apdu_pool_malloc(sizeof(command_apdu));
@@ -84,12 +85,12 @@ unsigned char command_apdu_get_data_length(command_apdu* thisCommandApdu) {
 }
 void command_apdu_set_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short length_of_data) {
 	thisCommandApdu->Lc = length_of_data;
-	memset(&thisCommandApdu->DataIn,0, sizeof(thisCommandApdu->DataIn));
-	memcpy(&thisCommandApdu->DataIn, data, length_of_data);
+	hps_zero_obj(thisCommandApdu->DataIn);
+	hps_memcpy(&thisCommandApdu->DataIn, data, length_of_data);
 }
 void command_apdu_get_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short *length_of_data) {
 	*length_of_data = thisCommandApdu->Lc;
-	memcpy(data, thisCommandApdu->DataIn, thisCommandApdu->Lc);
+	hps_memcpy(data, thisCommandApdu->DataIn, thisCommandApdu->Lc);
 }
 void command_apdu_set_epilogue_data_length(command_apdu* thisCommandApdu, unsigned short epilogue_data_length) {
 	thisCommandApdu->Le = epilogue_data_length;
@@ -135,17 +136,13 @@ command_apdu* command_apdu_create_case1(command_apdu* thisCommandApdu, unsigned 
 
 
 //====================================================================================================================
-void command_apdu_debug(command_apdu* thisCommandApdu) {
-	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
-	{
-		LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->class instruction parameter1 parameter2: ", thisCommandApdu->Command, ARRAY_LENGTH(thisCommandApdu->Command));
-		if (thisCommandApdu->Lc != NULL) {
-			LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfSendingData: %04X},", (unsigned int)(unsigned short)(thisCommandApdu->Lc));
-			LOG_HEX(LOG_MOD_CARD, "{thisCommandApdu->sendingData: ", thisCommandApdu->DataIn, thisCommandApdu->Lc);
-		}
-		LOG_DBG(LOG_MOD_CARD, "{thisCommandApdu->lengthOfExpectedData: %04X}, ", (unsigned int)(unsigned short)(thisCommandApdu->Le));
-	}
-	LOG_DBG(LOG_MOD_CARD, "Pos------------------->Card, ");
+void command_apdu_debug(command_apdu *apdu) {
+    if (apdu == NULL) {
+        return;
+    }
+    LOG_TRACE(LOG_MOD_CARD, "APDU request: CLA=%02X INS=%02X Lc=%u Le=%u",
+              (unsigned int)apdu->Command[0], (unsigned int)apdu->Command[1],
+              (unsigned int)apdu->Lc, (unsigned int)apdu->Le);
 }
 //====================================================================================================================
 

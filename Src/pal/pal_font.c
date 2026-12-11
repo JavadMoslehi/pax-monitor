@@ -1,9 +1,9 @@
 #include "pal/pal_font.h"
+#include "hps/string/cstr.h"
 
-#include "config/terminal_config.h"
+#include "app/config/terminal_config.h"
 #include "hal/device/hal_hw_spec.h"
 #include "pal/sdk/arabic_farsi_api.h"
-#include <string.h>
 
 uint32_t g_display_font_handle = 0u;
 uint32_t g_printer_font_handle = 0u;
@@ -52,7 +52,7 @@ static void font_ensure_lut(void) {
 static void font_apply_lut_in_place(char *text, int32_t len, bool reverse, const uint8_t lut[256]) {
     int32_t scan;
     if (!text) return;
-    scan = (len >= 0) ? len : (int32_t)strlen(text);
+    scan = (len >= 0) ? len : (int32_t)hps_cstr_length(text);
     if (scan <= 0) return;
     if (reverse) {
         int32_t lo = 0;

@@ -26,6 +26,8 @@ hps_status_t pal_system_read_serial_number(char *serial, size_t capacity);
 int32_t pal_system_get_term_info(uint8_t *info_out);
 uint8_t pal_system_read_ver_info(uint8_t *ver_out);
 
+uint32_t pal_system_random_u32(void);
+
 void    pal_system_beep(void);
 void    pal_system_beep_freq(uint8_t mode, uint16_t duration_ms);
 

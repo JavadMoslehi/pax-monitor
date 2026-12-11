@@ -1,32 +1,33 @@
 #include "app/primitive_types.h"
+#include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -47,7 +48,7 @@ int _net_temp_dial = 0;
 static void net_save_special_transaction(Transaction *tr) { (void)tr; }
 
 static bool net_setup_lan(void) {
-    bool bDhcp = (strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0);
+    bool bDhcp = (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0);
     if (bDhcp) {
         if (DhcpStart() < 0) {
             return false;
@@ -73,27 +74,27 @@ static bool net_setup_lan(void) {
 }
 
 static bool net_build_dial_string(char *sz_tel, size_t cap) {
-    memset(sz_tel, 0, cap);
+    hps_memset(sz_tel, 0, cap);
     if (_netConnect2Management) {
         if (*m_managementCenter.transaction_telephone) {
-            sprintf(sz_tel, "%s%s.", m_managementCenter.management_code, m_managementCenter.transaction_telephone);
+            hps_cstr_format_unbounded(sz_tel, "%s%s.", m_managementCenter.management_code, m_managementCenter.transaction_telephone);
             return true;
         }
         return false;
     }
     if (*(terminalConfig.netSetting.hdlc.telephone_number1) &&
         *(terminalConfig.netSetting.hdlc.telephone_number2)) {
-        sprintf(sz_tel, "%s;%s.",
+        hps_cstr_format_unbounded(sz_tel, "%s;%s.",
                 terminalConfig.netSetting.hdlc.telephone_number1,
                 terminalConfig.netSetting.hdlc.telephone_number2);
         return true;
     }
     if (*(terminalConfig.netSetting.hdlc.telephone_number1)) {
-        sprintf(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number1);
+        hps_cstr_format_unbounded(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number1);
         return true;
     }
     if (*(terminalConfig.netSetting.hdlc.telephone_number2)) {
-        sprintf(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number2);
+        hps_cstr_format_unbounded(sz_tel, "%s.", terminalConfig.netSetting.hdlc.telephone_number2);
         return true;
     }
     ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
@@ -113,8 +114,8 @@ int mdm_dial(void) {
         return false;
     }
 
-    memset(&para, 0, sizeof(para));
-    memcpy(&para, "\x00\x00\x14\x0a\x46\x08\x03\x02\x04\x00", 10);
+    hps_zero_obj(para);
+    hps_memcpy(&para, "\x00\x00\x14\x0a\x46\x08\x03\x02\x04\x00", 10);
     switch (terminalConfig.netSetting.hdlc.baudrate) {
     case 0x00: para.SSETUP = 0x03; break;
     case 0x01: para.SSETUP = 0x23; break;
@@ -311,7 +312,7 @@ int net_connect(void) {
             ? m_managementCenter.transaction_ip
             : terminalConfig.netSetting.lan.host_ip;
         unsigned short dst_port = _netConnect2Management
-            ? (unsigned short)atoi(m_managementCenter.transaction_port)
+            ? (unsigned short)hps_cstr_to_int(m_managementCenter.transaction_port)
             : terminalConfig.netSetting.lan.host_port;
         net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
         if (net_connect_endpoint(dst_ip, dst_port, proto, true, _netConnect2Management != 0) != 0) {
@@ -340,7 +341,7 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf) {
         return -1;
     }
     LOG_INFO(LOG_MOD_NET, "Connecting: transport=tcp endpoint=%s:%u bind_ethernet=%d", ip, (unsigned int)port, bindLanIf ? 1 : 0);
-    memset(&saddr, 0, sizeof(saddr));
+    hps_zero_obj(saddr);
     if ((ret = SockAddrSet(&saddr, (char *)ip, (unsigned short)port)) != 0) {
         LOG_ERR(LOG_MOD_NET, "SockAddrSet failed: ret=%d", ret);
         return ret;
@@ -454,7 +455,7 @@ int net_send_framed(int sock, net_transport_proto proto, const unsigned char *pa
     }
     frame[0] = (unsigned char)((payloadLen >> 8) & 0xFF);
     frame[1] = (unsigned char)(payloadLen & 0xFF);
-    memcpy(frame + 2, payload, (size_t)payloadLen);
+    hps_memcpy(frame + 2, payload, (size_t)payloadLen);
     if (net_send_raw(sock, proto, frame, total_len) < 0) {
         return -1;
     }

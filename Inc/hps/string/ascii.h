@@ -14,4 +14,8 @@ static hps_inline uint8_t hps_ascii_tolower(uint8_t c) { return hps_ascii_is_upp
 static hps_inline uint8_t hps_ascii_toupper(uint8_t c) { return hps_ascii_is_lower(c) ? (uint8_t)(c - (uint8_t)('a' - 'A')) : c; }
 
 
+static hps_inline bool hps_ascii_is_space(uint8_t c) {
+    return c == (uint8_t)' ' || (c >= (uint8_t)'\t' && c <= (uint8_t)'\r');
+}
+
 #endif /* HPS_STRING_ASCII_H */

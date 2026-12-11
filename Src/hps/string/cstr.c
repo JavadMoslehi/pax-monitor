@@ -1,3 +1,4 @@
+#include <limits.h>
 #include "hps/base/hps_common.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -491,6 +492,126 @@ bool hps_buffer_is_number(const char *buf, const size_t len) {
     return true;
 }
 
+char *hps_cstr_copy_unbounded(char *dst, const char *src) {
+    hps_memmove(dst, src, hps__strlen(src) + 1U);
+    return dst;
+}
+
+char *hps_cstr_copy_padded(char *dst, const char *src, size_t count) {
+    size_t length = 0U;
+
+    while (length < count && src[length] != '\0') {
+        ++length;
+    }
+    if (length != 0U) {
+        hps_memmove(dst, src, length);
+    }
+    if (length < count) {
+        hps_memset(dst + length, 0, count - length);
+    }
+    return dst;
+}
+
+char *hps_cstr_append_unbounded(char *dst, const char *src) {
+    hps_cstr_copy_unbounded(dst + hps__strlen(dst), src);
+    return dst;
+}
+
+char *hps_cstr_append_prefix(char *dst, const char *src, size_t count) {
+    return hps__append_bounded(dst, hps__unbounded(), src, count);
+}
+
+int hps_cstr_compare_n(const char *left, const char *right, size_t count) {
+    while (count != 0U) {
+        const unsigned char a = (unsigned char)*left;
+        const unsigned char b = (unsigned char)*right;
+        if (a != b || a == 0U) {
+            return (int)a - (int)b;
+        }
+        ++left;
+        ++right;
+        --count;
+    }
+    return 0;
+}
+
+int hps_cstr_compare(const char *left, const char *right) {
+    return hps_cstr_compare_n(left, right, hps__unbounded());
+}
+
+char *hps_cstr_find_char(const char *text, int ch) {
+    const unsigned char needle = (unsigned char)ch;
+
+    for (;;) {
+        if ((unsigned char)*text == needle) {
+            return (char *)text;
+        }
+        if (*text++ == '\0') {
+            return NULL;
+        }
+    }
+}
+
+char *hps_cstr_find_last_char(const char *text, int ch) {
+    const unsigned char needle = (unsigned char)ch;
+    const char *last = NULL;
+
+    do {
+        if ((unsigned char)*text == needle) {
+            last = text;
+        }
+    } while (*text++ != '\0');
+    return (char *)last;
+}
+
+char *hps_cstr_find(const char *text, const char *needle) {
+    const size_t count = hps__strlen(needle);
+
+    do {
+        if (hps_cstr_compare_n(text, needle, count) == 0) {
+            return (char *)text;
+        }
+    } while (*text++ != '\0');
+    return NULL;
+}
+
+long hps_cstr_to_long(const char *text) {
+    bool negative;
+    unsigned long limit;
+    unsigned long value = 0UL;
+
+    while (hps_ascii_is_space((uint8_t)*text)) {
+        ++text;
+    }
+    negative = *text == '-';
+    if (negative || *text == '+') {
+        ++text;
+    }
+    limit = negative ? 0UL - (unsigned long)LONG_MIN : (unsigned long)LONG_MAX;
+    while (hps_ascii_is_digit((uint8_t)*text)) {
+        const unsigned long digit = (unsigned long)(*text++ - '0');
+        if (value > (limit - digit) / 10UL) {
+            return negative ? LONG_MIN : LONG_MAX;
+        }
+        value = value * 10UL + digit;
+    }
+    if (negative && value == limit) {
+        return LONG_MIN;
+    }
+    return negative ? -(long)value : (long)value;
+}
+
+int hps_cstr_to_int(const char *text) {
+    const long value = hps_cstr_to_long(text);
+    if (value < INT_MIN) {
+        return INT_MIN;
+    }
+    if (value > INT_MAX) {
+        return INT_MAX;
+    }
+    return (int)value;
+}
+
 /* ============================ Formatted append ============================ */
 enum {
     HPS_INTERNAL_INT_BUF_SIZE = 32U
@@ -527,166 +648,215 @@ static size_t hps_internal_utoa(unsigned long value, const unsigned int base, co
     return len;
 }
 
-static hps_inline int hps_strict_c89_vsnprintf(char *buf, size_t size, const char *fmt, va_list args) {
-    size_t written = 0U;
-    const char *p;
+typedef struct {
+    char *data;
+    size_t capacity;
+    size_t length;
+    bool overflow;
+} hps_format_buffer;
 
+static void hps_format_write(hps_format_buffer *out, const char *data, char fill, size_t count) {
+    size_t available = 0U;
 
-    if (fmt == NULL) {
+    if (out->overflow || count > (size_t)INT_MAX - out->length) {
+        out->overflow = true;
+        return;
+    }
+    if (out->capacity != 0U && out->length < out->capacity - 1U) {
+        available = out->capacity - 1U - out->length;
+        if (available > count) {
+            available = count;
+        }
+        if (data != NULL) {
+            hps_memcpy(out->data + out->length, data, available);
+        } else {
+            hps_memset(out->data + out->length, fill, available);
+        }
+    }
+    out->length += count;
+}
+
+static int hps_format_decimal(const char **cursor) {
+    int value = 0;
+    while (hps_ascii_is_digit((uint8_t)**cursor)) {
+        const int digit = **cursor - '0';
+        if (value > (INT_MAX - digit) / 10) {
+            return -1;
+        }
+        value = value * 10 + digit;
+        ++*cursor;
+    }
+    return value;
+}
+
+int hps_cstr_vformat(char *dst, size_t capacity, const char *format, va_list args) {
+    hps_format_buffer out;
+
+    if (format == NULL || (dst == NULL && capacity != 0U)) {
         return -1;
     }
+    out.data = dst;
+    out.capacity = capacity;
+    out.length = 0U;
+    out.overflow = false;
 
-    for (p = fmt; *p != '\0'; ++p) {
-        if (*p != '%') {
-            if (buf != NULL && written + 1U < size) {
-                buf[written] = *p;
-            }
-            written++;
+    while (*format != '\0' && !out.overflow) {
+        bool left = false;
+        bool zero = false;
+        bool sign_plus = false;
+        bool sign_space = false;
+        bool is_long = false;
+        bool is_size = false;
+        bool numeric = false;
+        char sign = '\0';
+        char local[HPS_INTERNAL_INT_BUF_SIZE];
+        const char *text = local;
+        int width;
+        int precision = -1;
+        size_t length = 0U;
+        size_t zeros = 0U;
+        size_t spaces = 0U;
+        unsigned long value = 0UL;
+
+        if (*format != '%') {
+            hps_format_write(&out, format++, 0, 1U);
+            continue;
+        }
+        ++format;
+        if (*format == '%') {
+            hps_format_write(&out, format++, 0, 1U);
             continue;
         }
 
-        ++p;
-
-        switch (*p) {
-            case 's': {
-                const char *str = va_arg(args, const char *);
-                if (str == NULL) {
-                    str = "(null)";
-                }
-                while (*str != '\0') {
-                    if (buf != NULL && written + 1U < size) {
-                        buf[written] = *str;
-                    }
-                    written++;
-                    ++str;
-                }
-                break;
-            }
-
-            case 'c': {
-                char c = (char)va_arg(args, int);
-                if (buf != NULL && written + 1U < size) {
-                    buf[written] = c;
-                }
-                written++;
-                break;
-            }
-
-            case 'd':
-            case 'i': {
-                long val = (long)va_arg(args, int);
-                char num_buf[HPS_INTERNAL_INT_BUF_SIZE];
-                size_t num_len;
-                size_t i;
-
-                if (val < 0) {
-                    if (buf != NULL && written + 1U < size) {
-                        buf[written] = '-';
-                    }
-                    written++;
-                    val = -val;
-                }
-
-                num_len = hps_internal_utoa((unsigned long)val, 10U, 0, num_buf);
-                for (i = 0U; i < num_len; ++i) {
-                    if (buf != NULL && written + 1U < size) {
-                        buf[written] = num_buf[i];
-                    }
-                    written++;
-                }
-                break;
-            }
-
-            case 'u': {
-                unsigned long val = (unsigned long)va_arg(args, unsigned int);
-                char num_buf[HPS_INTERNAL_INT_BUF_SIZE];
-                size_t num_len = hps_internal_utoa(val, 10U, 0, num_buf);
-                size_t i;
-
-                for (i = 0U; i < num_len; ++i) {
-                    if (buf != NULL && written + 1U < size) {
-                        buf[written] = num_buf[i];
-                    }
-                    written++;
-                }
-                break;
-            }
-
-            case 'x':
-            case 'X': {
-                unsigned long val = (unsigned long)va_arg(args, unsigned int);
-                char num_buf[HPS_INTERNAL_INT_BUF_SIZE];
-                size_t num_len = hps_internal_utoa(val, 16U, (*p == 'X'), num_buf);
-                size_t i;
-
-                for (i = 0U; i < num_len; ++i) {
-                    if (buf != NULL && written + 1U < size) {
-                        buf[written] = num_buf[i];
-                    }
-                    written++;
-                }
-                break;
-            }
-
-            case 'p': {
-                void *ptr = va_arg(args, void *);
-                if (ptr == NULL) {
-                    const char *nil = "(nil)";
-                    while (*nil != '\0') {
-                        if (buf != NULL && written + 1U < size) {
-                            buf[written] = *nil;
-                        }
-                        written++;
-                        ++nil;
-                    }
-                } else {
-                    char num_buf[HPS_INTERNAL_INT_BUF_SIZE];
-                    size_t num_len;
-                    size_t i;
-
-                    if (buf != NULL && written + 1U < size) { buf[written] = '0'; }
-                    written++;
-                    if (buf != NULL && written + 1U < size) { buf[written] = 'x'; }
-                    written++;
-
-                    num_len = hps_internal_utoa((unsigned long)(uintptr_t)ptr, 16U, 0, num_buf);
-                    for (i = 0U; i < num_len; ++i) {
-                        if (buf != NULL && written + 1U < size) {
-                            buf[written] = num_buf[i];
-                        }
-                        written++;
-                    }
-                }
-                break;
-            }
-
-            case '%': {
-                if (buf != NULL && written + 1U < size) {
-                    buf[written] = '%';
-                }
-                written++;
-                break;
-            }
-
-            default:
-                if (buf != NULL && written + 1U < size) {
-                    buf[written] = *p;
-                }
-                written++;
-                break;
+        for (;;) {
+            if (*format == '-') left = true;
+            else if (*format == '0') zero = true;
+            else if (*format == '+') sign_plus = true;
+            else if (*format == ' ') sign_space = true;
+            else break;
+            ++format;
         }
-    }
 
-    if (buf != NULL && size > 0U) {
-        if (written < size) {
-            buf[written] = '\0';
+        if (*format == '*') {
+            ++format;
+            width = va_arg(args, int);
+            if (width == INT_MIN) { out.overflow = true; break; }
+            if (width < 0) { left = true; width = -width; }
         } else {
-            buf[size - 1U] = '\0';
+            width = hps_format_decimal(&format);
+            if (width < 0) { out.overflow = true; break; }
         }
+        if (*format == '.') {
+            ++format;
+            if (*format == '*') {
+                ++format;
+                precision = va_arg(args, int);
+            } else {
+                precision = hps_format_decimal(&format);
+                if (precision < 0) { out.overflow = true; break; }
+            }
+        }
+        if (*format == 'l') { is_long = true; ++format; }
+        else if (*format == 'z') { is_size = true; ++format; }
+
+        switch (*format) {
+        case 'd':
+        case 'i': {
+            long signed_value;
+            if (is_size) { out.overflow = true; break; }
+            signed_value = is_long ? va_arg(args, long) : (long)va_arg(args, int);
+            sign = signed_value < 0 ? '-' : sign_plus ? '+' : sign_space ? ' ' : '\0';
+            value = (unsigned long)signed_value;
+            if (signed_value < 0) value = 0UL - value;
+            length = hps_internal_utoa(value, 10U, false, local);
+            numeric = true;
+            break;
+        }
+        case 'u':
+        case 'x':
+        case 'X':
+            value = is_long ? va_arg(args, unsigned long)
+                  : is_size ? (unsigned long)va_arg(args, size_t)
+                  : (unsigned long)va_arg(args, unsigned int);
+            length = hps_internal_utoa(value, *format == 'u' ? 10U : 16U, *format == 'X', local);
+            numeric = true;
+            break;
+        case 'p':
+            if (is_long || is_size) { out.overflow = true; break; }
+            value = (unsigned long)(uintptr_t)va_arg(args, void *);
+            if (value == 0UL) { text = "(nil)"; length = 5U; break; }
+            local[0] = '0';
+            local[1] = 'x';
+            {
+                char digits[HPS_INTERNAL_INT_BUF_SIZE];
+                length = hps_internal_utoa(value, 16U, false, digits);
+                hps_memcpy(local + 2, digits, length);
+                length += 2U;
+            }
+            break;
+        case 's':
+            if (is_long || is_size) { out.overflow = true; break; }
+            text = va_arg(args, const char *);
+            if (text == NULL) text = "(null)";
+            length = 0U;
+            while ((precision < 0 || length < (size_t)precision) && text[length] != '\0') {
+                ++length;
+            }
+            break;
+        case 'c':
+            if (is_long || is_size) { out.overflow = true; break; }
+            local[0] = (char)va_arg(args, int);
+            length = 1U;
+            break;
+        default:
+            out.overflow = true;
+            break;
+        }
+
+        if (out.overflow) break;
+        ++format;
+        if (numeric && precision >= 0) {
+            if (precision == 0 && value == 0UL) length = 0U;
+            if ((size_t)precision > length) zeros = (size_t)precision - length;
+        }
+        if ((size_t)width > length + zeros + (sign != '\0' ? 1U : 0U)) {
+            spaces = (size_t)width - length - zeros - (sign != '\0' ? 1U : 0U);
+            if (numeric && zero && !left && precision < 0) {
+                zeros = spaces;
+                spaces = 0U;
+            }
+        }
+        if (!left) hps_format_write(&out, NULL, ' ', spaces);
+        if (sign != '\0') hps_format_write(&out, &sign, 0, 1U);
+        hps_format_write(&out, NULL, '0', zeros);
+        hps_format_write(&out, text, 0, length);
+        if (left) hps_format_write(&out, NULL, ' ', spaces);
     }
 
-    return (int)written;
+    if (capacity != 0U) {
+        dst[out.length < capacity ? out.length : capacity - 1U] = '\0';
+    }
+    return out.overflow ? -1 : (int)out.length;
 }
+
+int hps_cstr_format(char *dst, size_t capacity, const char *format, ...) {
+    int result;
+    va_list args;
+    va_start(args, format);
+    result = hps_cstr_vformat(dst, capacity, format, args);
+    va_end(args);
+    return result;
+}
+
+int hps_cstr_format_unbounded(char *dst, const char *format, ...) {
+    int result;
+    va_list args;
+    va_start(args, format);
+    result = hps_cstr_vformat(dst, hps__unbounded(), format, args);
+    va_end(args);
+    return result;
+}
+
 
 bool hps_cstr_append_vformat(char *self, const size_t capacity, const char *format, va_list args) {
     size_t cur_len = 0U;
@@ -708,7 +878,7 @@ bool hps_cstr_append_vformat(char *self, const size_t capacity, const char *form
     {
         const size_t remaining = capacity - cur_len;
 
-written = hps_strict_c89_vsnprintf(self + cur_len, remaining, format, args);
+        written = hps_cstr_vformat(self + cur_len, remaining, format, args);
 
         if (written < 0) {
             return false;

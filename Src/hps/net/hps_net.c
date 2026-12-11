@@ -49,7 +49,7 @@ void hps_net_channel_init(hps_net_channel_t *ch,
                           hps_net_lock_fn lock,
                           void *lock_ctx) {
     if (!ch) return;
-    hps_memset(ch, 0, sizeof(*ch));
+    hps_zero_obj(*ch);
     ch->ops      = ops;
     ch->ops_ctx  = ops_ctx;
     ch->lock     = lock;

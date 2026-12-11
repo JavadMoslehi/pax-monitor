@@ -276,7 +276,7 @@ void ber_tlv_filter_tags(ber_tlv_t *out_nodes, int32_t *out_count, const uint8_t
     ber_tlv_parse_wire(parsed, &parsed_len, wire, wire_len);
     for (i = 0; i < parsed_len; i++) {
         for (j = 0; j < tag_count; j++) {
-            ber_tlv_t found; hps_memset(&found, 0, sizeof(found));
+            ber_tlv_t found; hps_zero_obj(found);
             if (ber_tlv_find_in_tree(&parsed[i], &found, tags[j])) out_nodes[count++] = found;
         }
     }
@@ -317,7 +317,7 @@ int8_t *ber_tlv_to_hex_string(const ber_tlv_t *node, int8_t *out_hex) {
 int32_t ber_tlv_array_find_first(ber_tlv_t *out_node, const ber_tlv_t *arr, int32_t count, uint64_t target_tag) {
     int32_t i;
     if (!out_node || !arr) return -1;
-    for (i = 0; i < count; i++) { if (ber_tlv_get_tag(&arr[i]) == target_tag) { hps_memmove(out_node, &arr[i], sizeof(ber_tlv_t)); return i; } }
+    for (i = 0; i < count; i++) { if (ber_tlv_get_tag(&arr[i]) == target_tag) { hps_move_obj(*out_node, arr[i]); return i; } }
     return -1;
 }
 static int32_t ber_tlv_tl_count(const uint8_t *tl_wire, int32_t tl_len) {

@@ -1,0 +1,48 @@
+#include <limits.h>
+
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
+
+int main(void)
+{
+    char output[64];
+    char small[5];
+    char padded[4];
+    const char *name = "receipt";
+    const char *empty = "";
+    const char text[] = "event: event";
+
+    if (hps_cstr_format(output, sizeof(output), "%2.2d/%4.4d %05d %02X", 9, 1405, -12, 0xabU) != 16 ||
+        !hps_cstr_equals(output, "09/1405 -0012 AB"))
+        return 1;
+
+    if (hps_cstr_format(output, sizeof(output), "[%*s][%.*s][%.0d]", 3, empty, 3, name, 0) != 12 ||
+        !hps_cstr_equals(output, "[   ][rec][]"))
+        return 2;
+
+    if (hps_cstr_format(small, sizeof(small), "%012d", 42) != 12 ||
+        !hps_cstr_equals(small, "0000") ||
+        hps_cstr_format(NULL, 0U, "%02u", 3U) != 2)
+        return 3;
+
+    if (hps_cstr_format(output, sizeof(output), "%ld", LONG_MIN) < 0 ||
+        hps_cstr_to_long(output) != LONG_MIN ||
+        hps_cstr_to_int(" \t-42x") != -42 ||
+        hps_cstr_to_int("999999999999999999999999999999999999") != INT_MAX)
+        return 4;
+
+    hps_cstr_copy_padded(padded, "X", sizeof(padded));
+    if (hps_memcmp(padded, "X\0\0", sizeof(padded)) != 0 ||
+        hps_cstr_find_last_char(text, 'e') != text + 9 ||
+        hps_cstr_find_char(text, 0) != text + 12 ||
+        hps_cstr_find(text, name) != NULL ||
+        hps_cstr_compare_n("0901", "0902", 4U) >= 0)
+        return 5;
+
+    if (hps_cstr_format(output, sizeof(output), "%s", name) != 7 ||
+        !hps_cstr_append_format(output, sizeof(output), " #%03d", 9) ||
+        !hps_cstr_equals(output, "receipt #009"))
+        return 6;
+
+    return 0;
+}

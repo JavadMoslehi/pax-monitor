@@ -1,31 +1,32 @@
 #include "app/primitive_types.h"
+#include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -72,7 +73,7 @@ int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, 
         return FAIL;
     }
 
-    memset(tmp, 0, sizeof(tmp));
+    hps_zero_obj(tmp);
     for (i = 0; i < 16; ++i) {
         if (source_ip_address[i] != '.' && source_ip_address[i] != '\0') {
             if (j < 3) {
@@ -80,9 +81,9 @@ int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, 
             }
         } else {
             if (count < 4) {
-                destination_ip_address[count++] = (unsigned char)atoi((char *)tmp);
+                destination_ip_address[count++] = (unsigned char)hps_cstr_to_int((char *)tmp);
             }
-            memset(tmp, 0, sizeof(tmp));
+            hps_zero_obj(tmp);
             j = 0;
             if (source_ip_address[i] == '\0') {
                 break;
@@ -94,7 +95,7 @@ int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, 
 
 int wifi_is_connected_wifi_information(void) {
     wifi_information ap;
-    memset(&ap, 0, sizeof(ap));
+    hps_zero_obj(ap);
     return (wifi_get_current_status_of_wifi_information(&ap) > 0) ? SUCCESSFULL : FAIL;
 }
 
@@ -124,13 +125,13 @@ int wifi_set_wifi_connection_config(wifi_connection_config *cfg) {
                      s_wifi_cfg.gate_way,
                      s_wifi_cfg.dns1);
     if (f_ret != 0 && cfg->local_ip_address[0] != '\0') {
-        strcpy(s_wifi_cfg.local_ip_address, cfg->local_ip_address);
-        strcpy(s_wifi_cfg.sub_network_mask, cfg->sub_network_mask);
-        strcpy(s_wifi_cfg.gate_way, cfg->gate_way);
-        strcpy(s_wifi_cfg.dns1, cfg->dns1);
+        hps_cstr_copy_unbounded(s_wifi_cfg.local_ip_address, cfg->local_ip_address);
+        hps_cstr_copy_unbounded(s_wifi_cfg.sub_network_mask, cfg->sub_network_mask);
+        hps_cstr_copy_unbounded(s_wifi_cfg.gate_way, cfg->gate_way);
+        hps_cstr_copy_unbounded(s_wifi_cfg.dns1, cfg->dns1);
     }
-    strcpy(s_wifi_cfg.ssid, cfg->ssid);
-    strcpy(s_wifi_cfg.password, cfg->password);
+    hps_cstr_copy_unbounded(s_wifi_cfg.ssid, cfg->ssid);
+    hps_cstr_copy_unbounded(s_wifi_cfg.password, cfg->password);
     s_wifi_cfg.secure_mode_status = cfg->secure_mode_status;
     if (s_wifi_cfg_ops && s_wifi_cfg_ops->save_config) {
         return s_wifi_cfg_ops->save_config(&s_wifi_cfg) ? SUCCESSFULL : FAIL;
@@ -147,7 +148,7 @@ void wifi_get_wifi_connection_config(wifi_connection_config *cfg) {
 }
 
 void wifi_reset_wifi_connection_config(void) {
-    memset(&s_wifi_cfg, 0, sizeof(s_wifi_cfg));
+    hps_zero_obj(s_wifi_cfg);
     if (s_wifi_cfg_ops && s_wifi_cfg_ops->reset_config) {
         s_wifi_cfg_ops->reset_config();
     }
@@ -162,7 +163,7 @@ static void wifi_build_connect_param(const wifi_information *apInfo,
                                    const wifi_connection_config *cfg,
                                    unsigned char dhcp_status,
                                    wifi_parameter *outParam) {
-    memset(outParam, 0, sizeof(*outParam));
+    hps_zero_obj(*outParam);
 
     if (dhcp_status == STATIC_IP && cfg) {
         outParam->DhcpEnable = 0;
@@ -179,9 +180,9 @@ static void wifi_build_connect_param(const wifi_information *apInfo,
     if (apInfo && password && password[0] != '\0') {
         if (apInfo->SecMode == WLAN_SEC_WEP) {
             outParam->Wep.Idx = 0;
-            strncpy(outParam->Wep.Key[0], password, sizeof(outParam->Wep.Key[0]) - 1u);
+            hps_cstr_copy_padded(outParam->Wep.Key[0], password, sizeof(outParam->Wep.Key[0]) - 1u);
         } else if (apInfo->SecMode != WLAN_SEC_UNSEC) {
-            strncpy(outParam->Wpa, password, sizeof(outParam->Wpa) - 1u);
+            hps_cstr_copy_padded(outParam->Wpa, password, sizeof(outParam->Wpa) - 1u);
         }
     }
 }
@@ -229,12 +230,12 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
                 LOG_WARN(LOG_MOD_WIFI, "Wi-Fi DHCP canceled by user");
                 return -1;
             }
-            memset(ip, 0, sizeof(ip));
-            memset(mask, 0, sizeof(mask));
-            memset(gw, 0, sizeof(gw));
-            memset(dns, 0, sizeof(dns));
+            hps_zero_obj(ip);
+            hps_zero_obj(mask);
+            hps_zero_obj(gw);
+            hps_zero_obj(dns);
             if (NetDevGet(WIFI_ROUTE_NUM, ip, mask, gw, dns) == 0 &&
-                ip[0] != '\0' && strcmp(ip, "0.0.0.0") != 0) {
+                ip[0] != '\0' && hps_cstr_compare(ip, "0.0.0.0") != 0) {
                 break;
             }
             if (!dhcp_triggered && dhcp_tries == 10) {
@@ -250,24 +251,24 @@ static int wifi_wait_for_association_and_ip(wifi_information *apInfo,
 
     if (outCfg) {
         if (ip[0] != '\0') {
-            strncpy(outCfg->local_ip_address, ip, sizeof(outCfg->local_ip_address) - 1u);
+            hps_cstr_copy_padded(outCfg->local_ip_address, ip, sizeof(outCfg->local_ip_address) - 1u);
             outCfg->local_ip_address[sizeof(outCfg->local_ip_address) - 1u] = '\0';
         }
         if (mask[0] != '\0') {
-            strncpy(outCfg->sub_network_mask, mask, sizeof(outCfg->sub_network_mask) - 1u);
+            hps_cstr_copy_padded(outCfg->sub_network_mask, mask, sizeof(outCfg->sub_network_mask) - 1u);
             outCfg->sub_network_mask[sizeof(outCfg->sub_network_mask) - 1u] = '\0';
         }
         if (gw[0] != '\0') {
-            strncpy(outCfg->gate_way, gw, sizeof(outCfg->gate_way) - 1u);
+            hps_cstr_copy_padded(outCfg->gate_way, gw, sizeof(outCfg->gate_way) - 1u);
             outCfg->gate_way[sizeof(outCfg->gate_way) - 1u] = '\0';
         }
         if (dns[0] != '\0') {
-            strncpy(outCfg->dns1, dns, sizeof(outCfg->dns1) - 1u);
+            hps_cstr_copy_padded(outCfg->dns1, dns, sizeof(outCfg->dns1) - 1u);
             outCfg->dns1[sizeof(outCfg->dns1) - 1u] = '\0';
         }
     }
 
-    if (dhcp_status == DHCP_IP && (ip[0] == '\0' || strcmp(ip, "0.0.0.0") == 0)) {
+    if (dhcp_status == DHCP_IP && (ip[0] == '\0' || hps_cstr_compare(ip, "0.0.0.0") == 0)) {
         LOG_ERR(LOG_MOD_WIFI, "Wi-Fi DHCP did not assign IPv4: route=%d", WIFI_ROUTE_NUM);
         return -2;
     }
@@ -283,26 +284,26 @@ static int wifi_save_verified_config(wifi_connection_config *targetCfg,
                                     const char *password,
                                     unsigned char dhcp_status) {
     wifi_connection_config toSave;
-    memset(&toSave, 0, sizeof(toSave));
+    hps_zero_obj(toSave);
 
     if (apInfo) {
-        strncpy(toSave.ssid, apInfo->Ssid, sizeof(toSave.ssid) - 1u);
+        hps_cstr_copy_padded(toSave.ssid, apInfo->Ssid, sizeof(toSave.ssid) - 1u);
         toSave.secure_mode_status = (unsigned char)apInfo->SecMode;
     }
     if (password) {
-        strncpy(toSave.password, password, sizeof(toSave.password) - 1u);
+        hps_cstr_copy_padded(toSave.password, password, sizeof(toSave.password) - 1u);
     }
 
     if (dhcp_status == STATIC_IP && targetCfg) {
-        memcpy(toSave.local_ip_address, targetCfg->local_ip_address, sizeof(toSave.local_ip_address));
-        memcpy(toSave.gate_way, targetCfg->gate_way, sizeof(toSave.gate_way));
-        memcpy(toSave.sub_network_mask, targetCfg->sub_network_mask, sizeof(toSave.sub_network_mask));
-        memcpy(toSave.dns1, targetCfg->dns1, sizeof(toSave.dns1));
+        hps_memcpy(toSave.local_ip_address, targetCfg->local_ip_address, sizeof(toSave.local_ip_address));
+        hps_memcpy(toSave.gate_way, targetCfg->gate_way, sizeof(toSave.gate_way));
+        hps_memcpy(toSave.sub_network_mask, targetCfg->sub_network_mask, sizeof(toSave.sub_network_mask));
+        hps_memcpy(toSave.dns1, targetCfg->dns1, sizeof(toSave.dns1));
     } else if (assignedCfg) {
-        memcpy(toSave.local_ip_address, assignedCfg->local_ip_address, sizeof(toSave.local_ip_address));
-        memcpy(toSave.gate_way, assignedCfg->gate_way, sizeof(toSave.gate_way));
-        memcpy(toSave.sub_network_mask, assignedCfg->sub_network_mask, sizeof(toSave.sub_network_mask));
-        memcpy(toSave.dns1, assignedCfg->dns1, sizeof(toSave.dns1));
+        hps_memcpy(toSave.local_ip_address, assignedCfg->local_ip_address, sizeof(toSave.local_ip_address));
+        hps_memcpy(toSave.gate_way, assignedCfg->gate_way, sizeof(toSave.gate_way));
+        hps_memcpy(toSave.sub_network_mask, assignedCfg->sub_network_mask, sizeof(toSave.sub_network_mask));
+        hps_memcpy(toSave.dns1, assignedCfg->dns1, sizeof(toSave.dns1));
     }
 
     if (targetCfg) {
@@ -327,7 +328,7 @@ static int wifi_select_ap_from_list(const wifi_information *ap_list, int ap_coun
                          NULL, NULL, UNKHOWN, NULL);
         for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
             char line[24];
-            sprintf(line, "%d-%.15s", i + 1, ap_list[i].Ssid);
+            hps_cstr_format(line, sizeof(line), "%d-%.15s", i + 1, ap_list[i].Ssid);
             if (i == selected) {
                 display_show_text_hightlight(i - start + 1, 0, line);
             } else {
@@ -380,8 +381,8 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
     int gif_no = 0;
 
     (void)hidden_flag;
-    memset(apList, 0, sizeof(apList));
-    memset(&assignedCfg, 0, sizeof(assignedCfg));
+    hps_memset(apList, 0, sizeof(apList));
+    hps_zero_obj(assignedCfg);
     display_gif_stop(0);
 
     wifi_close_wifi_module();
@@ -421,9 +422,9 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
             gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال اتصال به وای فای", "Connecting to Wi-Fi"), 0, BOTTOM, 0);
         }
     } else if (thisWifiConnectionConfig) {
-        strncpy(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
+        hps_cstr_copy_padded(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
         apList[0].SecMode = thisWifiConnectionConfig->secure_mode_status;
-        strncpy(wifi_password, thisWifiConnectionConfig->password, sizeof(wifi_password) - 1u);
+        hps_cstr_copy_padded(wifi_password, thisWifiConnectionConfig->password, sizeof(wifi_password) - 1u);
     }
 
     wifi_build_connect_param(&apList[selected_idx], wifi_password, thisWifiConnectionConfig, dhcp_status, &wifiParam);
@@ -476,8 +477,8 @@ int wifi_search_wifi_in_idle_mode(wifi_connection_config *wifiConnectionConfig,
 
     (void)first_time_flag;
     (void)hidden_flag;
-    memset(&ap, 0, sizeof(ap));
-    memset(&assignedCfg, 0, sizeof(assignedCfg));
+    hps_zero_obj(ap);
+    hps_zero_obj(assignedCfg);
 
     wifi_close_wifi_module();
     if (wifi_open_wifi_module() != 0) {
@@ -486,9 +487,9 @@ int wifi_search_wifi_in_idle_mode(wifi_connection_config *wifiConnectionConfig,
     }
 
     if (wifiConnectionConfig) {
-        strncpy(ap.Ssid, wifiConnectionConfig->ssid, sizeof(ap.Ssid) - 1u);
+        hps_cstr_copy_padded(ap.Ssid, wifiConnectionConfig->ssid, sizeof(ap.Ssid) - 1u);
         ap.SecMode = wifiConnectionConfig->secure_mode_status;
-        strncpy(wifi_password, wifiConnectionConfig->password, sizeof(wifi_password) - 1u);
+        hps_cstr_copy_padded(wifi_password, wifiConnectionConfig->password, sizeof(wifi_password) - 1u);
     }
 
     wifi_build_connect_param(&ap, wifi_password, wifiConnectionConfig, dhcp_status, &wifiParam);
@@ -526,7 +527,7 @@ int wifi_is_established_network(void) {
     wifi_information ap;
     int level;
 
-    memset(&ap, 0, sizeof(ap));
+    hps_zero_obj(ap);
     level = wifi_get_current_status_of_wifi_information(&ap);
     if (level > 0) {
         screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)level);
@@ -540,7 +541,7 @@ int wifi_power_on_wifi(unsigned char hidden_flag, unsigned char search_flag, uns
     wifi_connection_config cfg;
     unsigned char signal_level = 0;
 
-    memset(&cfg, 0, sizeof(cfg));
+    hps_zero_obj(cfg);
     wifi_get_wifi_connection_config(&cfg);
 
     if (idle_flag) {

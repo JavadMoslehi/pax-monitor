@@ -22,7 +22,7 @@ POSLIB    = s80api
 COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(GCCDIR)\include -isystem $(GCCDIR)\arm-elf\include
 
 ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -Wall
-GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -w
+GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(LOCINC) -c -w
 GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
 GCC_HPS   = $(GCC_CORE) -ffreestanding -fno-builtin
 
@@ -46,15 +46,15 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\app\terminal.o \
             $(LOCOBJ)\Src\app\transaction.o \
             $(LOCOBJ)\Src\app\utility.o \
-            $(LOCOBJ)\Src\config\terminal_config.o \
-            $(LOCOBJ)\Src\crypto\des_block.o \
-            $(LOCOBJ)\Src\crypto\des.o \
-            $(LOCOBJ)\Src\ecd\ecd_iso8583_profile.o \
-            $(LOCOBJ)\Src\ecd\ecd_switch_codec.o \
-            $(LOCOBJ)\Src\ecd\ecd_tlv.o \
-            $(LOCOBJ)\Src\ecd\ecd_transaction_dto.o \
-            $(LOCOBJ)\Src\emv\emv.o \
-            $(LOCOBJ)\Src\emv\kahroba.o \
+            $(LOCOBJ)\Src\app\config\terminal_config.o \
+            $(LOCOBJ)\Src\app\crypto\des_block.o \
+            $(LOCOBJ)\Src\app\crypto\des.o \
+            $(LOCOBJ)\Src\app\ecd\ecd_iso8583_profile.o \
+            $(LOCOBJ)\Src\app\ecd\ecd_switch_codec.o \
+            $(LOCOBJ)\Src\app\ecd\ecd_tlv.o \
+            $(LOCOBJ)\Src\app\ecd\ecd_transaction_dto.o \
+            $(LOCOBJ)\Src\app\emv\emv.o \
+            $(LOCOBJ)\Src\app\emv\kahroba.o \
             $(LOCOBJ)\Src\hal\hal.o \
             $(LOCOBJ)\Src\hal\hal_net.o \
             $(LOCOBJ)\Src\hal\card\hal_command_apdu.o \
@@ -101,9 +101,9 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\hps\iso8583\iso8583_dto.o \
             $(LOCOBJ)\Src\hps\iso8583\iso8583_wire.o \
             $(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o \
-            $(LOCOBJ)\Src\iso8583\iso_transaction_mapper.o \
-            $(LOCOBJ)\Src\iso8583\iso_dto.o \
-            $(LOCOBJ)\Src\merchant\business_id.o \
+            $(LOCOBJ)\Src\app\iso8583\iso_transaction_mapper.o \
+            $(LOCOBJ)\Src\app\iso8583\iso_dto.o \
+            $(LOCOBJ)\Src\app\merchant\business_id.o \
             $(LOCOBJ)\Src\pal\pal_display.o \
             $(LOCOBJ)\Src\pal\pal_font.o \
             $(LOCOBJ)\Src\pal\pal_platform.o \
@@ -121,19 +121,19 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\pal\monitor\pal_timer.o \
             $(LOCOBJ)\Src\pal\posix\pal_posix_sync.o \
             $(LOCOBJ)\Src\pal\win32\pal_win32_sync.o \
-            $(LOCOBJ)\Src\protocol\iso8583_message.o \
-            $(LOCOBJ)\Src\protocol\messaging.o \
-            $(LOCOBJ)\Src\protocol\monitor_ecd_bridge.o \
-            $(LOCOBJ)\Src\protocol\tms.o \
-            $(LOCOBJ)\Src\protocol\tms_comm_params.o \
-            $(LOCOBJ)\Src\receipt\receipt.o \
-            $(LOCOBJ)\Src\terminal\terminal_management.o \
-            $(LOCOBJ)\Src\terminal\terminal_queue.o \
-            $(LOCOBJ)\Src\terminal\terminal_reports.o \
-            $(LOCOBJ)\Src\terminal\terminal_shifts.o \
-            $(LOCOBJ)\Src\tlv\ber_tlv_debug.o \
+            $(LOCOBJ)\Src\app\protocol\iso8583_message.o \
+            $(LOCOBJ)\Src\app\protocol\messaging.o \
+            $(LOCOBJ)\Src\app\protocol\monitor_ecd_bridge.o \
+            $(LOCOBJ)\Src\app\protocol\tms.o \
+            $(LOCOBJ)\Src\app\protocol\tms_comm_params.o \
+            $(LOCOBJ)\Src\app\receipt\receipt.o \
+            $(LOCOBJ)\Src\app\terminal\terminal_management.o \
+            $(LOCOBJ)\Src\app\terminal\terminal_queue.o \
+            $(LOCOBJ)\Src\app\terminal\terminal_reports.o \
+            $(LOCOBJ)\Src\app\terminal\terminal_shifts.o \
+            $(LOCOBJ)\Src\app\tlv\ber_tlv_debug.o \
             $(LOCOBJ)\Src\hps\tlv\ber_tlv.o \
-            $(LOCOBJ)\Src\tx\transaction_record.o
+            $(LOCOBJ)\Src\app\tx\transaction_record.o
 
 $(NAME).elf: $(OBJ) .\makefile
 	$(LINK) -o $(LOCOBJ)\$(NAME).elf $(OBJ) --start-group "C:\PaxPayPro2014\lib\libpaxarfa.a" "C:\PaxPayPro2014\lib\libssls80_Release.a" "C:\PaxPayPro2014\lib\libBarcodePrint(V03)_20160425.a"  -l$(POSLIB) -lc -lgcc --end-group
@@ -145,10 +145,10 @@ $(OBJ): $(LOCOBJ)\directories.stamp
 
 $(LOCOBJ)\directories.stamp: .\makefile
 	@if not exist "$(LOCOBJ)\Src\app" mkdir "$(LOCOBJ)\Src\app"
-	@if not exist "$(LOCOBJ)\Src\config" mkdir "$(LOCOBJ)\Src\config"
-	@if not exist "$(LOCOBJ)\Src\crypto" mkdir "$(LOCOBJ)\Src\crypto"
-	@if not exist "$(LOCOBJ)\Src\ecd" mkdir "$(LOCOBJ)\Src\ecd"
-	@if not exist "$(LOCOBJ)\Src\emv" mkdir "$(LOCOBJ)\Src\emv"
+	@if not exist "$(LOCOBJ)\Src\app\config" mkdir "$(LOCOBJ)\Src\app\config"
+	@if not exist "$(LOCOBJ)\Src\app\crypto" mkdir "$(LOCOBJ)\Src\app\crypto"
+	@if not exist "$(LOCOBJ)\Src\app\ecd" mkdir "$(LOCOBJ)\Src\app\ecd"
+	@if not exist "$(LOCOBJ)\Src\app\emv" mkdir "$(LOCOBJ)\Src\app\emv"
 	@if not exist "$(LOCOBJ)\Src\hal\card" mkdir "$(LOCOBJ)\Src\hal\card"
 	@if not exist "$(LOCOBJ)\Src\hal\device" mkdir "$(LOCOBJ)\Src\hal\device"
 	@if not exist "$(LOCOBJ)\Src\hps" mkdir "$(LOCOBJ)\Src\hps"
@@ -165,26 +165,26 @@ $(LOCOBJ)\directories.stamp: .\makefile
 	@if not exist "$(LOCOBJ)\Src\hps\ui" mkdir "$(LOCOBJ)\Src\hps\ui"
 	@if not exist "$(LOCOBJ)\Src\hps\iso8583" mkdir "$(LOCOBJ)\Src\hps\iso8583"
 	@if not exist "$(LOCOBJ)\Src\hps\tlv" mkdir "$(LOCOBJ)\Src\hps\tlv"
-	@if not exist "$(LOCOBJ)\Src\iso8583" mkdir "$(LOCOBJ)\Src\iso8583"
-	@if not exist "$(LOCOBJ)\Src\merchant" mkdir "$(LOCOBJ)\Src\merchant"
+	@if not exist "$(LOCOBJ)\Src\app\iso8583" mkdir "$(LOCOBJ)\Src\app\iso8583"
+	@if not exist "$(LOCOBJ)\Src\app\merchant" mkdir "$(LOCOBJ)\Src\app\merchant"
 	@if not exist "$(LOCOBJ)\Src\pal\monitor" mkdir "$(LOCOBJ)\Src\pal\monitor"
 	@if not exist "$(LOCOBJ)\Src\pal\posix" mkdir "$(LOCOBJ)\Src\pal\posix"
 	@if not exist "$(LOCOBJ)\Src\pal\win32" mkdir "$(LOCOBJ)\Src\pal\win32"
-	@if not exist "$(LOCOBJ)\Src\protocol" mkdir "$(LOCOBJ)\Src\protocol"
-	@if not exist "$(LOCOBJ)\Src\receipt" mkdir "$(LOCOBJ)\Src\receipt"
-	@if not exist "$(LOCOBJ)\Src\terminal" mkdir "$(LOCOBJ)\Src\terminal"
-	@if not exist "$(LOCOBJ)\Src\tlv" mkdir "$(LOCOBJ)\Src\tlv"
-	@if not exist "$(LOCOBJ)\Src\tx" mkdir "$(LOCOBJ)\Src\tx"
+	@if not exist "$(LOCOBJ)\Src\app\protocol" mkdir "$(LOCOBJ)\Src\app\protocol"
+	@if not exist "$(LOCOBJ)\Src\app\receipt" mkdir "$(LOCOBJ)\Src\app\receipt"
+	@if not exist "$(LOCOBJ)\Src\app\terminal" mkdir "$(LOCOBJ)\Src\app\terminal"
+	@if not exist "$(LOCOBJ)\Src\app\tlv" mkdir "$(LOCOBJ)\Src\app\tlv"
+	@if not exist "$(LOCOBJ)\Src\app\tx" mkdir "$(LOCOBJ)\Src\app\tx"
 	@type nul > "$@"
 
 $(LOCOBJ)\init.o: "$(POSLIBDIR)\init_s80.s"
 	$(ASM) "$(POSLIBDIR)\init_s80.s" -o "$(LOCOBJ)\init.o"
 $(LOCOBJ)\CppInit.o: "$(GCCDIR)\lib\CppInit.c"
 	$(GCC) "$(GCCDIR)\lib\CppInit.c" -o "$(LOCOBJ)\CppInit.o"
-$(LOCOBJ)\Src\app_main.o: ".\Src\app_main.c"
-	$(GCC) ".\Src\app_main.c" -o "$(LOCOBJ)\Src\app_main.o"
-$(LOCOBJ)\Src\__head.o: ".\Src\__head.c"
-	$(GCC) ".\Src\__head.c" -o "$(LOCOBJ)\Src\__head.o"
+$(LOCOBJ)\Src\app_main.o: ".\Src\app\app_main.c"
+	$(GCC) ".\Src\app\app_main.c" -o "$(LOCOBJ)\Src\app_main.o"
+$(LOCOBJ)\Src\__head.o: ".\Src\pal\monitor\__head.c"
+	$(GCC) ".\Src\pal\monitor\__head.c" -o "$(LOCOBJ)\Src\__head.o"
 $(LOCOBJ)\Src\app\app_menu.o: ".\Src\app\app_menu.c"
 	$(GCC) ".\Src\app\app_menu.c" -o "$(LOCOBJ)\Src\app\app_menu.o"
 $(LOCOBJ)\Src\app\app_ui.o: ".\Src\app\app_ui.c"
@@ -203,24 +203,24 @@ $(LOCOBJ)\Src\app\transaction.o: ".\Src\app\transaction.c"
 	$(GCC) ".\Src\app\transaction.c" -o "$(LOCOBJ)\Src\app\transaction.o"
 $(LOCOBJ)\Src\app\utility.o: ".\Src\app\utility.c"
 	$(GCC) ".\Src\app\utility.c" -o "$(LOCOBJ)\Src\app\utility.o"
-$(LOCOBJ)\Src\config\terminal_config.o: ".\Src\config\terminal_config.c"
-	$(GCC) ".\Src\config\terminal_config.c" -o "$(LOCOBJ)\Src\config\terminal_config.o"
-$(LOCOBJ)\Src\crypto\des_block.o: ".\Src\crypto\des_block.c" ".\Inc\crypto\des_block.h" ".\Inc\hps\memory\hps_memory.h"
-	$(GCC_HPS) ".\Src\crypto\des_block.c" -o "$(LOCOBJ)\Src\crypto\des_block.o"
-$(LOCOBJ)\Src\crypto\des.o: ".\Src\crypto\des.c"
-	$(GCC) ".\Src\crypto\des.c" -o "$(LOCOBJ)\Src\crypto\des.o"
-$(LOCOBJ)\Src\ecd\ecd_iso8583_profile.o: ".\Src\ecd\ecd_iso8583_profile.c" ".\Inc\ecd\ecd_iso8583_profile.h" $(ISO8583_HEADERS)
-	$(GCC_CORE) ".\Src\ecd\ecd_iso8583_profile.c" -o "$(LOCOBJ)\Src\ecd\ecd_iso8583_profile.o"
-$(LOCOBJ)\Src\ecd\ecd_switch_codec.o: ".\Src\ecd\ecd_switch_codec.c" ".\Inc\ecd\ecd_switch_codec.h" ".\Inc\ecd\ecd_iso8583_profile.h" $(ISO8583_HEADERS)
-	$(GCC_CORE) ".\Src\ecd\ecd_switch_codec.c" -o "$(LOCOBJ)\Src\ecd\ecd_switch_codec.o"
-$(LOCOBJ)\Src\ecd\ecd_tlv.o: ".\Src\ecd\ecd_tlv.c"
-	$(GCC_CORE) ".\Src\ecd\ecd_tlv.c" -o "$(LOCOBJ)\Src\ecd\ecd_tlv.o"
-$(LOCOBJ)\Src\ecd\ecd_transaction_dto.o: ".\Src\ecd\ecd_transaction_dto.c"
-	$(GCC_CORE) ".\Src\ecd\ecd_transaction_dto.c" -o "$(LOCOBJ)\Src\ecd\ecd_transaction_dto.o"
-$(LOCOBJ)\Src\emv\emv.o: ".\Src\emv\emv.c"
-	$(GCC) ".\Src\emv\emv.c" -o "$(LOCOBJ)\Src\emv\emv.o"
-$(LOCOBJ)\Src\emv\kahroba.o: ".\Src\emv\kahroba.c" ".\Inc\hps\encoding\hps_hex.h"
-	$(GCC) ".\Src\emv\kahroba.c" -o "$(LOCOBJ)\Src\emv\kahroba.o"
+$(LOCOBJ)\Src\app\config\terminal_config.o: ".\Src\app\config\terminal_config.c"
+	$(GCC) ".\Src\app\config\terminal_config.c" -o "$(LOCOBJ)\Src\app\config\terminal_config.o"
+$(LOCOBJ)\Src\app\crypto\des_block.o: ".\Src\app\crypto\des_block.c" ".\Inc\app\crypto\des_block.h" ".\Inc\hps\memory\hps_memory.h"
+	$(GCC_HPS) ".\Src\app\crypto\des_block.c" -o "$(LOCOBJ)\Src\app\crypto\des_block.o"
+$(LOCOBJ)\Src\app\crypto\des.o: ".\Src\app\crypto\des.c"
+	$(GCC) ".\Src\app\crypto\des.c" -o "$(LOCOBJ)\Src\app\crypto\des.o"
+$(LOCOBJ)\Src\app\ecd\ecd_iso8583_profile.o: ".\Src\app\ecd\ecd_iso8583_profile.c" ".\Inc\app\ecd\ecd_iso8583_profile.h" $(ISO8583_HEADERS)
+	$(GCC_CORE) ".\Src\app\ecd\ecd_iso8583_profile.c" -o "$(LOCOBJ)\Src\app\ecd\ecd_iso8583_profile.o"
+$(LOCOBJ)\Src\app\ecd\ecd_switch_codec.o: ".\Src\app\ecd\ecd_switch_codec.c" ".\Inc\app\ecd\ecd_switch_codec.h" ".\Inc\app\ecd\ecd_iso8583_profile.h" $(ISO8583_HEADERS)
+	$(GCC_CORE) ".\Src\app\ecd\ecd_switch_codec.c" -o "$(LOCOBJ)\Src\app\ecd\ecd_switch_codec.o"
+$(LOCOBJ)\Src\app\ecd\ecd_tlv.o: ".\Src\app\ecd\ecd_tlv.c"
+	$(GCC_CORE) ".\Src\app\ecd\ecd_tlv.c" -o "$(LOCOBJ)\Src\app\ecd\ecd_tlv.o"
+$(LOCOBJ)\Src\app\ecd\ecd_transaction_dto.o: ".\Src\app\ecd\ecd_transaction_dto.c"
+	$(GCC_CORE) ".\Src\app\ecd\ecd_transaction_dto.c" -o "$(LOCOBJ)\Src\app\ecd\ecd_transaction_dto.o"
+$(LOCOBJ)\Src\app\emv\emv.o: ".\Src\app\emv\emv.c"
+	$(GCC) ".\Src\app\emv\emv.c" -o "$(LOCOBJ)\Src\app\emv\emv.o"
+$(LOCOBJ)\Src\app\emv\kahroba.o: ".\Src\app\emv\kahroba.c" ".\Inc\hps\encoding\hps_hex.h"
+	$(GCC) ".\Src\app\emv\kahroba.c" -o "$(LOCOBJ)\Src\app\emv\kahroba.o"
 $(LOCOBJ)\Src\hal\hal.o: ".\Src\hal\hal.c"
 	$(GCC) ".\Src\hal\hal.c" -o "$(LOCOBJ)\Src\hal\hal.o"
 $(LOCOBJ)\Src\hal\hal_net.o: ".\Src\hal\hal_net.c" ".\Inc\hps\memory\hps_byte_buffer.h"
@@ -313,12 +313,12 @@ $(LOCOBJ)\Src\hps\iso8583\iso8583_wire.o: ".\Src\hps\iso8583\iso8583_wire.c" ".\
 	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_wire.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_wire.o"
 $(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o: ".\Src\hps\iso8583\iso8583_engine.c" ".\Src\hps\iso8583\iso8583_internal.h" $(ISO8583_HEADERS) ".\Inc\hps\encoding\hps_hex.h"
 	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_engine.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_engine.o"
-$(LOCOBJ)\Src\iso8583\iso_transaction_mapper.o: ".\Src\iso8583\iso_transaction_mapper.c" ".\Inc\iso8583\iso_dto.h" ".\Inc\iso8583\iso_transaction_mapper.h"
-	$(GCC_CORE) ".\Src\iso8583\iso_transaction_mapper.c" -o "$(LOCOBJ)\Src\iso8583\iso_transaction_mapper.o"
-$(LOCOBJ)\Src\iso8583\iso_dto.o: ".\Src\iso8583\iso_dto.c" ".\Inc\iso8583\iso_dto.h" ".\Inc\iso8583\iso_transaction_mapper.h"
-	$(GCC_CORE) ".\Src\iso8583\iso_dto.c" -o "$(LOCOBJ)\Src\iso8583\iso_dto.o"
-$(LOCOBJ)\Src\merchant\business_id.o: ".\Src\merchant\business_id.c"
-	$(GCC) ".\Src\merchant\business_id.c" -o "$(LOCOBJ)\Src\merchant\business_id.o"
+$(LOCOBJ)\Src\app\iso8583\iso_transaction_mapper.o: ".\Src\app\iso8583\iso_transaction_mapper.c" ".\Inc\app\iso8583\iso_dto.h" ".\Inc\app\iso8583\iso_transaction_mapper.h"
+	$(GCC_CORE) ".\Src\app\iso8583\iso_transaction_mapper.c" -o "$(LOCOBJ)\Src\app\iso8583\iso_transaction_mapper.o"
+$(LOCOBJ)\Src\app\iso8583\iso_dto.o: ".\Src\app\iso8583\iso_dto.c" ".\Inc\app\iso8583\iso_dto.h" ".\Inc\app\iso8583\iso_transaction_mapper.h"
+	$(GCC_CORE) ".\Src\app\iso8583\iso_dto.c" -o "$(LOCOBJ)\Src\app\iso8583\iso_dto.o"
+$(LOCOBJ)\Src\app\merchant\business_id.o: ".\Src\app\merchant\business_id.c"
+	$(GCC) ".\Src\app\merchant\business_id.c" -o "$(LOCOBJ)\Src\app\merchant\business_id.o"
 $(LOCOBJ)\Src\pal\pal_display.o: ".\Src\pal\pal_display.c"
 	$(GCC) ".\Src\pal\pal_display.c" -o "$(LOCOBJ)\Src\pal\pal_display.o"
 $(LOCOBJ)\Src\pal\pal_font.o: ".\Src\pal\pal_font.c"
@@ -353,32 +353,32 @@ $(LOCOBJ)\Src\pal\posix\pal_posix_sync.o: ".\Src\pal\posix\pal_posix_sync.c"
 	$(GCC) ".\Src\pal\posix\pal_posix_sync.c" -o "$(LOCOBJ)\Src\pal\posix\pal_posix_sync.o"
 $(LOCOBJ)\Src\pal\win32\pal_win32_sync.o: ".\Src\pal\win32\pal_win32_sync.c"
 	$(GCC) ".\Src\pal\win32\pal_win32_sync.c" -o "$(LOCOBJ)\Src\pal\win32\pal_win32_sync.o"
-$(LOCOBJ)\Src\protocol\iso8583_message.o: ".\Src\protocol\iso8583_message.c" ".\Inc\protocol\iso8583_message.h" ".\Inc\protocol\monitor_ecd_bridge.h"
-	$(GCC) ".\Src\protocol\iso8583_message.c" -o "$(LOCOBJ)\Src\protocol\iso8583_message.o"
-$(LOCOBJ)\Src\protocol\messaging.o: ".\Src\protocol\messaging.c"
-	$(GCC) ".\Src\protocol\messaging.c" -o "$(LOCOBJ)\Src\protocol\messaging.o"
-$(LOCOBJ)\Src\protocol\monitor_ecd_bridge.o: ".\Src\protocol\monitor_ecd_bridge.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\crypto\des_block.h" ".\Inc\pal\pal_system.h"
-	$(GCC) ".\Src\protocol\monitor_ecd_bridge.c" -o "$(LOCOBJ)\Src\protocol\monitor_ecd_bridge.o"
-$(LOCOBJ)\Src\protocol\tms.o: ".\Src\protocol\tms.c"
-	$(GCC) ".\Src\protocol\tms.c" -o "$(LOCOBJ)\Src\protocol\tms.o"
-$(LOCOBJ)\Src\protocol\tms_comm_params.o: ".\Src\protocol\tms_comm_params.c"
-	$(GCC) ".\Src\protocol\tms_comm_params.c" -o "$(LOCOBJ)\Src\protocol\tms_comm_params.o"
-$(LOCOBJ)\Src\receipt\receipt.o: ".\Src\receipt\receipt.c"
-	$(GCC) ".\Src\receipt\receipt.c" -o "$(LOCOBJ)\Src\receipt\receipt.o"
-$(LOCOBJ)\Src\terminal\terminal_management.o: ".\Src\terminal\terminal_management.c" ".\Inc\hps\encoding\hps_hex.h"
-	$(GCC) ".\Src\terminal\terminal_management.c" -o "$(LOCOBJ)\Src\terminal\terminal_management.o"
-$(LOCOBJ)\Src\terminal\terminal_queue.o: ".\Src\terminal\terminal_queue.c"
-	$(GCC) ".\Src\terminal\terminal_queue.c" -o "$(LOCOBJ)\Src\terminal\terminal_queue.o"
-$(LOCOBJ)\Src\terminal\terminal_reports.o: ".\Src\terminal\terminal_reports.c"
-	$(GCC) ".\Src\terminal\terminal_reports.c" -o "$(LOCOBJ)\Src\terminal\terminal_reports.o"
-$(LOCOBJ)\Src\terminal\terminal_shifts.o: ".\Src\terminal\terminal_shifts.c"
-	$(GCC) ".\Src\terminal\terminal_shifts.c" -o "$(LOCOBJ)\Src\terminal\terminal_shifts.o"
-$(LOCOBJ)\Src\tlv\ber_tlv_debug.o: ".\Src\tlv\ber_tlv_debug.c"
-	$(GCC) ".\Src\tlv\ber_tlv_debug.c" -o "$(LOCOBJ)\Src\tlv\ber_tlv_debug.o"
+$(LOCOBJ)\Src\app\protocol\iso8583_message.o: ".\Src\app\protocol\iso8583_message.c" ".\Inc\app\protocol\iso8583_message.h" ".\Inc\app\protocol\monitor_ecd_bridge.h"
+	$(GCC) ".\Src\app\protocol\iso8583_message.c" -o "$(LOCOBJ)\Src\app\protocol\iso8583_message.o"
+$(LOCOBJ)\Src\app\protocol\messaging.o: ".\Src\app\protocol\messaging.c"
+	$(GCC) ".\Src\app\protocol\messaging.c" -o "$(LOCOBJ)\Src\app\protocol\messaging.o"
+$(LOCOBJ)\Src\app\protocol\monitor_ecd_bridge.o: ".\Src\app\protocol\monitor_ecd_bridge.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\app\crypto\des_block.h" ".\Inc\pal\pal_system.h"
+	$(GCC) ".\Src\app\protocol\monitor_ecd_bridge.c" -o "$(LOCOBJ)\Src\app\protocol\monitor_ecd_bridge.o"
+$(LOCOBJ)\Src\app\protocol\tms.o: ".\Src\app\protocol\tms.c"
+	$(GCC) ".\Src\app\protocol\tms.c" -o "$(LOCOBJ)\Src\app\protocol\tms.o"
+$(LOCOBJ)\Src\app\protocol\tms_comm_params.o: ".\Src\app\protocol\tms_comm_params.c"
+	$(GCC) ".\Src\app\protocol\tms_comm_params.c" -o "$(LOCOBJ)\Src\app\protocol\tms_comm_params.o"
+$(LOCOBJ)\Src\app\receipt\receipt.o: ".\Src\app\receipt\receipt.c"
+	$(GCC) ".\Src\app\receipt\receipt.c" -o "$(LOCOBJ)\Src\app\receipt\receipt.o"
+$(LOCOBJ)\Src\app\terminal\terminal_management.o: ".\Src\app\terminal\terminal_management.c" ".\Inc\hps\encoding\hps_hex.h"
+	$(GCC) ".\Src\app\terminal\terminal_management.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_management.o"
+$(LOCOBJ)\Src\app\terminal\terminal_queue.o: ".\Src\app\terminal\terminal_queue.c"
+	$(GCC) ".\Src\app\terminal\terminal_queue.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_queue.o"
+$(LOCOBJ)\Src\app\terminal\terminal_reports.o: ".\Src\app\terminal\terminal_reports.c"
+	$(GCC) ".\Src\app\terminal\terminal_reports.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_reports.o"
+$(LOCOBJ)\Src\app\terminal\terminal_shifts.o: ".\Src\app\terminal\terminal_shifts.c"
+	$(GCC) ".\Src\app\terminal\terminal_shifts.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_shifts.o"
+$(LOCOBJ)\Src\app\tlv\ber_tlv_debug.o: ".\Src\app\tlv\ber_tlv_debug.c"
+	$(GCC) ".\Src\app\tlv\ber_tlv_debug.c" -o "$(LOCOBJ)\Src\app\tlv\ber_tlv_debug.o"
 $(LOCOBJ)\Src\hps\tlv\ber_tlv.o: ".\Src\hps\tlv\ber_tlv.c"
 	$(GCC_HPS) ".\Src\hps\tlv\ber_tlv.c" -o "$(LOCOBJ)\Src\hps\tlv\ber_tlv.o"
-$(LOCOBJ)\Src\tx\transaction_record.o: ".\Src\tx\transaction_record.c"
-	$(GCC_CORE) ".\Src\tx\transaction_record.c" -o "$(LOCOBJ)\Src\tx\transaction_record.o"
+$(LOCOBJ)\Src\app\tx\transaction_record.o: ".\Src\app\tx\transaction_record.c"
+	$(GCC_CORE) ".\Src\app\tx\transaction_record.c" -o "$(LOCOBJ)\Src\app\tx\transaction_record.o"
 
 clean:
 	@if exist "$(LOCOBJ)" del /s /q "$(LOCOBJ)\*.o"

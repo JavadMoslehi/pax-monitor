@@ -1,6 +1,7 @@
 #include "app/debug.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "pal/pal_serial.h"
-#include <string.h>
 #include <posapi.h>
 #include "pal/pal_timer.h"
 /*
@@ -82,20 +83,19 @@ static void ensure_pax_log_ready(void) {
 	hps_log_set_global_level(g_compat_level);
 	{
 		hps_log_hooks hooks;
-		memset(&hooks, 0, sizeof(hooks));
+		hps_zero_obj(hooks);
 		hooks.time_ms = pal_log_time_ms;
 		hps_log_set_hooks(&hooks);
 	}
 	{
 		hps_log_sink usb_sink;
-		memset(&usb_sink, 0, sizeof(usb_sink));
+		hps_zero_obj(usb_sink);
 		usb_sink.write = pal_usb_sink_write;
 		usb_sink.max_level = HPS_LOG_LVL_TRACE;
 		usb_sink.enabled = true;
 		hps_log_add_sink(&usb_sink);
 	}
-	/* Keep ANSI colors OFF by default for plain serial monitors (toggle with hps_log_set_ansi_color(true)) */
-	hps_log_set_ansi_color(false);
+	hps_log_set_ansi_color(LOG_DEBUG_ANSI_COLOR != 0);
 	{
 		unsigned int id;
 		for (id = 0u; id < (unsigned int)LOG_ID_COUNT; ++id) {
@@ -206,11 +206,11 @@ void debug_log_v(unsigned char level, unsigned int mod_mask,
 		if (fmt && fmt[0] != '\0') {
 			/* Emit title + formatted body in one line via local combined format */
 			char merged[128];
-			size_t tlen = strlen(title);
-			size_t flen = strlen(fmt);
+			size_t tlen = hps_cstr_length(title);
+			size_t flen = hps_cstr_length(fmt);
 			if (tlen + flen < sizeof(merged)) {
-				memcpy(merged, title, tlen);
-				memcpy(merged + tlen, fmt, flen + 1u);
+				hps_memcpy(merged, title, tlen);
+				hps_memcpy(merged + tlen, fmt, flen + 1u);
 				hps_log_vemit(level, mod_id, file, func, line, merged, args);
 				return;
 			}

@@ -1,1046 +1,1052 @@
 <?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <ItemGroup>
-    <Filter Include="Inc">
-      <UniqueIdentifier>{3EDF457E-F27B-591C-AD9B-C33266FB3AD2}</UniqueIdentifier>
+    <Filter Include="app">
+      <UniqueIdentifier>{8B2B53A2-EF60-5654-88D0-B015C3212564}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\app">
-      <UniqueIdentifier>{ABC1DB2F-F659-5AD9-BC6A-2EC1ECB92F9B}</UniqueIdentifier>
+    <Filter Include="app\Inc">
+      <UniqueIdentifier>{EF3BC63A-99E5-5BF9-B1D1-9BE88F88E4F6}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\config">
-      <UniqueIdentifier>{19FC226D-0533-5A5E-825E-9DCB468D071E}</UniqueIdentifier>
+    <Filter Include="app\Inc\config">
+      <UniqueIdentifier>{AC4D3A95-6897-5451-B0FC-38A07F211C65}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\crypto">
-      <UniqueIdentifier>{C63093F3-330B-55DB-A7BF-9FC2C5AC10EB}</UniqueIdentifier>
+    <Filter Include="app\Inc\crypto">
+      <UniqueIdentifier>{AD1681C6-EE6D-59D0-BAAB-E344BDCAA761}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\ecd">
-      <UniqueIdentifier>{00FB877A-21B6-5A3C-89C4-581AF11EFFD1}</UniqueIdentifier>
+    <Filter Include="app\Inc\ecd">
+      <UniqueIdentifier>{622C4264-BA26-5A6F-9EBE-0D1274D30E62}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\emv">
-      <UniqueIdentifier>{373CC473-ACBD-5894-9DB1-8EF728C67E71}</UniqueIdentifier>
+    <Filter Include="app\Inc\emv">
+      <UniqueIdentifier>{6A5B6F3A-CC5C-5CB7-8DA7-D47E857650AF}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hal">
-      <UniqueIdentifier>{2F275C80-AA49-5192-BE25-1C6FD96F7CF1}</UniqueIdentifier>
+    <Filter Include="app\Inc\iso8583">
+      <UniqueIdentifier>{2D4CB150-7FC0-5237-AABC-61AC43E44827}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hal\card">
-      <UniqueIdentifier>{DA1C307E-BD87-584D-BBC5-481F63BFE4C7}</UniqueIdentifier>
+    <Filter Include="app\Inc\merchant">
+      <UniqueIdentifier>{4510C156-EBA2-553D-AA55-D4DCD14D7070}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hal\device">
-      <UniqueIdentifier>{BBBFF03B-3B80-5BEA-81EC-EC9BFB272D9A}</UniqueIdentifier>
+    <Filter Include="app\Inc\protocol">
+      <UniqueIdentifier>{49F42E7B-7078-55CC-A245-BFCF68EA51BD}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps">
-      <UniqueIdentifier>{79011587-7C71-5386-AB60-B0BF994219AD}</UniqueIdentifier>
+    <Filter Include="app\Inc\receipt">
+      <UniqueIdentifier>{125EFEA2-4980-55ED-A8FF-FD294327079F}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\base">
-      <UniqueIdentifier>{52918875-9B48-53CF-A495-8A219F53D872}</UniqueIdentifier>
+    <Filter Include="app\Inc\tlv">
+      <UniqueIdentifier>{5D539BC4-8446-5490-ACAB-0ACEFEC95878}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\base\architecture">
-      <UniqueIdentifier>{D4D29EA7-27D7-5246-9232-D874ADD5D2A9}</UniqueIdentifier>
+    <Filter Include="app\Inc\tx">
+      <UniqueIdentifier>{0D7DAFDA-AA09-54F5-9283-F1BC56F45135}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\base\features">
-      <UniqueIdentifier>{0A5E4205-FE37-55D2-AF4D-93316EBE2A8C}</UniqueIdentifier>
+    <Filter Include="app\Src">
+      <UniqueIdentifier>{6D23A8E7-EE33-5D31-B552-3DC169AFCCF0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\cache">
-      <UniqueIdentifier>{1C35DF6B-977E-5942-BF0C-86A360BF501F}</UniqueIdentifier>
+    <Filter Include="app\Src\config">
+      <UniqueIdentifier>{205F308F-AF09-5B81-9A7F-8CFF36F83675}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\container">
-      <UniqueIdentifier>{76D6368E-2390-5E9A-B2E7-6A5D8AE5EEE4}</UniqueIdentifier>
+    <Filter Include="app\Src\crypto">
+      <UniqueIdentifier>{AA0255E1-401B-5D1F-A437-6227BD2955A8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\encoding">
-      <UniqueIdentifier>{98E0EA06-91C0-5798-A9D0-EB3D2E143FE8}</UniqueIdentifier>
+    <Filter Include="app\Src\ecd">
+      <UniqueIdentifier>{B5BDA807-284D-52FA-9FB7-E8DDAC36A51D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\enum">
-      <UniqueIdentifier>{2B2D2CFE-5E1B-5D83-833F-CD597A08B0DB}</UniqueIdentifier>
+    <Filter Include="app\Src\emv">
+      <UniqueIdentifier>{5D4BB1D5-367B-51E6-BFD5-5CE47456F20C}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\geometry">
-      <UniqueIdentifier>{8F4037A0-41B8-5B96-A2FC-5107944A2651}</UniqueIdentifier>
+    <Filter Include="app\Src\iso8583">
+      <UniqueIdentifier>{E26AFD83-3124-5790-AE3B-66A9FB738AFF}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\iso8583">
-      <UniqueIdentifier>{DDD12757-6AD5-5C91-A1CC-68E120D8054E}</UniqueIdentifier>
+    <Filter Include="app\Src\merchant">
+      <UniqueIdentifier>{73C5F7F5-A39D-5E8C-B0DF-7E64153E3068}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\log">
-      <UniqueIdentifier>{5E681ADA-9B97-5541-8A08-8B03DFD6ADFD}</UniqueIdentifier>
+    <Filter Include="app\Src\protocol">
+      <UniqueIdentifier>{9A506B6F-5623-5669-9311-13F823D19A2C}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\memory">
-      <UniqueIdentifier>{71B3A178-86C4-5EA0-B92E-0FC508017C66}</UniqueIdentifier>
+    <Filter Include="app\Src\receipt">
+      <UniqueIdentifier>{1DB71D43-1C85-5ABB-9CE0-E4E2BD9156CC}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\net">
-      <UniqueIdentifier>{78E0F049-90B2-5DBE-A3AD-A0E14E943856}</UniqueIdentifier>
+    <Filter Include="app\Src\terminal">
+      <UniqueIdentifier>{838EB7B5-32CF-5A28-9687-CA43BE1FA23B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\string">
-      <UniqueIdentifier>{6C8157F7-A544-5011-A6D1-46391D46AD99}</UniqueIdentifier>
+    <Filter Include="app\Src\tlv">
+      <UniqueIdentifier>{35253E09-EBB0-5E7E-BA20-E761EBA7A72E}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\sync">
-      <UniqueIdentifier>{0E78729D-D61B-5403-A716-423D619DE96D}</UniqueIdentifier>
+    <Filter Include="app\Src\tx">
+      <UniqueIdentifier>{260628A0-9A08-53E9-90E7-058876AFFD98}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\time">
-      <UniqueIdentifier>{E5EBBFB6-CDFC-57DF-AFA9-9CCC0146EE85}</UniqueIdentifier>
+    <Filter Include="hal">
+      <UniqueIdentifier>{F3BB4674-6E4B-50C1-A422-3E22CBA6762A}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\tlv">
-      <UniqueIdentifier>{EF2355AB-26AE-530C-AA38-9B32CFC2BCAE}</UniqueIdentifier>
+    <Filter Include="hal\Inc">
+      <UniqueIdentifier>{DD7C4CEC-6A1C-5319-BE35-6EC1373D9B82}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\hps\ui">
-      <UniqueIdentifier>{C2CD0A7D-BEC1-5F6E-BCB0-18D424C3A74B}</UniqueIdentifier>
+    <Filter Include="hal\Inc\card">
+      <UniqueIdentifier>{A2596448-BAE1-5759-ADDB-E6A00A9B4EAA}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\iso8583">
-      <UniqueIdentifier>{1798D39C-17EE-569D-9ECA-25D9FDC6E554}</UniqueIdentifier>
+    <Filter Include="hal\Inc\device">
+      <UniqueIdentifier>{CDD0D659-C543-5D1B-8638-4E817D428165}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\merchant">
-      <UniqueIdentifier>{94AC4CBC-776C-5BFD-8880-F8F9E67B6E2C}</UniqueIdentifier>
+    <Filter Include="hal\Src">
+      <UniqueIdentifier>{322B09CE-FFA2-53B4-9ADA-FB0C577A5B9D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\pal">
-      <UniqueIdentifier>{E96FF9A2-CBAB-5EC3-B7E0-CA66E142A3C7}</UniqueIdentifier>
+    <Filter Include="hal\Src\card">
+      <UniqueIdentifier>{31340FE9-8ED4-534A-83F9-5F08F2BD67F9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\pal\posix">
-      <UniqueIdentifier>{D295CFC9-4C3A-54D1-910C-FCCAF75BFFF7}</UniqueIdentifier>
+    <Filter Include="hal\Src\device">
+      <UniqueIdentifier>{823175D8-BB43-55A2-B603-4A68C4A524AC}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\pal\sdk">
-      <UniqueIdentifier>{DE9A6130-B23A-5F60-A0BF-018D399BCF74}</UniqueIdentifier>
+    <Filter Include="hps">
+      <UniqueIdentifier>{FFDB927D-65B2-519C-9369-C507F89A9780}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\pal\win32">
-      <UniqueIdentifier>{C94B49FE-4574-5710-BA34-5B8D9040B1B6}</UniqueIdentifier>
+    <Filter Include="hps\Inc">
+      <UniqueIdentifier>{2DE806D1-3481-5F50-BA72-9EB48AB5DDC2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\protocol">
-      <UniqueIdentifier>{39DBDD17-16E9-5D84-BD29-89E15A6B50EA}</UniqueIdentifier>
+    <Filter Include="hps\Inc\base">
+      <UniqueIdentifier>{85C00D81-35CC-5DAF-8940-803B5E6D2A0D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\receipt">
-      <UniqueIdentifier>{AC4D29EA-927D-5A1F-9BD9-8B336A5169DE}</UniqueIdentifier>
+    <Filter Include="hps\Inc\base\architecture">
+      <UniqueIdentifier>{B33A7C42-B9F2-5DB3-A240-1E1997675B59}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\tlv">
-      <UniqueIdentifier>{4CB853F8-A99B-5A0D-A28A-CB95CE6798F9}</UniqueIdentifier>
+    <Filter Include="hps\Inc\base\features">
+      <UniqueIdentifier>{0CC81D80-3300-5FAA-A784-1E30C2BEE71B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Inc\tx">
-      <UniqueIdentifier>{AF21EBFC-D251-5625-87F6-23055F1D56DF}</UniqueIdentifier>
+    <Filter Include="hps\Inc\cache">
+      <UniqueIdentifier>{B12F41B9-EC93-570C-9726-9F0005CE8D85}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src">
-      <UniqueIdentifier>{48D3F575-4D8E-52F1-9225-4F84F734670E}</UniqueIdentifier>
+    <Filter Include="hps\Inc\container">
+      <UniqueIdentifier>{20746557-EF3E-5490-9EC1-83F3CF7DD013}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\app">
-      <UniqueIdentifier>{EDDBF44E-0372-561A-9BC4-EEF18CFA547A}</UniqueIdentifier>
+    <Filter Include="hps\Inc\encoding">
+      <UniqueIdentifier>{7B3FD1A2-A9DB-5E28-BA10-8AC2BA4E2834}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\config">
-      <UniqueIdentifier>{53FF65C1-AA60-54B3-A710-B045460F2CFA}</UniqueIdentifier>
+    <Filter Include="hps\Inc\enum">
+      <UniqueIdentifier>{B0C30FB8-8E95-5001-B3BE-72428A58B52A}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\crypto">
-      <UniqueIdentifier>{4C6F2F3F-25C2-57FE-84D1-EFC6CDBB6E38}</UniqueIdentifier>
+    <Filter Include="hps\Inc\geometry">
+      <UniqueIdentifier>{53A85E40-70DC-575A-8570-084894015D8B}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\ecd">
-      <UniqueIdentifier>{394898C4-4946-53B2-927C-688E3507B493}</UniqueIdentifier>
+    <Filter Include="hps\Inc\iso8583">
+      <UniqueIdentifier>{1E522AA2-4501-5AE2-9E3A-391F8C019BFC}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\emv">
-      <UniqueIdentifier>{731BBF19-D2E2-5D06-B265-FADFF8631755}</UniqueIdentifier>
+    <Filter Include="hps\Inc\log">
+      <UniqueIdentifier>{9F75B515-570F-5014-9452-DDBB8A4E6C91}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hal">
-      <UniqueIdentifier>{D101C425-A38C-5FEF-AA1A-31CF6393CEF9}</UniqueIdentifier>
+    <Filter Include="hps\Inc\memory">
+      <UniqueIdentifier>{D61BDD35-B544-57ED-BC0B-8529DD306870}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hal\card">
-      <UniqueIdentifier>{FC15F3E8-BF1F-51C5-A40D-0DA2EBB3EB3D}</UniqueIdentifier>
+    <Filter Include="hps\Inc\net">
+      <UniqueIdentifier>{DDBA50BD-21AA-5F6E-AB8C-2D81F1430C46}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hal\device">
-      <UniqueIdentifier>{FE8DFDBD-4FFB-5F0F-B429-47EF784E63EA}</UniqueIdentifier>
+    <Filter Include="hps\Inc\string">
+      <UniqueIdentifier>{5FF41540-8AEB-5C23-B3B7-FE6B89AC3DEF}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps">
-      <UniqueIdentifier>{3D28469E-303E-5AD8-A23B-381E8B99D990}</UniqueIdentifier>
+    <Filter Include="hps\Inc\sync">
+      <UniqueIdentifier>{019D2219-9BA9-5874-A738-60447D773EBB}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\base">
-      <UniqueIdentifier>{AB7AF930-B96B-5071-8364-928CE9072DB7}</UniqueIdentifier>
+    <Filter Include="hps\Inc\time">
+      <UniqueIdentifier>{F0B56FA3-7BA3-5863-979A-A8726480B4C7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\cache">
-      <UniqueIdentifier>{C0F3EA4F-8FA1-5F54-9BF2-52ED64F5F69E}</UniqueIdentifier>
+    <Filter Include="hps\Inc\tlv">
+      <UniqueIdentifier>{7133F482-297D-54FB-9B12-6148304C4BBA}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\container">
-      <UniqueIdentifier>{F5D164AE-120B-587D-936B-6E6F490138CF}</UniqueIdentifier>
+    <Filter Include="hps\Inc\ui">
+      <UniqueIdentifier>{43170461-4D69-5A8A-8524-D52E69EF0AFF}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\encoding">
-      <UniqueIdentifier>{39054E0E-71CB-5270-BB5F-D10C495401D9}</UniqueIdentifier>
+    <Filter Include="hps\Src">
+      <UniqueIdentifier>{72347593-97AB-5059-A25D-CF292F3997E0}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\geometry">
-      <UniqueIdentifier>{5348BD93-F1BC-588B-BEAB-FFB5E8936D43}</UniqueIdentifier>
+    <Filter Include="hps\Src\base">
+      <UniqueIdentifier>{D0A967E5-4890-5CE3-92EA-85BB99670D84}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\iso8583">
-      <UniqueIdentifier>{8C5DA4AE-0C7D-57D9-8DC2-34DDC9595FEA}</UniqueIdentifier>
+    <Filter Include="hps\Src\cache">
+      <UniqueIdentifier>{2735DA49-1304-5E0C-9269-07C3D1F4B833}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\log">
-      <UniqueIdentifier>{E978249B-0D80-51D3-A5B9-59AC7B7C8856}</UniqueIdentifier>
+    <Filter Include="hps\Src\container">
+      <UniqueIdentifier>{EDBABBB5-4B97-57FE-B914-06D04ADDA13D}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\memory">
-      <UniqueIdentifier>{30C1E4A4-7246-55CD-ABD8-6BC9AB6DD896}</UniqueIdentifier>
+    <Filter Include="hps\Src\encoding">
+      <UniqueIdentifier>{2D761F9A-6CC4-59B1-AEC4-78F0F3216402}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\net">
-      <UniqueIdentifier>{147A7007-AC9E-584B-AE2D-DA29A6E26CBB}</UniqueIdentifier>
+    <Filter Include="hps\Src\geometry">
+      <UniqueIdentifier>{BA2D5FB5-2C53-513B-8579-346C65F4D3EC}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\string">
-      <UniqueIdentifier>{5A2FE708-B78C-5FB4-85E1-CBF5E8626864}</UniqueIdentifier>
+    <Filter Include="hps\Src\iso8583">
+      <UniqueIdentifier>{4F568031-2846-5EE2-98A0-D31D467B7718}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\sync">
-      <UniqueIdentifier>{8C863A8B-A477-5E05-86CD-9F3777F105AD}</UniqueIdentifier>
+    <Filter Include="hps\Src\log">
+      <UniqueIdentifier>{E8D22E41-7391-5F02-8E8D-66DF5D1A4EC9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\time">
-      <UniqueIdentifier>{E9FFF795-E420-582A-827E-A45DC01545BD}</UniqueIdentifier>
+    <Filter Include="hps\Src\memory">
+      <UniqueIdentifier>{7E0B91D5-289F-5118-962A-315BDE5984EA}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\tlv">
-      <UniqueIdentifier>{3256CA06-F443-58F9-B699-4CC70D98D051}</UniqueIdentifier>
+    <Filter Include="hps\Src\net">
+      <UniqueIdentifier>{D6824849-FD4E-5B36-B916-50E583D4DC5E}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\hps\ui">
-      <UniqueIdentifier>{40DBB03C-E675-5923-B8C9-DDF23E7D7512}</UniqueIdentifier>
+    <Filter Include="hps\Src\string">
+      <UniqueIdentifier>{75A9EF94-1130-568A-8786-2AD36D1B8754}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\iso8583">
-      <UniqueIdentifier>{6B70B5BE-D0A5-5CDE-A503-33A53C177B72}</UniqueIdentifier>
+    <Filter Include="hps\Src\sync">
+      <UniqueIdentifier>{6F4F8F5F-502D-52EB-A7F7-F5BCFF539648}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\merchant">
-      <UniqueIdentifier>{1DAE8A0F-8879-5117-A27A-3B70391ACF72}</UniqueIdentifier>
+    <Filter Include="hps\Src\time">
+      <UniqueIdentifier>{F0EA886B-45B3-5C17-AA3D-CBF5409157E2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\pal">
-      <UniqueIdentifier>{05A4008D-2DE4-5130-A8FB-BF6C7A00C3B9}</UniqueIdentifier>
+    <Filter Include="hps\Src\tlv">
+      <UniqueIdentifier>{B7C95E5D-16E3-5361-AFD4-CBFF0FB0EBF2}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\pal\monitor">
-      <UniqueIdentifier>{5F06B8ED-B1DA-56CA-8677-C55DFD844022}</UniqueIdentifier>
+    <Filter Include="hps\Src\ui">
+      <UniqueIdentifier>{441F7B98-FE4B-538C-9B62-E6C2D99AB565}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\pal\posix">
-      <UniqueIdentifier>{E0CBEBC8-13D4-51B4-BD36-6118BBF6C9D7}</UniqueIdentifier>
+    <Filter Include="pal">
+      <UniqueIdentifier>{23A937DF-2609-5474-983B-60C721D80953}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\pal\win32">
-      <UniqueIdentifier>{AF39FC84-748B-5B3D-9979-DC306830F937}</UniqueIdentifier>
+    <Filter Include="pal\Inc">
+      <UniqueIdentifier>{BBD0D5C7-2537-538E-B578-3AC04435460E}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\protocol">
-      <UniqueIdentifier>{4B50781C-0BC1-5808-964B-CD6C9DB64D45}</UniqueIdentifier>
+    <Filter Include="pal\Inc\posix">
+      <UniqueIdentifier>{4B57C777-E7BE-5E1C-AA75-E9D88C91C6E9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\receipt">
-      <UniqueIdentifier>{0356A7B7-A81C-51EE-9DE0-A9619C3498B0}</UniqueIdentifier>
+    <Filter Include="pal\Inc\sdk">
+      <UniqueIdentifier>{3E684538-7676-5A29-9BCD-C3F60DB6E7D5}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\terminal">
-      <UniqueIdentifier>{EA83B383-75A9-548A-BFEE-752F153D57B1}</UniqueIdentifier>
+    <Filter Include="pal\Inc\win32">
+      <UniqueIdentifier>{4D7B10CD-2BAB-514A-A24B-9AB5F8463551}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\tlv">
-      <UniqueIdentifier>{A553D570-9DED-5C48-8823-BF1B1730D580}</UniqueIdentifier>
+    <Filter Include="pal\Src">
+      <UniqueIdentifier>{AFA1C428-BB4D-5E43-9AF2-35238F972343}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\tx">
-      <UniqueIdentifier>{D5B89FE8-B973-5F6A-B955-34F7D378864B}</UniqueIdentifier>
+    <Filter Include="pal\Src\monitor">
+      <UniqueIdentifier>{A4F515C1-BAB1-5F32-962A-971606693F50}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="pal\Src\posix">
+      <UniqueIdentifier>{6A3B5E7B-F3FB-5E03-A1A2-D9CD665F32B8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="pal\Src\win32">
+      <UniqueIdentifier>{EC77D365-AEEA-5360-8535-40D470DFAF52}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="Src\__head.c">
-      <Filter>Src</Filter>
+    <ClCompile Include="Src\pal\monitor\__head.c">
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\app_menu.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\app_ui.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\customer.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\debug.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\event_management.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\language.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\terminal.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\transaction.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\utility.c">
-      <Filter>Src\app</Filter>
+      <Filter>app\Src</Filter>
     </ClCompile>
-    <ClCompile Include="Src\app_main.c">
-      <Filter>Src</Filter>
+    <ClCompile Include="Src\app\app_main.c">
+      <Filter>app\Src</Filter>
     </ClCompile>
-    <ClCompile Include="Src\config\terminal_config.c">
-      <Filter>Src\config</Filter>
+    <ClCompile Include="Src\app\config\terminal_config.c">
+      <Filter>app\Src\config</Filter>
     </ClCompile>
-    <ClCompile Include="Src\crypto\des_block.c">
-      <Filter>Src\crypto</Filter>
+    <ClCompile Include="Src\app\crypto\des_block.c">
+      <Filter>app\Src\crypto</Filter>
     </ClCompile>
-    <ClCompile Include="Src\crypto\des.c">
-      <Filter>Src\crypto</Filter>
+    <ClCompile Include="Src\app\crypto\des.c">
+      <Filter>app\Src\crypto</Filter>
     </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_iso8583_profile.c">
-      <Filter>Src\ecd</Filter>
+    <ClCompile Include="Src\app\ecd\ecd_iso8583_profile.c">
+      <Filter>app\Src\ecd</Filter>
     </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_switch_codec.c">
-      <Filter>Src\ecd</Filter>
+    <ClCompile Include="Src\app\ecd\ecd_switch_codec.c">
+      <Filter>app\Src\ecd</Filter>
     </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_tlv.c">
-      <Filter>Src\ecd</Filter>
+    <ClCompile Include="Src\app\ecd\ecd_tlv.c">
+      <Filter>app\Src\ecd</Filter>
     </ClCompile>
-    <ClCompile Include="Src\ecd\ecd_transaction_dto.c">
-      <Filter>Src\ecd</Filter>
+    <ClCompile Include="Src\app\ecd\ecd_transaction_dto.c">
+      <Filter>app\Src\ecd</Filter>
     </ClCompile>
-    <ClCompile Include="Src\emv\emv.c">
-      <Filter>Src\emv</Filter>
+    <ClCompile Include="Src\app\emv\emv.c">
+      <Filter>app\Src\emv</Filter>
     </ClCompile>
-    <ClCompile Include="Src\emv\kahroba.c">
-      <Filter>Src\emv</Filter>
+    <ClCompile Include="Src\app\emv\kahroba.c">
+      <Filter>app\Src\emv</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\card\hal_command_apdu.c">
-      <Filter>Src\hal\card</Filter>
+      <Filter>hal\Src\card</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\card\hal_iso14443.c">
-      <Filter>Src\hal\card</Filter>
+      <Filter>hal\Src\card</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\card\hal_iso7816.c">
-      <Filter>Src\hal\card</Filter>
+      <Filter>hal\Src\card</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\card\hal_magcard_reader.c">
-      <Filter>Src\hal\card</Filter>
+      <Filter>hal\Src\card</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\card\hal_picc_reader.c">
-      <Filter>Src\hal\card</Filter>
+      <Filter>hal\Src\card</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\card\hal_response_apdu.c">
-      <Filter>Src\hal\card</Filter>
+      <Filter>hal\Src\card</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\device\hal_battery.c">
-      <Filter>Src\hal\device</Filter>
+      <Filter>hal\Src\device</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\device\hal_hw_spec.c">
-      <Filter>Src\hal\device</Filter>
+      <Filter>hal\Src\device</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\device\hal_keyboard.c">
-      <Filter>Src\hal\device</Filter>
+      <Filter>hal\Src\device</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\device\hal_lcd.c">
-      <Filter>Src\hal\device</Filter>
+      <Filter>hal\Src\device</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\device\hal_timer.c">
-      <Filter>Src\hal\device</Filter>
+      <Filter>hal\Src\device</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\hal.c">
-      <Filter>Src\hal</Filter>
+      <Filter>hal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\hal_net.c">
-      <Filter>Src\hal</Filter>
+      <Filter>hal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\base\hps_policy.c">
-      <Filter>Src\hps\base</Filter>
+      <Filter>hps\Src\base</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\cache\cache.c">
-      <Filter>Src\hps\cache</Filter>
+      <Filter>hps\Src\cache</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\cache\cache_result.c">
-      <Filter>Src\hps\cache</Filter>
+      <Filter>hps\Src\cache</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\cache\memory_store.c">
-      <Filter>Src\hps\cache</Filter>
+      <Filter>hps\Src\cache</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\container\hash_map.c">
-      <Filter>Src\hps\container</Filter>
+      <Filter>hps\Src\container</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\container\hash_map_result.c">
-      <Filter>Src\hps\container</Filter>
+      <Filter>hps\Src\container</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\container\hps_bitmap.c">
-      <Filter>Src\hps\container</Filter>
+      <Filter>hps\Src\container</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\container\hps_fixed_vec.c">
-      <Filter>Src\hps\container</Filter>
+      <Filter>hps\Src\container</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\encoding\hps_hex.c">
-      <Filter>Src\hps\encoding</Filter>
+      <Filter>hps\Src\encoding</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\encoding\hps_number_text.c">
-      <Filter>Src\hps\encoding</Filter>
+      <Filter>hps\Src\encoding</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\encoding\hps_bcd.c">
-      <Filter>Src\hps\encoding</Filter>
+      <Filter>hps\Src\encoding</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\geometry\coordinate.c">
-      <Filter>Src\hps\geometry</Filter>
+      <Filter>hps\Src\geometry</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_bitmap.c">
-      <Filter>Src\hps\iso8583</Filter>
+      <Filter>hps\Src\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_field_codec.c">
-      <Filter>Src\hps\iso8583</Filter>
+      <Filter>hps\Src\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_dto.c">
-      <Filter>Src\hps\iso8583</Filter>
+      <Filter>hps\Src\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_wire.c">
-      <Filter>Src\hps\iso8583</Filter>
+      <Filter>hps\Src\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_engine.c">
-      <Filter>Src\hps\iso8583</Filter>
+      <Filter>hps\Src\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\log\hps_log.c">
-      <Filter>Src\hps\log</Filter>
+      <Filter>hps\Src\log</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_byte_buffer.c">
-      <Filter>Src\hps\memory</Filter>
+      <Filter>hps\Src\memory</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_mem.c">
-      <Filter>Src\hps\memory</Filter>
+      <Filter>hps\Src\memory</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_mempool.c">
-      <Filter>Src\hps\memory</Filter>
+      <Filter>hps\Src\memory</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_region.c">
-      <Filter>Src\hps\memory</Filter>
+      <Filter>hps\Src\memory</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\net\hps_net.c">
-      <Filter>Src\hps\net</Filter>
+      <Filter>hps\Src\net</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\string\cstr.c">
-      <Filter>Src\hps\string</Filter>
+      <Filter>hps\Src\string</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\string\hps_fixed_str.c">
-      <Filter>Src\hps\string</Filter>
+      <Filter>hps\Src\string</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\sync\hps_sync.c">
-      <Filter>Src\hps\sync</Filter>
+      <Filter>hps\Src\sync</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\time\hps_datetime.c">
-      <Filter>Src\hps\time</Filter>
+      <Filter>hps\Src\time</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\time\hps_monotonic.c">
-      <Filter>Src\hps\time</Filter>
+      <Filter>hps\Src\time</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\time\hps_timeout.c">
-      <Filter>Src\hps\time</Filter>
+      <Filter>hps\Src\time</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\time\hps_timer.c">
-      <Filter>Src\hps\time</Filter>
+      <Filter>hps\Src\time</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\tlv\ber_tlv.c">
-      <Filter>Src\hps\tlv</Filter>
+      <Filter>hps\Src\tlv</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\ui\hps_menu.c">
-      <Filter>Src\hps\ui</Filter>
+      <Filter>hps\Src\ui</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\ui\hps_rgb_color.c">
-      <Filter>Src\hps\ui</Filter>
+      <Filter>hps\Src\ui</Filter>
     </ClCompile>
-    <ClCompile Include="Src\iso8583\iso_transaction_mapper.c">
-      <Filter>Src\iso8583</Filter>
+    <ClCompile Include="Src\app\iso8583\iso_transaction_mapper.c">
+      <Filter>app\Src\iso8583</Filter>
     </ClCompile>
-    <ClCompile Include="Src\iso8583\iso_dto.c">
-      <Filter>Src\iso8583</Filter>
+    <ClCompile Include="Src\app\iso8583\iso_dto.c">
+      <Filter>app\Src\iso8583</Filter>
     </ClCompile>
-    <ClCompile Include="Src\merchant\business_id.c">
-      <Filter>Src\merchant</Filter>
+    <ClCompile Include="Src\app\merchant\business_id.c">
+      <Filter>app\Src\merchant</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_clock.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_keyboard.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_magcard.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_monotonic.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_serial.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_system.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\pal_timer.c">
-      <Filter>Src\pal\monitor</Filter>
+      <Filter>pal\Src\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_bitmap.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_display.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_font.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_platform.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_printer.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_ssl.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_storage.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_wifi.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\pal_wireless.c">
-      <Filter>Src\pal</Filter>
+      <Filter>pal\Src</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\posix\pal_posix_sync.c">
-      <Filter>Src\pal\posix</Filter>
+      <Filter>pal\Src\posix</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\win32\pal_win32_sync.c">
-      <Filter>Src\pal\win32</Filter>
+      <Filter>pal\Src\win32</Filter>
     </ClCompile>
-    <ClCompile Include="Src\protocol\iso8583_message.c">
-      <Filter>Src\protocol</Filter>
+    <ClCompile Include="Src\app\protocol\iso8583_message.c">
+      <Filter>app\Src\protocol</Filter>
     </ClCompile>
-    <ClCompile Include="Src\protocol\messaging.c">
-      <Filter>Src\protocol</Filter>
+    <ClCompile Include="Src\app\protocol\messaging.c">
+      <Filter>app\Src\protocol</Filter>
     </ClCompile>
-    <ClCompile Include="Src\protocol\monitor_ecd_bridge.c">
-      <Filter>Src\protocol</Filter>
+    <ClCompile Include="Src\app\protocol\monitor_ecd_bridge.c">
+      <Filter>app\Src\protocol</Filter>
     </ClCompile>
-    <ClCompile Include="Src\protocol\tms.c">
-      <Filter>Src\protocol</Filter>
+    <ClCompile Include="Src\app\protocol\tms.c">
+      <Filter>app\Src\protocol</Filter>
     </ClCompile>
-    <ClCompile Include="Src\protocol\tms_comm_params.c">
-      <Filter>Src\protocol</Filter>
+    <ClCompile Include="Src\app\protocol\tms_comm_params.c">
+      <Filter>app\Src\protocol</Filter>
     </ClCompile>
-    <ClCompile Include="Src\receipt\receipt.c">
-      <Filter>Src\receipt</Filter>
+    <ClCompile Include="Src\app\receipt\receipt.c">
+      <Filter>app\Src\receipt</Filter>
     </ClCompile>
-    <ClCompile Include="Src\terminal\terminal_management.c">
-      <Filter>Src\terminal</Filter>
+    <ClCompile Include="Src\app\terminal\terminal_management.c">
+      <Filter>app\Src\terminal</Filter>
     </ClCompile>
-    <ClCompile Include="Src\terminal\terminal_queue.c">
-      <Filter>Src\terminal</Filter>
+    <ClCompile Include="Src\app\terminal\terminal_queue.c">
+      <Filter>app\Src\terminal</Filter>
     </ClCompile>
-    <ClCompile Include="Src\terminal\terminal_reports.c">
-      <Filter>Src\terminal</Filter>
+    <ClCompile Include="Src\app\terminal\terminal_reports.c">
+      <Filter>app\Src\terminal</Filter>
     </ClCompile>
-    <ClCompile Include="Src\terminal\terminal_shifts.c">
-      <Filter>Src\terminal</Filter>
+    <ClCompile Include="Src\app\terminal\terminal_shifts.c">
+      <Filter>app\Src\terminal</Filter>
     </ClCompile>
-    <ClCompile Include="Src\tlv\ber_tlv_debug.c">
-      <Filter>Src\tlv</Filter>
+    <ClCompile Include="Src\app\tlv\ber_tlv_debug.c">
+      <Filter>app\Src\tlv</Filter>
     </ClCompile>
-    <ClCompile Include="Src\tx\transaction_record.c">
-      <Filter>Src\tx</Filter>
+    <ClCompile Include="Src\app\tx\transaction_record.c">
+      <Filter>app\Src\tx</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Inc\app\app_menu.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\app_ui.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\customer.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\date_time.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\debug.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\event_management.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\language.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\menu.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\menu_types.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\primitive_types.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\terminal.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\transaction.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\transaction_types.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\utility.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\version.h">
-      <Filter>Inc\app</Filter>
+      <Filter>app\Inc</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\config\shift.h">
-      <Filter>Inc\config</Filter>
+    <ClInclude Include="Inc\app\config\shift.h">
+      <Filter>app\Inc\config</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\config\terminal_config.h">
-      <Filter>Inc\config</Filter>
+    <ClInclude Include="Inc\app\config\terminal_config.h">
+      <Filter>app\Inc\config</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\crypto\des_block.h">
-      <Filter>Inc\crypto</Filter>
+    <ClInclude Include="Inc\app\crypto\des_block.h">
+      <Filter>app\Inc\crypto</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\crypto\des.h">
-      <Filter>Inc\crypto</Filter>
+    <ClInclude Include="Inc\app\crypto\des.h">
+      <Filter>app\Inc\crypto</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_iso8583_profile.h">
-      <Filter>Inc\ecd</Filter>
+    <ClInclude Include="Inc\app\ecd\ecd_iso8583_profile.h">
+      <Filter>app\Inc\ecd</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_switch_codec.h">
-      <Filter>Inc\ecd</Filter>
+    <ClInclude Include="Inc\app\ecd\ecd_switch_codec.h">
+      <Filter>app\Inc\ecd</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_tlv.h">
-      <Filter>Inc\ecd</Filter>
+    <ClInclude Include="Inc\app\ecd\ecd_tlv.h">
+      <Filter>app\Inc\ecd</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\ecd\ecd_transaction_dto.h">
-      <Filter>Inc\ecd</Filter>
+    <ClInclude Include="Inc\app\ecd\ecd_transaction_dto.h">
+      <Filter>app\Inc\ecd</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\emv\emv.h">
-      <Filter>Inc\emv</Filter>
+    <ClInclude Include="Inc\app\emv\emv.h">
+      <Filter>app\Inc\emv</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\emv\kahroba.h">
-      <Filter>Inc\emv</Filter>
+    <ClInclude Include="Inc\app\emv\kahroba.h">
+      <Filter>app\Inc\emv</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_command_apdu.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_icc_reader.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_iso14443.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_iso7816.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_magcard_reader.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_picc_reader.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_response_apdu.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\hal_smart.h">
-      <Filter>Inc\hal\card</Filter>
+      <Filter>hal\Inc\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\device\hal_battery.h">
-      <Filter>Inc\hal\device</Filter>
+      <Filter>hal\Inc\device</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\device\hal_hw_spec.h">
-      <Filter>Inc\hal\device</Filter>
+      <Filter>hal\Inc\device</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\device\hal_keyboard.h">
-      <Filter>Inc\hal\device</Filter>
+      <Filter>hal\Inc\device</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\device\hal_lcd.h">
-      <Filter>Inc\hal\device</Filter>
+      <Filter>hal\Inc\device</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\device\hal_timer.h">
-      <Filter>Inc\hal\device</Filter>
+      <Filter>hal\Inc\device</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal.h">
-      <Filter>Inc\hal</Filter>
+      <Filter>hal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal_display.h">
-      <Filter>Inc\hal</Filter>
+      <Filter>hal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal_font.h">
-      <Filter>Inc\hal</Filter>
+      <Filter>hal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal_net.h">
-      <Filter>Inc\hal</Filter>
+      <Filter>hal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal_printer.h">
-      <Filter>Inc\hal</Filter>
+      <Filter>hal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\hal_storage.h">
-      <Filter>Inc\hal</Filter>
+      <Filter>hal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\architecture\architecture.h">
-      <Filter>Inc\hps\base\architecture</Filter>
+      <Filter>hps\Inc\base\architecture</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\architecture\hps_endian.h">
-      <Filter>Inc\hps\base\architecture</Filter>
+      <Filter>hps\Inc\base\architecture</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\architecture\hps_id.h">
-      <Filter>Inc\hps\base\architecture</Filter>
+      <Filter>hps\Inc\base\architecture</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\architecture\hps_pointer.h">
-      <Filter>Inc\hps\base\architecture</Filter>
+      <Filter>hps\Inc\base\architecture</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\features\features.h">
-      <Filter>Inc\hps\base\features</Filter>
+      <Filter>hps\Inc\base\features</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\features\hps_architecture.h">
-      <Filter>Inc\hps\base\features</Filter>
+      <Filter>hps\Inc\base\features</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\features\hps_compiler.h">
-      <Filter>Inc\hps\base\features</Filter>
+      <Filter>hps\Inc\base\features</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\features\hps_language.h">
-      <Filter>Inc\hps\base\features</Filter>
+      <Filter>hps\Inc\base\features</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_attributes.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_base.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_bool.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_byte.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_common.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_compiler.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_expression.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_inline.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_language.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_macros.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_policy.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_standard.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_static_assert.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_status.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_stddef.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_stdint.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_version.h">
-      <Filter>Inc\hps\base</Filter>
+      <Filter>hps\Inc\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\cache\cache.h">
-      <Filter>Inc\hps\cache</Filter>
+      <Filter>hps\Inc\cache</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\cache\cache_result.h">
-      <Filter>Inc\hps\cache</Filter>
+      <Filter>hps\Inc\cache</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hash_map.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hash_map_result.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hps_containers.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hps_bitmap.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hps_fixed_vec.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hps_range.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\hps_view.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\map.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\span.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\traits.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\container\vector.h">
-      <Filter>Inc\hps\container</Filter>
+      <Filter>hps\Inc\container</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\encoding\hps_hex.h">
-      <Filter>Inc\hps\encoding</Filter>
+      <Filter>hps\Inc\encoding</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\encoding\hps_number_text.h">
-      <Filter>Inc\hps\encoding</Filter>
+      <Filter>hps\Inc\encoding</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\encoding\hps_bcd.h">
-      <Filter>Inc\hps\encoding</Filter>
+      <Filter>hps\Inc\encoding</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\enum\cstr_enum.h">
-      <Filter>Inc\hps\enum</Filter>
+      <Filter>hps\Inc\enum</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\enum\traits.h">
-      <Filter>Inc\hps\enum</Filter>
+      <Filter>hps\Inc\enum</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\geometry\coordinate.h">
-      <Filter>Inc\hps\geometry</Filter>
+      <Filter>hps\Inc\geometry</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\geometry\size.h">
-      <Filter>Inc\hps\geometry</Filter>
+      <Filter>hps\Inc\geometry</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_mti.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_format.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_bitmap.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_field.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_field_codec.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_field_content.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_field_def.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_len_type.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_length.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_length_encoding.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_pad.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_profile.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_dto.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_wire.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h">
-      <Filter>Inc\hps\iso8583</Filter>
+      <Filter>hps\Inc\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\log\hps_log.h">
-      <Filter>Inc\hps\log</Filter>
+      <Filter>hps\Inc\log</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\memory\hps_byte_buffer.h">
-      <Filter>Inc\hps\memory</Filter>
+      <Filter>hps\Inc\memory</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\memory\hps_memory.h">
-      <Filter>Inc\hps\memory</Filter>
+      <Filter>hps\Inc\memory</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\memory\hps_mempool.h">
-      <Filter>Inc\hps\memory</Filter>
+      <Filter>hps\Inc\memory</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\net\hps_net.h">
-      <Filter>Inc\hps\net</Filter>
+      <Filter>hps\Inc\net</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\string\ascii.h">
-      <Filter>Inc\hps\string</Filter>
+      <Filter>hps\Inc\string</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\string\cstr.h">
-      <Filter>Inc\hps\string</Filter>
+      <Filter>hps\Inc\string</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\string\hps_fixed_str.h">
-      <Filter>Inc\hps\string</Filter>
+      <Filter>hps\Inc\string</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\sync\hps_sync.h">
-      <Filter>Inc\hps\sync</Filter>
+      <Filter>hps\Inc\sync</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\time\hps_datetime.h">
-      <Filter>Inc\hps\time</Filter>
+      <Filter>hps\Inc\time</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\time\hps_monotonic.h">
-      <Filter>Inc\hps\time</Filter>
+      <Filter>hps\Inc\time</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\time\hps_timeout.h">
-      <Filter>Inc\hps\time</Filter>
+      <Filter>hps\Inc\time</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\time\hps_timer.h">
-      <Filter>Inc\hps\time</Filter>
+      <Filter>hps\Inc\time</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\tlv\ber_tlv.h">
-      <Filter>Inc\hps\tlv</Filter>
+      <Filter>hps\Inc\tlv</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\ui\hps_color.h">
-      <Filter>Inc\hps\ui</Filter>
+      <Filter>hps\Inc\ui</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\ui\hps_menu.h">
-      <Filter>Inc\hps\ui</Filter>
+      <Filter>hps\Inc\ui</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\ui\hps_rgb_color.h">
-      <Filter>Inc\hps\ui</Filter>
+      <Filter>hps\Inc\ui</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\iso8583\iso_transaction_mapper.h">
-      <Filter>Inc\iso8583</Filter>
+    <ClInclude Include="Inc\app\iso8583\iso_transaction_mapper.h">
+      <Filter>app\Inc\iso8583</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\iso8583\iso_dto.h">
-      <Filter>Inc\iso8583</Filter>
+    <ClInclude Include="Inc\app\iso8583\iso_dto.h">
+      <Filter>app\Inc\iso8583</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\merchant\business_id.h">
-      <Filter>Inc\merchant</Filter>
+    <ClInclude Include="Inc\app\merchant\business_id.h">
+      <Filter>app\Inc\merchant</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\merchant\merchant.h">
-      <Filter>Inc\merchant</Filter>
+    <ClInclude Include="Inc\app\merchant\merchant.h">
+      <Filter>app\Inc\merchant</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_bitmap.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_clock.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_display.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_font.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_keyboard.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_magcard.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_monotonic.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_platform.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_printer.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_serial.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_ssl.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_storage.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_system.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_timer.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_ui_ops.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_wifi.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\pal_wireless.h">
-      <Filter>Inc\pal</Filter>
+      <Filter>pal\Inc</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\posix\pal_posix_sync.h">
-      <Filter>Inc\pal\posix</Filter>
+      <Filter>pal\Inc\posix</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\arabic_farsi_api.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\arabic_farsi_api_pars.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\BarcodePrint.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\BmpToLogo.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\Display.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\FileManagement.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\Font.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\images.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\net.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\pthread.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\ssl.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\sslapi.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\time.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\UI.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\Wifi.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\wl.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\sdk\zoombmp.h">
-      <Filter>Inc\pal\sdk</Filter>
+      <Filter>pal\Inc\sdk</Filter>
     </ClInclude>
     <ClInclude Include="Inc\pal\win32\pal_win32_sync.h">
-      <Filter>Inc\pal\win32</Filter>
+      <Filter>pal\Inc\win32</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\protocol\monitor_iso8583_lengths.h">
-      <Filter>Inc\protocol</Filter>
+    <ClInclude Include="Inc\app\protocol\monitor_iso8583_lengths.h">
+      <Filter>app\Inc\protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\protocol\iso8583_message.h">
-      <Filter>Inc\protocol</Filter>
+    <ClInclude Include="Inc\app\protocol\iso8583_message.h">
+      <Filter>app\Inc\protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\protocol\messaging.h">
-      <Filter>Inc\protocol</Filter>
+    <ClInclude Include="Inc\app\protocol\messaging.h">
+      <Filter>app\Inc\protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\protocol\monitor_ecd_bridge.h">
-      <Filter>Inc\protocol</Filter>
+    <ClInclude Include="Inc\app\protocol\monitor_ecd_bridge.h">
+      <Filter>app\Inc\protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\protocol\tms.h">
-      <Filter>Inc\protocol</Filter>
+    <ClInclude Include="Inc\app\protocol\tms.h">
+      <Filter>app\Inc\protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\protocol\tms_comm_params.h">
-      <Filter>Inc\protocol</Filter>
+    <ClInclude Include="Inc\app\protocol\tms_comm_params.h">
+      <Filter>app\Inc\protocol</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\receipt\printer.h">
-      <Filter>Inc\receipt</Filter>
+    <ClInclude Include="Inc\app\receipt\printer.h">
+      <Filter>app\Inc\receipt</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\receipt\receipt.h">
-      <Filter>Inc\receipt</Filter>
+    <ClInclude Include="Inc\app\receipt\receipt.h">
+      <Filter>app\Inc\receipt</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\tlv\ber_tlv.h">
-      <Filter>Inc\tlv</Filter>
+    <ClInclude Include="Inc\app\tlv\ber_tlv.h">
+      <Filter>app\Inc\tlv</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\tx\transaction_record.h">
-      <Filter>Inc\tx</Filter>
+    <ClInclude Include="Inc\app\tx\transaction_record.h">
+      <Filter>app\Inc\tx</Filter>
     </ClInclude>
     <ClInclude Include="Src\hps\iso8583\iso8583_internal.h">
-      <Filter>Src\hps\iso8583</Filter>
+      <Filter>hps\Src\iso8583</Filter>
     </ClInclude>
     <ClInclude Include="Src\hps\cache\cache_internal.h">
-      <Filter>Src\hps\cache</Filter>
+      <Filter>hps\Src\cache</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Inc\hps\README.md">
-      <Filter>Inc\hps</Filter>
+      <Filter>hps\Inc</Filter>
     </None>
     <None Include="makefile" />
   </ItemGroup>

@@ -33,7 +33,10 @@ for std in ${HPS_C_STANDARDS:-c89 iso9899:199409 c99 c11 c17 c23}; do
     "$cc" -std="$std" $c_flags -IInc tests/hps/test_iso8583_portability.c \
         "$work/$std/core.obj" -o "$work/$std/iso8583"
     "$work/$std/iso8583"
-    printf 'PASS %s: HPS objects, public headers and ISO 8583 initializer/round trip\n' "$std"
+    "$cc" -std="$std" $c_flags -IInc tests/hps/test_cstr_format.c \
+        "$work/$std/core.obj" -o "$work/$std/cstr"
+    "$work/$std/cstr"
+    printf 'PASS %s: HPS objects, public headers and ISO 8583 and C-string conformance tests\n' "$std"
 done
 
 for std in ${HPS_CXX_STANDARDS-c++98 c++11 c++14 c++17 c++20 c++23}; do

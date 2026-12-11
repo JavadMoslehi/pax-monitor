@@ -1,33 +1,34 @@
 #include "pal/sdk/FileManagement.h"
+#include "hps/memory/hps_memory.h"
 #include "app/primitive_types.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -38,7 +39,6 @@
 
 HPS_MEMPOOL_DEFINE(storage_file_pool, file_management, 16u)
 HPS_BUFFER_POOL_DEFINE(storage_mem_pool, 2048u, 4u)
-#include <string.h>
 
 file_management *file_management_create_file(char *fileName) {
     file_management *fileManagement;
@@ -49,8 +49,8 @@ file_management *file_management_create_file(char *fileName) {
     if (!fileManagement) {
         return NULL;
     }
-    memset(fileManagement, 0, sizeof(file_management));
-    strncpy(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
+    hps_memset(fileManagement, 0, sizeof(file_management));
+    hps_cstr_copy_padded(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
     fileManagement->fileName[MAX_FILE_LENGTH - 1] = '\0';
     fileManagement->file_handle = open(fileName, O_RDWR | O_CREATE);
     if (fileManagement->file_handle >= 0) {
@@ -71,8 +71,8 @@ file_management *file_management_open_file(char *fileName) {
     if (!fileManagement) {
         return NULL;
     }
-    memset(fileManagement, 0, sizeof(file_management));
-    strncpy(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
+    hps_memset(fileManagement, 0, sizeof(file_management));
+    hps_cstr_copy_padded(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
     fileManagement->fileName[MAX_FILE_LENGTH - 1] = '\0';
     fileManagement->file_handle = open(fileName, O_RDWR);
     if (fileManagement->file_handle >= 0) {
@@ -90,7 +90,7 @@ void file_management_close_file(file_management *thisFileManagement) {
     if (!thisFileManagement) {
         return;
     }
-    strncpy(saved_name, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
+    hps_cstr_copy_padded(saved_name, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
     close(thisFileManagement->file_handle);
     (void)storage_file_pool_free(thisFileManagement);
     LOG_DBG(LOG_MOD_FILE, "file %s closed successfully", saved_name);
@@ -117,7 +117,7 @@ void file_management_delete_file(file_management *thisFileManagement) {
     if (!thisFileManagement) {
         return;
     }
-    strncpy(sz_file_name, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
+    hps_cstr_copy_padded(sz_file_name, thisFileManagement->fileName, MAX_FILE_LENGTH - 1);
     file_management_close_file(thisFileManagement);
     file_management_delete_file_by_name(sz_file_name);
 }
@@ -156,18 +156,14 @@ long file_management_get_file_size_on_bytes(file_management *thisFileManagement)
     }
     return file_management_get_file_size_on_bytes_by_name(thisFileManagement->fileName);
 }
-static uint8_t file_management_map_file_seek(file_seek fromWhere) {
-    switch (fromWhere) {
-    case FILE_SEEK_FROM_START:  return SEEK_SET;
-    case FILE_SEEK_FROM_END:    return SEEK_END;
-    default:                    return SEEK_CUR;
-    }
-}
 int file_management_seek_in_file(file_management *thisFileManagement, int offset, file_seek fromWhere) {
     if (!thisFileManagement) {
         return 0;
     }
-    return (seek(thisFileManagement->file_handle, offset, file_management_map_file_seek(fromWhere)) == 0);
+    if (fromWhere != FILE_SEEK_FROM_START && fromWhere != FILE_SEEK_FROM_END) {
+        fromWhere = FILE_SEEK_FROM_CURRENT;
+    }
+    return (seek(thisFileManagement->file_handle, offset, (uint8_t)fromWhere) == 0);
 }
 
 int file_get_file_size(file_management *thisFileManagement) {
@@ -205,8 +201,8 @@ int file_management_rename_file_index(char *i_lpsz_old_file_name, char *i_lpsz_n
     if (!i_lpsz_old_file_name || !i_lpsz_new_file_name) {
         return -1;
     }
-    strncpy(c_old_file_name, i_lpsz_old_file_name, sizeof(c_old_file_name) - 1u);
-    strncpy(c_new_file_name, i_lpsz_new_file_name, sizeof(c_new_file_name) - 1u);
+    hps_cstr_copy_padded(c_old_file_name, i_lpsz_old_file_name, sizeof(c_old_file_name) - 1u);
+    hps_cstr_copy_padded(c_new_file_name, i_lpsz_new_file_name, sizeof(c_new_file_name) - 1u);
     file_management_mul_create_file_name(c_old_file_name);
     file_management_mul_create_file_name(c_new_file_name);
     return file_management_rename_file(c_old_file_name, c_new_file_name);
@@ -274,17 +270,17 @@ bool file_management_save_transaction_object_without_password(file_management* f
         return false;
     }
     LOG_MARK(LOG_MOD_FILE);
-    strncpy(sz_pin, inputTransaction->encrypted_pin1, sizeof(sz_pin) - 1u);
-    memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
-    strcpy(inputTransaction->encrypted_pin1, "xxxxxxxxxxxxxxxx");
+    hps_cstr_copy_padded(sz_pin, inputTransaction->encrypted_pin1, sizeof(sz_pin) - 1u);
+    hps_memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
+    hps_cstr_copy_unbounded(inputTransaction->encrypted_pin1, "xxxxxxxxxxxxxxxx");
 
 
-    memcpy(&transaction, inputTransaction, sizeof(Transaction));
-    written = write(fileManagement->file_handle, (unsigned char*)&transaction, sizeof(transaction));
+    hps_copy_obj(transaction, *inputTransaction);
+    written = file_management_write_in_file(fileManagement, &transaction, sizeof(transaction));
     LOG_DBG(LOG_MOD_FILE, "transaction wrote successfully in %s (bytes=%d)", fileManagement->fileName, written);
 
-    memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
-    strncpy(inputTransaction->encrypted_pin1, sz_pin, sizeof(inputTransaction->encrypted_pin1) - 1u);
+    hps_memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
+    hps_cstr_copy_padded(inputTransaction->encrypted_pin1, sz_pin, sizeof(inputTransaction->encrypted_pin1) - 1u);
     return (written > 0);
 }
 

@@ -1,4 +1,5 @@
 #include "hal/device/hal_lcd.h"
+#include "hps/memory/hps_memory.h"
 //=============================================================================================================
 #include "pal/sdk/arabic_farsi_api.h"
 #include "app/primitive_types.h"
@@ -7,29 +8,29 @@
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -179,7 +180,7 @@ int screen_color_set_back_ground_color(unsigned int rgbColor) {
 //=============================================================================================================
 unsigned char lcd_is_color() {
 	lcd_information lcd;
-	memset(&lcd, 0, sizeof(lcd));
+	hps_zero_obj(lcd);
 	screen_color_get_lcd_information(&lcd);
 	if (lcd.height > 65) {
 		return true;

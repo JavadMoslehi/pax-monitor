@@ -2,7 +2,7 @@
 #define _CUSTOMER_H_
 
 #include "app/primitive_types.h"
-#include "config/terminal_config.h"
+#include "app/config/terminal_config.h"
 
 
 

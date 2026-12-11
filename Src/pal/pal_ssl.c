@@ -1,32 +1,33 @@
 #include "app/primitive_types.h"
+#include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -42,7 +43,7 @@ static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned shor
 	int ret;
 	struct net_sockaddr_in peer;
 
-	memset(&peer, 0, sizeof(peer));
+	hps_zero_obj(peer);
 	if (0 != SockAddrSet((struct net_sockaddr*)&peer, remote_addr, remote_port)) {
 		return -1;
 	}
@@ -179,7 +180,7 @@ int ssl_connect(char* szAddr, short n_port) {
 			ret = handleOfSslSocket;
 			goto err;
 		}
-		if (0 >= (ret = SslDecodePem(_k_2, strlen(_k_2), (char*)k_buff, 2048))) {
+		if (0 >= (ret = SslDecodePem(_k_2, hps_cstr_length(_k_2), (char*)k_buff, 2048))) {
 			LOG_MARK(LOG_MOD_SSL);
 			goto err;
 		}
@@ -428,7 +429,7 @@ int ssl_recv(char* pBuffer, int c_buffer) {
 	int cdata = 0;
 	int count = 0;
 	char buffer[1024] = { 0 };
-	memset(buffer, 0, sizeof(buffer));
+	hps_zero_obj(buffer);
 
 	do {
 		ret = SslRecv(handleOfSslSocket, buffer, 1024);
@@ -461,7 +462,7 @@ int ssl_recv(char* pBuffer, int c_buffer) {
 
 
 
-		memcpy(pBuffer + cdata, buffer, ret);
+		hps_memcpy(pBuffer + cdata, buffer, ret);
 		cdata += ret;
 
 		if (cdata >= 2) {

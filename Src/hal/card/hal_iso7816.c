@@ -38,8 +38,12 @@ int iso7816_detect_icc(unsigned char slot) {
 	return icc_reader_detect_icc(slot);
 }
 unsigned char iso7816_transmit_icc(unsigned char slot, command_apdu* commandApdu, response_apdu *responseApdu) {
+	unsigned char status;
+
 	iso7816_reset_response_apdu(responseApdu);
-	return icc_reader_transmit(slot,commandApdu, responseApdu);
+	status = icc_reader_transmit(slot, commandApdu, responseApdu);
+	iso7816_debug_apdu(commandApdu, responseApdu);
+	return status;
 }
 
 //============================================================================================================

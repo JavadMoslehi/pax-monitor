@@ -7,7 +7,8 @@
  */
 
 #include <stdbool.h>
-#include <string.h>
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "hps/time/hps_datetime.h"
 #include "app/language.h"
 
@@ -144,7 +145,7 @@ static inline char *date_time_get_string_of_week_day(DateTime *dt) {
 static inline char *date_time_to_string_in_format_yyyy_mm_dd_hh_mm_ss(const DateTime *const dt, char *out, int cap) {
     hps_datetime_t hdt;
     if (!dt || !out || cap < 15) return out ? out : NULL;
-    memset(out, 0, (size_t)cap);
+    hps_memset(out, 0, (size_t)cap);
     date_time_to_hps(dt, &hdt);
     hps_dt_format_compact(&hdt, out, (size_t)cap);
     return out;
@@ -156,8 +157,8 @@ static inline char *date_time_to_string(DateTime *dt, char arr[], int len) {
     if (!dt || !arr || len <= 0) return arr;
     date_time_to_hps(dt, &hdt);
     hps_dt_format_compact(&hdt, tmp, sizeof(tmp));
-    memset(arr, 0, (size_t)len);
-    strncpy(arr, tmp, (size_t)(len - 1));
+    hps_memset(arr, 0, (size_t)len);
+    hps_cstr_copy_padded(arr, tmp, (size_t)(len - 1));
     arr[len - 1] = '\0';
     return arr;
 }
@@ -207,7 +208,7 @@ static inline void date_time_convert_date_to_string_format_yymmdd(DateTime *dt, 
 static inline void date_time_convert_hhmm_string_time_to_date_time(DateTime *out, char in[]) {
     hps_datetime_t hdt;
     if (!out || !in) return;
-    memset(&hdt, 0, sizeof(hdt));
+    hps_zero_obj(hdt);
     if (hps_dt_parse_hhmm(in, &hdt) == HPS_OK) {
         out->hour    = (char)hdt.hour;
         out->minutes = (char)hdt.minute;
@@ -217,7 +218,7 @@ static inline void date_time_convert_hhmm_string_time_to_date_time(DateTime *out
 static inline DateTime *dateTime_convertStringToDateTime(DateTime *out, char *in) {
     hps_datetime_t hdt;
     if (!out || !in) return out;
-    memset(&hdt, 0, sizeof(hdt));
+    hps_zero_obj(hdt);
     if (hps_dt_parse_compact(in, &hdt) == HPS_OK) {
         date_time_from_hps(&hdt, out);
     }
@@ -227,7 +228,7 @@ static inline DateTime *dateTime_convertStringToDateTime(DateTime *out, char *in
 static inline void date_time_convert_string_shamsi_to_miladi(char date[], DateTime *dtPersian) {
     hps_datetime_t hdt;
     if (!date || !dtPersian) return;
-    memset(&hdt, 0, sizeof(hdt));
+    hps_zero_obj(hdt);
     if (hps_dt_parse_jalali_date(date, &hdt) == HPS_OK) {
         dtPersian->year  = (short int)hdt.year;
         dtPersian->month = (char)hdt.month;

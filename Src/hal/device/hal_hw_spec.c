@@ -1,4 +1,6 @@
 #include "hal/device/hal_hw_spec.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "hal/device/hal_lcd.h"
 #include "pal/pal_system.h"
 
@@ -18,30 +20,30 @@ unsigned char harware_specification_get_printer_module(hardware_specification* t
 }
 //===============================================================================================================================================
 void harware_specification_set_modem_module(hardware_specification* thisHardwareSpecification, unsigned char modem_module) {
-	memset(thisHardwareSpecification->modem_module, 0, sizeof(modem_module));
+	hps_memset(thisHardwareSpecification->modem_module, 0, sizeof(modem_module));
 	switch (modem_module) {
 	case 0:
 		break;
 	case 0x01:
-		strncpy(thisHardwareSpecification->modem_module, "TDK 73K222 1200 / 1200", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "TDK 73K222 1200 / 1200", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x02:
-		strncpy(thisHardwareSpecification->modem_module, "TDK 73K224 2400 / 2400", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "TDK 73K224 2400 / 2400", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x10:
-		strncpy(thisHardwareSpecification->modem_module, "Silicon 2414 14.4k / 2400", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "Silicon 2414 14.4k / 2400", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x20:
-		strncpy(thisHardwareSpecification->modem_module, "conexant 81802 33.6k / 9600", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "conexant 81802 33.6k / 9600", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x40:
-		strncpy(thisHardwareSpecification->modem_module, "conexant 93001 - V92 56k / 9600", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "conexant 93001 - V92 56k / 9600", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x41:
-		strncpy(thisHardwareSpecification->modem_module, "conexant 93001 - V32B 14.4K / 9600", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "conexant 93001 - V32B 14.4K / 9600", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	case 0x80:
-		strncpy(thisHardwareSpecification->modem_module, "Zilog combine Modem 14.4K / 2400", sizeof(thisHardwareSpecification->modem_module));
+		hps_cstr_copy_padded(thisHardwareSpecification->modem_module, "Zilog combine Modem 14.4K / 2400", sizeof(thisHardwareSpecification->modem_module));
 		break;
 	}
 }
@@ -195,8 +197,8 @@ unsigned char harware_specification_get_touch_screen_module(hardware_specificati
 }
 //===============================================================================================================================================
 void harware_specification_set_serial_number(hardware_specification* thisHardwareSpecification, char * serialNumber) {
-	memset(thisHardwareSpecification->serialNumber, 0, sizeof(thisHardwareSpecification->serialNumber));
-	strncpy(thisHardwareSpecification->serialNumber, serialNumber, sizeof(serialNumber) - 1);
+	hps_memset(thisHardwareSpecification->serialNumber, 0, sizeof(thisHardwareSpecification->serialNumber));
+	hps_cstr_copy_padded(thisHardwareSpecification->serialNumber, serialNumber, sizeof(serialNumber) - 1);
 }
 char* harware_specification_get_serial_number(hardware_specification* thisHardwareSpecification) {
 	return thisHardwareSpecification->serialNumber;

@@ -1,11 +1,13 @@
 #include "app/terminal.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "pal/pal_system.h"
 #include "pal/pal_serial.h"
 #include "hps/memory/hps_mempool.h"
 #include "pal/pal_clock.h"
 //===============================================================================================================================================
 
-#include "protocol/monitor_ecd_bridge.h"
+#include "app/protocol/monitor_ecd_bridge.h"
 //===============================================================================================================================================
 void merchant_format(void) {
 	//   baseinfo_WaitForInformation();
@@ -163,11 +165,11 @@ void merchant_change_manager_password(void) {
 	char sz_new_password1[5] = { 0 };
 	char sz_new_password2[5] = { 0 };
 	if (ui_get_pin(sz_password, false, 0)) {
-		if (atol(sz_password) == terminalConfig.supportSetting.static_password) {
+		if (hps_cstr_to_long(sz_password) == terminalConfig.supportSetting.static_password) {
 			if (ui_get_new_pin(sz_new_password1)) {
 				if (ui_reget_new_pin(sz_new_password2)) {
-					if (strcmp(sz_new_password1, sz_new_password2) == 0) {
-						terminalConfig.supportSetting.static_password = atol(sz_new_password1);
+					if (hps_cstr_compare(sz_new_password1, sz_new_password2) == 0) {
+						terminalConfig.supportSetting.static_password = hps_cstr_to_long(sz_new_password1);
 						terminal_config_save_file();
 						ui_show_password_changed();
 					}
@@ -187,10 +189,10 @@ void merchant_change_manager_password(void) {
 
 bool terminal_has_business_id() {
 #ifndef _CFG_TST
-	if ((strlen(terminal_config_get_main_terminal_id()) == 0)  ||
-		(strlen(terminal_config_get_main_merchant_id()) == 0)  ||
-		(strlen(terminal_config_get_charge_terminal_id()) == 0)||
-		(strlen(terminal_config_get_charge_merchant_id()) == 0)) {
+	if ((hps_cstr_length(terminal_config_get_main_terminal_id()) == 0)  ||
+		(hps_cstr_length(terminal_config_get_main_merchant_id()) == 0)  ||
+		(hps_cstr_length(terminal_config_get_charge_terminal_id()) == 0)||
+		(hps_cstr_length(terminal_config_get_charge_merchant_id()) == 0)) {
 		return false;
 	}
 	else {
@@ -482,11 +484,11 @@ int merchant_change_pass(int flag_Type) {
 
 	while (true) {
 		//get new pass
-		memset(lpsz_new_pin, 0, sizeof(lpsz_new_pin));
+		hps_zero_obj(lpsz_new_pin);
 		if (ui_get_new_pin_admin(lpsz_new_pin, 1) == 0)
 			return FAIL;
 		if (flag_Type == 1) {
-			terminalConfig.merchant_password = atol(lpsz_new_pin);
+			terminalConfig.merchant_password = hps_cstr_to_long(lpsz_new_pin);
 			terminal_config_save_file();
 			show_message_box(TR("رمز کاربر تغییر کرد", "User PIN changed"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 			//keyboard_waitForPressingKey();
@@ -494,13 +496,13 @@ int merchant_change_pass(int flag_Type) {
 		}
 		else {
 			//get confirm pass
-			memset(lpsz_new_confirm_pin, 0, sizeof(lpsz_new_confirm_pin));
+			hps_zero_obj(lpsz_new_confirm_pin);
 			if (ui_get_new_pin_admin(lpsz_new_confirm_pin, 2) == 0)
 				return FAIL;
 
 			//check confirm pass
-			if (strcmp(lpsz_new_pin, lpsz_new_confirm_pin) == 0) {
-				terminalConfig.supportSetting.static_password = atol(lpsz_new_confirm_pin);
+			if (hps_cstr_compare(lpsz_new_pin, lpsz_new_confirm_pin) == 0) {
+				terminalConfig.supportSetting.static_password = hps_cstr_to_long(lpsz_new_confirm_pin);
 				terminal_config_save_file();
 
 				show_message_box(TR("رمز کاربر تغییر کرد", "User PIN changed"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);

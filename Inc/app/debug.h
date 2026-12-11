@@ -114,23 +114,18 @@ enum {
 
 /* ============================================================================
  * 3. Master Build Configuration
- *    - Active modules start at LOG_GLOBAL_LEVEL (DBG).
+ *    - All modules start at TRACE in Debug.
  *    - Inactive modules default to LOG_LVL_ERR so critical errors are never lost!
  * ============================================================================ */
 #ifndef RELEASE
 #  define DEBUG_LEVEL
 #  define COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-#  define LOG_GLOBAL_LEVEL   LOG_LVL_DBG
+#  define LOG_GLOBAL_LEVEL   LOG_LVL_TRACE
 #  define LOG_DEFAULT_LEVEL  LOG_LVL_ERR
-#  define LOG_ACTIVE_MASK    ( \
-        LOG_MOD_APP      | \
-        LOG_MOD_NET      | \
-        LOG_MOD_GPRS     | \
-        LOG_MOD_WIFI     | \
-        LOG_MOD_SSL      | \
-        LOG_MOD_ECD      | \
-        LOG_MOD_TERM_CHG | \
-        LOG_MOD_CONFIG   )
+#  define LOG_ACTIVE_MASK    LOG_MOD_ALL
+#  ifndef LOG_DEBUG_ANSI_COLOR
+#    define LOG_DEBUG_ANSI_COLOR 1
+#  endif
 #else
 #  define LOG_GLOBAL_LEVEL   LOG_LVL_NONE
 #  define LOG_DEFAULT_LEVEL  LOG_LVL_NONE
@@ -212,8 +207,8 @@ void debug_send_to_port(bool debug_level, const char* thisFile, const char* this
 
 #  define LOG_MARK(mod) \
        do { \
-           if (LOG_CHECK_((mod), LOG_LVL_DBG)) { \
-               debug_log_emit(LOG_LVL_DBG, (mod), __FILE__, DEBUG_FUNC_NAME, __LINE__, "mark"); \
+           if (LOG_CHECK_((mod), LOG_LVL_TRACE)) { \
+               debug_log_emit(LOG_LVL_TRACE, (mod), __FILE__, DEBUG_FUNC_NAME, __LINE__, "mark"); \
            } \
        } while (0)
 

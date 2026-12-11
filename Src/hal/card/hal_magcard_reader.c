@@ -1,4 +1,7 @@
 #include "hal/card/hal_magcard_reader.h"
+#include "app/debug.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "pal/pal_magcard.h"
 
 
@@ -26,11 +29,12 @@ int magnetic_card_reader_read(char* outputTrack2) {
 		}
 	}
 	unsigned char u_ret = pal_magcard_read(0, (unsigned char*)outputTrack2, 0);
-	if (!u_ret) {// ERROR reading card
-		// any error handling
-		return 0;
+	if ((u_ret & 0x02u) == 0u) {
+		LOG_WARN(LOG_MOD_CARD, "Magstripe capture failed: sdk_rc=%u", (unsigned int)u_ret);
+	} else {
+		LOG_DBG(LOG_MOD_CARD, "Magstripe capture complete");
 	}
-	return (u_ret & 0x02); // if Track2 data has been read successfully
+	return (u_ret & 0x02u);
 }
 int magnetic_card_reader_read_without_waitting(char* outputTrack2) {
 	unsigned char u_ret;
@@ -45,11 +49,12 @@ int magnetic_card_reader_read_without_waitting(char* outputTrack2) {
 
 	magnetic_card_reader_reset();
 
-	if (!u_ret) {// ERROR reading card
-		// any error handling
-		return 0;
+	if ((u_ret & 0x02u) == 0u) {
+		LOG_WARN(LOG_MOD_CARD, "Magstripe capture failed: sdk_rc=%u", (unsigned int)u_ret);
+	} else {
+		LOG_DBG(LOG_MOD_CARD, "Magstripe capture complete");
 	}
-	return (u_ret & 0x02); // if Track2 data has been read successfully
+	return (u_ret & 0x02u);
 }
 void magnetic_card_reader_reset() {
 	pal_magcard_reset();
@@ -61,44 +66,44 @@ void magnetic_card_reader_reset() {
 
 void common_extract_card_number(char* track2, char* cardno) {
     int n_eq_index;
-    char* lpEq = strchr(track2, '=');
+    char* lpEq = hps_cstr_find_char(track2, '=');
     if (lpEq) {
         n_eq_index = lpEq - track2;
     }
     else {
         n_eq_index = 19;
     }
-    strncpy(cardno, track2, n_eq_index);
+    hps_cstr_copy_padded(cardno, track2, n_eq_index);
     cardno[n_eq_index] = '\0';
 }
 void common_extract_emv_card_number(char* track2, char* cardno) {
 	int n_eq_index;
-	char* lpEq = strchr(track2, 'D');
+	char* lpEq = hps_cstr_find_char(track2, 'D');
 	if (lpEq) {
 		n_eq_index = lpEq - track2;
 	}
 	else {
 		n_eq_index = 19;
 	}
-	strncpy(cardno, track2, n_eq_index);
+	hps_cstr_copy_padded(cardno, track2, n_eq_index);
 	cardno[n_eq_index] = '\0';
 }
 void common_extract_expire_date(char* track2, char* expiredate) {
     int n_eq_index;
-    char* lpEq = strchr(track2, '=');
+    char* lpEq = hps_cstr_find_char(track2, '=');
     if (lpEq) {
         n_eq_index = lpEq - track2;
     }
     else {
         n_eq_index = 19;
     }
-    memset(expiredate, 0, 5);
-    strncpy(expiredate, track2 + n_eq_index + 1, 4);
+    hps_memset(expiredate, 0, 5);
+    hps_cstr_copy_padded(expiredate, track2 + n_eq_index + 1, 4);
 }
 void common_format_track2_data(char* track2, char* output) {
     char* lpEq;
-    strcpy(output, track2);
-    lpEq = strchr(output, '=');
+    hps_cstr_copy_unbounded(output, track2);
+    lpEq = hps_cstr_find_char(output, '=');
     if (lpEq) {
         *lpEq = 'D';
     }
@@ -163,9 +168,9 @@ static const card_issuer_bin_entry_t k_card_issuer_bins[] = {
 const char* card_get_issuer_bank_name_utf8(const char* szBin) {
 	unsigned int i;
 	if (!szBin || szBin[0] == '\0') return TR("بانک نامشخص", "Unknown Issuer");
-	if (strncmp(szBin, "16606", 5) == 0) return TR("بانک مرکزی", "Central Bank of Iran");
+	if (hps_cstr_compare_n(szBin, "16606", 5) == 0) return TR("بانک مرکزی", "Central Bank of Iran");
 	for (i = 0u; i < (unsigned int)(sizeof(k_card_issuer_bins) / sizeof(k_card_issuer_bins[0])); ++i) {
-		if (strncmp(szBin, k_card_issuer_bins[i].bin, 6) == 0) {
+		if (hps_cstr_compare_n(szBin, k_card_issuer_bins[i].bin, 6) == 0) {
 			return TR(k_card_issuer_bins[i].fa, k_card_issuer_bins[i].en);
 		}
 	}

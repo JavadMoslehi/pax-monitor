@@ -1,12 +1,12 @@
 #include "hal/device/hal_timer.h"
+#include "hps/memory/hps_memory.h"
 //=============================================================================================================
 #include "pal/pal_timer.h"
-#include <string.h>
 //=============================================================================================================
 Timer* timer_reset(Timer* thisTimer) {
 	if (!thisTimer)
 		return NULL;
-	memset(thisTimer, 0, sizeof(Timer));
+	hps_memset(thisTimer, 0, sizeof(Timer));
 	return thisTimer;
 }
 void timer_set_timer_number(Timer* thisTimer, unsigned char timer_number) {

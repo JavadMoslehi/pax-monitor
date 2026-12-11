@@ -65,6 +65,16 @@ uint8_t pal_system_read_ver_info(uint8_t *ver_out) {
     return (uint8_t)ReadVerInfo((uchar *)ver_out);
 }
 
+uint32_t pal_system_random_u32(void) {
+    uint8_t random_bytes[8] = { 0 };
+
+    PciGetRandom(random_bytes);
+    return ((uint32_t)random_bytes[0] << 24) |
+           ((uint32_t)random_bytes[1] << 16) |
+           ((uint32_t)random_bytes[2] << 8) |
+           (uint32_t)random_bytes[3];
+}
+
 void pal_system_beep(void) {
     Beep();
 }

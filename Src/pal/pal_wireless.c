@@ -1,33 +1,34 @@
 
 #include "app/primitive_types.h"
+#include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/date_time.h"
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "pal/pal_bitmap.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -94,9 +95,9 @@ bool wl_check(void) {
 		if (ret == -202) {
 			char buffer[64];
 			screen_clear();
-			strcpy(buffer, TR("آنتن پیدا نشد", "No Signal"));
+			hps_cstr_copy(buffer, sizeof(buffer), TR("آنتن پیدا نشد", "No Signal"));
 			screen_show_string_on_center(0, buffer);
-			strcpy(buffer, TR("راه اندازی مجدد", "Restarting"));
+			hps_cstr_copy(buffer, sizeof(buffer), TR("راه اندازی مجدد", "Restarting"));
 			screen_show_string_on_center(2, buffer);
 			pal_timer_delay_ms(5000u);
 			Reboot();
@@ -141,20 +142,20 @@ int wl_connect(void) {
 		char w_ip[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
 		int r_route = RouteSetDefault(WIFI_ROUTE_NUM);
 		int r_dev = NetDevGet(WIFI_ROUTE_NUM, w_ip, wMask, wGw, wDns);
-		if ((r_dev != 0 || w_ip[0] == '\0' || strcmp(w_ip, "0.0.0.0") == 0) &&
+		if ((r_dev != 0 || w_ip[0] == '\0' || hps_cstr_compare(w_ip, "0.0.0.0") == 0) &&
 		    terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) {
 			int t = 0;
 			DhcpStart();
 			while (t++ < 20) {
 				timer_create_delay(150);
-				memset(w_ip, 0, sizeof(w_ip));
+				hps_zero_obj(w_ip);
 				r_dev = NetDevGet(WIFI_ROUTE_NUM, w_ip, wMask, wGw, wDns);
-				if (r_dev == 0 && w_ip[0] != '\0' && strcmp(w_ip, "0.0.0.0") != 0) {
+				if (r_dev == 0 && w_ip[0] != '\0' && hps_cstr_compare(w_ip, "0.0.0.0") != 0) {
 					break;
 				}
 			}
 		}
-		if (r_dev != 0 || w_ip[0] == '\0' || strcmp(w_ip, "0.0.0.0") == 0) {
+		if (r_dev != 0 || w_ip[0] == '\0' || hps_cstr_compare(w_ip, "0.0.0.0") == 0) {
 			LOG_ERR(LOG_MOD_WIFI, "Wi-Fi transport unavailable: no IPv4 address; route_rc=%d interface_rc=%d", r_route, r_dev);
 			error_message = TR("وای فای آدرس آی پی ندارد", "Wi-Fi has no IP address");
 			goto error;
@@ -171,7 +172,7 @@ int wl_connect(void) {
 	//==================================================================================================
 	{
 		const char* dst_ip = _netConnect2Management ? m_managementCenter.transaction_ip : terminalConfig.netSetting.gprs.host_ip;
-		unsigned short dst_port = _netConnect2Management ? (unsigned short)atoi(m_managementCenter.transaction_port) : terminalConfig.netSetting.gprs.host_port;
+		unsigned short dst_port = _netConnect2Management ? (unsigned short)hps_cstr_to_int(m_managementCenter.transaction_port) : terminalConfig.netSetting.gprs.host_port;
 		net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
 		if (net_connect_endpoint(dst_ip, dst_port, proto, false, false) != 0) {
 			goto error;
@@ -197,8 +198,8 @@ int wl_send_transaction(Transaction* transaction, int flag_show_title) {
 	size_t rx_len;
 	int use_ssl;
 
-	memset(recieving_buffer, 0, sizeof(recieving_buffer));
-	memset(sending_buffer, 0, sizeof(sending_buffer));
+	hps_zero_obj(recieving_buffer);
+	hps_zero_obj(sending_buffer);
 
 	if (hps_byte_buffer_init(&iso8583Message, sending_buffer + 2, sizeof(sending_buffer) - 2) != HPS_OK ||
 	    iso8583_message_pack_message(&iso8583Message, transaction) < 0) {

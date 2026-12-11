@@ -32,7 +32,7 @@ void iso8583_dto_commit_decoded(iso8583_dto_t *msg, uint16_t field, uint8_t *dat
 
 void iso8583_init(iso8583_dto_t *msg) {
     if (!msg) return;
-    hps_memset(msg, 0, sizeof(*msg));
+    hps_zero_obj(*msg);
     msg->mti.format    = ISO_FMT_BCD;
     msg->bitmap.format = ISO_FMT_BINARY;
     msg->bitmap.count  = 1;

@@ -376,8 +376,8 @@ void hps_log_init(unsigned char default_mod_level) {
     unsigned int i;
     hps_memset(g_sinks, 0, sizeof(g_sinks));
     hps_memset(g_mods, 0, sizeof(g_mods));
-    hps_memset(&g_hooks, 0, sizeof(g_hooks));
-    hps_memset(&g_c89_ctx, 0, sizeof(g_c89_ctx));
+    hps_zero_obj(g_hooks);
+    hps_zero_obj(g_c89_ctx);
 
     g_default_level = default_mod_level;
     g_global_level = HPS_LOG_LVL_TRACE;
@@ -395,7 +395,7 @@ void hps_log_set_hooks(const hps_log_hooks* hooks) {
         g_hooks = *hooks;
     }
     else {
-        hps_memset(&g_hooks, 0, sizeof(g_hooks));
+        hps_zero_obj(g_hooks);
     }
 }
 
@@ -421,7 +421,7 @@ int hps_log_add_sink(const hps_log_sink* sink) {
 bool hps_log_remove_sink(int sink_id) {
     if (sink_id < 0 || (unsigned int)sink_id >= HPS_LOG_MAX_SINKS) return false;
     log_lock(true);
-    hps_memset(&g_sinks[sink_id], 0, sizeof(g_sinks[sink_id]));
+    hps_zero_obj(g_sinks[sink_id]);
     log_lock(false);
     return true;
 }

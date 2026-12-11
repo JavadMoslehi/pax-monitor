@@ -22,6 +22,21 @@ hps_status_t hps_cstr_pad(char *text, size_t capacity, size_t width, char fill, 
  * cursor at the final NUL. Empty interior tokens have length zero. */
 bool hps_cstr_next_token(const char **cursor, char delimiter, const char **token, size_t *length);
 
+/* Legacy buffer contracts. The caller supplies enough writable space.
+ * Padded copy writes exactly count bytes, including zero padding. */
+char *hps_cstr_copy_unbounded(char *dst, const char *src);
+char *hps_cstr_copy_padded(char *dst, const char *src, size_t count);
+char *hps_cstr_append_unbounded(char *dst, const char *src);
+char *hps_cstr_append_prefix(char *dst, const char *src, size_t count);
+
+int hps_cstr_compare(const char *left, const char *right);
+int hps_cstr_compare_n(const char *left, const char *right, size_t count);
+char *hps_cstr_find_char(const char *text, int ch);
+char *hps_cstr_find_last_char(const char *text, int ch);
+char *hps_cstr_find(const char *text, const char *needle);
+int hps_cstr_to_int(const char *text);
+long hps_cstr_to_long(const char *text);
+
 /* Copy */
 char *hps_cstr_copy(char *self, const size_t self_capacity, const char *input);
 char *hps_cstr_copy_n(char *self, const size_t self_capacity, const char *input, const size_t length);
@@ -59,6 +74,13 @@ bool hps_cstr_is_alpha_n(const char *self, const size_t length);
 bool hps_cstr_is_alphanumeric_n(const char *self, const size_t length);
 bool hps_buf_is_number(const char *buf, const size_t len);
 bool hps_buf_is_alpha(const char *buf, const size_t len);
+
+/* Integer and string formatting. Bounded calls return the required length
+ * excluding the terminator, or -1 for an unsupported format or length overflow.
+ * Use the unbounded variant only when the caller provides sufficient storage. */
+int hps_cstr_vformat(char *dst, size_t capacity, const char *format, va_list args);
+int hps_cstr_format(char *dst, size_t capacity, const char *format, ...);
+int hps_cstr_format_unbounded(char *dst, const char *format, ...);
 
 /* Formatted append */
 bool hps_cstr_append_vformat(char *self, const size_t capacity, const char *format, va_list args);

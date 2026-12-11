@@ -1,4 +1,7 @@
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
+#include "app/debug.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
 #include "pal/pal_font.h"
 
 char m_PrintText[5 * 1024];
@@ -5535,7 +5538,7 @@ void printer_feed_paper(void) {
 }
 void printer_open(void) {
 	PrnInit();
-	memset(m_PrintText, 0, sizeof(m_PrintText));
+	hps_memset(m_PrintText, 0, sizeof(m_PrintText));
 }
 void printer_close(void) {
 }
@@ -5594,6 +5597,13 @@ unsigned char printer_flush(unsigned char *result) {
 		*result = status;
 	}
 	ok = (unsigned char)(status == PRINTER_IS_Success);
+	if (ok) {
+		LOG_DBG(LOG_MOD_PRINTER, "Print job completed");
+	} else if (status == PRINTER_HAS_NOT_PAPER) {
+		LOG_WARN(LOG_MOD_PRINTER, "Print job stopped: no paper");
+	} else {
+		LOG_ERR(LOG_MOD_PRINTER, "Print job failed: sdk_rc=%u", (unsigned int)status);
+	}
 	screen_icon_set(SCREEN_ICON_PRINTER, SCREEN_ICON_DISABLE);
 	return ok;
 }
@@ -5634,19 +5644,19 @@ void printer_print_bar_code(char *sz_text, char Align) {
 	int n_len;
 
 	if (!sz_text) return;
-	n_len = (int)(strlen(sz_text) / 2u);
+	n_len = (int)(hps_cstr_length(sz_text) / 2u);
 	if (n_len > 30) n_len = 30;
 
 	for (i = 0; i < n_len; i++) {
 		char tmp[3] = { 0 };
-		memcpy(tmp, sz_text + (i * 2), 2);
-		buffer[i] = atoi(tmp);
+		hps_memcpy(tmp, sz_text + (i * 2), 2);
+		buffer[i] = hps_cstr_to_int(tmp);
 		sum += (i + 1) * buffer[i];
 	}
 
 	buffer[i++] = (sum + 105) % 103;
 
-	memset(barcode, 0, sizeof(barcode));
+	hps_zero_obj(barcode);
 	barcode[0] = '\xcd';
 	for (j = 1; j <= i; j++) {
 		int idx = buffer[j - 1];

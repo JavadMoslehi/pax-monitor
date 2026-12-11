@@ -1,5 +1,6 @@
 unsigned long m_h_main_handle = 0;
 #include "app/event_management.h"
+#include "hps/memory/hps_memory.h"
 #include "pal/pal_system.h"
 //=============================================================================================================================================
 
@@ -9,28 +10,28 @@ unsigned long m_h_main_handle = 0;
 #include "hal/device/hal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
-#include "merchant/business_id.h"
+#include "app/merchant/business_id.h"
 #include "app/transaction_types.h"
 #include "app/menu_types.h"
 #include "hal/device/hal_keyboard.h"
 #include "pal/sdk/Display.h"
 #include "hal/card/hal_magcard_reader.h"
-#include "receipt/printer.h"
+#include "app/receipt/printer.h"
 #include "hal/card/hal_smart.h"
 #include "hal/card/hal_picc_reader.h"
-#include "config/shift.h"
+#include "app/config/shift.h"
 #include "pal/sdk/FileManagement.h"
 #include "app/menu.h"
 #include "app/customer.h"
 #include "pal/sdk/UI.h"
-#include "protocol/messaging.h"
+#include "app/protocol/messaging.h"
 #include "app/transaction.h"
-#include "receipt/receipt.h"
+#include "app/receipt/receipt.h"
 #include "app/terminal.h"
 #include "hal/hal_net.h"
-#include "crypto/des.h"
-#include "protocol/iso8583_message.h"
-#include "config/terminal_config.h"
+#include "app/crypto/des.h"
+#include "app/protocol/iso8583_message.h"
+#include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/pal_serial.h"
 #include "pal/pal_font.h"
@@ -66,11 +67,15 @@ static bool event_management_initialize(void) {
 	beh_initialize_device();
 	beh_initialize_classes();
 	hal_hw_spec_detect_device();
+	LOG_INFO(LOG_MOD_APP, "Terminal detected: model=%u contact_reader=%u contactless_reader=%u",
+	         (unsigned int)deviceModel, (unsigned int)thisDevice.has_contact_reader,
+	         (unsigned int)thisDevice.has_contactless_reader);
 
 	(void)font_init();
 	screen_arabic_font_initialize();
 	printer_arabic_font_initialize();
 	if (deviceModel == DEVICE_MODEL_UNKNOWN) {
+		LOG_ERR(LOG_MOD_APP, "Terminal model is unsupported");
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("مدل دستگاه شناسایی نشد", "Terminal model not recognized"));
 		return false;
 	}
@@ -124,6 +129,7 @@ void event_management_manage_all_events(void) {
 		return;
 	}
 	event_management_start_runtime();
+	LOG_INFO(LOG_MOD_EVENT, "Event loop started");
 	while (true) {
 		event_management_poll_once();
 	}
@@ -390,7 +396,7 @@ int event_management_detect_magnetic_card_swipping(char* output_string, char* in
 			timer_start(&transactionReverseTimer);
 		}
 		//--------------------------------------------------
-		memset(customer_card_track2, NULL, sizeof(customer_card_track2));
+		hps_zero_obj(customer_card_track2);
 		if (terminalConfig.sleep_status == true) {
 			timer_start(&sleepTimer);
 		}
@@ -428,7 +434,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 		DateTime currentDateTime = { 0 };
 		terminal_get_date_time(&currentDateTime);
 		char dateTime[12 + 1] = { 0 };
-		sprintf(dateTime, "%02d%02d%02d%02d%02d%02d",
+		hps_cstr_format(dateTime, sizeof(dateTime), "%02d%02d%02d%02d%02d%02d",
 			date_time_get_year(&currentDateTime) - 2000,
 			date_time_get_month(&currentDateTime),
 			date_time_get_day(&currentDateTime),
@@ -436,7 +442,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 			date_time_get_minutes(&currentDateTime),
 			date_time_get_second(&currentDateTime));
 #ifndef _CFG_TST
-		if ((*terminalConfig.config_update_date_time == '\0') || (strcmp(dateTime, terminalConfig.config_update_date_time) >= 0)) {
+		if ((*terminalConfig.config_update_date_time == '\0') || (hps_cstr_compare(dateTime, terminalConfig.config_update_date_time) >= 0)) {
 			bool b_res = terminal_connect_to_tms();
 			LOG_DBG(LOG_MOD_TMS, "bRes: %s", string_boolalpha(b_res));
 			if (!b_res) {
@@ -461,7 +467,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 						}
 					}
 				}
-				sprintf(terminalConfig.config_update_date_time,
+				hps_cstr_format(terminalConfig.config_update_date_time, sizeof(terminalConfig.config_update_date_time),
 					"%02d%02d%02d%02d%02d%02d",
 					date_time_get_year(&currentDateTime) - 2000,
 					date_time_get_month(&currentDateTime),
@@ -492,7 +498,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_2
 		pal_system_read_sn(serialNumber);
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		DateTime local = { 0 };
-		memcpy(&local, terminal_config_get_local_date_time_to_connect_to_tms(), sizeof(local));
+		hps_copy_obj(local, *terminal_config_get_local_date_time_to_connect_to_tms());
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		tms_change_next_date_time_to_schedule(&local, serialNumber, today_tms_remote_download_status);
 		terminal_config_set_local_date_time_to_connect_to_tms(&local);
@@ -726,7 +732,7 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 		break;
 	case CONNECTION_TYPE_LAN:
 		ready = ui_net_setting_lan_change_dhcp();
-		if (ready && strcmp(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0) {
+		if (ready && hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0) {
 			ready = ui_net_setting_lan_change_local_ip() &&
 			        ui_net_setting_lan_change_subnet_mask_ip() &&
 			        ui_net_setting_lan_change_gateway_ip();
@@ -799,11 +805,11 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 		}
 		break;
 	}
-	case true: {
+	case true:
 		//--------------------------------------------------------------------------------------------------------------------
 		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
 		if (string_has_content(input_string)) {
-			first_time_status = (strcmp(input_string, "{firstTimeStatus: true}") == 0);
+			first_time_status = (hps_cstr_compare(input_string, "{firstTimeStatus: true}") == 0);
 		}
 		//--------------------------------------------------------------------------------------------------------------------
 		DateTime currentDateTime = { 0 };
@@ -844,7 +850,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			ret ? pal_system_reboot() : NULL;
 			//=====================================================================================================================
 		}
-	} break;
+		break;
 	}
 
 
@@ -1050,9 +1056,9 @@ void key_pressed_detect_key(char character) {
 	{
 		char nfield[32] = { 0 };
 		if (menu_check_manager_static_password(nfield)) {
-			if (strcmp(nfield, "0852") == 0) {
+			if (hps_cstr_compare(nfield, "0852") == 0) {
 				menu_test();
-				memset(nfield, 0, sizeof(nfield));
+				hps_zero_obj(nfield);
 			}
 			else {
 				menu_terminal_config_change_business_id();
@@ -1119,9 +1125,9 @@ int on_sleep_wifi(void) {
 	ST_WIFI_PARAM WifiParam;
 	uchar wifiKey[64] = { 0 };
 
-	memset((void*)&s_wifi_conn, 0, sizeof(wifi_connection_config));
-	memset((void*)&aps, 0, sizeof(ST_WIFI_AP));
-	memset(&WifiParam, 0, sizeof(WifiParam));
+	hps_memset((void*)&s_wifi_conn, 0, sizeof(wifi_connection_config));
+	hps_memset((void*)&aps, 0, sizeof(ST_WIFI_AP));
+	hps_zero_obj(WifiParam);
 
 	WifiClose();
 	i_ret = WifiOpen();
@@ -1130,24 +1136,24 @@ int on_sleep_wifi(void) {
 
 
 	wifi_get_wifi_connection_config(&s_wifi_conn);
-	strcpy((char*)aps.Ssid, s_wifi_conn.ssid);
+	hps_cstr_copy_unbounded((char*)aps.Ssid, s_wifi_conn.ssid);
 
-	if (strlen((char*)aps.Ssid) == 0) {
+	if (hps_cstr_length((char*)aps.Ssid) == 0) {
 		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
 		WifiClose();
 		return false;
 	}
 
 	aps.SecMode = s_wifi_conn.secure_mode_status;
-	strcpy((char*)wifiKey, s_wifi_conn.password);
+	hps_cstr_copy_unbounded((char*)wifiKey, s_wifi_conn.password);
 
 	WifiParam.DhcpEnable = 1;
 
 	if (aps.SecMode == WLAN_SEC_WEP) {
-		strcpy((char*)WifiParam.Wep.Key[WifiParam.Wep.Idx], (char*)wifiKey);
+		hps_cstr_copy_unbounded((char*)WifiParam.Wep.Key[WifiParam.Wep.Idx], (char*)wifiKey);
 	}
 	else if (aps.SecMode != WLAN_SEC_UNSEC) {
-		strcpy((char*)WifiParam.Wpa, (char*)wifiKey);
+		hps_cstr_copy_unbounded((char*)WifiParam.Wpa, (char*)wifiKey);
 	}
 
 	i_ret = WifiConnect(&aps, &WifiParam);
