@@ -77,7 +77,7 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection);
 char* pv_read_param3(char* input_string, int index, char* output_string, char seprator_character);
 
 
-bool pv_check_transaction(Transaction* strTran , DateTime* dtGreg , int factorNum);
+bool pv_check_transaction(Transaction* strTran , hps_datetime_t* dtGreg , int factorNum);
 bool pv_check_transaction_by_factor( Transaction* strTran , int factorNum);
 void terminal_show_transaction_totally_current_date(void);
 void merchant_change_manager_password(void);
@@ -92,13 +92,13 @@ void terminal_show_transactionby_reference(void);
 int terminal_check_transactionby_sale_id(char* szSaleID);
 void terminal_show_transaction_last(void);
 void merchant_show_transaction_column(unsigned char b_by_ref);
-bool merchant_search_transaction(file_management* fs, Transaction* tran, DateTime* s_date, DateTime* e_date);
-bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, DateTime* s_date, DateTime* e_date);
+bool merchant_search_transaction(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);
+bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);
 void merchant_show_transaction_by_factor_number(void);
 void merchant_initialize_tran_info( Transaction*);
-bool pv_find_transaction(int n_factor_number, DateTime* dtDate, Transaction* result);
+bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate, Transaction* result);
 bool pv_find_transaction_by_factor_number(int n_factor_number, Transaction* result);
-int pv_find_transaction_refound(int n_factor_number, DateTime* dtDate, Transaction* result);
+int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate, Transaction* result);
 
 bool terminal_connect_to_tms_and_downloading_and_installing(void);
 
@@ -165,8 +165,8 @@ bool terminal_load_management(void);
 void terminal_save_management(void);
 
 void merchant_reset_app_all(void);
-int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* e_date, DateTime* s_time, DateTime* e_time, bool b_only_sale, const char* sz_terminal_id, short n_shift);
-int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, DateTime* e_date, DateTime* s_time, DateTime* e_time, bool b_only_sale, const char* sz_terminal_id);
+int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id, short n_shift);
+int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id);
 int merchant_show_last_transaction_summary( Transaction* pTranInfo);
 void merchant_print_cnn_settings(void);
 bool terminal_connect_to_get_multi_merchant_config(void);
@@ -199,7 +199,7 @@ void terminal_shifts_reset(bool b_wrnng, const char* sz_terminal_id);
 void terminal_shifts_reset_shifts_reports(bool b_transaction);
 int merchant_reset_pass(int flag_type);
 int merchant_change_pass(int flag_Type);
-int pv_merchant_receive_transaction2(file_management* fs,  Transaction* tran, DateTime* s_date, DateTime* e_date) ;
+int pv_merchant_receive_transaction2(file_management* fs,  Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) ;
 
 void terminal_confirmation_of_financial_send(Transaction* pTranInfo);
 
@@ -217,8 +217,8 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 unsigned char to_bcd(unsigned char c);
-void terminal_get_date_time(DateTime* outputDateTime);
-void terminal_set_date_time(DateTime* inputDateTime);
+void terminal_get_date_time(hps_datetime_t* outputDateTime);
+void terminal_set_date_time(hps_datetime_t* inputDateTime);
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 
 int terminal_picc_detector();
@@ -230,10 +230,10 @@ char* pv_read_param4(char* input_string, int index, char* output_string, char* s
 
 extern char reportTerminalID[9];
 extern char reportMerchantID[16];
-extern DateTime reportStartDate;
-extern DateTime reportEndDate;
-extern DateTime reportStartTime;
-extern DateTime reportEndTime;
+extern hps_datetime_t reportStartDate;
+extern hps_datetime_t reportEndDate;
+extern hps_datetime_t reportStartTime;
+extern hps_datetime_t reportEndTime;
 
 #endif
 

@@ -1,7 +1,7 @@
 #ifndef APP_TRANSACTION_TYPE_H
 #define APP_TRANSACTION_TYPE_H
 
-#include "app/time/date_time_type.h"
+#include "hps/time/hps_datetime_type.h"
 #include "hps/base/hps_common.h"
 #include "app/tx/transaction_kahroba.h"
 #include "app/tx/simcard_operator.h"
@@ -25,8 +25,8 @@ typedef struct {
     int           trace_number;
     char          reference_number[MAXIMUM_NUMBER_OF_REFERENCE_NUMBER + 1];
 
-    DateTime      gregorianDateTime;
-    DateTime      solarDateTime;
+    hps_datetime_t      gregorianDateTime;
+    hps_datetime_t      solarDateTime;
 
     transaction_kahroba_t kahroba;
 

@@ -1,7 +1,7 @@
 #ifndef APP_CONFIG_MANAGEMENT_CENTER_H
 #define APP_CONFIG_MANAGEMENT_CENTER_H
 
-#include "app/time/date_time_type.h"
+#include "hps/time/hps_datetime_type.h"
 
 typedef struct management_center {
     char tpdu[5];
@@ -17,7 +17,7 @@ typedef struct management_center {
     char tms_username[16 + 1];
     char tms_password[16 + 1];
     char month_day_hour_minute_string_of_last_connection[8 + 1];
-    DateTime lastConnet;
+    hps_datetime_t lastConnet;
     char management_code[12];
     char advertising_text[192];
 } management_center;

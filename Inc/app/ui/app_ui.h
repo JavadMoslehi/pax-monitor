@@ -131,11 +131,11 @@ void ui_show_verify_successful(void);
 void ui_show_verify_not_done(void);
 void ui_show_invalid_pin(void);
 void ui_show_pay_id(void);
-bool ui_get_shamsi_date(DateTime* dtGreg,const char* szline1,const char* szline2);
+bool ui_get_shamsi_date(hps_datetime_t* dtGreg,const char* szline1,const char* szline2);
 bool ui_get_date_1(char* buffer,int n_line);
 bool ui_get_date1(char* buffer, int n_line, int flag);
 bool ui_get_date(char* buffer, int n_line, int flag, int* timeTypeOutput);
-bool ui_get_shamsi_time(DateTime* dtGreg,const char* szline1,const char* szline2);
+bool ui_get_shamsi_time(hps_datetime_t* dtGreg,const char* szline1,const char* szline2);
 bool ui_get_time_1(char* buffer,int n_line,int szline2);
 bool ui_get_time(char* buffer, int n_line, int line2, int timeType);
 void ui_show_receiving_data(void);
@@ -204,7 +204,7 @@ bool ui_show_balance(const  Transaction* lpTran);
 bool ui_change_show_transaction(const char* szTitleUtf8, int index);
 void ui_show_about();
 bool ui_show_change_active_sim();
-void ui_show_no_sim_card();
+void ui_show_no_sim_card(void);
 
 #define DIALOG_OK_CANCEL		0
 #define DIALOG_SHOW_NO_SLEEP	1
@@ -213,11 +213,13 @@ void ui_show_no_sim_card();
 #define DIALOG_CANCEL_OK		4
 #define DIALOG_PLS_WAIT		    5
 
-#include "app/ui/page_text_capacity.h"
-#include "app/ui/page_text_list.h"
-
-#include "app/ui/ui_dialog_internal.h"
 bool ui_show_dialog(int n_dlg_type, int n_args, ...);
+
+/* Pass zero to five const char * values followed by UI_DIALOG_END.
+ * TR() already returns const char *. Use UI_DIALOG_BLANK to leave a row empty. */
+#define UI_DIALOG_END   ((const char *)0)
+#define UI_DIALOG_BLANK ((const char *)"")
+bool ui_show_dialog_text(int dlg_type, ...);
 bool ui_net_setting_hdlc_change_tel_number(int index);
 bool ui_net_setting_hdlc_change_nii();
 bool ui_net_setting_hdlc_change_tone();
@@ -253,7 +255,7 @@ void ui_show_terminal_has_no_shift();
 bool ui_show_battery_percentage();
 bool ui_set_system_date_time();
 bool ui_show_developer_version();
-bool ui_show_default_date_time(char* dateTime, DateTime* dt);
+bool ui_show_default_date_time(char* dateTime, hps_datetime_t* dt);
 
 
 #endif

@@ -61,7 +61,7 @@ bool merchant_wifi_search(void) {
 	unsigned char signal_level = 0;
 	wifi_connection_config config = { 0 };
 	bool scan;
-	bool change_type = terminal_config_get_connection_type() != CONNECTION_TYPE_WIFI;
+	unsigned char previous_type = terminal_config_get_connection_type();
 
 	wifi_get_wifi_connection_config(&config);
 	scan = !config.ssid[0] ||
@@ -70,15 +70,16 @@ bool merchant_wifi_search(void) {
 	                      TR("جستجوی شبکه جدید؟", "Search for a new network?"),
 	                      TR("لغو: شبکه ذخیره شده", "Cancel: use saved network"));
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+	terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
 	if (wifi_search_network(&config, terminalConfig.netSetting.wifi.dhcp_flag,
 	                        &signal_level, scan, false, false) != SUCCESSFULL) {
+		terminal_config_set_connection_type(previous_type);
 		screen_color_gif_stop(0);
 		return false;
 	}
-	terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
 	m_force_disconnect = true;
 	screen_color_gif_stop(0);
-	return !change_type || terminal_config_save_file();
+	return true;
 }
 void merchant_wifi_off(void) {
 	int f_ret = wifi_close_wifi();
@@ -88,7 +89,8 @@ void merchant_wifi_off(void) {
 }
 void merchant_wifi_on(void) {
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-	wifi_power_on_wifi(false, false, false);
+	pal_wifi_enable_saved_link();
+	(void)pal_wifi_connect_saved();
 }
 void merchant_change_lan_local_ip(void) {
 	if (ui_net_setting_lan_change_local_ip()) {
@@ -531,7 +533,7 @@ unsigned char unsigned_char_convert_from_bcd_to_integer(unsigned char input) {
 	return output;
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------------
-void terminal_get_date_time(DateTime* outputDateTime) {
+void terminal_get_date_time(hps_datetime_t* outputDateTime) {
 	uint8_t ar_date[7] = { 0 };
 	pal_clock_read_bcd(ar_date);
 	date_time_set_year(outputDateTime, unsigned_char_convert_from_bcd_to_integer(ar_date[0]) + 2000);
@@ -542,7 +544,7 @@ void terminal_get_date_time(DateTime* outputDateTime) {
 	date_time_set_second(outputDateTime, unsigned_char_convert_from_bcd_to_integer(ar_date[5]) );
 	date_time_set_week_day(outputDateTime, unsigned_char_convert_from_bcd_to_integer(ar_date[6]));
 }
-void terminal_set_date_time(DateTime* inputDateTime) {
+void terminal_set_date_time(hps_datetime_t* inputDateTime) {
 	unsigned char ar_date[7] = {0};
 	if (date_time_get_year(inputDateTime) > 2000) {
 		ar_date[0] = unsigned_char_convert_from_integer_to_bcd((unsigned char)(date_time_get_year(inputDateTime) - 2000));

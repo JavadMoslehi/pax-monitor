@@ -9,210 +9,9 @@
 #include "app/protocol/monitor_ecd_bridge.h"
 
 bool terminal_check_is_there_any_transaction_for_sending(void) {
-	bool b_ret = (pal_storage_file_exists_status(FILE_NAME_OF_LAST_TRANSACTION) != -1);
-	LOG_DBG(LOG_MOD_TERMINAL, "bRet: %s", string_boolalpha(b_ret));
-	return b_ret;
+	return pal_storage_file_exists_status(FILE_NAME_OF_LAST_TRANSACTION) != -1;
 }
 //This function must be analyzed for sending reversal(confirmation or correction)
-bool terminal_send_the_remaining_transaction_with_changes(bool b_change_connection) {
-	int n_read;
-	bool b_ret = false;
-	file_management* fileManagement;
-	Transaction transaction;
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (deviceModel == DEVICE_MODEL_S910_COLOR) {
-		b_change_connection = false;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	fileManagement = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
-	if (fileManagement) {
-		n_read = file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction));
-		
-		if (n_read == sizeof(Transaction)) {
-			//---------------------------------------------------------------------------------------------------------------------
-			file_management_close_file(fileManagement);
-			//---------------------------------------------------------------------------------------------------------------------
-			{
-				DateTime dateTime;
-				terminal_get_date_time(&dateTime);
-				if (transaction.gregorianDateTime.day != dateTime.day) {
-					transaction_set_ok_last_transaction();
-					return true;
-				}
-			}
-			//=====================================================================================================================
-			switch (transaction.actionCode) {
-			case 0:
-			//case 8://danger
-			//case 16:
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
-				if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
-					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
-				}
-				else {
-					//DateTime dt;
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
-					//terminal_getDateTime(&dt);
-					//if (transaction.gregorianDateTime.day != dt.day
-					//	&&
-					//	transaction.gregorianDateTime.hour >= dt.hour) {
-					//
-					//	transaction_setOkLastTransaction();//danger
-					//}
-				}
-				return b_ret;
-
-			default:
-				break;
-			}
-			//=====================================================================================================================
-			switch (transaction.c_iso_msg_type) {
-			case isoSale:
-			//case (-999):
-			case isoSalewID:
-			//case isoNormalCharge:
-			//case isoDirectCharge:
-
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
-				if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
-					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش موفق بود", "Reversal successful"), TR("برگشت تراکنش موفق بود", "Reversal successful"));
-				}
-				else {
-
-					//DateTime dt;
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("برگشت تراکنش انجام نشد", "Reversal failed"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
-					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
-					//terminal_getDateTime(&dt);
-					//
-					//if (transaction.gregorianDateTime.day != dt.day
-					//	&&
-					//	transaction.gregorianDateTime.hour >= dt.hour) {
-					//
-					//	////This day
-					//// timer_setTimeOut(&transactionReverseTimer, 30001);
-					//	//timer_start(&transactionReverseTimer);
-					//	transaction_setOkLastTransaction();
-					//}
-				}
-				return b_ret;
-
-			default:
-				break;
-			}
-			b_ret = true;
-			transaction_set_ok_last_transaction();//danger
-		}
-		else {
-			b_ret = true;
-			file_management_close_file(fileManagement);
-			transaction_set_ok_last_transaction();//danger
-		}
-	}
-	else {
-		b_ret = true;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	return b_ret;
-}
-
-bool terminal_send_the_remaining_transaction_1(bool b_change_connection) {
-	int n_read;
-	bool b_ret = false;
-	file_management* fileManagement =(file_management*) NULL;
-	Transaction transaction = { 0 };
-	//-----------------------------------------------------------------------------------------------------------------------------
-	if (deviceModel == DEVICE_MODEL_S910_COLOR) {
-		b_change_connection = false;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	fileManagement = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
-	if (fileManagement) {
-		n_read = file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction));
-		file_management_close_file(fileManagement);
-		if (n_read == sizeof(Transaction)) {
-			//=====================================================================================================================
-			DateTime currentDateTime;
-			terminal_get_date_time(&currentDateTime);
-			//=====================================================================================================================
-			switch (transaction.actionCode) {
-			case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
-				//case 8://danger
-				//case 16:
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
-				if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
-					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
-				}
-				else {
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
-					if (transaction.gregorianDateTime.day != currentDateTime.day
-						&&
-						transaction.gregorianDateTime.hour >= currentDateTime.hour) {
-						
-						//transaction_setOkLastTransaction();//danger
-
-					}
-				}
-				return b_ret;
-
-			default://if transaction.actionCode != 0 means transaction has not been successful and must be send 0400 message
-				break;
-			}
-			//=====================================================================================================================
-			switch (transaction.c_iso_msg_type) {
-			case isoSale:
-				//case (-999):
-			case isoSalewID:
-			//case isoNormalCharge:
-			//case isoDirectCharge:
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-				LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() transaction.cIsoMsgType: %d", (int)(transaction.c_iso_msg_type));
-#endif
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
-				if (b_ret = transaction_correction_of_financial_send(&transaction, true, b_change_connection)) {
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in if");
-#endif
-					transaction_set_ok_last_transaction();
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش موفق بود", "Reversal successful"), TR("برگشت تراکنش موفق بود", "Reversal successful"));
-				}
-				else {
-					ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("برگشت تراکنش انجام نشد", "Reversal failed"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
-					//uiShowDialog(DIALOG_SHOW_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
-#ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
-					LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
-#endif
-					if (transaction.gregorianDateTime.day != currentDateTime.day) {
-					
-						//timer_setTimeOut(&transactionReverseTimer, 30001);
-						//timer_start(&transactionReverseTimer);
-
-
-						transaction_set_ok_last_transaction();
-						b_ret = true;
-					}
-				}
-				return b_ret;
-			default:
-				break;
-			}
-			b_ret = true;
-			transaction_set_ok_last_transaction();//danger
-		}
-		else {
-			b_ret = true;
-			transaction_set_ok_last_transaction();//danger
-		}
-	}
-	else {
-		b_ret = true;
-	}
-	//-----------------------------------------------------------------------------------------------------------------------------
-	return b_ret;
-}
-
 connection_config get_connection_config() {
 
 	connection_config connectionConfig;
@@ -358,7 +157,7 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 				//strcpy(tpdu, terminalConfig.transactionSetting.tpdu.saleAndBalance);
 
 				//=====================================================================================================================
-				DateTime currentDateTime;
+				hps_datetime_t currentDateTime;
 				terminal_get_date_time(&currentDateTime);
 				//=====================================================================================================================
 				switch (transaction.actionCode) {
@@ -366,13 +165,13 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 					//if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
+					ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"), UI_DIALOG_END);
 					if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
 						transaction_set_ok_last_transaction();
-						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
+						ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"), UI_DIALOG_END);
 					}
 					else {
-						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
+						ui_show_dialog_text(DIALOG_SHOW_SLEEP, TR("تایید تراکنش انجام نشد", "Confirmation failed"), UI_DIALOG_END);
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
@@ -433,20 +232,20 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 			}
 			else {
 				//=====================================================================================================================
-				DateTime currentDateTime;
+				hps_datetime_t currentDateTime;
 				terminal_get_date_time(&currentDateTime);
 				//=====================================================================================================================
 				switch (transaction.actionCode) {
 				case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
-					ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"));
+					ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"), UI_DIALOG_END);
 					if (b_ret = transaction_confirmation_of_financial_send(&transaction, true, b_change_connection)) {
 						transaction_set_ok_last_transaction();
-						ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"));
+						ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"), UI_DIALOG_END);
 					}
 					else {
-						ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
+						ui_show_dialog_text(DIALOG_SHOW_SLEEP, TR("تایید تراکنش انجام نشد", "Confirmation failed"), UI_DIALOG_END);
 						if (transaction.gregorianDateTime.day != currentDateTime.day
 							&&
 							transaction.gregorianDateTime.hour >= currentDateTime.hour) {

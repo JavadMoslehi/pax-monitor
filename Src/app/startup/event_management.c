@@ -88,10 +88,27 @@ static bool event_management_initialize(void) {
 	return true;
 }
 
+static bool event_management_has_saved_network(void) {
+	const net_setting *settings = &terminalConfig.netSetting;
+
+	switch (settings->connectionType) {
+	case CONNECTION_TYPE_WIFI:
+		/* Earlier versions already saved the SSID and credentials. */
+		return settings->wifi.ssid[0] != '\0';
+	case CONNECTION_TYPE_HDLC:
+		return settings->hdlc.telephone_number1[0] != '\0';
+	case CONNECTION_TYPE_GPRS:
+	case CONNECTION_TYPE_LAN:
+		return settings->gprs.saved_setup_type == settings->connectionType;
+	default:
+		return false;
+	}
+}
+
 static void event_management_start_runtime(void) {
 	int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
 	                               NULL, MB_LOADING, BOTTOM, 0);
-	if (terminal_has_business_id()) {
+	if (terminal_has_business_id() || event_management_has_saved_network()) {
 		net_init();
 	} else {
 		g_sim_card = false;
@@ -113,6 +130,9 @@ static void event_management_start_runtime(void) {
 }
 
 static void event_management_poll_once(void) {
+	if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+		pal_wifi_poll_saved_link();
+	}
 	event_management_detect_has_timers_been_timedout(NULL, NULL);
 	event_management_detect_time_to_sending_reverse_transaction(NULL, NULL);
 	event_management_detect_magnetic_card_swipping(NULL, NULL);
@@ -310,13 +330,9 @@ int event_management_detect_has_timers_been_timedout(char* output_string, char* 
 		timer_start(&sleepTimer);
 		timer_start(&backlightTimer);
 		//beh_ResetIdle();
-		(terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ?
-		(
-		//onSleepWifi()
-		wifi_power_on_wifi(true, true, true)
-		)
-		:
-		(NULL);
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+			pal_wifi_poll_saved_link();
+		}
 		beh_reset_idle();
 		//============================================================================================================================================
 		break;
@@ -430,7 +446,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 	LOG_DBG(LOG_MOD_TMS, "terminalConfig.configUpdateDateTime: %s", terminalConfig.config_update_date_time);
 	if (m_managementCenter.update_status) {
 	
-		DateTime currentDateTime = { 0 };
+		hps_datetime_t currentDateTime = { 0 };
 		terminal_get_date_time(&currentDateTime);
 		char dateTime[12 + 1] = { 0 };
 		hps_cstr_format(dateTime, sizeof(dateTime), "%02d%02d%02d%02d%02d%02d",
@@ -484,7 +500,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 }
 int event_management_detect_time_to_get_updating_config_from_management_center_2(char* output_string, char* input_string) {
 	if (terminal_has_business_id()) {
-		DateTime localDateTimeToConnectToTms = { 0 };
+		hps_datetime_t localDateTimeToConnectToTms = { 0 };
 		terminal_get_date_time(&localDateTimeToConnectToTms);
 		terminal_config_set_local_date_time_to_connect_to_tms(&localDateTimeToConnectToTms);
 		terminal_config_save_file();
@@ -496,7 +512,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center_2
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		DateTime local = { 0 };
+		hps_datetime_t local = { 0 };
 		hps_copy_obj(local, *terminal_config_get_local_date_time_to_connect_to_tms());
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		tms_change_next_date_time_to_schedule(&local, serialNumber, today_tms_remote_download_status);
@@ -522,7 +538,7 @@ int event_management_detect_time_connect_to_configuration_server_1(char* output_
 	//--------------------------------------------------------------------------------------------------------------------
 	bool first_time_status = terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
 	//--------------------------------------------------------------------------------------------------------------------
-	DateTime currentDateTime = { 0 };
+	hps_datetime_t currentDateTime = { 0 };
 	terminal_get_date_time(&currentDateTime);
 	//--------------------------------------------------------------------------------------------------------------------
 	if ((result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
@@ -541,7 +557,7 @@ int event_management_detect_time_connect_to_configuration_server_1(char* output_
 			terminal_config_save_file();//V2.3.61
 		}
 		//=====================================================================================================================
-		DateTime dt = (*terminal_config_configuration_server_get_last_connection_date_time());
+		hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 		date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 		terminal_config_configuration_server_set_last_connection_date_time(&dt);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
@@ -561,7 +577,7 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 	//--------------------------------------------------------------------------------------------------------------------
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
-	DateTime currentDateTime = { 0 };
+	hps_datetime_t currentDateTime = { 0 };
 	terminal_get_date_time(&currentDateTime);
 	//--------------------------------------------------------------------------------------------------------------------
 	bool first_time_status = terminal_config_configuration_server_is_the_first_time();
@@ -588,7 +604,7 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 		}
 		//=====================================================================================================================
 		if (terminal_has_business_id()) {
-			DateTime dt = (*terminal_config_configuration_server_get_last_connection_date_time());
+			hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 			date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 			terminal_config_configuration_server_set_last_connection_date_time(&dt);
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
@@ -604,7 +620,7 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 int event_management_detect_time_connect_to_configuration_server_33333333(char* output_string, char* input_string) {
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
-	DateTime currentDateTime = { 0 };
+	hps_datetime_t currentDateTime = { 0 };
 	terminal_get_date_time(&currentDateTime);
 	//--------------------------------------------------------------------------------------------------------------------
 	terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
@@ -641,7 +657,7 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 			}
 			//=====================================================================================================================
 			if (terminal_has_business_id()) {
-				DateTime dt = (*terminal_config_configuration_server_get_last_connection_date_time());
+				hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 				date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 				terminal_config_configuration_server_set_last_connection_date_time(&dt);
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
@@ -765,6 +781,10 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 		g_sim_card = previous_sim;
 		return false;
 	}
+	/* The Wi-Fi setup callback already persisted the selected type and credentials. */
+	if (s_first_boot_selected_conn != CONNECTION_TYPE_WIFI) {
+		terminalConfig.netSetting.gprs.saved_setup_type = s_first_boot_selected_conn;
+	}
 	if (s_first_boot_selected_conn != CONNECTION_TYPE_WIFI && !terminal_config_save_file()) {
 		LOG_ERR(LOG_MOD_APP, "Could not save network settings");
 		terminalConfig.netSetting = previous_settings;
@@ -780,7 +800,7 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 
 int event_management_detect_time_connect_to_configuration_server(char* output_string, char* input_string) {
 	bool result = false;
-	//DateTime currentDateTime = { 0 };
+	//hps_datetime_t currentDateTime = { 0 };
 	//terminal_getDateTime(&currentDateTime);
 	////--------------------------------------------------------------------------------------------------------------------
 	//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
@@ -789,10 +809,19 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 	case false: {
 		static bool s_auto_config_tried = false;
 		if (!s_auto_config_tried) {
-			s_auto_config_tried = true;
-			LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; starting network setup");
-			if (!event_management_run_first_boot_connection_wizard()) {
-				break;
+			if (!event_management_has_saved_network()) {
+				s_auto_config_tried = true;
+				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; starting network setup");
+				if (!event_management_run_first_boot_connection_wizard()) {
+					break;
+				}
+			} else {
+				if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI &&
+				    pal_wifi_poll_saved_link() != SUCCESSFULL) {
+					break;
+				}
+				s_auto_config_tried = true;
+				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; using saved network settings");
 			}
 			if (!terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, false)) {
 				break;
@@ -811,7 +840,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			first_time_status = (hps_cstr_compare(input_string, "{firstTimeStatus: true}") == 0);
 		}
 		//--------------------------------------------------------------------------------------------------------------------
-		DateTime currentDateTime = { 0 };
+		hps_datetime_t currentDateTime = { 0 };
 		terminal_get_date_time(&currentDateTime);
 		//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 		if ((result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
@@ -833,7 +862,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 			}
 			//=====================================================================================================================
 			if (ret) {
-				//DateTime dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
+				//hps_datetime_t dt = (*terminalConfig_configurationServer_getLastConnectionDateTime());
 				//dateTime_setDay(&dt, dateTime_getDay(&dt) + 1);
 				//terminalConfig_configurationServer_setLastConnectionDateTime(&dt);
 				//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("موجودی گاز مایع خودرویی", "TMS Conneting Tommorow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
@@ -887,7 +916,7 @@ void key_pressed_detect_key(char character) {
 		break;
 		//========================================================================================================
 	case KBD_ALPHA: {
-		DateTime dateTime = { 0 };
+		hps_datetime_t dateTime = { 0 };
 		terminal_get_date_time(&dateTime);
 		_n_alpha_sec = date_time_get_second(&dateTime);
 	} break;

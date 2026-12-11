@@ -6,8 +6,8 @@
 typedef struct {
 	char     shift_code[3 + 1];
 	short    shift_number;
-	DateTime startGregorianDateTime;
-	DateTime endGregorianDateTime;
+	hps_datetime_t startGregorianDateTime;
+	hps_datetime_t endGregorianDateTime;
 	int      number_of_total_transactions;
 	int      number_of_purchase_transactions;
 	int      number_of_charge_transactions;

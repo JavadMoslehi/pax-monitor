@@ -355,8 +355,8 @@ void printform_print_current_date_time() {
 
 
 
-	DateTime gregorianDateTime;
-	DateTime persianDateTime;
+	hps_datetime_t gregorianDateTime;
+	hps_datetime_t persianDateTime;
 
 	
 
@@ -368,8 +368,8 @@ void printform_print_current_date_time() {
 	//sprintf(buffDate, "%2.2d/%2.2d/%4.4d", persianDateTime.Day, persianDateTime.Month, persianDateTime.Year);
 	//sprintf(buffTime, "%2.2d:%2.2d", gregorianDateTime.Hour, gregorianDateTime.Minute);
 
-	//sprintf(szTime, "%2.2d:%2.2d", gregorianDateTime.hour, gregorianDateTime.minutes);
-	hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d:%2.2d", gregorianDateTime.hour, gregorianDateTime.minutes, gregorianDateTime.seconds);
+	//sprintf(szTime, "%2.2d:%2.2d", gregorianDateTime.hour, gregorianDateTime.minute);
+	hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d:%2.2d", gregorianDateTime.hour, gregorianDateTime.minute, gregorianDateTime.second);
 	hps_cstr_format(sz_date, sizeof(sz_date), "%2.2d/%2.2d/%4.4d", persianDateTime.day, persianDateTime.month, persianDateTime.year);
 	len =  printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)sz_date);
 	len2 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)sz_time);
@@ -392,7 +392,7 @@ void reciept_paper_print_date_time(const Transaction* pti) {
 	int len2;
 	int len3;
 
-	hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d:%2.2d", pti->gregorianDateTime.hour, pti->gregorianDateTime.minutes, pti->gregorianDateTime.seconds);
+	hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d:%2.2d", pti->gregorianDateTime.hour, pti->gregorianDateTime.minute, pti->gregorianDateTime.second);
 	hps_cstr_format(date, sizeof(date), "%2.2d/%2.2d/%4.4d", pti->solarDateTime.day, pti->solarDateTime.month, pti->solarDateTime.year);
 	len1 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)date);
 	len2 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)time);
@@ -416,13 +416,13 @@ void printform_print_current_date_time_legacy(void) {
 
 
 
-	DateTime gregorianDataTime;
-	DateTime solarDateTime;
+	hps_datetime_t gregorianDataTime;
+	hps_datetime_t solarDateTime;
 
 	terminal_get_date_time(&gregorianDataTime);
 	date_time_convert_date_from_gregorian_to_persian(&solarDateTime, &gregorianDataTime);
 
-	hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d:%2.2d", gregorianDataTime.hour, gregorianDataTime.minutes, gregorianDataTime.seconds);
+	hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d:%2.2d", gregorianDataTime.hour, gregorianDataTime.minute, gregorianDataTime.second);
 	hps_cstr_format(sz_date, sizeof(sz_date), "%2.2d/%2.2d/%4.4d", solarDateTime.day, solarDateTime.month, solarDateTime.year);
 	len1 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)sz_date);
 	len2 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)sz_time);
@@ -685,8 +685,8 @@ void reciept_paper_print_terminal_id(Transaction* pti) {
 		printform_print_field(TR("پایانه", "Terminal"), sz_temp);
 }
 void reciept_paper_print_terminal_id_and_date_time_1(Transaction* transaction) {
-	DateTime gregorianDateTime = { 0 };
-	DateTime solarDateTime = { 0 };
+	hps_datetime_t gregorianDateTime = { 0 };
+	hps_datetime_t solarDateTime = { 0 };
 	(transaction == NULL) ? (terminal_get_date_time(&gregorianDateTime), date_time_convert_date_from_gregorian_to_persian(&solarDateTime, &gregorianDateTime)) : (false);
 	//================================================================================================================
 	char temporary[100 + 1] = { 0 };
@@ -702,17 +702,17 @@ void reciept_paper_print_terminal_id_and_date_time_1(Transaction* transaction) {
 	switch (terminal_config_get_shift_printing_status()) {
 	case true:
 		(transaction == NULL) ?
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minutes))
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minute))
 			:
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minutes))
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minute))
 			;
 		break;
 	case false:
 		(transaction == NULL) 
 			?
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minutes, solarDateTime.seconds))
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minute, solarDateTime.second))
 			:
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minutes, transaction->solarDateTime.seconds));
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minute, transaction->solarDateTime.second));
 		
 		break;
 	}
@@ -767,8 +767,8 @@ void reciept_paper_print_terminal_id_and_date_time_1(Transaction* transaction) {
 	}
 }
 void reciept_paper_print_terminal_id_and_date_time(Transaction* transaction) {
-	DateTime gregorianDateTime = { 0 };
-	DateTime solarDateTime = { 0 };
+	hps_datetime_t gregorianDateTime = { 0 };
+	hps_datetime_t solarDateTime = { 0 };
 	(transaction == NULL) ? (terminal_get_date_time(&gregorianDateTime), date_time_convert_date_from_gregorian_to_persian(&solarDateTime, &gregorianDateTime)) : (false);
 	//================================================================================================================
 	char temporary[100 + 1] = { 0 };
@@ -784,19 +784,19 @@ void reciept_paper_print_terminal_id_and_date_time(Transaction* transaction) {
 	switch (terminal_config_get_shift_printing_status()) {
 	case true:
 		(transaction == NULL) ?
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minutes))
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minute))
 			:
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minutes))
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minute))
 			;
 		break;
 	case false:
 		(transaction == NULL) 
 			?
-			//(sprintf(time, "%2.2d:%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minutes, solarDateTime.seconds))
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minutes))
+			//(sprintf(time, "%2.2d:%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minute, solarDateTime.second))
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", solarDateTime.hour, solarDateTime.minute))
 			:
-			//(sprintf(time, "%2.2d:%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minutes, transaction->solarDateTime.seconds));
-			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minutes));
+			//(sprintf(time, "%2.2d:%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minute, transaction->solarDateTime.second));
+			(hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", transaction->solarDateTime.hour, transaction->solarDateTime.minute));
 		
 		break;
 	}
@@ -901,11 +901,11 @@ void reciept_paper_print_voucher_id_and_date_time(Transaction* thisTransaction) 
 	char date[64] = { 0 };
 	hps_zero_obj(time);
 	if (terminal_config_get_shift_printing_status() == true) {
-		hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", thisTransaction->solarDateTime.hour, thisTransaction->solarDateTime.minutes);
+		hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", thisTransaction->solarDateTime.hour, thisTransaction->solarDateTime.minute);
 	}
 	else {
-		//sprintf(time, "%2.2d:%2.2d:%2.2d", thisTransaction->solarDateTime.hour, thisTransaction->solarDateTime.minutes, thisTransaction->solarDateTime.seconds);
-		hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", thisTransaction->solarDateTime.hour, thisTransaction->solarDateTime.minutes);
+		//sprintf(time, "%2.2d:%2.2d:%2.2d", thisTransaction->solarDateTime.hour, thisTransaction->solarDateTime.minute, thisTransaction->solarDateTime.second);
+		hps_cstr_format(time, sizeof(time), "%2.2d:%2.2d", thisTransaction->solarDateTime.hour, thisTransaction->solarDateTime.minute);
 	}
 	hps_zero_obj(date);
 	hps_cstr_format(date, sizeof(date), "%2.2d/%2.2d/%4.4d", thisTransaction->solarDateTime.day, thisTransaction->solarDateTime.month, thisTransaction->solarDateTime.year);
@@ -4292,7 +4292,7 @@ void printform_print_trans_col(Transaction* pTranInfo) {
 		while (*p == '0') p++;
 		hps_cstr_copy(s_temp, sizeof(s_temp), (*p) ? p : "0");
 		common_thousands_group(s_temp, s_amt);
-		hps_cstr_format(s_temp, sizeof(s_temp), "%06d\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20%02d:%02d", pTranInfo->trace_number, pTranInfo->gregorianDateTime.hour, pTranInfo->gregorianDateTime.minutes);
+		hps_cstr_format(s_temp, sizeof(s_temp), "%06d\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20%02d:%02d", pTranInfo->trace_number, pTranInfo->gregorianDateTime.hour, pTranInfo->gregorianDateTime.minute);
 		hps_cstr_copy(s_space, sizeof(s_space), " ");
 
 		len1 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char*)s_temp);
@@ -4344,7 +4344,7 @@ void printform_print_trans_col_reference( Transaction* pTranInfo) {
 		while (*p == '0') p++;
 		hps_cstr_copy(s_temp, sizeof(s_temp), (*p) ? p : "0");
 		common_thousands_group(s_temp, s_amt);
-		hps_cstr_format(s_temp, sizeof(s_temp), "%s\x20\x20\x20\x20\x20\x20%02d:%02d", pTranInfo->reference_number, pTranInfo->gregorianDateTime.hour, pTranInfo->gregorianDateTime.minutes);
+		hps_cstr_format(s_temp, sizeof(s_temp), "%s\x20\x20\x20\x20\x20\x20%02d:%02d", pTranInfo->reference_number, pTranInfo->gregorianDateTime.hour, pTranInfo->gregorianDateTime.minute);
 		hps_cstr_copy(s_space, sizeof(s_space), " ");
 
 		len1 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char*)s_temp);
@@ -4572,13 +4572,13 @@ void pv_print_date_time_shift(const Shift* pti, int b_start) {
     char sz_time[64], sz_date[64];
 
 	if (b_start) {
-		DateTime dt;
-		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", pti->startGregorianDateTime.hour, pti->startGregorianDateTime.minutes);
+		hps_datetime_t dt;
+		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", pti->startGregorianDateTime.hour, pti->startGregorianDateTime.minute);
 		date_time_convert_date_from_gregorian_to_persian(&dt,&pti->startGregorianDateTime);
 		hps_cstr_format_unbounded(sz_date, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 	} else {
-		DateTime dt;
-		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", pti->endGregorianDateTime.hour, pti->endGregorianDateTime.minutes);
+		hps_datetime_t dt;
+		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", pti->endGregorianDateTime.hour, pti->endGregorianDateTime.minute);
 		date_time_convert_date_from_gregorian_to_persian(&dt,&pti->endGregorianDateTime);
 		hps_cstr_format_unbounded(sz_date, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 	}
@@ -4962,7 +4962,7 @@ void printform_date_time_terminal( Transaction* pTranInfo) {
 	hps_cstr_copy(sz_terminal_id_trimed, sizeof(sz_terminal_id_trimed), pTranInfo->terminalId);
 	//common_trimLeft(szTerminalID_Trimed, '0') ;
 
-	hps_cstr_format(sz_temp, sizeof(sz_temp), "%s/%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", sz_terminal_id_trimed, pTranInfo->gregorianDateTime.hour, pTranInfo->gregorianDateTime.minutes,
+	hps_cstr_format(sz_temp, sizeof(sz_temp), "%s/%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", sz_terminal_id_trimed, pTranInfo->gregorianDateTime.hour, pTranInfo->gregorianDateTime.minute,
 		pTranInfo->solarDateTime.day, pTranInfo->solarDateTime.month, pTranInfo->solarDateTime.year);
 	font_convert_legacy_text(sz_temp, -1, false);
 	printform_print_field(TR("تاریخ/زمان/پایانه", "Date/time/terminal"), sz_temp);

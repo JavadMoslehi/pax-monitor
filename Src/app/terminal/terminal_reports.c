@@ -12,10 +12,10 @@
 
 char reportTerminalID[9] = { 0 };
 char reportMerchantID[16] = { 0 };
-DateTime reportStartDate;
-DateTime reportEndDate;
-DateTime reportStartTime;
-DateTime reportEndTime;
+hps_datetime_t reportStartDate;
+hps_datetime_t reportEndDate;
+hps_datetime_t reportStartTime;
+hps_datetime_t reportEndTime;
 
 void merchant_save_secondary_receipt(Transaction* lpTranInfo) {
 	file_management* fSecondaryPrint;
@@ -206,7 +206,7 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 }
 
 void merchant_show_transaction_by_factor_number(void) {
-	DateTime dtGerg;
+	hps_datetime_t dtGerg;
 	Transaction tran_info;
 	int FactorNum = ui_get_factor_number();
 	if (pv_find_transaction_by_factor_number(FactorNum, &tran_info)) {
@@ -227,7 +227,7 @@ void merchant_show_transaction_by_factor_number(void) {
 		ui_transaction_not_found();
 	}
 }
-bool pv_check_transaction( Transaction* strTran, DateTime* dtGreg, int factorNum) {
+bool pv_check_transaction( Transaction* strTran, hps_datetime_t* dtGreg, int factorNum) {
 	return factorNum == strTran->trace_number &&
 		dtGreg->year == strTran->gregorianDateTime.year &&
 		dtGreg->month == strTran->gregorianDateTime.month &&
@@ -241,7 +241,7 @@ bool pv_check_transaction_by_factor( Transaction* strTran, int factorNum) {
 		return false;
 	}
 }
-bool pv_find_transaction(int n_factor_number, DateTime* dtDate,  Transaction* result) {
+bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate,  Transaction* result) {
 	bool b_ret = false;
 	
 	file_management* fs = file_management_open_file(terminal_config_get_main_all_transactions_file_name());
@@ -282,7 +282,7 @@ bool pv_find_transaction_by_factor_number(int n_factor_number,  Transaction* res
 
 
 
-bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, DateTime* s_date, DateTime* e_date) {
+bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) {
 	bool b_ret = false;
 	int nsize_fs;
 	char sdate[9] = { 0 };
@@ -316,7 +316,7 @@ bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, Dat
 	}
 	return b_ret;
 }
-int pv_merchant_receive_transaction2(file_management* fileManagement, Transaction* transaction, DateTime* startDateTime, DateTime* endDateTime) {
+int pv_merchant_receive_transaction2(file_management* fileManagement, Transaction* transaction, hps_datetime_t* startDateTime, hps_datetime_t* endDateTime) {
 	int b_ret = 0;
 	char start_date_string[8 + 1] = { 0 };
 	char end_date_string[8 + 1] = { 0 };
@@ -328,11 +328,11 @@ int pv_merchant_receive_transaction2(file_management* fileManagement, Transactio
 		}
 		if (file_management_read_from_file(fileManagement, transaction, sizeof(Transaction)) == sizeof(Transaction)) {
 			b_ret = 1;
-			if ((startDateTime == (DateTime*)NULL) && (endDateTime == (DateTime*)NULL)) {
+			if ((startDateTime == (hps_datetime_t*)NULL) && (endDateTime == (hps_datetime_t*)NULL)) {
 				b_ret = 2;
 			}
 			else {
-				DateTime dt;
+				hps_datetime_t dt;
 				date_time_convert_date_from_gregorian_to_persian(&dt, &transaction->gregorianDateTime);
 				date_time_convert_date_to_string(&dt, transaction_date_string);
 				date_time_convert_date_to_string(startDateTime, start_date_string);
@@ -345,7 +345,7 @@ int pv_merchant_receive_transaction2(file_management* fileManagement, Transactio
 	}
 	return b_ret;
 }
-int pv_merchant_receive_transaction_date_time(file_management* fs, Transaction* tran, DateTime* s_date, DateTime* e_date, DateTime* s_time, DateTime* e_time) {
+int pv_merchant_receive_transaction_date_time(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time) {
 	int b_ret = 0;
 	int nsize_fs;
 	char sdate[9] = { 0 };
@@ -369,7 +369,7 @@ int pv_merchant_receive_transaction_date_time(file_management* fs, Transaction* 
 				b_ret = 2;
 			}
 			else {
-				DateTime dt;
+				hps_datetime_t dt;
 				date_time_convert_date_from_gregorian_to_persian(&dt, &tran->gregorianDateTime);
 				date_time_convert_date_to_string(&dt, datetran);
 				date_time_convert_date_to_string(s_date, sdate);
@@ -467,8 +467,8 @@ void terminal_show_transactionsby_number(void) {
 	printform_print_report_date_header2_1(&tran_info, TR("تعداد تراکنشها", "Merchant Reportnumber"));
 	{
 		char s_date_pr[64];
-		DateTime dt1;
-		DateTime dt2;
+		hps_datetime_t dt1;
+		hps_datetime_t dt2;
 
 		terminal_get_date_time(&dt1);
 		date_time_convert_date_from_gregorian_to_persian(&dt2, &dt1);
@@ -609,10 +609,10 @@ void terminal_show_transaction_totally_current_date(void) {
 	char sz_terminal_id[8 + 1];
 	char sz_merchant_id[15 + 1];
 
-	DateTime GregDate;
-	DateTime shamsiDate;
-	DateTime startTime;
-	DateTime endTime;
+	hps_datetime_t GregDate;
+	hps_datetime_t shamsiDate;
+	hps_datetime_t startTime;
+	hps_datetime_t endTime;
 
 	transaction.b_secondary_print = false;
 	n_number = MAX_FILE_COUNT;
@@ -625,9 +625,9 @@ void terminal_show_transaction_totally_current_date(void) {
 	terminal_get_date_time(&GregDate);
 	date_time_convert_date_from_gregorian_to_persian(&shamsiDate,&GregDate);
 	startTime.hour = hps_cstr_to_int("00");
-	startTime.minutes = hps_cstr_to_int("00");
+	startTime.minute = hps_cstr_to_int("00");
 	endTime.hour = hps_cstr_to_int("23");
-	endTime.minutes = hps_cstr_to_int("59");
+	endTime.minute = hps_cstr_to_int("59");
 
 
 	screen_clear();
@@ -825,7 +825,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
-		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minute, reportEndTime.hour, reportEndTime.minute);
 		font_convert_legacy_text(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
@@ -1186,8 +1186,8 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 				tran_info.trace_number, tran_info.reference_number, tran_info.actionCode,
 				sn_buff, tran_info.solarDateTime.year,
 				tran_info.solarDateTime.month, tran_info.solarDateTime.day,
-				tran_info.gregorianDateTime.hour, tran_info.gregorianDateTime.minutes,
-				tran_info.gregorianDateTime.seconds, tran_info.amount, tran_info.merchantId,
+				tran_info.gregorianDateTime.hour, tran_info.gregorianDateTime.minute,
+				tran_info.gregorianDateTime.second, tran_info.amount, tran_info.merchantId,
 				tran_info.terminalId, sz_card_no,
 				szid);
 			des_encrypt_pf_full(send_data, key, send_data_enc, true);
@@ -1210,8 +1210,8 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 				tran_info.trace_number, tran_info.reference_number, tran_info.actionCode,
 				sn_buff, tran_info.solarDateTime.year,
 				tran_info.solarDateTime.month, tran_info.solarDateTime.day,
-				tran_info.gregorianDateTime.hour, tran_info.gregorianDateTime.minutes,
-				tran_info.gregorianDateTime.seconds, tran_info.amount, tran_info.merchantId,
+				tran_info.gregorianDateTime.hour, tran_info.gregorianDateTime.minute,
+				tran_info.gregorianDateTime.second, tran_info.amount, tran_info.merchantId,
 				tran_info.terminalId, sz_card_no,
 				szid);
 		}
@@ -1427,8 +1427,8 @@ void terminal_show_transactionby_date(void) {
 	char weigh_total_b[32] = { 0 };
 	bool b_check = false;
 	int ret;
-	DateTime startDate;
-	DateTime endDate;
+	hps_datetime_t startDate;
+	hps_datetime_t endDate;
 	 Transaction tran_info;
 	int b_summary = 0;
 	char sz_terminal_id[9], sz_merchant_id[16];
@@ -1475,7 +1475,7 @@ void terminal_show_transactionby_date(void) {
 	hps_zero_obj(weigh_total_b);
 	{
 		char s_date_pr[64];
-		DateTime dt1, dt2;
+		hps_datetime_t dt1, dt2;
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
 		printer_arabic_set_reverse_mode_printing(1, 1);
@@ -1604,7 +1604,7 @@ void terminal_show_date_time_transaction(void) {
 	tran_info.b_secondary_print = false;
 
 	hps_zero_obj(tmpp);
-	hps_cstr_format(tmpp, sizeof(tmpp), "%02d%02d---%02d%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+	hps_cstr_format(tmpp, sizeof(tmpp), "%02d%02d---%02d%02d", reportStartTime.hour, reportStartTime.minute, reportEndTime.hour, reportEndTime.minute);
 
 	screen_clear();
 	b_summary = terminal_shifts_show_transaction_summary(0, &reportStartDate, &reportEndDate, &reportStartTime, &reportEndTime, 0, reportTerminalID);
@@ -1645,7 +1645,7 @@ void terminal_show_date_time_transaction(void) {
 		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
-		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minute, reportEndTime.hour, reportEndTime.minute);
 		font_convert_legacy_text(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
@@ -1762,15 +1762,15 @@ Cleanup:
 
 
 // if nNumber = 0 then sDate & eDate is valid
-int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* e_date, DateTime* s_time, DateTime* e_time, bool b_only_sale, const char* sz_terminal_id, short n_shift) {
+int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id, short n_shift) {
 	int n_counter[4];
 	char amttotal[32];
 	int ret;
 
-	DateTime* startDate = (n_number == 0) ? s_date : 0;
-	DateTime* endDate = (n_number == 0) ? e_date : 0;
-	DateTime* startTime = (n_number == 0) ? s_time : 0;
-	DateTime* endTime = (n_number == 0) ? e_time : 0;
+	hps_datetime_t* startDate = (n_number == 0) ? s_date : 0;
+	hps_datetime_t* endDate = (n_number == 0) ? e_date : 0;
+	hps_datetime_t* startTime = (n_number == 0) ? s_time : 0;
+	hps_datetime_t* endTime = (n_number == 0) ? e_time : 0;
 	file_management* pFs;
 	Transaction tran_info;
 
@@ -2118,7 +2118,7 @@ int terminal_show_transaction_summary(int n_number, DateTime* s_date, DateTime* 
 	}
 	return 0;
 }
-int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, DateTime* e_date, DateTime* s_time, DateTime* e_time, bool b_only_sale, const char* sz_terminal_id) {
+int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id) {
 	file_management* fileManagement = (file_management*)NULL;
 	int n_counter[4];
 	char amttotal[32];
@@ -2127,10 +2127,10 @@ int terminal_shifts_show_transaction_summary(int n_number, DateTime* s_date, Dat
 
 
 
-	DateTime* startDate = (n_number == 0) ? s_date : 0;
-	DateTime* endDate = (n_number == 0) ? e_date : 0;
-	DateTime* startTime = (n_number == 0) ? s_time : 0;
-	DateTime* endTime = (n_number == 0) ? e_time : 0;
+	hps_datetime_t* startDate = (n_number == 0) ? s_date : 0;
+	hps_datetime_t* endDate = (n_number == 0) ? e_date : 0;
+	hps_datetime_t* startTime = (n_number == 0) ? s_time : 0;
+	hps_datetime_t* endTime = (n_number == 0) ? e_time : 0;
 	Transaction transaction;
 	transaction_reset(&transaction);
 
@@ -3299,8 +3299,8 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		printform_print_report_date_header2_1(&tran_info, TR("خلاصه با شماره مرجع", "Summary with reference"));
 	}
 	{
-		DateTime dt1;
-		DateTime dt2;
+		hps_datetime_t dt1;
+		hps_datetime_t dt2;
 		char s_date_pr[64] = { 0 };
 		char s_time_pr[64] = { 0 };
 		printer_arabic_set_reverse_mode_printing(1, 1);
@@ -3308,7 +3308,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		font_convert_legacy_text(s_date_pr, -1, false);
 		printer_print_line(s_date_pr, 'C');
 
-		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minutes, reportEndTime.hour, reportEndTime.minutes);
+		hps_cstr_format(s_time_pr, sizeof(s_time_pr), "%02d:%02d   %02d:%02d", reportStartTime.hour, reportStartTime.minute, reportEndTime.hour, reportEndTime.minute);
 		font_convert_legacy_text(s_time_pr, -1, false);
 		printer_print_line(s_time_pr, 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
@@ -3338,7 +3338,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 					date_time_convert_date_to_string(&tran_info.gregorianDateTime, sz_date);
 					if ((*sz_last_date == '\0') || (hps_cstr_compare(sz_date, sz_last_date) != 0)) {
 						char s_date_pr[64];
-						DateTime dt;
+						hps_datetime_t dt;
 						date_time_convert_date_from_gregorian_to_persian(&dt, &tran_info.gregorianDateTime);
 
 						hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d", dt.day, dt.month, dt.year);
@@ -3415,7 +3415,7 @@ Cleanup:
 	printer_initialize();
 	return;
 }
-int pv_find_transaction_refound(int n_factor_number, DateTime* dtDate,  Transaction* result) {
+int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate,  Transaction* result) {
 	int b_ret = 0;
 	file_management* fs = file_management_open_file(terminal_config_get_main_all_transactions_file_name());
 	if (fs) {

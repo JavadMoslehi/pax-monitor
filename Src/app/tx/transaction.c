@@ -503,7 +503,7 @@ char* transaction_get_card_number(Transaction* thisTransaction, char* outputCard
 bool transaction_confirmation_of_financial_send_with_cahnge(const Transaction* inputFinancialTransaction, bool b_connect, bool b_change_connection) {
 	bool b_ret = false;
 	Transaction confirmationOfInputFinancialTransaction;
-	DateTime dt;
+	hps_datetime_t dt;
 	//char szDateTran[9];
 	//char szDateCurrent[9];
 	switch (deviceModel) {
@@ -656,7 +656,7 @@ bool transaction_correction_of_financial_send_with_cahnge(const Transaction* inp
 	correctionOfInputFinancialTransaction.actionCode = -1;
 	correctionOfInputFinancialTransaction.communication_error = COMM_ERR_SUCCESSFUL;
 	//========================================================================================================
-	DateTime currentDateTime = { 0 };
+	hps_datetime_t currentDateTime = { 0 };
 	// Check reverse Date: if it's the next day just delete it
 	terminal_get_date_time(&currentDateTime);
 	if (correctionOfInputFinancialTransaction.gregorianDateTime.day != currentDateTime.day) {
@@ -701,7 +701,7 @@ bool transaction_confirmation_of_financial_send(const Transaction* inputFinancia
 
 	bool b_ret = false;
 	Transaction confirmationOfInputFinancialTransaction;
-	DateTime dt;
+	hps_datetime_t dt;
 	char sz_date_tran[9];
 	char sz_date_current[9];
 	switch (deviceModel) {
@@ -1451,7 +1451,7 @@ const char*common_get_res_value(int n_process_code) {
 	}
 }
 
-int common_generate_random_number(int floor, int ceil, DateTime transactionDateTime) {
+int common_generate_random_number(int floor, int ceil, hps_datetime_t transactionDateTime) {
     (void)transactionDateTime;
     if (ceil <= 0) {
         return floor;

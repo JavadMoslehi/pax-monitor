@@ -5,8 +5,121 @@
 #include "app/ecd/ecd_iso8583_profile.h"
 #include "app/ecd/ecd_tlv.h"
 #include "hps/encoding/hps_number_text.h"
+#include "hps/encoding/hps_hex.h"
 #include "hps/iso8583/iso8583_engine.h"
 #include "hps/memory/hps_memory.h"
+
+/* Iranian merchant titles in old ECD profiles can carry hex-wrapped locale
+ * bytes. Only unwrap a valid localized payload, so plain names such as
+ * "CAFE" or "1234" keep their original spelling. */
+static bool ecd_merchant_is_persian_utf8(const uint8_t *text, size_t length)
+{
+    size_t i = 0u;
+    bool localized = false;
+
+    while (i < length) {
+        uint8_t lead = text[i++];
+
+        if (lead >= 0x20u && lead <= 0x7Eu) {
+            continue;
+        }
+        if (lead >= 0xD8u && lead <= 0xDBu && i < length &&
+            (text[i] & 0xC0u) == 0x80u) {
+            ++i;
+            localized = true;
+        } else if (lead == 0xE2u && length - i >= 2u &&
+                   text[i] == 0x80u && text[i + 1u] == 0x8Cu) {
+            i += 2u;
+        } else {
+            return false;
+        }
+    }
+    return localized;
+}
+
+static uint16_t ecd_iran_system_codepoint(uint8_t byte)
+{
+    /* Presentation forms collapse to the same letter. The display shapes
+     * those letters after the protocol conversion. */
+    static const uint16_t lower[] = {
+        0x06F0u, 0x06F1u, 0x06F2u, 0x06F3u, 0x06F4u, 0x06F5u, 0x06F6u, 0x06F7u,
+        0x06F8u, 0x06F9u, 0x060Cu, 0x002Du, 0x061Fu, 0x0622u, 0x0626u, 0x0621u,
+        0x0627u, 0x0627u, 0x0628u, 0x0628u, 0x067Eu, 0x067Eu, 0x062Au, 0x062Au,
+        0x062Bu, 0x062Bu, 0x062Cu, 0x062Cu, 0x0686u, 0x0686u, 0x062Du, 0x062Du,
+        0x062Eu, 0x062Eu, 0x062Fu, 0x0630u, 0x0631u, 0x0632u, 0x0698u, 0x0633u,
+        0x0633u, 0x0634u, 0x0634u, 0x0635u, 0x0635u, 0x0636u, 0x0636u, 0x0637u
+    };
+    static const uint16_t upper[] = {
+        0x0638u, 0x0639u, 0x0639u, 0x0639u, 0x0639u, 0x063Au, 0x063Au, 0x063Au,
+        0x063Au, 0x0641u, 0x0641u, 0x0642u, 0x0642u, 0x06A9u, 0x06A9u, 0x06AFu,
+        0x06AFu, 0x0644u, 0x0644u, 0x0644u, 0x0645u, 0x0645u, 0x0646u, 0x0646u,
+        0x0648u, 0x0647u, 0x0647u, 0x0647u, 0x06CCu, 0x06CCu, 0x06CCu, 0x0020u
+    };
+
+    if (byte >= 0x20u && byte <= 0x7Eu) {
+        return byte;
+    }
+    if (byte >= 0x80u && byte <= 0xAFu) {
+        return lower[byte - 0x80u];
+    }
+    if (byte >= 0xE0u) {
+        return upper[byte - 0xE0u];
+    }
+    return 0u;
+}
+
+bool ecd_merchant_name_to_utf8(const char *value, char *out, size_t capacity)
+{
+    uint8_t bytes[ECD_MERCHANT_NAME_LEN / 2u];
+    size_t length;
+    size_t i;
+    size_t used = 0u;
+    bool localized = false;
+
+    if (!value || !out || capacity == 0u) {
+        return false;
+    }
+    length = hps_cstr_length(value);
+    if (ecd_merchant_is_persian_utf8((const uint8_t *)value, length)) {
+        if (length >= capacity) {
+            return false;
+        }
+        hps_memcpy(out, value, length + 1u);
+        return true;
+    }
+    if (length == 0u ||
+        hps_hex_decode(value, length, bytes, sizeof(bytes)) != HPS_OK) {
+        return false;
+    }
+
+    length /= 2u;
+    if (ecd_merchant_is_persian_utf8(bytes, length)) {
+        if (length >= capacity) {
+            return false;
+        }
+        hps_memcpy(out, bytes, length);
+        out[length] = '\0';
+        return true;
+    }
+
+    for (i = 0u; i < length; ++i) {
+        uint16_t cp = ecd_iran_system_codepoint(bytes[i]);
+        size_t width = cp >= 0x80u ? 2u : 1u;
+
+        if (cp == 0u || width >= capacity - used) {
+            return false;
+        }
+        if (width == 2u) {
+            out[used++] = (char)(0xC0u | (cp >> 6));
+            out[used++] = (char)(0x80u | (cp & 0x3Fu));
+            localized = true;
+        } else {
+            out[used++] = (char)cp;
+        }
+    }
+    out[used] = '\0';
+    return localized;
+}
 
 enum { ECD_LENGTH_BYTES = 2, ECD_TPDU_BYTES = 5, ECD_MAC_BYTES = 8, ECD_MAC_FIELD = 64 };
 

@@ -217,13 +217,13 @@ bool ui_change_minimum_amount_for_print(void) {
 
 void menu_display_main_menu_for_mono_devices(void) {
 	Menu* menu = NULL;
-    menu = menu_create_menu(TR("را بکشید", "منو"), NULL, NULL);
+    menu = menu_create_menu(TR("منوی اصلی", "Main menu"), NULL, NULL);
 	if (menu == NULL)
 		return;
 	{
 		menu_create_sub_menu(menu, TR("مشتری", "Customer"), menu_show_customer_menu_before_getting_card_track2, NULL);
 		menu_create_sub_menu(menu, TR("پذیرنده", "Merchant"), menu_merchant, &get_terminal_password);
-		menu_create_sub_menu(menu, TR("مدیر", "Manager"),  menu_supporter , &get_manager_password);
+		menu_create_sub_menu(menu, TR("پشتیبانی", "Support"), menu_supporter, &get_manager_password);
 	}
 	ui_show_menu(menu);
 	menu_destroy_menu(menu);
@@ -234,7 +234,12 @@ void menu_display_main_menu_for_color_devices(void) {
 GoBack:
 	timer_start(&menuTimer);
 	screen_clear();
-	bmp_draw_bg_image(0, 0, "Menu.jpg");
+	font_select_default_screen();
+	screen_show_string_on_center(0, TR("منوی اصلی", "Main menu"));
+	screen_show_string_on_center(1, TR("1. مشتری", "1. Customer"));
+	screen_show_string_on_center(2, TR("2. پذیرنده", "2. Merchant"));
+	screen_show_string_on_center(3, TR("3. پشتیبانی", "3. Support"));
+	screen_show_string_on_center(4, TR("4. خاموش کردن", "4. Power off"));
 	while (!timer_is_timed_out(&menuTimer)) {
 		char key_pressed_by_user = -1;
 		if (!(key_pressed_by_user = keyboard_get_key())) {
@@ -1145,8 +1150,8 @@ char* get_fifth_digits_of_dynamic_password() {
 	return " ";
 }
 char* get_dynamic_password(char *support_password) {
-	DateTime gregorianDateTime;
-	DateTime solarDateTime;
+	hps_datetime_t gregorianDateTime;
+	hps_datetime_t solarDateTime;
 
 	int spent_days_to_end_of_year;
 	int integer_of_two_last_digits_of_serial_number;
@@ -1260,7 +1265,7 @@ void reverse_string(char* str) {
     }
 }
 void get_develope_password(char* developUnitPassword) {
-	DateTime dateTime;
+	hps_datetime_t dateTime;
 	char sn[32 + 1] = { 0 };
 	char develope_pass[5 + 1] = { 0 };
 	unsigned int sn_len = 0;
@@ -1278,13 +1283,13 @@ void get_develope_password(char* developUnitPassword) {
 		j++;
 	}
 
-	hps_cstr_format(minute, sizeof(minute), "%d", dateTime.minutes%10);
+	hps_cstr_format(minute, sizeof(minute), "%d", dateTime.minute%10);
 	hps_cstr_append(develope_pass, sizeof(develope_pass), minute);
 
 	hps_cstr_copy_unbounded(developUnitPassword, develope_pass);
 }
 void get_testing_unit_password(char* testingUnitPassword) {
-	DateTime dateTime;
+	hps_datetime_t dateTime;
 	char sn[32 + 1] = { 0 };
 	char develope_pass[5 + 1] = { 0 };
 	char serial_last_digits[3 + 1] = { 0 };
@@ -1303,7 +1308,7 @@ void get_testing_unit_password(char* testingUnitPassword) {
 		j++;
 	}
 
-	hps_cstr_format(minute, sizeof(minute), "%02d", dateTime.minutes);
+	hps_cstr_format(minute, sizeof(minute), "%02d", dateTime.minute);
 
 	reverse_string(serial_last_digits);
 	reverse_string(minute);
@@ -1392,8 +1397,8 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 					ui_show_try_after15_minutes();
 
 					{
-						DateTime currentGregorianDateTime;
-						DateTime currentPersianDateTime;
+						hps_datetime_t currentGregorianDateTime;
+						hps_datetime_t currentPersianDateTime;
 
 						hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
 						hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
@@ -1405,13 +1410,13 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 						hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
 						hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 						{
-							int minutes = currentPersianDateTime.minutes + 15;
+							int minutes = currentPersianDateTime.minute + 15;
 							if (minutes < 45) {
-								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes += 15;
+								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute += 15;
 							}
 							else if (minutes >= 45) {
 								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour += 1;
-								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes = ((minutes + 15) - 60);
+								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
 							}
 						}
 						terminal_config_save_file();
@@ -1433,10 +1438,10 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 		//payame in ra namayesh bede ke shoma ramz ra 3 bar eshtebah zadid 15 daghigheye bad talash konid
 		if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 3) {
 
-			DateTime currentGregorianDateTime;
+			hps_datetime_t currentGregorianDateTime;
 			hps_cstr_define(stringOfCurrentGregorianDateTimeString, menu_datetime_text_t);
 
-			DateTime currentPersianDateTime;
+			hps_datetime_t currentPersianDateTime;
 			hps_cstr_define(stringOfCurrentPersianDateTimeString, menu_datetime_text_t);
 
 			char string_of_ending_lock_date_time[20 + 1];
@@ -1457,16 +1462,16 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 				currentPersianDateTime.month,
 				currentPersianDateTime.day,
 				currentPersianDateTime.hour,
-				currentPersianDateTime.minutes,
-				currentPersianDateTime.seconds);
+				currentPersianDateTime.minute,
+				currentPersianDateTime.second);
 			//----------------------------------------------------------------------------------------------------------
 			hps_cstr_format(string_of_ending_lock_date_time, sizeof(string_of_ending_lock_date_time), "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.year,
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.month,
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.day,
 				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.seconds);
+				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute,
+				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.second);
 
 
 
@@ -1534,8 +1539,8 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 							ui_show_try_after15_minutes();
 
 							{
-								DateTime currentGregorianDateTime;
-								DateTime currentPersianDateTime;
+								hps_datetime_t currentGregorianDateTime;
+								hps_datetime_t currentPersianDateTime;
 
 
 								hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
@@ -1548,13 +1553,13 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 								hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
 								hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 								{
-									int minutes = currentPersianDateTime.minutes + 15;
+									int minutes = currentPersianDateTime.minute + 15;
 									if (minutes < 45) {
-										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes += 15;
+										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute += 15;
 									}
 									else if (minutes >= 45) {
 										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour += 1;
-										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes = ((minutes + 15) - 60);
+										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
 									}
 								}
 								terminal_config_save_file();
@@ -1630,8 +1635,8 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 						ui_show_try_after15_minutes();
 
 						{
-							DateTime currentGregorianDateTime;
-							DateTime currentPersianDateTime;
+							hps_datetime_t currentGregorianDateTime;
+							hps_datetime_t currentPersianDateTime;
 
 
 							hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
@@ -1644,13 +1649,13 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 							hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
 							hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 							{
-								int minutes = currentPersianDateTime.minutes + 15;
+								int minutes = currentPersianDateTime.minute + 15;
 								if (minutes < 45) {
-									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes += 15;
+									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute += 15;
 								}
 								else if (minutes >= 45) {
 									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour += 1;
-									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minutes = ((minutes + 15) - 60);
+									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
 								}
 							}
 							terminal_config_save_file();

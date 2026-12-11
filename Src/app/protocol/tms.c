@@ -17,11 +17,11 @@
 //	COMMUNICATION_MODE_WIFI = 6,
 //} CommunicationMode;
 
-bool tms_is_hour_in_between7_am_to9_pm(const DateTime*const thisDateTime) {
+bool tms_is_hour_in_between7_am_to9_pm(const hps_datetime_t*const thisDateTime) {
 	return(7 <= date_time_get_hours(thisDateTime) && date_time_get_hours(thisDateTime) <= 21);
 }
-bool tms_is_hour_in_distance_of_getting_update_tms(const DateTime* const thisLocalDateTime) {
-	DateTime currentDateTime = { 0 };
+bool tms_is_hour_in_distance_of_getting_update_tms(const hps_datetime_t* const thisLocalDateTime) {
+	hps_datetime_t currentDateTime = { 0 };
 	terminal_get_date_time(&currentDateTime);
 	return (7 <= thisLocalDateTime->hour && thisLocalDateTime->hour < 21);
  
@@ -33,9 +33,9 @@ bool tms_is_hour_in_distance_of_getting_update_tms(const DateTime* const thisLoc
 	//	;
 }
 bool tms_is_it_time_to_connec_to_tms_for_downloading_1() {
-	DateTime currentDateTime = { 0 };
+	hps_datetime_t currentDateTime = { 0 };
 	terminal_get_date_time(&currentDateTime);
-	DateTime* localDateTimeToConnectToTms = terminal_config_get_local_date_time_to_connect_to_tms();
+	hps_datetime_t* localDateTimeToConnectToTms = terminal_config_get_local_date_time_to_connect_to_tms();
 	//return (
 	//	terminal_hasBusinessId()
 	//	&&
@@ -52,7 +52,7 @@ bool tms_is_it_time_to_connec_to_tms_for_downloading_1() {
 		(date_time_get_minutes(&currentDateTime) == date_time_get_minutes(localDateTimeToConnectToTms))
 		);
 }
-void tms_change_hour_to7_am_to9_pm(DateTime* localDateTimeToConnectToTms) {	
+void tms_change_hour_to7_am_to9_pm(hps_datetime_t* localDateTimeToConnectToTms) {
 	if (!localDateTimeToConnectToTms || tms_is_hour_in_between7_am_to9_pm(localDateTimeToConnectToTms)) {
 		return;
 	}
@@ -60,9 +60,9 @@ void tms_change_hour_to7_am_to9_pm(DateTime* localDateTimeToConnectToTms) {
 	date_time_get_hours(localDateTimeToConnectToTms) < 7 ? date_time_set_hours(localDateTimeToConnectToTms, date_time_get_hours(localDateTimeToConnectToTms) + 14) : NULL;
 }
 bool tms_is_it_time_to_connec_to_tms_for_downloading() {
-	DateTime currentDateTime = { 0 };
+	hps_datetime_t currentDateTime = { 0 };
 	terminal_get_date_time(&currentDateTime);
-	DateTime* localDateTimeToConnectToTms = terminal_config_get_local_date_time_to_connect_to_tms();
+	hps_datetime_t* localDateTimeToConnectToTms = terminal_config_get_local_date_time_to_connect_to_tms();
 
 	return (
 		terminal_has_business_id()
@@ -76,7 +76,7 @@ bool tms_is_it_time_to_connec_to_tms_for_downloading() {
 	
 
 }
-DateTime* tms_change_next_date_time_to_schedule_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_status_remote_download) {
+hps_datetime_t* tms_change_next_date_time_to_schedule_1(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_status_remote_download) {
 	if (!thisLocalDateTime || !serialNumber || (hps_cstr_length(serialNumber) == 0) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -112,12 +112,12 @@ DateTime* tms_change_next_date_time_to_schedule_1(DateTime* const thisLocalDateT
 	return thisLocalDateTime;
 }
 bool tms_is_the_first_time() {
-	DateTime dateTime1 = *terminal_config_get_local_date_time_to_connect_to_tms();
-	DateTime dateTime2;
-	hps_memset(&dateTime2, 0, sizeof(DateTime));
+	hps_datetime_t dateTime1 = *terminal_config_get_local_date_time_to_connect_to_tms();
+	hps_datetime_t dateTime2;
+	hps_memset(&dateTime2, 0, sizeof(hps_datetime_t));
 	return (hps_cmp_obj(dateTime1, dateTime2) == 0);
 }
-DateTime* tms_set_only_time_based_on_serial_number(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+hps_datetime_t* tms_set_only_time_based_on_serial_number(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber) {
 	if (!thisLocalDateTime || string_is_empty(serialNumber) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -146,14 +146,14 @@ DateTime* tms_set_only_time_based_on_serial_number(DateTime* const thisLocalDate
 }
 void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms_1() {
 	//if (tms_isTheFirstTime()) {
-	//	DateTime localDateTimeToConnectToTms = { 0 };
+	//	hps_datetime_t localDateTimeToConnectToTms = { 0 };
 	//	terminal_getDateTime(&localDateTimeToConnectToTms);
 	//	terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
 	//	terminalConfig_saveFile();
 	//}
 
 	if (tms_is_the_first_time()) {
-		DateTime localDateTimeToConnectToTms = { 0 };
+		hps_datetime_t localDateTimeToConnectToTms = { 0 };
 		terminal_get_date_time(&localDateTimeToConnectToTms);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
@@ -164,14 +164,14 @@ void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms_1() {
 }
 void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms() {
 	//if (tms_isTheFirstTime()) {
-	//	DateTime localDateTimeToConnectToTms = { 0 };
+	//	hps_datetime_t localDateTimeToConnectToTms = { 0 };
 	//	terminal_getDateTime(&localDateTimeToConnectToTms);
 	//	terminalConfig_setLocalDateTimeToConnectToTms(&localDateTimeToConnectToTms);
 	//	terminalConfig_saveFile();
 	//}
 
 	if (tms_is_the_first_time()) {
-		DateTime localDateTimeToConnectToTms = { 0 };
+		hps_datetime_t localDateTimeToConnectToTms = { 0 };
 		terminal_get_date_time(&localDateTimeToConnectToTms);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
@@ -182,7 +182,7 @@ void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms() {
 		terminal_config_save_file();
 	}
 }
-DateTime* tms_change_next_date_time_to_schedule(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_remote_download_status) {
+hps_datetime_t* tms_change_next_date_time_to_schedule(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_remote_download_status) {
 	if (!thisLocalDateTime || !serialNumber || (hps_cstr_length(serialNumber) == 0) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -262,12 +262,12 @@ int tms_connect(bool test_status) {
 	case false:
 		tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms();
 		//--------------------------------------------------------------------------------------------------------------------
-		DateTime currentDateTime = { 0 };
+		hps_datetime_t currentDateTime = { 0 };
 		terminal_get_date_time(&currentDateTime);
 		//--------------------------------------------------------------------------------------------------------------------
 		if (tms_is_it_time_to_connec_to_tms_for_downloading(terminal_config_get_local_date_time_to_connect_to_tms())) {
 			result = terminal_connect_to_tms_and_downloading_and_installing();
-			DateTime local = (*terminal_config_get_local_date_time_to_connect_to_tms());
+			hps_datetime_t local = (*terminal_config_get_local_date_time_to_connect_to_tms());
 			date_time_set_day(&local, date_time_get_day(&local) + 1);
 			terminal_config_set_local_date_time_to_connect_to_tms(&local);
 			terminal_config_save_file();

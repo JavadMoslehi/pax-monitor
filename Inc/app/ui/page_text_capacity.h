@@ -1,7 +1,0 @@
-#ifndef APP_PAGE_TEXT_CAPACITY_H
-#define APP_PAGE_TEXT_CAPACITY_H
-
-
-enum { PAGE_TEXT_CAPACITY = 5 };
-
-#endif /* APP_PAGE_TEXT_CAPACITY_H */

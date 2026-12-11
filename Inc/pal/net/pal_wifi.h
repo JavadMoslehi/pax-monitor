@@ -30,7 +30,6 @@
 //int wifi_disConnectFromCurrentWifiInformation();
 //===================================================================================================
 int wifi_is_connected_wifi_information();
-int wifi_search_wifi_in_idle_mode(wifi_connection_config *ioConnectionConfig, unsigned char by_is_dhcp, unsigned char *Level, unsigned char by_first, unsigned char flag_hidden, unsigned char flag_idel);
 int wifi_search_network(wifi_connection_config *ioConnectionConfig, unsigned char by_is_dhcp, unsigned char *Level,  unsigned char by_first , unsigned char flag_hidden, unsigned char flag_idel);
 void wifi_get_wifi_connection_config(wifi_connection_config *o_sWIFI_CONN_PARAM);
 int wifi_set_wifi_connection_config(wifi_connection_config *i_sWIFI_CONN_PARAM);
@@ -38,10 +37,12 @@ int wifi_close_wifi(void);
 int wifi_close_wifi_module(void);
 int wifi_dis_connect_from_current_wifi_information(void);
 int pal_wifi_resume(void);
+/* Progress reconnection from the idle loop without prompting or waiting. */
+int pal_wifi_poll_saved_link(void);
+/* Wait for saved Wi-Fi from a transaction or an explicit Wi-Fi-on request. */
+int pal_wifi_connect_saved(void);
+void pal_wifi_enable_saved_link(void);
 int wifi_is_established_network(void);
-int wifi_power_on_wifi(unsigned char flag_hidden, unsigned char i_flag_search, unsigned char i_flag_idel);
-int wifi_initialize_wifi(unsigned char i_flag_search, unsigned char i_flag_idel);
-int wifi_refresh_wifi(unsigned char must_be_searched, unsigned char is_in_idle_mode);
 int wifi_copy_ip_address_format_for_wifi(unsigned char * destination_ip_address, unsigned char *source_ip_address);
 void wifi_reset_wifi_connection_config(void);
 

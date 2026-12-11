@@ -1,5 +1,6 @@
 #include "app/config/terminal_config.h"
 #include "pal/monitor/pal_system.h"
+#include "pal/net/pal_wifi.h"
 #include "hps/memory/hps_memory.h"
 //=========================================================================================================================
 #include "app/base/primitive_types.h"
@@ -36,6 +37,8 @@
 #include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/base/version.h"
+
+static const wifi_config_ops_t k_tc_wifi_ops;
 
 terminal_config terminalConfig;
 
@@ -373,6 +376,23 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 
 
 //=================================================================================================================================
+/* Configuration, shifts and queued transactions store dates as raw records. */
+struct terminal_datetime_alignment {
+    uint8_t prefix;
+    hps_datetime_t date;
+};
+
+HPS_STATIC_ASSERT(terminal_datetime_disk_layout,
+    sizeof(hps_datetime_t) == 8u &&
+    offsetof(struct terminal_datetime_alignment, date) == 2u &&
+    offsetof(hps_datetime_t, year) == 0u &&
+    offsetof(hps_datetime_t, month) == 2u &&
+    offsetof(hps_datetime_t, day) == 3u &&
+    offsetof(hps_datetime_t, hour) == 4u &&
+    offsetof(hps_datetime_t, minute) == 5u &&
+    offsetof(hps_datetime_t, second) == 6u &&
+    offsetof(hps_datetime_t, weekday) == 7u);
+
 /* Keep the original raw file layout for deployed terminals and older firmware.
  * This type describes disk bytes only. Terminal code uses terminal_options_t. */
 typedef struct {
@@ -412,17 +432,17 @@ typedef struct {
     bool shift_status;
     char pos_id[12 + 1];
     sharing sharings[5];
-    DateTime localDateTimeToConnectToTms;
+    hps_datetime_t localDateTimeToConnectToTms;
     bool today_downloading_status;
     uint8_t tryCount;
     struct {
-        DateTime lastConnectionDateTime;
+        hps_datetime_t lastConnectionDateTime;
         bool need_to_connect_today;
         uint8_t today_try_count;
     } configuration_server;
     char config_update_date_time[12 + 1];
     struct {
-        DateTime lastConnectingDateTime;
+        hps_datetime_t lastConnectingDateTime;
         uint8_t today_try_count;
     } tms_server;
 } terminal_config_disk_t;
@@ -686,7 +706,6 @@ int terminal_config_load_config() {
 		terminalConfig.pc_pos_status = false;
 		terminalConfig.external_device = _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
 		hps_cstr_copy_unbounded(stxPCPOS, "02");
-		terminal_config_save_file();
 		//=========================================================================================================================
 		switch (deviceModel) {
 		case DEVICE_MODEL_S80_MONO:
@@ -723,7 +742,7 @@ int terminal_config_load_config() {
 
 		//terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID , true);
 		//if (*terminalConfig.businessId.main.merchant.id == '\0') {
-		if (terminal_config_get_main_merchant_id()== NULL) {
+		if (!hps_cstr_has_content(terminal_config_get_main_merchant_id())) {
 			terminalConfig.supportSetting.static_password = 1356;
 			terminalConfig.merchant_password = 0;
 			terminal_config_set_key_beep_status(false);
@@ -785,6 +804,7 @@ int terminal_config_load_config() {
 		hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.host_ip, SERVER_IP_CSTR);
 		terminalConfig.netSetting.lan.host_port = SERVER_PORT_U16;
 	}
+	wifi_bind_config_ops(&k_tc_wifi_ops);
 	lang_set((app_lang_t)terminalConfig.options.display.language);
 	//===========================================================================================================================================
 	return 0;
@@ -1592,10 +1612,10 @@ void terminal_config_reset_pos_id(void) {
 
 
 
-const DateTime* terminal_config_get_local_date_time_to_connect_to_tms() {
+const hps_datetime_t* terminal_config_get_local_date_time_to_connect_to_tms() {
 	return &terminalConfig.localDateTimeToConnectToTms;
 }
-void terminal_config_set_local_date_time_to_connect_to_tms(const DateTime* const localDateTime) {
+void terminal_config_set_local_date_time_to_connect_to_tms(const hps_datetime_t* const localDateTime) {
 	if (!localDateTime)return;
 	hps_copy_obj(terminalConfig.localDateTimeToConnectToTms, *localDateTime);
 }
@@ -1614,13 +1634,13 @@ void terminal_config_set_try_count(bool tryCount) {
 
 
 //==========================================================================================================================
-void terminal_config_configuration_server_set_last_connection_date_time(const DateTime* const lastConnectionDateTime) {
+void terminal_config_configuration_server_set_last_connection_date_time(const hps_datetime_t* const lastConnectionDateTime) {
 	lastConnectionDateTime ?
 		hps_copy_obj(terminalConfig.configuration_server.lastConnectionDateTime, *lastConnectionDateTime)
 		:
 		NULL;
 }
-const DateTime* terminal_config_configuration_server_get_last_connection_date_time() {
+const hps_datetime_t* terminal_config_configuration_server_get_last_connection_date_time() {
 	return &terminalConfig.configuration_server.lastConnectionDateTime;
 }
 void terminal_config_configuration_server_set_need_to_connect_today(bool need_to_connect_today) {
@@ -1636,14 +1656,14 @@ uint8_t terminal_config_configuration_server_get_today_try_count() {
 	return terminalConfig.configuration_server.today_try_count;
 }
 bool terminal_config_configuration_server_is_the_first_time() {
-	DateTime dateTime1 = (*terminal_config_configuration_server_get_last_connection_date_time());
-	DateTime dateTime2 = {0};
-	hps_memset(&dateTime2, 0, sizeof(DateTime));
+	hps_datetime_t dateTime1 = (*terminal_config_configuration_server_get_last_connection_date_time());
+	hps_datetime_t dateTime2 = {0};
+	hps_memset(&dateTime2, 0, sizeof(hps_datetime_t));
 	bool result =(hps_cmp_obj(dateTime1, dateTime2) == 0);
 	LOG_DBG(LOG_MOD_TMS, "result: %s", string_boolalpha(result));
 	return result;
 }
-DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_number_1(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+hps_datetime_t* terminal_config_configuration_server_set_only_time_based_on_serial_number_1(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber) {
 	if (!thisLocalDateTime || string_is_empty(serialNumber) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
 		return !thisLocalDateTime ? NULL : thisLocalDateTime;
 	}
@@ -1670,7 +1690,7 @@ DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_num
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	return thisLocalDateTime;
 }
-DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_number(DateTime* const thisLocalDateTime, uint8_t* serialNumber) {
+hps_datetime_t* terminal_config_configuration_server_set_only_time_based_on_serial_number(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber) {
 	if (!thisLocalDateTime || !string_has_content(serialNumber) ||
 		string_length(serialNumber) < 6 ||
 		!string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 6)) {
@@ -1762,7 +1782,7 @@ bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_ti
 	bool result = false;
 	if (terminal_config_configuration_server_is_the_first_time()) {
 		result = true;
-		DateTime dt = { 0 };
+		hps_datetime_t dt = { 0 };
 		terminal_get_date_time(&dt);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
@@ -1778,7 +1798,7 @@ bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_ti
 	bool result = false;
 	if (terminal_config_configuration_server_is_the_first_time() || (!terminal_has_business_id())) {
 		result = true;
-		DateTime currentDateTime = { 0 };
+		hps_datetime_t currentDateTime = { 0 };
 		terminal_get_date_time(&currentDateTime);
 		uint8_t serialNumber[32 + 1] = { 0 };
 		pal_system_read_sn(serialNumber);
@@ -1792,7 +1812,7 @@ bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_ti
 }
 
 bool terminal_config_configuration_server_set_next_date_time_to_schedule() {
-	DateTime nextDateTime = { 0 };
+	hps_datetime_t nextDateTime = { 0 };
 	terminal_get_date_time(&nextDateTime);
 	uint8_t serialNumber[32 + 1] = { 0 };
 	pal_system_read_sn(serialNumber);
@@ -1802,7 +1822,7 @@ bool terminal_config_configuration_server_set_next_date_time_to_schedule() {
 	//terminalConfig_setTryCount(3);
 	terminal_config_save_file();
 }
-bool terminal_config_configuration_server_is_it_time_to_connect(DateTime* currentDateTime, bool first_time_status) {
+bool terminal_config_configuration_server_is_it_time_to_connect(hps_datetime_t* currentDateTime, bool first_time_status) {
 	//bool result = (
 	//	//terminal_hasBusinessId()
 	//	//&&
@@ -1810,7 +1830,7 @@ bool terminal_config_configuration_server_is_it_time_to_connect(DateTime* curren
 	//		?
 	//		true
 	//		:
-	//		(memcmp(currentDateTime, terminalConfig_configurationServer_getLastConnectionDateTime(), sizeof(DateTime)) > 0))
+	//		(memcmp(currentDateTime, terminalConfig_configurationServer_getLastConnectionDateTime(), sizeof(hps_datetime_t)) > 0))
 	//	);
 	//return result;
 
@@ -1847,10 +1867,10 @@ bool terminal_config_configuration_server_is_it_time_to_connect(DateTime* curren
 
 //==========================================================================================================================
 
-void terminal_config_tms_server_set_last_connecting_date_time(DateTime* dateTime) {
+void terminal_config_tms_server_set_last_connecting_date_time(hps_datetime_t* dateTime) {
 	(dateTime != NULL) ? hps_copy_obj(terminalConfig.tms_server.lastConnectingDateTime, *dateTime) : NULL;
 }
-DateTime* terminal_config_tms_server_get_last_connecting_date_time() {
+hps_datetime_t* terminal_config_tms_server_get_last_connecting_date_time() {
 	return &terminalConfig.tms_server.lastConnectingDateTime;
 }
 void terminal_config_tms_server_set_today_try_count(uint8_t today_try_count) {
@@ -1877,7 +1897,10 @@ static bool tc_wifi_load_adapter(wifi_connection_config *out_cfg, unsigned char 
     return true;
 }
 static bool tc_wifi_save_adapter(const wifi_connection_config *in_cfg) {
+    Wifi previous;
+
     if (!in_cfg) return false;
+    previous = terminalConfig.netSetting.wifi;
     hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.local_ip, in_cfg->local_ip_address);
     hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.subnet_mask, in_cfg->sub_network_mask);
     hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.gate_way, in_cfg->gate_way);
@@ -1885,7 +1908,11 @@ static bool tc_wifi_save_adapter(const wifi_connection_config *in_cfg) {
     hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.ssid, in_cfg->ssid);
     hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.password, in_cfg->password);
     terminalConfig.netSetting.wifi.encrypted_mode = in_cfg->secure_mode_status;
-    return terminal_config_save_file();
+    if (!terminal_config_save_file()) {
+        terminalConfig.netSetting.wifi = previous;
+        return false;
+    }
+    return true;
 }
 static void tc_wifi_reset_adapter(void) {
     hps_memset(terminalConfig.netSetting.wifi.ssid, 0, sizeof(terminalConfig.netSetting.wifi.ssid));

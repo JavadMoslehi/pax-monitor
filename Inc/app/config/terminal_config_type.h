@@ -10,7 +10,7 @@
 #include "app/config/business_setting.h"
 #include "app/config/support_setting.h"
 #include "app/config/terminal_options.h"
-#include "app/time/date_time_type.h"
+#include "hps/time/hps_datetime_type.h"
 #include "app/tx/qr.h"
 #include "hal/card/pinpad_setting.h"
 #include "hal/device/hardware_specification.h"
@@ -113,7 +113,7 @@ typedef struct {
 	char pos_id[12 + 1];
 	sharing sharings[5/*1 (for main) + BUSINESS_ID_MAXIMUM_SUB_COUNT*/];
 	//--------------------------------------------------------------------------------------------------------------------
-	DateTime localDateTimeToConnectToTms;
+	hps_datetime_t localDateTimeToConnectToTms;
 	bool today_downloading_status;
 	uint8_t tryCount;
 	//--------------------------------------------------------------------------------------------------------------------

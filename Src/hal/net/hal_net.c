@@ -160,7 +160,7 @@ const char *net_connection_type_name(unsigned char type) {
 int net_init(void) {
     switch (terminal_config_get_connection_type()) {
     case CONNECTION_TYPE_GPRS: return wl_init("");
-    case CONNECTION_TYPE_WIFI: return wifi_initialize_wifi(true, false);
+    case CONNECTION_TYPE_WIFI: return pal_wifi_poll_saved_link();
     case CONNECTION_TYPE_HDLC: return true;
     case CONNECTION_TYPE_LAN:  return net_setup_lan();
     default:                   return false;
@@ -170,7 +170,7 @@ int net_init(void) {
 int net_refresh(void) {
     switch (terminal_config_get_connection_type()) {
     case CONNECTION_TYPE_GPRS: return wl_init("");
-    case CONNECTION_TYPE_WIFI: return wifi_refresh_wifi(true, false);
+    case CONNECTION_TYPE_WIFI: return pal_wifi_connect_saved();
     case CONNECTION_TYPE_HDLC: return true;
     case CONNECTION_TYPE_LAN:  return net_setup_lan();
     default:                   return false;
@@ -217,17 +217,12 @@ int net_preconnect(bool b_change_connection) {
 
     case CONNECTION_TYPE_WIFI:
         pal_net_set_route(PAL_NET_ROUTE_WIFI);
-        if (wifi_is_established_network() != SUCCESSFULL) {
-            LOG_INFO(LOG_MOD_NET, "Wi-Fi link inactive; reconnecting to the saved network");
-            if (wifi_initialize_wifi(false, false) == 0) {
-                LOG_DBG(LOG_MOD_NET, "Wi-Fi link restored");
-                return true;
-            }
-            if (cust_change_auto_connection_type(false, tryCount) != 1) {
-                LOG_WARN(LOG_MOD_NET, "Wi-Fi reconnect and configured fallback did not establish a link");
-                return false;
-            }
+        if (pal_wifi_connect_saved() == SUCCESSFULL) {
             return true;
+        }
+        if (cust_change_auto_connection_type(false, tryCount) != 1) {
+            LOG_WARN(LOG_MOD_NET, "Saved Wi-Fi and configured fallback did not establish a link");
+            return false;
         }
         return true;
 

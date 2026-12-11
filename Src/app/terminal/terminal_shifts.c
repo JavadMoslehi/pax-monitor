@@ -103,7 +103,7 @@ void merchant_change_shift(void) {
 	{
 		char buffer[32];
 		char user[32] = { 0 };
-		DateTime dt;
+		hps_datetime_t dt;
 		char sz_time[64];
 		char sz_date[64];
 
@@ -112,7 +112,7 @@ void merchant_change_shift(void) {
 		printer_print_line(buffer, 'C');
 
 
-		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minutes);
+		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minute);
 		date_time_convert_date_from_gregorian_to_persian(&dt, &terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
 		hps_cstr_format(sz_date, sizeof(sz_date), "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 
@@ -312,14 +312,14 @@ void merchant_reset_current_shift_report(void) {
 	{
 		char buffer[32];
 		char user[32] = { 0 };
-		DateTime dt;
+		hps_datetime_t dt;
 		char sz_time[64], sz_date[64];
 
 		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TR("شماره شیفت:", "Shift Number:"), n_shift);
 
 		printer_print_line(buffer, 'C');
 
-		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minutes);
+		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minute);
 		date_time_convert_date_from_gregorian_to_persian(&dt,&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
 		hps_cstr_format_unbounded(sz_date, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 
@@ -423,7 +423,7 @@ Reset:
 #include "app/protocol/tms.h"
 //main function
 
-int pv_merchant_receive_shift_all_users(file_management* fs,   Shift* shift, DateTime* s_date, DateTime* e_date,  Shift* Currshift){
+int pv_merchant_receive_shift_all_users(file_management* fs,   Shift* shift, hps_datetime_t* s_date, hps_datetime_t* e_date,  Shift* Currshift){
 	int b_ret = 0;
     int nsize_fs = 0;
     char sdate[9]={0};
@@ -442,8 +442,8 @@ int pv_merchant_receive_shift_all_users(file_management* fs,   Shift* shift, Dat
             if (s_date == NULL && e_date == NULL){
                 b_ret = 2;
             } else {
-				DateTime dt1;
-				DateTime dt2;
+				hps_datetime_t dt1;
+				hps_datetime_t dt2;
 				hps_zero_obj(dt1);
 				hps_zero_obj(dt2);
 				hps_zero_obj(edate);
@@ -509,8 +509,8 @@ void merchant_show_shiftsby_date(void) {
 	char amttotal[13];
 	bool b_check = false;
 	int ret;
-	DateTime startDate;
-	DateTime endDate;
+	hps_datetime_t startDate;
+	hps_datetime_t endDate;
 	file_management* pFs;
 	Shift Shift_info;
 	char shift_user[10 + 1] = { 0 };
@@ -564,7 +564,7 @@ void merchant_show_shiftsby_date(void) {
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش شیفت", "Shift report"));
 	{
 		char s_date_pr[64], sUserPr[64] = { 0 };
-		DateTime dt1, dt2;
+		hps_datetime_t dt1, dt2;
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
 		font_convert_legacy_text(s_date_pr, -1, false);
@@ -676,7 +676,7 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 		if (ret == 2) {
 			if (!b_check) {
 				char s_pr[64];
-				DateTime dt1, dt2;
+				hps_datetime_t dt1, dt2;
 				printform_print_report_date_header2_1(&tran_info, title);
 
 				terminal_get_date_time(&dt1);
@@ -752,7 +752,7 @@ void merchant_show_shifts_all(void) {
 	char amttotal[13];
 	Shift Shift_info;
 	Shift sh;
-	DateTime startDate, endDate, dt1, dt2;
+	hps_datetime_t startDate, endDate, dt1, dt2;
 	file_management* pFs;
 	Transaction tran_info;
 	char shift_user[10 + 1] = { 0 };
@@ -824,8 +824,8 @@ void merchant_show_shifts_all(void) {
 		endDate.day = dt2.day;
 
 		//sprintf(sDatePr, "%04d/%02d/%02d - %04d/%02d/%02d", startDate.Year, startDate.Month, startDate.Day, endDate.Year, endDate.Month, endDate.Day);
-		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d:%02d  %02d/%02d/%02d     %02d:%02d  %02d/%02d/%02d", startDate.hour, startDate.minutes, startDate.day,
-			startDate.month, startDate.year % 100, endDate.hour, endDate.minutes, endDate.day, endDate.month, endDate.year % 100);
+		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d:%02d  %02d/%02d/%02d     %02d:%02d  %02d/%02d/%02d", startDate.hour, startDate.minute, startDate.day,
+			startDate.month, startDate.year % 100, endDate.hour, endDate.minute, endDate.day, endDate.month, endDate.year % 100);
 		font_convert_legacy_text(s_date_pr, -1, false);
 		//printer_PrintLine(sDatePr, 'C');
 		printer_print_line(s_date_pr, 'C');
@@ -883,7 +883,7 @@ void merchant_show_current_shift(void) {
 	char msg_shift_start[64] = { 0 };
 	char buffer[256];
 	char sz_time[64], sz_date[64];
-	DateTime dt;
+	hps_datetime_t dt;
 	
 	char sz_terminal_id[9];
 	char sz_merchant_id[16];
@@ -901,7 +901,7 @@ void merchant_show_current_shift(void) {
 	hps_cstr_format(sz_time, sizeof(sz_time),
 		"%2.2d:%2.2d",
 		terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour,
-		terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minutes);
+		terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minute);
 
 	date_time_convert_date_from_gregorian_to_persian(&dt,&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
 	hps_cstr_format_unbounded(sz_date, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);

@@ -341,27 +341,27 @@ void terminal_config_set_pos_id(char* pos_id);
 char* terminal_config_get_pos_id(void);
 void terminal_config_reset_pos_id(void);
 //==============================================================================================================================================
-const DateTime* terminal_config_get_local_date_time_to_connect_to_tms();
-void terminal_config_set_local_date_time_to_connect_to_tms(const DateTime* const localDateTime);
+const hps_datetime_t* terminal_config_get_local_date_time_to_connect_to_tms();
+void terminal_config_set_local_date_time_to_connect_to_tms(const hps_datetime_t* const localDateTime);
 bool terminal_config_get_today_downloading_status();
 void terminal_config_set_today_downloading_status(bool today_downloading_status);
 bool terminal_config_get_try_count();
 void terminal_config_set_try_count(bool tryCount);
 //==============================================================================================================================================
-void terminal_config_configuration_server_set_last_connection_date_time(const DateTime* const lastConnectionDateTime);
-const DateTime* terminal_config_configuration_server_get_last_connection_date_time();
+void terminal_config_configuration_server_set_last_connection_date_time(const hps_datetime_t* const lastConnectionDateTime);
+const hps_datetime_t* terminal_config_configuration_server_get_last_connection_date_time();
 void terminal_config_configuration_server_set_need_to_connect_today(bool need_to_connect_today);
 bool terminal_config_configuration_server_get_need_to_connect_today();
 void terminal_config_configuration_server_set_today_try_count(uint8_t today_try_count);
 uint8_t terminal_config_configuration_server_get_today_try_count();
 bool terminal_config_configuration_server_is_the_first_time();
-DateTime* terminal_config_configuration_server_set_only_time_based_on_serial_number(DateTime* const thisLocalDateTime, uint8_t* serialNumber);
+hps_datetime_t* terminal_config_configuration_server_set_only_time_based_on_serial_number(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber);
 bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
-bool terminal_config_configuration_server_is_it_time_to_connect(DateTime* currentDateTime, bool first_time_status); 
+bool terminal_config_configuration_server_is_it_time_to_connect(hps_datetime_t* currentDateTime, bool first_time_status);
 bool terminal_config_configuration_server_set_next_date_time_to_schedule();
 //==============================================================================================================================================
-void terminal_config_tms_server_set_last_connecting_date_time(DateTime* dateTime);
-DateTime* terminal_config_tms_server_get_last_connecting_date_time();
+void terminal_config_tms_server_set_last_connecting_date_time(hps_datetime_t* dateTime);
+hps_datetime_t* terminal_config_tms_server_get_last_connecting_date_time();
 void terminal_config_tms_server_set_today_try_count(uint8_t today_try_count);
 uint8_t terminal_config_tms_server_get_today_try_count();
 

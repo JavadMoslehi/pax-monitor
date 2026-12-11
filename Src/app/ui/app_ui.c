@@ -1,3 +1,4 @@
+#include "app/ecd/ecd_merchant_name.h"
 #include "pal/net/pal_network_io.h"
 #include "pal/ui/pal_screen_io.h"
 #include "app/ui/app_ui.h"
@@ -1257,8 +1258,8 @@ static bool ui_edit_network_port(unsigned short *value) {
 			*value = (unsigned short)port;
 			return true;
 		}
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("پورت نامعتبر است", "Invalid port"),
-		               TR("عدد بین ۱ تا ۶۵۵۳۵", "Enter 1 to 65535"));
+		(void)ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, TR("پورت نامعتبر است", "Invalid port"),
+		                          TR("عدد بین ۱ تا ۶۵۵۳۵", "Enter 1 to 65535"), UI_DIALOG_END);
 	}
 }
 
@@ -2705,10 +2706,10 @@ void ui_show_verify_not_done(void) {
 	screen_clear();
 	screen_show_string_on_center(1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
 }
-bool ui_get_shamsi_date(DateTime* dtGreg, const char* szline1, const char* szline2) {
+bool ui_get_shamsi_date(hps_datetime_t* dtGreg, const char* szline1, const char* szline2) {
 
 	LOG_MARK(LOG_MOD_TERMINAL);
-	DateTime dtShamsi;
+	hps_datetime_t dtShamsi;
 	char date_s[10+1] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
@@ -2725,10 +2726,10 @@ bool ui_get_shamsi_date(DateTime* dtGreg, const char* szline1, const char* szlin
 
 	return false;
 }
-bool ui_get_shamsi_time(DateTime* dtGreg, const char* szline1, const char* szline2) {
+bool ui_get_shamsi_time(hps_datetime_t* dtGreg, const char* szline1, const char* szline2) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 
-	DateTime dtTime = { 0 };
+	hps_datetime_t dtTime = { 0 };
 	char date_s[5 + 1] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
@@ -3075,8 +3076,8 @@ bool ui_get_date_1(char* buffer, int n_line) {
 	char sz_temp[3] = { 0 };
 	int n_length;
 	char sz_shamsi[10+1] = { 0 };
-	DateTime dtMiladi;
-	DateTime dtShamsi;
+	hps_datetime_t dtMiladi;
+	hps_datetime_t dtShamsi;
 	char sz_display_number[20] = { 0 };
 	char c;
 	Timer ts;
@@ -3183,8 +3184,8 @@ bool ui_get_date(char* buffer, int n_line, int flag, int* timeTypeOutput) {
 	int n_length;
 	char sz_shamsi[10 + 1] = { 0 };
 	char sz_miladi[10 + 1] = { 0 };
-	DateTime dtMiladi;
-	DateTime dtShamsi;
+	hps_datetime_t dtMiladi;
+	hps_datetime_t dtShamsi;
 	char sz_display_number[20] = { 0 };
 	char c;
 	Timer ts;
@@ -3318,7 +3319,7 @@ bool ui_get_time_1(char* buffer, int n_line, int line2) {
 	char sz_temp[3] = { 0 };
 	int n_length;
 	char sz_time[5+1] = { 0 };
-	DateTime dt;
+	hps_datetime_t dt;
 	char sz_display_number[20] = { 0 };
 	char c;
 	Timer ts;
@@ -3419,7 +3420,7 @@ bool ui_get_time(char* buffer, int n_line, int line2, int timeType) {
 	char sz_temp[3] = { 0 };
 	int n_length;
 	char sz_time[5 + 1] = { 0 };
-	DateTime dt;
+	hps_datetime_t dt;
 	char sz_display_number[20] = { 0 };
 	char c;
 	Timer ts;
@@ -3618,8 +3619,8 @@ void ui_show_max_file_count(void) {
 }
 void ui_show_menu_second(void) {
 	////////    char szShamsi[9] = {0};
-	////////    DateTime dtMiladi;
-	////////    DateTime dtShamsi;
+	////////    hps_datetime_t dtMiladi;
+	////////    hps_datetime_t dtShamsi;
 	////////    terminal_getDateTime(&dtMiladi);
 	////////    dateTime_convertDateFromGregorianToPersian(&dtShamsi, &dtMiladi);
 	////////    dateTime_convertDateToStringFormatYYMMDD(&dtShamsi, szShamsi);
@@ -3791,7 +3792,7 @@ bool ui_change_terminal_number(void) {
 		return false;
 	}
 }
-static bool ui_get_text_core(char *buffer, int max_length, int line, int shift, bool masked);
+static bool ui_get_text_core(char *buffer, int max_length, int line, int shift, bool show_tail);
 
 bool ui_ente_wifi_pass(char *sz_data) {
 	sz_data[0] = '\0';
@@ -4496,20 +4497,26 @@ bool ui_change_connection_wifi_local_port(void) {
 
 #define _UP_CHAR(c) (('a' <= (c) && (c) <= 'z') ? ((c) - 32) : (c))
 
-static void ui_draw_text_input(char *buffer, int length, int line, bool masked) {
-	char visible[13];
-	int column = 8 * screen_get_character_width() + 15;
-	if (masked) {
-		int count = length < 12 ? length : 12;
-		hps_memset(visible, '*', (size_t)count);
-		visible[count] = '\0';
-		pal_screen_draw_text(column, line * screen_get_row_height(), visible);
-	} else {
-		pal_screen_draw_text(column, line * screen_get_row_height(), buffer);
+static void ui_draw_text_input(char *buffer, int length, int line, bool show_tail) {
+	int character_width = screen_get_character_width();
+	int column = 8 * character_width + 15;
+	const char *visible = buffer;
+
+	if (show_tail && character_width > 0) {
+		int width, height;
+		int visible_count;
+
+		column = character_width;
+		screen_get_size(&width, &height);
+		visible_count = (width - column) / character_width;
+		if (visible_count > 0 && length > visible_count) {
+			visible += length - visible_count;
+		}
 	}
+	pal_screen_draw_text(column, line * screen_get_row_height(), visible);
 }
 
-static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bShiftOn, bool masked) {
+static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bShiftOn, bool show_tail) {
 	//const char cAlphas[][22] = { "0_@:+-*!#%$^&~?(),\/ ", "1Qqz.", "2abc", "3def", "4ghi", "5jkl", "6mno", "7prs", "8tuv", "9wxy" };
 	const char c_alphas[][22] = { "0_@:+-*!#%$^&~?(),\\/ ", "1Qqz.", "2abc", "3def", "4ghi", "5jkl", "6mno", "7prs", "8tuv", "9wxy" };
 	const char c_alpha_lens[] = { 21, 5, 4, 4, 4, 4, 4, 4, 4, 4 };
@@ -4531,7 +4538,7 @@ static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bSh
 	switch (screen_is_color()) {
 	case true:
 		screen_color_clear_line((n_line * 2) - 1, (n_line * 2) + 2);
-		ui_draw_text_input(buffer, n_length, n_line, masked);
+		ui_draw_text_input(buffer, n_length, n_line, show_tail);
 		break;
 	case false:
 		break;
@@ -4607,7 +4614,7 @@ static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bSh
 		else*/
 		{
 			screen_color_clear_line((n_line * 2) - 1, (n_line * 2) + 2);
-			ui_draw_text_input(buffer, n_length, n_line, masked);
+			ui_draw_text_input(buffer, n_length, n_line, show_tail);
 		}
 
 	}
@@ -5081,8 +5088,10 @@ bool ui_show_change_active_sim() {
 	return false;
 }
 
-void ui_show_no_sim_card() {
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("سیم کارت شناسایی نشد", "No SIM card detected"), TR("سیم کارت را بررسی کنید", "Check the SIM card"));
+void ui_show_no_sim_card(void) {
+	(void)ui_show_dialog_text(DIALOG_SHOW_ANY_KEY,
+	                          TR("سیم کارت شناسایی نشد", "No SIM card detected"),
+	                          TR("سیم کارت را بررسی کنید", "Check the SIM card"), UI_DIALOG_END);
 }
 
 
@@ -5097,13 +5106,11 @@ bool ui_display_string(const char* ids_string) {
 }
 #ifndef RELEASE
 void ui_show_boot_debug_notice(void) {
-    hps_vec_define(lines, page_text_list_t);
-
-    lines.length = PAGE_TEXT_CAPACITY;
-    lines.data[0] = TR("نسخه اشکال زدایی", "Debug build");
-    lines.data[1] = TR("گزارش USB فعال است", "USB logging is on");
-    lines.data[2] = TR("کلید تایید را بزنید", "Press Enter");
-    (void)ui_show_cstr_items(DIALOG_SHOW_NO_SLEEP, &lines);
+    (void)ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP,
+                              TR("نسخه اشکال زدایی", "Debug build"),
+                              TR("گزارش USB فعال است", "USB logging is on"),
+                              TR("کلید تایید را بزنید", "Press Enter"),
+                              UI_DIALOG_BLANK, UI_DIALOG_BLANK, UI_DIALOG_END);
     while (keyboard_get_key() != KBD_ENTER) {
         timer_create_delay(50);
     }
@@ -5111,162 +5118,173 @@ void ui_show_boot_debug_notice(void) {
 }
 #endif
 
-bool ui_show_dialog_internal(int n_dlg_type, const char* szLine0, const char* szLine1, const char* szLine2, const char* szLine3, const char* szLine4) {
-	LOG_TRACE(LOG_MOD_UI, "Dialog opened: type=%d", n_dlg_type);
-	keyboard_clear_buffer();
-	screen_clear();
-	if (szLine0 && szLine0[0] != '\0') screen_show_string_on_center(0, szLine0);
-	if (szLine1 && szLine1[0] != '\0') screen_show_string_on_center(1, szLine1);
-	if (szLine2 && szLine2[0] != '\0') screen_show_string_on_center(2, szLine2);
-	if (szLine3 && szLine3[0] != '\0') screen_show_string_on_center(3, szLine3);
-	if (szLine4 && szLine4[0] != '\0') screen_show_string_on_center(4, szLine4);
-	//===============================================================================================
-	switch (n_dlg_type) {
-	case DIALOG_SHOW_NO_SLEEP:
-		return true;
+enum { UI_DIALOG_ROW_COUNT = 5 };
 
-	case DIALOG_SHOW_SLEEP:
-		timer_create_delay(500);
-		return true;
-	case DIALOG_PLS_WAIT:
-		timer_create_delay(15000);
-		return true;
-	case DIALOG_SHOW_ANY_KEY:
-		for (timer_start(&menuTimer); !timer_is_timed_out(&menuTimer); timer_create_delay(100)) {
-			if (keyboard_get_key()) {
-				break;
-			}
-		}
-		return true;
-	default:
-		break;
-	}
-	
-	//if (nDlgType == DIALOG_SHOW_NO_SLEEP) {
-	//	return true;
-	//}
-	//if (nDlgType == DIALOG_SHOW_SLEEP) {
-	//	timer_createDelay(500);
-	//	return true;
-	//}
-	//if (nDlgType == DIALOG_PLS_WAIT) {
-	//	timer_createDelay(15000);
-	//	return true;
-	//}
-	//if (nDlgType == DIALOG_SHOW_ANY_KEY) {
-	//	timer_start(&menuTimer);
-	//	while (!timer_isTimedOut(&menuTimer)) {
-	//		if (keyboard_getKey()) {
-	//			break;
-	//		}
-	//		timer_createDelay(100);
-	//	}
-	//	return true;
-	//}
-	
-	//===============================================================================================
-	switch (screen_is_color()) {
-	case true:
-		bmp_draw_bg_image(0, 0, "Question.jpg");
-		break;
-	case false:
-	{
-		uint8_t yes[8];
-		uint8_t no[8];
-		uint8_t buffer[256];
+static void ui_draw_dialog_lines(const char *const lines[UI_DIALOG_ROW_COUNT])
+{
+    int row;
 
-		int32_t n_yes;
-		int32_t n_no;
-		int32_t n_space;
-
-		int32_t n_width = 0;
-		int32_t n_height;
-
-		int32_t n_spaces = 0;
-
-		screen_arabic_font_set_reverse_mode(1, 1);
-		screen_show_string_on_center(0, TR("توجه", "Notice"));
-		dmg_show_image(Question_Image, 0, 0, 0, 0);
-		screen_arabic_font_set_reverse_mode(0, 0);
-
-		hps_cstr_copy_unbounded(yes, TR("بله", "Yes"));
-		hps_cstr_copy_unbounded(no, TR("خیر", "No"));
-
-		n_yes = screen_arabic_font_get_string_width((uint8_t*)yes);
-		n_no = screen_arabic_font_get_string_width((uint8_t*)no);
-		n_space = screen_arabic_font_get_string_width((uint8_t*)"\x20");
-
-
-		switch (screen_is_color()) {
-		case true:
-			n_width = 300;
-			break;
-		case false:
-			screen_get_size(&n_width, &n_height);
-			break;
-		}
-
-		hps_cstr_copy_unbounded(buffer, yes);
-		while (n_yes + n_no + (n_spaces + 1) * n_space < n_width) {
-			hps_cstr_append_unbounded(buffer, "\x20");
-			n_spaces++;
-		}
-
-		hps_cstr_append_unbounded(buffer, no);
-
-		switch (screen_is_color()) {
-		case true:
-			screen_show_string_on_center(4, buffer);
-			break;
-		case false:
-			screen_show_string_on_center(3, buffer);
-			break;
-		}
-	}
-	break;
-	}
-	//===============================================================================================
-	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			screen_clear();
-			return true;
-
-		case KBD_CANCEL:
-			screen_clear();
-			return false;
-
-		}
-		timer_create_delay(100);
-	}
-	screen_clear();
-	
-	return (n_dlg_type == DIALOG_OK_CANCEL);
+    screen_clear();
+    for (row = 0; row < UI_DIALOG_ROW_COUNT; ++row) {
+        if (hps_cstr_has_content(lines[row])) {
+            screen_show_string_on_center(row, lines[row]);
+        }
+    }
 }
-bool ui_show_dialog(int n_dlg_type, int n_args, ...) {
-	const char* args[5] = { NULL, NULL, NULL, NULL, NULL };
-	{
-		va_list vl;
-		int i;
-		va_start(vl, n_args);
-		if (n_args > 5) {
-			va_end(vl);
-			return false;
-		}
-		if (n_args == 5) {
-			for (i = 0; i < n_args; i++) {
-				args[i] = va_arg(vl, const char*);
-			}
-		}
-		else {
-			for (i = 0; i < n_args; i++) {
-				args[i + 1] = va_arg(vl, const char*);
-			}
-		}
-		va_end(vl);
-	}
-	return ui_show_dialog_internal(n_dlg_type, args[0], args[1], args[2], args[3], args[4]);
+
+static bool ui_handle_notice_dialog(int dlg_type)
+{
+    switch (dlg_type) {
+    case DIALOG_SHOW_NO_SLEEP:
+        return true;
+    case DIALOG_SHOW_SLEEP:
+        timer_create_delay(500);
+        return true;
+    case DIALOG_PLS_WAIT:
+        timer_create_delay(15000);
+        return true;
+    case DIALOG_SHOW_ANY_KEY:
+        timer_start(&menuTimer);
+        while (!timer_is_timed_out(&menuTimer)) {
+            if (keyboard_get_key()) {
+                break;
+            }
+            timer_create_delay(100);
+        }
+        return true;
+    default:
+        return false;
+    }
+}
+
+static void ui_draw_confirmation_caption(void)
+{
+    char yes[8];
+    char no[8];
+    char caption[256];
+    char space[] = " ";
+    int screen_width = 0;
+    int screen_height = 0;
+    int yes_width;
+    int no_width;
+    int space_width;
+    size_t yes_length;
+    size_t no_length;
+    size_t spaces = 0u;
+    size_t max_spaces;
+
+    if (screen_is_color()) {
+        bmp_draw_bg_image(0, 0, "Question.jpg");
+        return;
+    }
+
+    screen_arabic_font_set_reverse_mode(1, 1);
+    screen_show_string_on_center(0, TR("توجه", "Notice"));
+    dmg_show_image(Question_Image, 0, 0, 0, 0);
+    screen_arabic_font_set_reverse_mode(0, 0);
+
+    hps_cstr_copy(yes, sizeof(yes), TR("بله", "Yes"));
+    hps_cstr_copy(no, sizeof(no), TR("خیر", "No"));
+    yes_length = hps_cstr_length(yes);
+    no_length = hps_cstr_length(no);
+    max_spaces = sizeof(caption) - yes_length - no_length - 1u;
+
+    yes_width = screen_arabic_font_get_string_width((unsigned char *)yes);
+    no_width = screen_arabic_font_get_string_width((unsigned char *)no);
+    space_width = screen_arabic_font_get_string_width((unsigned char *)space);
+    screen_get_size(&screen_width, &screen_height);
+
+    if (space_width > 0 && yes_width >= 0 && no_width >= 0 &&
+        screen_width > yes_width && screen_width - yes_width > no_width) {
+        spaces = (size_t)((screen_width - yes_width - no_width - 1) / space_width);
+        if (spaces > max_spaces) {
+            spaces = max_spaces;
+        }
+    }
+
+    hps_memcpy(caption, yes, yes_length);
+    hps_memset(caption + yes_length, ' ', spaces);
+    hps_memcpy(caption + yes_length + spaces, no, no_length + 1u);
+    screen_show_string_on_center(3, caption);
+}
+
+static bool ui_wait_for_confirmation(int dlg_type)
+{
+    int key;
+    bool accepted = (dlg_type == DIALOG_OK_CANCEL);
+
+    timer_start(&menuTimer);
+    while (!timer_is_timed_out(&menuTimer)) {
+        key = keyboard_get_key();
+        if (key == KBD_ENTER || key == KBD_CANCEL) {
+            accepted = (key == KBD_ENTER);
+            break;
+        }
+        timer_create_delay(100);
+    }
+    screen_clear();
+    return accepted;
+}
+
+static bool ui_show_dialog_internal(int dlg_type,
+                                    const char *const lines[UI_DIALOG_ROW_COUNT])
+{
+    LOG_TRACE(LOG_MOD_UI, "Dialog opened: type=%d", dlg_type);
+
+    keyboard_clear_buffer();
+    ui_draw_dialog_lines(lines);
+    if (ui_handle_notice_dialog(dlg_type)) {
+        return true;
+    }
+
+    ui_draw_confirmation_caption();
+    return ui_wait_for_confirmation(dlg_type);
+}
+
+bool ui_show_dialog_text(int dlg_type, ...)
+{
+    const char *lines[UI_DIALOG_ROW_COUNT] = { NULL };
+    const char *text;
+    size_t count = 0u;
+    va_list ap;
+
+    va_start(ap, dlg_type);
+    while ((text = va_arg(ap, const char *)) != UI_DIALOG_END) {
+        if (count == UI_DIALOG_ROW_COUNT) {
+            va_end(ap);
+            return false;
+        }
+        lines[count++] = text;
+    }
+    va_end(ap);
+
+    if (count < UI_DIALOG_ROW_COUNT) {
+        for (; count > 0u; --count) {
+            lines[count] = lines[count - 1u];
+        }
+        lines[0] = NULL;
+    }
+    return ui_show_dialog_internal(dlg_type, lines);
+}
+
+bool ui_show_dialog(int dlg_type, int count, ...)
+{
+    const char *lines[UI_DIALOG_ROW_COUNT] = { NULL };
+    int row;
+    int start;
+    va_list ap;
+
+    if (count > UI_DIALOG_ROW_COUNT) {
+        return false;
+    }
+
+    start = (count == UI_DIALOG_ROW_COUNT) ? 0 : 1;
+    va_start(ap, count);
+    for (row = 0; row < count; ++row) {
+        lines[start + row] = va_arg(ap, const char *);
+    }
+    va_end(ap);
+    return ui_show_dialog_internal(dlg_type, lines);
 }
 //=================================================================================================================
 bool ui_merhant_qr_change_mobile_numbers(int index) {
@@ -6126,8 +6144,8 @@ static unsigned int idle_frame;
 
 static void ui_draw_idle_clock(int display_width)
 {
-    DateTime now;
-    DateTime persian;
+    hps_datetime_t now;
+    hps_datetime_t persian;
     char date[16];
     char time[12];
     char line[256];
@@ -6139,7 +6157,7 @@ static void ui_draw_idle_clock(int display_width)
     terminal_get_date_time(&now);
     date_time_convert_date_from_gregorian_to_persian(&persian, &now);
     hps_cstr_format(date, sizeof(date), "%02d/%02d/%04d", persian.day, persian.month, persian.year);
-    hps_cstr_format(time, sizeof(time), "%02d:%02d", now.hour, now.minutes);
+    hps_cstr_format(time, sizeof(time), "%02d:%02d", now.hour, now.minute);
 
     text_width = screen_arabic_font_get_string_width((unsigned char *)date)
                + screen_arabic_font_get_string_width((unsigned char *)time);
@@ -6156,19 +6174,33 @@ static void ui_draw_idle_clock(int display_width)
 static void ui_draw_idle_merchant(const char *merchant, bool color)
 {
     const size_t limit = color ? 30u : 20u;
-    const size_t length = hps_cstr_length(merchant);
-    const bool shortened = length > limit;
-    char caption[34];
+    char localized[ECD_MERCHANT_NAME_LEN + 1u];
+    char caption[2u * ECD_MERCHANT_NAME_LEN + 4u];
+    const bool utf8 = ecd_merchant_name_to_utf8(merchant, localized, sizeof(localized));
+    const char *name = utf8 ? localized : merchant;
+    const char *tail = name + hps_cstr_length(name);
+    size_t count = 0u;
 
-    if (shortened) {
-        hps_cstr_format(caption, sizeof(caption), "...%s", merchant + length - limit);
-    } else {
-        hps_cstr_copy(caption, sizeof(caption), merchant);
+    while (tail > name && count < limit) {
+        --tail;
+        if (utf8) {
+            while (tail > name && (((unsigned char)*tail & 0xC0u) == 0x80u)) {
+                --tail;
+            }
+        }
+        ++count;
     }
-    font_convert_legacy_text(caption, -1, true);
+    if (tail > name) {
+        hps_cstr_format(caption, sizeof(caption), "...%s", tail);
+    } else {
+        hps_cstr_copy(caption, sizeof(caption), name);
+    }
+    if (!utf8) {
+        font_convert_legacy_text(caption, -1, true);
+    }
 
     if (color)
-        font_select_display_raw(shortened ? FONT_SIZE_24_BOLD : FONT_SIZE_12);
+        font_select_display_raw(FONT_SIZE_12);
     else
         font_select_default_screen();
     screen_arabic_font_set_reverse_mode(1, 1);
@@ -7547,9 +7579,9 @@ bool ui_set_system_date_time1() {
 
 	int line = (screen_is_color() == true) ? 3 : 2;
 
-	DateTime datetime;
-	DateTime gregorian;
-	DateTime dt;
+	hps_datetime_t datetime;
+	hps_datetime_t gregorian;
+	hps_datetime_t dt;
 
 	screen_clear();
 	screen_arabic_font_set_reverse_mode(1, 1);
@@ -7605,7 +7637,7 @@ bool ui_set_system_date_time1() {
 	LOG_DBG(LOG_MOD_TERM_CHG, " dt.month: %d", dt.month);
 	LOG_DBG(LOG_MOD_TERM_CHG, " dt.year: %d", dt.year);
 	LOG_DBG(LOG_MOD_TERM_CHG, " dt.hour: %d", dt.hour);
-	LOG_DBG(LOG_MOD_TERM_CHG, " dt.minutes: %d", dt.minutes);
+	LOG_DBG(LOG_MOD_TERM_CHG, " dt.minute: %d", dt.minute);
 
 	date_time_convert_date_from_persian_to_gregorian(&dt, &gregorian);
 
@@ -7613,7 +7645,7 @@ bool ui_set_system_date_time1() {
 	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.month: %d", gregorian.month);
 	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.year: %d", gregorian.year);
 	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.hour: %d", gregorian.hour);
-	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.minutes: %d", gregorian.minutes);
+	LOG_DBG(LOG_MOD_TERM_CHG, " gregorian.minute: %d", gregorian.minute);
 	terminal_set_date_time(&gregorian);
 	return true;
 }
@@ -7626,7 +7658,7 @@ bool ui_set_system_date_time() {
 	char tmp_time[14 + 1] = {0};
 	hps_memset(tmp_time, 0, sizeof tmp_time);
 
-	DateTime temporaryDateTime = { 0 };
+	hps_datetime_t temporaryDateTime = { 0 };
 	terminal_config_configuration_server_is_the_first_time()
 		?
 		NULL
@@ -7640,9 +7672,9 @@ bool ui_set_system_date_time() {
 	int line = (screen_is_color() == true) ? 3 : 2;
 	int timeType = 0;
 
-	DateTime gregorian;
-	DateTime dt;
-	DateTime DefaultDatetime;
+	hps_datetime_t gregorian;
+	hps_datetime_t dt;
+	hps_datetime_t DefaultDatetime;
 
 
 
@@ -7694,7 +7726,7 @@ bool ui_set_system_date_time() {
 		date_time_set_second(&dt, hps_cstr_to_int(t));
 	}
 
-	LOG_DBG(LOG_MOD_TERM_CHG, "DT: %04d/%02d%/%02d  , %02d:%02d:%02d ", dt.year, dt.month, dt.day, dt.hour, dt.minutes, dt.seconds);
+	LOG_DBG(LOG_MOD_TERM_CHG, "DT: %04d/%02d%/%02d  , %02d:%02d:%02d ", dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second);
 
 	if (timeType == 0) {
 		//shamsi
@@ -7707,7 +7739,7 @@ bool ui_set_system_date_time() {
 	}
 	
 
-	LOG_DBG(LOG_MOD_TERM_CHG, "Gregorian: %04d/%02d%/%02d  , %02d:%02d:%02d ", gregorian.year, gregorian.month, gregorian.day, gregorian.hour, gregorian.minutes, gregorian.seconds);
+	LOG_DBG(LOG_MOD_TERM_CHG, "Gregorian: %04d/%02d%/%02d  , %02d:%02d:%02d ", gregorian.year, gregorian.month, gregorian.day, gregorian.hour, gregorian.minute, gregorian.second);
 
 
 	terminal_set_date_time(&gregorian);
@@ -7739,7 +7771,7 @@ bool ui_show_developer_version() {
 
 }
 
-bool ui_show_default_date_time(char* dateTime, DateTime* dt) {
+bool ui_show_default_date_time(char* dateTime, hps_datetime_t* dt) {
 	char t[4 + 1];
 	char formatted_date_time[64];
 
@@ -7769,7 +7801,7 @@ bool ui_show_default_date_time(char* dateTime, DateTime* dt) {
 
 
 
-	hps_cstr_format(formatted_date_time, sizeof(formatted_date_time), " %d:%02d:%02d  %d/%02d/%02d", dt->hour, dt->minutes, dt->seconds, dt->day, dt->month, dt->year);
+	hps_cstr_format(formatted_date_time, sizeof(formatted_date_time), " %d:%02d:%02d  %d/%02d/%02d", dt->hour, dt->minute, dt->second, dt->day, dt->month, dt->year);
 	display_show_text_title(TR("تایید می کنید؟", "Do you confirm?"));
 	screen_show_string_on_center(2, formatted_date_time);
 	switch (screen_is_color()) {

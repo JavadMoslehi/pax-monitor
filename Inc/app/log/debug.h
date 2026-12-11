@@ -99,7 +99,7 @@ extern "C" {
 #  define LOG_DEFAULT_LEVEL  LOG_LVL_ERR
 #  define LOG_ACTIVE_MASK    LOG_MOD_ALL
 #  ifndef LOG_DEBUG_ANSI_COLOR
-#    define LOG_DEBUG_ANSI_COLOR 1
+#    define LOG_DEBUG_ANSI_COLOR 0
 #  endif
 #else
 #  define LOG_GLOBAL_LEVEL   LOG_LVL_NONE

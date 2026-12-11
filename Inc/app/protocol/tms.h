@@ -101,12 +101,12 @@ HPS_ENUM_DECLARE(tms_result, tms_result, TMS_RESULT_ITEMS);
 
 
 bool tms_is_it_time_to_connec_to_tms_for_downloading();
-bool tms_is_hour_in_distance_of_getting_update_tms(const DateTime* const thisLocalDateTime);
-DateTime* tms_change_next_date_time_to_schedule(DateTime* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_remote_download_status);
+bool tms_is_hour_in_distance_of_getting_update_tms(const hps_datetime_t* const thisLocalDateTime);
+hps_datetime_t* tms_change_next_date_time_to_schedule(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_remote_download_status);
 int32_t tms_download();
 int tms_remote_download();
 bool tms_is_the_first_time();
-DateTime* tms_set_only_time_based_on_serial_number(DateTime* const thisLocalDateTime, uint8_t* serialNumber);
+hps_datetime_t* tms_set_only_time_based_on_serial_number(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber);
 void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms();
 
 int tms_connect(bool test_status);

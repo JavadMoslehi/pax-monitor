@@ -141,7 +141,6 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\app\customer\customer_result.o \
             $(LOCOBJ)\Src\app\ecd\txn_op_type.o \
             $(LOCOBJ)\Src\app\menu\menu_result.o \
-            $(LOCOBJ)\Src\app\ui\page_text_list.o \
             $(LOCOBJ)\Src\app\customer\picc_test.o \
             $(LOCOBJ)\Src\app\protocol\iso8583_message_traits.o \
             $(LOCOBJ)\Src\app\protocol\tms_traits.o \
@@ -475,8 +474,6 @@ $(LOCOBJ)\Src\app\ecd\txn_op_type.o: ".\Src\app\ecd\txn_op_type.c" ".\Inc\app\ec
 $(LOCOBJ)\Src\app\menu\menu_result.o: ".\Src\app\menu\menu_result.c" ".\Inc\app\menu\menu_result.h"
 	$(GCC) ".\Src\app\menu\menu_result.c" -o "$(LOCOBJ)\Src\app\menu\menu_result.o"
 
-$(LOCOBJ)\Src\app\ui\page_text_list.o: ".\Src\app\ui\page_text_list.c" ".\Inc\app\ui\page_text_list.h"
-	$(GCC) ".\Src\app\ui\page_text_list.c" -o "$(LOCOBJ)\Src\app\ui\page_text_list.o"
 
 $(LOCOBJ)\Src\app\customer\picc_test.o: ".\Src\app\customer\picc_test.c" ".\Inc\app\customer\picc_test.h"
 	$(GCC) ".\Src\app\customer\picc_test.c" -o "$(LOCOBJ)\Src\app\customer\picc_test.o"

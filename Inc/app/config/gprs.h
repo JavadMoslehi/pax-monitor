@@ -7,7 +7,8 @@ typedef struct {
 	char host_ip[16 + 1];
 	unsigned short host_port;
 	unsigned short localPort;
-	char reseved[30];
+	char reserved[29];
+	unsigned char saved_setup_type; /* Explicit network selection stored by the setup wizard. */
 } Gprs;
 
 #endif /* APP_CONFIG_GPRS_H */

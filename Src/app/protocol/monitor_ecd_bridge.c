@@ -159,7 +159,11 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
     ecd_nii_set(&dto.nii, "129");
     ecd_app_info_set(&dto.app_info, "BPS3.18");
     ecd_device_info_set(&dto.device_info, "0021PAX S90");
-    if (terminalConfig.netSetting.lan.local_ip[0] != '\0') {
+    if ((op == TXN_OP_GET_TERMINAL_INFO || op == TXN_OP_GET_TERMINAL_KEYS) &&
+        terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI &&
+        terminalConfig.netSetting.wifi.local_ip[0] != '\0') {
+        ecd_ip_addr_set(&dto.terminal_ip, terminalConfig.netSetting.wifi.local_ip);
+    } else if (terminalConfig.netSetting.lan.local_ip[0] != '\0') {
         ecd_ip_addr_set(&dto.terminal_ip, terminalConfig.netSetting.lan.local_ip);
     } else {
         ecd_ip_addr_set(&dto.terminal_ip, "192.168.1.50");
@@ -180,10 +184,10 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
     }
     dto.stan = (uint32_t)tr->trace_number;
 
-    /* DateTime fields in Inc/DateTime.h: year, month, day, hour, minutes, seconds */
+    /* hps_datetime_t fields in Inc/hps_datetime_t.h: year, month, day, hour, minutes, seconds */
     write_2d(&dt_buf[0], (int)tr->gregorianDateTime.hour);
-    write_2d(&dt_buf[2], (int)tr->gregorianDateTime.minutes);
-    write_2d(&dt_buf[4], (int)tr->gregorianDateTime.seconds);
+    write_2d(&dt_buf[2], (int)tr->gregorianDateTime.minute);
+    write_2d(&dt_buf[4], (int)tr->gregorianDateTime.second);
     dt_buf[6] = '\0';
     ecd_local_time_set(&dto.local_time, dt_buf);
 

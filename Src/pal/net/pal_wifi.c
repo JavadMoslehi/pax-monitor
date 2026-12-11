@@ -5,6 +5,7 @@
 #include "hps/string/cstr.h"
 #include "app/time/date_time.h"
 #include "hal/device/hal_timer.h"
+#include "pal/monitor/pal_timer.h"
 #include "hal/device/hal_battery.h"
 #include "hps/ui/hps_rgb_color.h"
 #include "app/merchant/business_id.h"
@@ -107,6 +108,15 @@ int wifi_is_connected_wifi_information(void) {
 static wifi_connection_config      s_wifi_cfg;
 static unsigned char             s_wifi_dhcp_flag = DHCP_IP;
 static const wifi_config_ops_t  *s_wifi_cfg_ops   = NULL;
+static bool s_wifi_auto_enabled = true;
+static bool s_wifi_poll_started;
+static bool s_wifi_link_ready;
+static bool s_wifi_associating;
+static bool s_wifi_retry_pending;
+static bool s_wifi_waiting_for_ip;
+static bool s_wifi_dhcp_started;
+static uint32_t s_wifi_last_poll;
+static uint32_t s_wifi_attempt_time;
 
 void wifi_bind_config_ops(const wifi_config_ops_t *ops) {
     s_wifi_cfg_ops = ops;
@@ -115,29 +125,13 @@ void wifi_bind_config_ops(const wifi_config_ops_t *ops) {
     }
 }
 
-int wifi_set_wifi_connection_config(wifi_connection_config *cfg) {
-    int f_ret;
-    if (!cfg) return FAIL;
-    if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
-        s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
+int wifi_set_wifi_connection_config(wifi_connection_config *cfg)
+{
+    if (!cfg || !s_wifi_cfg_ops || !s_wifi_cfg_ops->save_config ||
+        !s_wifi_cfg_ops->save_config(cfg)) {
+        return FAIL;
     }
-    f_ret = NetDevGet(PAL_NET_ROUTE_WIFI,
-                     s_wifi_cfg.local_ip_address,
-                     s_wifi_cfg.sub_network_mask,
-                     s_wifi_cfg.gate_way,
-                     s_wifi_cfg.dns1);
-    if (f_ret != 0 && cfg->local_ip_address[0] != '\0') {
-        hps_cstr_copy_unbounded(s_wifi_cfg.local_ip_address, cfg->local_ip_address);
-        hps_cstr_copy_unbounded(s_wifi_cfg.sub_network_mask, cfg->sub_network_mask);
-        hps_cstr_copy_unbounded(s_wifi_cfg.gate_way, cfg->gate_way);
-        hps_cstr_copy_unbounded(s_wifi_cfg.dns1, cfg->dns1);
-    }
-    hps_cstr_copy_unbounded(s_wifi_cfg.ssid, cfg->ssid);
-    hps_cstr_copy_unbounded(s_wifi_cfg.password, cfg->password);
-    s_wifi_cfg.secure_mode_status = cfg->secure_mode_status;
-    if (s_wifi_cfg_ops && s_wifi_cfg_ops->save_config) {
-        return s_wifi_cfg_ops->save_config(&s_wifi_cfg) ? SUCCESSFULL : FAIL;
-    }
+    s_wifi_cfg = *cfg;
     return SUCCESSFULL;
 }
 
@@ -462,169 +456,205 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
         wifi_close_wifi_module();
         return FAIL;
     }
+    pal_wifi_enable_saved_link();
     return SUCCESSFULL;
 }
 
-int wifi_search_wifi_in_idle_mode(wifi_connection_config *wifiConnectionConfig,
-                              unsigned char dhcp_status,
-                              unsigned char *signal_level,
-                              unsigned char first_time_flag,
-                              unsigned char hidden_flag,
-                              unsigned char idle_flag) {
+/* WifiConnect starts association. The idle loop checks its progress later. */
+#define WIFI_LINK_POLL_MS 250u
+#define WIFI_LINK_RETRY_MS 750u
+#define WIFI_LINK_ASSOC_TIMEOUT_MS 3500u
+#define WIFI_LINK_IP_TIMEOUT_MS 18000u
+#define WIFI_LINK_CONNECT_TIMEOUT_MS 18000u
+#define WIFI_LINK_DHCP_KICK_MS 1500u
+
+static int wifi_start_saved_association(const wifi_connection_config *cfg)
+{
     ST_WIFI_AP ap;
-    ST_WIFI_PARAM wifiParam;
-    wifi_connection_config assignedCfg;
-    char wifi_password[64] = { 0 };
-    int ret;
+    ST_WIFI_PARAM parameters;
 
-    (void)first_time_flag;
-    (void)hidden_flag;
     hps_zero_obj(ap);
-    hps_zero_obj(assignedCfg);
+    hps_cstr_copy((char *)ap.Ssid, sizeof(ap.Ssid), cfg->ssid);
+    ap.SecMode = cfg->secure_mode_status;
+    wifi_build_connect_param(&ap, cfg->password, cfg, s_wifi_dhcp_flag, &parameters);
 
-    wifi_close_wifi_module();
+    (void)wifi_close_wifi_module();
     if (wifi_open_wifi_module() != 0) {
-        wifi_close_wifi_module();
         return FAIL;
     }
-
-    if (wifiConnectionConfig) {
-        hps_cstr_copy_padded(ap.Ssid, wifiConnectionConfig->ssid, sizeof(ap.Ssid) - 1u);
-        ap.SecMode = wifiConnectionConfig->secure_mode_status;
-        hps_cstr_copy_padded(wifi_password, wifiConnectionConfig->password, sizeof(wifi_password) - 1u);
-    }
-
-    wifi_build_connect_param(&ap, wifi_password, wifiConnectionConfig, dhcp_status, &wifiParam);
-    ret = wifi_connect_to_wifi_information(&ap, &wifiParam);
-    if (ret != 0) {
-        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi reconnect request failed: sdk_rc=%d", ret);
-        wifi_close_wifi_module();
-        return FAIL;
-    }
-
-    ret = wifi_wait_for_association_and_ip(&ap, dhcp_status, signal_level, 0, &assignedCfg);
-    if (ret < 0) {
-        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-        wifi_close_wifi_module();
-        return FAIL;
-    }
-
-    screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(signal_level ? *signal_level : 1));
-    if (idle_flag) {
-        return SUCCESSFULL;
-    }
-
-    wifi_save_verified_config(wifiConnectionConfig, &assignedCfg, &ap, wifi_password, dhcp_status);
-    return SUCCESSFULL;
+    return wifi_connect_to_wifi_information(&ap, &parameters);
 }
 
-int wifi_close_wifi(void) {
-    wifi_dis_connect_from_current_wifi_information();
-    wifi_close_wifi_module();
+static bool wifi_read_saved_link_address(wifi_connection_config *cfg)
+{
+    wifi_connection_config live = *cfg;
+
+    if (NetDevGet(PAL_NET_ROUTE_WIFI, live.local_ip_address, live.sub_network_mask,
+                  live.gate_way, live.dns1) != 0 ||
+        live.local_ip_address[0] == '\0' ||
+        hps_cstr_compare(live.local_ip_address, "0.0.0.0") == 0) {
+        return false;
+    }
+
+    if (s_wifi_dhcp_flag == DHCP_IP &&
+        (hps_cstr_compare(live.local_ip_address, cfg->local_ip_address) != 0 ||
+         hps_cstr_compare(live.sub_network_mask, cfg->sub_network_mask) != 0 ||
+         hps_cstr_compare(live.gate_way, cfg->gate_way) != 0 ||
+         hps_cstr_compare(live.dns1, cfg->dns1) != 0)) {
+        if (s_wifi_cfg_ops && s_wifi_cfg_ops->save_config &&
+            !s_wifi_cfg_ops->save_config(&live)) {
+            LOG_WARN(LOG_MOD_WIFI, "Could not persist the renewed Wi-Fi address");
+        }
+        *cfg = live;
+    }
+    return true;
+}
+
+static int wifi_poll_link(bool immediate)
+{
+    const uint32_t now = pal_timer_get_count();
+    wifi_connection_config cfg;
+    ST_WIFI_AP ap;
+    int signal;
+
+    if (!s_wifi_auto_enabled) {
+        return FAIL;
+    }
+    if (!immediate && s_wifi_poll_started &&
+        (uint32_t)(now - s_wifi_last_poll) < WIFI_LINK_POLL_MS) {
+        return s_wifi_link_ready ? SUCCESSFULL : FAIL;
+    }
+    s_wifi_poll_started = true;
+    s_wifi_last_poll = now;
+
+    wifi_get_wifi_connection_config(&cfg);
+    if (cfg.ssid[0] == '\0') {
+        return FAIL;
+    }
+
+    hps_zero_obj(ap);
+    signal = wifi_get_current_status_of_wifi_information(&ap);
+    if (signal > 0 && hps_cstr_compare((const char *)ap.Ssid, cfg.ssid) == 0) {
+        if (!s_wifi_link_ready) {
+            (void)RouteSetDefault(PAL_NET_ROUTE_WIFI);
+        }
+        if (wifi_read_saved_link_address(&cfg)) {
+            if (!s_wifi_link_ready) {
+                LOG_INFO(LOG_MOD_WIFI, "Saved Wi-Fi link ready: signal=%d ip=%s",
+                         signal, cfg.local_ip_address);
+            }
+            s_wifi_link_ready = true;
+            s_wifi_waiting_for_ip = false;
+            s_wifi_dhcp_started = false;
+            s_wifi_associating = false;
+            s_wifi_retry_pending = false;
+            screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)signal);
+            return SUCCESSFULL;
+        }
+        /* DHCP keeps its own longer window once the AP is associated. */
+        if (!s_wifi_waiting_for_ip) {
+            s_wifi_waiting_for_ip = true;
+            s_wifi_associating = true;
+            s_wifi_attempt_time = now;
+        }
+        if (s_wifi_dhcp_flag == DHCP_IP && !s_wifi_dhcp_started &&
+            (uint32_t)(now - s_wifi_attempt_time) >= WIFI_LINK_DHCP_KICK_MS) {
+            (void)DhcpStart();
+            s_wifi_dhcp_started = true;
+        }
+    } else if (s_wifi_waiting_for_ip) {
+        s_wifi_waiting_for_ip = false;
+        s_wifi_associating = false;
+    }
+
+    if (s_wifi_link_ready) {
+        LOG_INFO(LOG_MOD_WIFI, "Wi-Fi link lost; reconnecting to the saved network");
+        s_wifi_link_ready = false;
+        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+    }
+    if (s_wifi_associating) {
+        const uint32_t timeout = s_wifi_waiting_for_ip
+            ? WIFI_LINK_IP_TIMEOUT_MS : WIFI_LINK_ASSOC_TIMEOUT_MS;
+
+        if ((uint32_t)(now - s_wifi_attempt_time) < timeout) {
+            return FAIL;
+        }
+        (void)wifi_close_wifi_module();
+        s_wifi_associating = false;
+        s_wifi_waiting_for_ip = false;
+        s_wifi_retry_pending = true;
+        s_wifi_attempt_time = now;
+    }
+    if (s_wifi_retry_pending &&
+        (uint32_t)(now - s_wifi_attempt_time) < WIFI_LINK_RETRY_MS) {
+        return FAIL;
+    }
+
+    s_wifi_attempt_time = now;
+    s_wifi_dhcp_started = false;
+    s_wifi_associating = wifi_start_saved_association(&cfg) == 0;
+    s_wifi_retry_pending = !s_wifi_associating;
+    return FAIL;
+}
+
+int pal_wifi_poll_saved_link(void)
+{
+    return wifi_poll_link(false);
+}
+
+int pal_wifi_connect_saved(void)
+{
+    wifi_connection_config cfg;
+    uint32_t start;
+
+    wifi_get_wifi_connection_config(&cfg);
+    if (!s_wifi_auto_enabled || cfg.ssid[0] == '\0') {
+        return FAIL;
+    }
+
+    start = pal_timer_get_count();
+    do {
+        if (wifi_poll_link(true) == SUCCESSFULL) {
+            return SUCCESSFULL;
+        }
+        timer_create_delay(WIFI_LINK_POLL_MS);
+    } while ((uint32_t)(pal_timer_get_count() - start) < WIFI_LINK_CONNECT_TIMEOUT_MS);
+    return FAIL;
+}
+
+void pal_wifi_enable_saved_link(void)
+{
+    s_wifi_auto_enabled = true;
+    s_wifi_poll_started = false;
+    s_wifi_link_ready = false;
+    s_wifi_associating = false;
+    s_wifi_retry_pending = false;
+    s_wifi_waiting_for_ip = false;
+    s_wifi_dhcp_started = false;
+}
+
+int wifi_close_wifi(void)
+{
+    pal_wifi_enable_saved_link();
+    s_wifi_auto_enabled = false;
+    (void)wifi_dis_connect_from_current_wifi_information();
+    (void)wifi_close_wifi_module();
     screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
     return SUCCESSFULL;
 }
 
-int wifi_is_established_network(void) {
+int wifi_is_established_network(void)
+{
     ST_WIFI_AP ap;
     int level;
 
     hps_zero_obj(ap);
-    level = wifi_get_current_status_of_wifi_information(&ap);
-    if (level > 0) {
-        screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)level);
-        return SUCCESSFULL;
-    }
-    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-    return FAIL;
+    level = s_wifi_auto_enabled ? wifi_get_current_status_of_wifi_information(&ap) : FAIL;
+    screen_icon_set(SCREEN_ICON_WIFI, level > 0 ? (unsigned char)level : SCREEN_ICON_DISABLE);
+    return level > 0 ? SUCCESSFULL : FAIL;
 }
 
-int wifi_power_on_wifi(unsigned char hidden_flag, unsigned char search_flag, unsigned char idle_flag) {
-    wifi_connection_config cfg;
-    unsigned char signal_level = 0;
-
-    hps_zero_obj(cfg);
-    wifi_get_wifi_connection_config(&cfg);
-
-    if (idle_flag) {
-        return wifi_search_wifi_in_idle_mode(&cfg, s_wifi_dhcp_flag,
-                                         &signal_level, search_flag, hidden_flag, idle_flag);
-    }
-    return wifi_search_network(&cfg, s_wifi_dhcp_flag,
-                              &signal_level, search_flag, hidden_flag, idle_flag);
-}
-
-int wifi_initialize_wifi(unsigned char search_flag, unsigned char idle_flag) {
-    return wifi_power_on_wifi(false, search_flag, idle_flag);
-}
-
-int wifi_refresh_wifi(unsigned char must_be_searched, unsigned char is_in_idle_mode) {
-    return wifi_initialize_wifi(must_be_searched, is_in_idle_mode);
-}
-
-int pal_wifi_resume(void) {
-	
-
-	
-	int i_ret = false;
-	
-	wifi_connection_config s_wifi_conn;
-	ST_WIFI_AP aps;
-	ST_WIFI_PARAM WifiParam;
-	uchar wifiKey[64] = { 0 };
-
-	hps_memset((void*)&s_wifi_conn, 0, sizeof(wifi_connection_config));
-	hps_memset((void*)&aps, 0, sizeof(ST_WIFI_AP));
-	hps_zero_obj(WifiParam);
-
-	WifiClose();
-	i_ret = WifiOpen();
-	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 1, iRet: %d", i_ret);
-
-
-
-	wifi_get_wifi_connection_config(&s_wifi_conn);
-	hps_cstr_copy_unbounded((char*)aps.Ssid, s_wifi_conn.ssid);
-
-	if (hps_cstr_length((char*)aps.Ssid) == 0) {
-		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
-		WifiClose();
-		return false;
-	}
-
-	aps.SecMode = s_wifi_conn.secure_mode_status;
-	hps_cstr_copy_unbounded((char*)wifiKey, s_wifi_conn.password);
-
-	WifiParam.DhcpEnable = 1;
-
-	if (aps.SecMode == WLAN_SEC_WEP) {
-		hps_cstr_copy_unbounded((char*)WifiParam.Wep.Key[WifiParam.Wep.Idx], (char*)wifiKey);
-	}
-	else if (aps.SecMode != WLAN_SEC_UNSEC) {
-		hps_cstr_copy_unbounded((char*)WifiParam.Wpa, (char*)wifiKey);
-	}
-
-	i_ret = WifiConnect(&aps, &WifiParam);
-	LOG_DBG(LOG_MOD_WIFI, "onSleepWifi() 2, iRet: %d", i_ret);
-	if (i_ret != SUCCESSFULL) {
-		show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, NULL, BOTTOM, DIALOG_SHOW_SLEEP);
-		WifiClose();
-		return false;
-	}
-	//=============================================================================================================================================
-	i_ret = -1;
-	int sig_level = 0;
-	while (i_ret <= 0) {
-		i_ret = WifiCheck(&aps);
-		if (i_ret > 0) {
-			sig_level = i_ret;
-			break;
-		}
-		if (i_ret == 0) {
-			screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_ENABLE);
-		}
-	}
-	screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(sig_level));
-	//=============================================================================================================================================
-	return true;
+int pal_wifi_resume(void)
+{
+    return pal_wifi_poll_saved_link() == SUCCESSFULL;
 }

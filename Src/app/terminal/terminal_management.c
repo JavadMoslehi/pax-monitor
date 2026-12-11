@@ -475,7 +475,7 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 		return false;
 	}
 	else {
-		DateTime dt;
+		hps_datetime_t dt;
 		char t[5];
 
 		hps_cstr_append(sz_date_time, sizeof(sz_date_time), tmp);
@@ -491,9 +491,9 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 		hps_cstr_copy_padded(t, sz_date_time + 8, 2);
 		dt.hour = hps_cstr_to_int(t);
 		hps_cstr_copy_padded(t, sz_date_time + 10, 2);
-		dt.minutes = hps_cstr_to_int(t);
+		dt.minute = hps_cstr_to_int(t);
 		hps_cstr_copy_padded(t, sz_date_time + 12, 2);
-		dt.seconds = hps_cstr_to_int(t);
+		dt.second = hps_cstr_to_int(t);
 		terminal_set_date_time(&dt);
 	}
 	//==================================================================================================================
@@ -746,7 +746,7 @@ bool merchant_do_management(bool* pbMerchantChanged, bool pb_force_update_term_i
 					m_managementCenter.update_status = true;
 					*terminalConfig.config_update_date_time = '\0';// Update immediately
 					terminal_config_configuration_server_set_today_try_count(3);
-					DateTime dt = { 0 };
+					hps_datetime_t dt = { 0 };
 					terminal_config_tms_server_set_last_connecting_date_time(&dt);
 					terminal_config_tms_server_set_today_try_count(3);
 					LOG_DBG(LOG_MOD_MGMT, "Need to be update");
@@ -1215,7 +1215,8 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	trInfo.c_iso_msg_type = isoManagement;
 	trInfo.process_code = ECD_MGMT_PROC_GET_INFO;
 	trInfo.actionCode  = -1;
-	trInfo.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
+	/* Each ECD Logon starts its own STAN sequence. */
+	trInfo.trace_number = 1;
 	terminal_get_date_time(&trInfo.gregorianDateTime);
 	date_time_convert_date_from_gregorian_to_persian(&trInfo.solarDateTime, &trInfo.gregorianDateTime);
 
@@ -1238,7 +1239,7 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	trKeys.c_iso_msg_type = isoManagement;
 	trKeys.process_code = ECD_MGMT_PROC_GET_KEYS;
 	trKeys.actionCode  = -1;
-	trKeys.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
+	trKeys.trace_number = 2;
 	hps_cstr_copy_padded(trKeys.terminalId, trInfo.terminalId, sizeof(trKeys.terminalId) - 1);
 	terminal_get_date_time(&trKeys.gregorianDateTime);
 	date_time_convert_date_from_gregorian_to_persian(&trKeys.solarDateTime, &trKeys.gregorianDateTime);
@@ -1520,7 +1521,7 @@ bool terminal_get_sharing_config(void) {
 	if (0 == (p = pv_read_param(buffer, 3, tmp))) {
 		return false;
 	} else {
-		DateTime dt;
+		hps_datetime_t dt;
 		
 		char t[4 + 1];
 
@@ -1545,11 +1546,11 @@ bool terminal_get_sharing_config(void) {
 		date_time_set_hours(&dt, hps_cstr_to_int(t));
 
 		hps_cstr_copy_padded(t, sz_date_time + 10, 2);
-		//dt.minutes = atoi(t);
+		//dt.minute = atoi(t);
 		date_time_set_minutes(&dt, hps_cstr_to_int(t));
 
 		hps_cstr_copy_padded(t, sz_date_time + 12, 2);
-		//dt.seconds = atoi(t);
+		//dt.second = atoi(t);
 		date_time_set_second(&dt, hps_cstr_to_int(t));
 
 		terminal_set_date_time(&dt);

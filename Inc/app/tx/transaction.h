@@ -109,7 +109,7 @@ bool common_check_bill_id_new(char* Bbuffer);
 bool common_check_bill_amount_new(char* bufferID, char* bufferAmount);
 bool common_check_national_code(const char* p);
 const char*common_get_res_value(int n_process_code);
-int common_generate_random_number(int floor, int ceil, DateTime transactionDateTime);
+int common_generate_random_number(int floor, int ceil, hps_datetime_t transactionDateTime);
 
 
 extern int  _CharityIndex;

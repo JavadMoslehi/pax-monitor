@@ -499,9 +499,6 @@
     <ClCompile Include="Src\app\menu\menu_result.c">
       <Filter>app\menu</Filter>
     </ClCompile>
-    <ClCompile Include="Src\app\ui\page_text_list.c">
-      <Filter>app\ui</Filter>
-    </ClCompile>
     <ClCompile Include="Src\app\customer\picc_test.c">
       <Filter>app\customer</Filter>
     </ClCompile>
@@ -677,9 +674,6 @@
     </ClInclude>
     <ClInclude Include="Inc\pal\ui\pal_screen_io.h">
       <Filter>pal\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\app\ui\ui_dialog_internal.h">
-      <Filter>app\ui</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\menu\app_menu.h">
       <Filter>app\menu</Filter>
@@ -1287,9 +1281,6 @@
     <ClInclude Include="Inc\app\customer\customer_result.h">
       <Filter>app\customer</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\app\time\date_time_type.h">
-      <Filter>app\time</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\app\log\debug_log_fn.h">
       <Filter>app\log</Filter>
     </ClInclude>
@@ -1484,12 +1475,6 @@
     </ClInclude>
     <ClInclude Include="Inc\app\merchant\merchant_type.h">
       <Filter>app\merchant</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\app\ui\page_text_capacity.h">
-      <Filter>app\ui</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\app\ui\page_text_list.h">
-      <Filter>app\ui</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\customer\picc_test.h">
       <Filter>app\customer</Filter>

@@ -1,15 +1,15 @@
 #ifndef APP_INTERVAL_DATE_TIME_H
 #define APP_INTERVAL_DATE_TIME_H
 
-#include "app/time/date_time_type.h"
+#include "hps/time/hps_datetime_type.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 typedef struct {
-    DateTime start;
-    DateTime end;
+    hps_datetime_t start;
+    hps_datetime_t end;
 } interval_date_time;
 
 #ifdef __cplusplus

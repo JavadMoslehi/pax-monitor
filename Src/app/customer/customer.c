@@ -107,7 +107,7 @@ char* cust_generate_and_set_rrn_for_transaction(Transaction *transaction) {
 	{
 		char string_of_transaction_seconds[2 + 1];
 		hps_zero_obj(string_of_transaction_seconds);
-		hps_cstr_format(string_of_transaction_seconds, sizeof(string_of_transaction_seconds), "%02d", transaction->solarDateTime.seconds);
+		hps_cstr_format(string_of_transaction_seconds, sizeof(string_of_transaction_seconds), "%02d", transaction->solarDateTime.second);
 		hps_memcpy(reference_number + 0 + 5 + 3 + 2, string_of_transaction_seconds, 2);
 	}
 	//=============================================================================================
@@ -2689,7 +2689,7 @@ void _print_details_on_screen( Transaction *tran_info, char *_sz_temp_title, int
 	screen_arabic_font_display_string_at_coordinate((unsigned char*)_sz_temp1,320 - screen_arabic_font_get_string_width((unsigned char*)_sz_temp1) - 6, 2 * screen_get_row_height() - 5);
 
 	hps_zero_obj(_sz_temp1);
-	hps_cstr_format(_sz_temp1, sizeof(_sz_temp1), "%2.2d:%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", tran_info->gregorianDateTime.hour, tran_info->gregorianDateTime.minutes, tran_info->gregorianDateTime.seconds, tran_info->solarDateTime.day, tran_info->solarDateTime.month, tran_info->solarDateTime.year);
+	hps_cstr_format(_sz_temp1, sizeof(_sz_temp1), "%2.2d:%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", tran_info->gregorianDateTime.hour, tran_info->gregorianDateTime.minute, tran_info->gregorianDateTime.second, tran_info->solarDateTime.day, tran_info->solarDateTime.month, tran_info->solarDateTime.year);
 	screen_arabic_font_display_string_at_coordinate((unsigned char*)_sz_temp1,6, 2 * screen_get_row_height() - 5);
                       
 	{
