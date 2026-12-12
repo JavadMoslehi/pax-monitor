@@ -216,6 +216,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\pal\ui\pal_screen_io.h" />
     <ClInclude Include="Inc\app\menu\app_menu.h" />
     <ClInclude Include="Inc\app\ui\app_ui.h" />
+    <ClInclude Include="Inc\app\ui\ui_dialog_lines.h" />
     <ClInclude Include="Inc\app\customer\customer.h" />
     <ClInclude Include="Inc\app\time\date_time.h" />
     <ClInclude Include="Inc\app\log\debug.h" />

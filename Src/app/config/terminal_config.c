@@ -316,7 +316,7 @@ void terminal_config_reset(terminal_config* thisTerminalConfig) {
 	hps_zero_obj(*thisTerminalConfig);
 }
 
-void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_connection_type, ...) {
+void terminal_config_set_net_setting(terminal_config* pMerInf, int by_connection_type, ...) {
 	va_list vl;
 	va_start(vl, by_connection_type);
 
@@ -325,8 +325,8 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 	{
 		char* szAPN = va_arg(vl, char*);
 		char* szHostIP = va_arg(vl, char*);
-		unsigned short u_host_port = va_arg(vl, unsigned short);
-		unsigned short u_local_port = va_arg(vl, unsigned short);
+		unsigned short u_host_port = (unsigned short)va_arg(vl, int);
+		unsigned short u_local_port = (unsigned short)va_arg(vl, int);
 		terminal_config_set_gprs_connection(pMerInf, szAPN, szHostIP, u_host_port, u_local_port);
 	}
 	break;
@@ -334,7 +334,7 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 	{
 		char* szHostIP = va_arg(vl, char*);
 		char* sz_local_ip = va_arg(vl, char*);
-		unsigned short u_host_port = va_arg(vl, unsigned short);
+		unsigned short u_host_port = (unsigned short)va_arg(vl, int);
 		char* szBroadcastIpAddress = va_arg(vl, char*);
 		char* szSubNetworkMask = va_arg(vl, char*);
 		terminal_config_set_lan_connection(pMerInf, szHostIP, sz_local_ip, u_host_port, szBroadcastIpAddress, szSubNetworkMask);
@@ -345,7 +345,7 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 		char* szTelNumber1 = va_arg(vl, char*);
 		char* szTelNumber2 = va_arg(vl, char*);
 		unsigned char* byNii = va_arg(vl, unsigned char*);
-		unsigned char b_tone = va_arg(vl, unsigned char);
+		unsigned char b_tone = (unsigned char)va_arg(vl, int);
 		terminal_config_set_hdlc_connection(pMerInf, szTelNumber1, szTelNumber2, byNii, b_tone);
 	}
 	break;
@@ -354,14 +354,14 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 		char* szSSID = va_arg(vl, char*);
 		char* szPASS = va_arg(vl, char*);
 		char* sz_local_ip = va_arg(vl, char*);
-		unsigned short u_local_port = va_arg(vl, unsigned short);
+		unsigned short u_local_port = (unsigned short)va_arg(vl, int);
 		char* szSubMask = va_arg(vl, char*);
 		char* szGatway = va_arg(vl, char*);
 		char* szDNS1 = va_arg(vl, char*);
 		char* szDNS2 = va_arg(vl, char*);
-		unsigned char by_enc_mode = va_arg(vl, unsigned char);
-		unsigned char by_enc_index = va_arg(vl, unsigned char);
-		unsigned char by_dhcp_flag = va_arg(vl, unsigned char);
+		unsigned char by_enc_mode = (unsigned char)va_arg(vl, int);
+		unsigned char by_enc_index = (unsigned char)va_arg(vl, int);
+		unsigned char by_dhcp_flag = (unsigned char)va_arg(vl, int);
 		terminal_config_set_wifi_connection(pMerInf, szSSID, szPASS, sz_local_ip, u_local_port, szSubMask, szGatway, szDNS1, szDNS2, by_enc_mode, by_enc_index, by_dhcp_flag);
 	}
 	break;
@@ -376,22 +376,45 @@ void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_
 
 
 //=================================================================================================================================
-/* Configuration, shifts and queued transactions store dates as raw records. */
+/* Raw records contain dates. Compare with the deployed declaration using
+ * the active ABI, including its rules for struct size and alignment. */
+struct terminal_legacy_datetime_layout {
+    short int year;
+    char month;
+    char day;
+    char hour;
+    char minute;
+    char second;
+    char weekday;
+};
+
+struct terminal_legacy_datetime_alignment {
+    uint8_t prefix;
+    struct terminal_legacy_datetime_layout date;
+};
+
 struct terminal_datetime_alignment {
     uint8_t prefix;
     hps_datetime_t date;
 };
 
+#define TERMINAL_DATETIME_OFFSET_MATCH(member) \
+    (offsetof(hps_datetime_t, member) == \
+     offsetof(struct terminal_legacy_datetime_layout, member))
+
 HPS_STATIC_ASSERT(terminal_datetime_disk_layout,
-    sizeof(hps_datetime_t) == 8u &&
-    offsetof(struct terminal_datetime_alignment, date) == 2u &&
-    offsetof(hps_datetime_t, year) == 0u &&
-    offsetof(hps_datetime_t, month) == 2u &&
-    offsetof(hps_datetime_t, day) == 3u &&
-    offsetof(hps_datetime_t, hour) == 4u &&
-    offsetof(hps_datetime_t, minute) == 5u &&
-    offsetof(hps_datetime_t, second) == 6u &&
-    offsetof(hps_datetime_t, weekday) == 7u);
+    sizeof(hps_datetime_t) == sizeof(struct terminal_legacy_datetime_layout) &&
+    offsetof(struct terminal_datetime_alignment, date) ==
+        offsetof(struct terminal_legacy_datetime_alignment, date) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(year) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(month) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(day) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(hour) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(minute) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(second) &&
+    TERMINAL_DATETIME_OFFSET_MATCH(weekday));
+
+#undef TERMINAL_DATETIME_OFFSET_MATCH
 
 /* Keep the original raw file layout for deployed terminals and older firmware.
  * This type describes disk bytes only. Terminal code uses terminal_options_t. */

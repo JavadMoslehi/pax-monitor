@@ -126,7 +126,7 @@ void terminal_config_set_wifi_connection(terminal_config* pMerInf, const char* s
 void terminal_config_set_lan_connection(terminal_config* pMerInf, const char* szHostIP, const char* sz_local_ip, unsigned short u_host_port, const char* szBroadcastIpAddress, const char* szSubNetworkMask);
 void terminal_config_set_hdlc_connection(terminal_config* pMerInf, const char* szTelNumber1, const char* szTelNumber2, const unsigned char* byNii, unsigned char b_tone);
 void terminal_config_reset(terminal_config* thisTerminalConfig);
-void terminal_config_set_net_setting(terminal_config* pMerInf, unsigned char by_connection_type, ...);
+void terminal_config_set_net_setting(terminal_config* pMerInf, int by_connection_type, ...);
 bool terminalconfig_load_file(void);
 bool terminal_config_save_file(void);
 

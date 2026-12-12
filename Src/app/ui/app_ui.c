@@ -5118,8 +5118,6 @@ void ui_show_boot_debug_notice(void) {
 }
 #endif
 
-enum { UI_DIALOG_ROW_COUNT = 5 };
-
 static void ui_draw_dialog_lines(const char *const lines[UI_DIALOG_ROW_COUNT])
 {
     int row;
@@ -5241,50 +5239,69 @@ static bool ui_show_dialog_internal(int dlg_type,
     return ui_wait_for_confirmation(dlg_type);
 }
 
-bool ui_show_dialog_text(int dlg_type, ...)
+
+bool ui_dialog_lines_add(ui_dialog_lines_t *self, const char *text)
+{
+    if (self == NULL || self->count >= UI_DIALOG_ROW_COUNT) {
+        return false;
+    }
+
+    self->text[self->count] = text;
+    ++self->count;
+    return true;
+}
+
+bool ui_dialog_lines_show(const ui_dialog_lines_t *items)
 {
     const char *lines[UI_DIALOG_ROW_COUNT] = { NULL };
+    size_t start;
+    size_t i;
+
+    if (items == NULL || items->count > UI_DIALOG_ROW_COUNT) {
+        return false;
+    }
+
+    start = (items->count == UI_DIALOG_ROW_COUNT) ? 0u : 1u;
+    for (i = 0u; i < items->count; ++i) {
+        lines[start + i] = items->text[i];
+    }
+    return ui_show_dialog_internal(items->dlg_type, lines);
+}
+
+bool ui_show_dialog_text(int dlg_type, ...)
+{
+    ui_dialog_lines_t items = UI_DIALOG_LINES_INIT_BY_DIALOG_TYPE(dlg_type);
     const char *text;
-    size_t count = 0u;
     va_list ap;
 
     va_start(ap, dlg_type);
     while ((text = va_arg(ap, const char *)) != UI_DIALOG_END) {
-        if (count == UI_DIALOG_ROW_COUNT) {
+        if (!ui_dialog_lines_add(&items, text)) {
             va_end(ap);
             return false;
         }
-        lines[count++] = text;
     }
     va_end(ap);
 
-    if (count < UI_DIALOG_ROW_COUNT) {
-        for (; count > 0u; --count) {
-            lines[count] = lines[count - 1u];
-        }
-        lines[0] = NULL;
-    }
-    return ui_show_dialog_internal(dlg_type, lines);
+    return ui_dialog_lines_show(&items);
 }
 
 bool ui_show_dialog(int dlg_type, int count, ...)
 {
-    const char *lines[UI_DIALOG_ROW_COUNT] = { NULL };
+    ui_dialog_lines_t items = UI_DIALOG_LINES_INIT_BY_DIALOG_TYPE(dlg_type);
     int row;
-    int start;
     va_list ap;
 
     if (count > UI_DIALOG_ROW_COUNT) {
         return false;
     }
 
-    start = (count == UI_DIALOG_ROW_COUNT) ? 0 : 1;
     va_start(ap, count);
     for (row = 0; row < count; ++row) {
-        lines[start + row] = va_arg(ap, const char *);
+        (void)ui_dialog_lines_add(&items, va_arg(ap, const char *));
     }
     va_end(ap);
-    return ui_show_dialog_internal(dlg_type, lines);
+    return ui_dialog_lines_show(&items);
 }
 //=================================================================================================================
 bool ui_merhant_qr_change_mobile_numbers(int index) {

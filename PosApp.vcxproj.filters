@@ -681,6 +681,9 @@
     <ClInclude Include="Inc\app\ui\app_ui.h">
       <Filter>app\ui</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\ui\ui_dialog_lines.h">
+      <Filter>app\ui</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\customer\customer.h">
       <Filter>app\customer</Filter>
     </ClInclude>

@@ -9,6 +9,7 @@
 #include "app/ui/text_alignment.h"
 
 #include "app/ui/ui_page.h"
+#include "app/ui/ui_dialog_lines.h"
 
 #include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
