@@ -1,3 +1,4 @@
+#include "app/tx/transaction_storage.h"
 #include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -19,33 +20,33 @@ connection_config get_connection_config() {
 	switch (terminal_config_get_connection_type()) {
 	case CONNECTION_TYPE_GPRS:
 	{
-		hps_cstr_copy_unbounded(connectionConfig.netSetting.gprs.host_ip, terminalConfig.netSetting.gprs.host_ip);
-		connectionConfig.netSetting.gprs.host_port = terminalConfig.netSetting.gprs.host_port;
+		hps_cstr_copy_unbounded(connectionConfig.netSetting.gprs.host_ip, g_terminal_network_settings.gprs.host_ip);
+		connectionConfig.netSetting.gprs.host_port = g_terminal_network_settings.gprs.host_port;
 	}
 	break;
 	case CONNECTION_TYPE_HDLC:
 	{
-		hps_cstr_copy_unbounded(connectionConfig.netSetting.hdlc.telephone_number1, terminalConfig.netSetting.hdlc.telephone_number1);
-		hps_cstr_copy_unbounded(connectionConfig.netSetting.hdlc.telephone_number2, terminalConfig.netSetting.hdlc.telephone_number2);
+		hps_cstr_copy_unbounded(connectionConfig.netSetting.hdlc.telephone_number1, g_terminal_network_settings.hdlc.telephone_number1);
+		hps_cstr_copy_unbounded(connectionConfig.netSetting.hdlc.telephone_number2, g_terminal_network_settings.hdlc.telephone_number2);
 	}
 	break;
 	case CONNECTION_TYPE_LAN:
 	{
-		hps_cstr_copy_unbounded(connectionConfig.netSetting.lan.host_ip, terminalConfig.netSetting.lan.host_ip);
-		connectionConfig.netSetting.lan.host_port = terminalConfig.netSetting.lan.host_port;
+		hps_cstr_copy_unbounded(connectionConfig.netSetting.lan.host_ip, g_terminal_network_settings.lan.host_ip);
+		connectionConfig.netSetting.lan.host_port = g_terminal_network_settings.lan.host_port;
 	}
 	break;
 	case CONNECTION_TYPE_WIFI:
 	{
-		hps_cstr_copy_unbounded(connectionConfig.netSetting.wifi.local_ip, terminalConfig.netSetting.wifi.local_ip);
-		connectionConfig.netSetting.wifi.localPort = terminalConfig.netSetting.wifi.localPort;
+		hps_cstr_copy_unbounded(connectionConfig.netSetting.wifi.local_ip, g_terminal_network_settings.wifi.local_ip);
+		connectionConfig.netSetting.wifi.localPort = g_terminal_network_settings.wifi.localPort;
 	}
 	break;
 	default:
 		break;
 	}
-	hps_memcpy(connectionConfig.sale_and_balancetpdu, get_sale_and_balance_tpdu(), sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance));
-    connectionConfig.sale_and_balancetpdu[sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance)] = '\0';
+	hps_memcpy(connectionConfig.sale_and_balancetpdu, get_sale_and_balance_tpdu(), sizeof(g_terminal_transaction_settings.tpdu.sale_and_balance));
+    connectionConfig.sale_and_balancetpdu[sizeof(g_terminal_transaction_settings.tpdu.sale_and_balance)] = '\0';
 	return connectionConfig;
 }
 void set_connection_config(connection_config connectionConfig) {
@@ -55,33 +56,33 @@ void set_connection_config(connection_config connectionConfig) {
 	case CONNECTION_TYPE_GPRS:
 	case CONNECTION_TYPE_WIFI:
 	{
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.host_ip, connectionConfig.netSetting.gprs.host_ip);
-		terminalConfig.netSetting.gprs.host_port = connectionConfig.netSetting.gprs.host_port;
+		hps_cstr_copy_unbounded(g_terminal_network_settings.gprs.host_ip, connectionConfig.netSetting.gprs.host_ip);
+		g_terminal_network_settings.gprs.host_port = connectionConfig.netSetting.gprs.host_port;
 	}
 	break;
 	case CONNECTION_TYPE_HDLC:
 	{
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.hdlc.telephone_number1, connectionConfig.netSetting.hdlc.telephone_number1);
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.hdlc.telephone_number2, connectionConfig.netSetting.hdlc.telephone_number2);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.hdlc.telephone_number1, connectionConfig.netSetting.hdlc.telephone_number1);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.hdlc.telephone_number2, connectionConfig.netSetting.hdlc.telephone_number2);
 	}
 	break;
 	case CONNECTION_TYPE_LAN:
 	{
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.host_ip, connectionConfig.netSetting.lan.host_ip);
-		terminalConfig.netSetting.lan.host_port = connectionConfig.netSetting.lan.host_port;
+		hps_cstr_copy_unbounded(g_terminal_network_settings.lan.host_ip, connectionConfig.netSetting.lan.host_ip);
+		g_terminal_network_settings.lan.host_port = connectionConfig.netSetting.lan.host_port;
 	}
 	break;
 	//case CONNECTION_TYPE_WIFI:
 	//{
-	//	strcpy(terminalConfig.netSetting.wifi.localIP, connectionConfig.netSetting.wifi.localIP);
-	//	terminalConfig.netSetting.wifi.localPort = connectionConfig.netSetting.wifi.localPort;
+	//	strcpy(g_terminal_network_settings.wifi.localIP, connectionConfig.netSetting.wifi.localIP);
+	//	g_terminal_network_settings.wifi.localPort = connectionConfig.netSetting.wifi.localPort;
 	//}
 	//break;
 	default: {}
 		   break;
 	}
-	hps_memcpy(terminalConfig.transactionSetting.tpdu.sale_and_balance,
-           connectionConfig.sale_and_balancetpdu, sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance));
+	hps_memcpy(g_terminal_transaction_settings.tpdu.sale_and_balance,
+           connectionConfig.sale_and_balancetpdu, sizeof(g_terminal_transaction_settings.tpdu.sale_and_balance));
 }
 
 
@@ -101,10 +102,10 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	fileManagement = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
 	if (fileManagement) {
-		n_read = file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction));
+		n_read = transaction_storage_read(fileManagement, &transaction);
 		file_management_close_file(fileManagement);
-		if (n_read == sizeof(Transaction)) {
-			if (transaction.test_status==true) {
+		if (n_read == transaction_storage_size()) {
+			if (transaction.receipt.is_test==true) {
 
 				connection_config testUnitNetSetting;
 				//=====================================================================================================================
@@ -117,50 +118,50 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 				{
 				case CONNECTION_TYPE_GPRS:
 				{
-					strcpy(hostIp, terminalConfig.netSetting.gprs.hostIP);
-					hostport = terminalConfig.netSetting.gprs.hostPort;
+					strcpy(hostIp, g_terminal_network_settings.gprs.hostIP);
+					hostport = g_terminal_network_settings.gprs.hostPort;
 
-					strcpy(terminalConfig.netSetting.gprs.hostIP, "185.79.63.100");
-					terminalConfig.netSetting.gprs.hostPort = 17777;
+					strcpy(g_terminal_network_settings.gprs.hostIP, "185.79.63.100");
+					g_terminal_network_settings.gprs.hostPort = 17777;
 				}
 				break;
 				case CONNECTION_TYPE_HDLC:
 				{
-					strcpy(phonenumber1, terminalConfig.netSetting.hdlc.telephoneNumber1);
-					strcpy(phonenumber2, terminalConfig.netSetting.hdlc.telephoneNumber2);
+					strcpy(phonenumber1, g_terminal_network_settings.hdlc.telephoneNumber1);
+					strcpy(phonenumber2, g_terminal_network_settings.hdlc.telephoneNumber2);
 
-					strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, "23059");
-					strcpy(terminalConfig.netSetting.hdlc.telephoneNumber1, "23069");
+					strcpy(g_terminal_network_settings.hdlc.telephoneNumber1, "23059");
+					strcpy(g_terminal_network_settings.hdlc.telephoneNumber1, "23069");
 				}
 				break;
 				case CONNECTION_TYPE_LAN:
 				{
-					strcpy(hostIp, terminalConfig.netSetting.lan.hostIP);
-					hostport = terminalConfig.netSetting.lan.hostPort;
+					strcpy(hostIp, g_terminal_network_settings.lan.hostIP);
+					hostport = g_terminal_network_settings.lan.hostPort;
 
-					strcpy(terminalConfig.netSetting.lan.hostIP, "185.79.63.100");
-					terminalConfig.netSetting.lan.hostPort = 17777;
+					strcpy(g_terminal_network_settings.lan.hostIP, "185.79.63.100");
+					g_terminal_network_settings.lan.hostPort = 17777;
 				}
 				break;
 				case CONNECTION_TYPE_WIFI:
 				{
-					strcpy(hostIp, terminalConfig.netSetting.wifi.localIP);
-					hostport = terminalConfig.netSetting.wifi.localPort;
+					strcpy(hostIp, g_terminal_network_settings.wifi.localIP);
+					hostport = g_terminal_network_settings.wifi.localPort;
 
-					strcpy(terminalConfig.netSetting.wifi.localIP, "185.79.63.100");
-					terminalConfig.netSetting.wifi.localPort = 17777;
+					strcpy(g_terminal_network_settings.wifi.localIP, "185.79.63.100");
+					g_terminal_network_settings.wifi.localPort = 17777;
 				}
 				break;
 				default:
 					break;
 				}*/
-				//strcpy(tpdu, terminalConfig.transactionSetting.tpdu.saleAndBalance);
+				//strcpy(tpdu, g_terminal_transaction_settings.tpdu.saleAndBalance);
 
 				//=====================================================================================================================
 				hps_datetime_t currentDateTime;
 				terminal_get_date_time(&currentDateTime);
 				//=====================================================================================================================
-				switch (transaction.actionCode) {
+				switch (transaction.result.action_code) {
 				case 0:
 					//if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
@@ -172,9 +173,9 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 					}
 					else {
 						ui_show_dialog_text(DIALOG_SHOW_SLEEP, TR("تایید تراکنش انجام نشد", "Confirmation failed"), UI_DIALOG_END);
-						if (transaction.gregorianDateTime.day != currentDateTime.day
+						if (transaction.date_time.gregorian.day != currentDateTime.day
 							&&
-							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
+							transaction.date_time.gregorian.hour >= currentDateTime.hour) {
 
 							//transaction_setOkLastTransaction();//danger
 
@@ -211,7 +212,7 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
-						if (transaction.gregorianDateTime.day != currentDateTime.day) {
+						if (transaction.date_time.gregorian.day != currentDateTime.day) {
 
 							//timer_setTimeOut(&transactionReverseTimer, 30001);
 							//timer_start(&transactionReverseTimer);
@@ -235,7 +236,7 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 				hps_datetime_t currentDateTime;
 				terminal_get_date_time(&currentDateTime);
 				//=====================================================================================================================
-				switch (transaction.actionCode) {
+				switch (transaction.result.action_code) {
 				case 0://if transaction.actionCode == 0 means transaction has been successful and must be send 0220 message
 					//case 8://danger
 					//case 16:
@@ -246,9 +247,9 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 					}
 					else {
 						ui_show_dialog_text(DIALOG_SHOW_SLEEP, TR("تایید تراکنش انجام نشد", "Confirmation failed"), UI_DIALOG_END);
-						if (transaction.gregorianDateTime.day != currentDateTime.day
+						if (transaction.date_time.gregorian.day != currentDateTime.day
 							&&
-							transaction.gregorianDateTime.hour >= currentDateTime.hour) {
+							transaction.date_time.gregorian.hour >= currentDateTime.hour) {
 
 							//transaction_setOkLastTransaction();//danger
 
@@ -284,7 +285,7 @@ bool terminal_send_the_remaining_transaction(bool b_change_connection) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
-						if (transaction.gregorianDateTime.day != currentDateTime.day) {
+						if (transaction.date_time.gregorian.day != currentDateTime.day) {
 
 							//timer_setTimeOut(&transactionReverseTimer, 30001);
 							//timer_start(&transactionReverseTimer);

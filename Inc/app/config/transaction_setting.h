@@ -4,7 +4,6 @@
 #include "app/config/transaction_tpdu.h"
 
 typedef struct {
-	int current_trace_number;
 	char pin_block_key[32 + 1];
 	char mac_key[32 + 1];
 	char data_key[32 + 1];

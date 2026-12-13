@@ -4,10 +4,9 @@
 /*
  * hps_fixed_str.h -- Policy-enforced fixed-capacity owned strings (C89..C23 & C++).
  *
- * Declare each raw or length-tracked string type once.
+ * Declare raw C strings by capacity and reusable types as needed.
  *
- *     hps_cstr_declare(pin_text, 4);
- *     hps_cstr_define_from(pin, pin_text_t, "1234");
+ *     hps_cstr_define_from(pin, 4, "1234");
  *     hps_str_declare(menu_text, 32);
  *     hps_str_define(text, menu_text_t);
  *
@@ -52,29 +51,31 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
 #define hps_cstr_declare(name_, cap_) \
     typedef char name_##_t[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
 
-#define hps_cstr_field(name_, cstr_type_) \
-    cstr_type_ name_
+/* Structure or union member. Capacity excludes the terminator. */
+#define hps_cstr_field(name_, cap_) \
+    char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
 
-#define hps_cstr_extern(name_, cstr_type_) \
-    extern hps_cstr_field(name_, cstr_type_)
+/* External declaration without an initializer. */
+#define hps_cstr_extern(name_, cap_) \
+    extern hps_cstr_field(name_, cap_)
 
-#define hps_cstr_define(name_, cstr_type_) \
-    hps_cstr_field(name_, cstr_type_) = HPS_ZERO_INIT_
+/* Zero-initialized definition at block or file scope. */
+#define hps_cstr_define(name_, cap_) \
+    hps_cstr_field(name_, cap_) = HPS_ZERO_INIT_
 
-#define hps_cstr_define_ex(linkage_, name_, cstr_type_) \
-    linkage_ hps_cstr_define(name_, cstr_type_)
+#define hps_cstr_define_ex(linkage_, name_, cap_) \
+    linkage_ hps_cstr_field(name_, cap_) = HPS_ZERO_INIT_
 
-/* Check the terminator fits even when the C compiler accepts a full array. */
+/* Literal definition with a compile-time length check. */
+#define hps_cstr_define_from(name_, cap_, lit_) \
+    char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
+
+#define hps_cstr_define_from_ex(linkage_, name_, cap_, lit_) \
+    linkage_ char name_[HPS_STR_LIT_CHECK_((cap_), (lit_)) + 1u] = lit_
+
+/* Check that the terminator fits in a named length-tracked string. */
 #define HPS_STR_LITERAL_CHECK_(name_, bytes_, lit_) \
     enum { name_##_literal_fits_ = HPS_CT_CHECK_(sizeof(lit_) <= (bytes_)) }
-
-#define hps_cstr_define_from(name_, cstr_type_, lit_) \
-    HPS_STR_LITERAL_CHECK_(name_, sizeof(cstr_type_), lit_); \
-    hps_cstr_field(name_, cstr_type_) = lit_
-
-#define hps_cstr_define_from_ex(linkage_, name_, cstr_type_, lit_) \
-    HPS_STR_LITERAL_CHECK_(name_, sizeof(cstr_type_), lit_); \
-    linkage_ hps_cstr_field(name_, cstr_type_) = lit_
 
 /* Safe operations on arrays declared with hps_cstr_define* (pass array directly, NOT char*) */
 #define hps_cstr_cap(arr_)                   (sizeof(arr_) - 1u)

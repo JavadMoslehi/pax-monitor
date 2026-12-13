@@ -2,7 +2,6 @@
 #define _FILE_MANAGEMENT_H
 
 #include "app/base/primitive_types.h"
-#include "app/tx/transaction_types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -43,7 +42,6 @@ int             file_management_mul_create_file_name(char *i_lpsz_file_name);
 int             file_management_rename_file_index(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name);
 int             file_management_rename_file(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name);
 bool            file_management_is_exist_file(char *fileName);
-bool            file_management_save_transaction_object_without_password(file_management *fileManagement, Transaction *inputTransaction);
 
 #ifdef __cplusplus
 }

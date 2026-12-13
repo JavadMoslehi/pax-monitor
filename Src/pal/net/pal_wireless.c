@@ -29,7 +29,6 @@
 #include "app/terminal/terminal.h"
 #include "hal/net/hal_net.h"
 #include "app/crypto/des.h"
-#include "app/protocol/iso8583_message.h"
 #include "app/config/terminal_config.h"
 #include "pal/sdk/BarcodePrint.h"
 #include "pal/monitor/pal_serial.h"
@@ -45,68 +44,72 @@
 
 int _netSock = -1;
 
-int wl_init(const char* sSIMPIN) {
-	int ret;
-	g_sim_card = true;
+/* PPP reports 1 while establishing the data link and 0 when ready. */
+static int wl_wait_for_data(void)
+{
+    int remaining = 100;
+    int status = WlPppCheck();
 
-	WlPppLogout();
-	WlSelSim(0);
-
-	LOG_DBG(LOG_MOD_GPRS, "Initializing cellular modem");
-	ret = WlInit((unsigned char*)sSIMPIN);
-	if (ret != 0) {
-		display_gif_stop(0);
-		if (ret == -212) { /* already initialized */
-			ret = 0;
-		}
-		else if (ret == -209) {
-			LOG_ERR(LOG_MOD_GPRS, "Cellular modem reports no SIM: sdk_rc=-209");
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("سیم کارت شناسایی نشد", "No SIM card detected"),
-			               TR("سیم کارت را بررسی کنید", "Check the SIM card"));
-			g_sim_card = false;
-			return -1;
-		}
-		else {
-			LOG_ERR(LOG_MOD_GPRS, "Cellular modem initialization failed: sdk_rc=%d", ret);
-			return -1;
-		}
-	}
-	ret = WlPppLogin((unsigned char*)terminalConfig.netSetting.gprs.apn, 0, 0, 0x01, -1, 10000);
-	LOG_DBG(LOG_MOD_GPRS, "Cellular data login returned: sdk_rc=%d", ret);
-	if (ret != 0) {
-		if (ret == -13) { /* timeout: continue async */
-			return 0;
-		}
-		LOG_ERR(LOG_MOD_GPRS, "Cellular data login failed: sdk_rc=%d", ret);
-		return -1;
-	}
-	return 0;
+    while (status == 1 && remaining-- > 0) {
+        timer_create_delay(100);
+        status = WlPppCheck();
+    }
+    return status;
 }
 
-#include "pal/ui/pal_font.h"
-#include "app/i18n/language.h"
+int wl_init(const char* sim_pin)
+{
+    int ret;
+    const unsigned char sim_slot = g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
 
-bool wl_check(void) {
-	int ret;
+    g_sim_card = false;
+    WlPppLogout();
+    ret = WlSelSim(sim_slot);
+    if (ret != 0) {
+        LOG_WARN(LOG_MOD_GPRS, "Could not select SIM slot: slot=%u sdk_rc=%d",
+                 (unsigned int)sim_slot + 1u, ret);
+        /* Some single-SIM devices have no slot selector. Try the default slot. */
+        if (sim_slot != 0u) {
+            return -1;
+        }
+    }
 
-	while (1 == (ret = WlPppCheck())) {
-		timer_create_delay(100);
-	}
+    ret = WlInit((const unsigned char *)sim_pin);
+    if (ret == -209) {
+        LOG_WARN(LOG_MOD_GPRS, "No SIM detected: slot=%u sdk_rc=%d",
+                 (unsigned int)sim_slot + 1u, ret);
+        return -1;
+    }
+    if (ret != 0 && ret != -212) {
+        LOG_ERR(LOG_MOD_GPRS, "Cellular modem initialization failed: sdk_rc=%d", ret);
+        return -1;
+    }
+    g_sim_card = true;
 
-	if (ret < 0) {
-		if (ret == -202) {
-			char buffer[64];
-			screen_clear();
-			hps_cstr_copy(buffer, sizeof(buffer), TR("آنتن پیدا نشد", "No Signal"));
-			screen_show_string_on_center(0, buffer);
-			hps_cstr_copy(buffer, sizeof(buffer), TR("راه اندازی مجدد", "Restarting"));
-			screen_show_string_on_center(2, buffer);
-			pal_timer_delay_ms(5000u);
-			Reboot();
-		}
-		return (wl_init("") == 0);
-	}
-	return true;
+    ret = WlPppLogin((unsigned char*)g_terminal_network_settings.gprs.apn, 0, 0, 0x01, -1, 10000);
+    if (ret == 0 || ret == -13) {
+        ret = wl_wait_for_data();
+    }
+    if (ret != 0) {
+        LOG_WARN(LOG_MOD_GPRS, "Cellular data link unavailable: slot=%u sdk_rc=%d",
+                 (unsigned int)sim_slot + 1u, ret);
+        return -1;
+    }
+    ret = RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
+    if (ret != 0) {
+        LOG_WARN(LOG_MOD_GPRS, "Could not select cellular route: sdk_rc=%d", ret);
+        return -1;
+    }
+    LOG_INFO(LOG_MOD_GPRS, "Cellular data link ready: slot=%u", (unsigned int)sim_slot + 1u);
+    return 0;
+}
+
+bool wl_check(void)
+{
+    if (g_sim_card && wl_wait_for_data() == 0) {
+        return RouteSetDefault(PAL_NET_ROUTE_CELLULAR) == 0;
+    }
+    return wl_init("") == 0;
 }
 
 void wl_disconnect(void) {
@@ -145,7 +148,7 @@ int wl_connect(void) {
 		int r_route = RouteSetDefault(PAL_NET_ROUTE_WIFI);
 		int r_dev = NetDevGet(PAL_NET_ROUTE_WIFI, w_ip, wMask, wGw, wDns);
 		if ((r_dev != 0 || w_ip[0] == '\0' || hps_cstr_compare(w_ip, "0.0.0.0") == 0) &&
-		    terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) {
+		    g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP) {
 			int t = 0;
 			DhcpStart();
 			while (t++ < 20) {
@@ -173,8 +176,11 @@ int wl_connect(void) {
 	}
 	//==================================================================================================
 	{
-		const char* dst_ip = _netConnect2Management ? m_managementCenter.transaction_ip : terminalConfig.netSetting.gprs.host_ip;
-		unsigned short dst_port = _netConnect2Management ? (unsigned short)hps_cstr_to_int(m_managementCenter.transaction_port) : terminalConfig.netSetting.gprs.host_port;
+		const char *dst_ip = g_terminal_network_settings.gprs.host_ip;
+		unsigned short dst_port = g_terminal_network_settings.gprs.host_port;
+		if (_netConnect2Management) {
+			terminal_get_management_endpoint(terminal_config_get_connection_type(), &dst_ip, &dst_port);
+		}
 		net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
 		if (net_connect_endpoint(dst_ip, dst_port, proto, false, false) != 0) {
 			goto error;
@@ -189,120 +195,6 @@ error:
 		show_message_box(error_message, NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
 	}
 	return -1;
-}
-
-int wl_send_transaction(Transaction* transaction, int flag_show_title) {
-	hps_byte_buffer_t iso8583Message = { 0 };
-	unsigned char sending_buffer[1024] = { 0 };
-	unsigned char recieving_buffer[1024] = { 0 };
-	int ret = 0;
-	size_t tx_len;
-	size_t rx_len;
-	int use_ssl;
-
-	hps_zero_obj(recieving_buffer);
-	hps_zero_obj(sending_buffer);
-
-	if (hps_byte_buffer_init(&iso8583Message, sending_buffer + 2, sizeof(sending_buffer) - 2) != HPS_OK ||
-	    iso8583_message_pack_message(&iso8583Message, transaction) < 0) {
-		return false;
-	}
-
-	tx_len = hps_byte_buffer_length(&iso8583Message);
-	sending_buffer[0] = (uint8_t)(tx_len >> 8);
-	sending_buffer[1] = (uint8_t)tx_len;
-	
-
-	use_ssl = terminal_config_get_ssl_status() == true;
-	if (use_ssl) {
-	
-		//----------------------------------------------------------
-		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
-		}
-		if ((ret = ssl_send((char*)sending_buffer, (int)(tx_len + 2u))) < 0) {
-			LOG_ERR(LOG_MOD_SSL, "TLS request write failed: sdk_rc=%d", ret);
-			transaction->communication_error = COMM_ERR_SENDINGFAILED;
-			switch (transaction->c_iso_msg_type) {
-}
-
-			return false;
-		}
-		LOG_DBG(LOG_MOD_NET, "Request write returned: transport=%s requested_bytes=%u sdk_rc=%d",
-		        use_ssl ? "tls" : "tcp", (unsigned)(tx_len + 2u), ret);
-		transaction->communication_error = COMM_ERR_RECEIVEERROR;
-		switch (transaction->c_iso_msg_type) {
-}
-		transaction_save_in_last_transaction_file(transaction);
-
-		//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<============================================
-		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
-		}
-
-		//if (0 > (ret = ssl_Recv((char*)bBuffRes, 512))) {
-		if ((ret = ssl_recv((char*)recieving_buffer, 1024)) < 0) {
-			LOG_ERR(LOG_MOD_SSL, "TLS response read failed: sdk_rc=%d", ret);
-
-			/*DEBUG("rec.....fail");
-			DEBUGDWORD(ret);*/
-			transaction->communication_error = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
-			return false;
-		}
-	} 
-	else {
-		//---------------------------------------------------------------
-		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
-		}
-		if ((ret = NetSend(_netSock, (char*)sending_buffer, (int)(tx_len + 2u), 0)) < 0) {
-			LOG_ERR(LOG_MOD_NET, "TCP request write failed: sdk_rc=%d", ret);
-
-			transaction->communication_error = COMM_ERR_SENDINGFAILED;
-			
-			switch (transaction->c_iso_msg_type) {
-}
-
-			return false;
-		}
-		LOG_DBG(LOG_MOD_NET, "Request write returned: transport=%s requested_bytes=%u sdk_rc=%d",
-		        use_ssl ? "tls" : "tcp", (unsigned)(tx_len + 2u), ret);
-		transaction->communication_error = COMM_ERR_RECEIVEERROR;
-		switch (transaction->c_iso_msg_type) {
-}
-		transaction_save_in_last_transaction_file(transaction);
-		//---------------------------------------------------------------
-		if (flag_show_title) {
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
-		}
-
-		//if (0 > NetRecv(_netSock, (char*)bBuffRes, 512, 0)) {
-		if ((ret = net_recv_framed_tcp(_netSock, recieving_buffer, sizeof(recieving_buffer))) < 0) {
-			transaction->communication_error = (ret == -13) ? COMM_ERR_RECEIVETIMEOUT : COMM_ERR_RECEIVEERROR;
-			return false;
-		}
-	}
-
-
-	transaction->communication_error = 0;
-	
-	/* SSL returns its final read size, while TCP returns the full frame size. */
-	if (ret == 0 || (!use_ssl && ret < 2)) {
-		transaction->communication_error = COMM_ERR_RECEIVEERROR;
-		return false;
-	}
-
-	rx_len = ((size_t)recieving_buffer[0] << 8) | (size_t)recieving_buffer[1];
-	if (rx_len == 0u || rx_len > 1000u || (!use_ssl && rx_len > (size_t)(ret - 2))) {
-		transaction->communication_error = COMM_ERR_NOTIMPLEMENTED;
-		return false;
-	}
-	if (hps_byte_buffer_reset(&iso8583Message) != HPS_OK ||
-	    hps_byte_buffer_assign(&iso8583Message, recieving_buffer + 2, rx_len) != HPS_OK ||
-	    iso8583_message_unpack_message(hps_byte_buffer_data(&iso8583Message), (int)rx_len, transaction) < 0) {
-		return false;
-	}
-	return true;
 }
 
 void wl_cleanup(void) {

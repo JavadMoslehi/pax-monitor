@@ -308,16 +308,17 @@ static bool field_def_valid(const iso8583_field_def_t *def) {
         def->max_len >= ISO8583_STORAGE_MAX) return false;
     if (length->has_prefix) {
         if (length->type < ISO_LEN_LVAR || length->type > ISO_LEN_LLLVAR ||
-            length->encoding < ISO_LENGTH_ASCII || length->encoding > ISO_LENGTH_UINT16_BE ||
+            (unsigned long)length->encoding > ISO_LENGTH_UINT16_BE ||
             def->max_len > prefix_max(length)) return false;
     } else if (!length->fixed_width || length->type != ISO_LEN_FIXED ||
                (def->allow_empty && def->max_len != 0u)) {
         return false;
     }
     if (def->max_len == 0u && !def->allow_empty) return false;
-    if (codec->encoding < ISO_FMT_ASCII || codec->encoding > ISO_FMT_BCD_TRACK2 ||
-        codec->content < ISO_CONTENT_ANY || codec->content > ISO_CONTENT_Z ||
-        codec->padding < ISO_PAD_NONE || codec->padding > ISO_PAD_LEFT_F) return false;
+    /* These enums start at zero. Unsigned bounds also reject negative values. */
+    if ((unsigned long)codec->encoding > ISO_FMT_BCD_TRACK2 ||
+        (unsigned long)codec->content > ISO_CONTENT_Z ||
+        (unsigned long)codec->padding > ISO_PAD_LEFT_F) return false;
     if (codec->content == ISO_CONTENT_B && codec->encoding != ISO_FMT_BINARY) return false;
     if (packed_encoding(codec->encoding)) {
         if (codec->padding == ISO_PAD_LEFT_SPACE || codec->padding == ISO_PAD_RIGHT_SPACE)

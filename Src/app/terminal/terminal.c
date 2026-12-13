@@ -62,6 +62,8 @@ bool merchant_wifi_search(void) {
 	wifi_connection_config config = { 0 };
 	bool scan;
 	unsigned char previous_type = terminal_config_get_connection_type();
+	int previous_route = pal_net_get_route();
+	int result;
 
 	wifi_get_wifi_connection_config(&config);
 	scan = !config.ssid[0] ||
@@ -71,9 +73,21 @@ bool merchant_wifi_search(void) {
 	                      TR("لغو: شبکه ذخیره شده", "Cancel: use saved network"));
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
 	terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
-	if (wifi_search_network(&config, terminalConfig.netSetting.wifi.dhcp_flag,
-	                        &signal_level, scan, false, false) != SUCCESSFULL) {
+	if (scan) {
+		result = wifi_search_network(&config, g_terminal_network_settings.wifi.dhcp_flag,
+		                             &signal_level, true, false, false);
+	} else {
+		pal_wifi_enable_saved_link();
+		result = pal_wifi_connect_saved();
+		if (result == SUCCESSFULL) {
+			(void)terminal_config_save_network();
+		}
+	}
+	if (result != SUCCESSFULL) {
 		terminal_config_set_connection_type(previous_type);
+		if (previous_route >= 0) {
+			(void)pal_net_set_route(previous_route);
+		}
 		screen_color_gif_stop(0);
 		return false;
 	}
@@ -88,15 +102,23 @@ void merchant_wifi_off(void) {
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
 }
 void merchant_wifi_on(void) {
+	const int previous_route = pal_net_get_route();
+
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
 	pal_wifi_enable_saved_link();
-	(void)pal_wifi_connect_saved();
+	if (pal_wifi_connect_saved() == SUCCESSFULL) {
+		terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
+		m_force_disconnect = true;
+		(void)terminal_config_save_network();
+	} else if (previous_route >= 0) {
+		(void)pal_net_set_route(previous_route);
+	}
 }
 void merchant_change_lan_local_ip(void) {
 	if (ui_net_setting_lan_change_local_ip()) {
 		int ret;
 		pal_net_dhcp_stop();
-		if (0 != (ret = pal_net_ethernet_set(terminalConfig.netSetting.lan.local_ip, 0, 0, 0))) {
+		if (0 != (ret = pal_net_ethernet_set(g_terminal_network_settings.lan.local_ip, 0, 0, 0))) {
 			DEBUGDWORD(ret);
 		}
 		terminal_config_save_file();
@@ -106,7 +128,7 @@ void merchant_change_lan_gateway(void) {
 	if (ui_net_setting_lan_change_gateway_ip()) {
 		int ret;
 		pal_net_dhcp_stop();
-		if (0 != (ret = pal_net_ethernet_set(0, 0, terminalConfig.netSetting.lan.broadcast_ip_address, 0))) {
+		if (0 != (ret = pal_net_ethernet_set(0, 0, g_terminal_network_settings.lan.broadcast_ip_address, 0))) {
 			DEBUGDWORD(ret);
 		}
 		terminal_config_save_file();
@@ -116,7 +138,7 @@ void merchant_change_lan_subnet_mask(void) {
 	if (ui_net_setting_lan_change_subnet_mask_ip()) {
 		int ret;
 		pal_net_dhcp_stop();
-		if (0 != (ret = pal_net_ethernet_set(0, terminalConfig.netSetting.lan.sub_network_mask, 0, 0))) {
+		if (0 != (ret = pal_net_ethernet_set(0, g_terminal_network_settings.lan.sub_network_mask, 0, 0))) {
 			DEBUGDWORD(ret);
 		}
 		terminal_config_save_file();
@@ -168,11 +190,11 @@ void merchant_change_manager_password(void) {
 	char sz_new_password1[5] = { 0 };
 	char sz_new_password2[5] = { 0 };
 	if (ui_get_pin(sz_password, false, 0)) {
-		if (hps_cstr_to_long(sz_password) == terminalConfig.supportSetting.static_password) {
+		if (hps_cstr_to_long(sz_password) == g_terminal_support_settings.static_password) {
 			if (ui_get_new_pin(sz_new_password1)) {
 				if (ui_reget_new_pin(sz_new_password2)) {
 					if (hps_cstr_compare(sz_new_password1, sz_new_password2) == 0) {
-						terminalConfig.supportSetting.static_password = hps_cstr_to_long(sz_new_password1);
+						g_terminal_support_settings.static_password = hps_cstr_to_long(sz_new_password1);
 						terminal_config_save_file();
 						ui_show_password_changed();
 					}
@@ -248,7 +270,7 @@ void merchant_change_voucher_number(void) {
 }
 void merchant_change_terminal_number(void) {
     if (ui_change_terminal_number()) {
-		terminal_config_save_file();
+		terminal_config_save_main_terminal_id();
     }
 }
 void merchant_change_merchant_name(void) {
@@ -261,12 +283,72 @@ void merchant_change_merchant_address(void) {
 		terminal_config_save_file();
     }
 }
+void terminal_refresh_mobile_data_icon(void)
+{
+    static int previous_ppp = -2;
+    static int previous_signal_result = -2;
+    static unsigned char previous_signal = 0xffu;
+    unsigned char signal = 0xffu;
+    unsigned char icon_mode = SCREEN_ICON_DISABLE;
+    int ppp = -1;
+    int signal_result = -1;
+
+    if (terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS) {
+        screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
+        previous_ppp = -2;
+        return;
+    }
+
+    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+    if (g_sim_card) {
+        ppp = pal_net_cellular_check();
+        if (ppp == 0) {
+            signal_result = pal_net_cellular_signal(&signal);
+            /* PPP can be ready before the modem reports a signal level. */
+            icon_mode = signal_result == 0 && signal <= 4u
+                ? (unsigned char)(6u - signal)
+                : SCREEN_ICON_ENABLE;
+        }
+    }
+    screen_icon_set(SCREEN_ICON_SIGNAL, icon_mode);
+    if (ppp != previous_ppp || signal_result != previous_signal_result ||
+        signal != previous_signal) {
+        LOG_DBG(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u",
+                (int)g_sim_card, ppp, signal_result, (unsigned int)signal,
+                (unsigned int)icon_mode);
+        previous_ppp = ppp;
+        previous_signal_result = signal_result;
+        previous_signal = signal;
+    }
+}
+
+int terminal_prepare_mobile_data(void)
+{
+	int progress;
+	int result;
+
+	progress = show_message_box(TR("در حال آماده‌سازی سیم‌کارت", "Initializing SIM card"),
+	                            TR("لطفاً صبر کنید", "Please wait"), MB_LOADING, BOTTOM,
+	                            DIALOG_SHOW_NO_SLEEP);
+	result = net_init();
+	if (progress >= 0) {
+		display_gif_stop(progress);
+	}
+	terminal_refresh_mobile_data_icon();
+	if (result != 0) {
+		ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, g_sim_card
+		    ? TR("اتصال سیم کارت برقرار نشد", "Could not connect to mobile data")
+		    : TR("سیم کارت و شیار انتخابی را بررسی کنید", "Check the SIM card and selected slot"),
+		    UI_DIALOG_END);
+	}
+	return result;
+}
+
 void terminal_change_connection_apn(void) {
 	if (ui_change_connection_apn()) {
-		terminal_config_save_file();
-		ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
+		terminal_config_save_network();
 		net_cleanup();
-		net_init();
+		(void)terminal_prepare_mobile_data();
 	}
 }
 void merchant_change_connection_ssl(void) {
@@ -330,39 +412,38 @@ void merchant_change_show_transaction(int index) {
 }
 void merchant_change_active_sim(void) {
 	if (ui_show_change_active_sim()) {
-		terminal_config_save_file();
-
-
-		ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
-		net_cleanup();
-		net_init();
+		terminal_config_save_network();
+		if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+			net_cleanup();
+			(void)terminal_prepare_mobile_data();
+		}
 	}
 }
 
 void merchant_change_receipt_sign_lines(int lines) {
 	switch (lines) {
 	case 4:
-		if (terminalConfig.receipt_sign_lines == 4)
+		if (g_terminal_receipt_sign_lines == 4)
 			return;
 
-		terminalConfig.receipt_sign_lines = 4;
+		g_terminal_receipt_sign_lines = 4;
 		terminal_config_save_file();
 		break;
 	case 8:
-		if (terminalConfig.receipt_sign_lines == 8)
+		if (g_terminal_receipt_sign_lines == 8)
 			return;
 
-		terminalConfig.receipt_sign_lines = 8;
+		g_terminal_receipt_sign_lines = 8;
 		break;
 	case 12:
-		if (terminalConfig.receipt_sign_lines == 12)
+		if (g_terminal_receipt_sign_lines == 12)
 			return;
 
-		terminalConfig.receipt_sign_lines = 12;
+		g_terminal_receipt_sign_lines = 12;
 		break;
 
 	default:
-		terminalConfig.receipt_sign_lines = 12;
+		g_terminal_receipt_sign_lines = 12;
 		break;
 	}
 
@@ -395,46 +476,40 @@ int merchant_change_connection_type(int connType) {
 	break;
 	//==============================================================================================================
 	case CONNECTION_TYPE_WIFI:
-	{
-		int ret1 = -1;
-		if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
-			return ret;
-		}
-		terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
-
-		ret1 = net_init();
-		if (ret1 == -1) {
-			terminal_config_set_connection_type(CONNECTION_TYPE_GPRS);
-			terminal_config_save_file();
-			return ret1;
-		}
-		else {
-			m_force_disconnect = true;
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
-		}
-	}
-	break;
-	//==============================================================================================================
 	case CONNECTION_TYPE_GPRS:
 	{
-		int ret1 = -1;
-		if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS)
-			return ret;
+		const unsigned char previous_type = terminal_config_get_connection_type();
+		const int previous_route = pal_net_get_route();
+		const bool wifi = connType == CONNECTION_TYPE_WIFI;
+		bool ready;
 
-		if (ui_show_dialog(DIALOG_CANCEL_OK, 1, TR("دستگاه خاموش شود؟", "Turn off terminal?"))) {
-			terminal_config_set_connection_type(CONNECTION_TYPE_GPRS);
-			screen_show_string_on_center(2, TR("در حال بارگذاری ...", "Please Wait"));
-			terminal_config_save_file();
-			m_force_disconnect = true;
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
-			pal_system_reboot();//PowerOff();
+		terminal_config_set_connection_type((unsigned char)connType);
+		if (wifi) {
+			pal_wifi_enable_saved_link();
+			ready = pal_wifi_connect_saved() == SUCCESSFULL;
+		} else {
+			ready = terminal_prepare_mobile_data() == 0;
 		}
-		else {
-			return ret;
+		if (!ready) {
+			terminal_config_set_connection_type(previous_type);
+			if (previous_route >= 0) {
+				(void)pal_net_set_route(previous_route);
+			}
+			if (wifi) {
+				ui_show_dialog_text(DIALOG_SHOW_ANY_KEY,
+				                    TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), UI_DIALOG_END);
+			}
+			return -1;
 		}
+
+		g_terminal_network_settings.gprs.saved_setup_type = (unsigned char)connType;
+		m_force_disconnect = true;
+		(void)terminal_config_save_network();
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("نوع اتصال تغییر کرد", "Connection type changed"),
+		               wifi ? TR("وای فای", "Wi-Fi") : TR("داده سیم کارت", "Mobile data (GPRS)"));
+		return 1;
 	}
-	break;
-	//==============================================================================================================
+
 	default:
 		switch (deviceModel) {
 		case DEVICE_MODEL_D210_COLOR:
@@ -472,7 +547,7 @@ int	merchant_reset_pass(int flag_Type) {
 	screen_clear();
 
 	if (flag_Type == 1)
-		terminalConfig.merchant_password = 0;
+		g_terminal_merchant_password = 0;
 	terminal_config_save_file();
 
 	show_message_box(TR("مغایرت مانده سرفصل", "Enter Terminal PIN"), TR("نوع شیفت تغییر کرد", "Shift type changed"), NULL/*MB_SUCCESSFULL*/, BOTTOM, DIALOG_SHOW_ANY_KEY);
@@ -491,7 +566,7 @@ int merchant_change_pass(int flag_Type) {
 		if (ui_get_new_pin_admin(lpsz_new_pin, 1) == 0)
 			return FAIL;
 		if (flag_Type == 1) {
-			terminalConfig.merchant_password = hps_cstr_to_long(lpsz_new_pin);
+			g_terminal_merchant_password = hps_cstr_to_long(lpsz_new_pin);
 			terminal_config_save_file();
 			show_message_box(TR("رمز کاربر تغییر کرد", "User PIN changed"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 			//keyboard_waitForPressingKey();
@@ -505,7 +580,7 @@ int merchant_change_pass(int flag_Type) {
 
 			//check confirm pass
 			if (hps_cstr_compare(lpsz_new_pin, lpsz_new_confirm_pin) == 0) {
-				terminalConfig.supportSetting.static_password = hps_cstr_to_long(lpsz_new_confirm_pin);
+				g_terminal_support_settings.static_password = hps_cstr_to_long(lpsz_new_confirm_pin);
 				terminal_config_save_file();
 
 				show_message_box(TR("رمز کاربر تغییر کرد", "User PIN changed"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);

@@ -1,3 +1,4 @@
+#include "app/tx/transaction_storage.h"
 #include "pal/net/pal_network_io.h"
 #include "pal/ui/pal_screen_io.h"
 #include "hps/encoding/hps_hex.h"
@@ -71,7 +72,7 @@ char* cust_generate_and_set_rrn_for_transaction(Transaction *transaction) {
 	char* reference_number = (char *)cust_rrn_pool_malloc(sizeof(char) * (12 + 1));
 	//=============================================================================================
 	{
-		int random_number = common_generate_random_number(10000, 90000, transaction->solarDateTime);
+		int random_number = common_generate_random_number(10000, 90000, transaction->date_time.solar);
 		char string_of_random_number[5 + 1];
 		hps_zero_obj(string_of_random_number);
 		hps_cstr_format(string_of_random_number, sizeof(string_of_random_number), "%05d", random_number);
@@ -79,7 +80,7 @@ char* cust_generate_and_set_rrn_for_transaction(Transaction *transaction) {
 	}
 	//=============================================================================================
 	{
-		int spent_days_from_starting_solar_year = date_time_get_spent_days_from_start_of_solar_year(&transaction->solarDateTime);
+		int spent_days_from_starting_solar_year = date_time_get_spent_days_from_start_of_solar_year(&transaction->date_time.solar);
 		char string_of_spent_days_from_starting_solar_year[3 + 1];
 		hps_cstr_format(string_of_spent_days_from_starting_solar_year, sizeof(string_of_spent_days_from_starting_solar_year), "%03d", spent_days_from_starting_solar_year);
 		hps_memcpy(reference_number + 0 + 5, string_of_spent_days_from_starting_solar_year, 3);
@@ -92,7 +93,7 @@ char* cust_generate_and_set_rrn_for_transaction(Transaction *transaction) {
 		hps_zero_obj(string_of_audit_number);
 		hps_zero_obj(two_last_digits_of_audit_number);
 		
-		hps_cstr_format(string_of_audit_number, sizeof(string_of_audit_number), "%d", transaction->trace_number);//sprintf(stringOfAuditNumber, "%lld", transaction->auditNumber);
+		hps_cstr_format(string_of_audit_number, sizeof(string_of_audit_number), "%d", transaction->reference.stan);//sprintf(stringOfAuditNumber, "%lld", transaction->auditNumber);
 		
 		if (hps_cstr_length(string_of_audit_number) > 1) {
 			hps_memcpy(two_last_digits_of_audit_number, string_of_audit_number + (hps_cstr_length(string_of_audit_number) - 2), 2);
@@ -107,7 +108,7 @@ char* cust_generate_and_set_rrn_for_transaction(Transaction *transaction) {
 	{
 		char string_of_transaction_seconds[2 + 1];
 		hps_zero_obj(string_of_transaction_seconds);
-		hps_cstr_format(string_of_transaction_seconds, sizeof(string_of_transaction_seconds), "%02d", transaction->solarDateTime.second);
+		hps_cstr_format(string_of_transaction_seconds, sizeof(string_of_transaction_seconds), "%02d", transaction->date_time.solar.second);
 		hps_memcpy(reference_number + 0 + 5 + 3 + 2, string_of_transaction_seconds, 2);
 	}
 	//=============================================================================================
@@ -130,13 +131,11 @@ int cust_change_auto_connection_type(int b_flag_connect, int TryCount) {
 	}
 
 	for(i = 0 ; i < TryCount ; i++) {
-		if (ui_show_dialog(DIALOG_OK_CANCEL, 1, TR("نوع اتصال تغییر کرد", "Connection type changed"))) {
+		if (ui_show_dialog(DIALOG_OK_CANCEL, 1, TR("از نوع اتصال دیگر استفاده شود؟", "Try the other network type?"))) {
 			if(terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				int res = -1;
 				res = merchant_change_connection_type(CONNECTION_TYPE_WIFI);
 				if(res != -1) {
-					pal_net_set_route(PAL_NET_ROUTE_WIFI);
-					terminal_config_save_file();
 					screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_ENABLE);
 					m_auto_change_connection = true;
 					ret = res;
@@ -146,8 +145,6 @@ int cust_change_auto_connection_type(int b_flag_connect, int TryCount) {
 				int res = -1;
 				res = merchant_change_connection_type(CONNECTION_TYPE_GPRS);
 				if(res != -1) {
-					pal_net_set_route(PAL_NET_ROUTE_CELLULAR);
-					terminal_config_save_file();
 					screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_ENABLE);
 					m_auto_change_connection = true;
 					ret = res;
@@ -204,12 +201,19 @@ bool cust_check_trans_limit(Transaction* pti) {
 	//}
 	//BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS
 	if (file_management_get_file_size_by_name((char *)terminal_config_get_all_transactions_file_name(pti->terminalId)) >=
-		(int)(/*MAX_FILE_COUNT*/(maximum_file_count - 1) * sizeof(Transaction))) {//BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS
+		(int)(/*MAX_FILE_COUNT*/(maximum_file_count - 1) * transaction_storage_size())) {//BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS
 		;
 	} else {
 		return true;
 	}
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("تعداد تراکنش بیش از حد مجاز", "Transaction limit reached"), TR("محدودیت تراکنش", "Transaction limit"));
+	
+	
+	{
+		ui_dialog_lines_t udl = ui_dialog_lines_make(DIALOG_SHOW_ANY_KEY);
+		ui_dialog_lines_add(&udl, TR("تعداد تراکنش بیش از حد مجاز", "Transaction limit reached"));
+		ui_dialog_lines_add(&udl, TR("محدودیت تراکنش", "Transaction limit"));
+		ui_dialog_lines_show(&udl);
+	}
 	return false;
 }
 bool cust_check_shift_limit(const char* sz_terminal_id) {
@@ -299,8 +303,8 @@ bool cust_check_printer_paper(void) {
     return true;
 }
 void customer_initialize_transaction(Transaction* transaction, char c_iso_msg_type) {
-	hps_cstr_copy_unbounded(transaction->track2, customer_magnetic_card_track2);
-	hps_cstr_copy_unbounded(transaction->encrypted_pin1, customer_magnetic_card_plained_text_pin1);
+	hps_cstr_copy_unbounded(transaction->card.track2, customer_magnetic_card_track2);
+	hps_cstr_copy_unbounded(transaction->card.encrypted_pin, customer_magnetic_card_plained_text_pin1);
 	
 
 
@@ -310,13 +314,15 @@ void customer_initialize_transaction(Transaction* transaction, char c_iso_msg_ty
 
 	transaction->process_code = -1;
 
-	transaction->actionCode = -1;
+	transaction->result.action_code = -1;
 
-	hps_cstr_copy_unbounded(transaction->balance, "000000000000");
+	if (c_iso_msg_type == isoSale || c_iso_msg_type == isoSalewID) {
+		hps_cstr_copy_unbounded(transaction->service.purchase.tip, "000000000000");
+	}
 
-	transaction->OperatorType = OPERATOR_INVALID;
+	transaction->service.recharge.operator_type = OPERATOR_INVALID;
 
-	transaction->communication_error = 0;
+	transaction->result.communication_error = COMM_ERR_SUCCESSFUL;
 
 
 	switch (transaction->c_iso_msg_type) {
@@ -325,8 +331,8 @@ void customer_initialize_transaction(Transaction* transaction, char c_iso_msg_ty
 	case isoSalewID:
 		break;
 	default:
-		terminal_get_date_time(&transaction->gregorianDateTime);
-		date_time_convert_date_from_gregorian_to_persian(&transaction->solarDateTime, &transaction->gregorianDateTime);
+		terminal_get_date_time(&transaction->date_time.gregorian);
+		date_time_convert_date_from_gregorian_to_persian(&transaction->date_time.solar, &transaction->date_time.gregorian);
 		break;
 	}
 	//terminal_getDateTime(&transaction->gregorianDateTime);
@@ -337,37 +343,34 @@ void customer_initialize_transaction(Transaction* transaction, char c_iso_msg_ty
 	case isoManagement:
 		break;
 	default:
-		transaction->trace_number = ++terminalConfig.transactionSetting.current_trace_number;
+		transaction->reference.stan = terminal_config_next_stan();
 		break;
 	}
 
-	transaction->b_secondary_print = false;
+	transaction->receipt.secondary_print = false;
 
-	transaction->message_type_id = 0;
 
-	transaction->n_print_type = PRINT_TYPE_FULL;
+	transaction->receipt.print_type = PRINT_TYPE_FULL;
 
-	transaction->b_is_reversal = false;
+	transaction->result.reversed = false;
 
-	hps_memset(transaction->field46, 0, sizeof(transaction->field46));
 
-	hps_memset(transaction->reserved, 0, sizeof(transaction->reserved));
 
-	hps_memset(transaction->reference_number, 0, sizeof(transaction->reference_number));
+	hps_memset(transaction->reference.rrn, 0, sizeof(transaction->reference.rrn));
 	terminal_config_set_special_tpdu_status(false);
 
 	if (terminal_config_get_shift_status() == true) {
-		transaction->n_shift = terminal_config_get_merchant_current_shift(transaction->terminalId)->shift_number;
+		transaction->receipt.shift_number = terminal_config_get_merchant_current_shift(transaction->terminalId)->shift_number;
 	}
 	
 
 	if (hps_cstr_length(terminal_config_get_pos_id()) != 0) {
-		hps_cstr_copy_unbounded(transaction->pos_id, terminal_config_get_pos_id());
+		hps_cstr_copy_unbounded(transaction->receipt.pos_id, terminal_config_get_pos_id());
 	}
 	else {
-		hps_memset(transaction->pos_id, 0, hps_cstr_length(transaction->pos_id));
+		hps_memset(transaction->receipt.pos_id, 0, hps_cstr_length(transaction->receipt.pos_id));
 	}
-	if (!transaction->test_status) {
+	if (!transaction->receipt.is_test) {
 		terminal_config_save_file();
 	}
 
@@ -416,17 +419,17 @@ static customer_transaction_result_t customer_execute_transaction(
     transaction_send(transaction, connected);
 
     if (retry_kahroba_pin && transaction_is_kahroba(transaction) &&
-        transaction->actionCode == 76 && !transaction_kahroba_get_pin_requirement(transaction)) {
+        transaction->result.action_code == 76 && !transaction_kahroba_get_pin_requirement(transaction)) {
         transaction_kahroba_set_pin_requirement(transaction, true);
-        transaction_debug(transaction);
+        transaction_debug("Kahroba PIN retry", transaction);
         screen_clear();
         if (!cust_get_pin_for_kahroba(transaction, false, transaction->amount)) {
             return CUSTOMER_TRANSACTION_PIN_CANCELLED;
         }
 
-        hps_cstr_copy_unbounded(transaction->encrypted_pin1, customer_magnetic_card_plained_text_pin1);
-        transaction->trace_number = ++terminalConfig.transactionSetting.current_trace_number;
-        terminal_config_save_file();
+        hps_cstr_copy_unbounded(transaction->card.encrypted_pin, customer_magnetic_card_plained_text_pin1);
+        transaction->reference.stan = terminal_config_next_stan();
+        terminal_config_save_stan();
         transaction_send(transaction, connected);
     }
 
@@ -463,8 +466,8 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 	}
 	//----------------------------------------------------------------------------------------------------------------
 	transaction_reset(&transaction);
-	terminal_get_date_time(&transaction.gregorianDateTime);
-	date_time_convert_date_from_gregorian_to_persian(&transaction.solarDateTime, &transaction.gregorianDateTime);
+	terminal_get_date_time(&transaction.date_time.gregorian);
+	date_time_convert_date_from_gregorian_to_persian(&transaction.date_time.solar, &transaction.date_time.gregorian);
 		//----------------------------------------------------------------------------------------------------------------
 	if (!ui_get_merchant_id_and_terminal_id_from_user(transaction.terminalId, transaction.merchantId, 0x00)) {
 		ret = CUSTOMER_OK;
@@ -495,18 +498,18 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 		}
 	}
 	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
-		if (!ui_get_amount_bonus(transaction.balance)) {
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
+		if (!ui_get_amount_bonus(transaction.service.purchase.tip)) {
 			ret = CUSTOMER_NOK;
 			goto cleanup;
 		}
-		hps_cstr_copy(amt_balance, sizeof(amt_balance), transaction.balance);
+		hps_cstr_copy(amt_balance, sizeof(amt_balance), transaction.service.purchase.tip);
 	}
 	//----------------------------------------------------------------------------------------------------------------
 	if (b_wid) {
 		{
 			//========================================================================================================
-			if (!ui_get_sale_id(transaction.saleId)) {
+			if (!ui_get_sale_id(transaction.service.purchase.sale_id)) {
 				ret = CUSTOMER_NOK;
 				goto cleanup;
 			}
@@ -514,8 +517,8 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 		}
 	}
 	//----------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
-		common_add_amounts(transaction.amount, transaction.balance, amt);
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
+		common_add_amounts(transaction.amount, transaction.service.purchase.tip, amt);
 	}
 	else {
 		hps_cstr_copy(amt, sizeof(amt), transaction.amount);
@@ -548,8 +551,13 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 
 	terminal_config_save_file();
 
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش", "Transaction"), TR("در حال پردازش", "Processing"));
-	transaction.test_status = false;
+	{
+		ui_dialog_lines_t udl = ui_dialog_lines_make(DIALOG_SHOW_NO_SLEEP);
+		ui_dialog_lines_add(&udl, TR("تراکنش", "Transaction"));
+		ui_dialog_lines_add(&udl, TR("در حال پردازش", "Processing"));
+		ui_dialog_lines_show(&udl);
+	}
+	transaction.receipt.is_test = false;
 
 
 
@@ -572,13 +580,13 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 
 
 
-	if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.options.receipts.customer_mode == 0x00) {
+	if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (g_terminal_options.receipts.customer_mode == 0x00) {
 		//	printform_PrePrint(&transaction);
 	}
 
 
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
-		hps_cstr_copy_unbounded(transaction.balance, amt_balance);
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
+		hps_cstr_copy_unbounded(transaction.service.purchase.tip, amt_balance);
 	}
 
     customer_transaction_result_t result = customer_execute_transaction(&transaction, b_connect, true);
@@ -612,9 +620,9 @@ CustomerResult customer_purchase(bool b_wid, bool b_pc_pos) {
 		ret = CUSTOMER_FAIL;
 		LOG_MARK(LOG_MOD_CUSTOMER);
 	}
-	else if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
+	else if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
 		LOG_MARK(LOG_MOD_CUSTOMER);
-		if (hps_cstr_to_int(transaction.balance) > 0) {
+		if (hps_cstr_to_int(transaction.service.purchase.tip) > 0) {
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			if (ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("رسید انعام", "Tip receipt"), TR("آیا رسید فروشگاه", "Print Merchant Receipt"))) {
 				LOG_MARK(LOG_MOD_CUSTOMER);
@@ -880,13 +888,12 @@ CustomerResult customer_normal_charge(simcard_operator type, unsigned long amoun
 		//cust_GenerateAndSetRRNForTransaction(&transaction);
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 10");
 
-		transaction.OperatorType = type;
-		transaction.service_type = SERVICE_TYPE_CHARGE;
+		transaction.service.recharge.operator_type = type;
 		hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012d", amount);
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 11, transaction.amount: %s", (const char*)(transaction.amount));
 
-		hps_cstr_format(transaction.balance, sizeof(transaction.balance), "%012d", amount);
-		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 12, tran_info.balance: %s", (const char*)(transaction.balance));
+		hps_cstr_format(transaction.service.recharge.voucher_amount, sizeof(transaction.service.recharge.voucher_amount), "%012d", amount);
+		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 12, tran_info.balance: %s", (const char*)(transaction.service.recharge.voucher_amount));
 
         bool customerResult = customer_execute_transaction(&transaction, b_connect, false)
             == CUSTOMER_TRANSACTION_HANDLED;
@@ -990,10 +997,9 @@ CustomerResult customer_direct_charge(topup_type type, char* i_amount, char* i_M
 	customer_initialize_transaction(&transaction, isoDirectCharge);
 	//cust_GenerateAndSetRRNForTransaction(&transaction);
 
-	hps_memcpy(transaction.saleId, i_MobileNo, 11 + 1);
+	hps_cstr_copy(transaction.service.recharge.mobile_number, sizeof(transaction.service.recharge.mobile_number), i_MobileNo);
 
-	transaction.OperatorType = o_OperatorType;
-	transaction.service_type = SERVICE_TYPE_CHARGE;
+	transaction.service.recharge.operator_type = o_OperatorType;
 	hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012d", amount);
     bool customerResult = customer_execute_transaction(&transaction, b_connect, false)
         == CUSTOMER_TRANSACTION_HANDLED;
@@ -1036,20 +1042,20 @@ CustomerResult customer_bill_inquiry(Transaction* pti) {
 
 	if (transaction_is_successful(pti)) {
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 7");
-		pti->actionCode = -1;
+		pti->result.action_code = -1;
 		return CUSTOMER_OK;
 	}
 	else {
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 8");
 
-		if (pti->communication_error) {
+		if (pti->result.communication_error) {
 			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 9");
-			ui_show_communication_error(pti->communication_error, false);
+			ui_show_communication_error(pti->result.communication_error, false);
 		}
 		else {
 			LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 10");
 
-			if (pti->actionCode == 48) {
+			if (pti->result.action_code == 48) {
 				LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 11");
 				customer_check_transaction_result(pti);
 			}
@@ -1107,15 +1113,14 @@ CustomerResult customer_bill_pay_1(bool pc_pos) {
 		if (ui_get_bill_id(BillID)) {
 			if (ui_get_bill_amount(BillID, bill_amount)) {
 
-				transaction.service_type = SERVICE_TYPE_BILL_PAYMENT;
 
 				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش", "Transaction"), TR("در حال پردازش", "Processing"));
 				customer_initialize_transaction(&transaction, isoBillPaymentInq);
 				//cust_GenerateAndSetRRNForTransaction(&tran_info);
 
 
-				hps_cstr_copy_unbounded(transaction.billId, BillID);
-				hps_cstr_copy_unbounded(transaction.payId, bill_amount);
+				hps_cstr_copy_unbounded(transaction.service.bill.bill_id, BillID);
+				hps_cstr_copy_unbounded(transaction.service.bill.payment_id, bill_amount);
 
 
 
@@ -1139,13 +1144,13 @@ CustomerResult customer_bill_pay_1(bool pc_pos) {
 
 
 						//v2.2.30-PF990625
-						hps_cstr_copy_unbounded(transaction.track2, customer_magnetic_card_track2);
-						hps_cstr_copy_unbounded(transaction.encrypted_pin1, customer_magnetic_card_plained_text_pin1);
+						hps_cstr_copy_unbounded(transaction.card.track2, customer_magnetic_card_track2);
+						hps_cstr_copy_unbounded(transaction.card.encrypted_pin, customer_magnetic_card_plained_text_pin1);
 
 
 						transaction.c_iso_msg_type = isoBillPayment;
-						transaction.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
-						terminal_config_save_file();
+						transaction.reference.stan = terminal_config_next_stan();
+						terminal_config_save_stan();
 						
 						customer_response = customer_execute_transaction(&transaction, b_connect, false) == CUSTOMER_TRANSACTION_HANDLED;
 						if (customer_response == true) {
@@ -1228,7 +1233,6 @@ CustomerResult customer_bill_pay(bool pc_pos) {
 
 				
 				
-				transaction.service_type = SERVICE_TYPE_BILL_PAYMENT;
 
 				customer_initialize_transaction(&transaction, isoBillPaymentInq);
 				//cust_GenerateAndSetRRNForTransaction(&tran_info);
@@ -1244,9 +1248,9 @@ CustomerResult customer_bill_pay(bool pc_pos) {
 				//	goto cleanup;
 				//}
 
-				hps_cstr_copy_unbounded(transaction.payId, bill_amount);
+				hps_cstr_copy_unbounded(transaction.service.bill.payment_id, bill_amount);
 				bill_calc_amount(bill_amount,transaction.amount);
-				hps_cstr_copy_unbounded(transaction.billId, BillID);
+				hps_cstr_copy_unbounded(transaction.service.bill.bill_id, BillID);
 				/*strcpy(transaction.payId, BillAmount);*/
 
 
@@ -1272,19 +1276,19 @@ CustomerResult customer_bill_pay(bool pc_pos) {
 					if (!b_connect) {
 						m_force_disconnect = true;
 					}
-					if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.options.receipts.customer_mode == 0x00) {
+					if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (g_terminal_options.receipts.customer_mode == 0x00) {
 					//	printform_PrePrint(&transaction);
 					}
 
 
 					//v2.2.30-PF990625
-					hps_cstr_copy_unbounded(transaction.track2, customer_magnetic_card_track2);
-					hps_cstr_copy_unbounded(transaction.encrypted_pin1, customer_magnetic_card_plained_text_pin1);
+					hps_cstr_copy_unbounded(transaction.card.track2, customer_magnetic_card_track2);
+					hps_cstr_copy_unbounded(transaction.card.encrypted_pin, customer_magnetic_card_plained_text_pin1);
 
 
 					transaction.c_iso_msg_type = isoBillPayment;
-					transaction.trace_number = ++terminalConfig.transactionSetting.current_trace_number;
-					terminal_config_save_file();
+					transaction.reference.stan = terminal_config_next_stan();
+					terminal_config_save_stan();
 
 					customer_response = customer_execute_transaction(&transaction, b_connect, false) == CUSTOMER_TRANSACTION_HANDLED;
 					if (customer_response == true) {
@@ -1400,8 +1404,8 @@ CustomerResult customer_contact_less_transaction() {
 	//At first sending reversal
 	//----------------------------------------------------------------------------------------------------
 	transaction_reset(&transaction);
-	terminal_get_date_time(&transaction.gregorianDateTime);
-	date_time_convert_date_from_gregorian_to_persian(&transaction.solarDateTime, &transaction.gregorianDateTime);
+	terminal_get_date_time(&transaction.date_time.gregorian);
+	date_time_convert_date_from_gregorian_to_persian(&transaction.date_time.solar, &transaction.date_time.gregorian);
 	//----------------------------------------------------------------------------------------------------
 	if (!ui_get_amount(transaction.amount, false)) {
 		ret = CUSTOMER_NOK;
@@ -1615,7 +1619,7 @@ void reciept_print_after_timeout(Transaction* transaction) {
 					//=====================================================================================
 					transaction_send_confirmation_after_reciept(transaction);
 					//=====================================================================================										
-					if (!transaction->test_status) {
+					if (!transaction->receipt.is_test) {
 						reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 					}
 					//=====================================================================================
@@ -1628,7 +1632,7 @@ void reciept_print_after_timeout(Transaction* transaction) {
 				reciept_paper_print_transaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
 				//=========================================================================================
 				transaction_send_confirmation_after_reciept(transaction);
-				if (!transaction->test_status) {
+				if (!transaction->receipt.is_test) {
 					reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 				}
 
@@ -1651,7 +1655,7 @@ void reciept_print_after_timeout(Transaction* transaction) {
 				//=====================================================================================
 				transaction_send_confirmation_after_reciept(transaction);
 				//=====================================================================================
-				if (!transaction->test_status) {
+				if (!transaction->receipt.is_test) {
 					reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 				}
 				//=====================================================================================
@@ -1667,7 +1671,7 @@ void reciept_print_after_timeout(Transaction* transaction) {
 			transaction_send_confirmation_after_reciept(transaction);
 			//=========================================================================================
 
-			if (!transaction->test_status) {
+			if (!transaction->receipt.is_test) {
 				reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 			}
 			//=========================================================================================
@@ -1718,8 +1722,8 @@ bool customer_check_transaction_result(Transaction* transaction) {
 			display_beep_not_ok();
 			//showMessageBox(NULL, TR("پیگیری/مرجع", "Tran Error Unsucessfull Operation"), MB_ERROR, TOP, NULL);
 			show_message_box(NULL, TR("عملیات ناموفق بود", "Operation failed"), MB_ERROR, TOP, DIALOG_SHOW_NO_SLEEP);
-			if (transaction->communication_error) {
-				ui_show_communication_error(transaction->communication_error, false);
+			if (transaction->result.communication_error) {
+				ui_show_communication_error(transaction->result.communication_error, false);
 			}
 			else {
 				ui_show_transaction_error2(transaction, false);
@@ -1763,18 +1767,18 @@ continue0220Transaction:
 		pal_system_beep_freq(4, 200);
 		if ((transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSale)
 			&&
-			(terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP)) {//with Bonus(Anaam)
+			(g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP)) {//with Bonus(Anaam)
 
 			char amt[12 + 1] = { 0 };
 			hps_cstr_copy(amt, sizeof(amt), transaction->amount);
-			common_add_amounts(amt, transaction->balance, transaction->amount);
+			common_add_amounts(amt, transaction->service.purchase.tip, transaction->amount);
 			if (_CharityIndex == 0 || _CharityParentIndex == 0) {
 				merchant_save_all_transaction(transaction);
 			}
 			hps_cstr_copy_unbounded(transaction->amount, amt);
 		}
 		else {
-			if (transaction->test_status == false) {
+			if (transaction->receipt.is_test == false) {
 				if (_CharityIndex == 0 || _CharityParentIndex == 0) {
 					merchant_save_all_transaction(transaction);
 				}
@@ -1783,7 +1787,7 @@ continue0220Transaction:
 		//-------------------------------------------------------------------------------------------------------------------------
 		transaction_send_confirmation_before_reciept(transaction);
 		//-------------------------------------------------------------------------------------------------------------------------
-		transaction->n_print_type = PRINT_TYPE_FULL /*trying to fix Amount not Printing */;
+		transaction->receipt.print_type = PRINT_TYPE_FULL /*trying to fix Amount not Printing */;
 		//-------------------------------------------------------------------------------------------------------------------------
 		switch (transaction->c_iso_msg_type) {
 		case isoBalanceInquiry:
@@ -1941,7 +1945,7 @@ continue0220Transaction:
 									transaction_send_confirmation_after_reciept(transaction);
 									LOG_MARK(LOG_MOD_CUSTOMER);
 									//=========================================================================================
-									if (!transaction->test_status) {
+									if (!transaction->receipt.is_test) {
 										LOG_MARK(LOG_MOD_CUSTOMER);
 										reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 									}
@@ -1962,7 +1966,7 @@ continue0220Transaction:
 										//=====================================================================================
 										transaction_send_confirmation_after_reciept(transaction);
 										//=====================================================================================										
-										if (!transaction->test_status) {
+										if (!transaction->receipt.is_test) {
 											LOG_MARK(LOG_MOD_CUSTOMER);
 											reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 										}
@@ -2019,7 +2023,7 @@ continue0220Transaction:
 							transaction_send_confirmation_after_reciept(transaction);
 							LOG_MARK(LOG_MOD_CUSTOMER);
 							//=========================================================================================
-							if (!transaction->test_status) {
+							if (!transaction->receipt.is_test) {
 								reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 							}
 							//=========================================================================================
@@ -2040,7 +2044,7 @@ continue0220Transaction:
 								//=====================================================================================
 								transaction_send_confirmation_after_reciept(transaction);
 								//=====================================================================================
-								if (!transaction->test_status) {
+								if (!transaction->receipt.is_test) {
 									reciept_show_second_transaction(transaction, RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED);
 								}
 								//=====================================================================================
@@ -2204,12 +2208,12 @@ continue0220Transaction:
 			break;
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
-		if (transaction->communication_error) {
+		if (transaction->result.communication_error) {
 			switch (transaction->c_iso_msg_type) {
 			default:
 				LOG_MARK(LOG_MOD_CUSTOMER);
 				//customerResponse = ui_ShowCommunicationError(transaction->communicationError, true);
-				customer_response = ui_show_communication_error_with_timeout(transaction->communication_error, true, 2 SECONDS);
+				customer_response = ui_show_communication_error_with_timeout(transaction->result.communication_error, true, 2 SECONDS);
 				LOG_MARK(LOG_MOD_CUSTOMER);
 				//bPrint = bPrint || customerResponse;
 				b_print = true;
@@ -2319,20 +2323,7 @@ void report_trans_scroll(void) {
 	//------------------------------------------------------------------------------------------------------------------
 	screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_BLUE));
 	{
-		char key_pressed_by_user='\0';
-		//--------------------------------------------------------------------------------------------------------------
-		timer_start(&menuTimer);
-		while (!timer_is_timed_out(&menuTimer)) {
-			key_pressed_by_user = '\0';
-			if (!(key_pressed_by_user = keyboard_get_key())) {
-				timer_create_delay(100);
-				continue;
-			}
-			else {
-				break;
-			}
-		}
-		//--------------------------------------------------------------------------------------------------------------
+		char key_pressed_by_user = keyboard_get_key_with_timer(&menuTimer);
 		if (key_pressed_by_user == '\0') {//time outed
 			return;
 		}
@@ -2466,7 +2457,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 	char _sz_temp_title[64] = { 0 };
 	int first_flag = 1;
 
-	n_lenght_tran = sizeof( Transaction);
+	n_lenght_tran = transaction_storage_size();
 
 	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!fileManagement) {
@@ -2495,7 +2486,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 	_record_pos = _get_next_position(-1, _transkind);
 	file_management_seek_in_file(fileManagement, -(n_lenght_tran * _record_pos) - n_lenght_tran, FILE_SEEK_FROM_END);
 
-	while (file_management_read_from_file(fileManagement, &tran_info, n_lenght_tran) > 0) {
+	while (transaction_storage_read(fileManagement, &tran_info) > 0) {
 		timer_start(&menuTimer);
 		pal_screen_clear();
 		switch (tran_info.c_iso_msg_type) {
@@ -2515,13 +2506,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 
 				_print_details_on_screen(&tran_info, _sz_temp_title, _trans_count, _counter);
 
-				//_KeyPressed = getkey();
-				while (!timer_is_timed_out(&menuTimer)) {
-					_key_pressed = keyboard_get_key();
-					if (_key_pressed > 0) {
-						break;
-					}
-				}
+				_key_pressed = (unsigned char)keyboard_wait_for_key(&menuTimer, NULL, 0u);
 			}
 		}
 		break;
@@ -2539,13 +2524,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 
 				_print_details_on_screen(&tran_info, _sz_temp_title, _trans_count, _counter);
 
-				//_KeyPressed = getkey();
-				while (!timer_is_timed_out(&menuTimer)) {
-					_key_pressed = keyboard_get_key();
-					if (_key_pressed > 0) {
-						break;
-					}
-				}
+				_key_pressed = (unsigned char)keyboard_wait_for_key(&menuTimer, NULL, 0u);
 			}
 		}
 		break;
@@ -2562,12 +2541,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 
 				_print_details_on_screen(&tran_info, _sz_temp_title, _trans_count, _counter);
 
-				//_KeyPressed = getkey();
-				while (!timer_is_timed_out(&menuTimer)) {
-					_key_pressed = keyboard_get_key();
-					if (_key_pressed > 0)
-						break;
-				}
+				_key_pressed = (unsigned char)keyboard_wait_for_key(&menuTimer, NULL, 0u);
 			}
 		}
 		break;
@@ -2581,12 +2555,7 @@ void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_ter
 
 				_print_details_on_screen(&tran_info, _sz_temp_title, _trans_count, _counter);
 
-				//_KeyPressed = getkey();
-				while (!timer_is_timed_out(&menuTimer)) {
-					_key_pressed = keyboard_get_key();
-					if (_key_pressed > 0)
-						break;
-				}
+				_key_pressed = (unsigned char)keyboard_wait_for_key(&menuTimer, NULL, 0u);
 			}
 		}
 		break;
@@ -2676,7 +2645,7 @@ void _print_details_on_screen( Transaction *tran_info, char *_sz_temp_title, int
 	hps_zero_obj(_sz_temp1);
 	hps_cstr_copy(_sz_temp1, sizeof(_sz_temp1), TR("پیگیری:", "Trace:"));
 
-	hps_cstr_append_format(_sz_temp1, sizeof(_sz_temp1), " %d", tran_info->trace_number);
+	hps_cstr_append_format(_sz_temp1, sizeof(_sz_temp1), " %d", tran_info->reference.stan);
 	screen_arabic_font_display_string_at_coordinate((unsigned char*)_sz_temp1,320 - screen_arabic_font_get_string_width((unsigned char*)_sz_temp1) - 6, 1 * screen_get_row_height() + 1);
 
 	hps_zero_obj(_sz_temp1);
@@ -2689,19 +2658,19 @@ void _print_details_on_screen( Transaction *tran_info, char *_sz_temp_title, int
 	screen_arabic_font_display_string_at_coordinate((unsigned char*)_sz_temp1,320 - screen_arabic_font_get_string_width((unsigned char*)_sz_temp1) - 6, 2 * screen_get_row_height() - 5);
 
 	hps_zero_obj(_sz_temp1);
-	hps_cstr_format(_sz_temp1, sizeof(_sz_temp1), "%2.2d:%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", tran_info->gregorianDateTime.hour, tran_info->gregorianDateTime.minute, tran_info->gregorianDateTime.second, tran_info->solarDateTime.day, tran_info->solarDateTime.month, tran_info->solarDateTime.year);
+	hps_cstr_format(_sz_temp1, sizeof(_sz_temp1), "%2.2d:%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", tran_info->date_time.gregorian.hour, tran_info->date_time.gregorian.minute, tran_info->date_time.gregorian.second, tran_info->date_time.solar.day, tran_info->date_time.solar.month, tran_info->date_time.solar.year);
 	screen_arabic_font_display_string_at_coordinate((unsigned char*)_sz_temp1,6, 2 * screen_get_row_height() - 5);
                       
 	{
-		const char *bank_name = card_get_issuer_bank_name_utf8(tran_info->track2);
+		const char *bank_name = card_get_issuer_bank_name_utf8(tran_info->card.track2);
 		int width = screen_arabic_font_get_string_width((unsigned char *)bank_name);
 		screen_arabic_font_display_string_at_coordinate((unsigned char *)bank_name,
 			320 - width - 6, 3 * screen_get_row_height() - 12);
 	}
 	hps_zero_obj(_sz_temp1);
-	hps_cstr_append_prefix(_sz_temp1, tran_info->track2 + 12, 4);
+	hps_cstr_append_prefix(_sz_temp1, tran_info->card.track2 + 12, 4);
 	hps_cstr_append(_sz_temp1, sizeof(_sz_temp1), " ** ");
-	hps_cstr_append_prefix(_sz_temp1, tran_info->track2, 6) ;
+	hps_cstr_append_prefix(_sz_temp1, tran_info->card.track2, 6) ;
 	screen_arabic_font_display_string_at_coordinate((unsigned char*)_sz_temp1,6, 3 * screen_get_row_height() - 12);
 
 	hps_zero_obj(_sz_temp1);
@@ -2748,7 +2717,7 @@ bool _show_transaction_summary_on_up_down_key(int n_number, const char* sz_termi
 		return false;
 	}
 
-	n_lenght_tran = sizeof(Transaction);
+	n_lenght_tran = transaction_storage_size();
 
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!pFs) {
@@ -2778,7 +2747,7 @@ bool _show_transaction_summary_on_up_down_key(int n_number, const char* sz_termi
 	hps_cstr_copy(_bill_total, sizeof(_bill_total), "000000000000");
 	hps_cstr_copy(_oil_total, sizeof(_oil_total), "000000000000");
 
-	while (file_management_read_from_file(pFs, &tran_info, n_lenght_tran) > 0) {
+	while (transaction_storage_read(pFs, &tran_info) > 0) {
 		_rep_trans_scroll_all_count++;
 		switch (tran_info.c_iso_msg_type) {
 		case isoSale:
@@ -2917,14 +2886,14 @@ typedef struct test_unit_config
 }test_unit_config;
 
 char* get_sale_and_balance_tpdu() {
-	if (!terminalConfig.transactionSetting.tpdu.sale_and_balance) {
+	if (!g_terminal_transaction_settings.tpdu.sale_and_balance) {
 		return (char*)NULL;
 	}
-	return terminalConfig.transactionSetting.tpdu.sale_and_balance;
+	return g_terminal_transaction_settings.tpdu.sale_and_balance;
 }
 void set_sale_and_balance_tpdu(char* tpdu) {
-	char *destination = terminalConfig.transactionSetting.tpdu.sale_and_balance;
-    const size_t capacity = sizeof(terminalConfig.transactionSetting.tpdu.sale_and_balance);
+	char *destination = g_terminal_transaction_settings.tpdu.sale_and_balance;
+    const size_t capacity = sizeof(g_terminal_transaction_settings.tpdu.sale_and_balance);
     if (tpdu != NULL && hps_cstr_length(tpdu) == capacity * 2u)
         (void)hps_hex_decode(tpdu, capacity * 2u, (uint8_t *)destination, capacity);
 }
@@ -3022,18 +2991,7 @@ void set_default_config(test_unit_config inputConfig, Transaction* outputTransac
 
 //-------------------------------------------------------------------------------------
 bool has_contactless_reader() {
-	bool has_contactless_reader;
-	pal_terminal_capabilities_t terminal_information;
-
-	hps_zero_obj(terminal_information);
-	pal_system_get_capabilities(&terminal_information);
-
-	if (terminal_information.has_contactless) {
-		 return has_contactless_reader = true;
-	}
-	else {
-		return has_contactless_reader = false;
-	}
+	return pal_system_get_capabilities(NULL).has_contactless;
 }
 
 //-------------------------------------------------------------------------------------
@@ -3052,13 +3010,9 @@ bool check_connection() {
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 			show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
 			timer_start(&menuTimer);
-			while (!(keyboard_get_key())) {
-				if (timer_is_timed_out(&menuTimer)) {
-					net_post_disconnect();
-					return false;
-				}
-				timer_create_delay(100);
-				continue;
+			if (keyboard_wait_for_pending_key(&menuTimer) == '\0') {
+				net_post_disconnect();
+				return false;
 			}
 			net_post_disconnect();
 			return false;
@@ -3077,7 +3031,6 @@ CustomerResult test_unit_purchase(bool b_wid, bool b_pc_pos) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 1");
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 2, bWID: %d", (int)(b_wid));
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 3, bPcPos: %d", (int)(b_pc_pos));
-
 	CustomerResult ret = CUSTOMER_OK;
 	Transaction transaction;
 	char amt[12 + 1] = { 0 };
@@ -3116,7 +3069,7 @@ CustomerResult test_unit_purchase(bool b_wid, bool b_pc_pos) {
 		goto cleanup;
 	}
 	//----------------------------------------------------------------------------------------------------------------
-	transaction.piccStatus = terminal_picc_detector();
+	transaction.receipt.picc_status = terminal_picc_detector();
 	//----------------------------------------------------------------------------------------------------------------
 	magnetic_card_reader_reset();
 	ui_show_swipe_magnet();
@@ -3132,12 +3085,12 @@ CustomerResult test_unit_purchase(bool b_wid, bool b_pc_pos) {
 	}
 	hps_cstr_copy(amt, sizeof(amt), transaction.amount);
 	//----------------------------------------------------------------------------------------------------------------
-	if (!ui_get_sale_id(transaction.saleId)) {
+	if (!ui_get_sale_id(transaction.service.purchase.sale_id)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 	//----------------------------------------------------------------------------------------------------------------
-	if (hps_cstr_compare(transaction.saleId, "1234567890")) {
+	if (hps_cstr_compare(transaction.service.purchase.sale_id, "1234567890")) {
 		show_message_box(TR("شناسه خرید نامعتبر است", "Invalid purchase ID"), NULL, MB_WARRNING, TOP, NULL);
 		keyboard_wait_for_pressing_key();
 		ret = CUSTOMER_NOK;
@@ -3163,7 +3116,7 @@ CustomerResult test_unit_purchase(bool b_wid, bool b_pc_pos) {
 	}
 	//----------------------------------------------------------------------------------------------------------------
 	//----------------------------------------------------------------------------------------------------------------
-	if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (terminalConfig.options.receipts.customer_mode == 0x00) {
+	if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (g_terminal_options.receipts.customer_mode == 0x00) {
 	//	printform_PrePrint(&transaction);
 	}
 
@@ -3173,11 +3126,11 @@ CustomerResult test_unit_purchase(bool b_wid, bool b_pc_pos) {
 
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش", "Transaction"), TR("در حال پردازش", "Processing"));
-	hps_cstr_copy_unbounded(transaction.track2, customer_magnetic_card_track2);
-	hps_cstr_copy_unbounded(transaction.encrypted_pin1, customer_magnetic_card_plained_text_pin1);
+	hps_cstr_copy_unbounded(transaction.card.track2, customer_magnetic_card_track2);
+	hps_cstr_copy_unbounded(transaction.card.encrypted_pin, customer_magnetic_card_plained_text_pin1);
 
 	//=====================================================================================
-	transaction.test_status = true;
+	transaction.receipt.is_test = true;
 	customer_initialize_transaction(&transaction, isoSalewID);
 
 

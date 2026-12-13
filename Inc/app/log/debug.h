@@ -18,14 +18,14 @@
  *        LOG_HEX(LOG_MOD_ECD, "TX 0800", buf, len);
  *   2) Or native hps_log per-file macros in new/refactored files:
  *        #define HPS_LOG_MOD  LOG_ID_NET
- *        #include "Debug.h"
+ *        #include "app/log/debug.h"
  *        HPS_LOG_I("Connecting to %s:%u", ip, port);
  */
 
 #include <stdarg.h>
 #include <stddef.h>
-#include "hps/log/hps_log.h"
 #include "app/base/version.h"
+#include "hps/log/hps_log.h"
 #include "app/base/primitive_types.h"
 
 #ifdef __cplusplus
@@ -89,7 +89,8 @@ extern "C" {
 
 /* ============================================================================
  * 3. Master Build Configuration
- *    - All modules start at TRACE in Debug.
+ *    - Active modules start at TRACE in Debug.
+ *    - Muted modules emit nothing at any level.
  *    - Inactive modules default to LOG_LVL_ERR so critical errors are never lost!
  * ============================================================================ */
 #ifndef RELEASE
@@ -97,7 +98,8 @@ extern "C" {
 #  define COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 #  define LOG_GLOBAL_LEVEL   LOG_LVL_TRACE
 #  define LOG_DEFAULT_LEVEL  LOG_LVL_ERR
-#  define LOG_ACTIVE_MASK    LOG_MOD_ALL
+#  define LOG_MUTED_MASK     (LOG_MOD_UI | LOG_MOD_FILE)
+#  define LOG_ACTIVE_MASK    (LOG_MOD_ALL & ~LOG_MUTED_MASK)
 #  ifndef LOG_DEBUG_ANSI_COLOR
 #    define LOG_DEBUG_ANSI_COLOR 0
 #  endif
@@ -118,7 +120,7 @@ enum { _log_scope_en_ = 1 };
 #define LOG_FUNC_ON()   enum { _log_scope_en_ = 2 }
 
 /* ============================================================================
- * 4. PAX PAL & Facade Functions (implemented in Src/Debug.c on top of hps_log)
+ * 4. PAX PAL & Facade Functions (implemented in Src/app/log/debug.c on top of hps_log)
  * ============================================================================ */
 void          log_init(void);
 void          log_set_mask(unsigned int mask);

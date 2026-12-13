@@ -15,12 +15,12 @@ typedef struct ui_dialog_lines_s {
     int dlg_type;
 } ui_dialog_lines_t;
 
-#define UI_DIALOG_LINES_INIT { { NULL }, 0u, 0 }
-#define UI_DIALOG_LINES_INIT { { NULL }, 0u, 0 }
 
+#define UI_DIALOG_LINES_INIT_BY_DIALOG_TYPE(dlg_type) { { NULL }, (0u), (dlg_type) }
 
+#define UI_DIALOG_LINES_ZERO_INIT UI_DIALOG_LINES_INIT_BY_DIALOG_TYPE(0)
+ui_dialog_lines_t ui_dialog_lines_make(int dlg_type);
 
-ui_dialog_lines_t ui_dialog_lines_init_by_dialog_type(int dlg_type);
 
 /* Initialize the list before use. Appending borrows text and reserves one
  * line even for NULL or an empty string. Failure leaves the list unchanged. */

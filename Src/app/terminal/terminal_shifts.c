@@ -1,3 +1,4 @@
+#include "app/tx/transaction_storage.h"
 #include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -58,7 +59,7 @@ void merchant_change_shift(void) {
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
 		return;
 	}
-	tran_info.b_secondary_print = false;
+	tran_info.receipt.secondary_print = false;
 	//fileManagement = fileManagement_openFile(BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS);
 	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 	if (!fileManagement) {
@@ -78,12 +79,12 @@ void merchant_change_shift(void) {
 		while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
 			if (ret == 2)
 			{
-				if (tran_info.n_shift == n_shift)
+				if (tran_info.receipt.shift_number == n_shift)
 					break;
 			}
-			file_management_seek_in_file(fileManagement, -(int)sizeof(Transaction), FILE_SEEK_FROM_CURRENT);
+			file_management_seek_in_file(fileManagement, -(int)transaction_storage_size(), FILE_SEEK_FROM_CURRENT);
 		}
-		if (tran_info.n_shift != n_shift) {
+		if (tran_info.receipt.shift_number != n_shift) {
 			file_management_close_file(fileManagement);
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 			return;
@@ -127,7 +128,7 @@ void merchant_change_shift(void) {
 	//strcpy(amttotal, "000000000000");
 	hps_zero_obj(amttotal);
 	while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
-		if (tran_info.n_shift == n_shift) {
+		if (tran_info.receipt.shift_number == n_shift) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
@@ -155,7 +156,7 @@ void merchant_change_shift(void) {
 			if (n_counter[0] >= n_number)
 				break;
 		}
-		if (!file_management_seek_in_file(fileManagement, (int)((int)0 - (int)sizeof(tran_info)), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(fileManagement, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 		if (b_check && (n_counter[0] % 20 == 0) && (b_summary == 0x01)) {
@@ -266,7 +267,7 @@ void merchant_reset_current_shift_report(void) {
 		}
 	}
 
-	tran_info.b_secondary_print = false;
+	tran_info.receipt.secondary_print = false;
 	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 
 	if (!fileManagement) {
@@ -287,12 +288,12 @@ void merchant_reset_current_shift_report(void) {
 		//fileManagement_seekInFile(pFs, 0 - sizeof(struct Transaction), FILE_SEEK_FROM_CURRENT);
 		while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
 			if (ret == 2) {
-				if (tran_info.n_shift == n_shift)
+				if (tran_info.receipt.shift_number == n_shift)
 					break;
 			}
-			file_management_seek_in_file(fileManagement, -(int)sizeof( Transaction), FILE_SEEK_FROM_CURRENT);
+			file_management_seek_in_file(fileManagement, -(int)transaction_storage_size(), FILE_SEEK_FROM_CURRENT);
 		}
-		if (tran_info.n_shift != n_shift) {
+		if (tran_info.receipt.shift_number != n_shift) {
 			file_management_close_file(fileManagement);
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 			return;
@@ -334,7 +335,7 @@ void merchant_reset_current_shift_report(void) {
 	//strcpy(amttotal, "000000000000");
 	hps_zero_obj(amttotal);
 	while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
-		if (tran_info.n_shift == n_shift) {
+		if (tran_info.receipt.shift_number == n_shift) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
@@ -362,7 +363,7 @@ void merchant_reset_current_shift_report(void) {
 			if (n_counter[0] >= n_number)
 				break;
 		}
-		if (!file_management_seek_in_file(fileManagement, (int)((int)0 - (int)sizeof(tran_info)), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(fileManagement, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 		if (b_check && (n_counter[0] % 20 == 0) && (b_summary == 0x01)) {
@@ -995,21 +996,10 @@ void merchant_show_current_shift(void) {
 	break;
 	}
 
-	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			merchant_show_shiftsby_number(1, sz_terminal_id, sz_merchant_id);
-			screen_clear();
-			return;// true;
-		case KBD_CANCEL:
-			screen_clear();
-			return;// false;
-		}
-		timer_create_delay(100);
+	if (keyboard_get_confirm_with_timer(&menuTimer)) {
+		merchant_show_shiftsby_number(1, sz_terminal_id, sz_merchant_id);
 	}
 	screen_clear();
-	return;// true;
 }
 bool merchant_load_shift(const char* sz_terminal_id, int n_shift,   Shift* pShift) {
 	file_management* fs;
@@ -1055,11 +1045,11 @@ bool merchant_reset_shift(const char* sz_terminal_id) {
 
 		if ((fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(sz_terminal_id))) != 0 ) {
 				file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_START);
-				while (file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction))) {
-						if (transaction.n_shift) {
+				while (transaction_storage_read(fileManagement, &transaction) == transaction_storage_size()) {
+						if (transaction.receipt.shift_number) {
 								break;
 						}
-					file_management_write_in_file(pFsTemp, &transaction, sizeof(Transaction));
+					transaction_storage_write(pFsTemp, &transaction);
 				}
 			file_management_delete_file(fileManagement);
 			file_management_rename_file((char*)FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS, (char*)terminal_config_get_all_transactions_file_name(sz_terminal_id)); //old name, New name
@@ -1090,11 +1080,11 @@ bool merchant_reset_current_shift(const char* sz_terminal_id) {
 		fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
 		file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_START);
 
-		while (file_management_read_from_file(fileManagement, &transaction, sizeof(Transaction)) == sizeof(Transaction)) {
-			if (transaction.n_shift == n_shift) {
+		while (transaction_storage_read(fileManagement, &transaction) == transaction_storage_size()) {
+			if (transaction.receipt.shift_number == n_shift) {
 				break;
 			}
-			file_management_write_in_file(pFsTemp, &transaction, sizeof(Transaction));
+			transaction_storage_write(pFsTemp, &transaction);
 		}
 
 		file_management_delete_file(fileManagement);

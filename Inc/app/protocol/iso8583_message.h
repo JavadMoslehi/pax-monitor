@@ -42,47 +42,7 @@
 
 
 //==================================================================================================
-enum eIso {
-	isoBeg,///<start sentinel
-    isoBalanceInquiry,
-    isoSale,
-    isoSalewID,
-    isoBillPaymentInq,
-    isoBillPayment,
-	isoNormalCharge,
-    isoVerify,
-    isoReversal,
-    isoReversalCharge,
-	isoManagement,
-	isoVerifyCharge,
-	isoDirectCharge,
-isoEnd///<end sentinel
-};
-
-#define E_ISO_ITEMS(item_) \
-    item_(isoBeg, "isoBeg") \
-    item_(isoBalanceInquiry, "isoBalanceInquiry") \
-    item_(isoSale, "isoSale") \
-    item_(isoSalewID, "isoSalewID") \
-    item_(isoBillPaymentInq, "isoBillPaymentInq") \
-    item_(isoBillPayment, "isoBillPayment") \
-    item_(isoNormalCharge, "isoNormalCharge") \
-    item_(isoVerify, "isoVerify") \
-    item_(isoReversal, "isoReversal") \
-    item_(isoReversalCharge, "isoReversalCharge") \
-    item_(isoManagement, "isoManagement") \
-    item_(isoVerifyCharge, "isoVerifyCharge") \
-    item_(isoDirectCharge, "isoDirectCharge") \
-    item_(isoEnd, "isoEnd")
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-HPS_ENUM_DECLARE(enum eIso, e_iso, E_ISO_ITEMS);
-#ifdef __cplusplus
-}
-#endif
-
+#include "app/protocol/iso8583_message_kind.h"
 
 
 int iso8583_message_pack_message(hps_byte_buffer_t* iso8583Message, Transaction* transaction);

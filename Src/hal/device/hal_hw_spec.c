@@ -11,8 +11,7 @@ int deviceModel = 0;
 device thisDevice;
 
 void hal_hw_spec_detect_device(void) {
-    pal_terminal_capabilities_t capabilities;
-    pal_system_get_capabilities(&capabilities);
+    pal_terminal_capabilities_t capabilities = pal_system_get_capabilities(NULL);
     thisDevice.has_contactless_reader = capabilities.has_contactless;
     thisDevice.has_contact_reader = capabilities.has_contact;
     thisDevice.model = pal_system_get_model();

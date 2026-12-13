@@ -74,7 +74,6 @@ bool terminal_check_is_there_any_transaction_for_sending(void);
 bool merchant_check_file_count(void);
 bool terminal_send_the_remaining_transaction(bool b_change_connection);
 
-char* pv_read_param3(char* input_string, int index, char* output_string, char seprator_character);
 
 
 bool pv_check_transaction(Transaction* strTran , hps_datetime_t* dtGreg , int factorNum);
@@ -115,6 +114,8 @@ void merchant_change_voucher_number(void);
 void merchant_change_terminal_number(void);
 void merchant_change_merchant_name(void);
 void merchant_change_merchant_address(void);
+int terminal_prepare_mobile_data(void);
+void terminal_refresh_mobile_data_icon(void);
 void terminal_change_connection_apn(void);
 void merchant_change_connection_local_port(void);
 void merchant_change_connection_ssl(void);
@@ -158,9 +159,6 @@ void merchant_change_hdlc_tone(void);
 //bool terminal_connectToManagement(unsigned char, bool);
 int terminal_connect_to_management(unsigned char, bool);
 
-bool merchant_do_management_adv(unsigned char update_status);
-bool merchant_do_management_check_terminal_change(bool* pbMerchantChanged, bool* pbTerminalChanged);
-bool merchant_do_management(bool*, bool);
 bool terminal_load_management(void);
 void terminal_save_management(void);
 
@@ -169,7 +167,6 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id);
 int merchant_show_last_transaction_summary( Transaction* pTranInfo);
 void merchant_print_cnn_settings(void);
-bool terminal_connect_to_get_multi_merchant_config(void);
 
 
 
@@ -225,8 +222,6 @@ int terminal_picc_detector();
 Transaction* terminal_get_last_transaction_from_file_by_terminal_id(Transaction* outputTransaction, char* inputTerminalId);
 
 bool terminal_check_shift();
-char* pv_read_param2(char* p, char* buffer);
-char* pv_read_param4(char* input_string, int index, char* output_string, char* separatorString);
 
 extern char reportTerminalID[9];
 extern char reportMerchantID[16];

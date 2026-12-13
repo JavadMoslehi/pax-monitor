@@ -1,3 +1,4 @@
+#include "pal/net/pal_wifi.h"
 #include "app/protocol/tms_comm_params.h"
 #include "app/protocol/tms.h"
 #include "hps/memory/hps_memory.h"
@@ -220,21 +221,23 @@ hps_datetime_t* tms_change_next_date_time_to_schedule(hps_datetime_t* const this
 int32_t tms_download(void)
 {
     pal_tms_request_t request;
+    wifi_connection_config wifi;
     int result;
     screen_clear();
     request.connection_type = tms_communication_parameters_get_connection_type();
-    request.mask = terminalConfig.netSetting.lan.sub_network_mask;
-    request.local_ip = terminalConfig.netSetting.lan.local_ip;
-    request.gateway = terminalConfig.netSetting.lan.broadcast_ip_address;
-    request.apn = terminalConfig.netSetting.gprs.apn;
-    request.ssid = terminalConfig.netSetting.wifi.ssid;
-    request.wifi_password = terminalConfig.netSetting.wifi.password;
-    request.server = m_managementCenter.tms_ip;
-    request.port = m_managementCenter.tms_port;
-    request.dial_prefix = m_managementCenter.management_code;
-    request.telephone = m_managementCenter.tms_telephone;
-    request.username = m_managementCenter.tms_username;
-    request.password = m_managementCenter.tms_password;
+    request.mask = g_terminal_network_settings.lan.sub_network_mask;
+    request.local_ip = g_terminal_network_settings.lan.local_ip;
+    request.gateway = g_terminal_network_settings.lan.broadcast_ip_address;
+    request.apn = g_terminal_network_settings.gprs.apn;
+    wifi_get_wifi_connection_config(&wifi);
+    request.ssid = wifi.ssid;
+    request.wifi_password = wifi.password;
+    request.server = g_tms_ip;
+    request.port = g_tms_port;
+    request.dial_prefix = g_management_dial_prefix;
+    request.telephone = g_tms_telephone;
+    request.username = g_tms_username;
+    request.password = g_tms_password;
     result = pal_tms_download(&request);
     LOG_DBG(LOG_MOD_TMS, "TMS download result=%d", result);
     return result;

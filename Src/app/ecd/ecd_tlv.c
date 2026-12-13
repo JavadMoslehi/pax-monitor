@@ -101,7 +101,11 @@ bool ecd_tlv_extract_key_kcv(const char *HPS_RESTRICT tag_val, char out_key_hex[
             const char *p = kcv_ptr + 5;
             while (*p == ' ') p++;
             size_t klen = hps_cstr_length(p);
-            if (klen > 16u) klen = 16u;
+            if (klen == 32u && hps_memcmp(p, p + 16, 16u) == 0) {
+                /* ROJEH repeats the same 8-byte KCV as two hex blocks. */
+                klen = 16u;
+            }
+            if (klen != 6u && klen != 16u) return false;
             hps_memcpy(out_kcv_hex, p, klen);
             out_kcv_hex[klen] = '\0';
         }

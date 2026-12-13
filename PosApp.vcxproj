@@ -59,6 +59,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\app\i18n\language.c" />
     <ClCompile Include="Src\app\terminal\terminal.c" />
     <ClCompile Include="Src\app\tx\transaction.c" />
+    <ClCompile Include="Src\app\tx\transaction_debug.c" />
+    <ClCompile Include="Src\app\tx\transaction_storage.c" />
     <ClCompile Include="Src\app\ui\utility.c" />
     <ClCompile Include="Src\app\startup\app_main.c" />
     <ClCompile Include="Src\app\config\terminal_config.c" />
@@ -227,6 +229,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\base\primitive_types.h" />
     <ClInclude Include="Inc\app\terminal\terminal.h" />
     <ClInclude Include="Inc\app\tx\transaction.h" />
+    <ClInclude Include="Inc\app\tx\transaction_debug.h" />
     <ClInclude Include="Inc\app\tx\transaction_types.h" />
     <ClInclude Include="Inc\app\ui\utility.h" />
     <ClInclude Include="Inc\app\base\version.h" />
@@ -378,6 +381,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\pal\win32\pal_win32_sync.h" />
     <ClInclude Include="Inc\app\protocol\monitor_iso8583_lengths.h" />
     <ClInclude Include="Inc\app\protocol\iso8583_message.h" />
+    <ClInclude Include="Inc\app\protocol\iso8583_message_kind.h" />
     <ClInclude Include="Inc\app\protocol\messaging.h" />
     <ClInclude Include="Inc\app\protocol\monitor_ecd_bridge.h" />
     <ClInclude Include="Inc\app\protocol\tms.h" />
@@ -395,7 +399,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\config\gprs.h" />
     <ClInclude Include="Inc\app\config\hdlc.h" />
     <ClInclude Include="Inc\app\config\lan.h" />
-    <ClInclude Include="Inc\app\config\management_center.h" />
     <ClInclude Include="Inc\app\config\net_setting.h" />
     <ClInclude Include="Inc\app\config\sharing.h" />
     <ClInclude Include="Inc\app\config\shift_auto_info.h" />
@@ -491,6 +494,16 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\tx\topup_type.h" />
     <ClInclude Include="Inc\app\tx\transaction_kahroba.h" />
     <ClInclude Include="Inc\app\tx\transaction_type.h" />
+    <ClInclude Include="Inc\app\tx\transaction_balance.h" />
+    <ClInclude Include="Inc\app\tx\transaction_bill.h" />
+    <ClInclude Include="Inc\app\tx\transaction_card_data.h" />
+    <ClInclude Include="Inc\app\tx\transaction_purchase.h" />
+    <ClInclude Include="Inc\app\tx\transaction_receipt_data.h" />
+    <ClInclude Include="Inc\app\tx\transaction_recharge.h" />
+    <ClInclude Include="Inc\app\tx\transaction_reference.h" />
+    <ClInclude Include="Inc\app\tx\transaction_result.h" />
+    <ClInclude Include="Inc\app\tx\transaction_service.h" />
+    <ClInclude Include="Inc\app\tx\transaction_storage.h" />
     <ClInclude Include="Inc\app\tx\transaction_types_limits.h" />
     <ClInclude Include="Inc\app\tx\transaction_record_type.h" />
     <ClInclude Include="Inc\app\tx\tx_op_type.h" />

@@ -1,3 +1,4 @@
+#include "app/tx/transaction_storage.h"
 #include "app/tx/transaction.h"
 #include "hps/string/cstr.h"
 #include "pal/monitor/pal_system.h"
@@ -21,7 +22,7 @@ int transaction_set_track2(Transaction* thisTransaction, char* track2) {
 	if (string_length(track2) <=0) {
 		return -3;
 	}
-	hps_cstr_copy_unbounded(thisTransaction->track2, track2);
+	hps_cstr_copy_unbounded(thisTransaction->card.track2, track2);
 	return 0;
 }
 int transaction_set_amount(Transaction* thisTransaction, char* amount) {
@@ -36,31 +37,6 @@ int transaction_set_amount(Transaction* thisTransaction, char* amount) {
 	}
 	string_copy(thisTransaction->amount, ARRAY_LENGTH(thisTransaction->amount), amount);
 	return 0;
-}
-void transaction_set_field55(Transaction* thisTransaction, char* field55) {
-	if (!thisTransaction) {
-		return;
-	}
-	if (field55 == NULL) {
-		return;
-	}
-	if (string_length(field55) <= 0) {
-		return;
-	}
-	string_copy(thisTransaction->field55, ARRAY_LENGTH(thisTransaction->field55), field55);
-	return;
-}
-void transaction_set_field56(Transaction* thisTransaction, char* field56) {
-	if (!thisTransaction) {
-		return;
-	}
-	if (!field56) {
-		return;
-	}
-	if (string_length(field56) <= 0) {
-		return;
-	}
-	string_copy(thisTransaction->field56, ARRAY_LENGTH(thisTransaction->field56), field56);
 }
 int transaction_kahroba_set_application_id(Transaction* thisTransaction, char* application_id) {
 	if (thisTransaction == NULL) {
@@ -114,19 +90,6 @@ char* transaction_kahroba_get_application_lable(Transaction* thisTransaction) {
 	}
 	return NULL;
 }
-int transaction_add_field55(Transaction* thisTransaction, char* field55) {
-	if (thisTransaction == NULL) {
-		return -1;
-	}
-	if (!field55 ) {
-		return -2;
-	}
-	if (string_length(field55) <= 0) {
-		return -3;
-	}
-	string_concatenate(thisTransaction->field55, ARRAY_LENGTH(thisTransaction->field55), field55);
-	return 0;
-}
 bool transaction_is_kahroba(Transaction* thisTransaction) {
 	return
 		(hps_cstr_length(thisTransaction->kahroba.application_cryptogram) > 0)
@@ -152,34 +115,11 @@ int transaction_set_reference_number(Transaction* thisTransaction, char* inputRe
 	if (string_length(inputReferenceNumber) <= 0) {
 		return -3;
 	}
-	hps_memset(thisTransaction->reference_number, 0, sizeof(thisTransaction->reference_number));
-	string_copy(thisTransaction->reference_number, ARRAY_LENGTH(thisTransaction->reference_number), inputReferenceNumber);
+	hps_memset(thisTransaction->reference.rrn, 0, sizeof(thisTransaction->reference.rrn));
+	string_copy(thisTransaction->reference.rrn, ARRAY_LENGTH(thisTransaction->reference.rrn), inputReferenceNumber);
 	return 0;
 }
 //================================================================================================================================
-void transaction_debug(Transaction *transaction) {
-    if (transaction == NULL) {
-        return;
-    }
-    LOG_DBG(LOG_MOD_TXN, "Transaction: type=%u stan=%d action=%d communication_error=%d",
-            (unsigned int)transaction->c_iso_msg_type, (int)transaction->trace_number,
-            (int)transaction->actionCode, (int)transaction->communication_error);
-}
-unsigned char transaction_is_equal_financial_to_verify(Transaction* transaction1, Transaction* transaction2) {
-	return (
-		//(transaction1->cIsoMsgType == transaction1->cIsoMsgType)
-		//&&
-		(transaction1->message_type_id == transaction1->message_type_id)
-		&&
-		(transaction1->process_code == transaction1->process_code)
-		&&
-		(transaction1->trace_number == transaction1->trace_number)
-		//&&
-		//(strcmp(thisSendingTransactionUniqueData.referenceNumber, thisRecievingTransactionUniqueData.referenceNumber) == 0)
-		&&
-		(hps_cstr_compare(transaction1->terminalId, transaction1->terminalId) == 0)
-		);
-}
 //char* tran_GenerateAndSetRRN( Transaction *transaction) {
 //	char* referenceNumber = (char *) malloc(sizeof(char) * (12 + 1));
 //	//=============================================================================================
@@ -288,12 +228,10 @@ bool transaction_save_in_last_transaction_file(Transaction* thisTransaction) {
 		}
 		if (fileManagement) {
 			LOG_MARK(LOG_MOD_TXN);
-			if (file_management_save_transaction_object_without_password(fileManagement, thisTransaction)) {
-				LOG_MARK(LOG_MOD_TXN);
-				file_management_close_file(fileManagement);
-				LOG_MARK(LOG_MOD_TXN);
-				b_res = true;
-			}
+			b_res = transaction_storage_write(fileManagement, thisTransaction) == transaction_storage_size();
+			LOG_MARK(LOG_MOD_TXN);
+			file_management_close_file(fileManagement);
+			LOG_MARK(LOG_MOD_TXN);
 		}
 		else {
 			LOG_MARK(LOG_MOD_TXN);
@@ -322,7 +260,7 @@ static bool transaction_exchange(Transaction* transaction, int connected, bool b
         }
         if (!connected) {
             m_force_disconnect = true;
-            transaction->communication_error = COMM_ERR_NOSERVER;
+            transaction->result.communication_error = COMM_ERR_NOSERVER;
             LOG_ERR(LOG_MOD_TXN, "Exchange failed: switch connection unavailable");
             return false;
         }
@@ -343,7 +281,7 @@ static bool transaction_exchange(Transaction* transaction, int connected, bool b
             return true;
         }
 
-        if (transaction->communication_error == COMM_ERR_SENDINGFAILED && attempt == 0) {
+        if (transaction->result.communication_error == COMM_ERR_SENDINGFAILED && attempt == 0) {
             LOG_WARN(LOG_MOD_TXN, "Request send failed, reconnecting for one retry");
             m_force_disconnect = true;
             net_disconnect();
@@ -353,12 +291,12 @@ static bool transaction_exchange(Transaction* transaction, int connected, bool b
         break;
     }
 
-    if (transaction->communication_error == 0 &&
-        (bill_inquiry || transaction->actionCode < 0)) {
-        transaction->communication_error = COMM_ERR_BADFORMAT;
+    if (transaction->result.communication_error == 0 &&
+        (bill_inquiry || transaction->result.action_code < 0)) {
+        transaction->result.communication_error = COMM_ERR_BADFORMAT;
     }
     LOG_ERR(LOG_MOD_TXN, "Exchange ended with communication_error=%d",
-            (int)transaction->communication_error);
+            (int)transaction->result.communication_error);
     m_force_disconnect = true;
     net_disconnect();
     return false;
@@ -367,14 +305,14 @@ static bool transaction_exchange(Transaction* transaction, int connected, bool b
 int transaction_send(Transaction* transaction, int is_established_network) {
     bool sent;
 
-    if (terminalConfig.options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE &&
+    if (g_terminal_options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE &&
         customer_magnetic_card_ciphered_text_pin1[0] != '\0') {
-        hps_cstr_copy_unbounded(transaction->encrypted_pin1, customer_magnetic_card_ciphered_text_pin1);
+        hps_cstr_copy_unbounded(transaction->card.encrypted_pin, customer_magnetic_card_ciphered_text_pin1);
     } else {
         common_encrypt_pin(transaction);
     }
 
-    transaction_debug(transaction);
+    transaction_debug("Transaction before exchange", transaction);
     sent = transaction_exchange(transaction, is_established_network, false);
     transaction_save_in_last_transaction_file(transaction);
     return sent;
@@ -386,7 +324,7 @@ void transaction_send_bill_inquiry(Transaction* transaction) {
 }
 
 bool transaction_has_communication_error(Transaction* thisTransaction) {
-	switch (thisTransaction->communication_error) {
+	switch (thisTransaction->result.communication_error) {
 	case 0:
 		return false;
 	default:
@@ -425,7 +363,7 @@ bool transaction_is_successful(Transaction* thisTransaction) {
 	switch (reversed_status) {
 	case true:
 	{
-		switch (thisTransaction->actionCode) {
+		switch (thisTransaction->result.action_code) {
 		//case 80:
 		//case 84:
 		case 91:
@@ -441,7 +379,7 @@ bool transaction_is_successful(Transaction* thisTransaction) {
 	break;
 	case false:
 	{
-		switch (thisTransaction->actionCode) {
+		switch (thisTransaction->result.action_code) {
 		case 0:
 			LOG_MARK(LOG_MOD_TXN);
 			return true;
@@ -455,19 +393,21 @@ bool transaction_is_successful(Transaction* thisTransaction) {
 	LOG_MARK(LOG_MOD_TXN);
 	return false;
 }
-Transaction* transaction_get_date_time(Transaction* thisTransaction) {
-	if (!thisTransaction) {
-		return NULL;
+Transaction* transaction_fill_data_time(Transaction* self) {
+	if (self) {
+		terminal_get_date_time(&self->date_time.gregorian);
+		date_time_convert_date_from_gregorian_to_persian(&self->date_time.solar, &self->date_time.gregorian);
 	}
-	terminal_get_date_time(&thisTransaction->gregorianDateTime);
-	date_time_convert_date_from_gregorian_to_persian(&thisTransaction->solarDateTime, &thisTransaction->gregorianDateTime);
-	return thisTransaction;
+	return self;
+}
+Transaction* transaction_get_date_time(Transaction* thisTransaction) {
+	return transaction_fill_data_time(thisTransaction);
 }
 int transaction_get_action_code(Transaction* thisTransaction) {
-	return thisTransaction->actionCode;
+	return thisTransaction->result.action_code;
 }
 void transaction_set_action_code(Transaction* thisTransaction, int actionCode) {
-	 thisTransaction->actionCode = actionCode;
+	 thisTransaction->result.action_code = actionCode;
 }
 unsigned char transaction_get_iso_message_type(Transaction* thisTransaction) {
 	return thisTransaction->c_iso_msg_type;
@@ -488,14 +428,14 @@ char* transaction_get_card_number(Transaction* thisTransaction, char* outputCard
 
 	}
 	
-	char* lpEq = hps_cstr_find_char(thisTransaction->track2, deleimnator_character);
+	char* lpEq = hps_cstr_find_char(thisTransaction->card.track2, deleimnator_character);
 	if (lpEq) {
-		n_eq_index = lpEq - thisTransaction->track2;
+		n_eq_index = lpEq - thisTransaction->card.track2;
 	}
 	else {
 		n_eq_index = 19;
 	}
-	hps_cstr_copy_padded(outputCardNumber, thisTransaction->track2, n_eq_index);
+	hps_cstr_copy_padded(outputCardNumber, thisTransaction->card.track2, n_eq_index);
 	outputCardNumber[n_eq_index] = '\0';
 	return outputCardNumber;
 }
@@ -551,8 +491,8 @@ bool transaction_confirmation_of_financial_send_with_cahnge(const Transaction* i
 		confirmationOfInputFinancialTransaction.c_iso_msg_type = isoVerify;
 		break;
 	}
-	confirmationOfInputFinancialTransaction.actionCode = -1;
-	confirmationOfInputFinancialTransaction.communication_error = COMM_ERR_SUCCESSFUL;
+	confirmationOfInputFinancialTransaction.result.action_code = -1;
+	confirmationOfInputFinancialTransaction.result.communication_error = COMM_ERR_SUCCESSFUL;
 
 	// Check Verify Date: if it's the next day just delete it
 	terminal_get_date_time(&dt);
@@ -562,7 +502,7 @@ bool transaction_confirmation_of_financial_send_with_cahnge(const Transaction* i
 	//	// return true so that the verify file will be deleted
 	//	return true;
 	//}
-	if (confirmationOfInputFinancialTransaction.gregorianDateTime.day != dt.day) {
+	if (confirmationOfInputFinancialTransaction.date_time.gregorian.day != dt.day) {
 		transaction_set_ok_last_transaction();
 		return true;
 	}
@@ -580,10 +520,10 @@ bool transaction_confirmation_of_financial_send_with_cahnge(const Transaction* i
 			return false;
 		}
 	}
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
-	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
+	if (g_terminal_options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
 
@@ -653,13 +593,13 @@ bool transaction_correction_of_financial_send_with_cahnge(const Transaction* inp
 		break;
 	}
 	//--------------------------------------------------------------------------------------------------------
-	correctionOfInputFinancialTransaction.actionCode = -1;
-	correctionOfInputFinancialTransaction.communication_error = COMM_ERR_SUCCESSFUL;
+	correctionOfInputFinancialTransaction.result.action_code = -1;
+	correctionOfInputFinancialTransaction.result.communication_error = COMM_ERR_SUCCESSFUL;
 	//========================================================================================================
 	hps_datetime_t currentDateTime = { 0 };
 	// Check reverse Date: if it's the next day just delete it
 	terminal_get_date_time(&currentDateTime);
-	if (correctionOfInputFinancialTransaction.gregorianDateTime.day != currentDateTime.day) {
+	if (correctionOfInputFinancialTransaction.date_time.gregorian.day != currentDateTime.day) {
 		transaction_set_ok_last_transaction();
 		return true;
 	}
@@ -678,10 +618,10 @@ bool transaction_correction_of_financial_send_with_cahnge(const Transaction* inp
 		}
 	}
 
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale)
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 
-	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
+	if (g_terminal_options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 	//--------------------------------------------------------------------------------------------------------
 	net_send(&correctionOfInputFinancialTransaction);
@@ -750,15 +690,15 @@ bool transaction_confirmation_of_financial_send(const Transaction* inputFinancia
 		confirmationOfInputFinancialTransaction.c_iso_msg_type = isoVerify;
 		break;
 	}
-	confirmationOfInputFinancialTransaction.actionCode = -1;
-	confirmationOfInputFinancialTransaction.communication_error = COMM_ERR_SUCCESSFUL;
+	confirmationOfInputFinancialTransaction.result.action_code = -1;
+	confirmationOfInputFinancialTransaction.result.communication_error = COMM_ERR_SUCCESSFUL;
 	//=================================================================================================================
 	
 	//=================================================================================================================
 	// Check Verify Date: if it's the next day just delete it
 	terminal_get_date_time(&dt);
 	date_time_convert_date_to_string(&dt, sz_date_current);
-	date_time_convert_date_to_string(&confirmationOfInputFinancialTransaction.gregorianDateTime, sz_date_tran);
+	date_time_convert_date_to_string(&confirmationOfInputFinancialTransaction.date_time.gregorian, sz_date_tran);
 
 
 	//if (strncmp(szDateCurrent, szDateTran, 8) != 0) {
@@ -779,10 +719,10 @@ bool transaction_confirmation_of_financial_send(const Transaction* inputFinancia
 			return false;
 		}
 	}
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
-	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
+	if (g_terminal_options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID) {
 		confirmationOfInputFinancialTransaction.process_code = 500000;
 	}
 
@@ -856,8 +796,8 @@ bool transaction_correction_of_financial_send(const Transaction* inputFinancialT
 		break;
 	}
 	//--------------------------------------------------------------------------------------------------------
-	correctionOfInputFinancialTransaction.actionCode = -1;
-	correctionOfInputFinancialTransaction.communication_error = COMM_ERR_SUCCESSFUL;
+	correctionOfInputFinancialTransaction.result.action_code = -1;
+	correctionOfInputFinancialTransaction.result.communication_error = COMM_ERR_SUCCESSFUL;
 	//--------------------------------------------------------------------------------------------------------
 	if (b_connect) {
 		if (!net_preconnect(b_change_connection)) {
@@ -873,10 +813,10 @@ bool transaction_correction_of_financial_send(const Transaction* inputFinancialT
 		}
 	}
 	//--------------------------------------------------------------------------------------------------------
-	if (terminalConfig.options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale)
+	if (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && inputFinancialTransaction->c_iso_msg_type == isoSale)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 
-	if (terminalConfig.options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
+	if (g_terminal_options.sales.purchase_id_is_national_id && inputFinancialTransaction->c_iso_msg_type == isoSalewID)
 		correctionOfInputFinancialTransaction.process_code = 500000;
 	//--------------------------------------------------------------------------------------------------------
 	net_send(&correctionOfInputFinancialTransaction);
@@ -939,7 +879,7 @@ bool transaction_should_it_be_reversed(Transaction* thisTransaction) {
 		return false;
 	}
 	//=====================================================================================================================
-	switch (thisTransaction->communication_error) {
+	switch (thisTransaction->result.communication_error) {
 	case 0:
 		break;
 	case COMM_ERR_RECEIVEERROR:
@@ -950,7 +890,7 @@ bool transaction_should_it_be_reversed(Transaction* thisTransaction) {
 		return false;
 	}
 	//=====================================================================================================================
-	switch (thisTransaction->actionCode) {
+	switch (thisTransaction->result.action_code) {
 	case 91:
 		break;
 	default:
@@ -1040,32 +980,20 @@ int transaction_read_from_the_end_of_file(Transaction* outputTransaction, char* 
 	}
 	//===========================================================================================================================================
 	if (fileManagement) {
-		if (!file_management_seek_in_file(fileManagement, file_management_get_offset(DIRECTION_OF_MOVE_IN_FILE_BACKWARD, sizeof(Transaction)), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(fileManagement, file_management_get_offset(DIRECTION_OF_MOVE_IN_FILE_BACKWARD, transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+			file_management_close_file(fileManagement);
 			return 0;
 		}
-		 raed_bytes= file_management_read_from_file(fileManagement, outputTransaction, sizeof(Transaction));
+		raed_bytes = transaction_storage_read(fileManagement, outputTransaction);
 	}
 	//===========================================================================================================================================
-	if (raed_bytes != sizeof(Transaction)) {
-		hps_memset(outputTransaction, 0, sizeof(outputTransaction));
+	if (raed_bytes != transaction_storage_size()) {
+		hps_zero_obj(*outputTransaction);
 	}
 	file_management_close_file(fileManagement);
 	return raed_bytes;
 }
 //===============================================================================================================================================
-Transaction* transaction_hide_encrypted_pin1(Transaction* outputTransaction, Transaction* inputTransaction) {
-	if (!outputTransaction) {
-		return (Transaction*)NULL;
-	}
-	if (!inputTransaction) {
-		return (Transaction*)NULL;
-	}
-	transaction_reset(outputTransaction);
-	hps_copy_obj(*outputTransaction, *inputTransaction);
-	hps_memset(outputTransaction->encrypted_pin1, 0, sizeof(outputTransaction->encrypted_pin1));
-	hps_cstr_copy_unbounded(outputTransaction->encrypted_pin1, "xxxxxxxxxxxxxxxx");
-	return outputTransaction;
-}
 int transaction_write_at_the_end_of_file(Transaction* inputTransaction,const char* inputFileName) {
 	file_management* fileManagement = (file_management*)NULL;
 	int written_bytes = 0;
@@ -1074,12 +1002,11 @@ int transaction_write_at_the_end_of_file(Transaction* inputTransaction,const cha
 		fileManagement = file_management_create_file((char*)inputFileName);
 	}
 	if (fileManagement) {
-		file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END);
-		Transaction transaction = { 0 };
-		transaction_hide_encrypted_pin1(&transaction, inputTransaction);
-		written_bytes = file_management_write_in_file(fileManagement, &transaction, sizeof(Transaction));
+		if (file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
+			written_bytes = transaction_storage_write(fileManagement, inputTransaction);
+		}
+		file_management_close_file(fileManagement);
 	}
-	file_management_close_file(fileManagement);
 	return written_bytes;
 }
 //===============================================================================================================================================
@@ -1087,7 +1014,7 @@ int transaction_write_at_the_end_of_file(Transaction* inputTransaction,const cha
 
 //===============================================================================================================================================
 void transaction_send_confirmation_before_reciept(Transaction* transaction) {
-	switch (terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status) {
+	switch (g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status) {
 	case true:
 	{
 		switch (transaction->c_iso_msg_type) {
@@ -1113,7 +1040,7 @@ void transaction_send_confirmation_before_reciept(Transaction* transaction) {
 	}
 }
 void transaction_send_confirmation_after_reciept(Transaction* transaction) {
-	switch (terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status) {
+	switch (g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status) {
 	case true:
 	{
 		switch (transaction->c_iso_msg_type) {
@@ -1154,30 +1081,30 @@ void transaction_to_record(const Transaction *legacy, transaction_record_t *out_
 	char raw_pan[24];
 	if (!legacy || !out_rec) return;
 	transaction_record_init(out_rec, TX_OP_NONE);
-	out_rec->stan        = (uint32_t)legacy->trace_number;
-	out_rec->action_code = (int32_t)legacy->actionCode;
-	out_rec->comm_error  = (int32_t)legacy->communication_error;
-	out_rec->shift_id    = (int16_t)legacy->n_shift;
-	out_rec->reversed    = legacy->b_is_reversal;
-	if (legacy->b_is_reversal) out_rec->status = TX_STATUS_REVERSED;
-	else if (legacy->actionCode == 0) out_rec->status = TX_STATUS_APPROVED;
-	else if (legacy->communication_error != 0) out_rec->status = TX_STATUS_COMM_ERROR;
+	out_rec->stan        = (uint32_t)legacy->reference.stan;
+	out_rec->action_code = (int32_t)legacy->result.action_code;
+	out_rec->comm_error  = (int32_t)legacy->result.communication_error;
+	out_rec->shift_id    = (int16_t)legacy->receipt.shift_number;
+	out_rec->reversed    = legacy->result.reversed;
+	if (legacy->result.reversed) out_rec->status = TX_STATUS_REVERSED;
+	else if (legacy->result.action_code == 0) out_rec->status = TX_STATUS_APPROVED;
+	else if (legacy->result.communication_error != 0) out_rec->status = TX_STATUS_COMM_ERROR;
 	else out_rec->status = TX_STATUS_DECLINED;
 	hps_cstr_copy_padded(out_rec->terminal_id,    legacy->terminalId,      TX_REC_TERMINAL_ID_LEN);
 	hps_cstr_copy_padded(out_rec->merchant_id,    legacy->merchantId,      TX_REC_MERCHANT_ID_LEN);
 	hps_cstr_copy_padded(out_rec->amount,         legacy->amount,          TX_REC_AMOUNT_LEN);
-	hps_cstr_copy_padded(out_rec->balance,        legacy->balance,         TX_REC_BALANCE_LEN);
-	hps_cstr_copy_padded(out_rec->rrn,            legacy->reference_number, TX_REC_RRN_LEN);
-	hps_cstr_copy_padded(out_rec->auth_code,      legacy->sz_aut_id_res,      TX_REC_AUTH_CODE_LEN);
-	hps_cstr_copy_padded(out_rec->bill_id,        legacy->billId,          TX_REC_BILL_ID_LEN);
-	hps_cstr_copy_padded(out_rec->pay_id,         legacy->payId,           TX_REC_PAY_ID_LEN);
-	hps_cstr_copy_padded(out_rec->sale_id,        legacy->saleId,          TX_REC_SALE_ID_LEN);
-	hps_cstr_copy_padded(out_rec->voucher_serial, legacy->serial_code,      TX_REC_VOUCHER_SERIAL_LEN);
+	hps_cstr_copy_padded(out_rec->balance,        legacy->service.balance.available,         TX_REC_BALANCE_LEN);
+	hps_cstr_copy_padded(out_rec->rrn,            legacy->reference.rrn, TX_REC_RRN_LEN);
+	hps_cstr_copy_padded(out_rec->auth_code,      legacy->result.authorization_code,      TX_REC_AUTH_CODE_LEN);
+	hps_cstr_copy_padded(out_rec->bill_id,        legacy->service.bill.bill_id,          TX_REC_BILL_ID_LEN);
+	hps_cstr_copy_padded(out_rec->pay_id,         legacy->service.bill.payment_id,           TX_REC_PAY_ID_LEN);
+	hps_cstr_copy_padded(out_rec->sale_id,        legacy->service.purchase.sale_id,          TX_REC_SALE_ID_LEN);
+	hps_cstr_copy_padded(out_rec->voucher_serial, legacy->service.recharge.voucher_serial,      TX_REC_VOUCHER_SERIAL_LEN);
 	hps_zero_obj(raw_pan);
-	if (legacy->track2[0] != '\0') {
+	if (legacy->card.track2[0] != '\0') {
 		size_t k = 0u;
-		while (k < 19u && legacy->track2[k] != '\0' && legacy->track2[k] != '=' && legacy->track2[k] != 'D' && legacy->track2[k] != 'd') {
-			raw_pan[k] = legacy->track2[k];
+		while (k < 19u && legacy->card.track2[k] != '\0' && legacy->card.track2[k] != '=' && legacy->card.track2[k] != 'D' && legacy->card.track2[k] != 'd') {
+			raw_pan[k] = legacy->card.track2[k];
 			++k;
 		}
 		raw_pan[k] = '\0';
@@ -1189,21 +1116,21 @@ void transaction_to_record(const Transaction *legacy, transaction_record_t *out_
 void transaction_from_record(const transaction_record_t *rec, Transaction *out_legacy) {
 	if (!rec || !out_legacy) return;
 	transaction_reset(out_legacy);
-	out_legacy->trace_number        = (int)rec->stan;
-	out_legacy->actionCode         = (int)rec->action_code;
-	out_legacy->communication_error = (int)rec->comm_error;
-	out_legacy->n_shift             = (short)rec->shift_id;
-	out_legacy->b_is_reversal        = rec->reversed;
+	out_legacy->reference.stan        = (int)rec->stan;
+	out_legacy->result.action_code         = (int)rec->action_code;
+	out_legacy->result.communication_error = (int)rec->comm_error;
+	out_legacy->receipt.shift_number             = (short)rec->shift_id;
+	out_legacy->result.reversed        = rec->reversed;
 	hps_cstr_copy_padded(out_legacy->terminalId,      rec->terminal_id,    MAXIMUM_NUMBER_OF_TERMINAL_ID);
 	hps_cstr_copy_padded(out_legacy->merchantId,      rec->merchant_id,    MAXIMUM_NUMBER_OF_MERCHANT_ID);
 	hps_cstr_copy_padded(out_legacy->amount,          rec->amount,         MAXIMUM_NUMBER_OF_AMOUNT);
-	hps_cstr_copy_padded(out_legacy->balance,         rec->balance,        MAXIMUM_NUMBER_OF_AMOUNT);
-	hps_cstr_copy_padded(out_legacy->reference_number, rec->rrn,            MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
-	hps_cstr_copy_padded(out_legacy->sz_aut_id_res,      rec->auth_code,      6u);
-	hps_cstr_copy_padded(out_legacy->billId,          rec->bill_id,        MAXIMUM_NUMBER_OF_BIIL_ID);
-	hps_cstr_copy_padded(out_legacy->payId,           rec->pay_id,         MAXIMUM_NUMBER_OF_PAY_ID);
-	hps_cstr_copy_padded(out_legacy->saleId,          rec->sale_id,        MAXIMUM_NUMBER_OF_SALE_ID);
-	hps_cstr_copy_padded(out_legacy->serial_code,      rec->voucher_serial, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
+	hps_cstr_copy_padded(out_legacy->service.balance.available,         rec->balance,        MAXIMUM_NUMBER_OF_AMOUNT);
+	hps_cstr_copy_padded(out_legacy->reference.rrn, rec->rrn,            MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
+	hps_cstr_copy_padded(out_legacy->result.authorization_code,      rec->auth_code,      6u);
+	hps_cstr_copy_padded(out_legacy->service.bill.bill_id,          rec->bill_id,        MAXIMUM_NUMBER_OF_BIIL_ID);
+	hps_cstr_copy_padded(out_legacy->service.bill.payment_id,           rec->pay_id,         MAXIMUM_NUMBER_OF_PAY_ID);
+	hps_cstr_copy_padded(out_legacy->service.purchase.sale_id,          rec->sale_id,        MAXIMUM_NUMBER_OF_SALE_ID);
+	hps_cstr_copy_padded(out_legacy->service.recharge.voucher_serial,      rec->voucher_serial, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
 }
 
 /* Financial amount & bill validation helpers */
@@ -1477,7 +1404,7 @@ bool transaction_save_to_default_file(Transaction *thisTransaction, const char *
         fileManagement = file_management_create_file(filename);
     }
     if (fileManagement) {
-        if (file_management_save_transaction_object_without_password(fileManagement, thisTransaction)) {
+        if (transaction_storage_write(fileManagement, thisTransaction) == transaction_storage_size()) {
             file_management_close_file(fileManagement);
             b_res = true;
         } else {
@@ -1487,3 +1414,12 @@ bool transaction_save_to_default_file(Transaction *thisTransaction, const char *
     return b_res;
 }
 
+Transaction transaction_make(char iso_msg_type, int process_code) {
+	Transaction result = HPS_ZERO_INIT_;
+	result.c_iso_msg_type= iso_msg_type;
+	result.process_code = process_code;
+	result.result.action_code = -1;
+	result.result.communication_error = COMM_ERR_SUCCESSFUL;
+	transaction_fill_data_time(&result);
+	return result;
+}

@@ -48,6 +48,13 @@ char keyboard_wait_for_pressing_key();
 int keyboard_is_pressed_cancle_key();
 char keyboard_get_key();
 void keyboard_clear_buffer();
+/* Wait using an already running timer. NULL timer means no timeout.
+ * With no timer and a zero interval, use the device's blocking read.
+ * NULL keys accepts any nonzero key. Returns '\0' on timeout. */
+extern const char keyboard_confirm_cancel_keys[];
+char keyboard_wait_for_key(Timer *timer, const char *keys, unsigned short poll_ms);
+/* For input prompts that check queued input before the deadline. */
+char keyboard_wait_for_pending_key(Timer *timer);
 char keyboard_get_key_with_timer(Timer *timer);
 bool keyboard_get_confirm_with_timer(Timer *timer);
 void keyboard_set_key_beep_status(unsigned char key_beep_status);

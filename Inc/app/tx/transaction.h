@@ -38,6 +38,7 @@
 #include "app/base/version.h"
 #include "app/tx/transaction_types.h"
 #include "app/tx/transaction_record.h"
+#include "app/tx/transaction_debug.h"
 //==================================================================================================
 
 
@@ -59,9 +60,6 @@ int transaction_set_reference_number(Transaction *thisTransaction, char* inputRe
 int transaction_set_track2(Transaction* thisTransaction, char* track2);
 int transaction_set_amount(Transaction* thisTransaction, char* amount);
 int transaction_kahroba_set_application_id(Transaction* thisTransaction, char* application_id);
-void transaction_set_field55(Transaction* thisTransaction, char* field55);
-void transaction_set_field56(Transaction* thisTransaction, char* field56);
-int transaction_add_field55(Transaction* thisTransaction, char* field55);
 bool transaction_is_kahroba(Transaction* thisTransaction);
 void transaction_kahroba_set_bin(Transaction* thisTransaction, uint8_t* bin);
 uint8_t* transaction_kahroba_get_bin(Transaction* thisTransaction);
@@ -71,8 +69,6 @@ void transaction_kahroba_set_last4_digits_of_pan(Transaction* thisTransaction, c
 char* transaction_kahroba_get_last4_digits_of_pan(Transaction* thisTransaction);
 void transaction_kahroba_set_application_lable(Transaction* thisTransaction, char* application_lable);
 char* transaction_kahroba_get_application_lable(Transaction* thisTransaction);
-void transaction_debug(Transaction *thisTransaction);
-unsigned char transaction_is_equal_financial_to_verify(Transaction* transaction1, Transaction* transaction2);
 bool transaction_save_in_last_transaction_file(Transaction* thisTransaction);
 void transaction_set_ok_last_transaction(void);
 int transaction_send(Transaction* transaction, int is_established_network);
@@ -84,6 +80,7 @@ bool transaction_should_it_be_reversed(Transaction* thisTransaction);
 bool transaction_is_financial_type(Transaction* transaction);
 char* transaction_get_card_number(Transaction* thisTransaction, char* outputCardNumber);
 //==================================================================================================
+Transaction* transaction_fill_data_time(Transaction* self);
 Transaction* transaction_get_date_time(Transaction* thisTransaction);
 //===============================================================================================================================================
 int transaction_read_from_the_end_of_file(Transaction* outputTransaction, char* inputFileName);
@@ -122,5 +119,8 @@ extern bool fixedOtherAmount;
 extern int  prePrintFlag;
 
 bool transaction_save_to_default_file(Transaction *thisTransaction, const char *filename);
+
+
+Transaction transaction_make(char iso_msg_type,  int process_code);
 
 #endif

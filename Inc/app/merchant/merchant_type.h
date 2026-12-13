@@ -12,11 +12,11 @@ extern "C" {
 #endif
 
 typedef struct merchant_s {
-    hps_cstr_field(id, merchant_id_text_t);
-    hps_cstr_field(name, merchant_name_text_t);
-    hps_cstr_field(address, merchant_address_text_t);
-    hps_cstr_field(phoneNumber, merchant_phone_number_text_t);
-    hps_cstr_field(postalCode, merchant_postal_code_text_t);
+    hps_cstr_field(id, MERCHANT_MAXIMUM_MERCHANT_ID_LENGTH);
+    hps_cstr_field(name, MERCHANT_MAXIMUM_MERCHANT_NAME_LENGTH);
+    hps_cstr_field(address, MERCHANT_MAXIMUM_MERCHANT_ADDRESS_LENGTH);
+    hps_cstr_field(phoneNumber, MERCHANT_MAXIMUM_MERCHANT_PHONE_NUMBER_LENGTH);
+    hps_cstr_field(postalCode, MERCHANT_MAXIMUM_MERCHANT_POSTAL_CODE_LENGTH);
 } merchant_t;
 typedef merchant_t Merchant;
 

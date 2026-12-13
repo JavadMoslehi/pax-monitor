@@ -88,6 +88,7 @@
 void menu_display_main_menu_for_color_devices(void);
 void menu_display_main_menu_for_mono_devices(void);
 void menu_main_menu();
+bool menu_apn_choose(void);
 void menu_apn_set_apn(void);
 menu_result menu_apn_set_apn_for_iran_kish(void);
 menu_result menu_customer_quick_purchase_normal();

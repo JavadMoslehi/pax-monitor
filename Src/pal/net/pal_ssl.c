@@ -409,82 +409,46 @@ int ssl_Connect(char* szAddr, short nPort) {
 	}
 	return ret;
 }*/
-int ssl_send(char* p_data, int c_data) {
-	int i_sent = 0;
-	int i_rem = c_data;
-	int f_ret = 0;
-	do {
-		f_ret = SslSend(handleOfSslSocket, p_data + i_sent, i_rem);
-		if (f_ret < 0) {
-			return -1;
-		}
-		i_sent += f_ret;
-		i_rem -= f_ret;
-	} while ((unsigned long)i_sent < (unsigned long)c_data);
-	return f_ret;
+int ssl_send(char *data, int length) {
+    int sent = 0;
+
+    if (!data || length <= 0) return -1;
+    while (sent < length) {
+        const int remaining = length - sent;
+        const int got = SslSend(handleOfSslSocket, data + sent, remaining);
+        if (got <= 0 || got > remaining) {
+            return got < 0 ? got : -1;
+        }
+        sent += got;
+    }
+    return sent;
 }
-int ssl_recv(char* pBuffer, int c_buffer) {
-	union {
-		short _n;
-		char _s[2];
-	} all_data;
-	int ret = 0;
-	int cdata = 0;
-	int count = 0;
-	char buffer[1024] = { 0 };
-	hps_zero_obj(buffer);
 
-	do {
-		ret = SslRecv(handleOfSslSocket, buffer, 1024);
-		//ret = -13; //test
-		/*
-		DEBUG_RS232("### RESP: ");
-		DEBUG_int_RS232(ret);
-		DEBUG_RS232("END ###");
-		*/
-		if (0 == ret) {
-			break;
-		}
-		if (0 > ret) {
+int ssl_recv(char *buffer, int capacity) {
+    int received = 0;
+    int expected = 2;
+    int timeouts = 0;
 
-
-			if (-13 == ret) {
-				// timeout: each time do it up to three times
-				if (++count < 2) {
-					
-//DEBUG_RS232("/n****RETRY****");
-					continue;
-				}
-			}	
-
-			break;
-		}
-		count = 0;
-		
-		
-
-
-
-		hps_memcpy(pBuffer + cdata, buffer, ret);
-		cdata += ret;
-
-		if (cdata >= 2) {
-			all_data._s[0] = pBuffer[1];
-			all_data._s[1] = pBuffer[0];
-
-
-			if (all_data._n <= (cdata - 2)) {
-				break;
-			}
-		}
-	} while (1);
-
-
-
-	if (ret < 0) {
-		;
-	}
-	return ret;
+    if (!buffer || capacity < 3) return -1;
+    while (received < expected) {
+        const int remaining = expected - received;
+        const int got = SslRecv(handleOfSslSocket, buffer + received, remaining);
+        if (got == -13 && ++timeouts < 2) {
+            continue;
+        }
+        if (got <= 0 || got > remaining) {
+            return got < 0 ? got : -1;
+        }
+        timeouts = 0;
+        received += got;
+        if (expected == 2 && received == 2) {
+            expected = 2 + (int)(unsigned char)buffer[0] * 256 + (int)(unsigned char)buffer[1];
+            if (expected <= 2 || expected > capacity) {
+                return -1;
+            }
+        }
+    }
+    return received;
 }
 
 

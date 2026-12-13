@@ -1012,46 +1012,46 @@ void common_encrypt_pin(Transaction* pTranInfo) {
 		return;
 	}
 
-	pin_len = (int)hps_cstr_length(pTranInfo->encrypted_pin1);
+	pin_len = (int)hps_cstr_length(pTranInfo->card.encrypted_pin);
 	if (pin_len == 0 || pin_len >= 16) return;
 
-	sep = hps_cstr_find_char(pTranInfo->track2, '=');
-	if (!sep) sep = hps_cstr_find_char(pTranInfo->track2, 'D');
+	sep = hps_cstr_find_char(pTranInfo->card.track2, '=');
+	if (!sep) sep = hps_cstr_find_char(pTranInfo->card.track2, 'D');
 	if (!sep) return;
 
 	hps_memset(sz_f, 'F', 16);
 	sz_f[16 - (pin_len + 2)] = '\0';
-	hps_cstr_format(sz_temp, sizeof(sz_temp), "%02d%s%s", pin_len, pTranInfo->encrypted_pin1, sz_f);
-	hps_cstr_copy_unbounded(pTranInfo->encrypted_pin1, sz_temp);
+	hps_cstr_format(sz_temp, sizeof(sz_temp), "%02d%s%s", pin_len, pTranInfo->card.encrypted_pin, sz_f);
+	hps_cstr_copy_unbounded(pTranInfo->card.encrypted_pin, sz_temp);
 
-	if ((sep - pTranInfo->track2) > 19 || (sep - pTranInfo->track2) < 13) return;
-	hps_cstr_copy_padded(sz_card_number, pTranInfo->track2, (size_t)(sep - pTranInfo->track2));
-	sz_card_number[sep - pTranInfo->track2] = '\0';
+	if ((sep - pTranInfo->card.track2) > 19 || (sep - pTranInfo->card.track2) < 13) return;
+	hps_cstr_copy_padded(sz_card_number, pTranInfo->card.track2, (size_t)(sep - pTranInfo->card.track2));
+	sz_card_number[sep - pTranInfo->card.track2] = '\0';
 
 	hps_cstr_copy(sz_pan_to_xor, sizeof(sz_pan_to_xor), "0000");
 	hps_cstr_append_prefix(sz_pan_to_xor, sz_card_number + hps_cstr_length(sz_card_number) - 13, 12);
 
 	for (i = 0; i < 16; i += 2) {
-		b_pin = (unsigned char)((common_hex_to_int(pTranInfo->encrypted_pin1[i]) << 4) |
-		                       (common_hex_to_int(pTranInfo->encrypted_pin1[i + 1]) & 0x0F));
+		b_pin = (unsigned char)((common_hex_to_int(pTranInfo->card.encrypted_pin[i]) << 4) |
+		                       (common_hex_to_int(pTranInfo->card.encrypted_pin[i + 1]) & 0x0F));
 		b_pan = (unsigned char)((common_hex_to_int(sz_pan_to_xor[i]) << 4) |
 		                       (common_hex_to_int(sz_pan_to_xor[i + 1]) & 0x0F));
 		b_pin ^= b_pan;
-		pTranInfo->encrypted_pin1[i]     = common_int_to_hex(b_pin >> 4);
-		pTranInfo->encrypted_pin1[i + 1] = common_int_to_hex(b_pin & 0x0F);
+		pTranInfo->card.encrypted_pin[i]     = common_int_to_hex(b_pin >> 4);
+		pTranInfo->card.encrypted_pin[i + 1] = common_int_to_hex(b_pin & 0x0F);
 	}
 
-	keyLen = (int)hps_cstr_length(terminalConfig.transactionSetting.pin_block_key);
+	keyLen = (int)hps_cstr_length(g_terminal_transaction_settings.pin_block_key);
 	if (keyLen > 16) {
 		char k1[16 + 1] = { 0 };
 		char k2[16 + 1] = { 0 };
-		hps_cstr_copy_padded(k1, terminalConfig.transactionSetting.pin_block_key, 16);
-		hps_cstr_copy_padded(k2, terminalConfig.transactionSetting.pin_block_key + 16, 16);
-		des_encrypte((unsigned char *)pTranInfo->encrypted_pin1, (unsigned char *)k1);
-		des_decrypte((unsigned char *)pTranInfo->encrypted_pin1, (unsigned char *)k2);
-		des_encrypte((unsigned char *)pTranInfo->encrypted_pin1, (unsigned char *)k1);
+		hps_cstr_copy_padded(k1, g_terminal_transaction_settings.pin_block_key, 16);
+		hps_cstr_copy_padded(k2, g_terminal_transaction_settings.pin_block_key + 16, 16);
+		des_encrypte((unsigned char *)pTranInfo->card.encrypted_pin, (unsigned char *)k1);
+		des_decrypte((unsigned char *)pTranInfo->card.encrypted_pin, (unsigned char *)k2);
+		des_encrypte((unsigned char *)pTranInfo->card.encrypted_pin, (unsigned char *)k1);
 	} else {
-		des_encrypte((unsigned char *)pTranInfo->encrypted_pin1,
-		             (unsigned char *)terminalConfig.transactionSetting.pin_block_key);
+		des_encrypte((unsigned char *)pTranInfo->card.encrypted_pin,
+		             (unsigned char *)g_terminal_transaction_settings.pin_block_key);
 	}
 }

@@ -7,7 +7,7 @@ typedef struct tagWifiConfig {
 	char			gate_way[15 + 1];
 	char			dns1[15 + 1];
 	char			dns2[15 + 1];
-	char			ssid[21/*31*/ + 1];
+	char			ssid[32 + 1];
 	char			password[63 + 1];
 	unsigned char   secure_mode_status;
 } wifi_connection_config;

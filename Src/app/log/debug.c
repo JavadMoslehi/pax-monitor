@@ -54,7 +54,7 @@ static const char* const g_mod_names[LOG_ID_COUNT] = {
 static void pal_usb_sink_write(const char* data, size_t len, void* ctx) {
 	(void)ctx;
 	if (data && len > 0u) {
-		pal_serial_send(pal_serial_usb_channel(), (unsigned char*)data, (unsigned short)len);
+		pal_serial_send(pal_serial_usb_channel(), (const uint8_t *)data, (uint16_t)len);
 	}
 }
 
@@ -64,13 +64,23 @@ static unsigned long pal_log_time_ms(void* ctx) {
 	return (unsigned long)pal_timer_get_count();
 }
 
+static bool log_module_is_muted(unsigned int id) {
+	return (LOG_MUTED_MASK & (1u << id)) != 0u;
+}
+
+static unsigned char log_module_level(unsigned int id) {
+	if (log_module_is_muted(id)) {
+		return LOG_LVL_NONE;
+	}
+	return (g_compat_mask & (1u << id)) != 0u
+		? g_compat_level
+		: (unsigned char)LOG_DEFAULT_LEVEL;
+}
+
 static void apply_mask_to_hps_log(void) {
 	unsigned int id;
 	for (id = 0u; id < (unsigned int)LOG_ID_COUNT; ++id) {
-		unsigned char lvl = ((g_compat_mask & (1u << id)) != 0u)
-			? g_compat_level
-			: (unsigned char)LOG_DEFAULT_LEVEL;
-		hps_log_set_mod_level(id, lvl);
+		hps_log_set_mod_level(id, log_module_level(id));
 	}
 }
 
@@ -98,10 +108,7 @@ static void ensure_pax_log_ready(void) {
 	{
 		unsigned int id;
 		for (id = 0u; id < (unsigned int)LOG_ID_COUNT; ++id) {
-			unsigned char lvl = ((g_compat_mask & (1u << id)) != 0u)
-				? g_compat_level
-				: (unsigned char)LOG_DEFAULT_LEVEL;
-			hps_log_reg_module(id, g_mod_names[id], lvl);
+			hps_log_reg_module(id, g_mod_names[id], log_module_level(id));
 		}
 	}
 	g_pax_log_ready = true;
@@ -122,7 +129,7 @@ unsigned int log_mod_to_id(unsigned int mod_mask) {
 
 void log_init(void) {
 #ifndef RELEASE
-	pal_serial_open(pal_serial_usb_channel(), (unsigned char*)"9600,8,n,1");
+	pal_serial_open(pal_serial_usb_channel(), (const uint8_t *)"9600,8,n,1");
 	ensure_pax_log_ready();
 #endif
 }
@@ -130,7 +137,7 @@ void log_init(void) {
 void log_set_mask(unsigned int mask) {
 #ifndef RELEASE
 	ensure_pax_log_ready();
-	g_compat_mask = mask;
+	g_compat_mask = mask & ~LOG_MUTED_MASK;
 	apply_mask_to_hps_log();
 #else
 	(void)mask;
@@ -148,7 +155,7 @@ unsigned int log_get_mask(void) {
 void log_enable_mod(unsigned int mod) {
 #ifndef RELEASE
 	ensure_pax_log_ready();
-	g_compat_mask |= mod;
+	g_compat_mask |= mod & ~LOG_MUTED_MASK;
 	apply_mask_to_hps_log();
 #else
 	(void)mod;
@@ -186,8 +193,9 @@ unsigned char log_get_level(void) {
 
 bool log_is_enabled(unsigned int mod, unsigned char level) {
 #ifndef RELEASE
+	const unsigned int id = log_mod_to_id(mod);
 	ensure_pax_log_ready();
-	return hps_log_should_emit(log_mod_to_id(mod), level, 1, 1);
+	return !log_module_is_muted(id) && hps_log_should_emit(id, level, 1, 1);
 #else
 	(void)mod; (void)level;
 	return false;
@@ -201,6 +209,9 @@ void debug_log_v(unsigned char level, unsigned int mod_mask,
 	unsigned int mod_id;
 	ensure_pax_log_ready();
 	mod_id = log_mod_to_id(mod_mask);
+	if (log_module_is_muted(mod_id)) {
+		return;
+	}
 	if (title && title[0] != '\0') {
 		if (fmt && fmt[0] != '\0') {
 			/* Emit title + formatted body in one line via local combined format */
@@ -230,9 +241,13 @@ void debug_log_emit(unsigned char level, unsigned int mod_mask,
                     const char* fmt, ...) {
 #ifndef RELEASE
 	va_list args;
+	const unsigned int id = log_mod_to_id(mod_mask);
 	ensure_pax_log_ready();
+	if (log_module_is_muted(id)) {
+		return;
+	}
 	va_start(args, fmt);
-	hps_log_vemit(level, log_mod_to_id(mod_mask), file, func, line, fmt, args);
+	hps_log_vemit(level, id, file, func, line, fmt, args);
 	va_end(args);
 #else
 	(void)level; (void)mod_mask; (void)file; (void)func; (void)line; (void)fmt;
@@ -243,8 +258,11 @@ void debug_log_hex(unsigned char level, unsigned int mod_mask,
                    const char* file, const char* func, long line,
                    const char* title, const void* data, size_t len) {
 #ifndef RELEASE
+	const unsigned int id = log_mod_to_id(mod_mask);
 	ensure_pax_log_ready();
-	hps_log_hexdump(level, log_mod_to_id(mod_mask), file, func, line, title, data, len);
+	if (!log_module_is_muted(id)) {
+		hps_log_hexdump(level, id, file, func, line, title, data, len);
+	}
 #else
 	(void)level; (void)mod_mask; (void)file; (void)func; (void)line;
 	(void)title; (void)data; (void)len;
@@ -257,7 +275,8 @@ static void debug_log_emit_c89(unsigned int mod, const char* fmt, ...) {
 	unsigned int mod_id;
 	ensure_pax_log_ready();
 	mod_id = log_mod_to_id(mod);
-	if (!hps_log_should_emit(mod_id, g_c89_lvl, g_c89_scope, g_c89_file_en)) {
+	if (log_module_is_muted(mod_id) ||
+	    !hps_log_should_emit(mod_id, g_c89_lvl, g_c89_scope, g_c89_file_en)) {
 		return;
 	}
 	va_start(args, fmt);

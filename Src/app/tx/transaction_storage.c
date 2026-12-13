@@ -1,0 +1,198 @@
+#include "app/tx/transaction_storage.h"
+
+#include "app/log/debug.h"
+#include "app/protocol/iso8583_message_kind.h"
+#include "app/tx/service_type.h"
+#include "hps/memory/hps_memory.h"
+#include "hps/string/cstr.h"
+#include "pal/storage/pal_storage.h"
+
+/* Physical layout of records written before Transaction was split. */
+typedef struct {
+    char          c_iso_msg_type;
+    int           message_type_id;
+    int           process_code;
+    hps_cstr_field(terminalId, MAXIMUM_NUMBER_OF_TERMINAL_ID);
+    hps_cstr_field(merchantId, MAXIMUM_NUMBER_OF_MERCHANT_ID);
+    hps_cstr_field(amount, MAXIMUM_NUMBER_OF_AMOUNT);
+    hps_cstr_field(balance, MAXIMUM_NUMBER_OF_AMOUNT);
+    int           trace_number;
+    hps_cstr_field(reference_number, MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
+    hps_datetime_t      gregorianDateTime;
+    hps_datetime_t      solarDateTime;
+    transaction_kahroba_t kahroba;
+    char          track2[40];
+    char          encrypted_pin1[16 + 1];
+    int           actionCode;
+    int           communication_error;
+    simcard_operator      OperatorType;
+    service_type   service_type;
+    int           n_print_type;
+    bool          b_secondary_print;
+    char          sz_peyment_count[3];
+    hps_cstr_field(charge_code, MAXIMUM_NUMBER_OF_NORMAL_CHARGE_CODE);
+    hps_cstr_field(serial_code, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
+    hps_cstr_field(saleId, MAXIMUM_NUMBER_OF_SALE_ID);
+    hps_cstr_field(billId, MAXIMUM_NUMBER_OF_BIIL_ID);
+    hps_cstr_field(payId, MAXIMUM_NUMBER_OF_PAY_ID);
+    char          sz_aut_id_res[6 + 1];
+    bool          b_is_reversal;
+    char          factor_no[7 + 1];
+    char          customer_id[8 + 1];
+    char          user_id[8 + 1];
+    char          reserved[14 + 1];
+    short         n_shift;
+    char          field46[128];
+    char          field07[20];
+    char          field48[1024];
+    char          field55[1024];
+    char          field56[255 + 1];
+    char          field63[1024];
+    bool          test_status;
+    int           piccStatus;
+    char          pos_id[12 + 1];
+} transaction_disk_t;
+
+#define TRANSACTION_DISK_FIELDS(COPY) \
+    COPY(c_iso_msg_type, c_iso_msg_type) \
+    COPY(process_code, process_code) \
+    COPY(terminalId, terminalId) \
+    COPY(merchantId, merchantId) \
+    COPY(amount, amount) \
+    COPY(trace_number, reference.stan) \
+    COPY(reference_number, reference.rrn) \
+    COPY(gregorianDateTime, date_time.gregorian) \
+    COPY(solarDateTime, date_time.solar) \
+    COPY(kahroba, kahroba) \
+    COPY(track2, card.track2) \
+    COPY(encrypted_pin1, card.encrypted_pin) \
+    COPY(actionCode, result.action_code) \
+    COPY(communication_error, result.communication_error) \
+    COPY(OperatorType, service.recharge.operator_type) \
+    COPY(n_print_type, receipt.print_type) \
+    COPY(b_secondary_print, receipt.secondary_print) \
+    COPY(sz_peyment_count, service.purchase.quantity) \
+    COPY(charge_code, service.recharge.voucher_pin) \
+    COPY(serial_code, service.recharge.voucher_serial) \
+    COPY(billId, service.bill.bill_id) \
+    COPY(payId, service.bill.payment_id) \
+    COPY(sz_aut_id_res, result.authorization_code) \
+    COPY(b_is_reversal, result.reversed) \
+    COPY(factor_no, service.purchase.invoice_number) \
+    COPY(customer_id, service.purchase.customer_id) \
+    COPY(user_id, service.purchase.user_id) \
+    COPY(n_shift, receipt.shift_number) \
+    COPY(test_status, receipt.is_test) \
+    COPY(piccStatus, receipt.picc_status) \
+    COPY(pos_id, receipt.pos_id)
+
+/* Additional amounts fit in an unused legacy slot. The marker distinguishes
+ * these records from earlier files that used no balance extension. */
+static const char balance_marker[] = "BAL1";
+HPS_STATIC_ASSERT(transaction_balances_fit_legacy_slot,
+    sizeof(balance_marker) + 3u * sizeof(((transaction_disk_t *)0)->balance)
+        <= sizeof(((transaction_disk_t *)0)->field46));
+
+static char *legacy_balance_slot(Transaction *transaction)
+{
+    if (transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID)
+        return transaction->service.purchase.tip;
+    if (transaction->c_iso_msg_type == isoNormalCharge)
+        return transaction->service.recharge.voucher_amount;
+    return transaction->service.balance.available;
+}
+
+int transaction_storage_size(void)
+{
+    return (int)sizeof(transaction_disk_t);
+}
+
+int transaction_storage_read(file_management *file, Transaction *transaction)
+{
+    transaction_disk_t disk;
+    int bytes;
+
+    if (!file || !transaction) {
+        return -1;
+    }
+    bytes = file_management_read_from_file(file, &disk, sizeof(disk));
+    if (bytes == (int)sizeof(disk)) {
+        hps_zero_obj(*transaction);
+#define COPY(disk_field, tx_field) hps_copy_obj(transaction->tx_field, disk.disk_field);
+        TRANSACTION_DISK_FIELDS(COPY)
+#undef COPY
+        if (disk.message_type_id == 400) {
+            transaction->result.reversed = true;
+        }
+        if (transaction->c_iso_msg_type == isoDirectCharge) {
+            hps_cstr_copy_n(transaction->service.recharge.mobile_number,
+                            sizeof(transaction->service.recharge.mobile_number),
+                            disk.saleId, 11u);
+        } else {
+            hps_copy_obj(transaction->service.purchase.sale_id, disk.saleId);
+        }
+        hps_memcpy(legacy_balance_slot(transaction), disk.balance, sizeof(disk.balance));
+        if (hps_memcmp(disk.field46, balance_marker, sizeof(balance_marker)) == 0) {
+            const char *extra = disk.field46 + sizeof(balance_marker);
+            hps_memcpy(transaction->service.balance.available, extra, sizeof(disk.balance));
+            extra += sizeof(disk.balance);
+            hps_memcpy(transaction->service.balance.withdrawable, extra, sizeof(disk.balance));
+            extra += sizeof(disk.balance);
+            hps_memcpy(transaction->service.balance.ledger, extra, sizeof(disk.balance));
+        }
+    }
+    hps_secure_zero(&disk, sizeof(disk));
+    return bytes == (int)sizeof(disk) ? bytes : (bytes < 0 ? bytes : 0);
+}
+
+int transaction_storage_write(file_management *file, const Transaction *transaction)
+{
+    transaction_disk_t disk;
+    char *extra = disk.field46 + sizeof(balance_marker);
+    const char *legacy_balance;
+    int bytes;
+
+    if (!file || !transaction) {
+        return -1;
+    }
+    LOG_MARK(LOG_MOD_FILE);
+    legacy_balance = transaction->service.balance.available;
+    hps_zero_obj(disk);
+#define COPY(disk_field, tx_field) hps_copy_obj(disk.disk_field, transaction->tx_field);
+    TRANSACTION_DISK_FIELDS(COPY)
+#undef COPY
+    if (transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID) {
+        disk.message_type_id = 200;
+        legacy_balance = transaction->service.purchase.tip;
+    } else if (transaction->c_iso_msg_type == isoNormalCharge) {
+        disk.service_type = SERVICE_TYPE_CHARGE;
+        legacy_balance = transaction->service.recharge.voucher_amount;
+    } else if (transaction->c_iso_msg_type == isoDirectCharge) {
+        disk.service_type = SERVICE_TYPE_CHARGE;
+    } else if (transaction->c_iso_msg_type == isoBillPayment ||
+               transaction->c_iso_msg_type == isoBillPaymentInq) {
+        disk.service_type = SERVICE_TYPE_BILL_PAYMENT;
+    }
+    if (transaction->result.reversed || transaction->c_iso_msg_type == isoReversal ||
+        transaction->c_iso_msg_type == isoReversalCharge)
+        disk.message_type_id = 400;
+    if (transaction->c_iso_msg_type == isoDirectCharge) {
+        hps_cstr_copy(disk.saleId, sizeof(disk.saleId), transaction->service.recharge.mobile_number);
+    } else {
+        hps_copy_obj(disk.saleId, transaction->service.purchase.sale_id);
+    }
+    hps_memcpy(disk.balance, legacy_balance, sizeof(disk.balance));
+    hps_memcpy(disk.field46, balance_marker, sizeof(balance_marker));
+    hps_memcpy(extra, transaction->service.balance.available, sizeof(disk.balance));
+    extra += sizeof(disk.balance);
+    hps_memcpy(extra, transaction->service.balance.withdrawable, sizeof(disk.balance));
+    extra += sizeof(disk.balance);
+    hps_memcpy(extra, transaction->service.balance.ledger, sizeof(disk.balance));
+    hps_cstr_copy(disk.encrypted_pin1, sizeof(disk.encrypted_pin1), "xxxxxxxxxxxxxxxx");
+    bytes = file_management_write_in_file(file, &disk, sizeof(disk));
+    if (bytes == (int)sizeof(disk)) {
+        LOG_DBG(LOG_MOD_FILE, "transaction wrote successfully in %s (bytes=%d)", file->fileName, bytes);
+    }
+    hps_secure_zero(&disk, sizeof(disk));
+    return bytes;
+}

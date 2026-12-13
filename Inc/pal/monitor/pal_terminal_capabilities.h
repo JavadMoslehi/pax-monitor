@@ -17,7 +17,7 @@ typedef struct pal_terminal_capabilities_s {
 } pal_terminal_capabilities_t;
 
 unsigned char pal_system_get_model(void);
-void pal_system_get_capabilities(pal_terminal_capabilities_t *out);
+pal_terminal_capabilities_t pal_system_get_capabilities(pal_terminal_capabilities_t *out);
 
 #ifdef __cplusplus
 }

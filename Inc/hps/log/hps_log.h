@@ -18,6 +18,7 @@
 
 #include <stdarg.h>
 #include "hps/base/hps_common.h"
+#include "hps/base/hps_standard.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -67,22 +68,12 @@ extern "C" {
       /* ============================================================================
        * 3. Compiler Feature Detection (ISO C99+ Variadic Macros vs Strict ISO C89)
        * ============================================================================ */
-#if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 199901L)
+#if HPS_C_IS_C99 || (HPS_CPP_STANDARD_VERSION >= 201103L)
 #  define HPS_LOG_HAS_VA_MACROS  1
 #  define HPS_LOG_FUNC_          __func__
-#elif defined(__cplusplus) && (__cplusplus >= 201103L)
-#  define HPS_LOG_HAS_VA_MACROS  1
-#  define HPS_LOG_FUNC_          __func__
-#elif defined(_MSC_VER) && (_MSC_VER >= 1400)
-#  define HPS_LOG_HAS_VA_MACROS  1
-#  define HPS_LOG_FUNC_          __FUNCTION__
 #else
 #  define HPS_LOG_HAS_VA_MACROS  0
-#  if (defined(__GNUC__) || defined(__clang__)) && !defined(__STRICT_ANSI__)
-#    define HPS_LOG_FUNC_        __func__
-#  else
-#    define HPS_LOG_FUNC_        ""
-#  endif
+#  define HPS_LOG_FUNC_          ""
 #endif
 
        /* ============================================================================

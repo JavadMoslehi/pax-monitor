@@ -176,9 +176,13 @@ static void wifi_build_connect_param(const ST_WIFI_AP *apInfo,
     if (apInfo && password && password[0] != '\0') {
         if (apInfo->SecMode == WLAN_SEC_WEP) {
             outParam->Wep.Idx = 0;
-            hps_cstr_copy_padded(outParam->Wep.Key[0], password, sizeof(outParam->Wep.Key[0]) - 1u);
+            hps_cstr_copy_padded(outParam->Wep.Key[0], password, sizeof(outParam->Wep.Key[0]));
+            outParam->Wep.KeyLen = (int)hps_cstr_length(password);
+            if (outParam->Wep.KeyLen > (int)sizeof(outParam->Wep.Key[0])) {
+                outParam->Wep.KeyLen = (int)sizeof(outParam->Wep.Key[0]);
+            }
         } else if (apInfo->SecMode != WLAN_SEC_UNSEC) {
-            hps_cstr_copy_padded(outParam->Wpa, password, sizeof(outParam->Wpa) - 1u);
+            hps_cstr_copy_padded(outParam->Wpa, password, sizeof(outParam->Wpa));
         }
     }
 }
@@ -201,14 +205,18 @@ static int wifi_wait_for_association_and_ip(ST_WIFI_AP *apInfo,
             return -1;
         }
         status = wifi_get_current_status_of_wifi_information(apInfo);
-        if (status != 0) {
+        if (status > 0) {
             break;
+        }
+        if (status < 0) {
+            LOG_ERR(LOG_MOD_WIFI, "Wi-Fi association failed: sdk_status=%d", status);
+            return -1;
         }
         timer_create_delay(150);
     }
 
-    if (status <= 0) {
-        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi association failed: sdk_status=%d", status);
+    if (status == 0) {
+        LOG_WARN(LOG_MOD_WIFI, "Wi-Fi association timed out before the AP connected");
         return -1;
     }
 
@@ -264,8 +272,8 @@ static int wifi_wait_for_association_and_ip(ST_WIFI_AP *apInfo,
         }
     }
 
-    if (dhcp_status == DHCP_IP && (ip[0] == '\0' || hps_cstr_compare(ip, "0.0.0.0") == 0)) {
-        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi DHCP did not assign IPv4: route=%d", PAL_NET_ROUTE_WIFI);
+    if (ip[0] == '\0' || hps_cstr_compare(ip, "0.0.0.0") == 0) {
+        LOG_ERR(LOG_MOD_WIFI, "Wi-Fi link has no usable IPv4 address: dhcp=%u", (unsigned int)(dhcp_status == DHCP_IP));
         return -2;
     }
 
@@ -283,7 +291,7 @@ static int wifi_save_verified_config(wifi_connection_config *targetCfg,
     hps_zero_obj(toSave);
 
     if (apInfo) {
-        hps_cstr_copy_padded(toSave.ssid, apInfo->Ssid, sizeof(toSave.ssid) - 1u);
+        hps_cstr_copy_n(toSave.ssid, sizeof(toSave.ssid), (const char *)apInfo->Ssid, sizeof(apInfo->Ssid));
         toSave.secure_mode_status = (unsigned char)apInfo->SecMode;
     }
     if (password) {
@@ -324,7 +332,9 @@ static int wifi_select_ap_from_list(const ST_WIFI_AP *ap_list, int ap_count) {
                          NULL, NULL, UNKHOWN, NULL);
         for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
             char line[24];
-            hps_cstr_format(line, sizeof(line), "%d-%.15s", i + 1, ap_list[i].Ssid);
+            char ssid[16];
+            hps_cstr_copy_n(ssid, sizeof(ssid), (const char *)ap_list[i].Ssid, sizeof(ap_list[i].Ssid));
+            hps_cstr_format(line, sizeof(line), "%d-%s", i + 1, ssid);
             if (i == selected) {
                 display_show_text_hightlight(i - start + 1, 0, line);
             } else {
@@ -418,7 +428,7 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
             gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال اتصال به وای فای", "Connecting to Wi-Fi"), 0, BOTTOM, 0);
         }
     } else if (thisWifiConnectionConfig) {
-        hps_cstr_copy_padded(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid) - 1u);
+        hps_cstr_copy_padded(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid));
         apList[0].SecMode = thisWifiConnectionConfig->secure_mode_status;
         hps_cstr_copy_padded(wifi_password, thisWifiConnectionConfig->password, sizeof(wifi_password) - 1u);
     }
@@ -451,10 +461,9 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
 
     if (wifi_save_verified_config(thisWifiConnectionConfig, &assignedCfg, &apList[selected_idx],
                                   wifi_password, dhcp_status) != SUCCESSFULL) {
-        show_message_box(TR("ذخیره تنظیمات وای فای انجام نشد", "Could not save Wi-Fi settings"),
+        LOG_WARN(LOG_MOD_WIFI, "Wi-Fi connected but settings could not be saved");
+        show_message_box(TR("وای فای وصل شد ولی تنظیمات ذخیره نشد", "Wi-Fi connected, but settings could not be saved"),
                          NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
-        wifi_close_wifi_module();
-        return FAIL;
     }
     pal_wifi_enable_saved_link();
     return SUCCESSFULL;
@@ -463,9 +472,9 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
 /* WifiConnect starts association. The idle loop checks its progress later. */
 #define WIFI_LINK_POLL_MS 250u
 #define WIFI_LINK_RETRY_MS 750u
-#define WIFI_LINK_ASSOC_TIMEOUT_MS 3500u
+#define WIFI_LINK_ASSOC_TIMEOUT_MS 12000u
 #define WIFI_LINK_IP_TIMEOUT_MS 18000u
-#define WIFI_LINK_CONNECT_TIMEOUT_MS 18000u
+#define WIFI_LINK_CONNECT_TIMEOUT_MS 30000u
 #define WIFI_LINK_DHCP_KICK_MS 1500u
 
 static int wifi_start_saved_association(const wifi_connection_config *cfg)
@@ -474,7 +483,7 @@ static int wifi_start_saved_association(const wifi_connection_config *cfg)
     ST_WIFI_PARAM parameters;
 
     hps_zero_obj(ap);
-    hps_cstr_copy((char *)ap.Ssid, sizeof(ap.Ssid), cfg->ssid);
+    hps_cstr_copy_padded((char *)ap.Ssid, cfg->ssid, sizeof(ap.Ssid));
     ap.SecMode = cfg->secure_mode_status;
     wifi_build_connect_param(&ap, cfg->password, cfg, s_wifi_dhcp_flag, &parameters);
 
@@ -496,17 +505,8 @@ static bool wifi_read_saved_link_address(wifi_connection_config *cfg)
         return false;
     }
 
-    if (s_wifi_dhcp_flag == DHCP_IP &&
-        (hps_cstr_compare(live.local_ip_address, cfg->local_ip_address) != 0 ||
-         hps_cstr_compare(live.sub_network_mask, cfg->sub_network_mask) != 0 ||
-         hps_cstr_compare(live.gate_way, cfg->gate_way) != 0 ||
-         hps_cstr_compare(live.dns1, cfg->dns1) != 0)) {
-        if (s_wifi_cfg_ops && s_wifi_cfg_ops->save_config &&
-            !s_wifi_cfg_ops->save_config(&live)) {
-            LOG_WARN(LOG_MOD_WIFI, "Could not persist the renewed Wi-Fi address");
-        }
-        *cfg = live;
-    }
+    /* DHCP lease details are live state. Credentials and static settings are persisted. */
+    *cfg = live;
     return true;
 }
 
@@ -515,6 +515,7 @@ static int wifi_poll_link(bool immediate)
     const uint32_t now = pal_timer_get_count();
     wifi_connection_config cfg;
     ST_WIFI_AP ap;
+    char connected_ssid[sizeof(ap.Ssid) + 1u];
     int signal;
 
     if (!s_wifi_auto_enabled) {
@@ -534,7 +535,8 @@ static int wifi_poll_link(bool immediate)
 
     hps_zero_obj(ap);
     signal = wifi_get_current_status_of_wifi_information(&ap);
-    if (signal > 0 && hps_cstr_compare((const char *)ap.Ssid, cfg.ssid) == 0) {
+    hps_cstr_copy_n(connected_ssid, sizeof(connected_ssid), (const char *)ap.Ssid, sizeof(ap.Ssid));
+    if (signal > 0 && hps_cstr_compare(connected_ssid, cfg.ssid) == 0) {
         if (!s_wifi_link_ready) {
             (void)RouteSetDefault(PAL_NET_ROUTE_WIFI);
         }

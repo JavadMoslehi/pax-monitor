@@ -150,7 +150,7 @@ void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCo
 	//================================================================================================================
 	unsigned char date_time_string[20 + 1] = { 0 };
 	//dateTime_toString(&inputTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
-	date_time_to_string(&inputTransaction->gregorianDateTime, (char*)date_time_string, sizeof(date_time_string));
+	date_time_to_string(&inputTransaction->date_time.gregorian, (char*)date_time_string, sizeof(date_time_string));
 	unsigned char date_string[6 + 1] = { 0 };
 	string_substring_from_index_to_length((char*)date_string, (char*)date_time_string, 2, 6);
 	unsigned char time_string[6 + 1] = { 0 };

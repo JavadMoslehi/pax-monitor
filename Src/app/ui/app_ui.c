@@ -12,6 +12,11 @@
 static char ip_get[17];
 static char mask_get[17];
 static char gw_get[17];
+enum {
+    UI_DIALOG_STATUS = DIALOG_PLS_WAIT + 1,
+    UI_DIALOG_WAIT_FOR_KEY
+};
+
 #define TRANS_AMT_TITLE "Amount (Rial): "
 bool pv_get_pin_prompt(char* sz_pin, const char* szLine1, const char* szLine2, char* amt) {
 	char sz_entered_pin[5] = { 0 };
@@ -201,13 +206,10 @@ bool pv_get_pin_prompt(char* sz_pin, const char* szLine1, const char* szLine2, c
 		pal_screen_clear_rect(0, n_l* ((screen_get_row_height() - screen_get_row_height() / 6) / 2), 320, (n_l + 1)* ((screen_get_row_height() - screen_get_row_height() / 6) / 2));
 		display_get_text_center(n_l, sz_display_pin);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&timer)) {
-				keyboard_set_key_beep_status(beep_status);
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		c = keyboard_wait_for_pending_key(&timer);
+		if (c == '\0') {
+			keyboard_set_key_beep_status(beep_status);
+			return false;
 		}
 		switch (c) {
 		case KBD_KEY0:
@@ -300,12 +302,9 @@ bool pv_get_pin_prompt_admin(char* sz_pin, const char* szLine1, const char* szLi
 		sz_display_pin[4] = '\0';
 		display_get_text_center(n_l, sz_display_pin);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&tos)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		c = keyboard_wait_for_pending_key(&tos);
+		if (c == '\0') {
+			return false;
 		}
 		switch (c) {
 		case KBD_KEY0:
@@ -412,12 +411,9 @@ bool pv_get_pin_prompt_show_box(char* sz_pin, const char* szField, const char* s
 		display_get_text_center(n_l, sz_display_pin);
 
 		//if (!(c = keyboard_getKey())) {
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&tos)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		c = keyboard_wait_for_pending_key(&tos);
+		if (c == '\0') {
+			return false;
 		}
 
 		switch (c) {
@@ -530,12 +526,9 @@ bool pv_get_dynamic_password_from_user(char* sz_pin, const char *title, const ch
 		display_get_text_center(n_l, sz_display_pin);
 
 		//if (!(keyPressedByUser = keyboard_getKey())) {
-		while (!(key_pressed_by_user = keyboard_get_key())) {
-			if (timer_is_timed_out(&tos)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		key_pressed_by_user = keyboard_wait_for_pending_key(&tos);
+		if (key_pressed_by_user == '\0') {
+			return false;
 		}
 
 		switch (key_pressed_by_user) {
@@ -620,12 +613,9 @@ bool pv_get_pin_prompt_new(char* sz_pin, const char* szLine1, const char* szLine
 		display_get_text_center(n_l, sz_display_pin);
 
 		//if (!(c = keyboard_getKey())) {
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&tos)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		c = keyboard_wait_for_pending_key(&tos);
+		if (c == '\0') {
+			return false;
 		}
 
 		switch (c) {
@@ -664,20 +654,12 @@ bool pv_get_pin_prompt_new(char* sz_pin, const char* szLine1, const char* szLine
 	return false;
 }
 bool ui_get_confirm_from_user(unsigned short time_out) {
-	keyboard_clear_buffer();
 	Timer timer = { 0 };
+
+	keyboard_clear_buffer();
 	timer_set_timer_number(&timer, 25);
 	timer_set_time_out(&timer, time_out);
-	for (timer_start(&timer); timer_is_timed_out(&timer) != true;) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_get_confirm_with_timer(&timer);
 }
 
 int ui_confirm_amount2(const char* amt) {
@@ -760,17 +742,7 @@ int ui_confirm_amount(const char* amt) {
 
 	timer_set_timer_number(&ts, 0);
 	timer_set_time_out(&ts, 15 SECONDS);
-	timer_start(&ts);
-	while (!timer_is_timed_out(&ts)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_get_confirm_with_timer(&ts);
 }
 
 bool ui_kish_lover_second_market_do_you_want_to_use_from_your_credit(const char* amt) {
@@ -824,17 +796,7 @@ bool ui_confirm_reseting_bakery_turning() {
 
 	timer_set_timer_number(&ts, 0);
 	timer_set_time_out(&ts, 15 SECONDS);
-	timer_start(&ts);
-	while (!timer_is_timed_out(&ts)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_get_confirm_with_timer(&ts);
 }
 
 bool ui_confirm_reseting_turning() {
@@ -859,17 +821,7 @@ bool ui_confirm_reseting_turning() {
 
 	timer_set_timer_number(&ts, 0);
 	timer_set_time_out(&ts, 15 SECONDS);
-	timer_start(&ts);
-	while (!timer_is_timed_out(&ts)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_get_confirm_with_timer(&ts);
 }
 
 bool ui_confirm_id(const char* txt, const char* id) {
@@ -924,30 +876,16 @@ bool ui_confirm_id(const char* txt, const char* id) {
 	timer_set_timer_number(&ts, 0);
 	timer_set_time_out(&ts, 15 SECONDS);
 
-	timer_start(&ts);
-	while (!timer_is_timed_out(&ts)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_get_confirm_with_timer(&ts);
 }
 bool ui_show_swipe_magnet(void) {
 	if (!net_preconnect(true)) {
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 			show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
 			timer_start(&menuTimer);
-			while (!(keyboard_get_key())) {
-				if (timer_is_timed_out(&menuTimer)) {
-					net_post_disconnect();
-					return false;
-				}
-				timer_create_delay(100);
-				continue;
+			if (keyboard_wait_for_pending_key(&menuTimer) == '\0') {
+				net_post_disconnect();
+				return false;
 			}
 			net_post_disconnect();
 			return false;
@@ -1187,8 +1125,8 @@ bool ui_get_amount(char* pAmount, bool is_market) {
 		}
 
 		while (true) {
-			//if (ui_GetNumber(szAmount, terminalConfig.options.sales.purchase_id_is_national_id ? 11 : 9, nL, false, true, true, true)) {
-			if (ui_get_number_new(sz_amount, terminalConfig.options.sales.purchase_id_is_national_id ? 11 : 12, n_l, false, true, true, true)) {
+			//if (ui_GetNumber(szAmount, g_terminal_options.sales.purchase_id_is_national_id ? 11 : 9, nL, false, true, true, true)) {
+			if (ui_get_number_new(sz_amount, g_terminal_options.sales.purchase_id_is_national_id ? 11 : 12, n_l, false, true, true, true)) {
 				int len = hps_cstr_length(sz_amount);
 				hps_cstr_copy_unbounded(pAmount, "000000000000");
 				if (len > 0) {
@@ -1264,11 +1202,11 @@ static bool ui_edit_network_port(unsigned short *value) {
 }
 
 bool ui_get_merchant_host_ip(void) {
-	return ui_edit_network_ipv4(terminalConfig.netSetting.gprs.host_ip,
+	return ui_edit_network_ipv4(g_terminal_network_settings.gprs.host_ip,
 	                            TR("آدرس آی پی سرور", "Server IPv4 address"));
 }
 bool ui_get_merchant_host_port(void) {
-	return ui_edit_network_port(&terminalConfig.netSetting.gprs.host_port);
+	return ui_edit_network_port(&g_terminal_network_settings.gprs.host_port);
 }
 
 bool ui_support_get_test_ip(char *ip_buf, size_t ip_cap) {
@@ -1637,12 +1575,9 @@ static bool ui_get_number_legacy_unused(char* buffer, int n_max_length, int n_li
 		n_last_display_length = n_display_length;
 		n_last_display_length2 = n_display_length2;
 
-		while (!(key_pressed_by_user = keyboard_get_key())) {
-			if (timer_is_timed_out(&timer)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		key_pressed_by_user = keyboard_wait_for_pending_key(&timer);
+		if (key_pressed_by_user == '\0') {
+			return false;
 		}
 
 		timer_start(&timer);
@@ -1783,12 +1718,9 @@ bool ui_display_number_without_editable(char* buffer, int n_max_length, int n_li
 		n_last_display_length = n_display_length;
 		n_last_display_length2 = n_display_length2;
 
-		while (!(key_pressed_by_user = keyboard_get_key())) {
-			if (timer_is_timed_out(&ts)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		key_pressed_by_user = keyboard_wait_for_pending_key(&ts);
+		if (key_pressed_by_user == '\0') {
+			return false;
 		}
 
 		timer_start(&ts);
@@ -1914,12 +1846,9 @@ static bool ui_get_number_new_legacy_unused(char* buffer, int n_max_length, int 
 		display_get_text_center_new(n_line, sz_display_number);
 		n_last_display_length = n_display_length;
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&ts)) {
-				return false;
-			}
-			timer_create_delay(100);
-			continue;
+		c = keyboard_wait_for_pending_key(&ts);
+		if (c == '\0') {
+			return false;
 		}
 
 		timer_start(&ts);
@@ -2001,7 +1930,7 @@ void ui_show_doing_transaction(void) {
 }
 //main function
 bool ui_show_transaction_error2(Transaction* trans, int b_print) {
-	int n_error = trans->actionCode;
+	int n_error = trans->result.action_code;
 	int n_message;
 	const char* szMessage = NULL;
 	switch (trans->c_iso_msg_type)	{
@@ -2035,27 +1964,11 @@ bool ui_show_transaction_error2(Transaction* trans, int b_print) {
 	//=============================================================================================================================
 	keyboard_clear_buffer();
 	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		case '\0':
-			break;
-		default:
-			if (0 == b_print) {
-				return false;
-			}
-			break;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_wait_for_key(&menuTimer, b_print ? keyboard_confirm_cancel_keys : NULL, 100u) == KBD_ENTER;
 }
 
 bool ui_show_transaction_error_with_timeout(Transaction* thisTransaction, bool print_status, uint16_t timeout) {
-	int n_error = thisTransaction->actionCode;
+	int n_error = thisTransaction->result.action_code;
 	int n_message;
 	const char* szMessage = NULL;
 	switch (thisTransaction->c_iso_msg_type) {
@@ -2116,19 +2029,10 @@ void ui_show_transaction_error(int n_error) {
 	keyboard_wait_for_pressing_key();
 }
 bool ui_print_customer_receipt(void) {
-	char c;
 	screen_clear();
 	screen_show_string_on_center(1, TR("محل امضای مشتری", "Print Merchant Receipt"));
 	screen_show_string_on_center(2, TR("آیا رسید فروشگاه", "Print Merchant Receipt"));
-	while (true) {
-		c = keyboard_wait_for_pressing_key();
-		if (c == KBD_ENTER) {
-			return true;
-		}
-		else if (c == KBD_CANCEL) {
-			return false;
-		}
-	}
+	return keyboard_wait_for_key(NULL, keyboard_confirm_cancel_keys, 0u) == KBD_ENTER;
 }
 void ui_show_text_with_alignment(int n_line, enum TEXT_ALIGNMENT alignment, const char* sz_text) {
 	switch (alignment) {
@@ -2219,26 +2123,27 @@ void ui_show_terminal_info(void) {
 	ui_show_page(info, sizeof(info) / sizeof(struct UI_PAGE));
 }
 void ui_show_secondary_receipt_error(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("اطلاعاتی برای چاپ نیست", "No printable data"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("اطلاعاتی برای چاپ نیست", "No printable data"),
+	                          UI_DIALOG_END);
 }
 void ui_show_waitfor_information(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("اطلاعات", "Data"));
-	screen_show_string_on_center(2, TR("در انتظار دریافت", "Waiting for"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("اطلاعات", "Data"),
+	                          TR("در انتظار دریافت", "Waiting for"),
+	                          UI_DIALOG_END);
 }
 void ui_process_information_was_successfull(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("پردازش انجام شد", "Processing completed"));
-	screen_show_string_on_center(2, TR("اطلاعات", "Data"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("پردازش انجام شد", "Processing completed"),
+	                          TR("اطلاعات", "Data"),
+	                          UI_DIALOG_END);
 }
 void ui_process_information_was_not_successfull(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("پردازش اطلاعات ناموفق بود", "Could not process data"));
-	screen_show_string_on_center(2, TR("خطا", "Error"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("پردازش اطلاعات ناموفق بود", "Could not process data"),
+	                          TR("خطا", "Error"),
+	                          UI_DIALOG_END);
 }
 
 bool ui_show_communication_error(int n_error, int b_print) {
@@ -2265,23 +2170,7 @@ bool ui_show_communication_error(int n_error, int b_print) {
 
 	keyboard_clear_buffer();
 	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		case '\0':
-			break;
-		default:
-			if (b_print == false) {
-				return false;
-			}
-		break;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_wait_for_key(&menuTimer, b_print ? keyboard_confirm_cancel_keys : NULL, 100u) == KBD_ENTER;
 }
 bool ui_show_communication_error_with_timeout(int error_number, bool print_status, uint32_t timout) {
 	const char* szMessage1 = NULL;
@@ -2337,15 +2226,15 @@ int ui_get_factor_number(void) {
 	}
 }
 void ui_showl_not_found(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("شماره فاکتور یافت نشد", "Invoice number not found"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("شماره فاکتور یافت نشد", "Invoice number not found"),
+	                          UI_DIALOG_END);
 }
 void ui_show_transaction_not_found(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("یافت نشد", "Was not found"));
-	screen_show_string_on_center(2, TR("تراکنش", "Transaction"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("یافت نشد", "Was not found"),
+	                          TR("تراکنش", "Transaction"),
+	                          UI_DIALOG_END);
 }
 void ui_show_settlement_successful(void) {
 	keyboard_wait_for_pressing_key();
@@ -2437,7 +2326,7 @@ bool ui_get_sale_id(char* buffer) {
 	screen_clear();
 	show_message_box(TR("شناسه خرید", "Purchase ID"), TR("شناسه خرید را وارد کنید", "Enter purchase ID"), NULL, UNKHOWN, NULL);
 	//==================================================================================================================
-	if (terminalConfig.options.sales.purchase_id_is_national_id) {
+	if (g_terminal_options.sales.purchase_id_is_national_id) {
 		hps_memset(buffer, 0, 11);
 		if (ui_get_number(buffer, 10, ln, false, false, false, true)) {
 
@@ -2477,8 +2366,6 @@ bool ui_get_bill_id(char* buffer) {
 		return true;
 	}
 	else {
-		char c;
-
 		screen_clear();
 		screen_show_string_on_center(1, TR("شناسه وارد شده نامعتبر است", "Invalid ID"));
 		screen_show_string_on_center(2, TR("شناسه قبض یا پرداخت", "Bill or payment ID"));
@@ -2486,11 +2373,7 @@ bool ui_get_bill_id(char* buffer) {
 		keyboard_clear_buffer();
 		timer_start(&menuTimer);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&menuTimer))
-				break;
-			timer_create_delay(100);
-		}
+		(void)keyboard_wait_for_pending_key(&menuTimer);
 		return false;
 	}
 }
@@ -2511,8 +2394,6 @@ bool ui_get_bill_amount(char* bufferID, char* bufferAmount) {
 		return true;
 	}
 	else {
-		char c;
-
 		screen_clear();
 		screen_show_string_on_center(1, TR("مبلغ قبض نامعتبر است", "Invalid bill amount"));
 		screen_show_string_on_center(2, TR("شناسه قبض یا پرداخت", "Bill or payment ID"));
@@ -2520,11 +2401,7 @@ bool ui_get_bill_amount(char* bufferID, char* bufferAmount) {
 		keyboard_clear_buffer();
 		timer_start(&menuTimer);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&menuTimer))
-				break;
-			timer_create_delay(100);
-		}
+		(void)keyboard_wait_for_pending_key(&menuTimer);
 		return false;
 	}
 }
@@ -2652,17 +2529,7 @@ bool ui_show_bill_details(char* bufferID, char* bufferAmount) {
 
 
 	keyboard_clear_buffer();
-	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return true;
-		case KBD_CANCEL:
-			return false;
-		}
-		timer_create_delay(100);
-	}
-	return false;
+	return keyboard_get_confirm_with_timer(&menuTimer);
 }
 void ui_bill_inq_failed(int i_code) {
 	char buffer[8];
@@ -2684,27 +2551,32 @@ void ui_show_reversal_successful(void) {
 	show_message_box(TR("نتیجه تراکنش", "Transaction result"), TR("برگشت تراکنش موفق بود", "Reversal successful"), MB_REVERSAL_SUCCESSFULL, TOP, NULL);
 }
 void ui_show_reversal_not_done(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("برگشت تراکنش انجام نشد", "Reversal failed"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("برگشت تراکنش انجام نشد", "Reversal failed"),
+	                          UI_DIALOG_END);
 }
 void ui_show_approximate_smart_card_or_mobile(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("کارت هوشمند یا موبایل", "Smart card or mobile"));
-	screen_show_string_on_center(2, TR("تقریبی", "Approximate"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("کارت هوشمند یا موبایل", "Smart card or mobile"),
+	                          TR("تقریبی", "Approximate"),
+	                          UI_DIALOG_END);
 }
 void ui_show_doing_verify(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("تایید تراکنش", "Confirming transaction"));
-	screen_show_string_on_center(2, TR("در حال انجام", "In progress"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("تایید تراکنش", "Confirming transaction"),
+	                          TR("در حال انجام", "In progress"),
+	                          UI_DIALOG_END);
 }
 void ui_show_verify_successful(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("تایید تراکنش موفق بود", "Confirmation successful"));
-	screen_show_string_on_center(2, TR("تایید تراکنش موفق بود", "Confirmation successful"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("تایید تراکنش موفق بود", "Confirmation successful"),
+	                          TR("تایید تراکنش موفق بود", "Confirmation successful"),
+	                          UI_DIALOG_END);
 }
 void ui_show_verify_not_done(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("تایید تراکنش انجام نشد", "Confirmation failed"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("تایید تراکنش انجام نشد", "Confirmation failed"),
+	                          UI_DIALOG_END);
 }
 bool ui_get_shamsi_date(hps_datetime_t* dtGreg, const char* szline1, const char* szline2) {
 
@@ -3096,10 +2968,9 @@ bool ui_get_date_1(char* buffer, int n_line) {
 		// screen_showStringOnCenter(nLine,  szDisplayNumber);//must
 		display_get_text_center(n_line, sz_display_number);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&ts))
-				return false;
-			timer_create_delay(100);
+		c = keyboard_wait_for_pending_key(&ts);
+		if (c == '\0') {
+			return false;
 		}
 
 		switch (c) {
@@ -3210,10 +3081,9 @@ bool ui_get_date(char* buffer, int n_line, int flag, int* timeTypeOutput) {
 		// screen_showStringOnCenter(nLine,  szDisplayNumber);//must
 		display_get_text_center(n_line, sz_display_number);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&ts))
-				return false;
-			timer_create_delay(100);
+		c = keyboard_wait_for_pending_key(&ts);
+		if (c == '\0') {
+			return false;
 		}
 
 		switch (c) {
@@ -3350,10 +3220,9 @@ bool ui_get_time_1(char* buffer, int n_line, int line2) {
 		// screen_showStringOnCenter(nLine,  szDisplayNumber);//must
 		display_get_text_center(n_line, sz_display_number);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&ts))
-				return false;
-			timer_create_delay(100);
+		c = keyboard_wait_for_pending_key(&ts);
+		if (c == '\0') {
+			return false;
 		}
 
 		switch (c) {
@@ -3458,10 +3327,9 @@ bool ui_get_time(char* buffer, int n_line, int line2, int timeType) {
 		// screen_showStringOnCenter(nLine,  szDisplayNumber);//must
 		display_get_text_center(n_line, sz_display_number);
 
-		while (!(c = keyboard_get_key())) {
-			if (timer_is_timed_out(&ts))
-				return false;
-			timer_create_delay(100);
+		c = keyboard_wait_for_pending_key(&ts);
+		if (c == '\0') {
+			return false;
 		}
 
 		switch (c) {
@@ -3533,41 +3401,45 @@ bool ui_get_time(char* buffer, int n_line, int line2, int timeType) {
 }
 
 void ui_transaction_not_found(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("یافت نشد", "Was not found"));
-	screen_show_string_on_center(2, TR("تراکنش", "Transaction"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("یافت نشد", "Was not found"),
+	                          TR("تراکنش", "Transaction"),
+	                          UI_DIALOG_END);
 }
 void ui_show_service_inactive(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("سرویس در دسترس نیست", "Service unavailable"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("سرویس در دسترس نیست", "Service unavailable"),
+	                          UI_DIALOG_END);
 }
 void ui_show_receiving_data(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("در حال دریافت پاسخ", "Receiving response"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("در حال دریافت پاسخ", "Receiving response"),
+	                          UI_DIALOG_END);
 }
 void ui_show_sending_data(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("در حال ارسال درخواست", "Sending request"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("در حال ارسال درخواست", "Sending request"),
+	                          UI_DIALOG_END);
 }
 void ui_show_connecting(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("در حال اتصال به سرور", "Connecting to server"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("در حال اتصال به سرور", "Connecting to server"),
+	                          UI_DIALOG_END);
 }
 void ui_show_dialing(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("در حال شماره گیری", "Dialing"));
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("در حال شماره گیری", "Dialing"),
+	                          UI_DIALOG_END);
 }
 void ui_show_settlement_success(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("تسویه حساب انجام شد", "Settlement completed"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("تسویه حساب انجام شد", "Settlement completed"),
+	                          UI_DIALOG_END);
 }
 void ui_show_password_changed(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("رمز پذیرنده تغییر کرد", "Merchant PIN changed"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("رمز پذیرنده تغییر کرد", "Merchant PIN changed"),
+	                          UI_DIALOG_END);
 }
 bool ui_get_pin(char* sz_pin, bool b_sec, char* amt) {
 	return pv_get_pin_prompt(sz_pin, TR("لطفا رمز خودرا واردکنید", "Please Enter Pin"), b_sec ? TR("لطفا رمز خودرا واردکنید", "Please Enter Pin") : NULL, amt);
@@ -3597,25 +3469,29 @@ bool ui_get_new_pin_admin(char* sz_pin, int step) {
 	return pv_get_pin_prompt_admin(sz_pin, TR("تغییر رمز کاربر", "Change user PIN"), TR("رمز جدید را وارد کنید", "Enter new PIN"), step);
 }
 void ui_show_password_does_not_match(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("رمزها یکسان نیستند", "PINs do not match"));
-	screen_show_string_on_center(2, TR("دوباره وارد کنید", "Try again"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("رمزها یکسان نیستند", "PINs do not match"),
+	                          TR("دوباره وارد کنید", "Try again"),
+	                          UI_DIALOG_END);
 }
 void ui_show_refound_success(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("برگشت خرید انجام شد", "Refund completed"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("برگشت خرید انجام شد", "Refund completed"),
+	                          UI_DIALOG_END);
 }
 void ui_show_refound_failed(void) {
-	screen_clear();
-	screen_show_string_on_center(1, TR("برگشت خرید انجام نشد", "Refund failed"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("برگشت خرید انجام نشد", "Refund failed"),
+	                          UI_DIALOG_END);
 }
 void ui_show_max_file_count(void) {
-	screen_clear();
-	screen_show_string_on_center(0, TR("ظرفیت ذخیره گزارش پر است", "Report storage full"));
-	keyboard_wait_for_pressing_key();
+	(void)ui_show_dialog_text(UI_DIALOG_WAIT_FOR_KEY,
+	                          TR("ظرفیت ذخیره گزارش پر است", "Report storage full"),
+	                          UI_DIALOG_BLANK,
+	                          UI_DIALOG_BLANK,
+	                          UI_DIALOG_BLANK,
+	                          UI_DIALOG_BLANK,
+	                          UI_DIALOG_END);
 }
 void ui_show_menu_second(void) {
 	////////    char szShamsi[9] = {0};
@@ -3792,7 +3668,7 @@ bool ui_change_terminal_number(void) {
 		return false;
 	}
 }
-static bool ui_get_text_core(char *buffer, int max_length, int line, int shift, bool show_tail);
+static bool ui_get_text_core(char *buffer, int max_length, int line, int shift, bool centered);
 
 bool ui_ente_wifi_pass(char *sz_data) {
 	sz_data[0] = '\0';
@@ -3803,7 +3679,7 @@ bool ui_ente_wifi_pass(char *sz_data) {
 }
 bool ui_change_connection_apn(void) {
 	char input[17];
-	hps_cstr_copy(input, sizeof(input), terminalConfig.netSetting.gprs.apn);
+	hps_cstr_copy(input, sizeof(input), g_terminal_network_settings.gprs.apn);
 	for (;;) {
 		screen_clear();
 		show_message_box(TR("آدرس APN سیم کارت", "Mobile data APN"), NULL, NULL, UNKHOWN, NULL);
@@ -3811,7 +3687,7 @@ bool ui_change_connection_apn(void) {
 			return false;
 		}
 		if (input[0] != '\0') {
-			hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, input);
+			hps_cstr_copy_unbounded(g_terminal_network_settings.gprs.apn, input);
 			return true;
 		}
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("APN را وارد کنید", "Enter an APN"));
@@ -3917,13 +3793,13 @@ bool ui_change_show_transaction(const char* szTitleUtf8, int index) {
 	show_message_box(szTitleUtf8, NULL, NULL, UNKHOWN, NULL);
 	//displayShowText(1, 0, id);
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("فعال", "Enabled"));
-	if (terminalConfig.menu_status[index])
+	if (g_terminal_menu_status[index])
 		display_show_text(2, 0, buffer1);
 	else
 		display_show_text_hightlight(2, 0, buffer1);
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("غیرفعال", "Disabled"));
-	if (terminalConfig.menu_status[index])
+	if (g_terminal_menu_status[index])
 		display_show_text_hightlight(3, 0, buffer2);
 	else
 		display_show_text(3, 0, buffer2);
@@ -3939,10 +3815,10 @@ bool ui_change_show_transaction(const char* szTitleUtf8, int index) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.menu_status[index] = 0;
+			g_terminal_menu_status[index] = 0;
 			return true;
 		case KBD_KEY2:
-			terminalConfig.menu_status[index] = 1;
+			g_terminal_menu_status[index] = 1;
 			return true;
 
 
@@ -3967,10 +3843,10 @@ bool ui_change_show_transaction(const char* szTitleUtf8, int index) {
 		case KBD_ENTER:
 
 			if (line_select == 1) {
-				terminalConfig.menu_status[index] = 0;
+				g_terminal_menu_status[index] = 0;
 			}
 			else if (line_select == 2) {
-				terminalConfig.menu_status[index] = 1;
+				g_terminal_menu_status[index] = 1;
 			}
 
 			return true;
@@ -3997,13 +3873,13 @@ bool ui_change_two_line(void) {
 	screen_arabic_font_set_reverse_mode(0, 0);
 
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.two_line_status == 0)
+	if (g_terminal_two_line_status == 0)
 		display_show_text_hightlight(2, 0, buffer1);
 	else
 		display_show_text(2, 0, buffer1);
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.two_line_status == 0)
+	if (g_terminal_two_line_status == 0)
 		display_show_text(3, 0, buffer2);
 	else
 		display_show_text_hightlight(3, 0, buffer2);
@@ -4019,10 +3895,10 @@ bool ui_change_two_line(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.two_line_status = 0;//off
+			g_terminal_two_line_status = 0;//off
 			return true;
 		case KBD_KEY2:
-			terminalConfig.two_line_status = 1;//on
+			g_terminal_two_line_status = 1;//on
 			return true;
 
 
@@ -4050,9 +3926,9 @@ bool ui_change_two_line(void) {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				terminalConfig.two_line_status = 0;//off
+				g_terminal_two_line_status = 0;//off
 			} else if (line_select == 2) {
-				terminalConfig.two_line_status = 1;//on
+				g_terminal_two_line_status = 1;//on
 			}
 
 			return true;
@@ -4080,13 +3956,13 @@ bool ui_change_receipt_sign(void) {
 	screen_arabic_font_set_reverse_mode(0, 0);
 
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.receipt_sign_status == 0)
+	if (g_terminal_receipt_sign_status == 0)
 		display_show_text_hightlight(2, 0, buffer1);
 	else
 		display_show_text(2, 0, buffer1);
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.receipt_sign_status == 0)
+	if (g_terminal_receipt_sign_status == 0)
 		display_show_text(3, 0, buffer2);
 	else
 		display_show_text_hightlight(3, 0, buffer2);
@@ -4102,10 +3978,10 @@ bool ui_change_receipt_sign(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.receipt_sign_status = 0;//off
+			g_terminal_receipt_sign_status = 0;//off
 			return true;
 		case KBD_KEY2:
-			terminalConfig.receipt_sign_status = 1;//on
+			g_terminal_receipt_sign_status = 1;//on
 			return true;
 
 
@@ -4134,10 +4010,10 @@ bool ui_change_receipt_sign(void) {
 		case KBD_ENTER:
 
 			if (line_select == 1) {
-				terminalConfig.receipt_sign_status = 0;//off
+				g_terminal_receipt_sign_status = 0;//off
 			}
 			else if (line_select == 2) {
-				terminalConfig.receipt_sign_status = 1;//on
+				g_terminal_receipt_sign_status = 1;//on
 			}
 
 			return true;
@@ -4235,13 +4111,13 @@ bool ui_change_sleep(void) {
 	screen_clear();
 	show_message_box(TR("حالت خواب", "Sleep mode"), NULL, NULL, UNKHOWN, NULL);
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.sleep_status == 0)
+	if (g_terminal_sleep_status == 0)
 		display_show_text_hightlight(2, 0, buffer1);
 	else
 		display_show_text(2, 0, buffer1);
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.sleep_status == 0)
+	if (g_terminal_sleep_status == 0)
 		display_show_text(3, 0, buffer2);
 	else
 		display_show_text_hightlight(3, 0, buffer2);
@@ -4257,10 +4133,10 @@ bool ui_change_sleep(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.sleep_status = false;//off
+			g_terminal_sleep_status = false;//off
 			return true;
 		case KBD_KEY2:
-			terminalConfig.sleep_status = true;//on
+			g_terminal_sleep_status = true;//on
 			return true;
 
 		case KBD_DOWN:
@@ -4283,10 +4159,10 @@ bool ui_change_sleep(void) {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				terminalConfig.sleep_status = false;//off
+				g_terminal_sleep_status = false;//off
 			}
 			else if (line_select == 2) {
-				terminalConfig.sleep_status = true;//on
+				g_terminal_sleep_status = true;//on
 			}
 
 			return true;
@@ -4465,12 +4341,12 @@ bool ui_change_connection_local_port(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
-	hps_cstr_format(sz_data, sizeof(sz_data), "%d", terminalConfig.netSetting.gprs.localPort);
+	hps_cstr_format(sz_data, sizeof(sz_data), "%d", g_terminal_network_settings.gprs.localPort);
 	screen_clear();
 	show_message_box(TR("پورت محلی", "Local port"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowText(1, 0, TR("پورت سرور", "Manager Connection Local Port"));
 	if (ui_get_number(sz_data, 16, ln, false, false, false, true)) {
-		terminalConfig.netSetting.gprs.localPort = (short)hps_cstr_to_int(sz_data);
+		g_terminal_network_settings.gprs.localPort = (short)hps_cstr_to_int(sz_data);
 		return true;
 	}
 	else {
@@ -4482,12 +4358,12 @@ bool ui_change_connection_wifi_local_port(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
-	hps_cstr_format(sz_data, sizeof(sz_data), "%d", terminalConfig.netSetting.wifi.localPort);
+	hps_cstr_format(sz_data, sizeof(sz_data), "%d", g_terminal_network_settings.wifi.localPort);
 	screen_clear();
 	show_message_box(TR("پورت محلی", "Local port"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowText(1, 0, TR("پورت سرور", "Manager Connection Local Port"));
 	if (ui_get_number(sz_data, 16, ln, false, false, false, true)) {
-		terminalConfig.netSetting.wifi.localPort = (short)hps_cstr_to_int(sz_data);
+		g_terminal_network_settings.wifi.localPort = (short)hps_cstr_to_int(sz_data);
 		return true;
 	}
 	else {
@@ -4497,26 +4373,28 @@ bool ui_change_connection_wifi_local_port(void) {
 
 #define _UP_CHAR(c) (('a' <= (c) && (c) <= 'z') ? ((c) - 32) : (c))
 
-static void ui_draw_text_input(char *buffer, int length, int line, bool show_tail) {
+static void ui_draw_text_input(char *buffer, int length, int line, bool centered) {
 	int character_width = screen_get_character_width();
 	int column = 8 * character_width + 15;
 	const char *visible = buffer;
 
-	if (show_tail && character_width > 0) {
+	if (centered) {
 		int width, height;
-		int visible_count;
 
-		column = character_width;
 		screen_get_size(&width, &height);
-		visible_count = (width - column) / character_width;
-		if (visible_count > 0 && length > visible_count) {
+		column = 0;
+		if (character_width > 0 && width >= character_width) {
+			const int max_visible = width / character_width;
+			const int visible_count = length < max_visible ? length : max_visible;
+
 			visible += length - visible_count;
+			column = (width - visible_count * character_width) / 2;
 		}
 	}
 	pal_screen_draw_text(column, line * screen_get_row_height(), visible);
 }
 
-static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bShiftOn, bool show_tail) {
+static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bShiftOn, bool centered) {
 	//const char cAlphas[][22] = { "0_@:+-*!#%$^&~?(),\/ ", "1Qqz.", "2abc", "3def", "4ghi", "5jkl", "6mno", "7prs", "8tuv", "9wxy" };
 	const char c_alphas[][22] = { "0_@:+-*!#%$^&~?(),\\/ ", "1Qqz.", "2abc", "3def", "4ghi", "5jkl", "6mno", "7prs", "8tuv", "9wxy" };
 	const char c_alpha_lens[] = { 21, 5, 4, 4, 4, 4, 4, 4, 4, 4 };
@@ -4538,7 +4416,7 @@ static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bSh
 	switch (screen_is_color()) {
 	case true:
 		screen_color_clear_line((n_line * 2) - 1, (n_line * 2) + 2);
-		ui_draw_text_input(buffer, n_length, n_line, show_tail);
+		ui_draw_text_input(buffer, n_length, n_line, centered);
 		break;
 	case false:
 		break;
@@ -4614,7 +4492,7 @@ static bool ui_get_text_core(char* buffer, int n_max_length, int n_line, int bSh
 		else*/
 		{
 			screen_color_clear_line((n_line * 2) - 1, (n_line * 2) + 2);
-			ui_draw_text_input(buffer, n_length, n_line, show_tail);
+			ui_draw_text_input(buffer, n_length, n_line, centered);
 		}
 
 	}
@@ -4716,13 +4594,15 @@ bool ui_get_text_farsi(char* buffer, int n_max_length, int n_line) {
 	return false;
 }
 
-void ui_show_transaction_successfull() {
-	screen_clear();
-	screen_show_string_on_center(1, TR("تراکنش موفق", "Transaction successful"));
+void ui_show_transaction_successfull(void) {
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("تراکنش موفق", "Transaction successful"),
+	                          UI_DIALOG_END);
 }
-void ui_show_transaction_un_successfull() {
-	screen_clear();
-	screen_show_string_on_center(1, TR("عملیات ناموفق بود", "Operation failed"));
+void ui_show_transaction_un_successfull(void) {
+	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
+	                          TR("عملیات ناموفق بود", "Operation failed"),
+	                          UI_DIALOG_END);
 }
 
 bool ui_show_balance(const Transaction* transaction) {
@@ -4779,7 +4659,7 @@ bool ui_show_balance(const Transaction* transaction) {
 			}
 			break;
 		}
-		const char* p = transaction->balance;
+		const char* p = transaction->service.balance.available;
 		while (*p == '0') {
 			p++;
 		}
@@ -4990,15 +4870,7 @@ void ui_show_about() {
 
 	//keyboard_waitForPressingKey();
 	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			return;
-		case KBD_CANCEL:
-			return;
-		}
-		timer_create_delay(100);
-	}
+	(void)keyboard_wait_for_key(&menuTimer, keyboard_confirm_cancel_keys, 100u);
 }
 
 bool ui_show_change_active_sim() {
@@ -5012,14 +4884,14 @@ bool ui_show_change_active_sim() {
 	display_show_text(1, 0, TR("سیم کارت فعال را انتخاب کنید", "Select active SIM"));
 
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("سیم کارت اول", "SIM 1"));
-	if (terminalConfig.netSetting.simcard_status == 1)
+	if (g_terminal_network_settings.simcard_status == 1)
 		display_show_text(2, 0, buffer1);
 	else
 		display_show_text_hightlight(2, 0, buffer1);
 
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("سیم کارت دوم", "SIM 2"));
-	if (terminalConfig.netSetting.simcard_status == 1)
+	if (g_terminal_network_settings.simcard_status == 1)
 		display_show_text_hightlight(3, 0, buffer2);
 	else
 		display_show_text(3, 0, buffer2);
@@ -5036,14 +4908,14 @@ bool ui_show_change_active_sim() {
 
 		switch (c) {
 		case KBD_KEY1:
-			if (terminalConfig.netSetting.simcard_status == 1) {
-				terminalConfig.netSetting.simcard_status = 0;
+			if (g_terminal_network_settings.simcard_status == 1) {
+				g_terminal_network_settings.simcard_status = 0;
 				return true;
 			}
 			return false;
 		case KBD_KEY2:
-			if (terminalConfig.netSetting.simcard_status == 0) {
-				terminalConfig.netSetting.simcard_status = 1;
+			if (g_terminal_network_settings.simcard_status == 0) {
+				g_terminal_network_settings.simcard_status = 1;
 				return true;
 			}
 			return false;
@@ -5070,13 +4942,13 @@ bool ui_show_change_active_sim() {
 		case KBD_ENTER:
 
 			if (line_select == 1) {
-				if (terminalConfig.netSetting.simcard_status == 1) {
-					terminalConfig.netSetting.simcard_status = 0;
+				if (g_terminal_network_settings.simcard_status == 1) {
+					g_terminal_network_settings.simcard_status = 0;
 				}
 			}
 			else if (line_select == 2) {
-				if (terminalConfig.netSetting.simcard_status == 0) {
-					terminalConfig.netSetting.simcard_status = 1;
+				if (g_terminal_network_settings.simcard_status == 0) {
+					g_terminal_network_settings.simcard_status = 1;
 				}
 			}
 			return true;
@@ -5111,8 +4983,9 @@ void ui_show_boot_debug_notice(void) {
                               TR("گزارش USB فعال است", "USB logging is on"),
                               TR("کلید تایید را بزنید", "Press Enter"),
                               UI_DIALOG_BLANK, UI_DIALOG_BLANK, UI_DIALOG_END);
-    while (keyboard_get_key() != KBD_ENTER) {
-        timer_create_delay(50);
+    {
+        const char enter_key[] = { KBD_ENTER, '\0' };
+        (void)keyboard_wait_for_key(NULL, enter_key, 50u);
     }
     screen_clear();
 }
@@ -5133,7 +5006,11 @@ static void ui_draw_dialog_lines(const char *const lines[UI_DIALOG_ROW_COUNT])
 static bool ui_handle_notice_dialog(int dlg_type)
 {
     switch (dlg_type) {
+    case UI_DIALOG_STATUS:
     case DIALOG_SHOW_NO_SLEEP:
+        return true;
+    case UI_DIALOG_WAIT_FOR_KEY:
+        (void)keyboard_wait_for_pressing_key();
         return true;
     case DIALOG_SHOW_SLEEP:
         timer_create_delay(500);
@@ -5142,13 +5019,7 @@ static bool ui_handle_notice_dialog(int dlg_type)
         timer_create_delay(15000);
         return true;
     case DIALOG_SHOW_ANY_KEY:
-        timer_start(&menuTimer);
-        while (!timer_is_timed_out(&menuTimer)) {
-            if (keyboard_get_key()) {
-                break;
-            }
-            timer_create_delay(100);
-        }
+        (void)keyboard_get_key_with_timer(&menuTimer);
         return true;
     default:
         return false;
@@ -5208,20 +5079,12 @@ static void ui_draw_confirmation_caption(void)
 
 static bool ui_wait_for_confirmation(int dlg_type)
 {
-    int key;
-    bool accepted = (dlg_type == DIALOG_OK_CANCEL);
+    char key;
 
     timer_start(&menuTimer);
-    while (!timer_is_timed_out(&menuTimer)) {
-        key = keyboard_get_key();
-        if (key == KBD_ENTER || key == KBD_CANCEL) {
-            accepted = (key == KBD_ENTER);
-            break;
-        }
-        timer_create_delay(100);
-    }
+    key = keyboard_wait_for_key(&menuTimer, keyboard_confirm_cancel_keys, 100u);
     screen_clear();
-    return accepted;
+    return key == KBD_ENTER || (key == '\0' && dlg_type == DIALOG_OK_CANCEL);
 }
 
 static bool ui_show_dialog_internal(int dlg_type,
@@ -5229,7 +5092,9 @@ static bool ui_show_dialog_internal(int dlg_type,
 {
     LOG_TRACE(LOG_MOD_UI, "Dialog opened: type=%d", dlg_type);
 
-    keyboard_clear_buffer();
+    if (dlg_type != UI_DIALOG_STATUS && dlg_type != UI_DIALOG_WAIT_FOR_KEY) {
+        keyboard_clear_buffer();
+    }
     ui_draw_dialog_lines(lines);
     if (ui_handle_notice_dialog(dlg_type)) {
         return true;
@@ -5237,6 +5102,12 @@ static bool ui_show_dialog_internal(int dlg_type,
 
     ui_draw_confirmation_caption();
     return ui_wait_for_confirmation(dlg_type);
+}
+
+ui_dialog_lines_t ui_dialog_lines_make(int dlg_type) {
+	ui_dialog_lines_t lines = UI_DIALOG_LINES_ZERO_INIT;
+	lines.dlg_type = dlg_type;
+	return lines;
 }
 
 
@@ -5270,7 +5141,7 @@ bool ui_dialog_lines_show(const ui_dialog_lines_t *items)
 
 bool ui_show_dialog_text(int dlg_type, ...)
 {
-    ui_dialog_lines_t items = UI_DIALOG_LINES_INIT_BY_DIALOG_TYPE(dlg_type);
+    ui_dialog_lines_t items = ui_dialog_lines_make(dlg_type);
     const char *text;
     va_list ap;
 
@@ -5288,7 +5159,7 @@ bool ui_show_dialog_text(int dlg_type, ...)
 
 bool ui_show_dialog(int dlg_type, int count, ...)
 {
-    ui_dialog_lines_t items = UI_DIALOG_LINES_INIT_BY_DIALOG_TYPE(dlg_type);
+    ui_dialog_lines_t items = ui_dialog_lines_make(dlg_type);
     int row;
     va_list ap;
 
@@ -5306,7 +5177,7 @@ bool ui_show_dialog(int dlg_type, int count, ...)
 //=================================================================================================================
 bool ui_merhant_qr_change_mobile_numbers(int index) {
 	char sz_data[12] = { 0 };
-	char* p = (index == 1 ? terminalConfig.qr.mobile_number1 : terminalConfig.qr.mobile_number2);
+	char* p = (index == 1 ? g_terminal_qr.mobile_number1 : g_terminal_qr.mobile_number2);
 	int ln = (screen_is_color() == true) ? 3 : 2;
 	hps_cstr_copy(sz_data, sizeof(sz_data), p);
 	screen_clear();
@@ -5391,7 +5262,7 @@ bool ui_merhant_qr_change_receipt_kind(void) {
 bool ui_customer_qr_change_mobile_numbers(int index, char *_mobile_number) {
 	char sz_data[12] = { 0 };
 
-	char* p = (index == 1 ? terminalConfig.qr.mobile_number1 : terminalConfig.qr.mobile_number2);
+	char* p = (index == 1 ? g_terminal_qr.mobile_number1 : g_terminal_qr.mobile_number2);
 
 	int ln = (screen_is_color() == true) ? 3 : 2;
 	hps_cstr_copy(sz_data, sizeof(sz_data), p);
@@ -5427,7 +5298,7 @@ bool ui_customer_qr_get_invoice_number(char *_invoice_number) {
 
 bool ui_net_setting_hdlc_change_tel_number(int index) {
 	char sz_data[17] = { 0 };
-	char* p = (index == 1 ? terminalConfig.netSetting.hdlc.telephone_number1 : terminalConfig.netSetting.hdlc.telephone_number2);
+	char* p = (index == 1 ? g_terminal_network_settings.hdlc.telephone_number1 : g_terminal_network_settings.hdlc.telephone_number2);
 	int ln = (screen_is_color() == true) ? 3 : 2;
 	hps_cstr_copy(sz_data, sizeof(sz_data), p);
 	screen_clear();
@@ -5443,8 +5314,8 @@ bool ui_net_setting_hdlc_change_tel_number(int index) {
 }
 bool ui_net_setting_hdlc_change_nii() {
 	char sz_data[9] = { 0 };
-	int n_dst = terminalConfig.netSetting.hdlc.nii[1] * 256 + terminalConfig.netSetting.hdlc.nii[2];
-	int n_src = terminalConfig.netSetting.hdlc.nii[3] * 256 + terminalConfig.netSetting.hdlc.nii[4];
+	int n_dst = g_terminal_network_settings.hdlc.nii[1] * 256 + g_terminal_network_settings.hdlc.nii[2];
+	int n_src = g_terminal_network_settings.hdlc.nii[3] * 256 + g_terminal_network_settings.hdlc.nii[4];
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
 	hps_cstr_format(sz_data, sizeof(sz_data), "%04d%04d", n_dst, n_src);
@@ -5463,10 +5334,10 @@ bool ui_net_setting_hdlc_change_nii() {
 			hps_cstr_copy_padded(s, sz_data + 4, 4);
 			n_src = hps_cstr_to_int(s);
 
-			terminalConfig.netSetting.hdlc.nii[1] = n_dst / 256;
-			terminalConfig.netSetting.hdlc.nii[2] = n_dst % 256;
-			terminalConfig.netSetting.hdlc.nii[3] = n_src / 256;
-			terminalConfig.netSetting.hdlc.nii[4] = n_src % 256;
+			g_terminal_network_settings.hdlc.nii[1] = n_dst / 256;
+			g_terminal_network_settings.hdlc.nii[2] = n_dst % 256;
+			g_terminal_network_settings.hdlc.nii[3] = n_src / 256;
+			g_terminal_network_settings.hdlc.nii[4] = n_src % 256;
 			return true;
 		}
 		else {
@@ -5486,13 +5357,13 @@ bool ui_net_setting_hdlc_change_tone() {
 	show_message_box(TR("نوع شماره گیری", "Dial mode"), NULL, NULL, UNKHOWN, NULL);
 
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("تون", "Tone"));
-	if (!terminalConfig.netSetting.hdlc.tone_status)
+	if (!g_terminal_network_settings.hdlc.tone_status)
 		display_show_text(2, 0, buffer1);
 	else
 		display_show_text_hightlight(2, 0, buffer1);
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("پالس", "Pulse"));
-	if (!terminalConfig.netSetting.hdlc.tone_status)
+	if (!g_terminal_network_settings.hdlc.tone_status)
 		display_show_text_hightlight(3, 0, buffer2);
 	else
 		display_show_text(3, 0, buffer2);
@@ -5508,13 +5379,13 @@ bool ui_net_setting_hdlc_change_tone() {
 
 		switch (c) {
 		case KBD_KEY1:
-			if (!terminalConfig.netSetting.hdlc.tone_status) {
-				terminalConfig.netSetting.hdlc.tone_status = true;
+			if (!g_terminal_network_settings.hdlc.tone_status) {
+				g_terminal_network_settings.hdlc.tone_status = true;
 			}
 			return true;
 		case KBD_KEY2:
-			if (terminalConfig.netSetting.hdlc.tone_status) {
-				terminalConfig.netSetting.hdlc.tone_status = false;
+			if (g_terminal_network_settings.hdlc.tone_status) {
+				g_terminal_network_settings.hdlc.tone_status = false;
 			}
 			return true;
 
@@ -5539,13 +5410,13 @@ bool ui_net_setting_hdlc_change_tone() {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				if (!terminalConfig.netSetting.hdlc.tone_status) {
-					terminalConfig.netSetting.hdlc.tone_status = true;
+				if (!g_terminal_network_settings.hdlc.tone_status) {
+					g_terminal_network_settings.hdlc.tone_status = true;
 				}
 			}
 			else if (line_select == 2) {
-				if (terminalConfig.netSetting.hdlc.tone_status) {
-					terminalConfig.netSetting.hdlc.tone_status = false;
+				if (g_terminal_network_settings.hdlc.tone_status) {
+					g_terminal_network_settings.hdlc.tone_status = false;
 				}
 			}
 
@@ -5615,7 +5486,7 @@ bool ui_net_setting_hdlc_change_baudrate(void) {
 
 
 	hps_cstr_format(buffer1, sizeof(buffer1), " %d - %s", 1, Baudrates[0]);
-	if (terminalConfig.netSetting.hdlc.baudrate == 0x00) {
+	if (g_terminal_network_settings.hdlc.baudrate == 0x00) {
 		display_show_text_hightlight(1, 0, buffer1);
 		line_select = 1;
 	}
@@ -5623,7 +5494,7 @@ bool ui_net_setting_hdlc_change_baudrate(void) {
 		display_show_text(1, 0, buffer1);
 
 	hps_cstr_format(buffer2, sizeof(buffer2), " %d - %s", 2, Baudrates[1]);
-	if (terminalConfig.netSetting.hdlc.baudrate == 0x01) {
+	if (g_terminal_network_settings.hdlc.baudrate == 0x01) {
 		display_show_text_hightlight(2, 0, buffer2);
 		line_select = 2;
 	}
@@ -5631,7 +5502,7 @@ bool ui_net_setting_hdlc_change_baudrate(void) {
 		display_show_text(2, 0, buffer2);
 
 	hps_cstr_format(buffer3, sizeof(buffer3), "%d - %s", 3, Baudrates[2]);
-	if (terminalConfig.netSetting.hdlc.baudrate == 0x02) {
+	if (g_terminal_network_settings.hdlc.baudrate == 0x02) {
 		display_show_text_hightlight(3, 0, buffer3);
 		line_select = 3;
 	}
@@ -5649,13 +5520,13 @@ bool ui_net_setting_hdlc_change_baudrate(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.netSetting.hdlc.baudrate = 0x00;
+			g_terminal_network_settings.hdlc.baudrate = 0x00;
 			return true;
 		case KBD_KEY2:
-			terminalConfig.netSetting.hdlc.baudrate = 0x01;
+			g_terminal_network_settings.hdlc.baudrate = 0x01;
 			return true;
 		case KBD_KEY3:
-			terminalConfig.netSetting.hdlc.baudrate = 0x02;
+			g_terminal_network_settings.hdlc.baudrate = 0x02;
 			return true;
 
 
@@ -5709,17 +5580,17 @@ bool ui_net_setting_hdlc_change_baudrate(void) {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				terminalConfig.netSetting.hdlc.baudrate = 0x00;
+				g_terminal_network_settings.hdlc.baudrate = 0x00;
 			}
 			else if (line_select == 2) {
-				terminalConfig.netSetting.hdlc.baudrate = 0x01;
+				g_terminal_network_settings.hdlc.baudrate = 0x01;
 			}
 			else if (line_select == 3) {
-				terminalConfig.netSetting.hdlc.baudrate = 0x02;
+				g_terminal_network_settings.hdlc.baudrate = 0x02;
 			}
 
-			DEBUG("terminalConfig.netSetting.hdlc.baudrate");
-			DEBUGDWORD(terminalConfig.netSetting.hdlc.baudrate);
+			DEBUG("g_terminal_network_settings.hdlc.baudrate");
+			DEBUGDWORD(g_terminal_network_settings.hdlc.baudrate);
 			return true;
 
 		case KBD_CANCEL:
@@ -5735,20 +5606,20 @@ bool ui_net_setting_wifi_change_dhcp(void) {
 
 	char buffer1[64] = { 0 };
 	char buffer2[64] = { 0 };
-	int line_select = (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) ? 1 : 2;
+	int line_select = (g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP) ? 1 : 2;
 
 	screen_clear();
 	show_message_box(TR("آدرس دهی وای فای", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 
 	//enable
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خودکار (DHCP)", "Automatic (DHCP)"));
-	if (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP)
+	if (g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP)
 		display_show_text_hightlight(2, 0, buffer1);
 	else
 		display_show_text(2, 0, buffer1);
 	//disable
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("دستی", "Manual"));
-	if (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP)
+	if (g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP)
 		display_show_text(3, 0, buffer2);
 	else
 		display_show_text_hightlight(3, 0, buffer2);
@@ -5764,18 +5635,18 @@ bool ui_net_setting_wifi_change_dhcp(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			if (terminalConfig.netSetting.wifi.dhcp_flag == STATIC_IP) {
-				terminalConfig.netSetting.wifi.dhcp_flag = DHCP_IP;
+			if (g_terminal_network_settings.wifi.dhcp_flag == STATIC_IP) {
+				g_terminal_network_settings.wifi.dhcp_flag = DHCP_IP;
 				pal_net_dhcp_start();
 				return true;
 			}
 		case KBD_KEY2:
-			if (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) {
-				hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.subnet_mask, "255.255.255.0");
-				hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.local_ip, "192.168.1.130");
-				hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.gate_way, "192.168.1.1");
-				hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.dns1, "192.168.1.1");
-				terminalConfig.netSetting.wifi.dhcp_flag = STATIC_IP;
+			if (g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP) {
+				hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.subnet_mask, "255.255.255.0");
+				hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.local_ip, "192.168.1.130");
+				hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.gate_way, "192.168.1.1");
+				hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.dns1, "192.168.1.1");
+				g_terminal_network_settings.wifi.dhcp_flag = STATIC_IP;
 				pal_net_dhcp_stop();
 				return true;
 			}
@@ -5801,18 +5672,18 @@ bool ui_net_setting_wifi_change_dhcp(void) {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				if (terminalConfig.netSetting.wifi.dhcp_flag == STATIC_IP) {
-					terminalConfig.netSetting.wifi.dhcp_flag = DHCP_IP;
+				if (g_terminal_network_settings.wifi.dhcp_flag == STATIC_IP) {
+					g_terminal_network_settings.wifi.dhcp_flag = DHCP_IP;
 					pal_net_dhcp_start();
 				}
 			}
 			else if (line_select == 2) {
-				if (terminalConfig.netSetting.wifi.dhcp_flag == DHCP_IP) {
-					hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.subnet_mask, "255.255.255.0");
-					hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.local_ip, "192.168.1.130");
-					hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.gate_way, "192.168.1.1");
-					hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.dns1, "192.168.1.1");
-					terminalConfig.netSetting.wifi.dhcp_flag = STATIC_IP;
+				if (g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP) {
+					hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.subnet_mask, "255.255.255.0");
+					hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.local_ip, "192.168.1.130");
+					hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.gate_way, "192.168.1.1");
+					hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.dns1, "192.168.1.1");
+					g_terminal_network_settings.wifi.dhcp_flag = STATIC_IP;
 					pal_net_dhcp_stop();
 				}
 			}
@@ -5828,12 +5699,12 @@ bool ui_get_merchant_wifi_ip(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
-	hps_cstr_copy(sz_data, sizeof(sz_data), terminalConfig.netSetting.wifi.local_ip);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_terminal_network_settings.wifi.local_ip);
 	screen_clear();
 	show_message_box(TR("آدرس آی پی سرور", "Server IPv4 address"), NULL, NULL, UNKHOWN, NULL);
 	// displayShowText(1, 0, TR("تون یا پالس", "Manager Connection LAN Host IP"));
 	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.local_ip, sz_data);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.local_ip, sz_data);
 		return true;
 	}
 	else {
@@ -5844,13 +5715,13 @@ bool ui_get_merchant_wifi_mask(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
-	hps_cstr_copy(sz_data, sizeof(sz_data), terminalConfig.netSetting.wifi.subnet_mask);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_terminal_network_settings.wifi.subnet_mask);
 
 	screen_clear();
 	show_message_box(TR("ماسک زیرشبکه", "Subnet mask"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowText(1, 0, TR("درگاه اتصال", "Manager Connection LAN Subnet Mask"));
 	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.subnet_mask, sz_data);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.subnet_mask, sz_data);
 		return true;
 	}
 	else {
@@ -5861,13 +5732,13 @@ bool ui_get_merchant_wifi_gat(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
 
-	hps_cstr_copy(sz_data, sizeof(sz_data), terminalConfig.netSetting.wifi.gate_way);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_terminal_network_settings.wifi.gate_way);
 
 	screen_clear();
 	show_message_box(TR("دروازه شبکه", "Default gateway"), NULL, NULL, UNKHOWN, NULL);
 	// displayShowText(1, 0, TR("آی پی محلی", "Manager Connection LAN Gateway"));
 	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.wifi.gate_way, sz_data);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.wifi.gate_way, sz_data);
 		return true;
 	}
 	else {
@@ -5877,12 +5748,12 @@ bool ui_get_merchant_wifi_gat(void) {
 bool ui_get_merchant_broadcast_ip_ip(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
-	hps_cstr_copy(sz_data, sizeof(sz_data), terminalConfig.netSetting.lan.broadcast_ip_address);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_terminal_network_settings.lan.broadcast_ip_address);
 	screen_clear();
 	show_message_box(TR("دروازه شبکه", "Default gateway"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowTextFromRight(1, 0, TR("برگشت خرید اقساطی", "Broadcast Ip"));
 	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.broadcast_ip_address, sz_data);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.lan.broadcast_ip_address, sz_data);
 		return true;
 	}
 	else {
@@ -5892,12 +5763,12 @@ bool ui_get_merchant_broadcast_ip_ip(void) {
 bool ui_get_merchant_sub_network_mask(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
-	hps_cstr_copy(sz_data, sizeof(sz_data), terminalConfig.netSetting.lan.sub_network_mask);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_terminal_network_settings.lan.sub_network_mask);
 	screen_clear();
 	show_message_box(TR("ماسک زیرشبکه", "Subnet mask"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowTextFromRight(1, 0, TR("boardcast", "Subnet Mask Ip"));
 	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.sub_network_mask, sz_data);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.lan.sub_network_mask, sz_data);
 		return true;
 	}
 	else {
@@ -5908,12 +5779,12 @@ bool ui_get_merchant_sub_network_mask(void) {
 bool ui_get_merchant_local_ip(void) {
 	char sz_data[17] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
-	hps_cstr_copy(sz_data, sizeof(sz_data), terminalConfig.netSetting.lan.local_ip);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_terminal_network_settings.lan.local_ip);
 	screen_clear();
 	show_message_box(TR("آی پی محلی", "Local Ip"), NULL, NULL, UNKHOWN, NULL);
 	//displayShowTextFromRight(1, 0, TR("آی پی محلی", "Local Ip"));
 	if (ui_get_number(sz_data, 16, ln, 0x01, false, false, true)) {
-		hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.local_ip, sz_data);
+		hps_cstr_copy_unbounded(g_terminal_network_settings.lan.local_ip, sz_data);
 		return true;
 	}
 	else {
@@ -5925,18 +5796,18 @@ bool ui_net_setting_lan_change_dhcp(void) {
 
 	char buffer1[64] = { 0 };
 	char buffer2[64] = { 0 };
-	int line_select = (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0) ? 1 : 2;
+	int line_select = (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0) ? 1 : 2;
 
 	screen_clear();
 	show_message_box(TR("آدرس دهی شبکه کابلی", "IP address settings"), NULL, NULL, UNKHOWN, NULL);
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خودکار (DHCP)", "Automatic (DHCP)"));
-	if (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0)  //dhcp off
+	if (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") != 0)  //dhcp off
 		display_show_text(2, 0, buffer1);
 	else
 		display_show_text_hightlight(2, 0, buffer1);  //if dhcp is on highlight it
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("دستی", "Manual"));
-	if (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0)
+	if (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") != 0)
 		display_show_text_hightlight(3, 0, buffer2);
 	else
 		display_show_text(3, 0, buffer2);
@@ -5953,14 +5824,14 @@ bool ui_net_setting_lan_change_dhcp(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			if (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0) {
-				hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255");
+			if (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") != 0) {
+				hps_cstr_copy_unbounded(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255");
 				pal_net_dhcp_start();
 			}
 			return true;
 		case KBD_KEY2:
-			if (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0) {
-				hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.0");
+			if (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0) {
+				hps_cstr_copy_unbounded(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.0");
 				pal_net_dhcp_stop();
 			}
 			return true;
@@ -5985,14 +5856,14 @@ bool ui_net_setting_lan_change_dhcp(void) {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				if (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") != 0) {
-					hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255");
+				if (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") != 0) {
+					hps_cstr_copy_unbounded(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255");
 					pal_net_dhcp_start();
 				}
 			}
 			else if (line_select == 2) {
-				if (hps_cstr_compare(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.255") == 0) {
-					hps_cstr_copy_unbounded(terminalConfig.netSetting.lan.sub_network_mask, "255.255.255.0");
+				if (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0) {
+					hps_cstr_copy_unbounded(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.0");
 					pal_net_dhcp_stop();
 				}
 			}
@@ -6005,20 +5876,20 @@ bool ui_net_setting_lan_change_dhcp(void) {
 	return false;
 }
 bool ui_net_setting_lan_change_host_ip(void) {
-	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.host_ip,
+	return ui_edit_network_ipv4(g_terminal_network_settings.lan.host_ip,
 	                            TR("آدرس آی پی سرور", "Server IPv4 address"));
 }
 bool ui_net_setting_lan_change_port_number(void) {
-	return ui_edit_network_port(&terminalConfig.netSetting.lan.host_port);
+	return ui_edit_network_port(&g_terminal_network_settings.lan.host_port);
 }
 bool ui_net_setting_lan_change_local_port_number(void) {
 	char sz_data[7] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
-	hps_cstr_format(sz_data, sizeof(sz_data), "%u", terminalConfig.netSetting.lan.localPort);
+	hps_cstr_format(sz_data, sizeof(sz_data), "%u", g_terminal_network_settings.lan.localPort);
 	screen_clear();
 	show_message_box(TR("پورت محلی دستگاه", "Local port"), NULL, NULL, UNKHOWN, NULL);
 	if (ui_get_number(sz_data, 6, ln, false, false, true, true)) {
-		terminalConfig.netSetting.lan.localPort = (unsigned short)hps_cstr_to_int(sz_data);
+		g_terminal_network_settings.lan.localPort = (unsigned short)hps_cstr_to_int(sz_data);
 		return true;
 	}
 	else {
@@ -6026,15 +5897,15 @@ bool ui_net_setting_lan_change_local_port_number(void) {
 	}
 }
 bool ui_net_setting_lan_change_local_ip(void) {
-	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.local_ip,
+	return ui_edit_network_ipv4(g_terminal_network_settings.lan.local_ip,
 	                            TR("آدرس آی پی دستگاه", "Terminal IPv4 address"));
 }
 bool ui_net_setting_lan_change_gateway_ip(void) {
-	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.broadcast_ip_address,
+	return ui_edit_network_ipv4(g_terminal_network_settings.lan.broadcast_ip_address,
 	                            TR("دروازه شبکه", "Default gateway"));
 }
 bool ui_net_setting_lan_change_subnet_mask_ip(void) {
-	return ui_edit_network_ipv4(terminalConfig.netSetting.lan.sub_network_mask,
+	return ui_edit_network_ipv4(g_terminal_network_settings.lan.sub_network_mask,
 	                            TR("ماسک زیرشبکه", "Subnet mask"));
 }
 bool ui_business_setting_turning_ratings_enable(void) {
@@ -6047,7 +5918,7 @@ bool ui_business_setting_turning_ratings_enable(void) {
 	show_message_box(TR("فعال سازی نوبت دهی", "Enable queue system"), NULL, NULL, UNKHOWN, NULL);
 	//==================================================================================================================
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("غیرفعال", "Disabled"));
-	if (terminalConfig.businessSetting.turningRatingsSetting.status == false) {
+	if (g_terminal_business_settings.turningRatingsSetting.status == false) {
 		line_select = 2;
 		display_show_text_hightlight(2, 0, buffer1);
 	}
@@ -6056,7 +5927,7 @@ bool ui_business_setting_turning_ratings_enable(void) {
 	}
 	//==================================================================================================================
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("فعال", "Enabled"));
-	if (terminalConfig.businessSetting.turningRatingsSetting.status == true) {
+	if (g_terminal_business_settings.turningRatingsSetting.status == true) {
 		line_select = 3;
 		display_show_text_hightlight(3, 0, buffer2);
 	}
@@ -6078,19 +5949,19 @@ bool ui_business_setting_turning_ratings_enable(void) {
 		switch (key_pressed_by_user) {
 		case KBD_KEY1:
 		{
-			terminalConfig.businessSetting.turningRatingsSetting.status = false;
-			terminalConfig.businessSetting.turningRatingsSetting.current_turn = 0;
+			g_terminal_business_settings.turningRatingsSetting.status = false;
+			g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 			terminal_config_save_file();
 			return true;
 		}
 		case KBD_KEY2:
 		{
-			switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
+			switch (g_terminal_business_settings.turningRatingsSetting.status) {
 			case true:
 				return true;
 			case false:
-				terminalConfig.businessSetting.turningRatingsSetting.status = true;
-				terminalConfig.businessSetting.turningRatingsSetting.current_turn = 0;
+				g_terminal_business_settings.turningRatingsSetting.status = true;
+				g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 				terminal_config_save_file();
 				return true;
 			}
@@ -6122,12 +5993,12 @@ bool ui_business_setting_turning_ratings_enable(void) {
 		case KBD_ENTER:
 		{
 			if (line_select == 2) {
-				terminalConfig.businessSetting.turningRatingsSetting.status = false;
-				terminalConfig.businessSetting.turningRatingsSetting.current_turn = 0;
+				g_terminal_business_settings.turningRatingsSetting.status = false;
+				g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 			}
 			else if (line_select == 3) {
-				terminalConfig.businessSetting.turningRatingsSetting.status = true;
-				terminalConfig.businessSetting.turningRatingsSetting.current_turn = 0;
+				g_terminal_business_settings.turningRatingsSetting.status = true;
+				g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 			}
 			terminal_config_save_file();
 
@@ -6145,11 +6016,11 @@ bool ui_business_setting_turning_ratings_enable(void) {
 bool ui_get_management_code(void) {
 	char sz_data[12] = { 0 };
 	int ln = (screen_is_color() == true) ? 3 : 2;
-	hps_cstr_copy(sz_data, sizeof(sz_data), m_managementCenter.management_code);
+	hps_cstr_copy(sz_data, sizeof(sz_data), g_management_dial_prefix);
 	screen_clear();
 	show_message_box(TR("پیش شماره تماس با مرکز", "Server dial prefix"), NULL, NULL, UNKHOWN, NULL);
 	if (ui_get_number(sz_data, 11, ln, false, false, false, false)) {
-		hps_cstr_copy_unbounded(m_managementCenter.management_code, sz_data);
+		hps_cstr_copy_unbounded(g_management_dial_prefix, sz_data);
 		return true;
 	}
 	else {
@@ -6507,7 +6378,7 @@ bool ui_change_confirmation_transaction_status(void) {
 	show_message_box(TR("در حال ارسال تاییدیه", "Sending confirmation"), NULL, NULL, UNKHOWN, NULL);
 	//------------------------------------------------------------------------------------------------------------------
 	hps_cstr_format(buffer1, sizeof(buffer1), " %d - %s", 1, TR("قبل از چاپ رسید", "Before printing"));
-	if (terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status == true) {
+	if (g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status == true) {
 		display_show_text_hightlight(2, 0, buffer1);
 		line_select = 2;
 	}
@@ -6516,7 +6387,7 @@ bool ui_change_confirmation_transaction_status(void) {
 	}
 	//------------------------------------------------------------------------------------------------------------------
 	hps_cstr_format(buffer2, sizeof(buffer2), " %d - %s", 2, TR("بعد از چاپ رسید", "After printing"));
-	if (terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status == false) {
+	if (g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status == false) {
 		display_show_text_hightlight(3, 0, buffer2);
 		line_select = 3;
 	}
@@ -6541,11 +6412,11 @@ bool ui_change_confirmation_transaction_status(void) {
 
 		switch (pressed_key_by_user) {
 		case KBD_KEY1:
-			terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status = true;
+			g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status = true;
 			return true;
 
 		case KBD_KEY2:
-			terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status = false;
+			g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status = false;
 			return true;
 
 		case KBD_DOWN:
@@ -6568,11 +6439,11 @@ bool ui_change_confirmation_transaction_status(void) {
 
 		case KBD_ENTER:
 			if (line_select == 1) {
-				terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status = true;
+				g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status = true;
 				//terminalConfig.settingsOfPaperReciept.customer = SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING;
 			}
 			else if (line_select == 2) {
-				terminalConfig.transactionSetting.sending_confirmation_before_paper_recipt_status = false;
+				g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status = false;
 				//terminalConfig.settingsOfPaperReciept.customer = SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING;
 			}
 			return true;
@@ -6749,7 +6620,7 @@ bool ui_change_get_pin_remotely(void) { //FARROKHI-pinpad
 	show_message_box(TR("ورود رمز روی پین پد", "Enter PIN on external PIN pad"), NULL, NULL, UNKHOWN, NULL);
 	//==================================================================================================================
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE) {
+	if (g_terminal_options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE) {
 		line_select = 1;//lineSelect = 2;
 		display_show_text_hightlight(1, 0, buffer1);//displayShowTextHightlight(2, 0, buffer1);
 	}
@@ -6758,7 +6629,7 @@ bool ui_change_get_pin_remotely(void) { //FARROKHI-pinpad
 	}
 	//==================================================================================================================
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
+	if (g_terminal_options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE) {
 		line_select = 2;//lineSelect = 3;
 		display_show_text_hightlight(2, 0, buffer2);//displayShowTextHightlight(3, 0, buffer2);
 	}
@@ -6798,21 +6669,21 @@ bool ui_change_get_pin_remotely(void) { //FARROKHI-pinpad
 		switch (key_pressed_by_user) {
 		case KBD_KEY1:
 		{
-			terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
-			terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;
-			terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
+			g_terminal_options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
+			g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;
+			g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
 			terminal_config_save_file();
 			return true;
 		}
 		case KBD_KEY2:
 		{
 			if (false) {
-				terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE;
+				g_terminal_options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE;
 				terminal_config_save_file();
 				return true;
 			}
 			else {
-				terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
+				g_terminal_options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
 				terminal_config_save_file();
 				return true;
 			}
@@ -6880,13 +6751,13 @@ bool ui_change_get_pin_remotely(void) { //FARROKHI-pinpad
 		case KBD_ENTER:
 		{
 			if (line_select == 1) {//if (lineSelect == 2) {
-				terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
-				terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;
-				terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
+				g_terminal_options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
+				g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;
+				g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
 			}
 			else if (line_select == 2) {//else if (lineSelect == 3) {
 				if (false) {
-					terminalConfig.options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE;
+					g_terminal_options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE;
 				}
 			}
 			terminal_config_save_file();
@@ -6914,7 +6785,7 @@ bool ui_change_claculator_status(void) { //FARROKHI-pinpad
 	show_message_box(TR("نوع محاسبه", "Calculation type"), NULL, NULL, UNKHOWN, NULL);//showMessageBox(TR("جی پی آر اس تغییر دهید", "Get PIN From Pinpad"), NULL, NULL, UNKHOWN, NULL);
 	//==================================================================================================================
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.external_device != _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
+	if (g_terminal_external_device != _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		line_select = 1;//lineSelect = 2;
 		display_show_text_hightlight(1, 0, buffer1);//displayShowTextHightlight(2, 0, buffer1);
 	}
@@ -6923,7 +6794,7 @@ bool ui_change_claculator_status(void) { //FARROKHI-pinpad
 	}
 	//==================================================================================================================
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.external_device == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
+	if (g_terminal_external_device == _MI2_ECR_EXT_DEVICE_TYPE_CALC) {
 		line_select = 2;//lineSelect = 3;
 		display_show_text_hightlight(2, 0, buffer2);//displayShowTextHightlight(3, 0, buffer2);
 	}
@@ -7014,7 +6885,7 @@ bool ui_pinpad_card_swipe(void) {
 
 
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.options.pinpad.magstripe_enabled == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE){//0x00) {
+	if (g_terminal_options.pinpad.magstripe_enabled == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE){//0x00) {
 		line_select = 2;
 		display_show_text_hightlight(2, 0, buffer1);
 	}
@@ -7023,7 +6894,7 @@ bool ui_pinpad_card_swipe(void) {
 	}
 
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.options.pinpad.magstripe_enabled == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE){//0x01) {
+	if (g_terminal_options.pinpad.magstripe_enabled == SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE){//0x01) {
 		line_select = 3;
 		display_show_text_hightlight(3, 0, buffer2);
 	}
@@ -7043,14 +6914,14 @@ bool ui_pinpad_card_swipe(void) {
 
 		switch (key_pressed_by_user) {
 		case KBD_KEY1:
-			terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
+			g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
 			terminal_config_save_file();
 			ret = true;
 			goto End;
 		case KBD_KEY2:
-			terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;//0x01;
-			if (terminalConfig.options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-				terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
+			g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;//0x01;
+			if (g_terminal_options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
+				g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("ورود همزمان رمز روی پین پد", "Dual PIN entry"), TR("غیرفعال شد", "Disabled successfully"));
 			}
 			terminal_config_save_file();
@@ -7076,12 +6947,12 @@ bool ui_pinpad_card_swipe(void) {
 
 		case KBD_ENTER:
 			if (line_select == 2) {
-				terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
+				g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
 			}
 			else if (line_select == 3) {
-				terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;// 0x01;
-				if (terminalConfig.options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
-					terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
+				g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;// 0x01;
+				if (g_terminal_options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS) {
+					g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
 					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("ورود همزمان رمز روی پین پد", "Dual PIN entry"), TR("غیرفعال شد", "Disabled successfully"));
 				}
 			}
@@ -7107,14 +6978,14 @@ bool ui_pinpad_simul_password(void) {
 	screen_clear();
 	show_message_box(TR("ورود همزمان رمز روی پین پد", "Dual PIN entry"), NULL, NULL, UNKHOWN, NULL);
 	hps_cstr_format(buffer1, sizeof(buffer1), "%d - %s", 1, TR("خاموش", "Off"));
-	if (terminalConfig.options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS){//0x00) {
+	if (g_terminal_options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS){//0x00) {
 		line_select = 2;
 		display_show_text_hightlight(2, 0, buffer1);
 	}
 	else
 		display_show_text(2, 0, buffer1);
 	hps_cstr_format(buffer2, sizeof(buffer2), "%d - %s", 2, TR("روشن", "On"));
-	if (terminalConfig.options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS){//0x01) {
+	if (g_terminal_options.pinpad.pin_entry_on_both_devices == SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS){//0x01) {
 		line_select = 3;
 		display_show_text_hightlight(3, 0, buffer2);
 	}
@@ -7133,13 +7004,13 @@ bool ui_pinpad_simul_password(void) {
 
 		switch (c) {
 		case KBD_KEY1:
-			terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
+			g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
 			terminal_config_save_file();
 			return true;
 		case KBD_KEY2:
-			terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x01;
-			if (terminalConfig.options.pinpad.magstripe_enabled) {
-				terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
+			g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x01;
+			if (g_terminal_options.pinpad.magstripe_enabled) {
+				g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("فعال سازی کارتخوان پین پد", "Enable PIN pad card reader"), TR("غیرفعال شد", "Disabled successfully"));
 			}
 			terminal_config_save_file();
@@ -7164,12 +7035,12 @@ bool ui_pinpad_simul_password(void) {
 
 		case KBD_ENTER:
 			if (line_select == 2) {
-				terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
+				g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x00;
 			}
 			else if (line_select == 3) {
-				terminalConfig.options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x01;
-				if (terminalConfig.options.pinpad.magstripe_enabled) {
-					terminalConfig.options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
+				g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;// 0x01;
+				if (g_terminal_options.pinpad.magstripe_enabled) {
+					g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_NOT_ACTIVE;// 0x00;
 					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("فعال سازی کارتخوان پین پد", "Enable PIN pad card reader"), TR("غیرفعال شد", "Disabled successfully"));
 				}
 			}
@@ -7382,8 +7253,8 @@ bool ui_get_amount_editable(char* pAmount, bool is_market) {
 		}
 
 		while (true) {
-			//if (ui_GetNumber(szAmount, terminalConfig.options.sales.purchase_id_is_national_id ? 11 : 9, nL, false, true, true, true)) {
-			if (ui_get_number_new(pAmount, terminalConfig.options.sales.purchase_id_is_national_id ? 11 : 12, n_l, false, true, true, true)) {
+			//if (ui_GetNumber(szAmount, g_terminal_options.sales.purchase_id_is_national_id ? 11 : 9, nL, false, true, true, true)) {
+			if (ui_get_number_new(pAmount, g_terminal_options.sales.purchase_id_is_national_id ? 11 : 12, n_l, false, true, true, true)) {
 				int len = hps_cstr_length(pAmount);
 				hps_cstr_copy(sz_amount, sizeof(sz_amount), "000000000000");
 				if (len > 0) {
@@ -7566,19 +7437,11 @@ bool ui_show_battery_percentage() {
 		break;
 	}
 
-	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		if (!(c = keyboard_get_key())) {
-			timer_create_delay(100);
-			continue;
-		}
-		timer_start(&menuTimer);
-
-		switch (c) {
-		case KBD_ENTER:
-		case KBD_CANCEL:
+	while ((c = keyboard_get_key_with_timer(&menuTimer)) != '\0') {
+		if (c == KBD_ENTER || c == KBD_CANCEL) {
+			timer_start(&menuTimer);
 			screen_clear();
-			return true;
+			break;
 		}
 	}
 	return true;
@@ -7769,19 +7632,11 @@ bool ui_show_developer_version() {
 	show_message_box(TR("نسخه توسعه دهنده", "Developer build"), NULL, NULL, UNKHOWN, NULL);
 	display_show_text(2, 0, VERSION_DETTAIL);
 
-	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		if (!(c = keyboard_get_key())) {
-			timer_create_delay(100);
-			continue;
-		}
-		timer_start(&menuTimer);
-
-		switch (c) {
-		case KBD_ENTER:
-		case KBD_CANCEL:
+	while ((c = keyboard_get_key_with_timer(&menuTimer)) != '\0') {
+		if (c == KBD_ENTER || c == KBD_CANCEL) {
+			timer_start(&menuTimer);
 			screen_clear();
-			return true;
+			break;
 		}
 	}
 	return true;
@@ -7871,20 +7726,11 @@ bool ui_show_default_date_time(char* dateTime, hps_datetime_t* dt) {
 	break;
 	}
 
-	timer_start(&menuTimer);
-	while (!timer_is_timed_out(&menuTimer)) {
-		switch (keyboard_get_key()) {
-		case KBD_ENTER:
-			screen_clear();
-			return true;
-		case KBD_CANCEL:
-			screen_clear();
-			return false;
-		}
-		timer_create_delay(100);
+	{
+		bool accepted = keyboard_get_confirm_with_timer(&menuTimer);
+		screen_clear();
+		return accepted;
 	}
-	screen_clear();
-	return false;
 }
 
 

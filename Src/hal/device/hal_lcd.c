@@ -80,7 +80,7 @@ int screen_arabic_font_get_string_width(unsigned char *input_string) {
 int screen_get_maximum_menu_items_which_can_be_showed(void) {
 	switch (screen_is_color()) {
 	case true:
-		return terminalConfig.options.display.compact_mode ? 3 : 4;
+		return g_terminal_options.display.compact_mode ? 3 : 4;
 	case false:
 		return 3;
 	}
@@ -100,7 +100,7 @@ int screen_get_maximum_row(void) {
 int screen_get_character_width(void) {
 	switch (screen_is_color()) {
 	case true:
-		return terminalConfig.options.display.compact_mode ? 6 : 12;
+		return g_terminal_options.display.compact_mode ? 6 : 12;
 	case false:
 		return 6;
 
@@ -110,7 +110,7 @@ int screen_get_character_width(void) {
 int screen_get_row_height(void) {
 	switch (screen_is_color()) {
 	case true:
-		return terminalConfig.options.display.compact_mode ? 16 : 36;
+		return g_terminal_options.display.compact_mode ? 16 : 36;
 	case false:
 		return 16;
 	}

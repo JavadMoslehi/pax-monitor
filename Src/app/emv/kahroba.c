@@ -14,7 +14,7 @@ int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* inpu
 	unsigned char date_time_string[20 + 1] = { 0 };
 	////dateTime_toString(dateTime, dateTimeString, sizeof(dateTimeString));
 	//dateTime_toString(&inputTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
-	date_time_to_string(&inputTransaction->gregorianDateTime, date_time_string, sizeof(date_time_string));
+	date_time_to_string(&inputTransaction->date_time.gregorian, date_time_string, sizeof(date_time_string));
 	unsigned char date_string[6 + 1] = { 0 };
 	string_substring_from_index_to_length(date_string, date_time_string, 2, 6);
 	unsigned char time_string[6 + 1] = { 0 };
@@ -115,7 +115,6 @@ int kahroba_transmit(Transaction* transaction) {
 	{
 		//tlvArray_debug(tlvsListForField55, tlvsListForField55Length);
 
-		transaction_set_field55(transaction, "");
 		for (i = 0; i < tlvs_list_for_field55_length; i++) {
 			int8_t hex_string[TLV_MAXIMUM_LENGTH_OF_VALUE + 1] = { 0 };
 			tlv_convertToHexString(&tlvsListForField55[i], hex_string);
@@ -131,7 +130,6 @@ int kahroba_transmit(Transaction* transaction) {
 				break;
 
 			case EMV_TAG_TRACK_1_CVC3:
-			{
 				////the lines that has been commented is true, but shaparak want to get 2020202020202020202020202020202020202020202020202020202020 as field 56
 				//char tagString[(sizeof(uint16_t) * 2) + 1] = { 0 };
 				//char lengthString[(sizeof(uint16_t) * 2) + 1] = { 0 };
@@ -141,10 +139,7 @@ int kahroba_transmit(Transaction* transaction) {
 
 
 				//transaction_setField56(transaction, "\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20");
-				hps_memset(transaction->field56, 0, sizeof(transaction->field56));
-				hps_memset(transaction->field56, 0x20, 29);
-			}
-			break;
+				break;
 
 			case EMV_TAG_LAST_4_DIGITS_OF_PAN:
 				transaction_kahroba_set_last4_digits_of_pan(transaction, hex_string +
@@ -165,7 +160,7 @@ int kahroba_transmit(Transaction* transaction) {
 			break;
 
 			default:
-				transaction_add_field55(transaction, hex_string);
+
 				break;
 			}
 		}

@@ -213,7 +213,12 @@ static bool build_de48_tlv(const transaction_dto_t *HPS_RESTRICT dto, char *HPS_
     const char *conn = !ecd_conn_type_is_empty(&dto->conn_type) ? ecd_conn_type_cstr(&dto->conn_type) : "02";
     const char *lang = !ecd_lang_code_is_empty(&dto->lang_code) ? ecd_lang_code_cstr(&dto->lang_code) : "00";
 
-    if (dto->op == TXN_OP_BILL || dto->op == TXN_OP_BILL_CONFIRM || dto->op == TXN_OP_BILL_REVERSAL) {
+    const bool rojeh_config = is_config_op(dto->op) && !ecd_nii_is_empty(&dto->nii) &&
+                              hps_cstr_compare(ecd_nii_cstr(&dto->nii), "121") == 0;
+    if (rojeh_config) {
+        ecd_tlv_add_str(&list, 0x01, lang);
+        ecd_tlv_add_str(&list, 0x40, conn);
+    } else if (dto->op == TXN_OP_BILL || dto->op == TXN_OP_BILL_CONFIRM || dto->op == TXN_OP_BILL_REVERSAL) {
         char pad18[19];
         if (!ecd_pay_id_is_empty(&dto->pay_id)) {
             left_pad_str(ecd_pay_id_cstr(&dto->pay_id), '0', 18u, pad18, sizeof(pad18));
@@ -257,10 +262,15 @@ static bool build_de48_tlv(const transaction_dto_t *HPS_RESTRICT dto, char *HPS_
     if (!ecd_ip_addr_is_empty(&dto->terminal_ip)) {
         ecd_tlv_add_str(&list, 0x35, ecd_ip_addr_cstr(&dto->terminal_ip));
     }
+    if (rojeh_config) {
+        ecd_tlv_add_str(&list, 0x6C, "0");
+    }
     if (!ecd_device_info_is_empty(&dto->device_info)) {
         ecd_tlv_add_str(&list, 0x44, ecd_device_info_cstr(&dto->device_info));
     }
-    ecd_tlv_add_str(&list, 0x6C, "0");
+    if (!rojeh_config) {
+        ecd_tlv_add_str(&list, 0x6C, "0");
+    }
 
     return (ecd_tlv_serialize(&list, out_de48, out_cap) > 0u);
 }
@@ -328,6 +338,10 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         ok = ok && iso8583_put_str(&msg, 37, ecd_rrn_cstr(&dto->rrn));
     }
 
+    if (dto->op == TXN_OP_GET_TERMINAL_KEYS && ecd_terminal_id_len(&dto->terminal_id) != 8u) {
+        LOG_ERR(LOG_MOD_ECD, "0800/996 requires a valid terminal ID from 0810/995");
+        return false;
+    }
     if (dto->op != TXN_OP_GET_TERMINAL_INFO && !ecd_terminal_id_is_empty(&dto->terminal_id)) {
         ok = ok && iso8583_put_str(&msg, 41, ecd_terminal_id_cstr(&dto->terminal_id));
     }
@@ -353,14 +367,23 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     }
 
     char sn12[13];
-    left_pad_str(ecd_serial_number_cstr(&dto->serial_number), '0', 12u, sn12, sizeof(sn12));
+    const char *serial = ecd_serial_number_cstr(&dto->serial_number);
+    size_t serial_len = ecd_serial_number_len(&dto->serial_number);
+    if (hps_cstr_compare(nii_str, "121") != 0) {
+        left_pad_str(serial, '0', 12u, sn12, sizeof(sn12));
+        serial = sn12;
+        serial_len = 12u;
+    } else if (serial_len == 0u) {
+        LOG_ERR(LOG_MOD_ECD, "ROJEH DE62 requires a terminal serial number");
+        return false;
+    }
     const char *pcode = !ecd_pos_code_is_empty(&dto->pos_code) ? ecd_pos_code_cstr(&dto->pos_code) : "14";
     char de62_buf[32];
     de62_buf[0] = pcode[0];
     de62_buf[1] = pcode[1] ? pcode[1] : '4';
     hps_memcpy(&de62_buf[2], func, 3u);
-    hps_memcpy(&de62_buf[5], sn12, 12u);
-    de62_buf[17] = '\0';
+    hps_memcpy(&de62_buf[5], serial, serial_len);
+    de62_buf[5u + serial_len] = '\0';
     ok = ok && iso8583_put_str(&msg, 62, de62_buf);
 
     if (ok && mac_fn) {
@@ -386,6 +409,8 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
             return false;
         }
         hps_memcpy(body.data + mac_offset, mac, sizeof(mac));
+        LOG_DBG(LOG_MOD_ECD, "Request MAC packed: function=%s nii=%s signed_bytes=%lu de64_bytes=%u",
+                func, nii_str, (unsigned long)mac_offset, (unsigned int)sizeof(mac));
     }
     build_tpdu(nii_str, out_wire + ECD_LENGTH_BYTES);
     const size_t payload_size = ECD_TPDU_BYTES + body.length;
@@ -423,7 +448,27 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
     }
 
     char tmp_str[64];
-    if (iso8583_get_str(&msg, 39, tmp_str, sizeof(tmp_str)) > 0) ecd_response_code_set(&io_dto->response_code, tmp_str);
+    if (is_config_op(io_dto->op)) {
+        char mti[5];
+        if (!iso8583_get_mti(&msg, mti) || hps_cstr_compare(mti, "0810") != 0) {
+            LOG_WARN(LOG_MOD_ECD, "Expected 0810 management response");
+            hps_secure_zero(&msg, sizeof(msg));
+            return false;
+        }
+    }
+    if (iso8583_get_str(&msg, 11, tmp_str, sizeof(tmp_str)) != 6u) {
+        LOG_WARN(LOG_MOD_ECD, "Response is missing a valid STAN");
+        hps_secure_zero(&msg, sizeof(msg));
+        return false;
+    }
+    io_dto->stan = (uint32_t)hps_cstr_to_int(tmp_str);
+    if (iso8583_get_str(&msg, 39, tmp_str, sizeof(tmp_str)) != 2u ||
+        tmp_str[0] < '0' || tmp_str[0] > '9' || tmp_str[1] < '0' || tmp_str[1] > '9') {
+        LOG_WARN(LOG_MOD_ECD, "Response is missing a valid DE39");
+        hps_secure_zero(&msg, sizeof(msg));
+        return false;
+    }
+    ecd_response_code_set(&io_dto->response_code, tmp_str);
     if (iso8583_get_str(&msg, 37, tmp_str, sizeof(tmp_str)) > 0) ecd_rrn_set(&io_dto->rrn, tmp_str);
     if (iso8583_get_str(&msg, 38, tmp_str, sizeof(tmp_str)) > 0) ecd_auth_code_set(&io_dto->auth_code, tmp_str);
     if (iso8583_get_str(&msg, 41, tmp_str, sizeof(tmp_str)) > 0) ecd_terminal_id_set(&io_dto->terminal_id, tmp_str);

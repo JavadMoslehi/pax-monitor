@@ -214,6 +214,12 @@
     <ClCompile Include="Src\app\tx\transaction.c">
       <Filter>app\tx</Filter>
     </ClCompile>
+    <ClCompile Include="Src\app\tx\transaction_debug.c">
+      <Filter>app\tx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\tx\transaction_storage.c">
+      <Filter>app\tx</Filter>
+    </ClCompile>
     <ClCompile Include="Src\app\ui\utility.c">
       <Filter>app\ui</Filter>
     </ClCompile>
@@ -714,6 +720,9 @@
     <ClInclude Include="Inc\app\tx\transaction.h">
       <Filter>app\tx</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_debug.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\tx\transaction_types.h">
       <Filter>app\tx</Filter>
     </ClInclude>
@@ -1167,6 +1176,9 @@
     <ClInclude Include="Inc\app\protocol\iso8583_message.h">
       <Filter>app\protocol</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\protocol\iso8583_message_kind.h">
+      <Filter>app\protocol</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\protocol\messaging.h">
       <Filter>app\protocol</Filter>
     </ClInclude>
@@ -1216,9 +1228,6 @@
       <Filter>app\config</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\config\lan.h">
-      <Filter>app\config</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\app\config\management_center.h">
       <Filter>app\config</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\config\net_setting.h">
@@ -1504,6 +1513,36 @@
       <Filter>app\tx</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\tx\transaction_type.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_balance.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_bill.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_card_data.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_purchase.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_receipt_data.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_recharge.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_reference.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_result.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_service.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\tx\transaction_storage.h">
       <Filter>app\tx</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\tx\transaction_types_limits.h">

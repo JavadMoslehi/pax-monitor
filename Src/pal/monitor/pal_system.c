@@ -104,18 +104,20 @@ unsigned char pal_system_get_model(void)
     return monitor_device_model(info);
 }
 
-void pal_system_get_capabilities(pal_terminal_capabilities_t *out)
-{
+pal_terminal_capabilities_t pal_system_get_capabilities(pal_terminal_capabilities_t* out) {
     uint8_t info[32] = { 0 };
-
-    if (!out) return;
     (void)GetTermInfo(info);
-    out->has_modem = info[2] != 0u;
-    out->has_ethernet = info[8] != 0u;
-    out->has_cellular = info[9] != 0u;
-    out->has_wifi = info[11] != 0u;
-    out->has_contactless = info[12] != 0u;
-    out->has_contact = info[15] != 0u;
+    pal_terminal_capabilities_t result = HPS_ZERO_INIT_;
+    result.has_modem = info[2] != 0u;
+    result.has_ethernet = info[8] != 0u;
+    result.has_cellular = info[9] != 0u;
+    result.has_wifi = info[11] != 0u;
+    result.has_contactless = info[12] != 0u;
+    result.has_contact = info[15] != 0u;
+    if (out) {
+        *out = result;
+    }
+    return result;
 }
 
 

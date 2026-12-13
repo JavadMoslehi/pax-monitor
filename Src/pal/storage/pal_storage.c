@@ -157,14 +157,34 @@ long file_management_get_file_size_on_bytes(file_management *thisFileManagement)
     }
     return file_management_get_file_size_on_bytes_by_name(thisFileManagement->fileName);
 }
-int file_management_seek_in_file(file_management *thisFileManagement, int offset, file_seek fromWhere) {
-    if (!thisFileManagement) {
+int file_management_seek_in_file(file_management *file, int offset, file_seek origin)
+{
+    uint8_t sdk_origin;
+    long base;
+
+    if (!file) {
         return 0;
     }
-    if (fromWhere != FILE_SEEK_FROM_START && fromWhere != FILE_SEEK_FROM_END) {
-        fromWhere = FILE_SEEK_FROM_CURRENT;
+    switch (origin) {
+    case FILE_SEEK_FROM_START:
+        sdk_origin = SEEK_SET;
+        base = 0;
+        break;
+    case FILE_SEEK_FROM_CURRENT:
+        sdk_origin = SEEK_CUR;
+        base = tell(file->file_handle);
+        break;
+    case FILE_SEEK_FROM_END:
+        sdk_origin = SEEK_END;
+        base = file_management_get_file_size_on_bytes(file);
+        break;
+    default:
+        return 0;
     }
-    return (seek(thisFileManagement->file_handle, offset, (uint8_t)fromWhere) == 0);
+    if (base < 0 || (long)offset < -base || seek(file->file_handle, offset, sdk_origin) < 0) {
+        return 0;
+    }
+    return tell(file->file_handle) == (base + (long)offset);
 }
 
 int file_get_file_size(file_management *thisFileManagement) {
@@ -262,28 +282,6 @@ bool file_management_is_exist_file(char *fileName) {
     return true;
 }
 
-bool file_management_save_transaction_object_without_password(file_management* fileManagement, Transaction* inputTransaction) {
-    int written;
-    Transaction transaction;
-    char sz_pin[16 + 1] = { 0 };
-
-    if (!fileManagement || !inputTransaction) {
-        return false;
-    }
-    LOG_MARK(LOG_MOD_FILE);
-    hps_cstr_copy_padded(sz_pin, inputTransaction->encrypted_pin1, sizeof(sz_pin) - 1u);
-    hps_memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
-    hps_cstr_copy_unbounded(inputTransaction->encrypted_pin1, "xxxxxxxxxxxxxxxx");
-
-
-    hps_copy_obj(transaction, *inputTransaction);
-    written = file_management_write_in_file(fileManagement, &transaction, sizeof(transaction));
-    LOG_DBG(LOG_MOD_FILE, "transaction wrote successfully in %s (bytes=%d)", fileManagement->fileName, written);
-
-    hps_memset(inputTransaction->encrypted_pin1, 0, sizeof(inputTransaction->encrypted_pin1));
-    hps_cstr_copy_padded(inputTransaction->encrypted_pin1, sz_pin, sizeof(inputTransaction->encrypted_pin1) - 1u);
-    return (written > 0);
-}
 
 
 int pal_storage_file_exists_status(const char *name)

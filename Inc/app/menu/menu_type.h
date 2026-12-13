@@ -11,7 +11,7 @@ struct menu_s;
 
 typedef struct menu_s {
     i18n_t          i18n;
-    hps_cstr_field(title, menu_title_text_t); /* UTF-8 or legacy menu text. */
+    hps_cstr_field(title, 2 * MENU_TITLE_LENGTH); /* UTF-8 or legacy menu text. */
     menu_action_fn_t action;
     menu_guard_fn_t  guard;
     int             selected_index;

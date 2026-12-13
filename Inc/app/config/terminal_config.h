@@ -106,7 +106,6 @@
 
 #include "app/config/terminal_config_type.h"
 
-extern terminal_config terminalConfig;
 
 
 char* terminal_config_get_main_all_transactions_file_name();
@@ -121,20 +120,29 @@ const char* terminal_config_get_merchant_id(const char* sz_terminal_id);
 const char* terminal_config_get_all_transactions_file_name(const char* sz_terminal_id);
 const char* terminal_config_get_merchant_shifts_file_name(const char* sz_terminal_id);
 Shift* terminal_config_get_merchant_current_shift(const char* sz_terminal_id);
-void terminal_config_set_gprs_connection(terminal_config* pMerInf, const char* szAPN, const char* szHostIP, unsigned short u_host_port, unsigned short u_local_port);
-void terminal_config_set_wifi_connection(terminal_config* pMerInf, const char* szSSID, const char* szPASS, const char* sz_local_ip, unsigned short u_local_port, const char* szSubMask, const char* szGatway, const char* szDNS1, const char* szDNS2, unsigned short by_enc_mode, unsigned short by_enc_index, unsigned short by_dhcp_flag);
-void terminal_config_set_lan_connection(terminal_config* pMerInf, const char* szHostIP, const char* sz_local_ip, unsigned short u_host_port, const char* szBroadcastIpAddress, const char* szSubNetworkMask);
-void terminal_config_set_hdlc_connection(terminal_config* pMerInf, const char* szTelNumber1, const char* szTelNumber2, const unsigned char* byNii, unsigned char b_tone);
-void terminal_config_reset(terminal_config* thisTerminalConfig);
-void terminal_config_set_net_setting(terminal_config* pMerInf, int by_connection_type, ...);
+extern unsigned char g_tms_update_pending;
+extern char g_management_dial_prefix[12];
+extern char g_tms_telephone[17];
+extern char g_tms_ip[17];
+extern unsigned short g_tms_port;
+extern char g_tms_username[17];
+extern char g_tms_password[17];
+
+void terminal_get_management_endpoint(unsigned char connection,
+                                      const char **host, unsigned short *port);
+const char *terminal_get_management_telephone(void);
+int terminal_config_next_stan(void);
+bool terminal_config_save_stan(void);
+bool terminal_config_save_network(void);
+bool terminal_config_save_main_terminal_id(void);
 bool terminalconfig_load_file(void);
 bool terminal_config_save_file(void);
 
 //=================================================================================================================================
-int terminal_config_load_config();
+int terminal_config_load_config(void);
 //=================================================================================================================================
 //=================================================================================================================================
-void terminal_config_load_all_shifts();
+void terminal_config_load_all_shifts(void);
 //=================================================================================================================================
 void terminal_config_set_special_tpdu_status(unsigned char special_tpdu_status);
 unsigned char terminal_config_get_special_tpdu_status();
@@ -366,9 +374,7 @@ void terminal_config_tms_server_set_today_try_count(uint8_t today_try_count);
 uint8_t terminal_config_tms_server_get_today_try_count();
 
 
-#include "app/config/management_center.h"
 
-extern management_center m_managementCenter;
 extern char stxPCPOS[3];
 
 #endif

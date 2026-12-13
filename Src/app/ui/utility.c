@@ -293,13 +293,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 		return (gif_no);
 	}
 	else if (n_dlg_type == DIALOG_SHOW_ANY_KEY) {
-		timer_start(&menuTimer);
-		while (!timer_is_timed_out(&menuTimer)) {
-			if (keyboard_get_key()) {
-				break;
-			}
-			timer_create_delay(100);
-		}
+		(void)keyboard_get_key_with_timer(&menuTimer);
 		return (gif_no);
 	}
 	return (gif_no);

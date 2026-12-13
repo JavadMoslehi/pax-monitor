@@ -6,19 +6,19 @@
 #include "pal/monitor/pal_system.h"
 #include "hps/container/hps_containers.h"
 
-hps_cstr_declare(menu_input_text, 12);
-hps_cstr_declare(menu_service_pin, 5);
-hps_cstr_declare(menu_user_pin, 4);
-hps_cstr_declare(menu_datetime_text, 20);
-hps_cstr_declare(menu_merchant_id, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
-hps_cstr_declare(menu_terminal_id, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
+enum {
+    MENU_INPUT_TEXT_CAP = 12,
+    MENU_SERVICE_PIN_CAP = 5,
+    MENU_USER_PIN_CAP = 4,
+    MENU_DATETIME_TEXT_CAP = 20
+};
 
-hps_cstr_define(g_DirectChargeMobileNo, menu_input_text_t);
-hps_cstr_define(g_DirectChargeAmount, menu_input_text_t);
+hps_cstr_define(g_DirectChargeMobileNo, MENU_INPUT_TEXT_CAP);
+hps_cstr_define(g_DirectChargeAmount, MENU_INPUT_TEXT_CAP);
 simcard_operator g_OperatorType;
 int  g_oil_type = 0;
-hps_cstr_define(g_testUnitPassword, menu_service_pin_t);
-hps_cstr_define_from_ex(const, testUnitPassword, menu_service_pin_t, "0852");
+hps_cstr_define(g_testUnitPassword, MENU_SERVICE_PIN_CAP);
+hps_cstr_define_from_ex(const, testUnitPassword, MENU_SERVICE_PIN_CAP, "0852");
 topup_type g_TopUptype;
 
 /* ==========================================================================
@@ -114,7 +114,7 @@ menu_t* menu_get_submenu(menu_t* menu) {
 
 static menu_result menu_set_lang_persian(void) {
 	lang_set(LANG_FA);
-	terminalConfig.options.display.language = (uint8_t)LANG_FA;
+	g_terminal_options.display.language = (uint8_t)LANG_FA;
 	terminal_config_save_file();
 	LOG_INFO(LOG_MOD_CONFIG, "Language switched to Persian (fa)");
 	return MENU_STAY;
@@ -122,7 +122,7 @@ static menu_result menu_set_lang_persian(void) {
 
 static menu_result menu_set_lang_english(void) {
 	lang_set(LANG_EN);
-	terminalConfig.options.display.language = (uint8_t)LANG_EN;
+	g_terminal_options.display.language = (uint8_t)LANG_EN;
 	terminal_config_save_file();
 	LOG_INFO(LOG_MOD_CONFIG, "Language switched to English (en)");
 	return MENU_STAY;
@@ -141,9 +141,9 @@ menu_result menu_change_language(void) {
 }
 
 bool ui_change_minimum_amount_for_print(void) {
-	hps_cstr_define(sz_amount, menu_input_text_t);
-	hps_cstr_define(pAmount, menu_input_text_t);
-	hps_cstr_define(input, menu_input_text_t);
+	hps_cstr_define(sz_amount, MENU_INPUT_TEXT_CAP);
+	hps_cstr_define(pAmount, MENU_INPUT_TEXT_CAP);
+	hps_cstr_define(input, MENU_INPUT_TEXT_CAP);
 	int n_l = 0;
 
     
@@ -346,7 +346,7 @@ Menu* menu_create_menu(const char* title, menu_action_fn_t action, menu_guard_fn
 	int line = 5;
 	if (!menu) return NULL;
 	if ((-line) <= code && code <= (-1)) {
-		hps_cstr_copy_padded(menu->title, (char*)terminalConfig.sharings[-1 - (int)code].u_name, MENU_TITLE_LENGTH);
+		hps_cstr_copy_padded(menu->title, (char*)g_terminal_sharings[-1 - (int)code].u_name, MENU_TITLE_LENGTH);
 		font_convert_legacy_text(menu->title, -1, true);
 	}
 	else if ((-(line * 2)) <= code && code <= (-(line + 1))) {
@@ -527,12 +527,8 @@ menu_result menu_customer_show_menu(void) {
 		case CONNECTION_TYPE_GPRS:
 			show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
 			timer_start(&menuTimer);
-			while (!(keyboard_get_key())) {
-				if (timer_is_timed_out(&menuTimer)) {
-					goto cleanup;
-				}
-				timer_create_delay(100);
-				continue;
+			if (keyboard_wait_for_pending_key(&menuTimer) == '\0') {
+				goto cleanup;
 			}
 			goto cleanup;
 			break;
@@ -573,10 +569,10 @@ menu_result menu_customer_show_menu(void) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 #ifdef _PARMISS
-	if (!terminalConfig.menu_status[MENU_PRIVILEGE_OF_SALE_INDEX]) {
+	if (!g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX]) {
 	}
 #else
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == MENU_STATUS_SALE_ACTIVE || terminalConfig.menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == 3) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == MENU_STATUS_SALE_ACTIVE || g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == 3) {
 		{
 			menu_create_sub_menu(customerMenu, TR("خرید", "Purchase"), menu_customer_purchase_normal, NULL);
 		}
@@ -584,21 +580,21 @@ menu_result menu_customer_show_menu(void) {
 #endif
 	//-----------------------------------------------------------------------------------------------------------------------------
 
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_SHARING_INDEX] == MENU_STATUS_SHARING_ACTIVE) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_SHARING_INDEX] == MENU_STATUS_SHARING_ACTIVE) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_SPECIAL_PROJECTS_INDEX] == MENU_STATUS_SPECIAL_SERVICES_ACTIVE) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_SPECIAL_PROJECTS_INDEX] == MENU_STATUS_SPECIAL_SERVICES_ACTIVE) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_BALANCE_INDEX] == MENU_STATUS_BALANCE_ACTIVE) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_BALANCE_INDEX] == MENU_STATUS_BALANCE_ACTIVE) {
 		menu_create_sub_menu(customerMenu, TR("موجودی کارت", "Balance inquiry"), menu_customer_get_balance, NULL);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_BILL_INDEX] == MENU_STATUS_BILL_PAYMENT_ACTIVE) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_BILL_INDEX] == MENU_STATUS_BILL_PAYMENT_ACTIVE) {
 		menu_create_sub_menu(customerMenu, TR("پرداخت قبض", "Bill payment"), menu_customer_pay_bill, NULL);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_CHARGE_INDEX] == MENU_STATUS_CHARGE_ACTIVE) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_CHARGE_INDEX] == MENU_STATUS_CHARGE_ACTIVE) {
 		Menu* chargeMenu = NULL;
 		if (!(chargeMenu = menu_create_sub_menu(customerMenu, TR("خرید شارژ", "Mobile top-up"), NULL, NULL))) {
 			goto cleanup;
@@ -694,7 +690,7 @@ menu_result menu_customer_show_menu(void) {
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminalConfig.menu_status[MENU_PRIVILEGE_OF_PURCHASE_WITH_ID_INDEX] == MENU_STATUS_PURCHASE_WITH_ID_ACTIVE) {
+	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_PURCHASE_WITH_ID_INDEX] == MENU_STATUS_PURCHASE_WITH_ID_ACTIVE) {
 		int string_id = -1;
 		menu_create_sub_menu(customerMenu, string_id, menu_customer_purchase_with_id, NULL);
 	}
@@ -815,7 +811,13 @@ menu_result menu_change_connection_type_gprs_test_unit(void) {
 		if (net_init() == -1) {
 		    goto cleanup;
 		}
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("تغییر کرد", "Changed"), TR("داده سیم کارت", "Connection Type GPRS"), TR("نوع اتصال به", "Connection changed to"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY,
+			3,
+			TR("تغییر کرد", "Changed"), 
+			TR("داده سیم کارت", "Connection Type GPRS"),
+			TR("نوع اتصال به", "Connection changed to"));
+
+
 		pal_net_set_route(PAL_NET_ROUTE_CELLULAR);
 	}
 
@@ -882,12 +884,8 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 		{
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_test_unit, NULL);
-			{
-				pal_terminal_capabilities_t s_term_info;
-				pal_system_get_capabilities(&s_term_info);
-				if (s_term_info.has_wifi) {
-					menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_test_unit, NULL);
-				}
+			if (pal_system_get_capabilities(NULL).has_wifi) {
+				menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_test_unit, NULL);
 			}
 		}
 	}
@@ -1046,13 +1044,13 @@ menu_result menu_customer_quick_purchase_normal() {
 		}
 		//=======================================================================================
 		{
-			if (terminalConfig.menu_status[0] == MENU_STATUS_SALE_ACTIVE) {
+			if (g_terminal_menu_status[0] == MENU_STATUS_SALE_ACTIVE) {
 #ifdef _PARMISS
-				if (!terminalConfig.menu_status[0]) {
+				if (!g_terminal_menu_status[0]) {
 					menu_customer_purchaseParmiss();
 				}
 #else
-				if (terminalConfig.menu_status[0] == MENU_STATUS_SALE_ACTIVE || terminalConfig.menu_status[0] == 3) {					
+				if (g_terminal_menu_status[0] == MENU_STATUS_SALE_ACTIVE || g_terminal_menu_status[0] == 3) {
 					{
 						//magneticCardReader_reset();
 						//ui_ShowSwipeMagnet();
@@ -1120,7 +1118,7 @@ menu_result menu_terminal_show_info(void) {
 	return MENU_STAY;
 }
 bool menu_check_terminal_password(const char *n_field) {
-	hps_cstr_define(sz_password, menu_user_pin_t);
+	hps_cstr_define(sz_password, MENU_USER_PIN_CAP);
 	bool ok = false;
 
 	if (n_field == NULL) {
@@ -1128,7 +1126,7 @@ bool menu_check_terminal_password(const char *n_field) {
 	}
 
 	if (ui_get_terminal_pin(sz_password, n_field)) {
-		if (hps_cstr_to_long(sz_password) == terminalConfig.merchant_password) {
+		if (hps_cstr_to_long(sz_password) == g_terminal_merchant_password) {
 			ok = true;
 		} else {
 			ui_show_invalid_pin();
@@ -1226,7 +1224,7 @@ char* get_dynamic_password(char *support_password) {
 
 
 bool menu_check_manager_static_password(char* n_field) {
-	hps_cstr_define(enteredPassword, menu_user_pin_t);
+	hps_cstr_define(enteredPassword, MENU_USER_PIN_CAP);
 	bool ok = false;
 
 
@@ -1246,10 +1244,10 @@ bool menu_check_manager_static_password(char* n_field) {
 	return ok;
 }
 void reset_support_dynamic_password() {
-	terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user = false;
-	terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user = 0;
-	hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
-	hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
+	g_terminal_support_settings.dynamicPassword.has_been_entered_wrong_by_user = false;
+	g_terminal_support_settings.dynamicPassword.wrong_times_by_user = 0;
+	hps_zero_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime);
+	hps_zero_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime);
 	terminal_config_save_file();
 }
 
@@ -1321,12 +1319,12 @@ void get_testing_unit_password(char* testingUnitPassword) {
 
 bool menu_check_manager_dynamic_password(const char *n_field) {
 #ifndef RELEASE
-	hps_cstr_define_from(debugPassword, menu_service_pin_t, "54321");
+	hps_cstr_define_from(debugPassword, MENU_SERVICE_PIN_CAP, "54321");
 #endif
-	hps_cstr_define(dynamicPassword, menu_service_pin_t);
-	hps_cstr_define(develpmentUnitPass, menu_service_pin_t);
-	hps_cstr_define(testingUnitPassword, menu_service_pin_t);
-	hps_cstr_define(enteredPasswordByUser, menu_service_pin_t);
+	hps_cstr_define(dynamicPassword, MENU_SERVICE_PIN_CAP);
+	hps_cstr_define(develpmentUnitPass, MENU_SERVICE_PIN_CAP);
+	hps_cstr_define(testingUnitPassword, MENU_SERVICE_PIN_CAP);
+	hps_cstr_define(enteredPasswordByUser, MENU_SERVICE_PIN_CAP);
 	hps_cstr_wipe(g_testUnitPassword);
 	get_dynamic_password(dynamicPassword);
 	get_develope_password(develpmentUnitPass);
@@ -1340,7 +1338,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 
 	//Akharin bar ramz eshtebah zade nashode
-	if (terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user == false) {
+	if (g_terminal_support_settings.dynamicPassword.has_been_entered_wrong_by_user == false) {
 		
 		if (ui_get_manager_pin_for_dynamic_password(enteredPasswordByUser, n_field)) {
 			//Password has been entered by User
@@ -1376,22 +1374,22 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 			else {
 				//------------------------------------------------------------------------------------------------------
-				terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user = true;
-				terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user++;
+				g_terminal_support_settings.dynamicPassword.has_been_entered_wrong_by_user = true;
+				g_terminal_support_settings.dynamicPassword.wrong_times_by_user++;
 				terminal_config_save_file();
 				//------------------------------------------------------------------------------------------------------
 				//agar yek bar shtebah zade shode bashad
-				if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 1) {
+				if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 1) {
 					ui_show_invalid_pin();
 					return false;
 				}
 				//agar do bar shtebah zade shode bashad
-				else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 2) {
+				else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 2) {
 					ui_show_invalid_pin();
 					return false;
 				}
 				//agar do bar shtebah zade shode bashad
-				else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 3) {
+				else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 3) {
 					//shoma ramz ra se bar eshtebah zadid lotfan 15 daghigheye bad dobare talash konid
 
 					ui_show_try_after15_minutes();
@@ -1400,23 +1398,23 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 						hps_datetime_t currentGregorianDateTime;
 						hps_datetime_t currentPersianDateTime;
 
-						hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
-						hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
+						hps_zero_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime);
+						hps_zero_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime);
 
 						terminal_get_date_time(&currentGregorianDateTime);
 						date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime,&currentGregorianDateTime);
 						date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
 
-						hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
-						hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
+						hps_copy_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime, currentPersianDateTime);
+						hps_copy_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 						{
 							int minutes = currentPersianDateTime.minute + 15;
 							if (minutes < 45) {
-								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute += 15;
+								g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute += 15;
 							}
 							else if (minutes >= 45) {
-								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour += 1;
-								terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
+								g_terminal_support_settings.dynamicPassword.endingLockDateTime.hour += 1;
+								g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
 							}
 						}
 						terminal_config_save_file();
@@ -1432,17 +1430,17 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 		}
 	}
 	//Akharin bar ramz eshtebah zade shode
-	else if (terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user == true) {
+	else if (g_terminal_support_settings.dynamicPassword.has_been_entered_wrong_by_user == true) {
 
 		//agar barhaye eshtebah zadan barabar ba 3 hast,
 		//payame in ra namayesh bede ke shoma ramz ra 3 bar eshtebah zadid 15 daghigheye bad talash konid
-		if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 3) {
+		if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 3) {
 
 			hps_datetime_t currentGregorianDateTime;
-			hps_cstr_define(stringOfCurrentGregorianDateTimeString, menu_datetime_text_t);
+			hps_cstr_define(stringOfCurrentGregorianDateTimeString, MENU_DATETIME_TEXT_CAP);
 
 			hps_datetime_t currentPersianDateTime;
-			hps_cstr_define(stringOfCurrentPersianDateTimeString, menu_datetime_text_t);
+			hps_cstr_define(stringOfCurrentPersianDateTimeString, MENU_DATETIME_TEXT_CAP);
 
 			char string_of_ending_lock_date_time[20 + 1];
 
@@ -1466,12 +1464,12 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 				currentPersianDateTime.second);
 			//----------------------------------------------------------------------------------------------------------
 			hps_cstr_format(string_of_ending_lock_date_time, sizeof(string_of_ending_lock_date_time), "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.year,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.month,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.day,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute,
-				terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.second);
+				g_terminal_support_settings.dynamicPassword.endingLockDateTime.year,
+				g_terminal_support_settings.dynamicPassword.endingLockDateTime.month,
+				g_terminal_support_settings.dynamicPassword.endingLockDateTime.day,
+				g_terminal_support_settings.dynamicPassword.endingLockDateTime.hour,
+				g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute,
+				g_terminal_support_settings.dynamicPassword.endingLockDateTime.second);
 
 
 
@@ -1518,22 +1516,22 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 					}
 					else {
 						//------------------------------------------------------------------------------------------------------
-						terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user = true;
-						terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user++;
+						g_terminal_support_settings.dynamicPassword.has_been_entered_wrong_by_user = true;
+						g_terminal_support_settings.dynamicPassword.wrong_times_by_user++;
 						terminal_config_save_file();
 						//------------------------------------------------------------------------------------------------------
 						//agar yek bar shtebah zade shode bashad
-						if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 1) {
+						if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 1) {
 							ui_show_invalid_pin();
 							return false;
 						}
 						//agar do bar shtebah zade shode bashad
-						else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 2) {
+						else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 2) {
 							ui_show_invalid_pin();
 							return false;
 						}
 						//agar do bar shtebah zade shode bashad
-						else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 3) {
+						else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 3) {
 							//shoma ramz ra se bar eshtebah zadid lotfan 15 daghigheye bad dobare talash konid
 
 							ui_show_try_after15_minutes();
@@ -1543,23 +1541,23 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 								hps_datetime_t currentPersianDateTime;
 
 
-								hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
-								hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
+								hps_zero_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime);
+								hps_zero_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime);
 
 								terminal_get_date_time(&currentGregorianDateTime);
 								date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime,&currentGregorianDateTime);
 								date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
 
-								hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
-								hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
+								hps_copy_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime, currentPersianDateTime);
+								hps_copy_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 								{
 									int minutes = currentPersianDateTime.minute + 15;
 									if (minutes < 45) {
-										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute += 15;
+										g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute += 15;
 									}
 									else if (minutes >= 45) {
-										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour += 1;
-										terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
+										g_terminal_support_settings.dynamicPassword.endingLockDateTime.hour += 1;
+										g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
 									}
 								}
 								terminal_config_save_file();
@@ -1580,7 +1578,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 				return false;
 			}
 		}//agar barhaye eshtebah zadan kamtar az 3 hast ejaze bede dobare bezane
-		else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user < 3) {
+		else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user < 3) {
 			if (ui_get_manager_pin_for_dynamic_password(enteredPasswordByUser, n_field)) {
 				//Password has been entered by User
 
@@ -1614,22 +1612,22 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 				}
 				else {
 					//------------------------------------------------------------------------------------------------------
-					terminalConfig.supportSetting.dynamicPassword.has_been_entered_wrong_by_user = true;
-					terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user++;
+					g_terminal_support_settings.dynamicPassword.has_been_entered_wrong_by_user = true;
+					g_terminal_support_settings.dynamicPassword.wrong_times_by_user++;
 					terminal_config_save_file();
 					//------------------------------------------------------------------------------------------------------
 					//agar yek bar shtebah zade shode bashad
-					if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 1) {
+					if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 1) {
 						ui_show_invalid_pin();
 						return false;
 					}
 					//agar do bar shtebah zade shode bashad
-					else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 2) {
+					else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 2) {
 						ui_show_invalid_pin();
 						return false;
 					}
 					//agar do bar shtebah zade shode bashad
-					else if (terminalConfig.supportSetting.dynamicPassword.wrong_times_by_user == 3) {
+					else if (g_terminal_support_settings.dynamicPassword.wrong_times_by_user == 3) {
 						//shoma ramz ra se bar eshtebah zadid lotfan 15 daghigheye bad dobare talash konid
 
 						ui_show_try_after15_minutes();
@@ -1639,23 +1637,23 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 							hps_datetime_t currentPersianDateTime;
 
 
-							hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime);
-							hps_zero_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime);
+							hps_zero_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime);
+							hps_zero_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime);
 
 							terminal_get_date_time(&currentGregorianDateTime);
 							date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime,&currentGregorianDateTime);
 							date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
 
-							hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.startingLockDateTime, currentPersianDateTime);
-							hps_copy_obj(terminalConfig.supportSetting.dynamicPassword.endingLockDateTime, currentPersianDateTime);
+							hps_copy_obj(g_terminal_support_settings.dynamicPassword.startingLockDateTime, currentPersianDateTime);
+							hps_copy_obj(g_terminal_support_settings.dynamicPassword.endingLockDateTime, currentPersianDateTime);
 							{
 								int minutes = currentPersianDateTime.minute + 15;
 								if (minutes < 45) {
-									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute += 15;
+									g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute += 15;
 								}
 								else if (minutes >= 45) {
-									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.hour += 1;
-									terminalConfig.supportSetting.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
+									g_terminal_support_settings.dynamicPassword.endingLockDateTime.hour += 1;
+									g_terminal_support_settings.dynamicPassword.endingLockDateTime.minute = ((minutes + 15) - 60);
 								}
 							}
 							terminal_config_save_file();
@@ -1679,7 +1677,7 @@ bool get_manager_password() {
 }
 
 bool menu_check_manager_private_password(void) {
-	hps_cstr_define(sz_password, menu_user_pin_t);
+	hps_cstr_define(sz_password, MENU_USER_PIN_CAP);
 	bool ok = false;
 
 	if (ui_get_private_pin(sz_password)) {
@@ -1694,7 +1692,7 @@ bool menu_check_manager_private_password(void) {
 	return ok;
 }
 bool menu_check_manager_secret_password(void) {
-	hps_cstr_define(secretPassword, menu_user_pin_t);
+	hps_cstr_define(secretPassword, MENU_USER_PIN_CAP);
 	bool ok = false;
 
 	if (ui_get_private_pin(secretPassword)) {
@@ -2384,11 +2382,11 @@ menu_result menu2_reciept_sign_lines(void) {
 
 	pManagerReceiptSignLines = menu_create_menu(TR("امضا مشتری", "Receipt Sign Line"), NULL, NULL);
 	{
-		if(terminalConfig.receipt_sign_lines == 4)
+		if(g_terminal_receipt_sign_lines == 4)
 			pManagerReceiptSignLines->selected_index = 1;
-		else if(terminalConfig.receipt_sign_lines == 8)
+		else if(g_terminal_receipt_sign_lines == 8)
 			pManagerReceiptSignLines->selected_index = 2;
-		else if(terminalConfig.receipt_sign_lines == 12)
+		else if(g_terminal_receipt_sign_lines == 12)
 			pManagerReceiptSignLines->selected_index = 3;
 		menu_create_sub_menu(pManagerReceiptSignLines, TR("۴ خط", "4 lines"), menu2_reciept_sign_4_lines, NULL);
 		menu_create_sub_menu(pManagerReceiptSignLines, TR("۸ خط", "8 lines") , menu2_reciept_sign_8_lines, NULL);
@@ -2549,7 +2547,7 @@ menu_result menu_change_wifi_dhcp(void) {
 	Menu* pMenu;
 
 	merchant_change_wifi_dhcp();
-	if (terminalConfig.netSetting.wifi.dhcp_flag == STATIC_IP) {
+	if (g_terminal_network_settings.wifi.dhcp_flag == STATIC_IP) {
 		pMenu = menu_create_menu(TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), NULL, NULL);
 		menu_create_sub_menu(pMenu, TR("آدرس آی پی سرور", "Server IPv4 address"), menu_terminal_setting_wifi_ip, NULL);
 		menu_create_sub_menu(pMenu, TR("ماسک زیرشبکه", "Subnet mask"), menu_terminal_setting_wifi_mask, NULL);
@@ -2585,17 +2583,15 @@ menu_result menu_merchant_set_confirmation_transaction_status(void) {
 menu_result menu2_connect2_management(void) {
 	terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 	if (terminal_config_get_sub_length_business_id() > 0) {
-		management_center m = m_managementCenter;//V2.3.61
+
 		terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-		m_managementCenter = m;//V2.3.61
-		//m_managementCenter.updateStatus = false;//V2.3.61
+
 		terminal_config_save_file();//V2.3.61
 	}
-	if (terminalConfig.menu_status[8] == 1) {
-		management_center m = m_managementCenter;//V2.3.61
+	if (g_terminal_menu_status[8] == 1) {
+
 		terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-		m_managementCenter = m;//V2.3.61
-		//m_managementCenter.updateStatus = false;//V2.3.61
+
 		terminal_config_save_file();//V2.3.61
 
 		//terminalConfig.menuStatus[8] = 0;
@@ -2605,10 +2601,9 @@ menu_result menu2_connect2_management(void) {
 }
 menu_result menu2_get_multi_merchant(void) {
 	if (terminal_config_get_sub_length_business_id() > 0) {
-		management_center m = m_managementCenter;//V2.3.61
+
 		terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-		m_managementCenter = m;//V2.3.61
-		//m_managementCenter.updateStatus = false;//V2.3.61
+
 		terminal_config_save_file();//V2.3.61
 
 		//terminalConfig_saveFile();
@@ -2625,8 +2620,8 @@ int menu_terminal_config_change_business_id(void) {
 
 	//bool ret = false;
 	int ret = false;
-	hps_cstr_define(sz_merchant_id, menu_merchant_id_t);
-	hps_cstr_define(sz_terminal_id, menu_terminal_id_t);
+	hps_cstr_define(sz_merchant_id, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
+	hps_cstr_define(sz_terminal_id, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
 	bool b_updated = false;
 	//=============================================================================================================================
 	connectionType = terminal_config_get_connection_type();
@@ -2690,10 +2685,9 @@ int menu_terminal_config_change_business_id(void) {
 	terminal_config_set_connection_type(connectionType);
 	//=============================================================================================================================
 	 if (terminal_config_get_sub_length_business_id() > 0) {
-		management_center m = m_managementCenter;//V2.3.61
+
 		terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-		m_managementCenter = m;//V2.3.61
-		//m_managementCenter.updateStatus = false;//V2.3.61
+
 		terminal_config_save_file();//V2.3.61
 	}
 	else {
@@ -2704,16 +2698,15 @@ int menu_terminal_config_change_business_id(void) {
 	//=============================================================================================================================
 
 	{
-		hps_memset(terminalConfig.sharings, 0, sizeof(sharing) * ARRAY_LENGTH(terminalConfig.sharings));
+		hps_memset(g_terminal_sharings, 0, sizeof(sharing) * ARRAY_LENGTH(g_terminal_sharings));
 	}
 	{
 	}
 
-	if (terminalConfig.menu_status[8] == MENU_STATUS_SHARING_ACTIVE) {
-		management_center m = m_managementCenter;//V2.3.61
+	if (g_terminal_menu_status[8] == MENU_STATUS_SHARING_ACTIVE) {
+
 		terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_SHARING, false);
-		m_managementCenter = m;//V2.3.61
-		//m_managementCenter.updateStatus = false;//V2.3.61
+
 		terminal_config_save_file();//V2.3.61
 		//terminalConfig.menuStatus[8] = MENU_STATUS_SHARING_DEACTIVE;
 	}
@@ -2741,19 +2734,7 @@ int menu_terminal_config_change_business_id(void) {
 }
 
 menu_result menu2_connect2_management_code(void) {
-	if (terminal_load_management() == false) {
-		hps_zero_obj(m_managementCenter);
-
-		hps_cstr_copy_unbounded(m_managementCenter.transaction_ip, SERVER_IP_CSTR);
-		hps_cstr_copy_unbounded(m_managementCenter.transaction_port, SERVER_PORT_CSTR);
-
-
-		hps_cstr_copy_unbounded(m_managementCenter.transaction_telephone, "81094000");//danger
-		//strcpy(m_managementCenter.transactionTelephone, "43685000");//danger
-		//memcpy(m_managementCenter.tpdu, "\x60\x00\x19\x00\x01", 5);
-		hps_memcpy(m_managementCenter.tpdu, "\x60\x08\x00\x00\x01", 5); //danger
-		terminal_save_management();
-	}
+	(void)terminal_load_management();
 	if (ui_get_management_code()) {
 		terminal_save_management();
 	}
@@ -2890,11 +2871,8 @@ menu_result menu_connection_settings(void) {
 		}
 	}
 	break;
-	case DEVICE_MODEL_D210_COLOR:
-	{
-		pal_terminal_capabilities_t s_term_info;
-		pal_system_get_capabilities(&s_term_info);
-		if (s_term_info.has_wifi) {
+	case DEVICE_MODEL_D210_COLOR:{
+		if (pal_system_get_capabilities(NULL).has_wifi) {
 			pConnectionSettingsWifi = menu_create_sub_menu(pConnectionSettings, TR("وای فای", "Connection Type WiFi"), NULL, NULL);
 			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("انتخاب شبکه وای فای", "Select a Wi-Fi network"), menu_wifi_search_networks, NULL);
 			menu_create_sub_menu(pConnectionSettingsWifi, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_wifi_dhcp, NULL);
@@ -3023,10 +3001,8 @@ menu_result menu_merchant(void) {
 	}
 	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("صدای کلیدها", "Keypad Sound"), menu_keyboard_sound_status, NULL);
 	if (deviceModel == DEVICE_MODEL_D210_COLOR) {
-		pal_terminal_capabilities_t terminal_information;
 		menu_add_sub_i18n(merchantMenu, I18N_FA_EN("حالت خواب", "Sleep Mode"), menu_energy_saving_status, NULL);
-		pal_system_get_capabilities(&terminal_information);
-		if (terminal_information.has_wifi) {
+		if (pal_system_get_capabilities(NULL).has_wifi) {
 			Menu* wifiSettingMenu;
 			menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تغییر خودکار شبکه", "Auto Switch Net"), menu_connection_auto_change_status, NULL);
 			wifiSettingMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تنظیمات وای‌فای", "Wi-Fi Settings"), NULL, NULL);
@@ -3213,15 +3189,11 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
-			{
-				pal_terminal_capabilities_t s_term_info;
-				pal_system_get_capabilities(&s_term_info);
-				if (s_term_info.has_wifi) {
-					menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_shortkey, NULL);
-				}
+			if (pal_system_get_capabilities(NULL).has_wifi) {
+				menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_shortkey, NULL);
 			}
 		}
 	}
@@ -3232,7 +3204,7 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_S90_MONO:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = 1;
 			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
 		}
@@ -3242,7 +3214,7 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (connectionTypeMenu) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				connectionTypeMenu->selected_index = 1;
 			}
@@ -3263,7 +3235,7 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_S80_MONO:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) ? 2 : 1;
 			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
 			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL);
@@ -3274,7 +3246,7 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_S58_COLOR:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) ? 2 : 1;
 			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL);
 			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL);
@@ -3297,11 +3269,9 @@ menu_result menu2_manager_connection_type(void) {
 	case DEVICE_MODEL_D210_COLOR:
 		pManagerConnectionType = menu_create_i18n(I18N_FA_EN("نوع ارتباط", "Connection Type"), NULL, NULL);
 		if (pManagerConnectionType) {
-			pal_terminal_capabilities_t s_term_info;
 			pManagerConnectionType->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
 			menu_add_sub_i18n(pManagerConnectionType, I18N_FA_EN("سیم‌کارت (GPRS)", "GPRS (SIM)"), menu_change_connection_type_gprs, NULL);
-			pal_system_get_capabilities(&s_term_info);
-			if (s_term_info.has_wifi) {
+			if (pal_system_get_capabilities(NULL).has_wifi) {
 				menu_add_sub_i18n(pManagerConnectionType, I18N_FA_EN("وای‌فای (Wi-Fi)", "Wi-Fi"), menu_change_connection_type_wifi, NULL);
 			}
 		}
@@ -3312,7 +3282,7 @@ menu_result menu2_manager_connection_type(void) {
 	case DEVICE_MODEL_S90_MONO:
 	{
 		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if(pManagerConnectionType) {
 			pManagerConnectionType->selected_index = 1;
 			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, NULL);
 		}
@@ -3322,7 +3292,7 @@ menu_result menu2_manager_connection_type(void) {
 	case DEVICE_MODEL_S80_COLOR_GPRS: 
 	{
 		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (pManagerConnectionType) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				pManagerConnectionType->selected_index = 1;
 			}
@@ -3343,7 +3313,7 @@ menu_result menu2_manager_connection_type(void) {
 	case DEVICE_MODEL_S80_MONO:
 	{
 		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (pManagerConnectionType) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
 				pManagerConnectionType->selected_index = 2;
 			}
@@ -3361,7 +3331,7 @@ menu_result menu2_manager_connection_type(void) {
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
-		{
+		if (pManagerConnectionType) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				pManagerConnectionType->selected_index = 2;
 			}
@@ -3403,58 +3373,57 @@ menu_result menu_shift_get_reports(void) {
 	return res;
 }
 //==================================================================================================
-menu_result menu_apn_set_apn_for_mci(void) {
-	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "MCINET");
-	terminal_config_save_file();
+static bool apn_confirmed;
 
-
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
-	net_cleanup();
-	net_init();
+static menu_result menu_apn_pick(const char *apn) {
+	hps_cstr_copy(g_terminal_network_settings.gprs.apn, sizeof(g_terminal_network_settings.gprs.apn), apn);
+	apn_confirmed = true;
 	return MENU_EXIT_ALL;
+}
+menu_result menu_apn_set_apn_for_mci(void) {
+	return menu_apn_pick("MCINET");
 }
 menu_result menu_apn_set_apn_for_mtn(void) {
-	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "MTNIRANCELL");
-	terminal_config_save_file();
-
-
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
-	net_cleanup();
-	net_init();
-	return MENU_EXIT_ALL;
+	return menu_apn_pick("MTNIRANCELL");
 }
 menu_result menu_apnset_apn_for_rightel(void) {
-	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "RIGHTEL");
-	terminal_config_save_file();
-
-
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
-	net_cleanup();
-	net_init();
-	return MENU_EXIT_ALL;
+	return menu_apn_pick("RIGHTEL");
 }
 menu_result menu_apn_set_apn_for_iran_kish(void) {
-	hps_cstr_copy_unbounded(terminalConfig.netSetting.gprs.apn, "KICCC");
-	terminal_config_save_file();
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
-	net_cleanup();
-	net_init();
-	return MENU_EXIT_ALL;
+	return menu_apn_pick("KICCC");
+}
+menu_result menu_apn_set_apn_for_samantel(void) {
+	return menu_apn_pick("samantel");
 }
 menu_result menu_apn_set_apn_from_user(void) {
-	terminal_change_connection_apn();
+	if (!ui_change_connection_apn()) {
+		return MENU_STAY;
+	}
+	apn_confirmed = true;
 	return MENU_EXIT_ALL;
 }
-void menu_apn_set_apn(void) {
-	Menu* menuForSettingApn = menu_create_i18n(I18N_FA_EN("تنظیمات APN", "APN Settings"), NULL, NULL);
-	if (!menuForSettingApn) return;
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایران کیش", "IranKish (KICCC)"), menu_apn_set_apn_for_iran_kish, NULL);
+bool menu_apn_choose(void) {
+	Menu* menuForSettingApn = menu_create_i18n(I18N_FA_EN("انتخاب APN سیم‌کارت", "Select mobile data APN"), NULL, NULL);
+	apn_confirmed = false;
+	if (!menuForSettingApn) return false;
+	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایران کیش (KICCC)", "IranKish (KICCC)"), menu_apn_set_apn_for_iran_kish, NULL);
 	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("همراه اول", "MCI (mcinet)"),     menu_apn_set_apn_for_mci, NULL);
 	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایرانسل",   "Irancell (MTN)"),   menu_apn_set_apn_for_mtn, NULL);
 	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("رایتل",     "RighTel"),          menu_apnset_apn_for_rightel, NULL);
+	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سامانتل", "Samantel"),		  menu_apn_set_apn_for_samantel, NULL);
 	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سایر",      "Other / Custom"),   menu_apn_set_apn_from_user, NULL);
+	keyboard_clear_buffer();
 	ui_show_menu(menuForSettingApn);
 	menu_destroy_menu(menuForSettingApn);
+	return apn_confirmed;
+}
+
+void menu_apn_set_apn(void) {
+	if (menu_apn_choose()) {
+		terminal_config_save_network();
+		net_cleanup();
+		(void)terminal_prepare_mobile_data();
+	}
 }
 //market=============================================================================================
 menu_result menu_customer_market0(void) {
@@ -3467,9 +3436,9 @@ menu_result menu_customer_market0(void) {
 //============================================================================================================
 //============================================================================================================
 menu_result menu_customer_business_turning_turn_to_customer() {
-	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
+	switch (g_terminal_business_settings.turningRatingsSetting.status) {
 	case true:
-		++terminalConfig.businessSetting.turningRatingsSetting.current_turn;
+		++g_terminal_business_settings.turningRatingsSetting.current_turn;
 		terminal_config_save_file();
 		customer_turning_print_current_turn_for_customer();
 		break;
@@ -3479,13 +3448,13 @@ menu_result menu_customer_business_turning_turn_to_customer() {
 	return MENU_STAY;
 }
 menu_result menu_customer_business_turning_reset_turning() {
-	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
+	switch (g_terminal_business_settings.turningRatingsSetting.status) {
 	case true:
 	{
 		if (menu_check_terminal_password(TR("نوبت دهی", "Queue system"))) {
 			if (ui_confirm_reseting_turning() == true) {
 				show_message_box(TR("بازنشانی نوبت دهی", "Reset queue"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
-				terminalConfig.businessSetting.turningRatingsSetting.current_turn = 0;
+				g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 				terminal_config_save_file();
 			}
 		}
@@ -3500,11 +3469,11 @@ menu_result menu_customer_business_turning_reset_turning() {
 }
 menu_result menu_turning_business_reset_turning(void) {
 	
-	switch (terminalConfig.businessSetting.turningRatingsSetting.status) {
+	switch (g_terminal_business_settings.turningRatingsSetting.status) {
 	case true:
 	{
 		if (ui_confirm_reseting_turning() == true) {
-			terminalConfig.businessSetting.turningRatingsSetting.current_turn = 0;
+			g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 			terminal_config_save_file();
 			show_message_box(TR("بازنشانی نوبت دهی", "Reset queue"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 		}
