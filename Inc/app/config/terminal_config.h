@@ -131,6 +131,9 @@ extern char g_tms_password[17];
 void terminal_get_management_endpoint(unsigned char connection,
                                       const char **host, unsigned short *port);
 const char *terminal_get_management_telephone(void);
+bool terminal_config_has_working_keys(void);
+int terminal_config_management_stan(void);
+bool terminal_config_install_working_keys(const char *mac, const char *pin, const char *data);
 int terminal_config_next_stan(void);
 bool terminal_config_save_stan(void);
 bool terminal_config_save_network(void);

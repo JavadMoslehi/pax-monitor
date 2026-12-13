@@ -132,7 +132,7 @@ static void event_management_start_runtime(void) {
 	timer_start(&backlightTimer);
 	timer_start(&sslDisconnectTimer);
 
-	if (!terminal_has_business_id()) {
+	if (!terminal_has_business_id() || !terminal_config_has_working_keys()) {
 		//LOG_INFO(LOG_MOD_EVENT, "before");
 		event_management_detect_time_connect_to_configuration_server(NULL, NULL);
 		//LOG_INFO(LOG_MOD_EVENT, "after");
@@ -761,7 +761,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 	////--------------------------------------------------------------------------------------------------------------------
 	//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 	//--------------------------------------------------------------------------------------------------------------------
-	switch (terminal_has_business_id()) {
+	switch (terminal_has_business_id() && terminal_config_has_working_keys()) {
 	case false: {
 		static bool s_auto_config_tried = false;
 		if (!s_auto_config_tried) {

@@ -1,3 +1,4 @@
+#include "hps/base/hps_policy.h"
 #include "app/config/terminal_config.h"
 #include "pal/monitor/pal_system.h"
 #include "pal/net/pal_wifi.h"
@@ -428,12 +429,16 @@ enum {
     TERMINAL_DISK_CUSTOMER_RECEIPT = 18,
     TERMINAL_DISK_PINPAD_CARD_READER = 19,
     TERMINAL_DISK_PIN_ENTRY_ON_BOTH = 20,
-    TERMINAL_DISK_LANGUAGE = 21
+    TERMINAL_DISK_LANGUAGE = 21,
+    TERMINAL_DISK_KEY_STATE = 22,
+    KEY_STATE_PENDING = 0x5A,
+    KEY_STATE_INSTALLED = 0xA5
 };
 
 /* Keep a snapshot of the last saved record to patch changed fields in place. */
 static terminal_config_disk_t terminal_disk_record;
 static bool terminal_disk_record_valid;
+static uint8_t working_key_state;
 
 /* The ARM compiler can align the runtime options beyond the legacy byte slot.
  * Copy matching fields by name so the record does not depend on runtime padding. */
@@ -484,6 +489,7 @@ static bool terminal_disk_record_valid;
     COPY_CONFIG_FIELD(43, tryCount, g_terminal_tms_try_count); \
     COPY_CONFIG_FIELD(44, configuration_server, g_terminal_configuration_server); \
     COPY_CONFIG_FIELD(45, config_update_date_time, g_terminal_config_update_date_time); \
+    COPY_CONFIG_FIELD(47, option_bytes[TERMINAL_DISK_KEY_STATE], working_key_state); \
     COPY_CONFIG_FIELD(46, tms_server, g_terminal_tms_server);
 
 #define CHECK_FIELD_SIZE(index, field, object) \
@@ -704,6 +710,9 @@ bool terminal_config_save_network(void)
 
 int terminal_config_next_stan(void)
 {
+    if (g_terminal_stan < 0 || g_terminal_stan >= 999999) {
+        g_terminal_stan = 0;
+    }
     return ++g_terminal_stan;
 }
 
@@ -857,19 +866,119 @@ static void terminal_config_set_network_defaults(void)
     terminal_config_set_default_endpoints();
 }
 
+static bool terminal_config_key_valid(const char key[33])
+{
+    size_t i;
+    for (i = 0u; i < 32u; ++i) {
+        if (!hps_char_hex(key[i])) return false;
+    }
+    return key[32] == 0;
+}
+
+bool terminal_config_has_working_keys(void)
+{
+    return working_key_state == KEY_STATE_INSTALLED;
+}
+
 static void terminal_config_set_initial_keys(void)
 {
+    const transaction_setting *keys = &g_terminal_transaction_settings;
+    bool complete = terminal_config_key_valid(keys->mac_key) &&
+                    terminal_config_key_valid(keys->pin_block_key) &&
+                    terminal_config_key_valid(keys->data_key);
+
+    /* Older records filled all three slots with the initial MAC key. */
+    if (complete && (working_key_state == 0u || working_key_state == 0xffu)) {
+        complete = hps_memcmp(keys->mac_key, keys->testKey, 32u) != 0 &&
+                   hps_memcmp(keys->mac_key, ECD_DEFAULT_INIT_MAC_KEY, 32u) != 0 &&
+                   hps_memcmp(keys->mac_key, keys->pin_block_key, 32u) != 0 &&
+                   hps_memcmp(keys->mac_key, keys->data_key, 32u) != 0;
+        if (complete) working_key_state = KEY_STATE_INSTALLED;
+    }
+    if (!complete || !terminal_config_has_working_keys()) {
+        working_key_state = KEY_STATE_PENDING;
+        hps_secure_zero(g_terminal_transaction_settings.mac_key, 33u);
+        hps_secure_zero(g_terminal_transaction_settings.pin_block_key, 33u);
+        hps_secure_zero(g_terminal_transaction_settings.data_key, 33u);
+    }
     terminal_config_set_test_key(ECD_DEFAULT_INIT_MAC_KEY);
-    if (!hps_cstr_has_content(g_terminal_transaction_settings.pin_block_key))
-        terminal_config_set_pin_block_key(ECD_DEFAULT_INIT_MAC_KEY);
-    if (!hps_cstr_has_content(g_terminal_transaction_settings.mac_key))
-        terminal_config_set_mac_key(ECD_DEFAULT_INIT_MAC_KEY);
-    if (!hps_cstr_has_content(g_terminal_transaction_settings.data_key))
-        terminal_config_set_data_key(ECD_DEFAULT_INIT_MAC_KEY);
+}
+
+int terminal_config_management_stan(void)
+{
+    if (!terminal_config_has_working_keys()) return 1;
+    (void)terminal_config_next_stan();
+    return terminal_config_save_stan() ? g_terminal_stan : 0;
+}
+
+/* Reopen the record so verification does not rely on the write cache. */
+static bool terminal_config_verify_key_record(void)
+{
+    char name[13];
+    file_management *file;
+    const int size = (int)sizeof(terminal_disk_record);
+    const transaction_setting *keys = &g_terminal_transaction_settings;
+
+    terminal_config_file_name(name);
+    terminal_disk_record_valid = false;
+    file = file_management_open_file(name);
+    if (!file) return false;
+    terminal_disk_record_valid = file_management_read_from_file(file, &terminal_disk_record, size) == size;
+    file_management_close_file(file);
+    return terminal_disk_record_valid &&
+           terminal_disk_record.option_bytes[TERMINAL_DISK_KEY_STATE] == working_key_state &&
+           terminal_disk_record.transactionSetting.current_trace_number == g_terminal_stan &&
+           hps_memcmp(terminal_disk_record.transactionSetting.mac_key, keys->mac_key, 33u) == 0 &&
+           hps_memcmp(terminal_disk_record.transactionSetting.pin_block_key, keys->pin_block_key, 33u) == 0 &&
+           hps_memcmp(terminal_disk_record.transactionSetting.data_key, keys->data_key, 33u) == 0;
+}
+
+bool terminal_config_install_working_keys(const char *mac, const char *pin, const char *data)
+{
+    transaction_setting previous;
+    const uint8_t previous_state = working_key_state;
+    const int previous_stan = g_terminal_stan;
+    bool saved;
+
+    if (!mac || !pin || !data || !terminal_config_key_valid(mac) ||
+        !terminal_config_key_valid(pin) || !terminal_config_key_valid(data)) {
+        return false;
+    }
+    previous = g_terminal_transaction_settings;
+    /* Invalidate the old set before writing individual fields. A restart
+     * during this step must never select a mixture of old and new keys. */
+    working_key_state = KEY_STATE_PENDING;
+    saved = terminal_config_save_file();
+    if (saved) {
+        hps_memcpy(g_terminal_transaction_settings.mac_key, mac, 33u);
+        hps_memcpy(g_terminal_transaction_settings.pin_block_key, pin, 33u);
+        hps_memcpy(g_terminal_transaction_settings.data_key, data, 33u);
+        if (previous_state != KEY_STATE_INSTALLED) g_terminal_stan = 1;
+        saved = terminal_config_save_file() && terminal_config_verify_key_record();
+    }
+    if (saved) {
+        working_key_state = KEY_STATE_INSTALLED;
+        saved = terminal_config_save_file() && terminal_config_verify_key_record();
+    }
+    if (!saved) {
+        g_terminal_transaction_settings = previous;
+        g_terminal_stan = previous_stan;
+        working_key_state = KEY_STATE_PENDING;
+        if (terminal_config_save_file() && terminal_config_verify_key_record()) {
+            working_key_state = previous_state;
+            if (!terminal_config_save_file() || !terminal_config_verify_key_record()) {
+                working_key_state = KEY_STATE_PENDING;
+            }
+        }
+        LOG_ERR(LOG_MOD_CONFIG, "Working key storage or readback failed");
+    }
+    hps_secure_zero(&previous, sizeof(previous));
+    return saved;
 }
 
 int terminal_config_load_config(void)
 {
+    working_key_state = KEY_STATE_PENDING;
     terminal_config_clear_settings();
     if (terminalconfig_load_file()) {
         LOG_INFO(LOG_MOD_CONFIG, "Stored terminal configuration loaded");

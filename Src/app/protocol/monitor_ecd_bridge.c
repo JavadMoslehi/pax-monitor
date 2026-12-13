@@ -55,7 +55,7 @@ void monitor_ecd_3des_decrypt_hex32(const char *enc_hex32, const char *key_hex32
     hps_secure_zero(blocks, sizeof(blocks));
 }
 
-/* Management uses the bootstrap key. Financial requests use the installed MAC key. */
+/* Only the initial management exchange uses the bootstrap MAC key. */
 static bool monitor_ecd_mac_cb(const uint8_t *data, size_t data_len, uint8_t out_mac[8], void *ctx) {
     txn_op_type_t op = *(txn_op_type_t *)ctx;
     char key_hex[33];
@@ -65,13 +65,13 @@ static bool monitor_ecd_mac_cb(const uint8_t *data, size_t data_len, uint8_t out
     hps_zero_obj(key_hex);
     hps_zero_obj(key_bin);
 
-    if (op == TXN_OP_GET_TERMINAL_INFO || op == TXN_OP_GET_TERMINAL_KEYS) {
-        terminal_config_get_test_key(key_hex, sizeof(key_hex));
-        if (hps_cstr_length(key_hex) != 32u) {
-            hps_cstr_copy(key_hex, sizeof(key_hex), ECD_DEFAULT_INIT_MAC_KEY);
-        }
-    } else {
+    if (terminal_config_has_working_keys()) {
         terminal_config_get_mac_key(key_hex, sizeof(key_hex));
+    } else if (op == TXN_OP_GET_TERMINAL_INFO || op == TXN_OP_GET_TERMINAL_KEYS) {
+        hps_cstr_copy(key_hex, sizeof(key_hex), ECD_DEFAULT_INIT_MAC_KEY);
+    } else {
+        LOG_WARN(LOG_MOD_ECD, "Working keys required for this transaction");
+        return false;
     }
     if (hps_cstr_length(key_hex) != 32u) {
         hps_secure_zero(key_hex, sizeof(key_hex));
@@ -176,12 +176,17 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
         hps_cstr_copy_padded(tr->terminalId, tid_cfg, sizeof(tr->terminalId) - 1);
     }
 
-    if (tr->reference.stan <= 0) {
+    if (op == TXN_OP_GET_TERMINAL_INFO || op == TXN_OP_GET_TERMINAL_KEYS) {
+        if (!terminal_config_has_working_keys()) {
+            tr->reference.stan = 1;
+        } else if (tr->reference.stan <= 0) {
+            tr->reference.stan = terminal_config_management_stan();
+            if (tr->reference.stan <= 0) return -1;
+        }
+    } else if (tr->reference.stan <= 0) {
         tr->reference.stan = terminal_config_next_stan();
     }
-    LOG_ERR(LOG_MOD_ECD, "tr->trace_number: %d", tr->reference.stan);
     dto.stan = (uint32_t)tr->reference.stan;
-    LOG_ERR(LOG_MOD_ECD, "dto.stan: %d", dto.stan);
     /* hps_datetime_t fields in Inc/hps_datetime_t.h: year, month, day, hour, minutes, seconds */
     write_2d(&dt_buf[0], (int)tr->date_time.gregorian.hour);
     write_2d(&dt_buf[2], (int)tr->date_time.gregorian.minute);
@@ -263,7 +268,7 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr) {
 
 /* A working key is usable only if the response KCV matches its plaintext. */
 static bool monitor_ecd_validate_working_key(const ecd_key_hex *wrapped, const ecd_kcv_hex *kcv,
-                                             const char *test_key, char plain[33])
+                                             unsigned int tag, char plain[33])
 {
     uint8_t key[DES_LEGACY_MAC_KEY_BYTES] = { 0 };
     uint8_t block[DES_BLOCK_BYTES] = { 0 };
@@ -273,9 +278,11 @@ static bool monitor_ecd_validate_working_key(const ecd_key_hex *wrapped, const e
 
     if (ecd_key_hex_len(wrapped) != 32u || (kcv_len != 6u && kcv_len != 16u) ||
         iso_hex_to_bin(ecd_kcv_hex_cstr(kcv), kcv_len, expected, sizeof(expected)) != kcv_len / 2u) {
+        LOG_WARN(LOG_MOD_ECD, "0810/996 invalid key field: tag=%02X key_chars=%u kcv_chars=%u",
+                 tag, (unsigned int)ecd_key_hex_len(wrapped), (unsigned int)kcv_len);
         return false;
     }
-    monitor_ecd_3des_decrypt_hex32(ecd_key_hex_cstr(wrapped), test_key, plain);
+    monitor_ecd_3des_decrypt_hex32(ecd_key_hex_cstr(wrapped), ECD_DEFAULT_MASTER_KEY, plain);
     if (iso_hex_to_bin(plain, 32u, key, sizeof(key)) == sizeof(key)) {
         des_encrypt_block(block, block, key);
         des_decrypt_block(block, block, key + DES_BLOCK_BYTES);
@@ -285,40 +292,28 @@ static bool monitor_ecd_validate_working_key(const ecd_key_hex *wrapped, const e
     hps_secure_zero(key, sizeof(key));
     hps_secure_zero(block, sizeof(block));
     hps_secure_zero(expected, sizeof(expected));
+    if (!valid) {
+        LOG_WARN(LOG_MOD_ECD, "0810/996 working key verification failed: tag=%02X kcv_chars=%u",
+                 tag, (unsigned int)kcv_len);
+    }
+    (void)tag;
     return valid;
 }
 
 static bool monitor_ecd_install_working_keys(const transaction_dto_t *dto)
 {
-    char test_key[33] = { 0 };
+    /* Management MAC and working-key unwrapping use distinct keys. */
     char mac_key[33] = { 0 };
     char pin_key[33] = { 0 };
     char data_key[33] = { 0 };
     bool valid;
 
-    terminal_config_get_test_key(test_key, sizeof(test_key));
-    if (hps_cstr_length(test_key) != 32u) {
-        hps_cstr_copy(test_key, sizeof(test_key), ECD_DEFAULT_MASTER_KEY);
-    }
-    valid = monitor_ecd_validate_working_key(&dto->out_mac_key_hex, &dto->out_mac_kcv_hex,
-                                             test_key, mac_key);
-    if (!valid) {
-        LOG_WARN(LOG_MOD_ECD, "0810/996 MAC key or KCV invalid: tag=45");
-    } else if (!monitor_ecd_validate_working_key(&dto->out_pin_key_hex, &dto->out_pin_kcv_hex,
-                                                 test_key, pin_key)) {
-        LOG_WARN(LOG_MOD_ECD, "0810/996 PIN key or KCV invalid: tag=46");
-        valid = false;
-    } else if (!monitor_ecd_validate_working_key(&dto->out_data_key_hex, &dto->out_data_kcv_hex,
-                                                 test_key, data_key)) {
-        LOG_WARN(LOG_MOD_ECD, "0810/996 data key or KCV invalid: tag=47");
-        valid = false;
-    }
+    valid = monitor_ecd_validate_working_key(&dto->out_mac_key_hex, &dto->out_mac_kcv_hex, 0x45u, mac_key) &&
+            monitor_ecd_validate_working_key(&dto->out_pin_key_hex, &dto->out_pin_kcv_hex, 0x46u, pin_key) &&
+            monitor_ecd_validate_working_key(&dto->out_data_key_hex, &dto->out_data_kcv_hex, 0x47u, data_key);
     if (valid) {
-        terminal_config_set_mac_key(mac_key);
-        terminal_config_set_pin_block_key(pin_key);
-        terminal_config_set_data_key(data_key);
+        valid = terminal_config_install_working_keys(mac_key, pin_key, data_key);
     }
-    hps_secure_zero(test_key, sizeof(test_key));
     hps_secure_zero(mac_key, sizeof(mac_key));
     hps_secure_zero(pin_key, sizeof(pin_key));
     hps_secure_zero(data_key, sizeof(data_key));
@@ -411,7 +406,7 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *t
         terminal_config_save_file();
     } else if (tr->result.action_code == 0 && op == TXN_OP_GET_TERMINAL_KEYS) {
         if (monitor_ecd_is_matching_response() && monitor_ecd_install_working_keys(&dto)) {
-            LOG_INFO(LOG_MOD_ECD, "0810/996: working keys verified by KCV");
+            LOG_INFO(LOG_MOD_ECD, "0810/996 working keys verified, saved and read back");
         } else {
             result = -1;
         }

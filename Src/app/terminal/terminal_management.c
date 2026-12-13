@@ -125,7 +125,16 @@ static bool terminal_exchange_management(Transaction *transaction, unsigned func
 	const char *error;
 	const char *failure_phase;
 
-	LOG_INFO(LOG_MOD_TERM_CHG, "0800 connecting: function=%u stan=%d", function_code, transaction->reference.stan);
+	transaction->reference.stan = terminal_config_management_stan();
+	if (transaction->reference.stan <= 0) {
+		transaction->result.communication_error = COMM_ERR_NOSETTING;
+		failure_phase = "save_stan";
+		error = TR("ذخیره شماره پیگیری انجام نشد", "Could not save STAN");
+		goto failed;
+	}
+	LOG_INFO(LOG_MOD_TERM_CHG, "0800 connecting: function=%u stan=%d mac_source=%s",
+	         function_code, transaction->reference.stan,
+	         terminal_config_has_working_keys() ? "working" : "initial");
 
 	if (!net_connect()) {
 		transaction->result.communication_error = COMM_ERR_NOSERVER;
@@ -160,6 +169,7 @@ static bool terminal_exchange_management(Transaction *transaction, unsigned func
 		}
 	}
 
+failed:
 	LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=%u stan=%d stage=%s comm_error=%d response_code=%d",
 	        function_code, transaction->reference.stan, failure_phase,
 	        (int)transaction->result.communication_error, transaction->result.action_code);
@@ -209,11 +219,7 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	}
 
 
-	/* Step 1: 0800 Get Terminal Info (Func 995, MAC with TestKey 1C1C...1C) */
 	Transaction terminal_information = transaction_make(isoManagement, ECD_MGMT_PROC_GET_INFO);
-	/* Each ECD Logon starts its own STAN sequence. */
-	terminal_information.reference.stan = 1;
-	
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
 	if (!terminal_exchange_management(&terminal_information, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "terminal_information not successfull");
@@ -230,14 +236,7 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 		return false;
 	}
 
-
-
-
-
-	
-	/* Step 2: 0800 Get Terminal Keys (Func 996, MAC with TestKey 1C1C...1C, 3DES decrypt tags 45/46/47) */
 	Transaction terminal_key = transaction_make(isoManagement, ECD_MGMT_PROC_GET_KEYS);
-	terminal_key.reference.stan = 1;
 	hps_cstr_copy_padded(terminal_key.terminalId, terminal_information.terminalId, sizeof(terminal_key.terminalId) - 1);
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت کلیدهای پایانه", "Get terminal keys"));
