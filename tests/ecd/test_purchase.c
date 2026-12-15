@@ -1,3 +1,5 @@
+#include "app/ecd/ecd_merchant_name.h"
+#include "hps/memory/hps_memory.h"
 #include "app/ecd/ecd_switch_codec.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/cstr.h"
@@ -35,6 +37,39 @@ int main(void)
     assert(ecd_switch_unpack_wire(frame, sizeof(frame), true, &dto));
     assert(dto.stan == 6u);
     assert(hps_cstr_compare(ecd_response_code_cstr(&dto.response_code), "00") == 0);
+    {
+        hps_vec_storage(reply, uint8_t, 306);
+        const char *amounts = "0001364C0000000020000002364C000000001000";
+        size_t pos = sizeof(frame) - 19u;
+        hps_memcpy(reply, frame, pos);
+        reply[1] = 0x30;
+        reply[7] = 0x01;
+        reply[15] |= 0x04;
+        reply[26] = 0x31;
+        reply[pos] = 0;
+        reply[pos + 1u] = 0x40;
+        hps_memcpy(reply + pos + 2u, amounts, 40u);
+        hps_memcpy(reply + pos + 42u, frame + pos, 19u);
+        txndto_init(&dto, TXN_OP_BALANCE_INQUIRY);
+        assert(ecd_switch_unpack_wire(reply, sizeof(reply), true, &dto));
+        assert(!hps_cstr_compare(ecd_balance_cstr(&dto.avail_balance), "000000001000"));
+        assert(!hps_cstr_compare(ecd_balance_cstr(&dto.ledger_balance), "000000002000"));
+        reply[92] = 0x0B;
+        assert(!ecd_switch_unpack_wire(reply, sizeof(reply), true, &dto));
+        txndto_init(&dto, TXN_OP_PURCHASE);
+    }
+    {
+        hps_cstr_define(name, 63);
+        assert(ecd_merchant_name_to_utf8("97A896", name, sizeof(name)));
+        assert(!hps_cstr_compare(name, "تست"));
+        assert(ecd_merchant_name_to_utf8("\x97\xA8\x96", name, sizeof(name)));
+        assert(!hps_cstr_compare(name, "تست"));
+        assert(ecd_merchant_name_to_utf8("تست", name, sizeof(name)));
+        assert(ecd_merchant_name_to_utf8("D8AAD8B3D8AA", name, sizeof(name)));
+        assert(!hps_cstr_compare(name, "تست"));
+        assert(!ecd_merchant_name_to_utf8("CAFE", name, sizeof(name)));
+        assert(!ecd_merchant_name_to_utf8("97A896", name, 5u));
+    }
     frame[92] |= 0x0Fu;
     assert(ecd_switch_unpack_wire(frame + 2, sizeof(frame) - 2u, false, &dto));
     frame[92] = 0x0Bu;

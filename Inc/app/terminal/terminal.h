@@ -160,6 +160,7 @@ void merchant_change_hdlc_nii(void);
 void merchant_change_hdlc_tone(void);
 
 //bool terminal_connectToManagement(unsigned char, bool);
+bool terminal_management_auto_ready(void);
 int terminal_connect_to_management(unsigned char, bool);
 
 bool terminal_load_management(void);

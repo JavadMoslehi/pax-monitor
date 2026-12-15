@@ -25,6 +25,8 @@ int on_sleep_wifi(void);
 
 //===============================================================================================================================================
 void event_management_manage_all_events(void);
+int event_management_check_configuration(char *output_string, char *input_string);
+int event_management_check_application_download(char *output_string, char *input_string);
 int event_management_check_timers(char* output_string, char* input_string);
 int event_management_check_pending_reversal(char* output_string, char* input_string);
 int event_management_detect_contactless_device(char* output_string, char* input_string);

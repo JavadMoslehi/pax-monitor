@@ -4661,6 +4661,45 @@ bool ui_show_balance(const transaction_t *transaction)
     }
 }
 
+static void ui_draw_merchant_title(const char *merchant, bool color)
+{
+    const size_t limit = color ? 30u : 20u;
+    hps_cstr_field(localized, 2u * ECD_MERCHANT_NAME_LEN);
+    hps_cstr_field(caption, (2u * ECD_MERCHANT_NAME_LEN + 4u) - 1u);
+    const bool utf8 = ecd_merchant_name_to_utf8(merchant, localized, sizeof(localized));
+    const char *name = utf8 ? localized : (merchant && *merchant ? merchant : " ");
+    const char *tail = name + hps_cstr_length(name);
+    size_t count = 0u;
+
+    while (tail > name && count < limit) {
+        --tail;
+        if (utf8) {
+            while (tail > name && (((unsigned char)*tail & 0xC0u) == 0x80u)) {
+                --tail;
+            }
+        }
+        ++count;
+    }
+    if (tail > name) {
+        hps_cstr_format(caption, sizeof(caption), "...%s", tail);
+    } else {
+        hps_cstr_copy(caption, sizeof(caption), name);
+    }
+    if (!utf8) {
+        font_convert_legacy_text(caption, -1, true);
+    }
+
+    if (color)
+        font_select_display_raw(FONT_SIZE_12);
+    else
+        font_select_default_screen();
+    screen_arabic_font_set_reverse_mode(1, 1);
+    screen_show_string_on_center(0, caption);
+    screen_arabic_font_set_reverse_mode(0, 0);
+    if (color)
+        font_select_default_screen();
+}
+
 void ui_show_about() {
 	font_select_default_screen();
 	const char * s[] = { TR("نرم افزار پوز دستگاه D210", "D210 POS Software"),
@@ -4675,7 +4714,7 @@ void ui_show_about() {
 
 	hps_cstr_define(sn, 31);
 	hps_cstr_field(buffer, 127);
-	hps_cstr_define(title, 127);
+	
 	hps_cstr_define(_verbuff, (/*16*/20) - 1u);
 	hps_cstr_define(_temp_ver, 63);
 
@@ -4700,34 +4739,7 @@ void ui_show_about() {
 	switch (screen_is_color()) {
 	case true:
 	{
-		hps_cstr_define(tmp, 32);
-		{//Header (Merchant_Name)
-			if (hps_cstr_length(terminal_config_get_main_merchant_name()) > 30) {
-				font_select_display_raw(FONT_SIZE_24_BOLD);
-				hps_memcpy(tmp, terminal_config_get_main_merchant_name(), hps_cstr_length(terminal_config_get_main_merchant_name()));
-				hps_zero_obj(title);
-				hps_cstr_copy_padded(title, "...", 3);
-				hps_cstr_append_prefix(title, &tmp[hps_cstr_length(terminal_config_get_main_merchant_name()) - 30], 30);
-				font_convert_legacy_text(title, -1, true);
-				screen_arabic_font_set_reverse_mode(1, 1);
-				screen_show_string_on_center(0, title);
-				screen_arabic_font_set_reverse_mode(0, 1);
-			}
-			else if (hps_cstr_length(terminal_config_get_main_merchant_name()) == 0){
-				hps_cstr_copy(title, sizeof(title), " ");
-				screen_arabic_font_set_reverse_mode(1, 1);
-				screen_show_string_on_center(0, title);
-				screen_arabic_font_set_reverse_mode(0, 1);
-			}
-			else {
-				font_select_display_raw(FONT_SIZE_12);
-				hps_cstr_copy_padded(title, terminal_config_get_main_merchant_name(), hps_cstr_length(terminal_config_get_main_merchant_name()));
-				font_convert_legacy_text(title, -1, true);
-				screen_arabic_font_set_reverse_mode(1, 1);
-				screen_show_string_on_center(0, title);
-				screen_arabic_font_set_reverse_mode(0, 1);
-			}
-		}
+		ui_draw_merchant_title(terminal_config_get_main_merchant_name(), true);
 
 		{
 			font_select_display_raw(FONT_SIZE_12);
@@ -4778,23 +4790,7 @@ void ui_show_about() {
 		//screen_arabicFont_setReverseMode(1, 1);
 		//screen_showStringOnCenter(0, buffer);
 		//screen_arabicFont_setReverseMode(0, 1);
-		if (hps_cstr_length(terminal_config_get_main_merchant_name()) == 0) {
-			hps_cstr_copy(title, sizeof(title), " ");
-			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, title);
-			screen_arabic_font_set_reverse_mode(0, 1);
-
-		}
-		else {
-			hps_cstr_copy(buffer, sizeof(buffer), s[2]);
-
-			hps_cstr_copy(title, sizeof(title), terminal_config_get_main_merchant_name());
-			font_convert_legacy_text(title, -1, true);
-			hps_cstr_append(buffer, sizeof(buffer), title);
-			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, buffer);
-			screen_arabic_font_set_reverse_mode(0, 1);
-		}
+		ui_draw_merchant_title(terminal_config_get_main_merchant_name(), false);
 		hps_cstr_copy(buffer, sizeof(buffer), s[3]);
 
 		hps_cstr_append(buffer, sizeof(buffer), terminal_config_get_main_terminal_id());
@@ -6016,44 +6012,7 @@ static void ui_draw_idle_clock(int display_width)
     screen_arabic_font_set_reverse_mode(0, 0);
 }
 
-static void ui_draw_idle_merchant(const char *merchant, bool color)
-{
-    const size_t limit = color ? 30u : 20u;
-    hps_cstr_field(localized, ECD_MERCHANT_NAME_LEN);
-    hps_cstr_field(caption, (2u * ECD_MERCHANT_NAME_LEN + 4u) - 1u);
-    const bool utf8 = ecd_merchant_name_to_utf8(merchant, localized, sizeof(localized));
-    const char *name = utf8 ? localized : merchant;
-    const char *tail = name + hps_cstr_length(name);
-    size_t count = 0u;
 
-    while (tail > name && count < limit) {
-        --tail;
-        if (utf8) {
-            while (tail > name && (((unsigned char)*tail & 0xC0u) == 0x80u)) {
-                --tail;
-            }
-        }
-        ++count;
-    }
-    if (tail > name) {
-        hps_cstr_format(caption, sizeof(caption), "...%s", tail);
-    } else {
-        hps_cstr_copy(caption, sizeof(caption), name);
-    }
-    if (!utf8) {
-        font_convert_legacy_text(caption, -1, true);
-    }
-
-    if (color)
-        font_select_display_raw(FONT_SIZE_12);
-    else
-        font_select_default_screen();
-    screen_arabic_font_set_reverse_mode(1, 1);
-    screen_show_string_on_center(0, caption);
-    screen_arabic_font_set_reverse_mode(0, 0);
-    if (color)
-        font_select_default_screen();
-}
 
 void ui_show_idle_screen(void)
 {
@@ -6084,7 +6043,7 @@ void ui_show_idle_screen(void)
     if (idle_frame % 2u == 0u || !merchant || merchant[0] == '\0')
         ui_draw_idle_clock(color ? 300 : width);
     else
-        ui_draw_idle_merchant(merchant, color);
+        ui_draw_merchant_title(merchant, color);
 }
 
 void ui_advance_idle_frame(void)

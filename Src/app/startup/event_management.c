@@ -787,8 +787,9 @@ int event_management_check_configuration(char* output_string, char* input_string
 				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; using saved network settings");
 			}
 			if (!terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, false)) {
-				LOG_INFO(LOG_MOD_APP, "break");
-				break;
+				LOG_INFO(LOG_MOD_APP, "Automatic setup stopped");
+                beh_reset_idle();
+                break;
 			}
 			terminal_config_configuration_server_set_next_date_time_to_schedule();
 			terminal_config_configuration_server_set_need_to_connect_today(false);
@@ -810,14 +811,17 @@ int event_management_check_configuration(char* output_string, char* input_string
 		terminal_get_date_time(&current_date_time);
 		//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 		if ((result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
-			int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
+			int ret;
+            if (!string_has_content(input_string) && !terminal_management_auto_ready())
+                return -1;
+            ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 			LOG_DBG(LOG_MOD_EVENT, "Scheduled terminal configuration result=%d", ret);
 			terminal_config_save_file();
 			terminal_save_management();
 			//--------------------------------------------------------------------------------------------------------------------
 			//terminal_saveManagement();
 			//--------------------------------------------------------------------------------------------------------------------
-			if (terminal_config_get_sub_length_business_id() > 0) {
+			if (ret && terminal_config_get_sub_length_business_id() > 0) {
 
 				ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
 				LOG_DBG(LOG_MOD_EVENT, "Scheduled secondary configuration result=%d", ret);
@@ -835,7 +839,12 @@ int event_management_check_configuration(char* output_string, char* input_string
 			//=====================================================================================================================
 			terminal_config_save_file();
 			//=====================================================================================================================
-			ret ? pal_system_reboot() : NULL;
+			if (ret) {
+                pal_system_reboot();
+            } else {
+                if (!string_has_content(input_string)) beh_reset_idle();
+                return -1;
+            }
 			//=====================================================================================================================
 		}
 		break;

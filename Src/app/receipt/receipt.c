@@ -1,3 +1,4 @@
+#include "app/ecd/ecd_merchant_name.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
@@ -506,6 +507,16 @@ void str_pad_with_space(char* io_lpszText, uint16_t i_wLen) {
 	tmp[i_wLen] = 0;
 	hps_cstr_copy_unbounded(io_lpszText, tmp);
 }
+
+static void receipt_merchant_text(char *out, size_t capacity, const char *raw)
+{
+    if (!ecd_merchant_name_to_utf8(raw, out, capacity)) {
+        hps_cstr_copy(out, capacity, raw ? raw : "");
+        font_convert_legacy_text(out, -1, true);
+    }
+    str_trim_space(out);
+}
+
 void printform_print_header(const char* terminal_id_text) {
 	LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintHeader()");
 	hps_cstr_define(buffer, 255);
@@ -528,9 +539,7 @@ void printform_print_header(const char* terminal_id_text) {
 		//}
 
 
-		hps_cstr_copy(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(terminal_id_text));
-		str_trim_space(tmp2);
-		font_convert_legacy_text(tmp2, -1, true);
+		receipt_merchant_text(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(terminal_id_text));
 		if (*terminal_config_get_merchant_phone_number(terminal_id_text)) {
 			hps_cstr_copy(tmp1, sizeof(tmp1), terminal_config_get_merchant_phone_number(terminal_id_text));
 			str_trim_space(tmp1);
@@ -593,14 +602,12 @@ void printform_print_header(const char* terminal_id_text) {
 		if (hps_cstr_compare(terminal_config_get_main_terminal_id(), terminal_id_text)
 			&&
 			hps_cstr_compare(terminal_config_get_charge_terminal_id(), terminal_id_text)) {
-			hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_main_merchant_name());
+			receipt_merchant_text(buffer, sizeof(buffer), terminal_config_get_main_merchant_name());
 
 			printer_print_line(buffer, 'C');
 		}
 
-		hps_cstr_copy(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(terminal_id_text));
-		str_trim_space(tmp2);
-		font_convert_legacy_text(tmp2, -1, true);
+		receipt_merchant_text(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(terminal_id_text));
 
 		if (*terminal_config_get_merchant_phone_number(terminal_id_text)) {
 			hps_cstr_copy(tmp1, sizeof(tmp1), terminal_config_get_merchant_phone_number(terminal_id_text));
@@ -765,7 +772,7 @@ void reciept_paper_print_terminal_id_and_date_time_1(transaction_t* transaction)
 		hps_cstr_field(buffer, 63);
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%s-%s-%s", time, date, terminal_id);//sprintf(buffer, "%s-%s/%s",  time, date, terminalId);
-		printform_print_field(TR("تاریخ و ساعت پایانه", "Terminal date and time"), buffer);
+		printform_print_field(TR("زمان/پایانه", "Time/Term"), buffer);
 	}
 }
 void reciept_paper_print_terminal_id_and_date_time(transaction_t* transaction) {
@@ -837,7 +844,7 @@ void reciept_paper_print_terminal_id_and_date_time(transaction_t* transaction) {
 		hps_cstr_field(buffer, 63);
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%s/%s-%s", terminal_id, time, date );//sprintf(buffer, "%s-%s/%s",  time, date, terminalId);
-		printform_print_field(TR("تاریخ و ساعت پایانه", "Terminal date and time"), buffer);
+		printform_print_field(TR("زمان/پایانه", "Time/Term"), buffer);
 	}
 }
 //This is better
@@ -937,7 +944,7 @@ void reciept_paper_print_voucher_id_and_date_time(transaction_t* current_transac
 		hps_cstr_field(buffer, 63);
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%s-%s-%s", time, date, terminal_id);//sprintf(buffer, "%s-%s/%s",  time, date, terminalId);
-		printform_print_field(TR("تاریخ و ساعت پایانه", "Terminal date and time"), buffer);
+		printform_print_field(TR("زمان/پایانه", "Time/Term"), buffer);
 	}
 }
 void reciept_paper_print_card_number(transaction_t *transaction) {
@@ -3071,14 +3078,12 @@ void printform_print_settlement_header2( transaction_t* Tran_info) {
 
 
 	if (hps_cstr_compare(terminal_config_get_main_terminal_id(), Tran_info->terminal_id) && hps_cstr_compare(terminal_config_get_charge_terminal_id(), Tran_info->terminal_id)) {
-		hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_main_merchant_name());
+		receipt_merchant_text(buffer, sizeof(buffer), terminal_config_get_main_merchant_name());
 
 		printer_print_line(buffer, 'C');
 	}
 
-	hps_cstr_copy(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(Tran_info->terminal_id));
-	str_trim_space(tmp2);
-	font_convert_legacy_text(tmp2, -1, true);
+	receipt_merchant_text(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(Tran_info->terminal_id));
 
 	if (*terminal_config_get_merchant_phone_number(Tran_info->terminal_id)) {
 		hps_cstr_copy(tmp1, sizeof(tmp1), terminal_config_get_merchant_phone_number(Tran_info->terminal_id));
@@ -3310,14 +3315,12 @@ void printform_print_report_date_header2_1( transaction_t* Tran_info, const char
 
 
 	if (hps_cstr_compare(terminal_config_get_main_terminal_id(), Tran_info->terminal_id) && hps_cstr_compare(terminal_config_get_charge_terminal_id(), Tran_info->terminal_id)) {
-		hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_main_merchant_name());
+		receipt_merchant_text(buffer, sizeof(buffer), terminal_config_get_main_merchant_name());
 
 		printer_print_line(buffer, 'C');
 	}
 
-	hps_cstr_copy(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(Tran_info->terminal_id));
-	str_trim_space(tmp2);
-	font_convert_legacy_text(tmp2, -1, true);
+	receipt_merchant_text(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(Tran_info->terminal_id));
 
 	if (*terminal_config_get_merchant_phone_number(Tran_info->terminal_id)) {
 		hps_cstr_copy(tmp1, sizeof(tmp1), terminal_config_get_merchant_phone_number(Tran_info->terminal_id));
@@ -4004,9 +4007,7 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 	 terminal_get_date_time(&ti.date_time.gregorian);
 	 date_time_convert_date_from_gregorian_to_persian(&ti.date_time.solar, &ti.date_time.gregorian);
 
-	hps_cstr_copy(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(terminal_config_get_main_terminal_id()));
-	str_trim_space(tmp2);
-	font_convert_legacy_text(tmp2, -1, true);
+	receipt_merchant_text(tmp2, sizeof(tmp2), terminal_config_get_merchant_name(terminal_config_get_main_terminal_id()));
 
 	hps_cstr_copy(tmp1, sizeof(tmp1), terminal_config_get_merchant_phone_number(terminal_config_get_main_terminal_id()));
 	str_trim_space(tmp1);
@@ -4102,8 +4103,7 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 	int i;
 	for (i = 0; i < terminal_config_get_sub_length_business_id(); i++) {
 		if (terminal_config_get_sub_terminal_id(i)) {
-			hps_cstr_copy(b_buff, sizeof(b_buff), terminal_config_get_merchant_name(terminal_config_get_sub_terminal_id(i)));
-			font_convert_legacy_text(b_buff, -1, true);
+			receipt_merchant_text(b_buff, sizeof(b_buff), terminal_config_get_merchant_name(terminal_config_get_sub_terminal_id(i)));
 			printer_print_line(b_buff, 'C');
 
 			if (*terminal_config_get_merchant_phone_number(terminal_config_get_sub_terminal_id(i))) {
@@ -4600,7 +4600,7 @@ void printform_date_time_terminal( transaction_t* pTranInfo) {
 	hps_cstr_format(sz_temp, sizeof(sz_temp), "%s/%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", sz_terminal_id_trimed, pTranInfo->date_time.gregorian.hour, pTranInfo->date_time.gregorian.minute,
 		pTranInfo->date_time.solar.day, pTranInfo->date_time.solar.month, pTranInfo->date_time.solar.year);
 	font_convert_legacy_text(sz_temp, -1, false);
-	printform_print_field(TR("تاریخ/زمان/پایانه", "Date/time/terminal"), sz_temp);
+	printform_print_field(TR("زمان/پایانه", "Time/Term"), sz_temp);
 }
 //=========================================================================================================================
 //=========================================================================================================================

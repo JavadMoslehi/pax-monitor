@@ -1,3 +1,4 @@
+#include "app/startup/event_management.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 
@@ -2578,10 +2579,10 @@ menu_result menu_merchant_set_confirmation_transaction_status(void) {
 	return MENU_STAY;
 }
 menu_result menu2_connect2_management(void) {
-	terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
+	if (!terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false)) return MENU_STAY;
 	if (terminal_config_get_sub_length_business_id() > 0) {
 
-		terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
+		if (!terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false)) return MENU_STAY;
 
 		terminal_config_save_file();//V2.3.61
 	}

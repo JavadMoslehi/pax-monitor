@@ -14,7 +14,7 @@
 /* Iranian merchant titles in old ECD profiles can carry hex-wrapped locale
  * bytes. Only unwrap a valid localized payload, so plain names such as
  * "CAFE" or "1234" keep their original spelling. */
-static bool ecd_merchant_is_persian_utf8(const uint8_t *text, size_t length)
+static bool ecd_has_multibyte_utf8(const uint8_t *text, size_t length)
 {
     size_t i = 0u;
     bool localized = false;
@@ -25,15 +25,20 @@ static bool ecd_merchant_is_persian_utf8(const uint8_t *text, size_t length)
         if (lead >= 0x20u && lead <= 0x7Eu) {
             continue;
         }
-        if (lead >= 0xD8u && lead <= 0xDBu && i < length &&
-            (text[i] & 0xC0u) == 0x80u) {
-            ++i;
+        if (lead < 0xC2u || lead > 0xF4u) return false;
+        {
+            size_t remaining = lead < 0xE0u ? 1u : (lead < 0xF0u ? 2u : 3u);
+            if (remaining > length - i) return false;
+            /* Exclude overlong sequences, surrogates and values above U+10FFFF. */
+            if ((lead == 0xE0u && text[i] < 0xA0u) ||
+                (lead == 0xEDu && text[i] >= 0xA0u) ||
+                (lead == 0xF0u && text[i] < 0x90u) ||
+                (lead == 0xF4u && text[i] >= 0x90u)) return false;
+            while (remaining > 0u) {
+                if ((text[i++] & 0xC0u) != 0x80u) return false;
+                --remaining;
+            }
             localized = true;
-        } else if (lead == 0xE2u && length - i >= 2u &&
-                   text[i] == 0x80u && text[i + 1u] == 0x8Cu) {
-            i += 2u;
-        } else {
-            return false;
         }
     }
     return localized;
@@ -75,6 +80,7 @@ bool ecd_merchant_name_to_utf8(const char *value, char *out, size_t capacity)
     hps_vec_storage(bytes, uint8_t, ECD_MERCHANT_NAME_LEN / 2u);
     size_t length;
     size_t i;
+    const uint8_t *source = bytes;
     size_t used = 0u;
     bool localized = false;
 
@@ -82,30 +88,37 @@ bool ecd_merchant_name_to_utf8(const char *value, char *out, size_t capacity)
         return false;
     }
     length = hps_cstr_length(value);
-    if (ecd_merchant_is_persian_utf8((const uint8_t *)value, length)) {
+    if (ecd_has_multibyte_utf8((const uint8_t *)value, length)) {
         if (length >= capacity) {
             return false;
         }
         hps_memcpy(out, value, length + 1u);
         return true;
     }
-    if (length == 0u ||
-        hps_hex_decode(value, length, bytes, sizeof(bytes)) != HPS_OK) {
-        return false;
+    if (!length) return false;
+    if ((length % 2u) == 0u && length / 2u <= sizeof(bytes) &&
+        hps_hex_decode(value, length, bytes, sizeof(bytes)) == HPS_OK) {
+        length /= 2u;
+    } else {
+        source = (const uint8_t *)value;
     }
-
-    length /= 2u;
-    if (ecd_merchant_is_persian_utf8(bytes, length)) {
+    if (source == bytes && ecd_has_multibyte_utf8(source, length)) {
         if (length >= capacity) {
             return false;
         }
-        hps_memcpy(out, bytes, length);
+        hps_memcpy(out, source, length);
         out[length] = '\0';
         return true;
     }
 
+    /* A numeric name may also look like hex-encoded Persian digits. */
+    if (source == bytes) {
+        for (i = 0u; i < length * 2u; ++i)
+            if (value[i] < '0' || value[i] > '9') break;
+        if (i == length * 2u) return false;
+    }
     for (i = 0u; i < length; ++i) {
-        uint16_t cp = ecd_iran_system_codepoint(bytes[i]);
+        uint16_t cp = ecd_iran_system_codepoint(source[i]);
         size_t width = cp >= 0x80u ? 2u : 1u;
 
         if (cp == 0u || width >= capacity - used) {
@@ -486,10 +499,12 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
     const hps_bytes_view body = hps_bytes_view_make(in_wire + ECD_TPDU_BYTES, in_len - ECD_TPDU_BYTES);
     iso8583_dto_t msg;
     hps_status_t status = iso8583_message_unpack(&msg, body, &ecd_iso8583_response_profile);
-    /* ECD may zero-pad odd DE35 on an 0210 or a declined 0200 echo. */
+    /* ECD may zero-pad odd DE35 on an 0110, 0210 or a declined 0200 echo. */
     const bool echo = body.length >= 2u && body.data[0] == 0x02u && body.data[1] == 0u;
     const bool financial_response = body.length >= 2u && body.data[0] == 0x02u && body.data[1] == 0x10u;
-    if (status != HPS_OK && (echo || financial_response) && !is_config_op(io_dto->op)) {
+    const bool balance_response = io_dto->op == TXN_OP_BALANCE_INQUIRY &&
+        body.length >= 2u && body.data[0] == 0x01u && body.data[1] == 0x10u;
+    if (status != HPS_OK && (echo || financial_response || balance_response) && !is_config_op(io_dto->op)) {
         status = iso8583_message_unpack(&msg, body, &ecd_zero_pad_response_profile);
     }
     if (status != HPS_OK) {
@@ -519,7 +534,8 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
         hps_secure_zero(&msg, sizeof(msg));
         return false;
     }
-    if ((echo && tmp_str[0] == '0' && tmp_str[1] == '0') ||
+    if ((io_dto->op == TXN_OP_BALANCE_INQUIRY && !balance_response) ||
+        (echo && tmp_str[0] == '0' && tmp_str[1] == '0') ||
         (io_dto->op == TXN_OP_PURCHASE && !echo &&
          (body.data[0] != 0x02u || body.data[1] != 0x10u)) ||
         (io_dto->op == TXN_OP_PURCHASE_CONFIRM && (body.data[0] != 0x02u || body.data[1] != 0x30u)) ||
@@ -533,19 +549,23 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
     if (iso8583_get_str(&msg, 41, tmp_str, sizeof(tmp_str)) > 0) ecd_terminal_id_set(&io_dto->terminal_id, tmp_str);
     if (iso8583_get_str(&msg, 42, tmp_str, sizeof(tmp_str)) > 0) ecd_merchant_id_set(&io_dto->merchant_id, tmp_str);
 
-    if (io_dto->op == TXN_OP_BALANCE_INQUIRY) {
-        if (iso8583_get_str(&msg, 4, tmp_str, sizeof(tmp_str)) > 0) {
-            ecd_balance_set(&io_dto->avail_balance, tmp_str);
-        }
-    }
-
     hps_cstr_field(de54_str, 127);
     const uint16_t n54 = iso8583_get_str(&msg, 54, de54_str, sizeof(de54_str));
-    if (n54 >= 20) {
-        ecd_balance_set_n(&io_dto->avail_balance, &de54_str[8], 12u);
-        if (n54 >= 40) {
-            ecd_balance_set_n(&io_dto->ledger_balance, &de54_str[28], 12u);
+    if (io_dto->op == TXN_OP_BALANCE_INQUIRY) {
+        /* DE4 may be zero on 0110. DE54 entries carry their own amount type. */
+        size_t offset;
+        for (offset = 0u; offset + 20u <= n54; offset += 20u) {
+            const char *entry = de54_str + offset;
+            if (entry[2] != '0') continue;
+            if (entry[3] == '2')
+                ecd_balance_set_n(&io_dto->avail_balance, entry + 8, 12u);
+            else if (entry[3] == '1')
+                ecd_balance_set_n(&io_dto->ledger_balance, entry + 8, 12u);
         }
+    } else if (n54 >= 20u) {
+        ecd_balance_set_n(&io_dto->avail_balance, &de54_str[8], 12u);
+        if (n54 >= 40u)
+            ecd_balance_set_n(&io_dto->ledger_balance, &de54_str[28], 12u);
     }
 
     hps_cstr_field(de48_str, 1023);

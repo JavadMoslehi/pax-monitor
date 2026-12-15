@@ -1,3 +1,5 @@
+#include "pal/monitor/pal_timer.h"
+#include "pal/net/pal_wifi.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 #include "hps/encoding/hps_hex.h"
@@ -183,7 +185,39 @@ failed:
 	return false;
 }
 
-int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print) {
+/* Only the idle scheduler observes this gate. Menu requests remain immediate. */
+static bool management_failed;
+static bool preparation_failed;
+static bool probe_pending;
+static uint32_t last_probe_ms;
+static unsigned char last_probe_network;
+static unsigned char failed_network;
+static uint32_t management_failed_ms;
+
+bool terminal_management_auto_ready(void)
+{
+    const unsigned char network = terminal_config_get_connection_type();
+    const uint32_t now = pal_timer_get_count();
+    long state = 0;
+    if (probe_pending && network == last_probe_network &&
+        (uint32_t)(now - last_probe_ms) < 1000u) return false;
+    last_probe_ms = now;
+    last_probe_network = network;
+    probe_pending = true;
+    if (management_failed && network == failed_network &&
+        (uint32_t)(now - management_failed_ms) < (preparation_failed && network != CONNECTION_TYPE_HDLC ? 10000u : 300000u))
+        return false;
+    if (management_failed && preparation_failed && network == failed_network &&
+        network == CONNECTION_TYPE_GPRS && pal_net_cellular_check() != 0)
+        return false;
+    if (network == CONNECTION_TYPE_WIFI)
+        return pal_wifi_poll_saved_link() == SUCCESSFULL;
+    if (network == CONNECTION_TYPE_LAN)
+        return pal_net_ethernet_get(NULL, NULL, NULL, NULL, &state) == 0 && (state & 1L) != 0;
+    return true;
+}
+
+static int terminal_run_management(unsigned char updating_mode, bool b_do_print) {
 	(void)updating_mode;
 	(void)b_do_print;
 	m_force_disconnect = true;
@@ -210,7 +244,9 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	               terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS
 	                   ? TR("در حال آماده‌سازی اتصال سیم‌کارت", "Preparing mobile data")
 	                   : TR("آماده‌سازی اتصال شبکه", "Preparing network connection"));
-	if (!net_preconnect(false)) {
+	if ((terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI &&
+         pal_wifi_poll_saved_link() != SUCCESSFULL) || !net_preconnect(false)) {
+        preparation_failed = true;
 		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function: 995 stage=network_prepare network: %s",
 		        net_connection_type_name(terminal_config_get_connection_type()));
 		g_connect_to_management = 0;
@@ -257,6 +293,20 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration complete: responses accepted for 995 and 996; settings saved");
 	show_message_box(TR("راه اندازی پایانه انجام شد", "Terminal setup complete"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
+}
+
+int terminal_connect_to_management(unsigned char mode, bool print)
+{
+    const unsigned char network = terminal_config_get_connection_type();
+    int result;
+    preparation_failed = false;
+    result = terminal_run_management(mode, print);
+    management_failed = !result;
+    if (!result) {
+        failed_network = network;
+        management_failed_ms = pal_timer_get_count();
+    }
+    return result;
 }
 
 static bool terminal_read_management_record(terminal_management_disk_t *record)
