@@ -14,7 +14,6 @@
 #include "app/config/terminal_options.h"
 #include "hps/time/hps_datetime_type.h"
 #include "app/tx/qr.h"
-#include "hal/card/pinpad_setting.h"
 #include "hal/device/hardware_specification.h"
 #include "hps/base/hps_common.h"
 
@@ -27,10 +26,6 @@ extern qr_code_t g_terminal_qr;
 extern int g_terminal_merchant_password;
 extern hps_vec_storage(g_terminal_menu_status, unsigned char, 9 + 1);
 extern terminal_options_t g_terminal_options;
-extern unsigned char g_terminal_pc_pos_connection_type;
-extern unsigned char g_terminal_pc_pos_status;
-extern unsigned char g_terminal_external_device;
-extern unsigned short g_terminal_u_ecr_port;
 extern unsigned char g_terminal_sleep_status;
 extern unsigned char g_terminal_two_line_status;
 extern unsigned char g_terminal_receipt_sign_status;

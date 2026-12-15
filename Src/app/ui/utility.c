@@ -276,11 +276,6 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			gif_no = pal_screen_start_animation(n_width - 20, n_height, "loading.gif");
 		}		
 	}
-	else if (i_by_message_type & MB_PCPOS) {
-		if (icon_position == BOTTOM) {
-			gif_no = pal_screen_start_animation(n_width - 80, n_height, "PcPos.gif");
-		}
-	}
 	else if (i_by_message_type & MB_REVERSAL_SUCCESSFULL) {
 		bmp_draw_icon_image("ok.jpg", 0);
 	}

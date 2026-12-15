@@ -131,7 +131,6 @@ static void event_management_start_runtime(void) {
 
 	beh_reset_idle();
 	screen_set_back_light(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
-	terminal_config_resume_current_pc_pos_status();
 	if (g_terminal_sleep_status) {
 		timer_start(&g_sleep_timer);
 	}
@@ -161,7 +160,6 @@ static void event_management_poll_once(void) {
 	event_management_check_timers(NULL, NULL);
 	event_management_check_pending_reversal(NULL, NULL);
 	event_management_poll_magstripe(NULL, NULL);
-	event_management_detect_pc_pos(NULL, NULL);
 	event_management_poll_keyboard(NULL, NULL);
 	event_management_check_configuration(NULL, NULL);
 	event_management_check_application_download(NULL, NULL);
@@ -209,7 +207,6 @@ void beh_reset_status_bar(void) {
 }
 
 void beh_reset_idle(void) {
-	g_terminal_pc_pos_status = false;
 	terminal_config_save_file();
 	//==================================================================================================================
 	keyboard_clear_buffer();
@@ -386,10 +383,6 @@ int event_management_poll_magstripe(char* output_string, char* input_string) {
 	//===========================================================================================================================================
 	return 0;
 }
-int event_management_detect_pc_pos(char* output_string, char* input_string) {
-
-	return 0;
-}
 int event_management_poll_keyboard(char* output_string, char* input_string) {
 	char key_pressed_by_user = '\0';
 	if ((key_pressed_by_user = keyboard_get_key()) != '\0') {
@@ -497,6 +490,7 @@ int event_management_detect_time_to_get_updating_config_from_management_center(c
 	return tms_connect(false);
 }
 int event_management_detect_time_connect_to_configuration_server_1(char* output_string, char* input_string) {
+    if (!TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
 	LOG_MARK(LOG_MOD_EVENT);
 	//--------------------------------------------------------------------------------------------------------------------
 	bool result = false;
@@ -531,12 +525,13 @@ int event_management_detect_time_connect_to_configuration_server_1(char* output_
 
 		terminal_config_save_file();
 		//=====================================================================================================================
-		ret ? pal_system_reboot() : NULL;
+		if (ret) { pal_system_reboot(); }
 		//=====================================================================================================================
 	}
 	return result ? 0 : -1;
 }
 int event_management_detect_time_connect_to_configuration_server_2(char* output_string, char* input_string) {
+    if (!TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
 	LOG_MARK(LOG_MOD_EVENT);
 	//--------------------------------------------------------------------------------------------------------------------
 	bool result = false;
@@ -574,12 +569,13 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 		//=====================================================================================================================
 		terminal_config_save_file();
 		//=====================================================================================================================
-		ret ? pal_system_reboot() : NULL;
+		if (ret) { pal_system_reboot(); }
 		//=====================================================================================================================
 	}
 	return result ? 0 : -1;
 }
 int event_management_detect_time_connect_to_configuration_server_33333333(char* output_string, char* input_string) {
+    if (!TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
 	hps_datetime_t current_date_time = { 0 };
@@ -625,7 +621,7 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 			//=====================================================================================================================
 			terminal_config_save_file();
 			//=====================================================================================================================
-			ret ? pal_system_reboot() : NULL;
+			if (ret) { pal_system_reboot(); }
 			//=====================================================================================================================
 		}
 		break;
@@ -762,6 +758,9 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 
 int event_management_check_configuration(char* output_string, char* input_string) {
 	bool result = false;
+    const bool manual = input_string &&
+        hps_cstr_compare(input_string, "{firstTimeStatus: true}") == 0;
+    (void)output_string;
 	//hps_datetime_t currentDateTime = { 0 };
 	//terminal_getDateTime(&currentDateTime);
 	////--------------------------------------------------------------------------------------------------------------------
@@ -770,7 +769,7 @@ int event_management_check_configuration(char* output_string, char* input_string
 	switch (terminal_is_provisioned()) {
 	case false: {
 		static bool s_auto_config_tried = false;
-		if (!s_auto_config_tried) {
+		if (manual || !s_auto_config_tried) {
 			if (!event_management_has_saved_network()) {
 				s_auto_config_tried = true;
 				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; starting network setup");
@@ -786,7 +785,9 @@ int event_management_check_configuration(char* output_string, char* input_string
 				s_auto_config_tried = true;
 				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; using saved network settings");
 			}
-			if (!terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, false)) {
+			if (!terminal_connect_to_management(terminal_has_business_id()
+                    ? TERMINAL_CONFIG_GET_KEYS_ONLY
+                    : TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, false)) {
 				LOG_INFO(LOG_MOD_APP, "Automatic setup stopped");
                 beh_reset_idle();
                 break;
@@ -794,16 +795,18 @@ int event_management_check_configuration(char* output_string, char* input_string
 			terminal_config_configuration_server_set_next_date_time_to_schedule();
 			terminal_config_configuration_server_set_need_to_connect_today(false);
 			terminal_config_save_file();
-			LOG_INFO(LOG_MOD_APP, "");
+			result = true;
 		}
 		break;
 	}
 	case true: {
 		//--------------------------------------------------------------------------------------------------------------------
-		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
+		/* Neither a zero timestamp nor a date change triggers onboarding. */
+        if (!manual && !TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
+        bool first_time_status = terminal_config_configuration_server_is_the_first_time();
 		//LOG_INFO(LOG_MOD_APP, "first_time_status: %s", hps_bool_to_cstr(first_time_status));
-		if (string_has_content(input_string)) {
-			first_time_status = (hps_cstr_compare(input_string, "{firstTimeStatus: true}") == 0);
+		if (manual) {
+            first_time_status = true;
 			LOG_INFO(LOG_MOD_APP, "first_time_status: %s", hps_bool_to_cstr(first_time_status));
 		}
 		//--------------------------------------------------------------------------------------------------------------------
@@ -812,7 +815,7 @@ int event_management_check_configuration(char* output_string, char* input_string
 		//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 		if ((result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
 			int ret;
-            if (!string_has_content(input_string) && !terminal_management_auto_ready())
+            if (!manual && !terminal_management_auto_ready())
                 return -1;
             ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 			LOG_DBG(LOG_MOD_EVENT, "Scheduled terminal configuration result=%d", ret);
@@ -832,7 +835,7 @@ int event_management_check_configuration(char* output_string, char* input_string
 			if (ret) {
 				terminal_config_configuration_server_set_next_date_time_to_schedule();
 				terminal_config_configuration_server_set_need_to_connect_today(false);
-				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, 
+				if (TERMINAL_PERIODIC_CONFIG_ENABLED) ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, 
 					TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"),
 					TR("زمان اتصال فردا", "TMS Has Been Set"));
 			}
@@ -842,7 +845,7 @@ int event_management_check_configuration(char* output_string, char* input_string
 			if (ret) {
                 pal_system_reboot();
             } else {
-                if (!string_has_content(input_string)) beh_reset_idle();
+                if (!manual) beh_reset_idle();
                 return -1;
             }
 			//=====================================================================================================================

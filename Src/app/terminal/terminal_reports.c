@@ -7,7 +7,6 @@
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "pal/monitor/pal_system.h"
-#include "pal/monitor/pal_serial.h"
 #include "pal/monitor/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
@@ -1130,114 +1129,6 @@ Cleanup:
 	printer_initialize();
 
 	return;
-}
-int terminal_check_transactionby_sale_id(char* szSaleID) {
-	file_management* pFs;
-	transaction_t tran_info;
-	hps_cstr_define(send_buff, 1023);  //was 256
-	hps_cstr_field(sz_card_no, 16);
-	hps_cstr_field(sn_buff, 63);
-	int len;
-	hps_cstr_define_from(key, 8, "9ps)h#EH");
-	hps_cstr_define(send_data, 255);
-	hps_cstr_define(send_data_enc, 1023);
-	hps_cstr_define(szid, 30);
-	char *p = send_buff;
-	hps_cstr_field(saleID, 30);
-	hps_cstr_field(terminal_id_text, 8);
-	hps_cstr_field(merchant_id_text, 15);
-
-	hps_zero_obj(saleID);
-	hps_memcpy(saleID, szSaleID, 31);
-
-	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
-		return -2;
-	}
-
-	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
-	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
-		return -2;
-	}
-
-	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
-		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
-		return -2;
-	}
-
-	while (pv_merchant_receive_transaction2(pFs, &tran_info, 0, 0)) {
-		if (hps_cstr_compare(saleID, tran_info.service.purchase.sale_id) == 0) {
-			break;
-		}
-
-		if (!file_management_seek_in_file(pFs, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
-			break;
-		}
-	}
-
-	if (hps_cstr_compare(szSaleID, tran_info.service.purchase.sale_id) == 0) {
-		if (g_terminal_external_device == _MI2_ECR_EXT_DEVICE_TYPE_RAHAN) {
-			hps_memset(sn_buff, 0, 64);
-			hps_cstr_copy(sn_buff, sizeof(sn_buff), "0000");
-			pal_system_read_sn((unsigned char*)(sn_buff + 4));
-			if (8 != hps_cstr_length(sn_buff + 4))
-				hps_cstr_copy_unbounded(sn_buff + 4, "22222222"); //_TEMP_SERIAL_NO
-
-			hps_cstr_copy_padded(sz_card_no, tran_info.card.track2, 16);
-			sz_card_no[16] = '\0';
-			hps_cstr_copy(szid, sizeof(szid), tran_info.service.purchase.sale_id);
-			common_pad_left(szid, 30, '0');
-			//common_get
-
-			hps_cstr_format(send_data, sizeof(send_data),
-				"%06d|%s|%02d|%s|%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d|%s|%s|%s|%s|%s",
-				tran_info.reference.stan, tran_info.reference.rrn, tran_info.result.action_code,
-				sn_buff, tran_info.date_time.solar.year,
-				tran_info.date_time.solar.month, tran_info.date_time.solar.day,
-				tran_info.date_time.gregorian.hour, tran_info.date_time.gregorian.minute,
-				tran_info.date_time.gregorian.second, tran_info.amount, tran_info.merchant_id,
-				tran_info.terminal_id, sz_card_no,
-				szid);
-			des_encrypt_pf_full(send_data, key, send_data_enc, true);
-			len = hps_cstr_length(send_data_enc);
-
-			hps_memcpy(p, "\x02", 1);
-			p += 1;
-
-			hps_memcpy(p, send_data_enc, len);
-			p += len;
-
-			DEBUG("SENDDATA LEN");
-			DEBUGDWORD(len);
-
-			hps_memcpy(p, "\x04", 1);
-		}
-		else {
-			hps_cstr_format(send_buff, sizeof(send_buff),
-				"\x02%06d|%s|%02d|%s|%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d|%s|%s|%s|%s|%s\x04",
-				tran_info.reference.stan, tran_info.reference.rrn, tran_info.result.action_code,
-				sn_buff, tran_info.date_time.solar.year,
-				tran_info.date_time.solar.month, tran_info.date_time.solar.day,
-				tran_info.date_time.gregorian.hour, tran_info.date_time.gregorian.minute,
-				tran_info.date_time.gregorian.second, tran_info.amount, tran_info.merchant_id,
-				tran_info.terminal_id, sz_card_no,
-				szid);
-		}
-		if (g_terminal_pc_pos_connection_type == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
-			pal_serial_send((unsigned char)g_terminal_u_ecr_port, (unsigned char*)send_buff, (unsigned short)hps_cstr_length(send_buff));
-		}
-		else if (g_terminal_pc_pos_connection_type == PC_POS_CONNECTION_TYPE_IS_LAN) {
-			pal_net_socket_send(new_socket, &send_buff, hps_cstr_length(send_buff), 0);
-		}
-
-		return 1;
-	}
-	else {
-		return 0;
-	}
-	file_management_close_file(pFs);
-	return 0;
 }
 void terminal_show_transactionby_trace(void) {
 	file_management* storage_file = (file_management*)NULL;

@@ -14,7 +14,16 @@ uint8_t pal_system_init(void) {
     return result;
 }
 
+/* Only controls the application until the firmware takes over. */
+static void pal_system_prepare_reboot(void) {
+#ifndef RELEASE
+    pal_keyboard_set_mute(0u);
+    BeepF(0, 0);
+#endif
+}
+
 void pal_system_reboot(void) {
+    pal_system_prepare_reboot();
     Reboot();
 }
 

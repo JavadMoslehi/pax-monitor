@@ -51,8 +51,6 @@
 
 
 //====================================================================================================
-#define _PCPOS_ERR_TIMEOUT				-7 
-#define _PCPOS_ERR_NO_CONNECTION		-10
 //====================================================================================================
 //bool terminalconfig_loadFile(void);
 //bool terminalConfig_saveFile(void);
@@ -89,7 +87,6 @@ void terminal_show_transaction_totally(void);
 void terminal_show_transactions_all(bool b_just_print);
 void terminal_show_transactionby_trace(void);
 void terminal_show_transactionby_reference(void);
-int terminal_check_transactionby_sale_id(char* szSaleID);
 void terminal_show_transaction_last(void);
 void merchant_show_transaction_column(unsigned char b_by_ref);
 bool merchant_search_transaction(file_management* fs, transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);

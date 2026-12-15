@@ -307,20 +307,15 @@ static bool transaction_exchange(transaction_t* transaction, int connected, bool
 int transaction_send(transaction_t* transaction, int is_established_network) {
     bool sent;
 
-    if (g_terminal_options.pinpad.pin_entry_mode == SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_ACTIVE &&
-        customer_magnetic_card_ciphered_text_pin1[0] != '\0') {
-        hps_cstr_copy_unbounded(transaction->card.encrypted_pin, customer_magnetic_card_ciphered_text_pin1);
-    } else {
-        common_encrypt_pin(transaction);
-        if ((transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID) &&
-            transaction->card.encrypted_pin[0] && hps_cstr_length(transaction->card.encrypted_pin) != 16u) {
-            hps_secure_zero(transaction->card.encrypted_pin, sizeof(transaction->card.encrypted_pin));
-            transaction->result.communication_error = COMM_ERR_BADFORMAT;
-            transaction->result.action_code = -1;
-            LOG_ERR(LOG_MOD_TXN, "Purchase PIN block preparation failed");
-            net_disconnect();
-            return false;
-        }
+    common_encrypt_pin(transaction);
+    if ((transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID) &&
+        transaction->card.encrypted_pin[0] && hps_cstr_length(transaction->card.encrypted_pin) != 16u) {
+        hps_secure_zero(transaction->card.encrypted_pin, sizeof(transaction->card.encrypted_pin));
+        transaction->result.communication_error = COMM_ERR_BADFORMAT;
+        transaction->result.action_code = -1;
+        LOG_ERR(LOG_MOD_TXN, "Purchase PIN block preparation failed");
+        net_disconnect();
+        return false;
     }
 
     transaction_debug("Transaction before exchange", transaction);

@@ -18,6 +18,14 @@
 
 #include <stdarg.h>
 //--------------------------------------------------------------------------------------------------
+/* Applies only to automatic refresh of already provisioned terminals. */
+#ifndef TERMINAL_PERIODIC_CONFIG_ENABLED
+#define TERMINAL_PERIODIC_CONFIG_ENABLED 0
+#endif
+#if TERMINAL_PERIODIC_CONFIG_ENABLED != 0 && TERMINAL_PERIODIC_CONFIG_ENABLED != 1
+#error "TERMINAL_PERIODIC_CONFIG_ENABLED must be 0 or 1"
+#endif
+#define TERMINAL_CONFIG_GET_KEYS_ONLY 4
 #define TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID					0
 #define TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID					1
 #define TERMINAL_CONFIG_GET_CONFIG_SHARING										2
@@ -28,15 +36,7 @@
 #define CONNECTION_TYPE_LAN						(unsigned char)0x03
 #define CONNECTION_TYPE_WIFI					(unsigned char)0x04
 //--------------------------------------------------------------------------------------------------
-#define PC_POS_CONNECTION_TYPE_IS_SERIAL		0x01//#define _MI2_ECRCONNECTION_TYPE_SERIAL		0x01
-#define PC_POS_CONNECTION_TYPE_IS_WIFI		0x02//#define _MI2_ECRCONNECTION_TYPE_WIFI		0x02
-#define PC_POS_CONNECTION_TYPE_IS_LAN		    0x03//#define _MI2_ECRCONNECTION_TYPE_LAN		    0x03
 //--------------------------------------------------------------------------------------------------
-#define _MI2_ECR_EXT_DEVICE_TYPE_PAND		0x01
-#define _MI2_ECR_EXT_DEVICE_TYPE_SAMAN		0x02
-#define _MI2_ECR_EXT_DEVICE_TYPE_KICCC		0x03
-#define _MI2_ECR_EXT_DEVICE_TYPE_RAHAN		0x04	
-#define _MI2_ECR_EXT_DEVICE_TYPE_CALC       0x05
 //--------------------------------------------------------------------------------------------------
 //-----------------------------------------------------------------------------------------------
 //=========================================================================================================================
@@ -181,7 +181,6 @@ int terminal_config_get_data_key(char* outputDataKey, int output_data_key_total_
 int terminal_config_set_test_key(char* inputTestKey);
 int terminal_config_get_test_key(char* outputTestKey, int output_test_key_total_length);
 //===============================================================================================================================================
-void terminal_config_resume_current_pc_pos_status();
 //===============================================================================================================================================
 
 //===============================================================================================================================================
@@ -379,7 +378,6 @@ uint8_t terminal_config_tms_server_get_today_try_count();
 
 
 
-hps_cstr_extern(stxPCPOS, 2);
 
 #endif
 

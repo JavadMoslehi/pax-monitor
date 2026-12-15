@@ -57,9 +57,6 @@ bool ui_show_transaction_error_with_timeout(transaction_t* current_transaction, 
 bool ui_show_communication_error_with_timeout(int error_number, bool print_status, uint32_t timout);
 bool ui_get_confirm_from_user(unsigned short time_out);
 bool ui_confirm_reseting_turning();
-bool ui_pinpad_simul_password(void);
-bool ui_pinpad_card_swipe(void);
-bool ui_change_get_pin_remotely(void);
 bool ui_business_setting_turning_ratings_enable(void);
 bool ui_change_reciept_paper_highlight(void);
 bool ui_display_string(const char* ids_string);
@@ -174,7 +171,6 @@ bool ui_confirm_reseting_bakery_turning();
 void ui_show_transaction_un_successfull();
 
 void ui_this_device_does_not_support();
-bool ui_change_claculator_status(void);
 void ui_show_terminal_has_no_config();
 void ui_show_approximate_smart_card_or_mobile(void);
 

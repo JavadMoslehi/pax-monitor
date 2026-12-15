@@ -26,8 +26,10 @@
 ////-------------------------------------------------------------------------------------------------------------
 hps_cstr_field(customer_magnetic_card_track2, 37);
 hps_cstr_field(customer_magnetic_card_plained_text_pin1, 4);
-hps_cstr_field(customer_magnetic_card_ciphered_text_pin1, 16);
 //-------------------------------------------------------------------------------------------------------------
+customer_result_t customer_purchase(bool with_purchase_id);
+customer_result_t customer_bill_pay(void);
+customer_result_t test_unit_purchase(bool with_purchase_id);
 void cust_customer_reset(void);
 
 bool cust_check_printer_paper(void);

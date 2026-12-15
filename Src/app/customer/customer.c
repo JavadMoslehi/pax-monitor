@@ -440,9 +440,8 @@ static customer_transaction_result_t customer_execute_transaction(
         : CUSTOMER_TRANSACTION_RESULT_FAILED;
 }
 
-customer_result_t customer_purchase(bool with_purchase_id, bool b_pc_pos) {
+customer_result_t customer_purchase(bool with_purchase_id) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "bWID: %s", string_boolalpha(with_purchase_id));
-	LOG_DBG(LOG_MOD_CUSTOMER, "bPcPos: %s", string_boolalpha(b_pc_pos));
 
 	customer_result_t ret = CUSTOMER_OK;
 	transaction_t transaction = { 0 };
@@ -1072,7 +1071,7 @@ customer_result_t customer_bill_inquiry(transaction_t* pti) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_bill_inquiry() 13");
 	return CUSTOMER_NOK;
 }
-customer_result_t customer_bill_pay_1(bool pc_pos) {
+customer_result_t customer_bill_pay_1(void) {
 	customer_result_t ret = CUSTOMER_OK;
 	bool customer_response;
 	hps_cstr_define(BillID, 18);
@@ -1201,7 +1200,7 @@ static bool bill_calc_amount(const char *payment_id, char *amount)
     return true;
 }
 //=============================================================================================================
-customer_result_t customer_bill_pay(bool pc_pos) {
+customer_result_t customer_bill_pay(void) {
 	customer_result_t ret = CUSTOMER_OK;
 	bool customer_response;
 	hps_cstr_define(BillID, 18);
@@ -1755,7 +1754,6 @@ bool customer_check_transaction_result(transaction_t* transaction) {
 	transaction_get_date_time(transaction);
 	//=============================================================================================================================
 
-	//TODO: this if else expression is that oil transaction has no support for pinpad(either card swipe or get pin 1)
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
@@ -3045,10 +3043,9 @@ bool check_connection() {
 		return true;
 	}
 }
-customer_result_t test_unit_purchase(bool with_purchase_id, bool b_pc_pos) {
+customer_result_t test_unit_purchase(bool with_purchase_id) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 1");
 	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 2, bWID: %d", (int)(with_purchase_id));
-	LOG_DBG(LOG_MOD_CUSTOMER, "testUnit_purchase() 3, bPcPos: %d", (int)(b_pc_pos));
 	customer_result_t ret = CUSTOMER_OK;
 	transaction_t transaction;
 	hps_cstr_define(amt, 12);

@@ -1,3 +1,4 @@
+#include "app/customer/customer.h"
 #include "app/startup/event_management.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
@@ -753,7 +754,7 @@ menu_result menu_change_connection_type_modem_test_unit(void) {
 	}
 
 	beh_reset_status_bar();
-    test_unit_purchase(true, false);
+    test_unit_purchase(true);
 
 
 	if (connection_should_change == true) {
@@ -779,7 +780,7 @@ menu_result menu_change_connection_type_lan_test_unit(void)  {
 	}
 
 	beh_reset_status_bar();
-	test_unit_purchase(true, false);
+	test_unit_purchase(true);
 
 	if (connection_should_change == true) {
 		terminal_config_set_connection_type(connection_type);
@@ -821,7 +822,7 @@ menu_result menu_change_connection_type_gprs_test_unit(void) {
 
 
 	beh_reset_status_bar();
-	test_unit_purchase(true, false);
+	test_unit_purchase(true);
 
 	cleanup:
 	if (connection_should_change == true) {
@@ -852,7 +853,7 @@ menu_result menu_change_connection_type_wifi_test_unit(void) {
 	}
 
 	beh_reset_status_bar();
-	test_unit_purchase(true, false);
+	test_unit_purchase(true);
 
 	if (connection_should_change == true) {
 		terminal_config_set_connection_type(connection_type);
@@ -980,11 +981,11 @@ menu_result menu_test(void) {
 //===============================================================================================
 //=============================================================================================================
 menu_result menu_customer_purchase_with_id(void) {
-	customer_purchase(true, false);
+	customer_purchase(true);
 	return MENU_EXIT_ALL;
 }
 menu_result menu_customer_purchase_normal(void) {
-	customer_purchase(false, false);
+	customer_purchase(false);
 	return MENU_EXIT_ALL;
 }
 
@@ -1072,7 +1073,7 @@ menu_result menu_customer_get_balance(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_customer_pay_bill(void) {
-	customer_bill_pay(false);
+	customer_bill_pay();
 	return MENU_EXIT_ALL;
 }
 menu_result menu_terminal_setting_host_ip(void) {
@@ -2799,26 +2800,6 @@ menu_result menu_turning_business_change_status(void) {
 }
 
 
-menu_result menu_pinpad_get_pin_remotely_status(void) {
-	if (ui_change_get_pin_remotely()) {
-		terminal_config_save_file();
-	}
-	return MENU_STAY;
-}
-
-menu_result menu_pinpad_swipping_card_status(void) {
-	if (ui_pinpad_card_swipe()) {
-		terminal_config_save_file();
-	}
-	return MENU_STAY;
-}
-
-menu_result menu_pinpad_get_simultaneous_password_status(void) {
-	if (ui_pinpad_simul_password()) {
-		terminal_config_save_file();
-	}
-	return MENU_STAY;
-}
 menu_result menu_shift_delete_all_shifts(void) {
 	terminal_shifts_reset_shifts_reports(false);
     return MENU_STAY;
@@ -3009,29 +2990,6 @@ menu_result menu_merchant(void) {
 				menu_add_sub_i18n(wifiSettingMenu, I18N_FA_EN("خاموش کردن",  "Turn Off Wi-Fi"), menu_wifi_turn_off, NULL);
 			}
 		}
-	}
-	switch (g_device_model) {
-	case DEVICE_MODEL_S80_COLOR:
-	case DEVICE_MODEL_S80_MONO:
-	case DEVICE_MODEL_S80_MONO_GPRS:
-	case DEVICE_MODEL_S80_COLOR_GPRS:
-	case DEVICE_MODEL_S58_COLOR:
-	case DEVICE_MODEL_S58_MONO: {
-		Menu* pinPadMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("پین‌پد خارجی", "External PinPad"), NULL, NULL);
-		if (pinPadMenu) {
-			menu_add_sub_i18n(pinPadMenu, I18N_FA_EN("فعال‌سازی پین‌پد",  "Enable PinPad"),     menu_pinpad_get_pin_remotely_status, NULL);
-			menu_add_sub_i18n(pinPadMenu, I18N_FA_EN("کشیدن کارت پین‌پد", "PinPad Card Swipe"), menu_pinpad_swipping_card_status, NULL);
-			menu_add_sub_i18n(pinPadMenu, I18N_FA_EN("ورود رمز همزمان",   "Dual PIN Entry"),    menu_pinpad_get_simultaneous_password_status, NULL);
-		}
-		{
-			Menu* calcMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("ماشین حساب", "Calculator"), NULL, NULL);
-			if (calcMenu) {
-			}
-		}
-		break;
-	}
-	default:
-		break;
 	}
 	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تغییر رمز پذیرنده", "Change Password"), menu_merchant_password_change, NULL);
 	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تغییر زبان",        "Language"),        menu_change_language, NULL);

@@ -14,7 +14,6 @@ typedef struct {
 	unsigned char timer_number;
 } Timer;
 //=============================================================================================================
-Timer pcPosSendingDataTimer;
 Timer g_backlight_timer;
 Timer transactionReverseTimer;
 Timer g_sleep_timer;

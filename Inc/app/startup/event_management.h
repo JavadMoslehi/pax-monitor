@@ -31,7 +31,6 @@ int event_management_check_timers(char* output_string, char* input_string);
 int event_management_check_pending_reversal(char* output_string, char* input_string);
 int event_management_detect_contactless_device(char* output_string, char* input_string);
 int event_management_poll_magstripe(char* output_string, char* input_string);
-int event_management_detect_pc_pos(char* output_string, char* input_string);
 int event_management_poll_keyboard(char* output_string, char* input_string);
 int event_management_detect_time_to_getting_sharing(char* output_string, char* input_string);
 int event_management_detect_time_to_get_updating_config_from_management_center(char* output_string, char* input_string);

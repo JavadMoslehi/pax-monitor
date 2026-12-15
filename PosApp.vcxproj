@@ -410,7 +410,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\config\terminal_configuration_server.h" />
     <ClInclude Include="Inc\app\config\terminal_display_options.h" />
     <ClInclude Include="Inc\app\config\terminal_options.h" />
-    <ClInclude Include="Inc\app\config\terminal_pinpad_options.h" />
     <ClInclude Include="Inc\app\config\terminal_purchase_mode.h" />
     <ClInclude Include="Inc\app\config\terminal_receipts_options.h" />
     <ClInclude Include="Inc\app\config\terminal_sales_options.h" />
@@ -524,7 +523,6 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\ui\ui_page.h" />
     <ClInclude Include="Inc\app\time\week_day.h" />
     <ClInclude Include="Inc\hal\card\icc_command.h" />
-    <ClInclude Include="Inc\hal\card\pinpad_setting.h" />
     <ClInclude Include="Inc\hal\card\response_of_picc.h" />
     <ClInclude Include="Inc\hal\net\connection_type.h" />
     <ClInclude Include="Inc\hal\device\device.h" />

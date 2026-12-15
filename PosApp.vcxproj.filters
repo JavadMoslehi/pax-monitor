@@ -1263,9 +1263,6 @@
     <ClInclude Include="Inc\app\config\terminal_options.h">
       <Filter>app\config</Filter>
     </ClInclude>
-    <ClInclude Include="Inc\app\config\terminal_pinpad_options.h">
-      <Filter>app\config</Filter>
-    </ClInclude>
     <ClInclude Include="Inc\app\config\terminal_purchase_mode.h">
       <Filter>app\config</Filter>
     </ClInclude>
@@ -1603,9 +1600,6 @@
       <Filter>app\time</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\icc_command.h">
-      <Filter>hal\card</Filter>
-    </ClInclude>
-    <ClInclude Include="Inc\hal\card\pinpad_setting.h">
       <Filter>hal\card</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hal\card\response_of_picc.h">

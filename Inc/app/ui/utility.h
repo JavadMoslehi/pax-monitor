@@ -26,7 +26,6 @@
 #define MB_REVERSAL_SUCCESSFULL 16
 #define MB_WARRNING             32
 #define MB_LOADING              64
-#define MB_PCPOS                128
 #define MB_DATA_ENTRY           256
 #define MB_SUCCESSFULL_NEW      512
 

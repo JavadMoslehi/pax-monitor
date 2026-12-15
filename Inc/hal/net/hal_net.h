@@ -109,7 +109,6 @@ extern int g_connect_to_management;
 extern bool g_sim_card;
 extern bool m_auto_change_connection;
 extern int net_sock;
-extern int new_socket;
 extern bool m_force_disconnect;
 
 #ifdef __cplusplus

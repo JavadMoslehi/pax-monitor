@@ -8,7 +8,6 @@
 #endif
 /* #define _PARMISS */
 #define VERSION_FUEL								"Pt25"/* Fuel */
-#define VERSION_PCP_POS								"001P"/* PCPOS */
 #define VERSION_APN									"2.4"/* APN */
 #define VERSION_SEPARATOR_1							"."
 #define VERSION_GENERAL								"P001"/* About and Print and some transaction for switch */

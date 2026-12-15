@@ -687,17 +687,6 @@ void net_cleanup(void) {
     wl_cleanup();
 }
 
-/* ==========================================================================
- * 6. PC-POS / ECR Helpers (Deduplicated)
- * ========================================================================== */
-
-
-
-
-
-
-
-
 int net_lan_check(void) {
     if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
         long state = 0;
@@ -854,4 +843,3 @@ bool g_sim_card = false;
 bool m_auto_change_connection = false;
 bool m_force_disconnect = false;
 int net_sock = -1;
-int new_socket = -1;

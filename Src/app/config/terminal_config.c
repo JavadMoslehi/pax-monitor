@@ -50,15 +50,10 @@ transaction_settings_t g_terminal_transaction_settings;
 network_settings_t g_terminal_network_settings;
 support_setting g_terminal_support_settings;
 qr_code_t g_terminal_qr;
-static pinpad_setting g_terminal_pinpad_settings;
 int g_terminal_merchant_password;
 static hardware_specification g_terminal_hardware_specification;
 hps_vec_storage(g_terminal_menu_status, unsigned char, 9 + 1);
 terminal_options_t g_terminal_options;
-unsigned char g_terminal_pc_pos_connection_type;
-unsigned char g_terminal_pc_pos_status;
-unsigned char g_terminal_external_device;
-unsigned short g_terminal_u_ecr_port;
 static unsigned char g_terminal_reciept_paper_high_light_status;
 static unsigned char g_terminal_shift_printing_status;
 static unsigned char g_terminal_key_beep_status;
@@ -382,15 +377,14 @@ typedef struct {
     network_settings_t netSetting;
     support_setting supportSetting;
     qr_code_t qr;
-    pinpad_setting pinpadSetting;
+    /* Retired disk slots preserve offsets in deployed settings files. */
+    struct { unsigned short unused; unsigned char index; } retired_18;
     int merchant_password;
     hardware_specification hardwareSpecification;
     hps_vec_storage(menu_status, unsigned char, 9 + 1);
     hps_vec_storage(option_bytes, uint8_t, 25);
-    unsigned char pc_pos_connection_type;
-    unsigned char pc_pos_status;
-    unsigned char external_device;
-    unsigned short u_ecr_port;
+    unsigned char retired_22_24[3];
+    unsigned short retired_25;
     unsigned char reciept_paper_high_light_status;
     unsigned char shift_printing_status;
     unsigned char key_beep_status;
@@ -425,12 +419,9 @@ enum {
     TERMINAL_DISK_SALE_ID_AS_NATIONAL_ID = 10,
     TERMINAL_DISK_COMPACT_DISPLAY = 11,
     TERMINAL_DISK_BILL_RECEIPT = 12,
-    TERMINAL_DISK_PIN_ENTRY_MODE = 15,
     TERMINAL_DISK_MERCHANT_RECEIPT = 16,
     TERMINAL_DISK_PURCHASE_MODE = 17,
     TERMINAL_DISK_CUSTOMER_RECEIPT = 18,
-    TERMINAL_DISK_PINPAD_CARD_READER = 19,
-    TERMINAL_DISK_PIN_ENTRY_ON_BOTH = 20,
     TERMINAL_DISK_LANGUAGE = 21,
     TERMINAL_DISK_KEY_STATE = 22,
     KEY_STATE_PENDING = 0x5A,
@@ -463,14 +454,9 @@ static uint8_t working_key_state;
     COPY_CONFIG_FIELD(15, netSetting, g_terminal_network_settings); \
     COPY_CONFIG_FIELD(16, supportSetting, g_terminal_support_settings); \
     COPY_CONFIG_FIELD(17, qr, g_terminal_qr); \
-    COPY_CONFIG_FIELD(18, pinpadSetting, g_terminal_pinpad_settings); \
     COPY_CONFIG_FIELD(19, merchant_password, g_terminal_merchant_password); \
     COPY_CONFIG_FIELD(20, hardwareSpecification, g_terminal_hardware_specification); \
     COPY_CONFIG_FIELD(21, menu_status, g_terminal_menu_status); \
-    COPY_CONFIG_FIELD(22, pc_pos_connection_type, g_terminal_pc_pos_connection_type); \
-    COPY_CONFIG_FIELD(23, pc_pos_status, g_terminal_pc_pos_status); \
-    COPY_CONFIG_FIELD(24, external_device, g_terminal_external_device); \
-    COPY_CONFIG_FIELD(25, u_ecr_port, g_terminal_u_ecr_port); \
     COPY_CONFIG_FIELD(26, reciept_paper_high_light_status, g_terminal_reciept_paper_high_light_status); \
     COPY_CONFIG_FIELD(27, shift_printing_status, g_terminal_shift_printing_status); \
     COPY_CONFIG_FIELD(28, key_beep_status, g_terminal_key_beep_status); \
@@ -504,12 +490,9 @@ TERMINAL_CONFIG_COPY_FIELDS(CHECK_FIELD_SIZE)
     COPY_CONFIG_OPTION(sales.purchase_id_is_national_id, TERMINAL_DISK_SALE_ID_AS_NATIONAL_ID); \
     COPY_CONFIG_OPTION(display.compact_mode, TERMINAL_DISK_COMPACT_DISPLAY); \
     COPY_CONFIG_OPTION(receipts.bill_mode, TERMINAL_DISK_BILL_RECEIPT); \
-    COPY_CONFIG_OPTION(pinpad.pin_entry_mode, TERMINAL_DISK_PIN_ENTRY_MODE); \
     COPY_CONFIG_OPTION(receipts.merchant_mode, TERMINAL_DISK_MERCHANT_RECEIPT); \
     COPY_CONFIG_OPTION(sales.purchase_mode, TERMINAL_DISK_PURCHASE_MODE); \
     COPY_CONFIG_OPTION(receipts.customer_mode, TERMINAL_DISK_CUSTOMER_RECEIPT); \
-    COPY_CONFIG_OPTION(pinpad.magstripe_enabled, TERMINAL_DISK_PINPAD_CARD_READER); \
-    COPY_CONFIG_OPTION(pinpad.pin_entry_on_both_devices, TERMINAL_DISK_PIN_ENTRY_ON_BOTH); \
     COPY_CONFIG_OPTION(display.language, TERMINAL_DISK_LANGUAGE);
 
 static void terminal_config_decode_disk(const terminal_config_disk_t *disk)
@@ -751,15 +734,10 @@ static void terminal_config_clear_settings(void)
 	hps_zero_obj(g_terminal_network_settings);
 	hps_zero_obj(g_terminal_support_settings);
 	hps_zero_obj(g_terminal_qr);
-	hps_zero_obj(g_terminal_pinpad_settings);
 	hps_zero_obj(g_terminal_merchant_password);
 	hps_zero_obj(g_terminal_hardware_specification);
 	hps_zero_obj(g_terminal_menu_status);
 	hps_zero_obj(g_terminal_options);
-	hps_zero_obj(g_terminal_pc_pos_connection_type);
-	hps_zero_obj(g_terminal_pc_pos_status);
-	hps_zero_obj(g_terminal_external_device);
-	hps_zero_obj(g_terminal_u_ecr_port);
 	hps_zero_obj(g_terminal_reciept_paper_high_light_status);
 	hps_zero_obj(g_terminal_shift_printing_status);
 	hps_zero_obj(g_terminal_key_beep_status);
@@ -820,9 +798,6 @@ static void terminal_config_set_ui_defaults(void)
     terminal_config_set_merchant_reciept_status(SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ELIMINATED);
     terminal_config_set_customer_reciept_status(SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_DISPLAYING);
     g_terminal_options.display.compact_mode = compact;
-    g_terminal_options.pinpad.pin_entry_mode = SETTING_OF_PINPAD_GET_PIN_1_FROM_PINPAD_IS_NOT_ACTIVE;
-    g_terminal_options.pinpad.magstripe_enabled = SETTING_OF_PINPAD_SWIPE_MAGNETIC_CARD_IS_ACTIVE;
-    g_terminal_options.pinpad.pin_entry_on_both_devices = SETTING_OF_PINPAD_GET_PIN_1_IS_NOT_ACTIVE_SIMULTANEOUS_ON_PINPAD_AND_POS;
     g_terminal_receipt_sign_lines = 12;
     hps_cstr_format(minimum_amount_to_print, sizeof(minimum_amount_to_print), "%d", MINIMUM_AMOUNT_TO_PRINT);
     terminal_config_set_minimum_amount_for_print(minimum_amount_to_print);
@@ -991,10 +966,6 @@ int terminal_config_load_config(void)
         terminal_config_set_network_defaults();
         g_terminal_support_settings.static_password = 1356;
         g_terminal_sleep_status = true;
-        g_terminal_pc_pos_connection_type = PC_POS_CONNECTION_TYPE_IS_SERIAL;
-        g_terminal_u_ecr_port = pal_serial_usb_channel();
-        g_terminal_external_device = _MI2_ECR_EXT_DEVICE_TYPE_KICCC;
-        hps_cstr_copy_unbounded(stxPCPOS, "02");
         terminal_config_save_file();
     }
 
@@ -1178,7 +1149,6 @@ unsigned int terminal_config_get_default_fore_ground_color() {
 	return g_terminal_default_fore_ground_color;
 }
 //===============================================================================================================================================
-void terminal_config_resume_current_pc_pos_status(void) {}
 //===============================================================================================================================================
 void terminal_config_reset_main_terminal_id() {
 	hps_zero_obj(g_terminal_main_tid);
@@ -1987,7 +1957,8 @@ bool terminal_config_configuration_server_set_next_date_time_to_schedule() {
 	terminal_config_configuration_server_set_last_connection_date_time(&nextDateTime);
 	//terminalConfig_setTodayDownloadingStatus(true);
 	//terminalConfig_setTryCount(3);
-	terminal_config_save_file();
+	terminal_config_configuration_server_set_need_to_connect_today(false);
+    return terminal_config_save_file();
 }
 bool terminal_config_configuration_server_is_it_time_to_connect(hps_datetime_t* current_date_time, bool first_time_status) {
 	//bool result = (
@@ -2015,18 +1986,14 @@ bool terminal_config_configuration_server_is_it_time_to_connect(hps_datetime_t* 
 		date_time_to_string_in_format_yyyy_mm_dd_hh_mm_ss(terminal_config_configuration_server_get_last_connection_date_time(), last_date_time_string, ARRAY_LENGTH(last_date_time_string));
 		//LOG_DBG(LOG_MOD_EVENT, "lastDateTimeString: %s", last_date_time_string);
 
-		bool time_result = (hps_cstr_compare(current_date_time_string + 4 + 2, last_date_time_string + 4 + 2) > 0);
+		/* The stored day is the last successful refresh day. The time
+         * component is the daily slot assigned to this terminal. */
+        const int day_order = hps_cstr_compare_n(current_date_time_string, last_date_time_string, 8u);
+        result = day_order > 0 &&
+            hps_cstr_compare(current_date_time_string + 8, last_date_time_string + 8) >= 0;
 		//LOG_DBG(LOG_MOD_EVENT, "timeResult: %s", string_boolalpha(time_result));
-
-		//check day
-		if (hps_cstr_compare_n(current_date_time_string + 4 + 2, last_date_time_string + 4 + 2, 2) > 0) {
-			terminal_config_configuration_server_set_need_to_connect_today(true);
 			//LOG_MARK(LOG_MOD_EVENT);
-		}
-		bool need_to_connect_today_result = terminal_config_configuration_server_get_need_to_connect_today();
 		//LOG_DBG(LOG_MOD_EVENT, "needToConnectTodayResult: %s", string_boolalpha(need_to_connect_today_result));
-		result = time_result && need_to_connect_today_result;
-		////result = timeResult;
 		//LOG_DBG(LOG_MOD_EVENT, "result: %s", string_boolalpha(result));
 	}
 	return result;
@@ -2047,7 +2014,6 @@ uint8_t terminal_config_tms_server_get_today_try_count() {
 	return g_terminal_tms_server.today_try_count;
 }
 
-hps_cstr_define(stxPCPOS, 2);
 
 
 static bool tc_wifi_load_adapter(wifi_connection_config_t *out_cfg, unsigned char *out_dhcp_flag) {

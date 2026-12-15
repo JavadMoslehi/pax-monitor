@@ -218,7 +218,8 @@ bool terminal_management_auto_ready(void)
 }
 
 static int terminal_run_management(unsigned char updating_mode, bool b_do_print) {
-	(void)updating_mode;
+	const bool keys_only = updating_mode == TERMINAL_CONFIG_GET_KEYS_ONLY;
+    if (keys_only && !terminal_has_business_id()) return false;
 	(void)b_do_print;
 	m_force_disconnect = true;
 	g_connect_to_management = 1;
@@ -247,7 +248,8 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 	if ((terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI &&
          pal_wifi_poll_saved_link() != SUCCESSFULL) || !net_preconnect(false)) {
         preparation_failed = true;
-		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function: 995 stage=network_prepare network: %s",
+		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=%u stage=network_prepare network=%s",
+                keys_only ? 996u : 995u,
 		        net_connection_type_name(terminal_config_get_connection_type()));
 		g_connect_to_management = 0;
 		net_post_disconnect();
@@ -256,25 +258,28 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 	}
 
 
-	transaction_t terminal_information = transaction_make(isoManagement, ECD_MGMT_PROC_GET_INFO);
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
-	if (!terminal_exchange_management(&terminal_information, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
-		LOG_ERR(LOG_MOD_TERM_CHG, "terminal_information not successfull");
-		return false;
-	}
-	net_disconnect();
+    transaction_t terminal_information;
+    if (!keys_only) {
+    	terminal_information = transaction_make(isoManagement, ECD_MGMT_PROC_GET_INFO);
+    	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
+    	if (!terminal_exchange_management(&terminal_information, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
+    		LOG_ERR(LOG_MOD_TERM_CHG, "terminal_information not successfull");
+    		return false;
+    	}
+    	net_disconnect();
 
-	if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC && !net_preconnect(false)) {
-		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=996 stage=network_prepare network=dialup");
-		g_connect_to_management = 0;
-		net_post_disconnect();
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("دریافت کلیدهای پایانه", "Get terminal keys"),
-		               TR("تماس با مرکز برقرار نشد", "Could not dial the server"));
-		return false;
-	}
+    	if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC && !net_preconnect(false)) {
+    		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=996 stage=network_prepare network=dialup");
+    		g_connect_to_management = 0;
+    		net_post_disconnect();
+    		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("دریافت کلیدهای پایانه", "Get terminal keys"),
+    		               TR("تماس با مرکز برقرار نشد", "Could not dial the server"));
+    		return false;
+    	}
 
+    }
 	transaction_t terminal_key = transaction_make(isoManagement, ECD_MGMT_PROC_GET_KEYS);
-	hps_cstr_copy_padded(terminal_key.terminal_id, terminal_information.terminal_id, sizeof(terminal_key.terminal_id) - 1);
+	hps_cstr_copy_padded(terminal_key.terminal_id, keys_only ? terminal_config_get_main_terminal_id() : terminal_information.terminal_id, sizeof(terminal_key.terminal_id) - 1);
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت کلیدهای پایانه", "Get terminal keys"));
 	if (!terminal_exchange_management(&terminal_key, 996u, TR("دریافت کلیدهای پایانه", "Get terminal keys"))) {
@@ -290,7 +295,7 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("ذخیره تنظیمات انجام نشد", "Could not save settings"));
 		return false;
 	}
-	LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration complete: responses accepted for 995 and 996; settings saved");
+	LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration complete: keys_only=%d settings_saved=1", (int)keys_only);
 	show_message_box(TR("راه اندازی پایانه انجام شد", "Terminal setup complete"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
 }

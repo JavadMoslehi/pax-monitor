@@ -2,7 +2,7 @@
 #define PAL_SERIAL_H
 
 /*
- * pal_serial.h -- Portable PAL contract for UART / USB / Pinpad Serial Ports.
+ * pal_serial.h -- Portable PAL contract for UART / USB Serial Ports.
  */
 
 #include "hps/base/hps_common.h"
