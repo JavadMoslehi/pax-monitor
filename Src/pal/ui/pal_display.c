@@ -1,5 +1,6 @@
 #include "hps/string/hps_fixed_str.h"
 #include <posapi.h>
+#include "pal/monitor/pal_system.h"
 #include "pal/sdk/Display.h"
 #include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
@@ -92,9 +93,9 @@ int display_gif_stop(int gif_number) {
 }
 
 void display_beep_not_ok(void) {
-    BeepF(0, 400);
-    BeepF(4, 200);
-    BeepF(0, 400);
+    pal_system_beep_freq(0, 400);
+    pal_system_beep_freq(4, 200);
+    pal_system_beep_freq(0, 400);
 }
 
 void display_convert_number_to_persian(char *sz_text) {

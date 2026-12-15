@@ -14,5 +14,10 @@ uint8_t pal_keyboard_get_key(void) {
 }
 
 void pal_keyboard_set_mute(uint8_t flag) {
+#ifndef RELEASE
+    (void)flag;
+    kbmute(0);
+#else
     kbmute((uchar)flag);
+#endif
 }

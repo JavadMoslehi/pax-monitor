@@ -3,10 +3,15 @@
 #include "pal/ui/pal_screen_io.h"
 #include "pal/monitor/pal_system.h"
 #include "hps/memory/hps_memory.h"
+#include "pal/monitor/pal_keyboard.h"
 #include <posapi.h>
 
 uint8_t pal_system_init(void) {
-    return (uint8_t)SystemInit();
+    uint8_t result = (uint8_t)SystemInit();
+#ifndef RELEASE
+    pal_keyboard_set_mute(0u);
+#endif
+    return result;
 }
 
 void pal_system_reboot(void) {
@@ -133,9 +138,16 @@ uint32_t pal_system_random_u32(void) {
 }
 
 void pal_system_beep(void) {
+#ifdef RELEASE
     Beep();
+#endif
 }
 
 void pal_system_beep_freq(uint8_t mode, uint16_t duration_ms) {
+#ifdef RELEASE
     BeepF((uchar)mode, (ushort)duration_ms);
+#else
+    (void)mode;
+    (void)duration_ms;
+#endif
 }
