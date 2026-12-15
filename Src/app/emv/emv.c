@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "app/emv/emv.h"
 #include "pal/monitor/pal_system.h"
 #include "hps/memory/hps_memory.h"
@@ -8,7 +10,7 @@ void emv_select_master_file_get_command_apdu(command_apdu* outputCommandApdu) {
 }
 //====================================================================================================================
 void emv_select_file_by_name_get_command_apdu(command_apdu* outputCommandApdu, char* inputStringOfFileName) {
-	unsigned char output_array[512] = { 0 };
+	hps_vec_storage(output_array, unsigned char, 512) = { 0 };
 	int output_array_length = 0;
 	unsigned_char_array_reset(output_array, ARRAY_LENGTH(output_array));
 	string_convert_ascii_string_to_unsigned_char_array(output_array, &output_array_length, inputStringOfFileName);
@@ -49,7 +51,7 @@ void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu,
 	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvs_length, input_array, input_array_length);
 	//================================================================================================================
 	for (i = 0; i < tlvs_length; i++) {
-		unsigned char data[512] = { 0 };
+		hps_vec_storage(data, unsigned char, 512) = { 0 };
 		int data_length = 0;
 
 		switch (tlv_getTag(&tlvs[i])) {
@@ -77,7 +79,7 @@ void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu,
 		tlv_setValue(&tlvs[i], data, data_length);
 	}
 	//================================================================================================================
-	unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
+	hps_vec_storage(data, unsigned char, COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH) = { 0 };
 	int data_length = 0;
 	//================================================================================================================
 	if (input_array_length == 0 || input_array == NULL) {
@@ -88,7 +90,7 @@ void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu,
 	else {
 		//------------------------------------------------------------------------------------------------------------		
 		for (i = 0; i < tlvs_length; i++) {
-			unsigned char temporary[512] = { 0 };
+			hps_vec_storage(temporary, unsigned char, 512) = { 0 };
 			unsigned short temporary_length = 0;
 			tlv_getValue(&tlvs[i], temporary, &temporary_length);
 			hps_memmove(data + data_length, temporary, temporary_length);
@@ -135,7 +137,7 @@ void emv_read_record_get_command_apdu(command_apdu* outputCommandApdu, unsigned 
 		ISO_7816_COMMAND_APDU_INSTRUCTION_READ_RECORD, record_number, 0x0C, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
 }
 //====================================================================================================================
-void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, Transaction* inputTransaction) {
+void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, transaction_t* input_transaction) {
 	int i;
 	//================================================================================================================
 	const int tlv_array_length_maximum = 20;
@@ -148,23 +150,23 @@ void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCo
 	//================================================================================================================
 	tlv_parseUnsingedCharArrayAsTls(tlvs, &tlvs_length, input_array, input_array_length);
 	//================================================================================================================
-	unsigned char date_time_string[20 + 1] = { 0 };
+	hps_cstr_bytes_field(date_time_string, unsigned char, 20) = { 0 };
 	//dateTime_toString(&inputTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
-	date_time_to_string(&inputTransaction->date_time.gregorian, (char*)date_time_string, sizeof(date_time_string));
-	unsigned char date_string[6 + 1] = { 0 };
+	date_time_to_string(&input_transaction->date_time.gregorian, (char*)date_time_string, sizeof(date_time_string));
+	hps_cstr_bytes_field(date_string, unsigned char, 6) = { 0 };
 	string_substring_from_index_to_length((char*)date_string, (char*)date_time_string, 2, 6);
-	unsigned char time_string[6 + 1] = { 0 };
+	hps_cstr_bytes_field(time_string, unsigned char, 6) = { 0 };
 	string_sub_string_from_index((char*)time_string, (char*)date_time_string, 8);
 	//================================================================================================================
 
 	//these values must be found in future from Mrs Amini
 	for (i = 0; i < tlvs_length; i++) {
-		unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
+		hps_vec_storage(data, unsigned char, COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH) = { 0 };
 		int data_length = 0;
 		switch (tlv_getTag(&tlvs[i])) {
 		case EMV_TAG_AMOUNT_AUTHORISED:
 			//string_convertHexStringToUnsignedCharArray(data, &dataLength, EMV_VALUE_AMOUNT_AUTHORISED);
-			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)inputTransaction->amount);
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)input_transaction->amount);
 			break;
 		case EMV_TAG_AMOUNT_OTHER:
 			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_AMOUNT_OTHER);
@@ -188,8 +190,8 @@ void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCo
 			string_convert_hex_string_to_unsigned_char_array(data, &data_length, (unsigned char*)EMV_VALUE_TRANSACTION_TYPE);
 			break;
 		case EMV_TAG_UNPREDICTABLE_NUMBER: 
-			unsigned_int_convert_to_hex_string(inputTransaction->kahroba.random_number,int_generate_random_number(1000000000u, UINT32_MAX));
-			string_convert_hex_string_to_unsigned_char_array(data, &data_length, inputTransaction->kahroba.random_number);
+			unsigned_int_convert_to_hex_string(input_transaction->kahroba.random_number,int_generate_random_number(1000000000u, UINT32_MAX));
+			string_convert_hex_string_to_unsigned_char_array(data, &data_length, input_transaction->kahroba.random_number);
 			break;
 		case EMV_TAG_TERMINAL_TYPE:
 			string_convert_hex_string_to_unsigned_char_array(data, &data_length,(unsigned char*)EMV_VALUE_TERMINAL_TYPE);
@@ -205,10 +207,10 @@ void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCo
 	}
 	//================================================================================================================
 	//================================================================================================================
-	unsigned char data[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH] = { 0 };
+	hps_vec_storage(data, unsigned char, COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH) = { 0 };
 	unsigned short data_length = 0;
 	for (i = 0; i < tlvs_length; i++) {
-		unsigned char output[512] = { 0 };
+		hps_vec_storage(output, unsigned char, 512) = { 0 };
 		unsigned short output_length = 0;
 		tlv_getValue(&tlvs[i], output, &output_length);
 		hps_memmove(data + data_length, output, output_length);

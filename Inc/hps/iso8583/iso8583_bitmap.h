@@ -1,5 +1,6 @@
 #ifndef ISO8583_BITMAP_H
 #define ISO8583_BITMAP_H
+#include "hps/container/hps_fixed_vec.h"
 
 #include "hps/base/hps_common.h"
 #include "hps/base/hps_standard.h"
@@ -10,9 +11,9 @@ extern "C" {
 #endif
 
 typedef struct {
-    uint8_t          primary[8];
-    uint8_t          secondary[8];
-    uint8_t          tertiary[8];
+    hps_vec_storage(primary, uint8_t, 8);
+    hps_vec_storage(secondary, uint8_t, 8);
+    hps_vec_storage(tertiary, uint8_t, 8);
     uint8_t          count;
     iso8583_format_t format;
 } iso8583_bitmap_t;

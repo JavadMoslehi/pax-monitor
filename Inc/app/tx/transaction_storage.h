@@ -10,8 +10,8 @@ extern "C" {
 
 /* Size and I/O of an existing on-disk transaction record. I/O returns bytes. */
 int transaction_storage_size(void);
-int transaction_storage_read(file_management *file, Transaction *transaction);
-int transaction_storage_write(file_management *file, const Transaction *transaction);
+int transaction_storage_read(file_management *file, transaction_t *transaction);
+int transaction_storage_write(file_management *file, const transaction_t *transaction);
 
 #ifdef __cplusplus
 }

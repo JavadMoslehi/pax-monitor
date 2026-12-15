@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "hps/time/hps_datetime.h"
 
 static void hps_dt_put2(char *dst, uint32_t v) {
@@ -67,7 +68,7 @@ static bool hps_dt_time_valid(const hps_datetime_t *dt) {
 }
 
 bool hps_dt_is_valid_gregorian(const hps_datetime_t *dt) {
-    static const uint8_t k_days[12] = { 31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u };
+    static const hps_vec_storage(k_days, uint8_t, 12) = { 31u, 28u, 31u, 30u, 31u, 30u, 31u, 31u, 30u, 31u, 30u, 31u };
     uint8_t max_d;
     if (!dt || dt->month < 1u || dt->month > 12u || !hps_dt_time_valid(dt)) return false;
     max_d = k_days[dt->month - 1u];
@@ -89,7 +90,7 @@ bool hps_dt_is_valid_jalali(const hps_datetime_t *dt) {
 }
 
 hps_status hps_dt_gregorian_to_jalali(const hps_datetime_t *greg, hps_datetime_t *out_jalali) {
-    static const int32_t g_d_m[12] = { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 };
+    static const hps_vec_storage(g_d_m, int32_t, 12) = { 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334 };
     int32_t gy, gm, gd;
     int32_t gy2, days, jy, jm, jd;
 
@@ -129,7 +130,7 @@ hps_status hps_dt_gregorian_to_jalali(const hps_datetime_t *greg, hps_datetime_t
 }
 
 hps_status hps_dt_jalali_to_gregorian(const hps_datetime_t *jalali, hps_datetime_t *out_greg) {
-    static const int32_t sal_a[13] = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+    static const hps_vec_storage(sal_a, int32_t, 13) = { 0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
     int32_t jy, jm, jd;
     int32_t days, gy, gm, gd, v;
 
@@ -218,7 +219,7 @@ bool hps_dt_equals(const hps_datetime_t *a, const hps_datetime_t *b) {
 }
 
 uint64_t hps_dt_to_epoch(const hps_datetime_t *dt) {
-    static const uint16_t k_cum_days[12] = { 0u, 31u, 59u, 90u, 120u, 151u, 181u, 212u, 243u, 273u, 304u, 334u };
+    static const hps_vec_storage(k_cum_days, uint16_t, 12) = { 0u, 31u, 59u, 90u, 120u, 151u, 181u, 212u, 243u, 273u, 304u, 334u };
     uint32_t y;
     uint64_t days;
     if (!dt || dt->year < 1970u || dt->month < 1u || dt->month > 12u || dt->day < 1u) {

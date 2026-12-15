@@ -40,6 +40,11 @@ hps_status hps_vec_rt_set_at(void *HPS_RESTRICT data, size_t len, size_t elem_sz
 hps_status hps_vec_rt_erase_at(void *HPS_RESTRICT data, size_t *HPS_RESTRICT len, size_t elem_sz, size_t index);
 bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t len_b, size_t elem_sz);
 
+/* Storage-only form for fixed binary layouts and SDK buffers. Unlike a
+ * length-tracked vector it adds no metadata to the caller's object. */
+#define hps_vec_storage(name_, elem_type_, count_) \
+    elem_type_ name_[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)]
+
 /* Fixed raw array typedef and object definitions. */
 #define hps_carray_declare(name_, elem_type_, count_) \
     typedef elem_type_ name_##_t[HPS_CHECKED_CAP_((count_), HPS_VEC_MAX_CAP)]
@@ -60,7 +65,7 @@ bool       hps_vec_rt_equals(const void *a, size_t len_a, const void *b, size_t 
 #define HPS_VEC_TYPE_(tag_, type_, elem_type_, cap_) \
     typedef struct tag_ { \
         size_t length; \
-        elem_type_ data[HPS_CHECKED_CAP_((cap_), HPS_VEC_MAX_CAP)]; \
+        hps_vec_storage(data, elem_type_, cap_); \
     } type_
 
 #define hps_vec_declare(name_, elem_type_, cap_) \

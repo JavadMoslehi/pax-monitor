@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "iso8583_internal.h"
 #include "hps/container/hps_bitmap.h"
 #include "hps/memory/hps_memory.h"
@@ -330,7 +331,7 @@ static bool field_def_valid(const iso8583_field_def_t *def) {
 }
 
 bool iso8583_profile_valid(const iso8583_profile_t *profile) {
-    uint8_t seen[24] = { 0 };
+    hps_vec_storage(seen, uint8_t, 24) = { 0 };
     size_t i;
 
     if ((!profile->fields && profile->field_count != 0u) ||

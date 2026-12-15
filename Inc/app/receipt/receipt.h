@@ -24,34 +24,37 @@
  * LAYER 1: Physical Paper Receipt APIs (رسید کاغذی)
  * ========================================================================== */
 bool printform_print_force(bool b_ui, bool b_feed);
-void printform_print_header(const char* sz_terminal_id);
+void printform_print_header(const char* terminal_id_text);
 void printer_print_transaction_title(const char* sz_text);
-void reciept_paper_print_title_of_charge_type(Transaction* transaction, int b_sec);
-void printform_print_charge_help(Transaction*);
-void printform_print_charge_code(Transaction*);
-void printform_print_charge_serial(Transaction*);
+void reciept_paper_print_title_of_charge_type(transaction_t* transaction, int b_sec);
+void printform_print_charge_help(transaction_t*);
+void printform_print_charge_code(transaction_t*);
+void printform_print_charge_serial(transaction_t*);
 void printform_print_factor_number(int factor_number);
 void printform_print_solid_line(void);
 void printform_print_field(const char* szFieldNameUtf8, char *sz_data);
 void printform_print_line_resource(const char* szTextUtf8, char Align);
-void reciept_paper_print_date_time(const Transaction*);
+void reciept_paper_print_date_time(const transaction_t*);
 void printform_print_current_date_time_legacy(void);
-void reciept_paper_print_merchant_id(Transaction* pti);
-void reciept_paper_print_terminal_id(Transaction* pti);
-void printform_print_report_date_header2_1(Transaction* transaction, const char* title);
-void printform_print_settlement_header(Transaction* Tran_info);
-void printform_print_settlement_header2(Transaction* Tran_info);
-void reciept_paper_print_card_number(Transaction *transaction);
+void reciept_paper_print_merchant_id(transaction_t* pti);
+void reciept_paper_print_terminal_id(transaction_t* pti);
+void printform_print_report_date_header2_1(transaction_t* transaction, const char* title);
+void printform_print_settlement_header(transaction_t* Tran_info);
+void printform_print_settlement_header2(transaction_t* Tran_info);
+void reciept_paper_print_card_number(transaction_t *transaction);
+void receipt_show_service(const transaction_t *transaction, bool allow_print);
+/* Output holds MAXIMUM_NUMBER_OF_AMOUNT digits and a terminator. */
+void receipt_purchase_amount(const transaction_t *transaction, bool customer_copy, char *amount);
 void printform_print_amount(const char* szFieldNameUtf8, char* amount, int b_rev);
 void printform_print_volum(const char* szFieldNameUtf8, char* amount, int b_rev);
-bool printform_print_receipt_header(Transaction*);
-bool printform_print_receipt_remnent(Transaction*);
-bool reciept_paper_print_transaction(Transaction*, int n_print_num);
+bool printform_print_receipt_header(transaction_t*);
+bool printform_print_receipt_remnent(transaction_t*);
+bool receipt_print_transaction(transaction_t*, int n_print_num);
 
 /* ==========================================================================
  * LAYER 2: Screen Display Preview Receipt APIs (رسید نمایشی روی ال سی دی)
  * ========================================================================== */
-bool reciept_display_preview_transaction(Transaction* transaction, int n_print_num);
+bool reciept_display_preview_transaction(transaction_t* transaction, int n_print_num);
 bool reciept_display_preview_report(void);
 
 /* ==========================================================================

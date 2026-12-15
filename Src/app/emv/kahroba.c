@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "hps/encoding/hps_hex.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -9,20 +11,20 @@
 #include "app/tx/transaction.h"
 //====================================================================================================================
 
-int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* inputTransaction) {
+int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, transaction_t* input_transaction) {
 	int i;
-	unsigned char date_time_string[20 + 1] = { 0 };
+	hps_cstr_bytes_field(date_time_string, unsigned char, 20) = { 0 };
 	////dateTime_toString(dateTime, dateTimeString, sizeof(dateTimeString));
 	//dateTime_toString(&inputTransaction->solarDateTime, dateTimeString, sizeof(dateTimeString));
-	date_time_to_string(&inputTransaction->date_time.gregorian, date_time_string, sizeof(date_time_string));
-	unsigned char date_string[6 + 1] = { 0 };
+	date_time_to_string(&input_transaction->date_time.gregorian, date_time_string, sizeof(date_time_string));
+	hps_cstr_bytes_field(date_string, unsigned char, 6) = { 0 };
 	string_substring_from_index_to_length(date_string, date_time_string, 2, 6);
-	unsigned char time_string[6 + 1] = { 0 };
+	hps_cstr_bytes_field(time_string, unsigned char, 6) = { 0 };
 	string_sub_string_from_index(time_string, date_time_string, 8);
 
 	for (i = 0; i < output_tlvs_length; i++) {
 		if (tlv_getLength(&outputTlvs[i]) == 0) {
-			unsigned char temporary[512] = { 0 };
+			hps_vec_storage(temporary, unsigned char, 512) = { 0 };
 			int/*unsigned short*/ temporary_length = 0;
 			switch (tlv_getTag(&outputTlvs[i])) {
 			case EMV_TAG_TRANSACTION_CURRENCY_CODE:
@@ -39,7 +41,7 @@ int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* inpu
 				break;
 			case EMV_TAG_AMOUNT_AUTHORISED:
 				//string_convertHexStringToUnsignedCharArray(temporary, &temporaryLength, EMV_VALUE_AMOUNT_AUTHORISED);
-				string_convert_hex_string_to_unsigned_char_array(temporary, &temporary_length, inputTransaction->amount);
+				string_convert_hex_string_to_unsigned_char_array(temporary, &temporary_length, input_transaction->amount);
 				break;
 			case EMV_TAG_AMOUNT_OTHER:
 				string_convert_hex_string_to_unsigned_char_array(temporary, &temporary_length, EMV_VALUE_AMOUNT_OTHER);
@@ -58,7 +60,7 @@ int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* inpu
 				break;
 			case EMV_TAG_UNPREDICTABLE_NUMBER:
 				//string_convertHexStringToUnsignedCharArray(temporary, &temporaryLength, stringOfRandomNumber);
-				string_convert_hex_string_to_unsigned_char_array(temporary, &temporary_length, inputTransaction->kahroba.random_number);
+				string_convert_hex_string_to_unsigned_char_array(temporary, &temporary_length, input_transaction->kahroba.random_number);
 				break;
 			default:
 				break;
@@ -68,7 +70,7 @@ int kahroba_set_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* inpu
 	}
 	return 0;
 }
-int kahroba_transmit(Transaction* transaction) {
+int kahroba_transmit(transaction_t* transaction) {
 	int32_t i;
 	int32_t result;
 	uint16_t tags_list_must_be_present_in_field55[] = {
@@ -116,7 +118,7 @@ int kahroba_transmit(Transaction* transaction) {
 		//tlvArray_debug(tlvsListForField55, tlvsListForField55Length);
 
 		for (i = 0; i < tlvs_list_for_field55_length; i++) {
-			int8_t hex_string[TLV_MAXIMUM_LENGTH_OF_VALUE + 1] = { 0 };
+			hps_vec_storage(hex_string, int8_t, TLV_MAXIMUM_LENGTH_OF_VALUE + 1) = { 0 };
 			tlv_convertToHexString(&tlvsListForField55[i], hex_string);
 			switch (tlv_getTag(&tlvsListForField55[i])) {
 			case EMV_TAG_TRACK_2_EQUIVALENT_DATA:
@@ -150,7 +152,7 @@ int kahroba_transmit(Transaction* transaction) {
 
 			case EMV_TAG_APPLICATION_LABLE:
 			{
-				uint8_t o[(16 * 2) + 1] = { 0 };
+				hps_vec_storage(o, uint8_t, (16 * 2) + 1) = { 0 };
 				const char *label_hex = (const char *)hex_string;
                 const size_t hex_length = hps_cstr_length(label_hex);
                 if (hex_length >= 4u &&
@@ -184,7 +186,7 @@ int kahroba_transmit(Transaction* transaction) {
 	return 0;
 }
 
-int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* transaction) {
+int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, transaction_t* transaction) {
 	//============================================================================================================================
 	int i;
 	//int j;
@@ -213,7 +215,7 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 	}
 	unsigned short output_array_length;
 	//============================================================================================================================
-	char description[100 + 1] = { 0 };
+	hps_cstr_define(description, 100);
 	//============================================================================================================================
 	Tlv* foundTlv = tlv_new();
 	if (!foundTlv) {
@@ -342,7 +344,7 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 		// save two tags for cdol1
 		//=======================================================================================================================================
 
-		unsigned char afl[100] = { 0 };
+		hps_vec_storage(afl, unsigned char, 100) = { 0 };
 		unsigned short afl_length = 0;
 		tlv_getValue(foundTlv, afl, &afl_length);
 		LOG_TRACE(LOG_MOD_CARD, "AFL: bytes=%u", (unsigned int)afl_length);
@@ -378,7 +380,7 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 			return -3;
 		}
 		//=======================================================================================================================================
-		unsigned char cdol1[100] = { 0 };
+		hps_vec_storage(cdol1, unsigned char, 100) = { 0 };
 		unsigned short cdol1_length = 0;
 		tlv_getValue(foundTlv, cdol1, &cdol1_length);
 		LOG_TRACE(LOG_MOD_CARD, "CDOL1: bytes=%u", (unsigned int)cdol1_length);
@@ -449,7 +451,7 @@ int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* tran
 				switch (tlv_getTag(&outputTlvArray[i])) {
 				case EMV_TAG_APPLICATION_CRYPTOGRAM:
 				{
-					char temp_array[500] = { 0 };
+					hps_cstr_define(temp_array, 499);
 					unsigned short temp_array_length = 0;
 					tlv_getValue(&outputTlvArray[i], temp_array, &temp_array_length);
 					unsigned_char_array_convert_to_hex_string(transaction->kahroba.application_cryptogram, temp_array, temp_array_length);

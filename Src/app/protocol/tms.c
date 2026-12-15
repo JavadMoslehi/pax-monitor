@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_wifi.h"
 #include "app/protocol/tms_comm_params.h"
 #include "app/protocol/tms.h"
@@ -21,10 +22,10 @@
 bool tms_is_hour_in_between7_am_to9_pm(const hps_datetime_t*const thisDateTime) {
 	return(7 <= date_time_get_hours(thisDateTime) && date_time_get_hours(thisDateTime) <= 21);
 }
-bool tms_is_hour_in_distance_of_getting_update_tms(const hps_datetime_t* const thisLocalDateTime) {
-	hps_datetime_t currentDateTime = { 0 };
-	terminal_get_date_time(&currentDateTime);
-	return (7 <= thisLocalDateTime->hour && thisLocalDateTime->hour < 21);
+bool tms_is_in_update_window(const hps_datetime_t* const scheduled_time) {
+	hps_datetime_t current_date_time = { 0 };
+	terminal_get_date_time(&current_date_time);
+	return (7 <= scheduled_time->hour && scheduled_time->hour < 21);
  
 	//return (
 	//	currentDateTime.day == thisLocalDateTime->day
@@ -34,9 +35,9 @@ bool tms_is_hour_in_distance_of_getting_update_tms(const hps_datetime_t* const t
 	//	;
 }
 bool tms_is_it_time_to_connec_to_tms_for_downloading_1() {
-	hps_datetime_t currentDateTime = { 0 };
-	terminal_get_date_time(&currentDateTime);
-	hps_datetime_t* localDateTimeToConnectToTms = terminal_config_get_local_date_time_to_connect_to_tms();
+	hps_datetime_t current_date_time = { 0 };
+	terminal_get_date_time(&current_date_time);
+	hps_datetime_t* scheduled_download_time = terminal_config_get_local_date_time_to_connect_to_tms();
 	//return (
 	//	terminal_hasBusinessId()
 	//	&&
@@ -46,71 +47,36 @@ bool tms_is_it_time_to_connec_to_tms_for_downloading_1() {
 	return (
 		terminal_has_business_id()
 		&&
-		(date_time_get_day(&currentDateTime) == date_time_get_day(localDateTimeToConnectToTms))
+		(date_time_get_day(&current_date_time) == date_time_get_day(scheduled_download_time))
 		&&
-		(date_time_get_hours(&currentDateTime) == date_time_get_hours(localDateTimeToConnectToTms))
+		(date_time_get_hours(&current_date_time) == date_time_get_hours(scheduled_download_time))
 		&&
-		(date_time_get_minutes(&currentDateTime) == date_time_get_minutes(localDateTimeToConnectToTms))
+		(date_time_get_minutes(&current_date_time) == date_time_get_minutes(scheduled_download_time))
 		);
 }
-void tms_change_hour_to7_am_to9_pm(hps_datetime_t* localDateTimeToConnectToTms) {
-	if (!localDateTimeToConnectToTms || tms_is_hour_in_between7_am_to9_pm(localDateTimeToConnectToTms)) {
+void tms_change_hour_to7_am_to9_pm(hps_datetime_t* scheduled_download_time) {
+	if (!scheduled_download_time || tms_is_hour_in_between7_am_to9_pm(scheduled_download_time)) {
 		return;
 	}
-	date_time_get_hours(localDateTimeToConnectToTms) > 21 ? date_time_set_hours(localDateTimeToConnectToTms, date_time_get_hours(localDateTimeToConnectToTms) - 14) : NULL;
-	date_time_get_hours(localDateTimeToConnectToTms) < 7 ? date_time_set_hours(localDateTimeToConnectToTms, date_time_get_hours(localDateTimeToConnectToTms) + 14) : NULL;
+	date_time_get_hours(scheduled_download_time) > 21 ? date_time_set_hours(scheduled_download_time, date_time_get_hours(scheduled_download_time) - 14) : NULL;
+	date_time_get_hours(scheduled_download_time) < 7 ? date_time_set_hours(scheduled_download_time, date_time_get_hours(scheduled_download_time) + 14) : NULL;
 }
-bool tms_is_it_time_to_connec_to_tms_for_downloading() {
-	hps_datetime_t currentDateTime = { 0 };
-	terminal_get_date_time(&currentDateTime);
-	hps_datetime_t* localDateTimeToConnectToTms = terminal_config_get_local_date_time_to_connect_to_tms();
+bool tms_is_download_due() {
+	hps_datetime_t current_date_time = { 0 };
+	terminal_get_date_time(&current_date_time);
+	hps_datetime_t* scheduled_download_time = terminal_config_get_local_date_time_to_connect_to_tms();
 
 	return (
 		terminal_has_business_id()
 		&&
-		(date_time_get_day(&currentDateTime) == date_time_get_day(localDateTimeToConnectToTms))
+		(date_time_get_day(&current_date_time) == date_time_get_day(scheduled_download_time))
 		&&
-		(date_time_get_hours(&currentDateTime) == date_time_get_hours(localDateTimeToConnectToTms))
+		(date_time_get_hours(&current_date_time) == date_time_get_hours(scheduled_download_time))
 		&&
-		(date_time_get_minutes(&currentDateTime) == date_time_get_minutes(localDateTimeToConnectToTms))
+		(date_time_get_minutes(&current_date_time) == date_time_get_minutes(scheduled_download_time))
 		);
 	
 
-}
-hps_datetime_t* tms_change_next_date_time_to_schedule_1(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_status_remote_download) {
-	if (!thisLocalDateTime || !serialNumber || (hps_cstr_length(serialNumber) == 0) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
-		return !thisLocalDateTime ? NULL : thisLocalDateTime;
-	}
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t _5_last_digits_of_serial_number[5 + 1];
-	hps_cstr_copy_padded(_5_last_digits_of_serial_number, serialNumber + hps_cstr_length(serialNumber) - 5, 5);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t hour_string[1 + 1] = { 0 };
-	hps_cstr_copy_padded(hour_string, _5_last_digits_of_serial_number, sizeof(hour_string) - 1);
-	uint8_t hour = hps_cstr_to_int(hour_string);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t minute_string[2 + 1] = { 0 };
-	hps_cstr_copy_padded(minute_string, _5_last_digits_of_serial_number + 1, sizeof(minute_string) - 1);
-	uint8_t minute = hps_cstr_to_int(minute_string);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t second_string[2 + 1] = { 0 };
-	hps_cstr_copy_padded(second_string, _5_last_digits_of_serial_number + 1 + 2, sizeof(second_string) - 1);
-	uint8_t second = hps_cstr_to_int(second_string);
-	//---------------------------------------------------------------------------------------------------------------------------------------	
-	date_time_set_hours(thisLocalDateTime, (date_time_get_hours(thisLocalDateTime) + hour + (today_tms_status_remote_download ? 0 : 8)) % 23);
-	date_time_set_minutes(thisLocalDateTime, (date_time_get_minutes(thisLocalDateTime) + minute) % 59);
-	date_time_set_second(thisLocalDateTime, (date_time_get_second(thisLocalDateTime) + second) % 59);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	int i = 0;
-	while (!tms_is_hour_in_distance_of_getting_update_tms(thisLocalDateTime)) {
-		date_time_set_hours(thisLocalDateTime, date_time_get_hours(thisLocalDateTime) + 1);
-	}
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	today_tms_status_remote_download ? date_time_set_day(thisLocalDateTime, date_time_get_day(thisLocalDateTime) + 1) : NULL;
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	return thisLocalDateTime;
 }
 bool tms_is_the_first_time() {
 	hps_datetime_t dateTime1 = *terminal_config_get_local_date_time_to_connect_to_tms();
@@ -118,32 +84,30 @@ bool tms_is_the_first_time() {
 	hps_memset(&dateTime2, 0, sizeof(hps_datetime_t));
 	return (hps_cmp_obj(dateTime1, dateTime2) == 0);
 }
-hps_datetime_t* tms_set_only_time_based_on_serial_number(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber) {
-	if (!thisLocalDateTime || string_is_empty(serialNumber) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
-		return !thisLocalDateTime ? NULL : thisLocalDateTime;
+static void tms_decode_serial_time(const uint8_t *serial, uint8_t *hour,
+                                   uint8_t *minute, uint8_t *second)
+{
+    /* Callers already validate the five decimal suffix digits. */
+    const uint8_t *suffix = serial + hps_cstr_length(serial) - 5u;
+    *hour = (uint8_t)(suffix[0] - '0');
+    *minute = (uint8_t)((suffix[1] - '0') * 10 + suffix[2] - '0');
+    *second = (uint8_t)((suffix[3] - '0') * 10 + suffix[4] - '0');
+}
+
+hps_datetime_t* tms_set_time_from_serial(hps_datetime_t* const scheduled_time, uint8_t* serial_number) {
+	if (!scheduled_time || string_is_empty(serial_number) || string_length(serial_number) < 5 || !string_is_decimal(serial_number + hps_cstr_length(serial_number) - 5)) {
+		return !scheduled_time ? NULL : scheduled_time;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t _5_last_digits_of_serial_number[5 + 1];
-	hps_cstr_copy_padded(_5_last_digits_of_serial_number, serialNumber + hps_cstr_length(serialNumber) - 5, 5);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t hour_string[1 + 1] = { 0 };
-	hps_cstr_copy_padded(hour_string, _5_last_digits_of_serial_number, sizeof(hour_string) - 1);
-	uint8_t hour = hps_cstr_to_int(hour_string);
-	(0 <= hour && hour <= 7) ? hour += 12 : NULL;
-	date_time_set_hours(thisLocalDateTime, hour);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t minute_string[2 + 1] = { 0 };
-	hps_cstr_copy_padded(minute_string, _5_last_digits_of_serial_number + 1, sizeof(minute_string) - 1);
-	uint8_t minute = hps_cstr_to_int(minute_string);
-	date_time_set_minutes(thisLocalDateTime, minute);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t second_string[2 + 1] = { 0 };
-	hps_cstr_copy_padded(second_string, _5_last_digits_of_serial_number + 1 + 2, sizeof(second_string) - 1);
-	uint8_t second = hps_cstr_to_int(second_string);
-	date_time_set_second(thisLocalDateTime, second);
+	uint8_t hour, minute, second;
+    tms_decode_serial_time(serial_number, &hour, &minute, &second);
+    if (hour <= 7u) hour += 12u;
+    date_time_set_hours(scheduled_time, hour);
+    date_time_set_minutes(scheduled_time, minute);
+	date_time_set_second(scheduled_time, second);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	return thisLocalDateTime;
+	return scheduled_time;
 }
 void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms_1() {
 	//if (tms_isTheFirstTime()) {
@@ -154,16 +118,16 @@ void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms_1() {
 	//}
 
 	if (tms_is_the_first_time()) {
-		hps_datetime_t localDateTimeToConnectToTms = { 0 };
-		terminal_get_date_time(&localDateTimeToConnectToTms);
-		uint8_t serialNumber[32 + 1] = { 0 };
-		pal_system_read_sn(serialNumber);
-		tms_change_next_date_time_to_schedule(&localDateTimeToConnectToTms, serialNumber, false);
-		terminal_config_set_local_date_time_to_connect_to_tms(&localDateTimeToConnectToTms);
+		hps_datetime_t scheduled_download_time = { 0 };
+		terminal_get_date_time(&scheduled_download_time);
+		hps_cstr_bytes_field(serial_number, uint8_t, 32) = { 0 };
+		pal_system_read_sn(serial_number);
+		tms_schedule_next_download(&scheduled_download_time, serial_number, false);
+		terminal_config_set_local_date_time_to_connect_to_tms(&scheduled_download_time);
 		terminal_config_save_file();
 	}
 }
-void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms() {
+void tms_schedule_if_needed() {
 	//if (tms_isTheFirstTime()) {
 	//	hps_datetime_t localDateTimeToConnectToTms = { 0 };
 	//	terminal_getDateTime(&localDateTimeToConnectToTms);
@@ -172,56 +136,44 @@ void tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms() {
 	//}
 
 	if (tms_is_the_first_time()) {
-		hps_datetime_t localDateTimeToConnectToTms = { 0 };
-		terminal_get_date_time(&localDateTimeToConnectToTms);
-		uint8_t serialNumber[32 + 1] = { 0 };
-		pal_system_read_sn(serialNumber);
-		tms_set_only_time_based_on_serial_number(&localDateTimeToConnectToTms, serialNumber);
-		terminal_config_set_local_date_time_to_connect_to_tms(&localDateTimeToConnectToTms);
+		hps_datetime_t scheduled_download_time = { 0 };
+		terminal_get_date_time(&scheduled_download_time);
+		hps_cstr_bytes_field(serial_number, uint8_t, 32) = { 0 };
+		pal_system_read_sn(serial_number);
+		tms_set_time_from_serial(&scheduled_download_time, serial_number);
+		terminal_config_set_local_date_time_to_connect_to_tms(&scheduled_download_time);
 		//terminalConfig_setTodayDownloadingStatus(true);
 		//terminalConfig_setTryCount(3);
 		terminal_config_save_file();
 	}
 }
-hps_datetime_t* tms_change_next_date_time_to_schedule(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber, bool today_tms_remote_download_status) {
-	if (!thisLocalDateTime || !serialNumber || (hps_cstr_length(serialNumber) == 0) || string_length(serialNumber) < 5 || !string_is_decimal(serialNumber + hps_cstr_length(serialNumber) - 5)) {
-		return !thisLocalDateTime ? NULL : thisLocalDateTime;
+hps_datetime_t* tms_schedule_next_download(hps_datetime_t* const scheduled_time, uint8_t* serial_number, bool today_tms_remote_download_status) {
+	if (!scheduled_time || !serial_number || (hps_cstr_length(serial_number) == 0) || string_length(serial_number) < 5 || !string_is_decimal(serial_number + hps_cstr_length(serial_number) - 5)) {
+		return !scheduled_time ? NULL : scheduled_time;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t _5_last_digits_of_serial_number[5 + 1];
-	hps_cstr_copy_padded(_5_last_digits_of_serial_number, serialNumber + hps_cstr_length(serialNumber) - 5, 5);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t hour_string[1 + 1] = { 0 };
-	hps_cstr_copy_padded(hour_string, _5_last_digits_of_serial_number, sizeof(hour_string) - 1);
-	uint8_t hour = hps_cstr_to_int(hour_string);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t minute_string[2 + 1] = { 0 };
-	hps_cstr_copy_padded(minute_string, _5_last_digits_of_serial_number + 1, sizeof(minute_string) - 1);
-	uint8_t minute = hps_cstr_to_int(minute_string);
-	//---------------------------------------------------------------------------------------------------------------------------------------
-	uint8_t second_string[2 + 1] = { 0 };
-	hps_cstr_copy_padded(second_string, _5_last_digits_of_serial_number + 1 + 2, sizeof(second_string) - 1);
-	uint8_t second = hps_cstr_to_int(second_string);
+	uint8_t hour, minute, second;
+    tms_decode_serial_time(serial_number, &hour, &minute, &second);
 	//---------------------------------------------------------------------------------------------------------------------------------------	
-	date_time_set_hours(thisLocalDateTime, (date_time_get_hours(thisLocalDateTime) + hour + (today_tms_remote_download_status ? 0 : 8)) % 23);
-	date_time_set_minutes(thisLocalDateTime, (date_time_get_minutes(thisLocalDateTime) + minute) % 59);
-	date_time_set_second(thisLocalDateTime, (date_time_get_second(thisLocalDateTime) + second) % 59);
+	date_time_set_hours(scheduled_time, (date_time_get_hours(scheduled_time) + hour + (today_tms_remote_download_status ? 0 : 8)) % 23);
+	date_time_set_minutes(scheduled_time, (date_time_get_minutes(scheduled_time) + minute) % 59);
+	date_time_set_second(scheduled_time, (date_time_get_second(scheduled_time) + second) % 59);
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	int i = 0;
-	while (!tms_is_hour_in_distance_of_getting_update_tms(thisLocalDateTime)) {
-		date_time_set_hours(thisLocalDateTime, date_time_get_hours(thisLocalDateTime) + 1);
+	while (!tms_is_in_update_window(scheduled_time)) {
+		date_time_set_hours(scheduled_time, date_time_get_hours(scheduled_time) + 1);
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	today_tms_remote_download_status ? date_time_set_day(thisLocalDateTime, date_time_get_day(thisLocalDateTime) + 1) : NULL;
+	today_tms_remote_download_status ? date_time_set_day(scheduled_time, date_time_get_day(scheduled_time) + 1) : NULL;
 	//---------------------------------------------------------------------------------------------------------------------------------------
 	//---------------------------------------------------------------------------------------------------------------------------------------
-	return thisLocalDateTime;
+	return scheduled_time;
 }
 int32_t tms_download(void)
 {
     pal_tms_request_t request;
-    wifi_connection_config wifi;
+    wifi_connection_config_t wifi;
     int result;
     screen_clear();
     request.connection_type = tms_communication_parameters_get_connection_type();
@@ -263,12 +215,12 @@ int tms_connect(bool test_status) {
 		result = terminal_connect_to_tms_and_downloading_and_installing();
 		break;
 	case false:
-		tms_if_it_is_need_it_should_be_set_date_time_to_connect_to_tms();
+		tms_schedule_if_needed();
 		//--------------------------------------------------------------------------------------------------------------------
-		hps_datetime_t currentDateTime = { 0 };
-		terminal_get_date_time(&currentDateTime);
+		hps_datetime_t current_date_time = { 0 };
+		terminal_get_date_time(&current_date_time);
 		//--------------------------------------------------------------------------------------------------------------------
-		if (tms_is_it_time_to_connec_to_tms_for_downloading(terminal_config_get_local_date_time_to_connect_to_tms())) {
+		if (tms_is_download_due(terminal_config_get_local_date_time_to_connect_to_tms())) {
 			result = terminal_connect_to_tms_and_downloading_and_installing();
 			hps_datetime_t local = (*terminal_config_get_local_date_time_to_connect_to_tms());
 			date_time_set_day(&local, date_time_get_day(&local) + 1);

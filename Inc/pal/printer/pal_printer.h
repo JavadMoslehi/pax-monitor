@@ -1,5 +1,6 @@
 #ifndef _PRINTER_H_
 #define _PRINTER_H_
+#include "hps/container/hps_fixed_vec.h"
 
 #include "app/base/primitive_types.h"
 #include "app/base/primitive_types.h"
@@ -66,7 +67,7 @@ extern "C" {
 #define PRINTER_HAS_NOT_FONT                     0xFC
 #define PRINTER_PACKAGE_IS_TOO_LONG              0xFE
 
-extern char m_PrintText[5 * 1024];
+extern hps_vec_storage(g_print_text, char, 5 * 1024);
 
 #include "pal/printer/printer_ops.h"
 
@@ -99,7 +100,7 @@ int            printer_get_length_width(void);
 void           printer_feed_paper(void);
 void           printer_open(void);
 void           printer_close(void);
-unsigned char  printer_is_exsit_paper(void);
+unsigned char  printer_has_paper(void);
 /* Text output and width measurement accept UTF-8. */
 size_t         printer_text_columns(const char *text);
 void           printer_print_line_rev(const char *sz_text);

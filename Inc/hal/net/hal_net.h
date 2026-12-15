@@ -41,10 +41,10 @@ void mdm_hangup(void);
 const char *net_connection_type_name(unsigned char type);
 int  net_init(void);
 int  net_refresh(void);
-int  net_preconnect(bool b_change_connection);
+int  net_preconnect(bool allow_connection_change);
 int  net_connect(void);
-int  net_send(Transaction *transaction);
-int  net_send_in_background(Transaction *pti);
+int  net_send(transaction_t *transaction);
+int  net_send_in_background(transaction_t *pti);
 void net_disconnect(void);
 void net_cleanup(void);
 void net_post_disconnect(void);
@@ -53,10 +53,10 @@ void net_post_disconnect_new(void);
 int  net_lan_check(void);
 
 
-int  net_connect_tcp(const char *ip, unsigned short port, bool bindLanIf);
+int  net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet);
 int  net_connect_ssl(const char *ip, unsigned short port, bool initSsl);
 int  net_connect_endpoint(const char *ip, unsigned short port, net_transport_proto proto,
-                         bool bindLanIf, bool initSsl);
+                         bool bind_ethernet, bool initSsl);
 int  net_connect_to_endpoint(const net_endpoint_t *endpnt);
 int  net_send_raw(int sock, net_transport_proto proto, const unsigned char *data, int len);
 int  net_recv_raw(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf);
@@ -104,8 +104,8 @@ int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 #define LAN_ERR_NO_ETHERNET 207
 #define LAN_ERR_TIMEOUT 208
 
-extern int _netSock;
-extern int _netConnect2Management;
+extern int g_network_socket;
+extern int g_connect_to_management;
 extern bool g_sim_card;
 extern bool m_auto_change_connection;
 extern int net_sock;

@@ -1,9 +1,10 @@
+#include "hps/string/hps_fixed_str.h"
 #include "hps/encoding/hps_number_text.h"
 
 static hps_status_t format_uint32(uint32_t value, char *output, size_t capacity,
                                  size_t width, uint32_t base)
 {
-    static const char digits[] = "0123456789ABCDEF";
+    hps_cstr_define_from_ex(static const, digits, 16, "0123456789ABCDEF");
     uint32_t remaining = value;
     size_t length = 1u;
     size_t i;

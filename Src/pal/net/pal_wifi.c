@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 #include <posapi.h>
 #include "app/base/primitive_types.h"
@@ -70,7 +72,7 @@ int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, 
     int i;
     int j = 0;
     int count = 0;
-    unsigned char tmp[4];
+    hps_vec_storage(tmp, unsigned char, 4);
 
     if (!destination_ip_address || !source_ip_address) {
         return FAIL;
@@ -105,7 +107,7 @@ int wifi_is_connected_wifi_information(void) {
 /* ==========================================================================
  * 2. Decoupled Wi-Fi Configuration State & Persistence Hook
  * ========================================================================== */
-static wifi_connection_config      s_wifi_cfg;
+static wifi_connection_config_t      s_wifi_cfg;
 static unsigned char             s_wifi_dhcp_flag = DHCP_IP;
 static const wifi_config_ops_t  *s_wifi_cfg_ops   = NULL;
 static bool s_wifi_auto_enabled = true;
@@ -125,7 +127,7 @@ void wifi_bind_config_ops(const wifi_config_ops_t *ops) {
     }
 }
 
-int wifi_set_wifi_connection_config(wifi_connection_config *cfg)
+int wifi_set_wifi_connection_config(wifi_connection_config_t *cfg)
 {
     if (!cfg || !s_wifi_cfg_ops || !s_wifi_cfg_ops->save_config ||
         !s_wifi_cfg_ops->save_config(cfg)) {
@@ -135,7 +137,7 @@ int wifi_set_wifi_connection_config(wifi_connection_config *cfg)
     return SUCCESSFULL;
 }
 
-void wifi_get_wifi_connection_config(wifi_connection_config *cfg) {
+void wifi_get_wifi_connection_config(wifi_connection_config_t *cfg) {
     if (!cfg) return;
     if (s_wifi_cfg_ops && s_wifi_cfg_ops->load_config) {
         s_wifi_cfg_ops->load_config(&s_wifi_cfg, &s_wifi_dhcp_flag);
@@ -156,7 +158,7 @@ void wifi_reset_wifi_connection_config(void) {
 
 static void wifi_build_connect_param(const ST_WIFI_AP *apInfo,
                                    const char *password,
-                                   const wifi_connection_config *cfg,
+                                   const wifi_connection_config_t *cfg,
                                    unsigned char dhcp_status,
                                    ST_WIFI_PARAM *outParam) {
     hps_zero_obj(*outParam);
@@ -191,13 +193,13 @@ static int wifi_wait_for_association_and_ip(ST_WIFI_AP *apInfo,
                                         unsigned char dhcp_status,
                                         unsigned char *out_signal_level,
                                         unsigned char allow_cancel,
-                                        wifi_connection_config *outCfg) {
+                                        wifi_connection_config_t *outCfg) {
     int status = 0;
     int tries = 0;
-    char ip[20] = { 0 };
-    char mask[20] = { 0 };
-    char gw[20] = { 0 };
-    char dns[20] = { 0 };
+    hps_cstr_define(ip, 19);
+    hps_cstr_define(mask, 19);
+    hps_cstr_define(gw, 19);
+    hps_cstr_define(dns, 19);
 
     while (tries++ < 100) {
         if (allow_cancel && keyboard_get_key() == KBD_CANCEL) {
@@ -282,12 +284,12 @@ static int wifi_wait_for_association_and_ip(ST_WIFI_AP *apInfo,
     return status;
 }
 
-static int wifi_save_verified_config(wifi_connection_config *targetCfg,
-                                    const wifi_connection_config *assignedCfg,
+static int wifi_save_verified_config(wifi_connection_config_t *targetCfg,
+                                    const wifi_connection_config_t *assignedCfg,
                                     const ST_WIFI_AP *apInfo,
                                     const char *password,
                                     unsigned char dhcp_status) {
-    wifi_connection_config toSave;
+    wifi_connection_config_t toSave;
     hps_zero_obj(toSave);
 
     if (apInfo) {
@@ -331,8 +333,8 @@ static int wifi_select_ap_from_list(const ST_WIFI_AP *ap_list, int ap_count) {
         show_message_box(TR("شبکه وای فای را انتخاب کنید", "Select a Wi-Fi network"),
                          NULL, NULL, UNKHOWN, NULL);
         for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
-            char line[24];
-            char ssid[16];
+            hps_cstr_field(line, 23);
+            hps_cstr_field(ssid, 15);
             hps_cstr_copy_n(ssid, sizeof(ssid), (const char *)ap_list[i].Ssid, sizeof(ap_list[i].Ssid));
             hps_cstr_format(line, sizeof(line), "%d-%s", i + 1, ssid);
             if (i == selected) {
@@ -342,10 +344,10 @@ static int wifi_select_ap_from_list(const ST_WIFI_AP *ap_list, int ap_count) {
             }
         }
 
-        timer_start(&menuTimer);
+        timer_start(&g_menu_timer);
         for (;;) {
             char key;
-            if (timer_is_timed_out(&menuTimer)) {
+            if (timer_is_timed_out(&g_menu_timer)) {
                 return -1;
             }
             key = keyboard_get_key();
@@ -372,7 +374,7 @@ static int wifi_select_ap_from_list(const ST_WIFI_AP *ap_list, int ap_count) {
  * 4. High-Level Wi-Fi Orchestrators (Clean, Short, Easy to Debug)
  * ========================================================================== */
 
-int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
+int wifi_search_network(wifi_connection_config_t *thisWifiConnectionConfig,
                        unsigned char dhcp_status,
                        unsigned char *signal_level,
                        unsigned char first_time_flag,
@@ -380,8 +382,8 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
                        unsigned char idle_flag) {
     ST_WIFI_AP apList[32];
     ST_WIFI_PARAM wifiParam;
-    wifi_connection_config assignedCfg;
-    char wifi_password[64] = { 0 };
+    wifi_connection_config_t assignedCfg;
+    hps_cstr_define(wifi_password, 63);
     int selected_idx = 0;
     int ret;
     int gif_no = 0;
@@ -471,13 +473,13 @@ int wifi_search_network(wifi_connection_config *thisWifiConnectionConfig,
 
 /* WifiConnect starts association. The idle loop checks its progress later. */
 #define WIFI_LINK_POLL_MS 250u
-#define WIFI_LINK_RETRY_MS 750u
+#define WIFI_LINK_RETRY_MS 400u
 #define WIFI_LINK_ASSOC_TIMEOUT_MS 12000u
 #define WIFI_LINK_IP_TIMEOUT_MS 18000u
 #define WIFI_LINK_CONNECT_TIMEOUT_MS 30000u
-#define WIFI_LINK_DHCP_KICK_MS 1500u
+#define WIFI_LINK_DHCP_KICK_MS 300u
 
-static int wifi_start_saved_association(const wifi_connection_config *cfg)
+static int wifi_start_saved_association(const wifi_connection_config_t *cfg)
 {
     ST_WIFI_AP ap;
     ST_WIFI_PARAM parameters;
@@ -494,9 +496,9 @@ static int wifi_start_saved_association(const wifi_connection_config *cfg)
     return wifi_connect_to_wifi_information(&ap, &parameters);
 }
 
-static bool wifi_read_saved_link_address(wifi_connection_config *cfg)
+static bool wifi_read_saved_link_address(wifi_connection_config_t *cfg)
 {
-    wifi_connection_config live = *cfg;
+    wifi_connection_config_t live = *cfg;
 
     if (NetDevGet(PAL_NET_ROUTE_WIFI, live.local_ip_address, live.sub_network_mask,
                   live.gate_way, live.dns1) != 0 ||
@@ -513,9 +515,9 @@ static bool wifi_read_saved_link_address(wifi_connection_config *cfg)
 static int wifi_poll_link(bool immediate)
 {
     const uint32_t now = pal_timer_get_count();
-    wifi_connection_config cfg;
+    wifi_connection_config_t cfg;
     ST_WIFI_AP ap;
-    char connected_ssid[sizeof(ap.Ssid) + 1u];
+    hps_cstr_field(connected_ssid, sizeof(ap.Ssid));
     int signal;
 
     if (!s_wifi_auto_enabled) {
@@ -606,7 +608,7 @@ int pal_wifi_poll_saved_link(void)
 
 int pal_wifi_connect_saved(void)
 {
-    wifi_connection_config cfg;
+    wifi_connection_config_t cfg;
     uint32_t start;
 
     wifi_get_wifi_connection_config(&cfg);

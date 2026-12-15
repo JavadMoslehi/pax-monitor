@@ -193,11 +193,11 @@ unsigned char harware_specification_get_touch_screen_module(hardware_specificati
 	return thisHardwareSpecification->touch_screen_module;
 }
 //===============================================================================================================================================
-void harware_specification_set_serial_number(hardware_specification* thisHardwareSpecification, char * serialNumber) {
-	hps_memset(thisHardwareSpecification->serialNumber, 0, sizeof(thisHardwareSpecification->serialNumber));
-	hps_cstr_copy_padded(thisHardwareSpecification->serialNumber, serialNumber, sizeof(serialNumber) - 1);
+void harware_specification_set_serial_number(hardware_specification* thisHardwareSpecification, char * serial_number) {
+	hps_memset(thisHardwareSpecification->serial_number, 0, sizeof(thisHardwareSpecification->serial_number));
+	hps_cstr_copy_padded(thisHardwareSpecification->serial_number, serial_number, sizeof(serial_number) - 1);
 }
 char* harware_specification_get_serial_number(hardware_specification* thisHardwareSpecification) {
-	return thisHardwareSpecification->serialNumber;
+	return thisHardwareSpecification->serial_number;
 }
 //===============================================================================================================================================

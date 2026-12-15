@@ -5,8 +5,8 @@
 #include "pal/net/wifi_connection_config.h"
 
 typedef struct wifi_config_ops_s {
-    bool (*load_config)(wifi_connection_config *out_cfg, unsigned char *out_dhcp_flag);
-    bool (*save_config)(const wifi_connection_config *in_cfg);
+    bool (*load_config)(wifi_connection_config_t *out_cfg, unsigned char *out_dhcp_flag);
+    bool (*save_config)(const wifi_connection_config_t *in_cfg);
     void (*reset_config)(void);
 } wifi_config_ops_t;
 

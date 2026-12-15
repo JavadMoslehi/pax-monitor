@@ -213,7 +213,7 @@ int screen_color_gif_stop(unsigned int gif_number) {
 
 unsigned char screen_is_color() {
 
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 	case DEVICE_MODEL_S910_COLOR:
 	case DEVICE_MODEL_S90_COLOR:

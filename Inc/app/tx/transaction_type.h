@@ -12,8 +12,8 @@
 typedef struct {
     char c_iso_msg_type;
     int process_code;
-    hps_cstr_field(terminalId, MAXIMUM_NUMBER_OF_TERMINAL_ID);
-    hps_cstr_field(merchantId, MAXIMUM_NUMBER_OF_MERCHANT_ID);
+    hps_cstr_field(terminal_id, MAXIMUM_NUMBER_OF_TERMINAL_ID);
+    hps_cstr_field(merchant_id, MAXIMUM_NUMBER_OF_MERCHANT_ID);
     hps_cstr_field(amount, MAXIMUM_NUMBER_OF_AMOUNT);
     transaction_reference_t reference;
     struct {
@@ -25,6 +25,6 @@ typedef struct {
     transaction_result_t result;
     transaction_service_t service;
     transaction_receipt_data_t receipt;
-} Transaction;
+} transaction_t;
 
 #endif /* APP_TRANSACTION_TYPE_H */

@@ -3,6 +3,7 @@
 
 #include "hps/base/hps_common.h"
 #include "hps/base/hps_stdint.h"
+#include "app/ecd/ecd_txn_dto_limits_e.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -20,7 +21,7 @@ bool   ecd_tlv_add_str(ecd_tlv_list_t *list, uint8_t tag, const char *val);
 size_t ecd_tlv_serialize(const ecd_tlv_list_t *HPS_RESTRICT list, char *HPS_RESTRICT out_str, size_t out_cap);
 bool   ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_list_t *HPS_RESTRICT out_list);
 const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, uint8_t tag);
-bool   ecd_tlv_extract_key_kcv(const char *HPS_RESTRICT tag_val, char out_key_hex[33], char out_kcv_hex[17]);
+bool   ecd_tlv_extract_key_kcv(const char *HPS_RESTRICT tag_val, char out_key_hex[33], char out_kcv_hex[ECD_KCV_HEX_LEN + 1]);
 
 #ifdef __cplusplus
 }

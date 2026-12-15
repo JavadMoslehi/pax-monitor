@@ -1,5 +1,6 @@
 #ifndef HPS_BER_TLV_H
 #define HPS_BER_TLV_H
+#include "hps/container/hps_fixed_vec.h"
 
 #include "hps/base/hps_common.h"
 
@@ -15,7 +16,7 @@ extern "C" {
 typedef struct ber_tlv_s {
     uint64_t          tag;
     uint32_t          length;
-    uint8_t           value[BER_TLV_MAX_VALUE_LEN];
+    hps_vec_storage(value, uint8_t, BER_TLV_MAX_VALUE_LEN);
     struct ber_tlv_s *child[BER_TLV_MAX_CHILDREN];
     int32_t           number_of_child;
 } ber_tlv_t;

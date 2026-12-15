@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 #include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
@@ -59,7 +61,7 @@ void merchant_change_wifi_dhcp(void) {
 }
 bool merchant_wifi_search(void) {
 	unsigned char signal_level = 0;
-	wifi_connection_config config = { 0 };
+	wifi_connection_config_t config = { 0 };
 	bool scan;
 	unsigned char previous_type = terminal_config_get_connection_type();
 	int previous_route = pal_net_get_route();
@@ -186,9 +188,9 @@ void merchant_show_terminal_info(void) {
 //=========================================================================================================================
 
 void merchant_change_manager_password(void) {
-	char sz_password[5] = { 0 };
-	char sz_new_password1[5] = { 0 };
-	char sz_new_password2[5] = { 0 };
+	hps_cstr_define(sz_password, 4);
+	hps_cstr_define(sz_new_password1, 4);
+	hps_cstr_define(sz_new_password2, 4);
 	if (ui_get_pin(sz_password, false, 0)) {
 		if (hps_cstr_to_long(sz_password) == g_terminal_support_settings.static_password) {
 			if (ui_get_new_pin(sz_new_password1)) {
@@ -212,26 +214,26 @@ void merchant_change_manager_password(void) {
 	}
 }
 
-bool terminal_has_business_id() {
+bool terminal_has_business_id(void)
+{
 #ifndef _CFG_TST
-	if ((hps_cstr_length(terminal_config_get_main_terminal_id()) == 0)  ||
-		(hps_cstr_length(terminal_config_get_main_merchant_id()) == 0)  ||
-		(hps_cstr_length(terminal_config_get_charge_terminal_id()) == 0)||
-		(hps_cstr_length(terminal_config_get_charge_merchant_id()) == 0)) {
-		return false;
-	}
-	else {
-		return true;
-	}
+    return hps_cstr_has_content(terminal_config_get_main_terminal_id()) &&
+           hps_cstr_has_content(terminal_config_get_main_merchant_id());
 #else
-	if (*terminalConfig.voucherId == '\0' || *terminalConfig.merchantBusinessId.voucherId== '\0') {
-		return false;
-	}
-	else {
-		return true;
-	}
+    return *terminalConfig.voucherId != '\0' &&
+           *terminalConfig.merchantBusinessId.voucherId != '\0';
 #endif
+}
 
+bool terminal_has_charge_business_id(void)
+{
+    return hps_cstr_has_content(terminal_config_get_charge_terminal_id()) &&
+           hps_cstr_has_content(terminal_config_get_charge_merchant_id());
+}
+
+bool terminal_is_provisioned(void)
+{
+    return terminal_has_business_id() && terminal_config_has_working_keys();
 }
 
 
@@ -449,14 +451,14 @@ void merchant_change_receipt_sign_lines(int lines) {
 
 	terminal_config_save_file();
 }
-int merchant_change_connection_type(int connType) {
+int merchant_change_connection_type(int connection_kind) {
 	int ret = -1;
-	switch (connType) {
+	switch (connection_kind) {
 	case CONNECTION_TYPE_HDLC:
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC)
 			return ret;
 		terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connection_kind == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connection_kind == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connection_kind == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
 		terminal_config_save_file();
 
 		net_init();
@@ -469,7 +471,7 @@ int merchant_change_connection_type(int connType) {
 			return ret;
 
 		terminal_config_set_connection_type(CONNECTION_TYPE_LAN);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connType == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connType == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connType == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connection_kind == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connection_kind == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connection_kind == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
 		terminal_config_save_file();
 		return_value = net_init();
 	}
@@ -480,10 +482,10 @@ int merchant_change_connection_type(int connType) {
 	{
 		const unsigned char previous_type = terminal_config_get_connection_type();
 		const int previous_route = pal_net_get_route();
-		const bool wifi = connType == CONNECTION_TYPE_WIFI;
+		const bool wifi = connection_kind == CONNECTION_TYPE_WIFI;
 		bool ready;
 
-		terminal_config_set_connection_type((unsigned char)connType);
+		terminal_config_set_connection_type((unsigned char)connection_kind);
 		if (wifi) {
 			pal_wifi_enable_saved_link();
 			ready = pal_wifi_connect_saved() == SUCCESSFULL;
@@ -502,7 +504,7 @@ int merchant_change_connection_type(int connType) {
 			return -1;
 		}
 
-		g_terminal_network_settings.gprs.saved_setup_type = (unsigned char)connType;
+		g_terminal_network_settings.gprs.saved_setup_type = (unsigned char)connection_kind;
 		m_force_disconnect = true;
 		(void)terminal_config_save_network();
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("نوع اتصال تغییر کرد", "Connection type changed"),
@@ -511,7 +513,7 @@ int merchant_change_connection_type(int connType) {
 	}
 
 	default:
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -555,8 +557,8 @@ int	merchant_reset_pass(int flag_Type) {
 	return SUCCESSFULL;
 }
 int merchant_change_pass(int flag_Type) {
-	char lpsz_new_pin[5] = { 0 };
-	char lpsz_new_confirm_pin[5] = { 0 };
+	hps_cstr_define(lpsz_new_pin, 4);
+	hps_cstr_define(lpsz_new_confirm_pin, 4);
 
 	screen_clear();
 
@@ -609,7 +611,7 @@ unsigned char unsigned_char_convert_from_bcd_to_integer(unsigned char input) {
 }
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 void terminal_get_date_time(hps_datetime_t* outputDateTime) {
-	uint8_t ar_date[7] = { 0 };
+	hps_vec_storage(ar_date, uint8_t, 7) = { 0 };
 	pal_clock_read_bcd(ar_date);
 	date_time_set_year(outputDateTime, unsigned_char_convert_from_bcd_to_integer(ar_date[0]) + 2000);
 	date_time_set_month(outputDateTime, unsigned_char_convert_from_bcd_to_integer(ar_date[1]));
@@ -620,7 +622,7 @@ void terminal_get_date_time(hps_datetime_t* outputDateTime) {
 	date_time_set_week_day(outputDateTime, unsigned_char_convert_from_bcd_to_integer(ar_date[6]));
 }
 void terminal_set_date_time(hps_datetime_t* inputDateTime) {
-	unsigned char ar_date[7] = {0};
+	hps_vec_storage(ar_date, unsigned char, 7) = {0};
 	if (date_time_get_year(inputDateTime) > 2000) {
 		ar_date[0] = unsigned_char_convert_from_integer_to_bcd((unsigned char)(date_time_get_year(inputDateTime) - 2000));
 	}

@@ -1,5 +1,6 @@
 #ifndef _TERMINAL_H__//#ifndef __MERCHANT_H__
 #define _TERMINAL_H__
+#include "hps/string/hps_fixed_str.h"
 //====================================================================================================
 #include "app/base/primitive_types.h"
 #include "app/base/primitive_types.h"
@@ -66,18 +67,18 @@ void merchant_change_host_port(void);
 void merchant_change_local_ip(void);
 void merchant_refound(void);
 void merchant_show_terminal_info(void);
-void merchant_save_secondary_receipt( Transaction*);
-bool merchant_save_all_transaction( Transaction* lpTran);
+void merchant_save_secondary_receipt( transaction_t*);
+bool merchant_save_all_transaction( transaction_t* lpTran);
 bool merchant_print_secondary_receipt(void);
 void merchant_check_terminal(void);
-bool terminal_check_is_there_any_transaction_for_sending(void);
+bool terminal_has_pending_transactions(void);
 bool merchant_check_file_count(void);
-bool terminal_send_the_remaining_transaction(bool b_change_connection);
+bool terminal_send_the_remaining_transaction(bool allow_connection_change);
 
 
 
-bool pv_check_transaction(Transaction* strTran , hps_datetime_t* dtGreg , int factorNum);
-bool pv_check_transaction_by_factor( Transaction* strTran , int factorNum);
+bool pv_check_transaction(transaction_t* strTran , hps_datetime_t* dtGreg , int factorNum);
+bool pv_check_transaction_by_factor( transaction_t* strTran , int factorNum);
 void terminal_show_transaction_totally_current_date(void);
 void merchant_change_manager_password(void);
 void terminal_show_transactionby_date(void);
@@ -91,18 +92,20 @@ void terminal_show_transactionby_reference(void);
 int terminal_check_transactionby_sale_id(char* szSaleID);
 void terminal_show_transaction_last(void);
 void merchant_show_transaction_column(unsigned char b_by_ref);
-bool merchant_search_transaction(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);
-bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);
+bool merchant_search_transaction(file_management* fs, transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);
+bool pv_merchant_receive_transaction(file_management* fs, transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date);
 void merchant_show_transaction_by_factor_number(void);
-void merchant_initialize_tran_info( Transaction*);
-bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate, Transaction* result);
-bool pv_find_transaction_by_factor_number(int n_factor_number, Transaction* result);
-int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate, Transaction* result);
+void merchant_initialize_tran_info( transaction_t*);
+bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate, transaction_t* result);
+bool pv_find_transaction_by_factor_number(int n_factor_number, transaction_t* result);
+int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate, transaction_t* result);
 
 bool terminal_connect_to_tms_and_downloading_and_installing(void);
 
 
-bool terminal_has_business_id();
+bool terminal_has_business_id(void);
+bool terminal_has_charge_business_id(void);
+bool terminal_is_provisioned(void);
 
 
 
@@ -133,7 +136,7 @@ void merchant_reset_current_shift_report(void);
 bool terminal_connect_to_tms(void);
 void merchant_change_receipt_sign_lines(int lines);
 
-int merchant_change_connection_type(int connType);
+int merchant_change_connection_type(int connection_kind);
 
 void merchant_change_lan_host_ip(void);
 void merchant_change_lan_port_no(void);
@@ -163,9 +166,9 @@ bool terminal_load_management(void);
 void terminal_save_management(void);
 
 void merchant_reset_app_all(void);
-int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id, short n_shift);
-int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id);
-int merchant_show_last_transaction_summary( Transaction* pTranInfo);
+int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* terminal_id_text, short n_shift);
+int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* terminal_id_text);
+int merchant_show_last_transaction_summary( transaction_t* pTranInfo);
 void merchant_print_cnn_settings(void);
 
 
@@ -187,26 +190,26 @@ bool merchant_load_current_shift(const char*);
 bool merchant_load_current_shift_v2(const char*);
 void merchant_show_shifts_all(void); 
 void merchant_show_current_shift(void);
-bool merchant_load_shift(const char* sz_terminal_id, int n_shift,  Shift* pShift);
-bool merchant_save_current_shift(const char* sz_terminal_id);
-bool merchant_reset_current_shift(const char* sz_terminal_id);
-bool merchant_add_new_shift(const char* sz_terminal_id);
-void merchant_add_trans2_shift(const  Transaction* pTrans);
-void terminal_shifts_reset(bool b_wrnng, const char* sz_terminal_id);
+bool merchant_load_shift(const char* terminal_id_text, int n_shift,  terminal_shift_t* pShift);
+bool merchant_save_current_shift(const char* terminal_id_text);
+bool merchant_reset_current_shift(const char* terminal_id_text);
+bool merchant_add_new_shift(const char* terminal_id_text);
+void merchant_add_trans2_shift(const  transaction_t* pTrans);
+void terminal_shifts_reset(bool b_wrnng, const char* terminal_id_text);
 void terminal_shifts_reset_shifts_reports(bool b_transaction);
 int merchant_reset_pass(int flag_type);
 int merchant_change_pass(int flag_Type);
-int pv_merchant_receive_transaction2(file_management* fs,  Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) ;
+int pv_merchant_receive_transaction2(file_management* fs,  transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) ;
 
-void terminal_confirmation_of_financial_send(Transaction* pTranInfo);
+void terminal_confirmation_of_financial_send(transaction_t* pTranInfo);
 
 
 
 unsigned char terminal_is_successful_sending_remain_transaction();
 
-bool merchant_detect_is_duplicate_transaction_by_reference_number(Transaction* inputTransaction);
+bool merchant_detect_is_duplicate_transaction_by_reference_number(transaction_t* input_transaction);
 
-int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInfo);
+int merchant_show_last_transaction_summary_and_get_confirm(transaction_t* pTranInfo);
 
 
 
@@ -219,12 +222,12 @@ void terminal_set_date_time(hps_datetime_t* inputDateTime);
 //-----------------------------------------------------------------------------------------------------------------------------------------------
 
 int terminal_picc_detector();
-Transaction* terminal_get_last_transaction_from_file_by_terminal_id(Transaction* outputTransaction, char* inputTerminalId);
+transaction_t* terminal_get_last_transaction_from_file_by_terminal_id(transaction_t* outputTransaction, char* inputTerminalId);
 
 bool terminal_check_shift();
 
-extern char reportTerminalID[9];
-extern char reportMerchantID[16];
+hps_cstr_extern(reportTerminalID, 8);
+hps_cstr_extern(reportMerchantID, 15);
 extern hps_datetime_t reportStartDate;
 extern hps_datetime_t reportEndDate;
 extern hps_datetime_t reportStartTime;

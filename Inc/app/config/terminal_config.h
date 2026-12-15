@@ -1,5 +1,6 @@
 #ifndef _TERMINALCONFIG_H
 #define _TERMINALCONFIG_H
+#include "hps/string/hps_fixed_str.h"
 //==================================================================================================
 #include "app/base/primitive_types.h"
 #define MAXIMUM_OF_DISCOUNT_NAME_LENGTH  24
@@ -112,21 +113,21 @@ char* terminal_config_get_main_all_transactions_file_name();
 char* terminal_config_get_sub_all_transactions_file_name(int index);
 char* terminal_config_get_main_shift_file_name();
 char* terminal_config_get_sub_shift_file_name(int index);
-const char* terminal_config_get_merchant_adderss(const char* sz_terminal_id);
-const char* terminal_config_get_merchant_postal_code(const char* sz_terminal_id);
-const char* terminal_config_get_merchant_phone_number(const char* sz_terminal_id);
-const char* terminal_config_get_merchant_name(const char* sz_terminal_id);
-const char* terminal_config_get_merchant_id(const char* sz_terminal_id);
-const char* terminal_config_get_all_transactions_file_name(const char* sz_terminal_id);
-const char* terminal_config_get_merchant_shifts_file_name(const char* sz_terminal_id);
-Shift* terminal_config_get_merchant_current_shift(const char* sz_terminal_id);
+const char* terminal_config_get_merchant_adderss(const char* terminal_id_text);
+const char* terminal_config_get_merchant_postal_code(const char* terminal_id_text);
+const char* terminal_config_get_merchant_phone_number(const char* terminal_id_text);
+const char* terminal_config_get_merchant_name(const char* terminal_id_text);
+const char* terminal_config_get_merchant_id(const char* terminal_id_text);
+const char* terminal_config_get_all_transactions_file_name(const char* terminal_id_text);
+const char* terminal_config_get_merchant_shifts_file_name(const char* terminal_id_text);
+terminal_shift_t* terminal_config_get_merchant_current_shift(const char* terminal_id_text);
 extern unsigned char g_tms_update_pending;
-extern char g_management_dial_prefix[12];
-extern char g_tms_telephone[17];
-extern char g_tms_ip[17];
+hps_cstr_extern(g_management_dial_prefix, 11);
+hps_cstr_extern(g_tms_telephone, 16);
+hps_cstr_extern(g_tms_ip, 16);
 extern unsigned short g_tms_port;
-extern char g_tms_username[17];
-extern char g_tms_password[17];
+hps_cstr_extern(g_tms_username, 16);
+hps_cstr_extern(g_tms_password, 16);
 
 void terminal_get_management_endpoint(unsigned char connection,
                                       const char **host, unsigned short *port);
@@ -164,7 +165,7 @@ void terminal_config_set_key_beep_status(unsigned char key_beep_status);
 unsigned char terminal_config_get_auto_change_connection_type_status();
 void terminal_config_set_auto_change_connection_type_status(unsigned char auto_change_connection_type_status);
 unsigned char terminal_config_get_connection_type();
-void terminal_config_set_connection_type(unsigned char connectionType);
+void terminal_config_set_connection_type(unsigned char connection_type);
 unsigned char terminal_config_get_ssl_status();
 void terminal_config_set_ssl_status(unsigned char ssl_status);
 void terminal_config_set_default_back_ground_color(unsigned int default_back_ground_color);
@@ -216,8 +217,8 @@ char* terminal_config_get_main_merchant_address();
 char* terminal_config_get_main_merchant_phone_number();
 char* terminal_config_get_main_merchant_postal_code();
 //===============================================================================================================================================
-void terminal_config_set_main_terminal_id(char* terminalId);
-void terminal_config_set_main_merchant_id(char* merchantId);
+void terminal_config_set_main_terminal_id(char* terminal_id);
+void terminal_config_set_main_merchant_id(char* merchant_id);
 void terminal_config_set_main_merchant_name(char* merchant_name);
 void terminal_config_set_main_merchant_address(char* merchant_address);
 void terminal_config_set_main_merchant_phone_number(char* merchant_phone_number);
@@ -230,8 +231,8 @@ char* terminal_config_get_charge_merchant_address();
 char* terminal_config_get_charge_merchant_phone_number();
 char* terminal_config_get_charge_merchant_postal_code();
 //===============================================================================================================================================
-void terminal_config_set_charge_terminal_id(char* terminalId);
-void terminal_config_set_charge_merchant_id(char* merchantId);
+void terminal_config_set_charge_terminal_id(char* terminal_id);
+void terminal_config_set_charge_merchant_id(char* merchant_id);
 void terminal_config_set_charge_merchant_name(char* merchant_name);
 void terminal_config_set_charge_merchant_address(char* merchant_address);
 void terminal_config_set_charge_merchant_phone_number(char* merchant_phone_number);
@@ -250,8 +251,8 @@ char* terminal_config_get_sub_merchant_postal_code(int index);
 
 //===============================================================================================================================================
 void terminal_config_set_sub_length_business_id(int sub_length);
-void terminal_config_set_sub_terminal_id(char* terminalId, int index);
-void terminal_config_set_sub_merchant_id(char* merchantId, int index);
+void terminal_config_set_sub_terminal_id(char* terminal_id, int index);
+void terminal_config_set_sub_merchant_id(char* merchant_id, int index);
 void terminal_config_set_sub_merchant_name(char* merchant_name, int index);
 void terminal_config_set_sub_merchant_address(char* merchant_address, int index);
 void terminal_config_set_sub_merchant_phone_number(char* merchant_phone_number, int index);
@@ -261,7 +262,7 @@ char* terminal_config_to_string_main_business_id(char* output_string);
 char* terminal_config_to_string_charge_business_id(char* output_string);
 char* terminal_config_to_string_sub_business_id(char* output_string, int index);
 //===============================================================================================================================================
-int terminal_config_get_current_main_and_sub_business_id(BusinessId outputBusinessId[], int* output_business_id_length);
+int terminal_config_get_current_main_and_sub_business_id(business_id_t outputBusinessId[], int* output_business_id_length);
 //===============================================================================================================================================
 void terminal_config_set_model(unsigned char model);
 unsigned char terminal_config_get_model();
@@ -338,12 +339,12 @@ unsigned char terminal_config_get_touch_screen_module();
 unsigned char terminal_config_has_touch_screen_module();
 unsigned char terminal_config_has_monitor_plus_screen_module();
 //===============================================================================================================================================
-void terminal_config_set_serial_number(char* serialNumber);
+void terminal_config_set_serial_number(char* serial_number);
 char* terminal_config_get_serial_number();
 //==============================================================================================================================================
 void terminal_config_set_minimum_amount_for_print(char* minimum_amount_for_print);
 void terminal_config_get_minimum_amount_for_print(char* minimum_amount);
-bool terminal_config_print_has_condition(Transaction* transaction);
+bool terminal_config_print_has_condition(transaction_t* transaction);
 //==============================================================================================================================================
 void terminal_config_set_shift_status(bool shift_status);
 bool terminal_config_get_shift_status();
@@ -357,7 +358,7 @@ void terminal_config_set_local_date_time_to_connect_to_tms(const hps_datetime_t*
 bool terminal_config_get_today_downloading_status();
 void terminal_config_set_today_downloading_status(bool today_downloading_status);
 bool terminal_config_get_try_count();
-void terminal_config_set_try_count(bool tryCount);
+void terminal_config_set_try_count(bool attempt_limit);
 //==============================================================================================================================================
 void terminal_config_configuration_server_set_last_connection_date_time(const hps_datetime_t* const lastConnectionDateTime);
 const hps_datetime_t* terminal_config_configuration_server_get_last_connection_date_time();
@@ -366,9 +367,9 @@ bool terminal_config_configuration_server_get_need_to_connect_today();
 void terminal_config_configuration_server_set_today_try_count(uint8_t today_try_count);
 uint8_t terminal_config_configuration_server_get_today_try_count();
 bool terminal_config_configuration_server_is_the_first_time();
-hps_datetime_t* terminal_config_configuration_server_set_only_time_based_on_serial_number(hps_datetime_t* const thisLocalDateTime, uint8_t* serialNumber);
+hps_datetime_t* terminal_config_set_update_time_from_serial(hps_datetime_t* const scheduled_time, char* serial_number);
 bool terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
-bool terminal_config_configuration_server_is_it_time_to_connect(hps_datetime_t* currentDateTime, bool first_time_status);
+bool terminal_config_configuration_server_is_it_time_to_connect(hps_datetime_t* current_date_time, bool first_time_status);
 bool terminal_config_configuration_server_set_next_date_time_to_schedule();
 //==============================================================================================================================================
 void terminal_config_tms_server_set_last_connecting_date_time(hps_datetime_t* dateTime);
@@ -378,7 +379,7 @@ uint8_t terminal_config_tms_server_get_today_try_count();
 
 
 
-extern char stxPCPOS[3];
+hps_cstr_extern(stxPCPOS, 2);
 
 #endif
 

@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "hps/iso8583/iso8583_engine.h"
 #include "iso8583_internal.h"
 #include "hps/memory/hps_memory.h"
@@ -21,7 +22,7 @@ static bool pack_message(const iso8583_dto_t *HPS_RESTRICT msg,
                          uint8_t *HPS_RESTRICT out_buf, size_t out_cap,
                          size_t *HPS_RESTRICT out_len) {
     size_t pos = 0u;
-    unsigned int digits[4];
+    hps_vec_storage(digits, unsigned int, 4);
     size_t i;
     size_t bitmap_written;
     uint16_t fnum;

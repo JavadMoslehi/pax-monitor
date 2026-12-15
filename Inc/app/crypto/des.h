@@ -86,7 +86,7 @@ void des_encrypt_pf_full(char* _fulltext ,char* _key, char* _cipher , bool PAD);
 
 
 /* PIN block encryption & hex conversion helpers */
-void common_encrypt_pin(Transaction* pTranInfo);
+void common_encrypt_pin(transaction_t* pTranInfo);
 char common_int_to_hex(int num);
 int common_hex_to_int(char c);
 void common_hex_string_to_binary(char* input, char* output, int inputlength);

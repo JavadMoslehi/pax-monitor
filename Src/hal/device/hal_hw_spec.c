@@ -5,15 +5,15 @@
 #include "pal/monitor/pal_system.h"
 
 //===============================================================================================================================================
-int deviceModel = 0;
+int g_device_model = 0;
 
 
-device thisDevice;
+device g_device;
 
 void hal_hw_spec_detect_device(void) {
     pal_terminal_capabilities_t capabilities = pal_system_get_capabilities(NULL);
-    thisDevice.has_contactless_reader = capabilities.has_contactless;
-    thisDevice.has_contact_reader = capabilities.has_contact;
-    thisDevice.model = pal_system_get_model();
-    deviceModel = thisDevice.model;
+    g_device.has_contactless_reader = capabilities.has_contactless;
+    g_device.has_contact_reader = capabilities.has_contact;
+    g_device.model = pal_system_get_model();
+    g_device_model = g_device.model;
 }

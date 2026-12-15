@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "pal/ui/pal_font_internal.h"
 #include "pal/ui/pal_font.h"
 #include "hps/string/cstr.h"
@@ -30,8 +31,8 @@ static const char s_font_convert_table[] = {
     ')', '('
 };
 
-static uint8_t s_lut_to_pax_ps[256];
-static uint8_t s_lut_to_ascii[256];
+static hps_vec_storage(s_lut_to_pax_ps, uint8_t, 256);
+static hps_vec_storage(s_lut_to_ascii, uint8_t, 256);
 static bool    s_lut_ready = false;
 
 static void font_ensure_lut(void) {
@@ -105,7 +106,7 @@ void font_close_file(uint32_t handle) {
 }
 
 uint8_t font_resolve_display_index(uint8_t size_index) {
-    switch (deviceModel) {
+    switch (g_device_model) {
     case DEVICE_MODEL_S80_MONO:
     case DEVICE_MODEL_S58_MONO:
     case DEVICE_MODEL_D210_COLOR:
@@ -138,7 +139,7 @@ uint8_t font_select_display_raw(uint8_t raw_index)
 
 font_size font_default_screen_size(void)
 {
-    return deviceModel == DEVICE_MODEL_S910_MONO ? FONT_SIZE_16 : FONT_SIZE_08;
+    return g_device_model == DEVICE_MODEL_S910_MONO ? FONT_SIZE_16 : FONT_SIZE_08;
 }
 
 void font_select_default_screen(void)
@@ -161,7 +162,7 @@ int32_t font_init(void) {
         return 0;
     }
 
-    switch (deviceModel) {
+    switch (g_device_model) {
     case DEVICE_MODEL_S910_COLOR:
     case DEVICE_MODEL_S90_COLOR:
     case DEVICE_MODEL_S90_MONO:
@@ -200,7 +201,7 @@ void font_toggle_display_density(void) {
     g_terminal_options.display.compact_mode = g_terminal_options.display.compact_mode ? 0x00 : 0x01;
     terminal_config_save_file();
 
-    switch (deviceModel) {
+    switch (g_device_model) {
     case DEVICE_MODEL_D210_COLOR:
     case DEVICE_MODEL_S910_COLOR:
     case DEVICE_MODEL_S90_COLOR:

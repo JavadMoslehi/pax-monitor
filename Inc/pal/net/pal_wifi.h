@@ -30,9 +30,9 @@
 //int wifi_disConnectFromCurrentWifiInformation();
 //===================================================================================================
 int wifi_is_connected_wifi_information();
-int wifi_search_network(wifi_connection_config *ioConnectionConfig, unsigned char by_is_dhcp, unsigned char *Level,  unsigned char by_first , unsigned char flag_hidden, unsigned char flag_idel);
-void wifi_get_wifi_connection_config(wifi_connection_config *o_sWIFI_CONN_PARAM);
-int wifi_set_wifi_connection_config(wifi_connection_config *i_sWIFI_CONN_PARAM);
+int wifi_search_network(wifi_connection_config_t *ioConnectionConfig, unsigned char by_is_dhcp, unsigned char *Level,  unsigned char by_first , unsigned char flag_hidden, unsigned char flag_idel);
+void wifi_get_wifi_connection_config(wifi_connection_config_t *o_sWIFI_CONN_PARAM);
+int wifi_set_wifi_connection_config(wifi_connection_config_t *i_sWIFI_CONN_PARAM);
 int wifi_close_wifi(void);
 int wifi_close_wifi_module(void);
 int wifi_dis_connect_from_current_wifi_information(void);

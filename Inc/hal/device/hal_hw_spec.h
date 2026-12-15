@@ -28,8 +28,8 @@
 
 #include "hal/device/device.h"
 
-extern device thisDevice;
-extern int deviceModel;
+extern device g_device;
+extern int g_device_model;
 
 void hal_hw_spec_detect_device(void);
 

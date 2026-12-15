@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "hps/ui/hps_menu.h"
 #include "hps/memory/hps_memory.h"
 
@@ -121,7 +122,7 @@ static const char* hps_menu_get_title(const hps_menu_session_t* session,
 }
 
 static void hps_menu_format_item(char* dst, size_t dst_cap, int32_t num, const char* title, bool rtl) {
-    char num_buf[16];
+    hps_cstr_field(num_buf, 15);
     size_t nlen = 0u;
     size_t di = 0u;
     long v = (long)num;
@@ -164,7 +165,7 @@ void hps_menu_render(const hps_menu_session_t* session, hps_menu_t* menu) {
     int32_t vis_count;
     int32_t row;
     bool rtl;
-    char title_buf[96];
+    hps_cstr_field(title_buf, 95);
 
     if (!session || !session->ops || !menu) return;
     ops = session->ops;
@@ -197,8 +198,8 @@ void hps_menu_render(const hps_menu_session_t* session, hps_menu_t* menu) {
     for (row = 0; row < vis_count; ++row) {
         int32_t item_num = menu->top_index + row;
         hps_menu_t* child = menu->children[item_num - 1];
-        char item_title[96];
-        char line_buf[128];
+        hps_cstr_field(item_title, 95);
+        hps_cstr_field(line_buf, 127);
         const char* resolved;
         bool is_sel = (item_num == menu->selected_index);
 
@@ -378,7 +379,7 @@ hps_status hps_ui_read_input(const hps_ui_ops_t* ops,
     int32_t last_digit = -1;
     size_t tap_idx = 0u;
     bool upper;
-    char disp[96];
+    hps_cstr_field(disp, 95);
 
     if (!ops || !spec || !buf) return HPS_ERR_NULL_ARG;
     if (buf_cap <= spec->max_len || spec->min_len > spec->max_len) {

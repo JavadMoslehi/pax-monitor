@@ -10,13 +10,13 @@ extern "C" {
 typedef enum {
     SYSTEM_TIME,
     Report_TIME
-} Time_type;
+} time_format_t;
 
 #define TIME_TYPE_ITEMS(item_) \
     item_(SYSTEM_TIME, "SYSTEM_TIME") \
     item_(Report_TIME, "Report_TIME")
 
-HPS_ENUM_DECLARE(Time_type, time_type, TIME_TYPE_ITEMS);
+HPS_ENUM_DECLARE(time_format_t, time_type, TIME_TYPE_ITEMS);
 
 #ifdef __cplusplus
 }

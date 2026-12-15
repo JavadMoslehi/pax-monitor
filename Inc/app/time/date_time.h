@@ -1,5 +1,6 @@
 #ifndef _DATE_TIME_H
 #define _DATE_TIME_H
+#include "hps/string/hps_fixed_str.h"
 
 /*
  * Application date/time helpers built on the HPS datetime type and operations.
@@ -105,7 +106,7 @@ static inline char *date_time_to_string_in_format_yyyy_mm_dd_hh_mm_ss(const hps_
 }
 
 static inline char *date_time_to_string(hps_datetime_t *dt, char arr[], int len) {
-    char tmp[15] = { 0 };
+    hps_cstr_define(tmp, 14);
     if (!dt || !arr || len <= 0) return arr;
     hps_dt_format_compact(dt, tmp, sizeof(tmp));
     hps_memset(arr, 0, (size_t)len);

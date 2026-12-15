@@ -10,7 +10,7 @@ extern "C" {
 
 #ifndef RELEASE
 /* The wrapper captures the call site for every line of a transaction dump. */
-void transaction_debug_at(const char *label, const Transaction *transaction,
+void transaction_debug_at(const char *label, const transaction_t *transaction,
                           const char *file, const char *function, long line);
 
 #define transaction_debug(label_, transaction_) \

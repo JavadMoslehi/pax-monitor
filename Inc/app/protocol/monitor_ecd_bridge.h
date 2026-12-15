@@ -54,8 +54,8 @@ HPS_STATIC_ASSERT(ecd_switch_nii_size, sizeof(ECD_SWITCH_NII) == 4u);
 #define ECD_DEFAULT_MASTER_KEY "1C1C1C1C1C1C1C1C1010101010101010"
 #define ECD_DEFAULT_INIT_MAC_KEY "1C1C1C1C1C1C1C1C1B1B1B1B1B1B1B1B"
 
-int  monitor_ecd_pack_message(hps_byte_buffer_t *msg, Transaction *tr);
-int  monitor_ecd_unpack_message(const unsigned char *res, int len, Transaction *tr);
+int  monitor_ecd_pack_message(hps_byte_buffer_t *msg, transaction_t *tr);
+int  monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t *tr);
 bool monitor_ecd_is_matching_response(void);
 /* Debug transport trace. A framed byte span includes the 2-byte length. */
 void monitor_ecd_log_frame(const char *transport, bool receive, bool framed,

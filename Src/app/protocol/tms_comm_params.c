@@ -22,7 +22,7 @@ uint8_t tms_communication_parameters_get_connection_type() {
 		break;
 
 	default:
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:

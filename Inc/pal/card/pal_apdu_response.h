@@ -1,5 +1,6 @@
 #ifndef PAL_CARD_PAL_APDU_RESPONSE_H
 #define PAL_CARD_PAL_APDU_RESPONSE_H
+#include "hps/container/hps_fixed_vec.h"
 
 
 #ifdef __cplusplus
@@ -10,7 +11,7 @@ extern "C" {
 //====================================================================================================================
 typedef struct {
     unsigned short LenOut;
-    unsigned char DataOut[RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH];
+    hps_vec_storage(DataOut, unsigned char, RESPONSE_APDU_DATA_OUT_MAXIMUM_LENGTH);
     unsigned char SWA;
     unsigned char SWB;
 } response_apdu;

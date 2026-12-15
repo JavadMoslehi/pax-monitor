@@ -1,3 +1,5 @@
+#include "hps/string/hps_fixed_str.h"
+#include "hps/container/hps_fixed_vec.h"
 #include "hps/tlv/ber_tlv.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/memory/hps_mempool.h"
@@ -150,7 +152,7 @@ static int64_t ber_tlv_wire_get_at(uint8_t *out_tlv, uint16_t *out_tlv_len, cons
 static bool ber_tlv_wire_find_tag(uint8_t *out_tlv, uint16_t *out_tlv_len, const uint8_t *wire, int32_t wire_len, uint64_t target_tag) {
     int32_t total = ber_tlv_wire_count(wire, wire_len), i;
     for (i = 0; i < total; i++) {
-        uint8_t item_buf[BER_TLV_MAX_VALUE_LEN + 16u]; uint16_t item_len = 0u; uint64_t cur_tag;
+        hps_vec_storage(item_buf, uint8_t, BER_TLV_MAX_VALUE_LEN + 16u); uint16_t item_len = 0u; uint64_t cur_tag;
         ber_tlv_wire_get_at(item_buf, &item_len, wire, wire_len, i);
         cur_tag = ber_tlv_wire_tag_value(item_buf);
         if (target_tag == cur_tag) {
@@ -233,8 +235,8 @@ static void ber_tlv_parse_primitive(ber_tlv_t *out_node, const uint8_t *wire, ui
 int32_t ber_tlv_parse_wire(ber_tlv_t *out_nodes, int32_t *out_count, const uint8_t *wire, int32_t wire_len) {
     int32_t total = ber_tlv_wire_count(wire, wire_len), i;
     for (i = 0; i < total; i++) {
-        uint8_t item_buf[BER_TLV_MAX_VALUE_LEN + 16u] = { 0 }; uint16_t item_len = 0u; uint64_t tag = 0u;
-        uint8_t val[BER_TLV_MAX_VALUE_LEN] = { 0 }; uint16_t val_len = 0u;
+        hps_vec_storage(item_buf, uint8_t, BER_TLV_MAX_VALUE_LEN + 16u) = { 0 }; uint16_t item_len = 0u; uint64_t tag = 0u;
+        hps_vec_storage(val, uint8_t, BER_TLV_MAX_VALUE_LEN) = { 0 }; uint16_t val_len = 0u;
         ber_tlv_wire_get_at(item_buf, &item_len, wire, wire_len, i);
         ber_tlv_wire_unpack(&tag, val, &val_len, item_buf, item_len);
         ber_tlv_set(&out_nodes[i], tag, val, val_len);
@@ -248,8 +250,8 @@ static void ber_tlv_parse_children(ber_tlv_t *node) {
     if (!node) return;
     child_cnt = ber_tlv_wire_count(node->value, (int64_t)node->length);
     for (j = 0; j < child_cnt; j++) {
-        uint8_t child_buf[BER_TLV_MAX_VALUE_LEN + 16u] = { 0 }; uint16_t child_len = 0u; uint64_t tag = 0u;
-        uint8_t val[BER_TLV_MAX_VALUE_LEN] = { 0 }; uint16_t val_len = 0u;
+        hps_vec_storage(child_buf, uint8_t, BER_TLV_MAX_VALUE_LEN + 16u) = { 0 }; uint16_t child_len = 0u; uint64_t tag = 0u;
+        hps_vec_storage(val, uint8_t, BER_TLV_MAX_VALUE_LEN) = { 0 }; uint16_t val_len = 0u;
         ber_tlv_wire_get_at(child_buf, &child_len, node->value, (int64_t)node->length, j);
         ber_tlv_wire_unpack(&tag, val, &val_len, child_buf, child_len);
         ber_tlv_child_add(node, tag, val, val_len);
@@ -284,14 +286,14 @@ void ber_tlv_filter_tags(ber_tlv_t *out_nodes, int32_t *out_count, const uint8_t
     if (out_count) *out_count = count;
 }
 void ber_tlv_filter_tags_u16(ber_tlv_t *out_nodes, int32_t *out_count, const uint8_t *wire, int32_t wire_len, const uint16_t *tags, int32_t tag_count) {
-    uint64_t tags64[64]; int32_t n = (tag_count < 64) ? tag_count : 64, i;
+    hps_vec_storage(tags64, uint64_t, 64); int32_t n = (tag_count < 64) ? tag_count : 64, i;
     if (!tags || n <= 0) { if (out_count) *out_count = 0; return; }
     for (i = 0; i < n; i++) tags64[i] = (uint64_t)tags[i];
     ber_tlv_filter_tags(out_nodes, out_count, wire, wire_len, tags64, n);
 }
 static int8_t *ber_tlv_append_hex(int8_t *out, const uint8_t *data, size_t length)
 {
-    static const char digits[] = "0123456789ABCDEF";
+    hps_cstr_define_from_ex(static const, digits, 16, "0123456789ABCDEF");
     while (length-- > 0u) {
         uint8_t byte = *data++;
         *out++ = (int8_t)digits[byte >> 4];
@@ -302,7 +304,7 @@ static int8_t *ber_tlv_append_hex(int8_t *out, const uint8_t *data, size_t lengt
 }
 
 int8_t *ber_tlv_to_hex_string(const ber_tlv_t *node, int8_t *out_hex) {
-    uint8_t hdr[16];
+    hps_vec_storage(hdr, uint8_t, 16);
     uint16_t tlen, llen;
     int8_t *end;
     if (!node || !out_hex) return NULL;
@@ -355,7 +357,7 @@ int32_t ber_tlv_array_fill_from_wire(ber_tlv_t *arr, int32_t count, const uint8_
     if (!arr || !wire) return 0;
     for (i = 0; i < count; i++) {
         if (ber_tlv_get_length(&arr[i]) == 0u) {
-            uint8_t tmp[BER_TLV_MAX_VALUE_LEN + 16u] = { 0 }; uint16_t tmp_len = 0u;
+            hps_vec_storage(tmp, uint8_t, BER_TLV_MAX_VALUE_LEN + 16u) = { 0 }; uint16_t tmp_len = 0u;
             if (ber_tlv_wire_find_tag(tmp, &tmp_len, wire, (int32_t)wire_len, ber_tlv_get_tag(&arr[i]))) ber_tlv_parse_primitive(&arr[i], tmp, tmp_len);
         }
     }

@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "hps/encoding/hps_hex.h"
 
 static int hex_digit_value(char digit)
@@ -13,7 +14,7 @@ static int hex_digit_value(char digit)
 
 hps_status_t hps_hex_encode(const uint8_t *input, size_t length, char *output, size_t capacity)
 {
-    static const char digits[] = "0123456789ABCDEF";
+    hps_cstr_define_from_ex(static const, digits, 16, "0123456789ABCDEF");
     size_t i;
 
     if (output == NULL || (input == NULL && length != 0u))

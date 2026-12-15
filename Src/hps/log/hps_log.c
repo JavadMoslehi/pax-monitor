@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "hps/base/hps_common.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/log/hps_log.h"
@@ -7,7 +8,7 @@
  */
 
 typedef struct hps_log_mod_entry_s {
-    char          name[4+1]; /* 4-char padded tag + NUL */
+    hps_cstr_field(name, 4); /* 4-char padded tag + NUL */
     unsigned char level;
     bool          registered;
 } hps_log_mod_entry;
@@ -74,7 +75,7 @@ static void buf_puts(hps_log_buf* b, const char* s) {
 static void buf_put_uint(hps_log_buf* b, unsigned long val, unsigned int base,
     bool upper, int width, char pad_ch, bool left_align) {
     const char* digits = upper ? "0123456789ABCDEF" : "0123456789abcdef";
-    char tmp[32];
+    hps_cstr_field(tmp, 31);
     int n = 0;
     int pad;
 
@@ -116,7 +117,7 @@ static void buf_put_sint(hps_log_buf* b, long val, int width, char pad_ch, bool 
         buf_put_uint(b, mag, 10u, false, width, '0', false);
     }
     else {
-        char tmp[32];
+        hps_cstr_field(tmp, 31);
         int n = 0;
         int pad;
         if (mag == 0ul) {
@@ -507,7 +508,7 @@ bool hps_log_should_emit(unsigned int mod_id, unsigned char level,
 void hps_log_vemit(unsigned char level, unsigned int mod_id,
     const char* file, const char* func, long line,
     const char* fmt, va_list args) {
-    char raw[HPS_LOG_LINE_BUF_SIZE];
+    hps_cstr_field(raw, (HPS_LOG_LINE_BUF_SIZE) - 1u);
     hps_log_buf b;
 
     buf_init(&b, raw, sizeof(raw));
@@ -534,9 +535,9 @@ void hps_log_emit(unsigned char level, unsigned int mod_id,
 void hps_log_hexdump(unsigned char level, unsigned int mod_id,
     const char* file, const char* func, long line,
     const char* title, const void* data, size_t len) {
-    static const char hex_lut[] = "0123456789ABCDEF";
+    hps_cstr_define_from_ex(static const, hex_lut, 16, "0123456789ABCDEF");
     const unsigned char* bytes = (const unsigned char*)data;
-    char raw[HPS_LOG_LINE_BUF_SIZE];
+    hps_cstr_field(raw, (HPS_LOG_LINE_BUF_SIZE) - 1u);
     hps_log_buf b;
     size_t offset;
 

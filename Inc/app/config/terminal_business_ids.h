@@ -5,12 +5,12 @@
 
 typedef struct terminal_business_ids_s {
 		//-----------------
-		BusinessId main;
+		business_id_t main;
 		//-----------------
-		BusinessId sub[BUSINESS_ID_MAXIMUM_SUB_COUNT];
+		business_id_t sub[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 		int sub_length;
 		//-----------------
-		BusinessId charge;
+		business_id_t charge;
 		//-----------------
 } terminal_business_ids_t;
 

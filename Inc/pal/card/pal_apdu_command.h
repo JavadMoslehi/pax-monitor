@@ -1,5 +1,6 @@
 #ifndef PAL_CARD_PAL_APDU_COMMAND_H
 #define PAL_CARD_PAL_APDU_COMMAND_H
+#include "hps/container/hps_fixed_vec.h"
 
 
 #ifdef __cplusplus
@@ -8,9 +9,9 @@ extern "C" {
 
 #define COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH 512
 typedef struct {
-    unsigned char Command[4];
+    hps_vec_storage(Command, unsigned char, 4);
     unsigned short Lc;
-    unsigned char DataIn[COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH];
+    hps_vec_storage(DataIn, unsigned char, COMMAND_APDU_DATA_IN_MAXIMUM_LENGTH);
     unsigned short Le;
 } command_apdu;
 #ifdef __cplusplus

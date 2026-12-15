@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 unsigned long m_h_main_handle = 0;
 #include "app/startup/event_management.h"
@@ -69,19 +70,24 @@ static bool event_management_initialize(void) {
 	beh_initialize_classes();
 	hal_hw_spec_detect_device();
 	LOG_INFO(LOG_MOD_APP, "Terminal detected: model=%u contact_reader=%u contactless_reader=%u",
-	         (unsigned int)deviceModel, (unsigned int)thisDevice.has_contact_reader,
-	         (unsigned int)thisDevice.has_contactless_reader);
+	         (unsigned int)g_device_model, (unsigned int)g_device.has_contact_reader,
+	         (unsigned int)g_device.has_contactless_reader);
 
 	(void)font_init();
 	screen_arabic_font_initialize();
 	printer_arabic_font_initialize();
-	if (deviceModel == DEVICE_MODEL_UNKNOWN) {
+	if (g_device_model == DEVICE_MODEL_UNKNOWN) {
 		LOG_ERR(LOG_MOD_APP, "Terminal model is unsupported");
 		ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, TR("مدل دستگاه شناسایی نشد", "Terminal model not recognized"), UI_DIALOG_END); //ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("مدل دستگاه شناسایی نشد", "Terminal model not recognized"));
 		return false;
 	}
 
 	terminal_config_load_config();
+    /* Start association while the boot notice and shift records are loaded. */
+    if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI &&
+        g_terminal_network_settings.wifi.ssid[0] != '\0') {
+        (void)pal_wifi_poll_saved_link();
+    }
 #ifndef RELEASE
 	ui_show_boot_debug_notice();
 #endif
@@ -91,9 +97,9 @@ static bool event_management_initialize(void) {
 }
 
 static bool event_management_has_saved_network(void) {
-	const net_setting *settings = &g_terminal_network_settings;
+	const network_settings_t *settings = &g_terminal_network_settings;
 
-	switch (settings->connectionType) {
+	switch (settings->connection_type) {
 	case CONNECTION_TYPE_WIFI:
 		/* Earlier versions already saved the SSID and credentials. */
 		return settings->wifi.ssid[0] != '\0';
@@ -101,7 +107,7 @@ static bool event_management_has_saved_network(void) {
 		return settings->hdlc.telephone_number1[0] != '\0';
 	case CONNECTION_TYPE_GPRS:
 	case CONNECTION_TYPE_LAN:
-		return settings->gprs.saved_setup_type == settings->connectionType;
+		return settings->gprs.saved_setup_type == settings->connection_type;
 	default:
 		return false;
 	}
@@ -127,14 +133,14 @@ static void event_management_start_runtime(void) {
 	screen_set_back_light(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
 	terminal_config_resume_current_pc_pos_status();
 	if (g_terminal_sleep_status) {
-		timer_start(&sleepTimer);
+		timer_start(&g_sleep_timer);
 	}
-	timer_start(&backlightTimer);
-	timer_start(&sslDisconnectTimer);
+	timer_start(&g_backlight_timer);
+	timer_start(&g_ssl_disconnect_timer);
 
-	if (!terminal_has_business_id() || !terminal_config_has_working_keys()) {
+	if (!terminal_is_provisioned()) {
 		//LOG_INFO(LOG_MOD_EVENT, "before");
-		event_management_detect_time_connect_to_configuration_server(NULL, NULL);
+		event_management_check_configuration(NULL, NULL);
 		//LOG_INFO(LOG_MOD_EVENT, "after");
 	}
 }
@@ -152,13 +158,13 @@ static void event_management_poll_once(void) {
 			terminal_refresh_mobile_data_icon();
 		}
 	}
-	event_management_detect_has_timers_been_timedout(NULL, NULL);
-	event_management_detect_time_to_sending_reverse_transaction(NULL, NULL);
-	event_management_detect_magnetic_card_swipping(NULL, NULL);
+	event_management_check_timers(NULL, NULL);
+	event_management_check_pending_reversal(NULL, NULL);
+	event_management_poll_magstripe(NULL, NULL);
 	event_management_detect_pc_pos(NULL, NULL);
-	event_management_detectkey_pressed(NULL, NULL);
-	event_management_detect_time_connect_to_configuration_server(NULL, NULL);
-	event_management_detect_time_to_download_application(NULL, NULL);
+	event_management_poll_keyboard(NULL, NULL);
+	event_management_check_configuration(NULL, NULL);
+	event_management_check_application_download(NULL, NULL);
 	pal_system_idle();
 }
 
@@ -186,7 +192,7 @@ void beh_initialize_device(void) {
 }
 
 void beh_reset_status_bar(void) {
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
@@ -198,7 +204,7 @@ void beh_reset_status_bar(void) {
 		wifi_is_established_network();
 	}
 	terminal_refresh_mobile_data_icon();
-	screen_icon_set(SCREEN_ICON_LOCK, terminal_check_is_there_any_transaction_for_sending() ?
+	screen_icon_set(SCREEN_ICON_LOCK, terminal_has_pending_transactions() ?
 	                SCREEN_ICON_ENABLE : SCREEN_ICON_DISABLE);
 }
 
@@ -219,7 +225,7 @@ void beh_reset_idle(void) {
 	beh_reset_status_bar();
 	magnetic_card_reader_reset();
 	//==================================================================================================================
-	timer_start(&menuTimer);
+	timer_start(&g_menu_timer);
 	//==================================================================================================================
 	ui_advance_idle_frame();
 	//==================================================================================================================
@@ -236,15 +242,15 @@ void beh_initialize_classes() {
 
 
 int _n_alpha_sec = -1;
-int event_management_detect_has_timers_been_timedout(char* output_string, char* input_string) {
+int event_management_check_timers(char* output_string, char* input_string) {
 	i18n_t f;
-	(timer_is_timed_out(&menuTimer)) ? (beh_reset_idle()) : (NULL);
+	(timer_is_timed_out(&g_menu_timer)) ? (beh_reset_idle()) : (NULL);
 	//=======================================================================================================================================
-	(g_terminal_sleep_status && timer_is_timed_out(&sleepTimer)) ? (beh_reset_idle()) : (NULL);
+	(g_terminal_sleep_status && timer_is_timed_out(&g_sleep_timer)) ? (beh_reset_idle()) : (NULL);
 	//=======================================================================================================================================
-	switch (timer_is_timed_out(&backlightTimer)) {
+	switch (timer_is_timed_out(&g_backlight_timer)) {
 	case true:
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_S80_COLOR:case DEVICE_MODEL_S80_MONO:
 		case DEVICE_MODEL_S58_COLOR:case DEVICE_MODEL_S58_MONO:
 		case DEVICE_MODEL_S80_COLOR_GPRS:case DEVICE_MODEL_S80_MONO_GPRS:
@@ -261,11 +267,11 @@ int event_management_detect_has_timers_been_timedout(char* output_string, char* 
 		break;
 	}
 	//=======================================================================================================================================
-	switch (g_terminal_sleep_status && timer_is_timed_out(&sleepTimer)) {
+	switch (g_terminal_sleep_status && timer_is_timed_out(&g_sleep_timer)) {
 	case true:
 		//=========================================================================================================================================
 		magnetic_card_reader_close();
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_S80_COLOR:case DEVICE_MODEL_S80_MONO:
 		case DEVICE_MODEL_S58_MONO:case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S80_COLOR_GPRS:case DEVICE_MODEL_S80_MONO_GPRS:
@@ -286,8 +292,8 @@ int event_management_detect_has_timers_been_timedout(char* output_string, char* 
 		magnetic_card_reader_open();
 		m_force_disconnect = true;
 		wl_disconnect();
-		timer_start(&sleepTimer);
-		timer_start(&backlightTimer);
+		timer_start(&g_sleep_timer);
+		timer_start(&g_backlight_timer);
 		//beh_ResetIdle();
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 			pal_wifi_poll_saved_link();
@@ -302,8 +308,8 @@ int event_management_detect_has_timers_been_timedout(char* output_string, char* 
 	return 0;
 }
 
-int event_management_detect_time_to_sending_reverse_transaction(char* output_string, char* input_string) {
-	if (terminal_check_is_there_any_transaction_for_sending()&&/*(timer_getTimeOut(&transactionReverseTimer) < 30001) &&*/ (timer_is_timed_out(&transactionReverseTimer) == true)) {
+int event_management_check_pending_reversal(char* output_string, char* input_string) {
+	if (terminal_has_pending_transactions()&&/*(timer_getTimeOut(&transactionReverseTimer) < 30001) &&*/ (timer_is_timed_out(&transactionReverseTimer) == true)) {
 
 
 		if (terminal_send_the_remaining_transaction(true)) {
@@ -342,13 +348,13 @@ int event_management_detect_time_to_sending_reverse_transaction(char* output_str
 //	return (int)result;
 //}
 
-int event_management_detect_magnetic_card_swipping(char* output_string, char* input_string) {
-	char customer_card_track2[50] = { 0 };
-	if (magnetic_card_reader_read_without_waitting(customer_card_track2)) {
+int event_management_poll_magstripe(char* output_string, char* input_string) {
+	hps_cstr_define(customer_card_track2, 49);
+	if (magnetic_card_reader_try_read(customer_card_track2)) {
 		screen_set_back_light(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
 		//--------------------------------------------------
 		int send_reversal_status = true;
-		if (terminal_check_is_there_any_transaction_for_sending()) {
+		if (terminal_has_pending_transactions()) {
 			int i;
 			send_reversal_status = false;
 			for (i = 0; i < 3; i++) {
@@ -372,9 +378,9 @@ int event_management_detect_magnetic_card_swipping(char* output_string, char* in
 		//--------------------------------------------------
 		hps_zero_obj(customer_card_track2);
 		if (g_terminal_sleep_status == true) {
-			timer_start(&sleepTimer);
+			timer_start(&g_sleep_timer);
 		}
-		timer_start(&backlightTimer);
+		timer_start(&g_backlight_timer);
 		beh_reset_idle();
 	}
 	//===========================================================================================================================================
@@ -384,15 +390,15 @@ int event_management_detect_pc_pos(char* output_string, char* input_string) {
 
 	return 0;
 }
-int event_management_detectkey_pressed(char* output_string, char* input_string) {
+int event_management_poll_keyboard(char* output_string, char* input_string) {
 	char key_pressed_by_user = '\0';
 	if ((key_pressed_by_user = keyboard_get_key()) != '\0') {
 		screen_set_back_light(SCREEN_BACK_LIGHT_TURN_ON_FOR_ALWAYS);
 		key_pressed_detect_key(key_pressed_by_user);
 		if (g_terminal_sleep_status == true) {
-			timer_start(&sleepTimer);
+			timer_start(&g_sleep_timer);
 		}
-		timer_start(&backlightTimer);
+		timer_start(&g_backlight_timer);
 		beh_reset_idle();
 	}
 	//===========================================================================================================================================
@@ -405,16 +411,16 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 	LOG_DBG(LOG_MOD_TMS, "terminalConfig.configUpdateDateTime: %s", g_terminal_config_update_date_time);
 	if (g_tms_update_pending) {
 	
-		hps_datetime_t currentDateTime = { 0 };
-		terminal_get_date_time(&currentDateTime);
-		char dateTime[12 + 1] = { 0 };
+		hps_datetime_t current_date_time = { 0 };
+		terminal_get_date_time(&current_date_time);
+		hps_cstr_define(dateTime, 12);
 		hps_cstr_format(dateTime, sizeof(dateTime), "%02d%02d%02d%02d%02d%02d",
-			date_time_get_year(&currentDateTime) - 2000,
-			date_time_get_month(&currentDateTime),
-			date_time_get_day(&currentDateTime),
-			date_time_get_hours(&currentDateTime),
-			date_time_get_minutes(&currentDateTime),
-			date_time_get_second(&currentDateTime));
+			date_time_get_year(&current_date_time) - 2000,
+			date_time_get_month(&current_date_time),
+			date_time_get_day(&current_date_time),
+			date_time_get_hours(&current_date_time),
+			date_time_get_minutes(&current_date_time),
+			date_time_get_second(&current_date_time));
 #ifndef _CFG_TST
 		if ((*g_terminal_config_update_date_time == '\0') || (hps_cstr_compare(dateTime, g_terminal_config_update_date_time) >= 0)) {
 			bool b_res = terminal_connect_to_tms();
@@ -422,33 +428,33 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 			if (!b_res) {
 				char m_day[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
-				if ((date_time_get_year(&currentDateTime) % 4) == 0) {
+				if ((date_time_get_year(&current_date_time) % 4) == 0) {
 					LOG_MARK(LOG_MOD_TMS);
 					m_day[1] = 29;
 				}
 				LOG_MARK(LOG_MOD_TMS);
-				date_time_set_hours(&currentDateTime, date_time_get_hours(&currentDateTime) + 4);//currentDateTime.hour += 4;
+				date_time_set_hours(&current_date_time, date_time_get_hours(&current_date_time) + 4);//currentDateTime.hour += 4;
 
-				if (date_time_get_hours(&currentDateTime) > 23) {
-					date_time_set_hours(&currentDateTime, date_time_get_hours(&currentDateTime) - 24);//currentDateTime.hour -= 24;
-					date_time_set_day(&currentDateTime, date_time_get_day(&currentDateTime) + 1);//currentDateTime.day++;
-					if (date_time_get_day(&currentDateTime) > m_day[date_time_get_month(&currentDateTime) - 1]) {
-						date_time_set_day(&currentDateTime, 1);// currentDateTime.day = 1;
-						date_time_set_month(&currentDateTime, date_time_get_month(&currentDateTime) + 1);//currentDateTime.month++;
-						if (date_time_get_month(&currentDateTime) > 12) {
-							date_time_set_month(&currentDateTime, 1);
-							date_time_set_year(&currentDateTime, (date_time_get_year(&currentDateTime)) + 1);//currentDateTime.year++;
+				if (date_time_get_hours(&current_date_time) > 23) {
+					date_time_set_hours(&current_date_time, date_time_get_hours(&current_date_time) - 24);//currentDateTime.hour -= 24;
+					date_time_set_day(&current_date_time, date_time_get_day(&current_date_time) + 1);//currentDateTime.day++;
+					if (date_time_get_day(&current_date_time) > m_day[date_time_get_month(&current_date_time) - 1]) {
+						date_time_set_day(&current_date_time, 1);// currentDateTime.day = 1;
+						date_time_set_month(&current_date_time, date_time_get_month(&current_date_time) + 1);//currentDateTime.month++;
+						if (date_time_get_month(&current_date_time) > 12) {
+							date_time_set_month(&current_date_time, 1);
+							date_time_set_year(&current_date_time, (date_time_get_year(&current_date_time)) + 1);//currentDateTime.year++;
 						}
 					}
 				}
 				hps_cstr_format(g_terminal_config_update_date_time, sizeof(g_terminal_config_update_date_time),
 					"%02d%02d%02d%02d%02d%02d",
-					date_time_get_year(&currentDateTime) - 2000,
-					date_time_get_month(&currentDateTime),
-					date_time_get_day(&currentDateTime),
-					date_time_get_hours(&currentDateTime),
-					date_time_get_minutes(&currentDateTime),
-					date_time_get_second(&currentDateTime));
+					date_time_get_year(&current_date_time) - 2000,
+					date_time_get_month(&current_date_time),
+					date_time_get_day(&current_date_time),
+					date_time_get_hours(&current_date_time),
+					date_time_get_minutes(&current_date_time),
+					date_time_get_second(&current_date_time));
 				terminal_config_save_file();
 			}
 		}
@@ -459,22 +465,22 @@ int event_management_detect_time_to_get_updating_config_from_management_center_1
 }
 int event_management_detect_time_to_get_updating_config_from_management_center_2(char* output_string, char* input_string) {
 	if (terminal_has_business_id()) {
-		hps_datetime_t localDateTimeToConnectToTms = { 0 };
-		terminal_get_date_time(&localDateTimeToConnectToTms);
-		terminal_config_set_local_date_time_to_connect_to_tms(&localDateTimeToConnectToTms);
+		hps_datetime_t scheduled_download_time = { 0 };
+		terminal_get_date_time(&scheduled_download_time);
+		terminal_config_set_local_date_time_to_connect_to_tms(&scheduled_download_time);
 		terminal_config_save_file();
 	}
-	if (tms_is_it_time_to_connec_to_tms_for_downloading(terminal_config_get_local_date_time_to_connect_to_tms())) {
+	if (tms_is_download_due(terminal_config_get_local_date_time_to_connect_to_tms())) {
 		//----------------------------------------------------------------------------------------------------------------------------------------------------		
 		bool today_tms_remote_download_status = terminal_connect_to_tms_and_downloading_and_installing();
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		uint8_t serialNumber[32 + 1] = { 0 };
-		pal_system_read_sn(serialNumber);
+		hps_cstr_bytes_field(serial_number, uint8_t, 32) = { 0 };
+		pal_system_read_sn(serial_number);
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		hps_datetime_t local = { 0 };
 		hps_copy_obj(local, *terminal_config_get_local_date_time_to_connect_to_tms());
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		tms_change_next_date_time_to_schedule(&local, serialNumber, today_tms_remote_download_status);
+		tms_schedule_next_download(&local, serial_number, today_tms_remote_download_status);
 		terminal_config_set_local_date_time_to_connect_to_tms(&local);
 		//----------------------------------------------------------------------------------------------------------------------------------------------------
 		terminal_config_save_file();
@@ -497,10 +503,10 @@ int event_management_detect_time_connect_to_configuration_server_1(char* output_
 	//--------------------------------------------------------------------------------------------------------------------
 	bool first_time_status = terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
 	//--------------------------------------------------------------------------------------------------------------------
-	hps_datetime_t currentDateTime = { 0 };
-	terminal_get_date_time(&currentDateTime);
+	hps_datetime_t current_date_time = { 0 };
+	terminal_get_date_time(&current_date_time);
 	//--------------------------------------------------------------------------------------------------------------------
-	if ((result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
+	if ((result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
 		int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 		terminal_config_save_file();
 		terminal_save_management();
@@ -535,8 +541,8 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 	//--------------------------------------------------------------------------------------------------------------------
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
-	hps_datetime_t currentDateTime = { 0 };
-	terminal_get_date_time(&currentDateTime);
+	hps_datetime_t current_date_time = { 0 };
+	terminal_get_date_time(&current_date_time);
 	//--------------------------------------------------------------------------------------------------------------------
 	bool first_time_status = terminal_config_configuration_server_is_the_first_time();
 	//--------------------------------------------------------------------------------------------------------------------
@@ -545,7 +551,7 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 	//--------------------------------------------------------------------------------------------------------------------
 	if (first_time_status
 		||
-		(result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
+		(result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
 		int ret = terminal_connect_to_management(terminal_has_business_id() ? TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID : TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, first_time_status ? true : false);
 		terminal_config_save_file();
 		terminal_save_management();
@@ -576,12 +582,12 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 int event_management_detect_time_connect_to_configuration_server_33333333(char* output_string, char* input_string) {
 	bool result = false;
 	//--------------------------------------------------------------------------------------------------------------------
-	hps_datetime_t currentDateTime = { 0 };
-	terminal_get_date_time(&currentDateTime);
+	hps_datetime_t current_date_time = { 0 };
+	terminal_get_date_time(&current_date_time);
 	//--------------------------------------------------------------------------------------------------------------------
 	terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
 	//--------------------------------------------------------------------------------------------------------------------
-	switch (terminal_has_business_id()) {
+	switch (terminal_is_provisioned()) {
 	case false:
 		LOG_MARK(LOG_MOD_EVENT);
 		menu_terminal_config_change_business_id();
@@ -595,7 +601,7 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 		//--------------------------------------------------------------------------------------------------------------------
 		if (first_time_status
 			||
-			(result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
+			(result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
 			int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 			LOG_DBG(LOG_MOD_TMS, "ret: %d", ret);
 			terminal_config_save_file();
@@ -651,7 +657,7 @@ static bool event_management_setup_first_boot_mobile_data(void)
 static bool event_management_run_first_boot_connection_wizard(void) {
 	bool has_modem, hasLan, hasGprs, hasWifi;
 	Menu *connMenu;
-	net_setting previous_settings;
+	network_settings_t previous_settings;
 	int previous_route = pal_net_get_route();
 	bool ready = false;
 
@@ -754,14 +760,14 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 	return true;
 }
 
-int event_management_detect_time_connect_to_configuration_server(char* output_string, char* input_string) {
+int event_management_check_configuration(char* output_string, char* input_string) {
 	bool result = false;
 	//hps_datetime_t currentDateTime = { 0 };
 	//terminal_getDateTime(&currentDateTime);
 	////--------------------------------------------------------------------------------------------------------------------
 	//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
 	//--------------------------------------------------------------------------------------------------------------------
-	switch (terminal_has_business_id() && terminal_config_has_working_keys()) {
+	switch (terminal_is_provisioned()) {
 	case false: {
 		static bool s_auto_config_tried = false;
 		if (!s_auto_config_tried) {
@@ -794,16 +800,16 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 	case true: {
 		//--------------------------------------------------------------------------------------------------------------------
 		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
-		LOG_INFO(LOG_MOD_APP, "first_time_status: %s", hps_bool_to_cstr(first_time_status));
+		//LOG_INFO(LOG_MOD_APP, "first_time_status: %s", hps_bool_to_cstr(first_time_status));
 		if (string_has_content(input_string)) {
 			first_time_status = (hps_cstr_compare(input_string, "{firstTimeStatus: true}") == 0);
 			LOG_INFO(LOG_MOD_APP, "first_time_status: %s", hps_bool_to_cstr(first_time_status));
 		}
 		//--------------------------------------------------------------------------------------------------------------------
-		hps_datetime_t currentDateTime = { 0 };
-		terminal_get_date_time(&currentDateTime);
+		hps_datetime_t current_date_time = { 0 };
+		terminal_get_date_time(&current_date_time);
 		//terminalConfig_configurationServer_ifItIsNeedItShouldBeSetDateTime();
-		if ((result = terminal_config_configuration_server_is_it_time_to_connect(&currentDateTime, first_time_status)) == true) {
+		if ((result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
 			int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
 			LOG_DBG(LOG_MOD_EVENT, "Scheduled terminal configuration result=%d", ret);
 			terminal_config_save_file();
@@ -839,7 +845,7 @@ int event_management_detect_time_connect_to_configuration_server(char* output_st
 
 	return result ? 0 : -1;
 }
-int event_management_detect_time_to_download_application(char* output_string, char* input_string) {
+int event_management_check_application_download(char* output_string, char* input_string) {
 	bool result_of_connecting_to_tms = false;
 	if (g_tms_update_pending) {
 		result_of_connecting_to_tms = terminal_connect_to_tms_and_downloading_and_installing();
@@ -873,7 +879,7 @@ void key_pressed_detect_key(char character) {
 	case KBD_MENU:
 	case KBD_FUNC: {
 		menu_main_menu();
-		magnetic_card_reader_read_without_waitting(NULL);
+		magnetic_card_reader_try_read(NULL);
 	} break;
 	//========================================================================================================
 	case KBD_CANCEL: {
@@ -915,7 +921,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_ENTER:
 	{
-		if (deviceModel == DEVICE_MODEL_D210_COLOR && terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+		if (g_device_model == DEVICE_MODEL_D210_COLOR && terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 			wifi_is_established_network();
 		}
 	}
@@ -931,13 +937,13 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY0:
 	{
-		if (terminal_has_business_id()) {
+		if (terminal_is_provisioned()) {
 			if (!net_preconnect(true)) {
 				if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 					show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
-					timer_start(&menuTimer);
+					timer_start(&g_menu_timer);
 					while (!(keyboard_get_key())) {
-						if (timer_is_timed_out(&menuTimer)) {
+						if (timer_is_timed_out(&g_menu_timer)) {
 							net_post_disconnect();
 						}
 						timer_create_delay(100);
@@ -968,7 +974,7 @@ void key_pressed_detect_key(char character) {
 	case KBD_KEY2:
 	{
 		if (menu_check_terminal_password(TR("نوع اتصال", "Connection type"))) {
-			switch (deviceModel) {
+			switch (g_device_model) {
 			case DEVICE_MODEL_D210_COLOR:
 			case DEVICE_MODEL_S910_COLOR:
 			case DEVICE_MODEL_S80_COLOR:
@@ -1024,7 +1030,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY6:
 	{
-		char nfield[32] = { 0 };
+		hps_cstr_define(nfield, 31);
 		if (menu_check_manager_static_password(nfield)) {
 			if (hps_cstr_compare(nfield, "0852") == 0) {
 				menu_test();
@@ -1072,7 +1078,7 @@ void beh_reset_menu(void) {
 
 void beh_show_menu(bool Index) {
 	static bool last_index = -1;
-	timer_start(&menuTimer);
+	timer_start(&g_menu_timer);
 
 	if (last_index == Index)
 		return;
@@ -1081,7 +1087,7 @@ void beh_show_menu(bool Index) {
 }
 
 void beh_showmenu_card() {
-	timer_start(&menuTimer);
+	timer_start(&g_menu_timer);
 	ui_show_menu_second();
 }
 int on_sleep_wifi(void) {

@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "app/ecd/ecd_tlv.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -11,9 +13,9 @@ bool ecd_tlv_add_str(ecd_tlv_list_t *list, uint8_t tag, const char *val) {
     if (!list || !val) return false;
     const size_t vlen = hps_cstr_length(val);
     if (vlen > 255u || vlen >= ECD_TLV_MAX_VAL_LEN) return false;
-    if (list->count >= ECD_TLV_MAX_ITEMS) return false;
+    if (list->length >= ECD_TLV_MAX_ITEMS) return false;
 
-    ecd_tlv_item_t *it = &list->items[list->count++];
+    ecd_tlv_item_t *it = &list->data[list->length++];
     it->tag    = tag;
     it->length = (uint16_t)vlen;
     hps_memcpy(it->value, val, vlen);
@@ -26,12 +28,12 @@ size_t ecd_tlv_serialize(const ecd_tlv_list_t *HPS_RESTRICT list, char *HPS_REST
     out_str[0] = '\0';
 
     size_t pos = 0u;
-    for (size_t i = 0u; i < list->count; ++i) {
-        const ecd_tlv_item_t *it = &list->items[i];
+    for (size_t i = 0u; i < list->length; ++i) {
+        const ecd_tlv_item_t *it = &list->data[i];
         if (pos + 4u + it->length + 1u > out_cap) return 0u;
 
-        const uint8_t hdr_bytes[2] = { it->tag, (uint8_t)(it->length & 0xFFu) };
-        char hdr_hex[5];
+        const hps_vec_storage(hdr_bytes, uint8_t, 2) = { it->tag, (uint8_t)(it->length & 0xFFu) };
+        hps_cstr_field(hdr_hex, 4);
         if (iso_bin_to_hex(hdr_bytes, 2u, hdr_hex, sizeof(hdr_hex)) != 4u) return 0u;
 
         hps_memcpy(&out_str[pos], hdr_hex, 4u);
@@ -51,7 +53,7 @@ bool ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_lis
 
     size_t pos = 0u;
     while (pos + 4u <= tlv_len) {
-        uint8_t hdr[2];
+        hps_vec_storage(hdr, uint8_t, 2);
         if (iso_hex_to_bin(&tlv_str[pos], 4u, hdr, sizeof(hdr)) != 2u) {
             return false;
         }
@@ -60,9 +62,9 @@ bool ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_lis
         pos += 4u;
 
         if (pos + vlen > tlv_len) return false;
-        if (out_list->count >= ECD_TLV_MAX_ITEMS) return false;
+        if (out_list->length >= ECD_TLV_MAX_ITEMS) return false;
 
-        ecd_tlv_item_t *it = &out_list->items[out_list->count++];
+        ecd_tlv_item_t *it = &out_list->data[out_list->length++];
         it->tag    = tag;
         it->length = vlen;
         if (vlen > 0) {
@@ -79,13 +81,13 @@ bool ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_lis
 
 const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, uint8_t tag) {
     if (!list) return NULL;
-    for (size_t i = 0u; i < list->count; ++i) {
-        if (list->items[i].tag == tag) return &list->items[i];
+    for (size_t i = 0u; i < list->length; ++i) {
+        if (list->data[i].tag == tag) return &list->data[i];
     }
     return NULL;
 }
 
-bool ecd_tlv_extract_key_kcv(const char *HPS_RESTRICT tag_val, char out_key_hex[33], char out_kcv_hex[17]) {
+bool ecd_tlv_extract_key_kcv(const char *HPS_RESTRICT tag_val, char out_key_hex[33], char out_kcv_hex[ECD_KCV_HEX_LEN + 1]) {
     if (!tag_val || !out_key_hex) return false;
 
     const char *kcv_ptr = hps_cstr_find(tag_val, ",KCV:");
@@ -101,11 +103,7 @@ bool ecd_tlv_extract_key_kcv(const char *HPS_RESTRICT tag_val, char out_key_hex[
             const char *p = kcv_ptr + 5;
             while (*p == ' ') p++;
             size_t klen = hps_cstr_length(p);
-            if (klen == 32u && hps_memcmp(p, p + 16, 16u) == 0) {
-                /* ROJEH repeats the same 8-byte KCV as two hex blocks. */
-                klen = 16u;
-            }
-            if (klen != 6u && klen != 16u) return false;
+            if (klen != 6u && klen != 16u && klen != ECD_KCV_HEX_LEN) return false;
             hps_memcpy(out_kcv_hex, p, klen);
             out_kcv_hex[klen] = '\0';
         }

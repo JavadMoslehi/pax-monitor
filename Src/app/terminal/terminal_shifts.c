@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
 #include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
@@ -10,25 +12,25 @@
 #include "app/protocol/monitor_ecd_bridge.h"
 
 void merchant_change_shift(void) {
-	int n_counter[5];
-	char amttotal[32];
-	char amttotal_oil[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_field(amttotal, 31);
+	hps_cstr_define(amttotal_oil, 31);
 	bool b_check = false;
-	file_management* fileManagement;
-	 Transaction tran_info;
+	file_management* storage_file;
+	 transaction_t tran_info;
 	int ret;
 	bool b_prn = true;
 	int n_number = 0;
 	MAX_FILE_COUNT/*ui_GetNumberofReport(false)*/;
-	char sz_last_date[9] = { 0 };
+	hps_cstr_define(sz_last_date, 8);
 	int b_summary;
-	char sz_terminal_id[9];
-	char sz_merchant_id[16];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 	short n_shift;
 	//send reverasal 
-	if (terminal_check_is_there_any_transaction_for_sending()) {
+	if (terminal_has_pending_transactions()) {
 		terminal_send_the_remaining_transaction(false);
-		screen_icon_set(SCREEN_ICON_LOCK, terminal_check_is_there_any_transaction_for_sending() ? SCREEN_ICON_ENABLE : SCREEN_ICON_DISABLE);
+		screen_icon_set(SCREEN_ICON_LOCK, terminal_has_pending_transactions() ? SCREEN_ICON_ENABLE : SCREEN_ICON_DISABLE);
 	}
 	if (terminal_config_get_shift_status() == false) {
 		ui_show_shift_not_active();
@@ -36,39 +38,39 @@ void merchant_change_shift(void) {
 		return ;
 	
 	}
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
-	if (!cust_check_shift_limit(sz_terminal_id)) {
+	if (!cust_check_shift_limit(terminal_id_text)) {
 		return;
 	}
 
 	//if (terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber == 0) {
 	//	merchant_LoadCurrentShift(szTerminalID);
 	//}
-	n_shift = terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number;
+	n_shift = terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number;
 
-	if (0 >= (b_summary = terminal_show_transaction_summary(n_number, 0, 0, 0, 0, 1, sz_terminal_id, n_shift))) {
+	if (0 >= (b_summary = terminal_show_transaction_summary(n_number, 0, 0, 0, 0, 1, terminal_id_text, n_shift))) {
 		if (b_summary <= 0) {
 			if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TR("شیفت تغییر کند؟", "Change shift?"))) {
 				return;
 			}
 		}
 
-		if (merchant_add_new_shift(sz_terminal_id))
+		if (merchant_add_new_shift(terminal_id_text))
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
 		return;
 	}
 	tran_info.receipt.secondary_print = false;
 	//fileManagement = fileManagement_openFile(BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS);
-	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
-	if (!fileManagement) {
+	storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
+	if (!storage_file) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
 	}
 
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		file_management_close_file(fileManagement);
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
+		file_management_close_file(storage_file);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
 	}
@@ -76,50 +78,50 @@ void merchant_change_shift(void) {
 	//Check if the shift has any transaction
 	{
 		//fileManagement_seekInFile(pFs, 0 - sizeof(struct Transaction), FILE_SEEK_FROM_CURRENT);
-		while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
+		while ((ret = pv_merchant_receive_transaction2(storage_file, &tran_info, 0, 0)) > 0) {
 			if (ret == 2)
 			{
 				if (tran_info.receipt.shift_number == n_shift)
 					break;
 			}
-			file_management_seek_in_file(fileManagement, -(int)transaction_storage_size(), FILE_SEEK_FROM_CURRENT);
+			file_management_seek_in_file(storage_file, -(int)transaction_storage_size(), FILE_SEEK_FROM_CURRENT);
 		}
 		if (tran_info.receipt.shift_number != n_shift) {
-			file_management_close_file(fileManagement);
+			file_management_close_file(storage_file);
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 			return;
 		}
-		hps_memset(&tran_info, 0, sizeof(Transaction));
-		file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END);
+		hps_memset(&tran_info, 0, sizeof(transaction_t));
+		file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END);
 	}
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال چاپ تراکنش ها", "Printing transactions"));
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش تغییر شیفت", "Shift change report"));
 	printform_print_current_date_time_legacy();
 	{
-		char buffer[32];
-		char user[32] = { 0 };
+		hps_cstr_field(buffer, 31);
+		hps_cstr_define(user, 31);
 		hps_datetime_t dt;
-		char sz_time[64];
-		char sz_date[64];
+		hps_cstr_field(time_text, 63);
+		hps_cstr_field(date_text, 63);
 
 		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TR("شماره شیفت:", "Shift Number:"), n_shift);
 
 		printer_print_line(buffer, 'C');
 
 
-		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minute);
-		date_time_convert_date_from_gregorian_to_persian(&dt, &terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
-		hps_cstr_format(sz_date, sizeof(sz_date), "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
+		hps_cstr_format(time_text, sizeof(time_text), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime.minute);
+		date_time_convert_date_from_gregorian_to_persian(&dt, &terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime);
+		hps_cstr_format(date_text, sizeof(date_text), "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 
-		hps_cstr_copy(buffer, sizeof(buffer), sz_time);
+		hps_cstr_copy(buffer, sizeof(buffer), time_text);
 		hps_cstr_append(buffer, sizeof(buffer), "\x20\x20\x20");
-		hps_cstr_append(buffer, sizeof(buffer), sz_date);
+		hps_cstr_append(buffer, sizeof(buffer), date_text);
 
 		printform_print_field(TR("شروع", "Start"), buffer);
 	}
@@ -127,7 +129,7 @@ void merchant_change_shift(void) {
 
 	//strcpy(amttotal, "000000000000");
 	hps_zero_obj(amttotal);
-	while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
+	while ((ret = pv_merchant_receive_transaction2(storage_file, &tran_info, 0, 0)) > 0) {
 		if (tran_info.receipt.shift_number == n_shift) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
@@ -138,10 +140,10 @@ void merchant_change_shift(void) {
 				}
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 				}
 				break;
 
@@ -156,7 +158,7 @@ void merchant_change_shift(void) {
 			if (n_counter[0] >= n_number)
 				break;
 		}
-		if (!file_management_seek_in_file(fileManagement, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(storage_file, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 		if (b_check && (n_counter[0] % 20 == 0) && (b_summary == 0x01)) {
@@ -164,9 +166,9 @@ void merchant_change_shift(void) {
 				break;
 		}
 	}
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 	{
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
@@ -211,24 +213,24 @@ void merchant_change_shift(void) {
 		}
 	}
 
-	if (merchant_add_new_shift(sz_terminal_id))
+	if (merchant_add_new_shift(terminal_id_text))
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
 }
 void merchant_reset_current_shift_report(void) {
-	int n_counter[5];
-	char amttotal[32];
-	char amttotal_oil[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_field(amttotal, 31);
+	hps_cstr_define(amttotal_oil, 31);
 	bool b_check = false;
-	file_management* fileManagement;
-	Transaction tran_info;
+	file_management* storage_file;
+	transaction_t tran_info;
 	int ret;
 	bool b_prn = true;
 	int n_number = 0;
 	 MAX_FILE_COUNT/*ui_GetNumberofReport(false)*/;
-	char sz_last_date[9] = { 0 };
+	hps_cstr_define(sz_last_date, 8);
 	int b_summary;
-	char sz_terminal_id[8+1];
-	char sz_merchant_id[15+1];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 	short n_shift;
 
 	if (terminal_config_get_shift_status() == false) {
@@ -237,21 +239,21 @@ void merchant_reset_current_shift_report(void) {
 		return ;
 
 	}
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
 
 	//send reverasal 
-	if (terminal_check_is_there_any_transaction_for_sending()) {
+	if (terminal_has_pending_transactions()) {
 		terminal_send_the_remaining_transaction(false);
-		screen_icon_set(SCREEN_ICON_LOCK, terminal_check_is_there_any_transaction_for_sending() ? SCREEN_ICON_ENABLE : SCREEN_ICON_DISABLE);
+		screen_icon_set(SCREEN_ICON_LOCK, terminal_has_pending_transactions() ? SCREEN_ICON_ENABLE : SCREEN_ICON_DISABLE);
 	}
 
 	//if (0 == terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber)
 	//	merchant_LoadCurrentShift(szTerminalID);
-	n_shift = terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number;
+	n_shift = terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number;
 
-	if (0 >= (b_summary = terminal_show_transaction_summary(n_number, 0, 0, 0, 0, 1, sz_terminal_id, n_shift))) {
+	if (0 >= (b_summary = terminal_show_transaction_summary(n_number, 0, 0, 0, 0, 1, terminal_id_text, n_shift))) {
 
 
 		if (b_summary < 0) { //No Transaction Found
@@ -268,17 +270,17 @@ void merchant_reset_current_shift_report(void) {
 	}
 
 	tran_info.receipt.secondary_print = false;
-	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
+	storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 
-	if (!fileManagement) {
+	if (!storage_file) {
 
 
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
 	}
 
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		file_management_close_file(fileManagement);
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
+		file_management_close_file(storage_file);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
 	}
@@ -286,47 +288,48 @@ void merchant_reset_current_shift_report(void) {
 	//Check if the shift has any transaction
 	{
 		//fileManagement_seekInFile(pFs, 0 - sizeof(struct Transaction), FILE_SEEK_FROM_CURRENT);
-		while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
+		while ((ret = pv_merchant_receive_transaction2(storage_file, &tran_info, 0, 0)) > 0) {
 			if (ret == 2) {
 				if (tran_info.receipt.shift_number == n_shift)
 					break;
 			}
-			file_management_seek_in_file(fileManagement, -(int)transaction_storage_size(), FILE_SEEK_FROM_CURRENT);
+			file_management_seek_in_file(storage_file, -(int)transaction_storage_size(), FILE_SEEK_FROM_CURRENT);
 		}
 		if (tran_info.receipt.shift_number != n_shift) {
-			file_management_close_file(fileManagement);
+			file_management_close_file(storage_file);
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 			return;
 		}
-		hps_memset(&tran_info, 0, sizeof( Transaction));
-		file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END);
+		hps_memset(&tran_info, 0, sizeof( transaction_t));
+		file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END);
 	}
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال چاپ تراکنش ها", "Printing transactions"));
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش تغییر شیفت", "Shift change report"));
 	printform_print_current_date_time_legacy();
 	{
-		char buffer[32];
-		char user[32] = { 0 };
+		hps_cstr_field(buffer, 31);
+		hps_cstr_define(user, 31);
 		hps_datetime_t dt;
-		char sz_time[64], sz_date[64];
+		hps_cstr_field(time_text, 63);
+		hps_cstr_field(date_text, 63);
 
 		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TR("شماره شیفت:", "Shift Number:"), n_shift);
 
 		printer_print_line(buffer, 'C');
 
-		hps_cstr_format(sz_time, sizeof(sz_time), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minute);
-		date_time_convert_date_from_gregorian_to_persian(&dt,&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
-		hps_cstr_format_unbounded(sz_date, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
+		hps_cstr_format(time_text, sizeof(time_text), "%2.2d:%2.2d", terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime.hour, terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime.minute);
+		date_time_convert_date_from_gregorian_to_persian(&dt,&terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime);
+		hps_cstr_format_unbounded(date_text, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 
-		hps_cstr_copy(buffer, sizeof(buffer), sz_time);
+		hps_cstr_copy(buffer, sizeof(buffer), time_text);
 		hps_cstr_append(buffer, sizeof(buffer), "\x20\x20\x20");
-		hps_cstr_append(buffer, sizeof(buffer), sz_date);
+		hps_cstr_append(buffer, sizeof(buffer), date_text);
 
 		printform_print_field(TR("شروع", "Start"), buffer);
 	}
@@ -334,7 +337,7 @@ void merchant_reset_current_shift_report(void) {
 
 	//strcpy(amttotal, "000000000000");
 	hps_zero_obj(amttotal);
-	while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
+	while ((ret = pv_merchant_receive_transaction2(storage_file, &tran_info, 0, 0)) > 0) {
 		if (tran_info.receipt.shift_number == n_shift) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
@@ -345,10 +348,10 @@ void merchant_reset_current_shift_report(void) {
 				}
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 				}
 				break;
 
@@ -363,7 +366,7 @@ void merchant_reset_current_shift_report(void) {
 			if (n_counter[0] >= n_number)
 				break;
 		}
-		if (!file_management_seek_in_file(fileManagement, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(storage_file, (int)((int)0 - (int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 		if (b_check && (n_counter[0] % 20 == 0) && (b_summary == 0x01)) {
@@ -371,9 +374,9 @@ void merchant_reset_current_shift_report(void) {
 				break;
 		}
 	}
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 	{
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
@@ -416,7 +419,7 @@ void merchant_reset_current_shift_report(void) {
 		}
 	}
 Reset:
-	if (merchant_reset_current_shift(sz_terminal_id)) {
+	if (merchant_reset_current_shift(terminal_id_text)) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("بازنشانی شیفت جاری", "Current shift reset"), TR("انجام شد", "Completed"));
 	}
 }
@@ -424,15 +427,16 @@ Reset:
 #include "app/protocol/tms.h"
 //main function
 
-int pv_merchant_receive_shift_all_users(file_management* fs,   Shift* shift, hps_datetime_t* s_date, hps_datetime_t* e_date,  Shift* Currshift){
+int pv_merchant_receive_shift_all_users(file_management* fs,   terminal_shift_t* shift, hps_datetime_t* s_date, hps_datetime_t* e_date,  terminal_shift_t* Currshift){
 	int b_ret = 0;
     int nsize_fs = 0;
-    char sdate[9]={0};
-    char edate[9]={0};
-    char date_st[9]={0}, dateFn[9]={0};
+    hps_cstr_define(sdate, 8);
+    hps_cstr_define(edate, 8);
+    hps_cstr_define(start_date_text, 8);
+    hps_cstr_define(end_date_text, 8);
     int n_lenght_tran = 0;
 
-    n_lenght_tran = sizeof(Shift);
+    n_lenght_tran = sizeof(terminal_shift_t);
     if (fs) {
 		if (!file_management_seek_in_file(fs, -n_lenght_tran, FILE_SEEK_FROM_CURRENT)) {
 			return 0;
@@ -449,24 +453,24 @@ int pv_merchant_receive_shift_all_users(file_management* fs,   Shift* shift, hps
 				hps_zero_obj(dt2);
 				hps_zero_obj(edate);
 				hps_zero_obj(sdate);
-				hps_memset(dateFn , 0 , sizeof(dateFn));
-				hps_zero_obj(date_st);
+				hps_memset(end_date_text , 0 , sizeof(end_date_text));
+				hps_zero_obj(start_date_text);
 				date_time_convert_date_from_gregorian_to_persian(&dt1,&shift->startGregorianDateTime);
 				date_time_convert_date_from_gregorian_to_persian(&dt2,&shift->endGregorianDateTime);
-				date_time_convert_date_to_string(&dt1, date_st);
-				date_time_convert_date_to_string(&dt2, dateFn);
+				date_time_convert_date_to_string(&dt1, start_date_text);
+				date_time_convert_date_to_string(&dt2, end_date_text);
 				date_time_convert_date_to_string(s_date, sdate);
 				date_time_convert_date_to_string(e_date, edate);
 
                 if (shift->shift_number != Currshift->shift_number) {
-                	if (hps_cstr_compare_n(dateFn, sdate, 8) >= 0 && hps_cstr_compare_n(edate, date_st, 8) >= 0){
+                	if (hps_cstr_compare_n(end_date_text, sdate, 8) >= 0 && hps_cstr_compare_n(edate, start_date_text, 8) >= 0){
                   		b_ret = 2;
                   	}
                 } else {
-					char ____________________sz_temp[5];												
+					hps_cstr_field(____________________sz_temp, 4);												
 					hps_cstr_format(____________________sz_temp, sizeof(____________________sz_temp),"%d",__LINE__);		
 
-                	if (hps_cstr_compare_n(edate, date_st, 8) >= 0){
+                	if (hps_cstr_compare_n(edate, start_date_text, 8) >= 0){
                   		b_ret = 2;
                   	}
                 }
@@ -477,7 +481,7 @@ int pv_merchant_receive_shift_all_users(file_management* fs,   Shift* shift, hps
 	return b_ret;
 
 }
-int pv_merchant_receive_shift_one_shift(file_management* fs, Shift* shift, char * i_shift_id) {
+int pv_merchant_receive_shift_one_shift(file_management* fs, terminal_shift_t* shift, char * i_shift_id) {
 	int b_ret = 0;
 	int nsize_fs;
 	int n_lenght_tran, shiftID;
@@ -486,7 +490,7 @@ int pv_merchant_receive_shift_one_shift(file_management* fs, Shift* shift, char 
 
 	shiftID = hps_cstr_to_int(i_shift_id);
 
-	n_lenght_tran = sizeof(Shift);
+	n_lenght_tran = sizeof(terminal_shift_t);
 	if (fs) {
 		if (!file_management_seek_in_file(fs, -n_lenght_tran, FILE_SEEK_FROM_CURRENT)) {
 			return 0;
@@ -507,25 +511,26 @@ int pv_merchant_receive_shift_one_shift(file_management* fs, Shift* shift, char 
 }
 void merchant_show_shiftsby_date(void) {
 	int n_counter;
-	char amttotal[13];
+	hps_cstr_field(amttotal, 12);
 	bool b_check = false;
 	int ret;
 	hps_datetime_t startDate;
 	hps_datetime_t endDate;
 	file_management* pFs;
-	Shift Shift_info;
-	char shift_user[10 + 1] = { 0 };
-	char sdate[9] = { 0 };
-	char edate[9] = { 0 };
-	char sz_terminal_id[9], sz_merchant_id[16];
-	 Transaction tran_info;
+	terminal_shift_t Shift_info;
+	hps_cstr_define(shift_user, 10);
+	hps_cstr_define(sdate, 8);
+	hps_cstr_define(edate, 8);
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
+	 transaction_t tran_info;
 
 	 if (!terminal_check_shift()) {
 		 ui_show_terminal_has_no_shift();
 		 return;
 	 }
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
 
@@ -546,7 +551,7 @@ void merchant_show_shiftsby_date(void) {
 		return;
 	}
 
-	pFs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	if (!pFs) {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_1");
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
@@ -560,11 +565,12 @@ void merchant_show_shiftsby_date(void) {
 		return;
 	}
 	n_counter = 0;
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش شیفت", "Shift report"));
 	{
-		char s_date_pr[64], sUserPr[64] = { 0 };
+		hps_cstr_field(s_date_pr, 63);
+		hps_cstr_define(printed_user, 63);
 		hps_datetime_t dt1, dt2;
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
@@ -578,10 +584,10 @@ void merchant_show_shiftsby_date(void) {
 		printform_print_field(TR("تاریخ چاپ", "Print date"), s_date_pr);
 	}
 	hps_cstr_copy(amttotal, sizeof(amttotal), "000000000000");
-	while ((ret = pv_merchant_receive_shift_all_users(pFs, &Shift_info, &startDate, &endDate, terminal_config_get_merchant_current_shift(sz_terminal_id))) > 0) {
+	while ((ret = pv_merchant_receive_shift_all_users(pFs, &Shift_info, &startDate, &endDate, terminal_config_get_merchant_current_shift(terminal_id_text))) > 0) {
 		if (ret == 2) {
 			b_check = true;
-			printform_print_shift(&Shift_info, terminal_config_get_merchant_current_shift(sz_terminal_id));
+			printform_print_shift(&Shift_info, terminal_config_get_merchant_current_shift(terminal_id_text));
 			n_counter++;
 			if (!printform_print_force(false, false))
 				break;
@@ -591,7 +597,7 @@ void merchant_show_shiftsby_date(void) {
 		}
 	}
 	if (b_check) {
-		char s_tmp[13];
+		hps_cstr_field(s_tmp, 12);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter);
 		printform_print_amount(TR("همه شیفت ها", "All shifts"), s_tmp, 0);
 
@@ -613,15 +619,16 @@ void merchant_show_shiftsby_date(void) {
 }
 void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char* szMerchant) {
 	int n_counter;
-	char amttotal[13];
+	hps_cstr_field(amttotal, 12);
 	bool b_check = false;
 	int ret;
 	int title = -1;
-	file_management* fileManagement;
-	Shift Shift_info;
-	char buffer[13] = { 0 };
-	char sz_terminal_id[9], sz_merchant_id[16];
-	Transaction tran_info;
+	file_management* storage_file;
+	terminal_shift_t Shift_info;
+	hps_cstr_define(buffer, 12);
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
+	transaction_t tran_info;
 
 	if (!terminal_check_shift()) {
 		ui_show_terminal_has_no_shift();
@@ -631,32 +638,32 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 
 	hps_zero_obj(buffer);
 	if (flag == 0) {
-		if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+		if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 			return;
 		}
 		if (!ui_get_numberof_shift(buffer))
 			return;
 	}
 	else if (flag == 1) {
-		hps_cstr_copy(sz_terminal_id, sizeof(sz_terminal_id), szTerminal);
-		hps_cstr_copy_unbounded(sz_merchant_id, szMerchant);
+		hps_cstr_copy(terminal_id_text, sizeof(terminal_id_text), szTerminal);
+		hps_cstr_copy_unbounded(merchant_id_text, szMerchant);
 
-		LOG_DBG(LOG_MOD_TERMINAL, "shiftNumber_1%d", (int)(terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number));
+		LOG_DBG(LOG_MOD_TERMINAL, "shiftNumber_1%d", (int)(terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number));
 
-		hps_cstr_format(buffer, sizeof(buffer), "%d", terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number);
+		hps_cstr_format(buffer, sizeof(buffer), "%d", terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number);
 
 		LOG_DBG(LOG_MOD_TERMINAL, "shiftNumber_2%s", (const char*)(buffer));
 	}
-	merchant_load_current_shift_v2(sz_terminal_id);
-	fileManagement = file_management_open_file((char*)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
-	if (!fileManagement) {
+	merchant_load_current_shift_v2(terminal_id_text);
+	storage_file = file_management_open_file((char*)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
+	if (!storage_file) {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_4");
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
 		return;
 	}
 
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		file_management_close_file(fileManagement);
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
+		file_management_close_file(storage_file);
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_5");
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
 		return;
@@ -669,14 +676,14 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 
 
 
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	hps_cstr_copy(amttotal, sizeof(amttotal), "000000000000");
-	while ((ret = pv_merchant_receive_shift_one_shift(fileManagement, &Shift_info, buffer)) > 0) {
+	while ((ret = pv_merchant_receive_shift_one_shift(storage_file, &Shift_info, buffer)) > 0) {
 
 		if (ret == 2) {
 			if (!b_check) {
-				char s_pr[64];
+				hps_cstr_field(s_pr, 63);
 				hps_datetime_t dt1, dt2;
 				printform_print_report_date_header2_1(&tran_info, title);
 
@@ -688,17 +695,17 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 
 			}
 			b_check = true;
-			printform_print_shift(&Shift_info, terminal_config_get_merchant_current_shift(sz_terminal_id));
+			printform_print_shift(&Shift_info, terminal_config_get_merchant_current_shift(terminal_id_text));
 			n_counter++;
 			if (!printform_print_force(false, false))
 				break;
 		}
-		if (!file_management_seek_in_file(fileManagement, (long)((long)0 - (long)sizeof(Shift_info)), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(storage_file, (long)((long)0 - (long)sizeof(Shift_info)), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 	}
 	if (b_check) {
-		char s_tmp[13];
+		hps_cstr_field(s_tmp, 12);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter);
 		printform_print_amount(TR("همه شیفت ها", "All shifts"), s_tmp, 0);
 		printer_print_shaparak_logo(0);
@@ -712,35 +719,35 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
     }
 	printer_initialize();
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 }
-bool merchant_load_current_shift(const char* sz_terminal_id) {//terminalConfig_loadShift
+bool merchant_load_current_shift(const char* terminal_id_text) {//terminalConfig_loadShift
 	file_management* fs;
 	bool b_read = false;
-	int n_shift_size = sizeof(Shift);
+	int n_shift_size = sizeof(terminal_shift_t);
 
-	if (0 != (fs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id)))) {
+	if (0 != (fs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text)))) {
 		file_management_seek_in_file(fs, 0, FILE_SEEK_FROM_END);
 		file_management_seek_in_file(fs, -n_shift_size, FILE_SEEK_FROM_CURRENT);
-		if (file_management_read_from_file(fs, terminal_config_get_merchant_current_shift(sz_terminal_id), n_shift_size) == n_shift_size) {
+		if (file_management_read_from_file(fs, terminal_config_get_merchant_current_shift(terminal_id_text), n_shift_size) == n_shift_size) {
 			b_read = true;
 		}
 		file_management_close_file(fs);
 	}
 
 	if (false == b_read) {
-		hps_memset(terminal_config_get_merchant_current_shift(sz_terminal_id), 0, n_shift_size);
-		hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_code, "SHFT", 4);
+		hps_memset(terminal_config_get_merchant_current_shift(terminal_id_text), 0, n_shift_size);
+		hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(terminal_id_text)->shift_code, "SHFT", 4);
 
-		terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number = 1;
+		terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number = 1;
 
-		terminal_get_date_time(&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
-		hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_bill_transactions, "000000000000");
-		hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_charge_transactions, "000000000000");
-		hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_purchase_transactions, "000000000000");
+		terminal_get_date_time(&terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime);
+		hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_bill_transactions, "000000000000");
+		hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_charge_transactions, "000000000000");
+		hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_purchase_transactions, "000000000000");
 
-		if (0 != (fs = file_management_create_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id)))) {
-			file_management_write_in_file(fs, terminal_config_get_merchant_current_shift(sz_terminal_id), n_shift_size);
+		if (0 != (fs = file_management_create_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text)))) {
+			file_management_write_in_file(fs, terminal_config_get_merchant_current_shift(terminal_id_text), n_shift_size);
 			file_management_close_file(fs);
 		}
 	}
@@ -750,27 +757,27 @@ void merchant_show_shifts_all(void) {
 	int n_counter;
 	int ret;
 	bool b_check = false;
-	char amttotal[13];
-	Shift Shift_info;
-	Shift sh;
+	hps_cstr_field(amttotal, 12);
+	terminal_shift_t Shift_info;
+	terminal_shift_t sh;
 	hps_datetime_t startDate, endDate, dt1, dt2;
 	file_management* pFs;
-	Transaction tran_info;
-	char shift_user[10 + 1] = { 0 };
-	char s_date_pr[64];
-	char sz_terminal_id[9];
-	char sz_merchant_id[16];
+	transaction_t tran_info;
+	hps_cstr_define(shift_user, 10);
+	hps_cstr_field(s_date_pr, 63);
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "Calculating"), NULL, BOTTOM, NULL);
-	if (!merchant_load_shift(sz_terminal_id, 1, &sh))  //load first shift into sh //BUG: if called after open file, somehow this function affects file position!
+	if (!merchant_load_shift(terminal_id_text, 1, &sh))  //load first shift into sh //BUG: if called after open file, somehow this function affects file position!
 		goto Reset;
 
 	//Check for any Transcaction
-	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (!pFs) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return;
@@ -782,7 +789,7 @@ void merchant_show_shifts_all(void) {
 	}
 	file_management_close_file(pFs);
 
-	pFs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	if (!pFs) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
 		goto Reset;
@@ -795,8 +802,8 @@ void merchant_show_shifts_all(void) {
 
 
 	n_counter = 0;
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش شیفت", "Shift report"));
 	{
 
@@ -844,11 +851,11 @@ void merchant_show_shifts_all(void) {
 		*/
 	}
 	hps_cstr_copy(amttotal, sizeof(amttotal), "000000000000");
-	while ((ret = pv_merchant_receive_shift_all_users(pFs, &Shift_info, &dt1, &dt2, terminal_config_get_merchant_current_shift(sz_terminal_id))) > 0) {
+	while ((ret = pv_merchant_receive_shift_all_users(pFs, &Shift_info, &dt1, &dt2, terminal_config_get_merchant_current_shift(terminal_id_text))) > 0) {
 
 		if (ret == 2) {
 			b_check = true;
-			printform_print_shift(&Shift_info, terminal_config_get_merchant_current_shift(sz_terminal_id));
+			printform_print_shift(&Shift_info, terminal_config_get_merchant_current_shift(terminal_id_text));
 			n_counter++;
 			if (!printform_print_force(false, false))
 				break;
@@ -858,7 +865,7 @@ void merchant_show_shifts_all(void) {
 		}
 	}
 	if (b_check) {
-		char s_tmp[13];
+		hps_cstr_field(s_tmp, 12);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter);
 		printform_print_amount(TR("همه شیفت ها", "All shifts"), s_tmp, 0);
 
@@ -880,14 +887,15 @@ Reset:
 	return;
 }
 void merchant_show_current_shift(void) {
-	char msg_shift_no[64] = { 0 };
-	char msg_shift_start[64] = { 0 };
-	char buffer[256];
-	char sz_time[64], sz_date[64];
+	hps_cstr_define(msg_shift_no, 63);
+	hps_cstr_define(msg_shift_start, 63);
+	hps_cstr_field(buffer, 255);
+	hps_cstr_field(time_text, 63);
+	hps_cstr_field(date_text, 63);
 	hps_datetime_t dt;
 	
-	char sz_terminal_id[9];
-	char sz_merchant_id[16];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
 	if (terminal_config_get_shift_status() == false) {
 		ui_show_shift_not_active();
@@ -896,18 +904,18 @@ void merchant_show_current_shift(void) {
 
 	}
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
-	hps_cstr_format(sz_time, sizeof(sz_time),
+	hps_cstr_format(time_text, sizeof(time_text),
 		"%2.2d:%2.2d",
-		terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.hour,
-		terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime.minute);
+		terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime.hour,
+		terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime.minute);
 
-	date_time_convert_date_from_gregorian_to_persian(&dt,&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
-	hps_cstr_format_unbounded(sz_date, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
+	date_time_convert_date_from_gregorian_to_persian(&dt,&terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime);
+	hps_cstr_format_unbounded(date_text, "%2.2d/%2.2d/%4.4d", dt.day, dt.month, dt.year);
 
-	hps_cstr_copy(buffer, sizeof(buffer), sz_time);
+	hps_cstr_copy(buffer, sizeof(buffer), time_text);
 
 	switch (screen_is_color()) {
 	case true:
@@ -918,7 +926,7 @@ void merchant_show_current_shift(void) {
 		break;
 	}
 
-	hps_cstr_append(buffer, sizeof(buffer), sz_date);
+	hps_cstr_append(buffer, sizeof(buffer), date_text);
 
 	hps_zero_obj(msg_shift_no);
 
@@ -926,7 +934,7 @@ void merchant_show_current_shift(void) {
 	screen_clear();
 
 
-	hps_cstr_format(msg_shift_no, sizeof(msg_shift_no), "%s : %d", TR("شماره شیفت", "Shift number"), terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number);
+	hps_cstr_format(msg_shift_no, sizeof(msg_shift_no), "%s : %d", TR("شماره شیفت", "Shift number"), terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number);
 
 	switch (screen_is_color()) {
 	case true:
@@ -951,9 +959,9 @@ void merchant_show_current_shift(void) {
 		break;
 	case false:
 	{
-		char yes[8];
-		char no[8];
-		char buffer[256];
+		hps_cstr_field(yes, 7);
+		hps_cstr_field(no, 7);
+		hps_cstr_field(buffer, 255);
 		int n_yes, n_no, n_space;
 		int n_width = 0;
 		int n_height;
@@ -996,79 +1004,79 @@ void merchant_show_current_shift(void) {
 	break;
 	}
 
-	if (keyboard_get_confirm_with_timer(&menuTimer)) {
-		merchant_show_shiftsby_number(1, sz_terminal_id, sz_merchant_id);
+	if (keyboard_get_confirm_with_timer(&g_menu_timer)) {
+		merchant_show_shiftsby_number(1, terminal_id_text, merchant_id_text);
 	}
 	screen_clear();
 }
-bool merchant_load_shift(const char* sz_terminal_id, int n_shift,   Shift* pShift) {
+bool merchant_load_shift(const char* terminal_id_text, int n_shift,   terminal_shift_t* pShift) {
 	file_management* fs;
 	bool b_read = false;
 
-	if (0 != (fs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id)))) {
+	if (0 != (fs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text)))) {
 		int res = file_management_seek_in_file(fs, 0, FILE_SEEK_FROM_START);
 		while (res && (0 < --n_shift))
-			res = file_management_seek_in_file(fs, sizeof(Shift), FILE_SEEK_FROM_CURRENT);
+			res = file_management_seek_in_file(fs, sizeof(terminal_shift_t), FILE_SEEK_FROM_CURRENT);
 		if (res) {
-			if (file_management_read_from_file(fs, pShift, sizeof(  Shift))
-				== sizeof(  Shift))
+			if (file_management_read_from_file(fs, pShift, sizeof(  terminal_shift_t))
+				== sizeof(  terminal_shift_t))
 				b_read = true;
 		}
 		file_management_close_file(fs);
 	}
 	return b_read;
 }
-bool merchant_save_current_shift(const char* sz_terminal_id) {
-	file_management* fileManagement = NULL;
-	int n_shift_size = sizeof(Shift);
+bool merchant_save_current_shift(const char* terminal_id_text) {
+	file_management* storage_file = NULL;
+	int n_shift_size = sizeof(terminal_shift_t);
 
-	if (NULL != (fileManagement = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id)))) {
-		file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END);
-		file_management_seek_in_file(fileManagement, -n_shift_size, FILE_SEEK_FROM_CURRENT);
+	if (NULL != (storage_file = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text)))) {
+		file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END);
+		file_management_seek_in_file(storage_file, -n_shift_size, FILE_SEEK_FROM_CURRENT);
 
-		file_management_write_in_file(fileManagement, terminal_config_get_merchant_current_shift(sz_terminal_id), n_shift_size);
-		file_management_close_file(fileManagement);
+		file_management_write_in_file(storage_file, terminal_config_get_merchant_current_shift(terminal_id_text), n_shift_size);
+		file_management_close_file(storage_file);
 
 		return true;
 	}
 	return false;
 }
-bool merchant_reset_shift(const char* sz_terminal_id) {
+bool merchant_reset_shift(const char* terminal_id_text) {
 
-	file_management* fileManagement;
-	Transaction transaction;
+	file_management* storage_file;
+	transaction_t transaction;
 
 
 	// Second implementation //Better Memory management
 	{
 		 file_management* pFsTemp = file_management_create_file(FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS);
 
-		if ((fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(sz_terminal_id))) != 0 ) {
-				file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_START);
-				while (transaction_storage_read(fileManagement, &transaction) == transaction_storage_size()) {
+		if ((storage_file = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(terminal_id_text))) != 0 ) {
+				file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_START);
+				while (transaction_storage_read(storage_file, &transaction) == transaction_storage_size()) {
 						if (transaction.receipt.shift_number) {
 								break;
 						}
 					transaction_storage_write(pFsTemp, &transaction);
 				}
-			file_management_delete_file(fileManagement);
-			file_management_rename_file((char*)FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS, (char*)terminal_config_get_all_transactions_file_name(sz_terminal_id)); //old name, New name
+			file_management_delete_file(storage_file);
+			file_management_rename_file((char*)FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS, (char*)terminal_config_get_all_transactions_file_name(terminal_id_text)); //old name, New name
 		}
 		file_management_close_file(pFsTemp);
 	}
 	//---------------------------------------------------------------------------------------------------------
 	return true;
 }
-bool merchant_reset_current_shift(const char* sz_terminal_id) {
+bool merchant_reset_current_shift(const char* terminal_id_text) {
 	short n_shift;
-	file_management* fileManagement;
-	Transaction transaction;
+	file_management* storage_file;
+	transaction_t transaction;
 
-	char shift_user[10 + 1] = { 0 };
+	hps_cstr_define(shift_user, 10);
 
 	//if (terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber == 0)
 	//	merchant_LoadCurrentShift(szTerminalID);
-	n_shift = terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number;
+	n_shift = terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number;
 
 
 
@@ -1077,110 +1085,110 @@ bool merchant_reset_current_shift(const char* sz_terminal_id) {
 		file_management* pFsTemp;
 		pFsTemp = file_management_create_file(FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS);
 
-		fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
-		file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_START);
+		storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
+		file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_START);
 
-		while (transaction_storage_read(fileManagement, &transaction) == transaction_storage_size()) {
+		while (transaction_storage_read(storage_file, &transaction) == transaction_storage_size()) {
 			if (transaction.receipt.shift_number == n_shift) {
 				break;
 			}
 			transaction_storage_write(pFsTemp, &transaction);
 		}
 
-		file_management_delete_file(fileManagement);
-		file_management_rename_file((char *)FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS, (char *)terminal_config_get_all_transactions_file_name(sz_terminal_id)); //old name, New name
+		file_management_delete_file(storage_file);
+		file_management_rename_file((char *)FILE_NAME_OF_TEMPORARY_ALL_TRANSACTIONS, (char *)terminal_config_get_all_transactions_file_name(terminal_id_text)); //old name, New name
 		file_management_close_file(pFsTemp);
 	}
 	//---------------------------------------------------------------------------------------------------------
-	hps_memset(terminal_config_get_merchant_current_shift(sz_terminal_id), 0, sizeof(Shift));
-	hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_code, "SHFT",4);
+	hps_memset(terminal_config_get_merchant_current_shift(terminal_id_text), 0, sizeof(terminal_shift_t));
+	hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(terminal_id_text)->shift_code, "SHFT",4);
 
-	terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number = (n_shift) % 3000;
+	terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number = (n_shift) % 3000;
 
-	terminal_get_date_time(&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
+	terminal_get_date_time(&terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime);
 
 
-	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_bill_transactions, "000000000000");
-	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_charge_transactions, "000000000000");
-	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_purchase_transactions, "000000000000");
+	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_bill_transactions, "000000000000");
+	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_charge_transactions, "000000000000");
+	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_purchase_transactions, "000000000000");
 
-	if (terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number == 0) {
-		file_management_delete_file_by_name((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
-		terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number = 1;
-		fileManagement = file_management_create_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
+	if (terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number == 0) {
+		file_management_delete_file_by_name((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
+		terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number = 1;
+		storage_file = file_management_create_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	}
 	else {
-		fileManagement = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
+		storage_file = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	}
-	file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END);
-	file_management_seek_in_file(fileManagement, -(int)sizeof(Shift), FILE_SEEK_FROM_CURRENT);  //SEEK_CUR //was a BUG: "SEEK_CUR" 's value is different from ProlinOs
-	file_management_write_in_file(fileManagement, terminal_config_get_merchant_current_shift(sz_terminal_id), sizeof(Shift));
-	file_management_close_file(fileManagement);
+	file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END);
+	file_management_seek_in_file(storage_file, -(int)sizeof(terminal_shift_t), FILE_SEEK_FROM_CURRENT);  //SEEK_CUR //was a BUG: "SEEK_CUR" 's value is different from ProlinOs
+	file_management_write_in_file(storage_file, terminal_config_get_merchant_current_shift(terminal_id_text), sizeof(terminal_shift_t));
+	file_management_close_file(storage_file);
 	return true;
 }
-bool merchant_add_new_shift(const char* sz_terminal_id) {
+bool merchant_add_new_shift(const char* terminal_id_text) {
 	int n_temp;
 	file_management* fs;
-	char shift_user[10 + 1] = { 0 };
+	hps_cstr_define(shift_user, 10);
 
 	//if (terminalConfig_getMerchantCurrentShift(szTerminalID)->shiftNumber == 0)
 	//	merchant_LoadCurrentShift(szTerminalID);
-	n_temp = terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number;
-	terminal_get_date_time(&terminal_config_get_merchant_current_shift(sz_terminal_id)->endGregorianDateTime);
-	merchant_save_current_shift(sz_terminal_id);
+	n_temp = terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number;
+	terminal_get_date_time(&terminal_config_get_merchant_current_shift(terminal_id_text)->endGregorianDateTime);
+	merchant_save_current_shift(terminal_id_text);
 
-	hps_memset(terminal_config_get_merchant_current_shift(sz_terminal_id), 0, sizeof( Shift));
-	hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_code, "SHFT", 4);
+	hps_memset(terminal_config_get_merchant_current_shift(terminal_id_text), 0, sizeof( terminal_shift_t));
+	hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(terminal_id_text)->shift_code, "SHFT", 4);
 
-	terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number = (n_temp + 1) % 3000;
+	terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number = (n_temp + 1) % 3000;
 
-	terminal_get_date_time(&terminal_config_get_merchant_current_shift(sz_terminal_id)->startGregorianDateTime);
-	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_bill_transactions, "000000000000");
-	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_charge_transactions, "000000000000");
-	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(sz_terminal_id)->amount_of_purchase_transactions, "000000000000");
+	terminal_get_date_time(&terminal_config_get_merchant_current_shift(terminal_id_text)->startGregorianDateTime);
+	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_bill_transactions, "000000000000");
+	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_charge_transactions, "000000000000");
+	hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminal_id_text)->amount_of_purchase_transactions, "000000000000");
 
-	if (terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number == 0) {
-		file_management_delete_file_by_name((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
-		terminal_config_get_merchant_current_shift(sz_terminal_id)->shift_number = 1;
-		fs = file_management_create_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
+	if (terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number == 0) {
+		file_management_delete_file_by_name((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
+		terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number = 1;
+		fs = file_management_create_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	}
 	else {
-		fs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(sz_terminal_id));
+		fs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	}
 	file_management_seek_in_file(fs, 0, FILE_SEEK_FROM_END);
-	file_management_write_in_file(fs, terminal_config_get_merchant_current_shift(sz_terminal_id), sizeof( Shift));
+	file_management_write_in_file(fs, terminal_config_get_merchant_current_shift(terminal_id_text), sizeof( terminal_shift_t));
 	file_management_close_file(fs);
 
 	return true;
 }
-void merchant_add_trans2_shift(const Transaction* pTrans) {
+void merchant_add_trans2_shift(const transaction_t* pTrans) {
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_AddTrans2Shift");
 	switch (pTrans->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
-		terminal_config_get_merchant_current_shift(pTrans->terminalId)->number_of_purchase_transactions++;
-		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_purchase_transactions, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_purchase_transactions);
+		terminal_config_get_merchant_current_shift(pTrans->terminal_id)->number_of_purchase_transactions++;
+		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_purchase_transactions, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_purchase_transactions);
 		break;
 	case isoNormalCharge:
 	case isoDirectCharge:
-		terminal_config_get_merchant_current_shift(pTrans->terminalId)->number_of_charge_transactions++;
-		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_charge_transactions, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_charge_transactions);
+		terminal_config_get_merchant_current_shift(pTrans->terminal_id)->number_of_charge_transactions++;
+		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_charge_transactions, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_charge_transactions);
 		break;
 	case isoBillPayment:
-		terminal_config_get_merchant_current_shift(pTrans->terminalId)->number_of_bill_transactions++;
-		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_bill_transactions, terminal_config_get_merchant_current_shift(pTrans->terminalId)->amount_of_bill_transactions);
+		terminal_config_get_merchant_current_shift(pTrans->terminal_id)->number_of_bill_transactions++;
+		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_bill_transactions, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_bill_transactions);
 		break;
 	default:
 		return;
 	}
-	terminal_config_get_merchant_current_shift(pTrans->terminalId)->number_of_total_transactions++;
+	terminal_config_get_merchant_current_shift(pTrans->terminal_id)->number_of_total_transactions++;
 
-	merchant_save_current_shift(pTrans->terminalId);
+	merchant_save_current_shift(pTrans->terminal_id);
 }
 
 void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 	bool b_continue = true;
-	Transaction tran_info;
+	transaction_t tran_info;
 	int ret;
 
 	if (*terminalID == '\0')
@@ -1188,7 +1196,7 @@ void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 	if (b_wrnng)
 		b_continue = ui_show_dialog(DIALOG_CANCEL_OK, 3, TR("بازنشانی شیفت ها", "Reset shifts"), TR("تراکنش ها و شیفت ها", "Transactions and shifts"), TR("حذف می شوند", "Will be deleted"));
 	if (b_continue == true) {
-		file_management* fileManagement;		
+		file_management* storage_file;		
 		file_management* transFile;		
 		//fileManagement_deleteFileByName(FILE_NAME_OF_ISACO_LAST_TRANSACTION);
 		//fileManagement_deleteFileByName(FILE_NAME_OF_ALL_FUEL_TRANSACTION);
@@ -1201,7 +1209,7 @@ void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 		if (terminal_config_get_shift_status() == true) {
 			file_management_delete_file_by_name((char*)terminal_config_get_merchant_shifts_file_name(terminalID));
 
-			hps_memset(terminal_config_get_merchant_current_shift(terminalID), 0, sizeof(Shift));
+			hps_memset(terminal_config_get_merchant_current_shift(terminalID), 0, sizeof(terminal_shift_t));
 			terminal_config_get_merchant_current_shift(terminalID)->shift_number = 1;
 			hps_cstr_copy_padded(terminal_config_get_merchant_current_shift(terminalID)->shift_code, "SHFT", 4);
 
@@ -1210,9 +1218,9 @@ void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 			hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminalID)->amount_of_charge_transactions, "000000000000");
 			hps_cstr_copy_unbounded(terminal_config_get_merchant_current_shift(terminalID)->amount_of_purchase_transactions, "000000000000");
 
-			fileManagement = file_management_create_file((char*)terminal_config_get_merchant_shifts_file_name(terminalID));
-			file_management_write_in_file(fileManagement, terminal_config_get_merchant_current_shift(terminalID), sizeof(Shift));
-			file_management_close_file(fileManagement);
+			storage_file = file_management_create_file((char*)terminal_config_get_merchant_shifts_file_name(terminalID));
+			file_management_write_in_file(storage_file, terminal_config_get_merchant_current_shift(terminalID), sizeof(terminal_shift_t));
+			file_management_close_file(storage_file);
 			if (b_wrnng)
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
 		}
@@ -1221,15 +1229,15 @@ void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 }
 void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 	bool report_status;
-	char sz_terminal_id[8 + 1];
-	char sz_merchant_id[15 + 1];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 	char key_pressed_by_user = -1;
 	if (!terminal_check_shift()) {
 		ui_show_terminal_has_no_shift();
 
 		return;
 	}
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
 
@@ -1271,7 +1279,7 @@ void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 		//return;
 	}
 	else {
-		terminal_shifts_reset(false, sz_terminal_id);
+		terminal_shifts_reset(false, terminal_id_text);
 		if (terminal_config_get_shift_status() == true) {
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
 		}
@@ -1282,7 +1290,7 @@ void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 
 
 void terminal_start_allshifts() {
-	Shift* p;
+	terminal_shift_t* p;
 	p = terminal_config_get_merchant_current_shift(terminal_config_get_main_terminal_id());
 	if (p && p->shift_number == 0) {
 
@@ -1297,7 +1305,7 @@ void terminal_start_allshifts() {
 	}
 }
 bool terminal_check_shift() {
-	Shift* p;
+	terminal_shift_t* p;
 	p = terminal_config_get_merchant_current_shift(terminal_config_get_main_terminal_id());
 	if (p && p->shift_number == 0) {
 		return false;
@@ -1305,15 +1313,15 @@ bool terminal_check_shift() {
 	return true;
 
 }
-bool merchant_load_current_shift_v2(const char* sz_terminal_id) {//terminalConfig_loadShift
+bool merchant_load_current_shift_v2(const char* terminal_id_text) {//terminalConfig_loadShift
 	file_management* fs;
 	bool b_read = false;
-	int n_shift_size = sizeof(Shift);
+	int n_shift_size = sizeof(terminal_shift_t);
 
-	if (0 != (fs = file_management_open_file((char*)terminal_config_get_merchant_shifts_file_name(sz_terminal_id)))) {
+	if (0 != (fs = file_management_open_file((char*)terminal_config_get_merchant_shifts_file_name(terminal_id_text)))) {
 		file_management_seek_in_file(fs, 0, FILE_SEEK_FROM_END);
 		file_management_seek_in_file(fs, -n_shift_size, FILE_SEEK_FROM_CURRENT);
-		if (file_management_read_from_file(fs, terminal_config_get_merchant_current_shift(sz_terminal_id), n_shift_size) == n_shift_size) {
+		if (file_management_read_from_file(fs, terminal_config_get_merchant_current_shift(terminal_id_text), n_shift_size) == n_shift_size) {
 			b_read = true;
 		}
 		file_management_close_file(fs);

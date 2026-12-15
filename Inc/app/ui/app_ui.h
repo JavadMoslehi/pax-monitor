@@ -53,7 +53,7 @@
 #include "pal/ui/pal_font.h"
 #include "app/i18n/language.h"
 
-bool ui_show_transaction_error_with_timeout(Transaction* thisTransaction, bool print_status, uint16_t timeout);
+bool ui_show_transaction_error_with_timeout(transaction_t* current_transaction, bool print_status, uint16_t timeout);
 bool ui_show_communication_error_with_timeout(int error_number, bool print_status, uint32_t timout);
 bool ui_get_confirm_from_user(unsigned short time_out);
 bool ui_confirm_reseting_turning();
@@ -122,9 +122,9 @@ void ui_show_text_with_alignment(int n_line,enum TEXT_ALIGNMENT alignment,const 
 void ui_show_page(struct UI_PAGE* lpPages,int n_count);
 void ui_show_secondary_receipt_error(void);
 void ui_show_transaction_not_found(void);
-void ui_show_waitfor_information(void); 
-void ui_process_information_was_successfull(void);
-void ui_process_information_was_not_successfull(void);
+void ui_show_waiting_for_data(void); 
+void ui_show_processing_success(void);
+void ui_show_processing_failure(void);
 bool ui_show_communication_error(int n_error, int b_print);
 int ui_get_factor_number(void);
 void ui_show_reversal_successful(void);
@@ -153,7 +153,7 @@ bool ui_is_settlement(void);
 char ui_show_menu_reversal(void);
 void ui_show_dialing(void);
 void ui_bill_inq_failed(int i_code);
-bool ui_show_transaction_error2(Transaction* Trans, int b_print);
+bool ui_show_transaction_error2(transaction_t* Trans, int b_print);
 void ui_show_transaction_successfull();
 bool ui_get_national_code(char* outputNationalCodeString);
 bool ui_get_sale_id(char* buffer);
@@ -201,7 +201,7 @@ bool ui_change_previous_shift(void);
 bool ui_get_text(char* buffer, int n_max_length, int n_line, int bShiftOn);
 bool ui_get_text_farsi(char* buffer, int n_max_length, int n_line);
 
-bool ui_show_balance(const  Transaction* lpTran);
+bool ui_show_balance(const  transaction_t* lpTran);
 bool ui_change_show_transaction(const char* szTitleUtf8, int index);
 void ui_show_about();
 bool ui_show_change_active_sim();
@@ -244,7 +244,7 @@ bool ui_change_auto_merchant_receipt(void);
 bool ui_change_customer_receipt(void);
 bool ui_change_bill_sec_receipte(void);
 int ui_get_numberof_shift(char *);
-bool ui_get_merchant_id_and_terminal_id_from_user(char* sz_terminal_id, char* sz_merchant_id, char b_pass);
+bool ui_get_merchant_id_and_terminal_id_from_user(char* terminal_id_text, char* merchant_id_text, char b_pass);
 
 
 bool ui_kish_lover_second_market_do_you_want_to_use_from_your_credit(const char* amt);

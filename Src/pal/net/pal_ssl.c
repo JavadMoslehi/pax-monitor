@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 #include <posapi.h>
 #include "pal/sdk/sslapi.h"
@@ -105,7 +107,7 @@ network_operate_set networkOperateSet = {
 //=================================================================================================================================
 static int ssl_get_system_time(SYSTEM_TIME_T *t) {
 #define BCD2I(v) ((((v)>>4) & 0xf)*10 + ((v) & 0xf))
-	unsigned char tm[7];
+	hps_vec_storage(tm, unsigned char, 7);
 
 	pal_clock_read_bcd(tm);
 
@@ -169,7 +171,7 @@ int ssl_connect(char* szAddr, short n_port) {
 	LOG_DBG(LOG_MOD_SSL, "nPort: %hd", n_port);
 
 	int ret;
-	char k_buff[2048];
+	hps_cstr_field(k_buff, 2047);
 	
 	SSL_BUF_T certificate[2];
 	//DEBUG("ssl connect");
@@ -344,16 +346,16 @@ int OurServCertAck(CERT_INVAL_CODE reason)
 
 }
 BYTE g_byInitSSL=true;
-char g_pos_cer_buf[2048]={0};
+hps_cstr_define(g_pos_cer_buf, 2047);
 
 int ssl_Connect(char* szAddr, short nPort) {
 	int ret;
 	int length;
 	SSL_BUF_T  pos_cert;
 	SSL_BUF_T  pos_certs[2];
-	char szLen[50]={0};
-	char szMessageCaption[50]={0};
-	char szMessage[50]={0};
+	hps_cstr_define(szLen, 49);
+	hps_cstr_define(szMessageCaption, 49);
+	hps_cstr_define(szMessage, 49);
 
 	{
 		SSL_SYS_OPS s80_ssl_sys;

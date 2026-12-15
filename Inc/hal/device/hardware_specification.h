@@ -1,12 +1,14 @@
 #ifndef HAL_DEVICE_HARDWARE_SPECIFICATION_H
 #define HAL_DEVICE_HARDWARE_SPECIFICATION_H
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 
 typedef struct {
 	unsigned char model;
 
 	unsigned char printer_module;
 
-	unsigned char modem_module[32 +1];
+	hps_vec_storage(modem_module, unsigned char, 32 +1);
 	int modem_highest_synchronization_baudrate;
 	int modem_highest_asynchronization_baudrate;
 
@@ -34,7 +36,7 @@ typedef struct {
 	unsigned char wcdma_module;
 	unsigned char touch_screen_module;
 	//==========================================================================================================================================
-	unsigned char serialNumber[32 + 1];
+	hps_cstr_bytes_field(serial_number, unsigned char, 32);
 	//LcdType lcdType;
 } hardware_specification;
 
@@ -99,7 +101,7 @@ unsigned char harware_specification_get_wcdma_module(hardware_specification* thi
 void harware_specification_set_touch_screen_module(hardware_specification* thisHardwareSpecification, unsigned char touch_screen_module);
 unsigned char harware_specification_get_touch_screen_module(hardware_specification* thisHardwareSpecification);
 //===============================================================================================================================================
-void harware_specification_set_serial_number(hardware_specification* thisHardwareSpecification, char* serialNumber);
+void harware_specification_set_serial_number(hardware_specification* thisHardwareSpecification, char* serial_number);
 char* harware_specification_get_serial_number(hardware_specification* thisHardwareSpecification);
 //===============================================================================================================================================
 

@@ -55,6 +55,10 @@ hps_status hps_str_st_assign(char *buf, size_t cap, const char *src, hps_char_po
 #define hps_cstr_field(name_, cap_) \
     char name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
 
+/* Byte-oriented strings for legacy APIs requiring unsigned character pointers. */
+#define hps_cstr_bytes_field(name_, type_, cap_) \
+    type_ name_[HPS_CHECKED_CAP_((cap_), HPS_STR_MAX_CAP) + 1u]
+
 /* External declaration without an initializer. */
 #define hps_cstr_extern(name_, cap_) \
     extern hps_cstr_field(name_, cap_)

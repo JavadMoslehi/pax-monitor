@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "app/crypto/des_block.h"
 #include "hps/memory/hps_memory.h"
 
@@ -8,7 +9,7 @@ static void des_transform_block(uint8_t* dst, const uint8_t* src, const uint8_t*
     uint32_t r;
     uint32_t l;
     int i;
-    static const uint32_t s[64] = { /* S-tables and permutation E combined */
+    static const hps_vec_storage(s, uint32_t, 64) = { /* S-tables and permutation E combined */
             0xD8D8DBBC, 0xD737D1C1, 0x8B047441, 0x35A9E2FE, 0x146E9560, 0x8A420CFB, 0xF8FBAF1F, 0xC7B4DD10,
             0x7A97A497, 0x4CFCFA1C, 0x456ADA86, 0xFAC710E9, 0xE52149EF, 0x338D2004, 0x1E5580F1,
             0xE04A2F3D, 0x870A4E20, 0x28BE9C1F, 0x74D5E339, 0x8240BD00, 0x6AA1ABC3, 0x3F55E2A8,
@@ -111,7 +112,7 @@ void des_decrypt_block(uint8_t dst[DES_BLOCK_BYTES], const uint8_t src[DES_BLOCK
 bool des_calculate_legacy_mac(uint8_t mac[DES_BLOCK_BYTES], const uint8_t *data,
                               size_t length, const uint8_t key[DES_LEGACY_MAC_KEY_BYTES])
 {
-    uint8_t state[DES_BLOCK_BYTES];
+    hps_vec_storage(state, uint8_t, DES_BLOCK_BYTES);
     size_t tail_length;
     size_t tail_offset;
     size_t offset;

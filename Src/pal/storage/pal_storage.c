@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include <posapi.h>
 #include "pal/sdk/FileManagement.h"
 #include "hps/memory/hps_memory.h"
@@ -42,51 +43,51 @@ HPS_MEMPOOL_DEFINE(storage_file_pool, file_management, 16u)
 HPS_BUFFER_POOL_DEFINE(storage_mem_pool, 2048u, 4u)
 
 file_management *file_management_create_file(char *fileName) {
-    file_management *fileManagement;
+    file_management *storage_file;
     if (!fileName || fileName[0] == '\0') {
         return NULL;
     }
-    fileManagement = (file_management *)storage_file_pool_malloc(sizeof(file_management));
-    if (!fileManagement) {
+    storage_file = (file_management *)storage_file_pool_malloc(sizeof(file_management));
+    if (!storage_file) {
         return NULL;
     }
-    hps_memset(fileManagement, 0, sizeof(file_management));
-    hps_cstr_copy_padded(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
-    fileManagement->fileName[MAX_FILE_LENGTH - 1] = '\0';
-    fileManagement->file_handle = open(fileName, O_RDWR | O_CREATE);
-    if (fileManagement->file_handle >= 0) {
-        LOG_DBG(LOG_MOD_FILE, "file %s created successfully", fileManagement->fileName);
-        return fileManagement;
+    hps_memset(storage_file, 0, sizeof(file_management));
+    hps_cstr_copy_padded(storage_file->fileName, fileName, MAX_FILE_LENGTH - 1);
+    storage_file->fileName[MAX_FILE_LENGTH - 1] = '\0';
+    storage_file->file_handle = open(fileName, O_RDWR | O_CREATE);
+    if (storage_file->file_handle >= 0) {
+        LOG_DBG(LOG_MOD_FILE, "file %s created successfully", storage_file->fileName);
+        return storage_file;
     }
-    LOG_DBG(LOG_MOD_FILE, "file %s did not create successfully", fileManagement->fileName);
-    (void)storage_file_pool_free(fileManagement);
+    LOG_DBG(LOG_MOD_FILE, "file %s did not create successfully", storage_file->fileName);
+    (void)storage_file_pool_free(storage_file);
     return NULL;
 }
 
 file_management *file_management_open_file(char *fileName) {
-    file_management *fileManagement;
+    file_management *storage_file;
     if (!hps_cstr_has_content(fileName)) {
         return NULL;
     }
-    fileManagement = (file_management *)storage_file_pool_malloc(sizeof(file_management));
-    if (!fileManagement) {
+    storage_file = (file_management *)storage_file_pool_malloc(sizeof(file_management));
+    if (!storage_file) {
         return NULL;
     }
-    hps_memset(fileManagement, 0, sizeof(file_management));
-    hps_cstr_copy_padded(fileManagement->fileName, fileName, MAX_FILE_LENGTH - 1);
-    fileManagement->fileName[MAX_FILE_LENGTH - 1] = '\0';
-    fileManagement->file_handle = open(fileName, O_RDWR);
-    if (fileManagement->file_handle >= 0) {
-        LOG_DBG(LOG_MOD_FILE, "file %s opened successfully", fileManagement->fileName);
-        return fileManagement;
+    hps_memset(storage_file, 0, sizeof(file_management));
+    hps_cstr_copy_padded(storage_file->fileName, fileName, MAX_FILE_LENGTH - 1);
+    storage_file->fileName[MAX_FILE_LENGTH - 1] = '\0';
+    storage_file->file_handle = open(fileName, O_RDWR);
+    if (storage_file->file_handle >= 0) {
+        LOG_DBG(LOG_MOD_FILE, "file %s opened successfully", storage_file->fileName);
+        return storage_file;
     }
-    LOG_DBG(LOG_MOD_FILE, "file %s did not open successfully", fileManagement->fileName);
-    (void)storage_file_pool_free(fileManagement);
+    LOG_DBG(LOG_MOD_FILE, "file %s did not open successfully", storage_file->fileName);
+    (void)storage_file_pool_free(storage_file);
     return NULL;
 }
 
 void file_management_close_file(file_management *thisFileManagement) {
-    char saved_name[MAX_FILE_LENGTH] = { 0 };
+    hps_cstr_define(saved_name, (MAX_FILE_LENGTH) - 1u);
     LOG_MARK(LOG_MOD_FILE);
     if (!thisFileManagement) {
         return;
@@ -114,7 +115,7 @@ long file_management_get_offset(direction_of_move_in_file directionOfMoveInFile,
 }
 
 void file_management_delete_file(file_management *thisFileManagement) {
-    char sz_file_name[MAX_FILE_LENGTH] = { 0 };
+    hps_cstr_define(sz_file_name, (MAX_FILE_LENGTH) - 1u);
     if (!thisFileManagement) {
         return;
     }
@@ -217,8 +218,8 @@ int file_management_mul_create_file_name(char *i_lpsz_file_name) {
 }
 
 int file_management_rename_file_index(char *i_lpsz_old_file_name, char *i_lpsz_new_file_name) {
-    char c_old_file_name[24] = { 0 };
-    char c_new_file_name[24] = { 0 };
+    hps_cstr_define(c_old_file_name, 23);
+    hps_cstr_define(c_new_file_name, 23);
     if (!i_lpsz_old_file_name || !i_lpsz_new_file_name) {
         return -1;
     }
@@ -274,11 +275,11 @@ int file_management_rename_file(char *i_lpsz_old_file_name, char *i_lpsz_new_fil
 }
 
 bool file_management_is_exist_file(char *fileName) {
-    file_management *fileManagement = file_management_open_file(fileName);
-    if (!fileManagement) {
+    file_management *storage_file = file_management_open_file(fileName);
+    if (!storage_file) {
         return false;
     }
-    file_management_close_file(fileManagement);
+    file_management_close_file(storage_file);
     return true;
 }
 

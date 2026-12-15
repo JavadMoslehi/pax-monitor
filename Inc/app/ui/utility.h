@@ -34,7 +34,7 @@ typedef enum {
 	TOP,
 	BOTTOM,
 	UNKHOWN
-} IconPosition;
+} icon_position_t;
 
 #define ICON_POSITION_ITEMS(item_) \
     item_(TOP, "TOP") \
@@ -44,7 +44,7 @@ typedef enum {
 #ifdef __cplusplus
 extern "C" {
 #endif
-HPS_ENUM_DECLARE(IconPosition, icon_position, ICON_POSITION_ITEMS);
+HPS_ENUM_DECLARE(icon_position_t, icon_position, ICON_POSITION_ITEMS);
 #ifdef __cplusplus
 }
 #endif
@@ -54,7 +54,7 @@ extern unsigned char Question_Image[];
 extern unsigned char Cancle_Image[];
 extern unsigned char sConnect[];
 
-int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, IconPosition icon_position, int n_dlg_type);
+int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, icon_position_t icon_position, int n_dlg_type);
 void show_messaege_caption(const char *title);
 int dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width, unsigned long i_dw_image_height, unsigned long i_dw_x_offset, unsigned long i_dw_y_offset);
 

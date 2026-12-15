@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 #include <posapi.h>
 
@@ -42,16 +43,16 @@
 #include "pal/sdk/net.h"
 #include "app/ui/utility.h"
 
-int _netSock = -1;
+int g_network_socket = -1;
 
 /* PPP reports 1 while establishing the data link and 0 when ready. */
 static int wl_wait_for_data(void)
 {
-    int remaining = 100;
+    int remaining = 200;
     int status = WlPppCheck();
 
     while (status == 1 && remaining-- > 0) {
-        timer_create_delay(100);
+        timer_create_delay(50);
         status = WlPppCheck();
     }
     return status;
@@ -62,8 +63,13 @@ int wl_init(const char* sim_pin)
     int ret;
     const unsigned char sim_slot = g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
 
+    /* Avoid a redundant logout on a cold modem. Preserve forced reconfiguration
+     * for an active session when the user changes slot or APN. */
     g_sim_card = false;
-    WlPppLogout();
+    ret = WlPppCheck();
+    if (ret == 0 || ret == 1) {
+        WlPppLogout();
+    }
     ret = WlSelSim(sim_slot);
     if (ret != 0) {
         LOG_WARN(LOG_MOD_GPRS, "Could not select SIM slot: slot=%u sdk_rc=%d",
@@ -122,16 +128,16 @@ void wl_disconnect(void) {
 			m_force_disconnect = false;
 		}
 		else {
-			if (timer_is_timed_out(&sslDisconnectTimer)) {
+			if (timer_is_timed_out(&g_ssl_disconnect_timer)) {
 				ssl_disconnect();
-				timer_start(&sslDisconnectTimer);
+				timer_start(&g_ssl_disconnect_timer);
 			}
 		}
 
 	}
-	else if (_netSock >= 0) {
-		NetCloseSocket(_netSock);
-		_netSock = -1;
+	else if (g_network_socket >= 0) {
+		NetCloseSocket(g_network_socket);
+		g_network_socket = -1;
 	}
 }
 
@@ -144,23 +150,26 @@ int wl_connect(void) {
 
 	switch (terminal_config_get_connection_type()) {
 	case CONNECTION_TYPE_WIFI: {
-		char w_ip[20] = { 0 }, wMask[20] = { 0 }, wGw[20] = { 0 }, wDns[20] = { 0 };
+		hps_cstr_define(wifi_ip, 19);
+		hps_cstr_define(wifi_mask, 19);
+		hps_cstr_define(wifi_gateway, 19);
+		hps_cstr_define(wifi_dns, 19);
 		int r_route = RouteSetDefault(PAL_NET_ROUTE_WIFI);
-		int r_dev = NetDevGet(PAL_NET_ROUTE_WIFI, w_ip, wMask, wGw, wDns);
-		if ((r_dev != 0 || w_ip[0] == '\0' || hps_cstr_compare(w_ip, "0.0.0.0") == 0) &&
+		int r_dev = NetDevGet(PAL_NET_ROUTE_WIFI, wifi_ip, wifi_mask, wifi_gateway, wifi_dns);
+		if ((r_dev != 0 || wifi_ip[0] == '\0' || hps_cstr_compare(wifi_ip, "0.0.0.0") == 0) &&
 		    g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP) {
 			int t = 0;
 			DhcpStart();
 			while (t++ < 20) {
 				timer_create_delay(150);
-				hps_zero_obj(w_ip);
-				r_dev = NetDevGet(PAL_NET_ROUTE_WIFI, w_ip, wMask, wGw, wDns);
-				if (r_dev == 0 && w_ip[0] != '\0' && hps_cstr_compare(w_ip, "0.0.0.0") != 0) {
+				hps_zero_obj(wifi_ip);
+				r_dev = NetDevGet(PAL_NET_ROUTE_WIFI, wifi_ip, wifi_mask, wifi_gateway, wifi_dns);
+				if (r_dev == 0 && wifi_ip[0] != '\0' && hps_cstr_compare(wifi_ip, "0.0.0.0") != 0) {
 					break;
 				}
 			}
 		}
-		if (r_dev != 0 || w_ip[0] == '\0' || hps_cstr_compare(w_ip, "0.0.0.0") == 0) {
+		if (r_dev != 0 || wifi_ip[0] == '\0' || hps_cstr_compare(wifi_ip, "0.0.0.0") == 0) {
 			LOG_ERR(LOG_MOD_WIFI, "Wi-Fi transport unavailable: no IPv4 address; route_rc=%d interface_rc=%d", r_route, r_dev);
 			error_message = TR("وای فای آدرس آی پی ندارد", "Wi-Fi has no IP address");
 			goto error;
@@ -178,7 +187,7 @@ int wl_connect(void) {
 	{
 		const char *dst_ip = g_terminal_network_settings.gprs.host_ip;
 		unsigned short dst_port = g_terminal_network_settings.gprs.host_port;
-		if (_netConnect2Management) {
+		if (g_connect_to_management) {
 			terminal_get_management_endpoint(terminal_config_get_connection_type(), &dst_ip, &dst_port);
 		}
 		net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
@@ -191,7 +200,7 @@ int wl_connect(void) {
 
 error:
 	display_gif_stop(gif_no);
-	if (!_netConnect2Management) {
+	if (!g_connect_to_management) {
 		show_message_box(error_message, NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
 	}
 	return -1;

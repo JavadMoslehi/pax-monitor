@@ -35,11 +35,11 @@ typedef struct {
 	Tlv	_0x9F26;
 	Tlv	_0x9F27;
 	Tlv	_0x9F36;
-} Field55;
-Field55 field55;
+} emv_field55_t;
+emv_field55_t field55;
 //=============================================================================
-int kahroba_transmit(Transaction* transaction);
-int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, Transaction* transaction);
+int kahroba_transmit(transaction_t* transaction);
+int kahroba_get_data(Tlv outputTlvs[], int output_tlvs_length, transaction_t* transaction);
 
 //=============================================================================
 #endif // _EMV_H

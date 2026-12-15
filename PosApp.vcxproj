@@ -615,6 +615,10 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="Inc\hps\README.md" />
     <None Include="makefile" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="tests\ecd\test_purchase.c" />
+    <None Include="tests\ecd\check_purchase.sh" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

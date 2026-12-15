@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include <posapi.h>
 #include "pal/sdk/Display.h"
 #include "app/base/primitive_types.h"
@@ -166,7 +167,7 @@ void display_show_menu(Menu *menu) {
     max_visible = screen_get_maximum_menu_items_which_can_be_showed();
     if (max_visible <= 0) return;
     {
-        char titleBuf[2 * MENU_TITLE_LENGTH + 1] = { 0 };
+        hps_cstr_define(titleBuf, 2 * MENU_TITLE_LENGTH);
         display_show_menu_title(menu_get_rendered_title(menu, titleBuf, sizeof(titleBuf)));
     }
     if (menu->selected_index > menu->top_index + (max_visible - 1)) {
@@ -250,7 +251,7 @@ void display_format_menu(char *result, int menu_number, char *sz_menu_title, boo
 }
 
 void display_show_menu_title(const char *sz_menu_title) {
-    char sz_temp[2 * MENU_TITLE_LENGTH + 2];
+    hps_cstr_field(sz_temp, (2 * MENU_TITLE_LENGTH + 2) - 1u);
     hps_cstr_format(sz_temp, sizeof(sz_temp), " %s", sz_menu_title ? sz_menu_title : "");
     screen_show_string_on_center(0, sz_temp);
 }

@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
 #include "pal/net/pal_network_io.h"
 #include "pal/ui/pal_screen_io.h"
@@ -11,19 +13,19 @@
 
 #include "app/protocol/monitor_ecd_bridge.h"
 
-static bool transaction_is_purchase(const Transaction *transaction)
+static bool transaction_is_purchase(const transaction_t *transaction)
 {
     return transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID;
 }
 
-char reportTerminalID[9] = { 0 };
-char reportMerchantID[16] = { 0 };
+hps_cstr_define(reportTerminalID, 8);
+hps_cstr_define(reportMerchantID, 15);
 hps_datetime_t reportStartDate;
 hps_datetime_t reportEndDate;
 hps_datetime_t reportStartTime;
 hps_datetime_t reportEndTime;
 
-void merchant_save_secondary_receipt(Transaction* lpTranInfo) {
+void merchant_save_secondary_receipt(transaction_t* lpTranInfo) {
 	file_management* fSecondaryPrint;
 	if (transaction_is_purchase(lpTranInfo)) {
 		lpTranInfo->receipt.secondary_print = true;
@@ -38,13 +40,13 @@ void merchant_save_secondary_receipt(Transaction* lpTranInfo) {
 bool merchant_print_secondary_receipt(void) {
 	file_management* fSecondaryPrint = file_management_open_file(FILE_NAME_OF_SECONDARY_PRINT);
 	if (fSecondaryPrint) {
-		Transaction TranInfo;
+		transaction_t TranInfo;
 		if (transaction_storage_read(fSecondaryPrint, &TranInfo) == transaction_storage_size()) {
 			file_management_close_file(fSecondaryPrint);
 			TranInfo.receipt.secondary_print = true;
 			TranInfo.receipt.print_type = PRINT_TYPE_FULL;
 			if (transaction_is_purchase(&TranInfo)) {
-				reciept_paper_print_transaction(&TranInfo, RECIEPT_PAPER_IS_FOR_CUSTOMER);
+				receipt_print_transaction(&TranInfo, RECIEPT_PAPER_IS_FOR_CUSTOMER);
 				return true;
 			}
 			else {
@@ -61,31 +63,31 @@ bool merchant_print_secondary_receipt(void) {
 	ui_show_secondary_receipt_error();
 	return false;
 }
-bool terminal_is_exist_transaction_in_file_name_by_reference_number(Transaction* inputTransaction, char* terminalId) {
-	file_management* fileManagement = (file_management*)NULL;
-	Transaction transaction;
+bool terminal_is_exist_transaction_in_file_name_by_reference_number(transaction_t* input_transaction, char* terminal_id) {
+	file_management* storage_file = (file_management*)NULL;
+	transaction_t transaction;
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 1 ");
 
 
-	if (!(fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(terminalId)))) {
+	if (!(storage_file = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(terminal_id)))) {
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 2 ");
 		return false;
 	}
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 3 ");
-		file_management_close_file(fileManagement);
+		file_management_close_file(storage_file);
 		return false;
 	}
-	while (pv_merchant_receive_transaction2(fileManagement, &transaction, 0, 0)) {
+	while (pv_merchant_receive_transaction2(storage_file, &transaction, 0, 0)) {
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 4 ");
-		if (hps_cstr_compare(transaction.reference.rrn, inputTransaction->reference.rrn) == 0) {
+		if (hps_cstr_compare(transaction.reference.rrn, input_transaction->reference.rrn) == 0) {
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 5 ");
-			file_management_close_file(fileManagement);
+			file_management_close_file(storage_file);
 			return true;
 		}
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 6 ");
 
-		if (!file_management_seek_in_file(fileManagement, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(storage_file, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 7 ");
 			break;
 		}
@@ -94,10 +96,10 @@ bool terminal_is_exist_transaction_in_file_name_by_reference_number(Transaction*
 		LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 9 ");
 			}
 	LOG_DBG(LOG_MOD_TERMINAL, "terminal_isExistTransactionInFileNameByReferenceNumber() 10 ");
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 	return false;
 }
-bool merchant_detect_is_duplicate_transaction_by_reference_number(Transaction* inputTransaction) {
+bool merchant_detect_is_duplicate_transaction_by_reference_number(transaction_t* input_transaction) {
 	int i;
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 1 ");
 	for (i = 0; i < (1 /*main and charge*/ + terminal_config_get_sub_length_business_id()); i++) {
@@ -113,7 +115,7 @@ bool merchant_detect_is_duplicate_transaction_by_reference_number(Transaction* i
 			p = terminal_config_get_sub_terminal_id(i - 1);
 			break;
 		}
-		if (terminal_is_exist_transaction_in_file_name_by_reference_number(inputTransaction, p) == true) {
+		if (terminal_is_exist_transaction_in_file_name_by_reference_number(input_transaction, p) == true) {
 			LOG_DBG(LOG_MOD_TERMINAL, "merchant_detectIsDuplicateTransactionByReferenceNumber() 4 ");
 			return true;
 		}
@@ -128,13 +130,13 @@ bool merchant_detect_is_duplicate_transaction_by_reference_number(Transaction* i
 
 //This is main function in version 2.3.34
 
-bool merchant_save_all_transaction(Transaction* transaction) {
+bool merchant_save_all_transaction(transaction_t* transaction) {
 	bool must_be_changed_from_iso_isaco_verify_to_isaco_financial = false;
 	bool must_be_changed_from_iso_fuel_verify_to_iso_fuel = false;
 	bool saving_status = false;
 	bool b_res = false;
-	char sz_amt[12 + 1];
-	const char* fileName = terminal_config_get_all_transactions_file_name(transaction->terminalId);
+	hps_cstr_field(sz_amt, 12);
+	const char* fileName = terminal_config_get_all_transactions_file_name(transaction->terminal_id);
 	LOG_DBG(LOG_MOD_FILE, "fileName: %s", fileName);
 	//=========================================================================================================
 	switch (transaction->c_iso_msg_type) {
@@ -214,7 +216,7 @@ bool merchant_save_all_transaction(Transaction* transaction) {
 
 void merchant_show_transaction_by_factor_number(void) {
 	hps_datetime_t dtGerg;
-	Transaction tran_info;
+	transaction_t tran_info;
 	int FactorNum = ui_get_factor_number();
 	if (pv_find_transaction_by_factor_number(FactorNum, &tran_info)) {
 		if (FactorNum != -1 && ui_get_shamsi_date(&dtGerg, TR("تاریخ فاکتور", "Invoice date"), TR("تاریخ فاکتور را وارد کنید", "Enter invoice date"))) {
@@ -222,7 +224,7 @@ void merchant_show_transaction_by_factor_number(void) {
 				if (transaction_is_purchase(&tran_info)) {
 					tran_info.receipt.print_type = PRINT_TYPE_FULL;
 					tran_info.receipt.secondary_print = true;
-					reciept_paper_print_transaction(&tran_info, RECIEPT_PAPER_IS_FOR_CUSTOMER);
+					receipt_print_transaction(&tran_info, RECIEPT_PAPER_IS_FOR_CUSTOMER);
 				}
 			}
 			else {
@@ -234,13 +236,13 @@ void merchant_show_transaction_by_factor_number(void) {
 		ui_transaction_not_found();
 	}
 }
-bool pv_check_transaction( Transaction* strTran, hps_datetime_t* dtGreg, int factorNum) {
+bool pv_check_transaction( transaction_t* strTran, hps_datetime_t* dtGreg, int factorNum) {
 	return factorNum == strTran->reference.stan &&
 		dtGreg->year == strTran->date_time.gregorian.year &&
 		dtGreg->month == strTran->date_time.gregorian.month &&
 		dtGreg->day == strTran->date_time.gregorian.day;
 }
-bool pv_check_transaction_by_factor( Transaction* strTran, int factorNum) {
+bool pv_check_transaction_by_factor( transaction_t* strTran, int factorNum) {
 	if (factorNum == strTran->reference.stan) {
 		return true;
 	}
@@ -248,7 +250,7 @@ bool pv_check_transaction_by_factor( Transaction* strTran, int factorNum) {
 		return false;
 	}
 }
-bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate,  Transaction* result) {
+bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate,  transaction_t* result) {
 	bool b_ret = false;
 	
 	file_management* fs = file_management_open_file(terminal_config_get_main_all_transactions_file_name());
@@ -265,7 +267,7 @@ bool pv_find_transaction(int n_factor_number, hps_datetime_t* dtDate,  Transacti
 	}
 	return b_ret;
 }
-bool pv_find_transaction_by_factor_number(int n_factor_number,  Transaction* result) {
+bool pv_find_transaction_by_factor_number(int n_factor_number,  transaction_t* result) {
 	bool b_ret = false;
 	file_management* fs = file_management_open_file(terminal_config_get_main_all_transactions_file_name());
 	if (fs) {
@@ -289,12 +291,12 @@ bool pv_find_transaction_by_factor_number(int n_factor_number,  Transaction* res
 
 
 
-bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) {
+bool pv_merchant_receive_transaction(file_management* fs, transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) {
 	bool b_ret = false;
 	int nsize_fs;
-	char sdate[9] = { 0 };
-	char edate[9] = { 0 };
-	char datetran[9] = { 0 };
+	hps_cstr_define(sdate, 8);
+	hps_cstr_define(edate, 8);
+	hps_cstr_define(datetran, 8);
 	int n_lenght_tran;
 
 	n_lenght_tran = transaction_storage_size();
@@ -323,17 +325,17 @@ bool pv_merchant_receive_transaction(file_management* fs, Transaction* tran, hps
 	}
 	return b_ret;
 }
-int pv_merchant_receive_transaction2(file_management* fileManagement, Transaction* transaction, hps_datetime_t* startDateTime, hps_datetime_t* endDateTime) {
+int pv_merchant_receive_transaction2(file_management* storage_file, transaction_t* transaction, hps_datetime_t* startDateTime, hps_datetime_t* endDateTime) {
 	int b_ret = 0;
-	char start_date_string[8 + 1] = { 0 };
-	char end_date_string[8 + 1] = { 0 };
-	char transaction_date_string[8 + 1] = { 0 };
+	hps_cstr_define(start_date_string, 8);
+	hps_cstr_define(end_date_string, 8);
+	hps_cstr_define(transaction_date_string, 8);
 
-	if (fileManagement) {
-		if (!file_management_seek_in_file(fileManagement, file_management_get_offset(DIRECTION_OF_MOVE_IN_FILE_BACKWARD, transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+	if (storage_file) {
+		if (!file_management_seek_in_file(storage_file, file_management_get_offset(DIRECTION_OF_MOVE_IN_FILE_BACKWARD, transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			return 0;
 		}
-		if (transaction_storage_read(fileManagement, transaction) == transaction_storage_size()) {
+		if (transaction_storage_read(storage_file, transaction) == transaction_storage_size()) {
 			b_ret = 1;
 			if ((startDateTime == (hps_datetime_t*)NULL) && (endDateTime == (hps_datetime_t*)NULL)) {
 				b_ret = 2;
@@ -352,15 +354,15 @@ int pv_merchant_receive_transaction2(file_management* fileManagement, Transactio
 	}
 	return b_ret;
 }
-int pv_merchant_receive_transaction_date_time(file_management* fs, Transaction* tran, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time) {
+int pv_merchant_receive_transaction_date_time(file_management* fs, transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time) {
 	int b_ret = 0;
 	int nsize_fs;
-	char sdate[9] = { 0 };
-	char edate[9] = { 0 };
-	char stime[5] = { 0 };
-	char etime[5] = { 0 };
-	char datetran[9] = { 0 };
-	char timetran[5] = { 0 };
+	hps_cstr_define(sdate, 8);
+	hps_cstr_define(edate, 8);
+	hps_cstr_define(stime, 4);
+	hps_cstr_define(etime, 4);
+	hps_cstr_define(datetran, 8);
+	hps_cstr_define(timetran, 4);
 	int n_lenght_tran;
 
 
@@ -410,24 +412,24 @@ int pv_merchant_receive_transaction_date_time(file_management* fs, Transaction* 
 
 void terminal_show_transactionsby_number(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
-	file_management* fileManagement = (file_management*)NULL;
+	file_management* storage_file = (file_management*)NULL;
 
-	int n_counter[5];
-	char amttotal[32];
-	char amttotal_oil[32] = { 0 };
-	char volume_total[32] = { 0 };
-	char weigh_total_c[32] = { 0 };
-	char weigh_total_b[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_field(amttotal, 31);
+	hps_cstr_define(amttotal_oil, 31);
+	hps_cstr_define(volume_total, 31);
+	hps_cstr_define(weigh_total_c, 31);
+	hps_cstr_define(weigh_total_b, 31);
 	bool b_check = false;
-	Transaction tran_info;
+	transaction_t tran_info;
 	int n_number;
 	int ret;
 	int b_summary;
-	char sz_terminal_id[9];
-	char sz_merchant_id[16];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
@@ -448,32 +450,32 @@ void terminal_show_transactionsby_number(void) {
 	}
 
 	screen_clear();
-	if (0 >= (b_summary = terminal_shifts_show_transaction_summary(n_number, 0, 0, 0, 0, 0, sz_terminal_id))) {
+	if (0 >= (b_summary = terminal_shifts_show_transaction_summary(n_number, 0, 0, 0, 0, 0, terminal_id_text))) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
 
-	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
-	if (!fileManagement) {
+	storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
+	if (!storage_file) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		file_management_close_file(fileManagement);
+		file_management_close_file(storage_file);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("تعداد تراکنشها", "Merchant Reportnumber"));
 	{
-		char s_date_pr[64];
+		hps_cstr_field(s_date_pr, 63);
 		hps_datetime_t dt1;
 		hps_datetime_t dt2;
 
@@ -493,7 +495,7 @@ void terminal_show_transactionsby_number(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
-	while ((ret = pv_merchant_receive_transaction2(fileManagement, &tran_info, 0, 0)) > 0) {
+	while ((ret = pv_merchant_receive_transaction2(storage_file, &tran_info, 0, 0)) > 0) {
 		b_check = true;
 		if (b_summary == 0x01) {
 			printform_print_print_settlemnet2(&tran_info);
@@ -504,10 +506,10 @@ void terminal_show_transactionsby_number(void) {
 		case isoSalewID:
 			n_counter[1]++;
 			{
-				char amttmp[32];
-				hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+				hps_cstr_field(amount_text, 31);
+				hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 				//common_AddAmounts(tran_info.Amount, amttmp, amttotal);
-				common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+				common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 			}
 			break;
 
@@ -527,14 +529,14 @@ void terminal_show_transactionsby_number(void) {
 		if (--n_number == 0)
 			break;
 
-		if (!file_management_seek_in_file(fileManagement, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(storage_file, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 
 	}
 	if (b_check) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
@@ -593,28 +595,28 @@ void terminal_show_transactionsby_number(void) {
 
 Cleanup:
 	LOG_MARK(LOG_MOD_TERMINAL);
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 	printer_initialize();
 	return;
 }
 void terminal_show_transaction_totally_current_date(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
-	file_management* fileManagement;
-	int n_counter[5];
-	char amttotal[32] = { 0 };
-	char amttotal_charge[32] = { 0 };
-	char amttotal_bill[32] = { 0 };
-	char amttotal_oil[32] = { 0 };
-	char volume_total[32] = { 0 };
-	char weigh_total_c[32] = { 0 };
-	char weigh_total_b[32] = { 0 };
+	file_management* storage_file;
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_define(amttotal, 31);
+	hps_cstr_define(amttotal_charge, 31);
+	hps_cstr_define(amttotal_bill, 31);
+	hps_cstr_define(amttotal_oil, 31);
+	hps_cstr_define(volume_total, 31);
+	hps_cstr_define(weigh_total_c, 31);
+	hps_cstr_define(weigh_total_b, 31);
 	bool b_check = false;
-	Transaction transaction;
+	transaction_t transaction;
 	int n_number = 0;
 	int ret;
 	int b_summary;
-	char sz_terminal_id[8 + 1];
-	char sz_merchant_id[15 + 1];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
 	hps_datetime_t GregDate;
 	hps_datetime_t shamsiDate;
@@ -624,7 +626,7 @@ void terminal_show_transaction_totally_current_date(void) {
 	transaction.receipt.secondary_print = false;
 	n_number = MAX_FILE_COUNT;
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
@@ -638,21 +640,21 @@ void terminal_show_transaction_totally_current_date(void) {
 
 
 	screen_clear();
-	if (0 >= (b_summary = terminal_shifts_show_transaction_summary(0, &shamsiDate, &shamsiDate, &startTime, &endTime, 0, sz_terminal_id))) {
+	if (0 >= (b_summary = terminal_shifts_show_transaction_summary(0, &shamsiDate, &shamsiDate, &startTime, &endTime, 0, terminal_id_text))) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
 
-	fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
-	if (!fileManagement) {
+	storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
+	if (!storage_file) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
 
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		file_management_close_file(fileManagement);
+		file_management_close_file(storage_file);
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
 	}
@@ -660,8 +662,8 @@ void terminal_show_transaction_totally_current_date(void) {
 	//print header
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(transaction.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(transaction.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(transaction.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(transaction.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&transaction, TR("گزارش سرجمع کل", "Merchant Reporttotally Currentdate"));
 
 	printform_print_current_date_time_legacy();
@@ -678,7 +680,7 @@ void terminal_show_transaction_totally_current_date(void) {
 	hps_zero_obj(amttotal_charge);
 	hps_zero_obj(amttotal_bill);
 
-	while ((ret = pv_merchant_receive_transaction_date_time(fileManagement, &transaction, &shamsiDate, &shamsiDate, &startTime, &endTime)) > 0) {
+	while ((ret = pv_merchant_receive_transaction_date_time(storage_file, &transaction, &shamsiDate, &shamsiDate, &startTime, &endTime)) > 0) {
 		if (ret == 2) {
 			b_check = true;
 			n_counter[0]++;
@@ -688,10 +690,10 @@ void terminal_show_transaction_totally_current_date(void) {
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(transaction.amount, amttmp, amttotal);
-					common_add_amounts_report(transaction.amount, amttmp, amttotal);
+					common_add_amounts_report(transaction.amount, amount_text, amttotal);
 
 				}
 				break;
@@ -700,19 +702,19 @@ void terminal_show_transaction_totally_current_date(void) {
 			case isoDirectCharge:
 				n_counter[2]++;
 				{
-					char amttmp[32] = { 0 };
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal_charge);
+					hps_cstr_define(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal_charge);
 					//common_AddAmounts(transaction.amount, amttmp, amttotal_charge);
-					common_add_amounts_report(transaction.amount, amttmp, amttotal_charge);
+					common_add_amounts_report(transaction.amount, amount_text, amttotal_charge);
 				}
 				break;
 			case isoBillPayment:
 				n_counter[3]++;
 				{
-					char amttmp[32] = { 0 };
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal_bill);
+					hps_cstr_define(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal_bill);
 					//common_AddAmounts(transaction.amount, amttmp, amttotal_bill);
-					common_add_amounts_report(transaction.amount, amttmp, amttotal_bill);
+					common_add_amounts_report(transaction.amount, amount_text, amttotal_bill);
 				}
 				break;
 			}
@@ -720,13 +722,13 @@ void terminal_show_transaction_totally_current_date(void) {
 		if (--n_number == 0) {
 			break;
 		}
-		if (!file_management_seek_in_file(fileManagement, 0 -((int) transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+		if (!file_management_seek_in_file(storage_file, 0 -((int) transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 			break;
 		}
 	}
 	if (b_check) {
 		LOG_MARK(LOG_MOD_TERMINAL);
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[0]);
 		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
@@ -777,23 +779,23 @@ void terminal_show_transaction_totally_current_date(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 Cleanup:
 	LOG_MARK(LOG_MOD_TERMINAL);
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 	printer_initialize();
 	return;
 }
 void terminal_show_transaction_totally(void) { //in Date Time report
 	LOG_MARK(LOG_MOD_TERMINAL);
 	file_management* pFs;
-	int n_counter[5];
-	char amttotal[32] = { 0 };
-	char amttotal_charge[32] = { 0 };
-	char amttotal_bill[32] = { 0 };
-	char amttotal_oil[32] = { 0 };
-	char volume_total[32] = { 0 };
-	char weigh_total_c[32] = { 0 };
-	char weigh_total_b[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_define(amttotal, 31);
+	hps_cstr_define(amttotal_charge, 31);
+	hps_cstr_define(amttotal_bill, 31);
+	hps_cstr_define(amttotal_oil, 31);
+	hps_cstr_define(volume_total, 31);
+	hps_cstr_define(weigh_total_c, 31);
+	hps_cstr_define(weigh_total_b, 31);
 	bool b_check = false;
-	Transaction tran_info;
+	transaction_t tran_info;
 	int n_number = 0;
 	int ret;
 	int b_summary;
@@ -821,12 +823,12 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 	//print header
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, reportTerminalID);
-	hps_cstr_copy_unbounded(tran_info.merchantId, reportMerchantID);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, reportTerminalID);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, reportMerchantID);
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش سرجمع", "Totals report"));
 	{
-		char s_date_pr[64] = { 0 };
-		char s_time_pr[64] = { 0 };
+		hps_cstr_define(s_date_pr, 63);
+		hps_cstr_define(s_time_pr, 63);
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
 		font_convert_legacy_text(s_date_pr, -1, false);
@@ -861,10 +863,10 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 				}
 				break;
 
@@ -872,19 +874,19 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 			case isoDirectCharge:
 				n_counter[2]++;
 				{
-					char amttmp[32] = { 0 };
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal_charge);
+					hps_cstr_define(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal_charge);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal_charge);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal_charge);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal_charge);
 				}
 				break;
 			case isoBillPayment:
 				n_counter[3]++;
 				{
-					char amttmp[32] = { 0 };
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal_bill);
+					hps_cstr_define(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal_bill);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal_bill);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal_bill);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal_bill);
 				}
 				break;
 			}
@@ -898,7 +900,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 
 	}
 	if (b_check) {
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[0]);
 		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
@@ -957,21 +959,21 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 }
 void terminal_show_transactions_all(bool b_just_print) {
 	file_management* pFs;
-	int n_counter[5];
-	char amttotal[32] = { 0 };
-	char amttotal_charge[32] = { 0 };
-	char amttotal_bill[32] = { 0 };
-	char amttotal_oil[32] = { 0 };
-	char volume_total[32] = { 0 };
-	char weigh_total_c[32] = { 0 };
-	char weigh_total_b[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_define(amttotal, 31);
+	hps_cstr_define(amttotal_charge, 31);
+	hps_cstr_define(amttotal_bill, 31);
+	hps_cstr_define(amttotal_oil, 31);
+	hps_cstr_define(volume_total, 31);
+	hps_cstr_define(weigh_total_c, 31);
+	hps_cstr_define(weigh_total_b, 31);
 	bool b_check = false;
-	 Transaction tran_info;
+	 transaction_t tran_info;
 	int n_number = 0;
 	int ret;
 	int b_summary;
-	char sz_terminal_id[8+1];
-	char sz_merchant_id[15+1];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
 	//for MERCHANT_Current_Shift Function while changing merchant
 	if (!terminal_has_business_id()) {
@@ -981,18 +983,18 @@ void terminal_show_transactions_all(bool b_just_print) {
 	tran_info.receipt.secondary_print = false;
 	n_number = MAX_FILE_COUNT;
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
 
 	if (!b_just_print) {
 		screen_clear();
-		if (0 >= (b_summary = terminal_shifts_show_transaction_summary(0, 0, 0, 0, 0, 0, sz_terminal_id))) {
+		if (0 >= (b_summary = terminal_shifts_show_transaction_summary(0, 0, 0, 0, 0, 0, terminal_id_text))) {
 			return;
 		}
 	}
 
-	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (!pFs) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
@@ -1007,8 +1009,8 @@ void terminal_show_transactions_all(bool b_just_print) {
 	//print header
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("چاپ تراکنش ها", "Reports Transactions All"));
 
 	printform_print_current_date_time_legacy();
@@ -1035,10 +1037,10 @@ void terminal_show_transactions_all(bool b_just_print) {
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 				}
 				break;
 
@@ -1047,20 +1049,20 @@ void terminal_show_transactions_all(bool b_just_print) {
 			case isoDirectCharge:
 				n_counter[2]++;
 				{
-					char amttmp[32] = { 0 };
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal_charge);
+					hps_cstr_define(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal_charge);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal_charge);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal_charge);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal_charge);
 				}
 				break;
 
 			case isoBillPayment:
 				n_counter[3]++;
 				{
-					char amttmp[32] = { 0 };
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal_bill);
+					hps_cstr_define(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal_bill);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal_bill);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal_bill);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal_bill);
 				}
 				break;
 			}
@@ -1074,7 +1076,7 @@ void terminal_show_transactions_all(bool b_just_print) {
 
 	}
 	if (b_check) {
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[0]);
 		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
@@ -1131,28 +1133,28 @@ Cleanup:
 }
 int terminal_check_transactionby_sale_id(char* szSaleID) {
 	file_management* pFs;
-	Transaction tran_info;
-	char send_buff[1024] = { 0 };  //was 256
-	char sz_card_no[17];
-	char sn_buff[64];
+	transaction_t tran_info;
+	hps_cstr_define(send_buff, 1023);  //was 256
+	hps_cstr_field(sz_card_no, 16);
+	hps_cstr_field(sn_buff, 63);
 	int len;
-	char key[8 + 1] = "9ps)h#EH";
-	char send_data[256] = { 0 };
-	char send_data_enc[1024] = { 0 };
-	char szid[31] = { 0 };
+	hps_cstr_define_from(key, 8, "9ps)h#EH");
+	hps_cstr_define(send_data, 255);
+	hps_cstr_define(send_data_enc, 1023);
+	hps_cstr_define(szid, 30);
 	char *p = send_buff;
-	char saleID[31];
-	char sz_terminal_id[9];
-	char sz_merchant_id[16];
+	hps_cstr_field(saleID, 30);
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
 	hps_zero_obj(saleID);
 	hps_memcpy(saleID, szSaleID, 31);
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return -2;
 	}
 
-	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (!pFs) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
@@ -1194,8 +1196,8 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 				sn_buff, tran_info.date_time.solar.year,
 				tran_info.date_time.solar.month, tran_info.date_time.solar.day,
 				tran_info.date_time.gregorian.hour, tran_info.date_time.gregorian.minute,
-				tran_info.date_time.gregorian.second, tran_info.amount, tran_info.merchantId,
-				tran_info.terminalId, sz_card_no,
+				tran_info.date_time.gregorian.second, tran_info.amount, tran_info.merchant_id,
+				tran_info.terminal_id, sz_card_no,
 				szid);
 			des_encrypt_pf_full(send_data, key, send_data_enc, true);
 			len = hps_cstr_length(send_data_enc);
@@ -1218,8 +1220,8 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 				sn_buff, tran_info.date_time.solar.year,
 				tran_info.date_time.solar.month, tran_info.date_time.solar.day,
 				tran_info.date_time.gregorian.hour, tran_info.date_time.gregorian.minute,
-				tran_info.date_time.gregorian.second, tran_info.amount, tran_info.merchantId,
-				tran_info.terminalId, sz_card_no,
+				tran_info.date_time.gregorian.second, tran_info.amount, tran_info.merchant_id,
+				tran_info.terminal_id, sz_card_no,
 				szid);
 		}
 		if (g_terminal_pc_pos_connection_type == PC_POS_CONNECTION_TYPE_IS_SERIAL) {
@@ -1238,9 +1240,9 @@ int terminal_check_transactionby_sale_id(char* szSaleID) {
 	return 0;
 }
 void terminal_show_transactionby_trace(void) {
-	file_management* fileManagement = (file_management*)NULL;
-	Transaction transaction = { 0 };
-	char buffer[6 + 1];
+	file_management* storage_file = (file_management*)NULL;
+	transaction_t transaction = { 0 };
+	hps_cstr_field(buffer, 6);
 	int trace_no;
 	int i;
 
@@ -1274,21 +1276,21 @@ void terminal_show_transactionby_trace(void) {
 			break;
 		}
 
-		fileManagement = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(p));
-		if (!fileManagement) {
+		storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(p));
+		if (!storage_file) {
 			continue;
 		}
 
-		if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
-			file_management_close_file(fileManagement);
+		if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
+			file_management_close_file(storage_file);
 			continue;
 		}
 
-		while (pv_merchant_receive_transaction2(fileManagement, &transaction, 0, 0)) {
+		while (pv_merchant_receive_transaction2(storage_file, &transaction, 0, 0)) {
 			if (transaction.reference.stan == trace_no) {
 				break;
 			}
-			if (!file_management_seek_in_file(fileManagement, 0 -((int) transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+			if (!file_management_seek_in_file(storage_file, 0 -((int) transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 				break;
 			}
 		}
@@ -1296,10 +1298,10 @@ void terminal_show_transactionby_trace(void) {
 		if (transaction.reference.stan == trace_no) {
 			reciept_paper_print_transaction_again(&transaction);
 
-			file_management_close_file(fileManagement);
+			file_management_close_file(storage_file);
 			return;
 		}
-		file_management_close_file(fileManagement);
+		file_management_close_file(storage_file);
 	}
 	screen_clear();
 	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
@@ -1307,8 +1309,8 @@ void terminal_show_transactionby_trace(void) {
 }
 void terminal_show_transactionby_reference(void) {
 	file_management* fileManagment=(file_management*)NULL;
-	Transaction tran_info;
-	char buffer[13];
+	transaction_t tran_info;
+	hps_cstr_field(buffer, 12);
 	int i;
 
 	if (!ui_get_rerefence_numberfor_rep(buffer)) {
@@ -1371,42 +1373,42 @@ void terminal_show_transactionby_reference(void) {
 	return;
 }
 
-Transaction* terminal_get_last_transaction_from_file_by_terminal_id(Transaction* outputTransaction, char* inputTerminalId) {
-	file_management* fileManagement = (file_management*)NULL;
-	Transaction transaction = { 0 };
-	if (!(fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(inputTerminalId)))) {
-		hps_memset(outputTransaction, 0, sizeof(Transaction));
-		return (Transaction*)NULL;
+transaction_t* terminal_get_last_transaction_from_file_by_terminal_id(transaction_t* outputTransaction, char* inputTerminalId) {
+	file_management* storage_file = (file_management*)NULL;
+	transaction_t transaction = { 0 };
+	if (!(storage_file = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(inputTerminalId)))) {
+		hps_memset(outputTransaction, 0, sizeof(transaction_t));
+		return (transaction_t*)NULL;
 	}
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		hps_memset(outputTransaction, 0, sizeof(Transaction));
-		file_management_close_file(fileManagement);
-		return (Transaction*)NULL;
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
+		hps_memset(outputTransaction, 0, sizeof(transaction_t));
+		file_management_close_file(storage_file);
+		return (transaction_t*)NULL;
 	}
-	if (pv_merchant_receive_transaction2(fileManagement, &transaction, 0, 0)) {
+	if (pv_merchant_receive_transaction2(storage_file, &transaction, 0, 0)) {
 		hps_copy_obj(*outputTransaction, transaction);
-		file_management_close_file(fileManagement);
+		file_management_close_file(storage_file);
 		return outputTransaction;
 	}
-	file_management_close_file(fileManagement);
-	return (Transaction*)NULL;
+	file_management_close_file(storage_file);
+	return (transaction_t*)NULL;
 }
 void terminal_show_transaction_last(void) {
-	Transaction transaction = { 0 };
-	char terminalId[8 + 1];
-	char merchantId[15 + 1];
+	transaction_t transaction = { 0 };
+	hps_cstr_field(terminal_id, 8);
+	hps_cstr_field(merchant_id, 15);
 	LOG_MARK(LOG_MOD_TERMINAL);
 
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(terminalId, merchantId, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id, merchant_id, 0x00)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 		return;
 	}
-	LOG_DBG(LOG_MOD_TERMINAL, "terminalId: %s", terminalId);
-	LOG_DBG(LOG_MOD_TERMINAL, "merchantId: %s", merchantId);
+	LOG_DBG(LOG_MOD_TERMINAL, "terminalId: %s", terminal_id);
+	LOG_DBG(LOG_MOD_TERMINAL, "merchantId: %s", merchant_id);
 
 
-	if (terminal_get_last_transaction_from_file_by_terminal_id(&transaction, terminalId)) {
+	if (terminal_get_last_transaction_from_file_by_terminal_id(&transaction, terminal_id)) {
 		LOG_MARK(LOG_MOD_TERMINAL);
 
 		transaction_debug("Last stored transaction", &transaction);
@@ -1426,21 +1428,22 @@ void terminal_show_transaction_last(void) {
 }
 void terminal_show_transactionby_date(void) {
 	file_management* pFs;
-	int n_counter[5];
-	char amttotal[32];
-	char amttotal_oil[32] = { 0 };
-	char volume_total[32] = { 0 };
-	char weigh_total_c[32] = { 0 };
-	char weigh_total_b[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_field(amttotal, 31);
+	hps_cstr_define(amttotal_oil, 31);
+	hps_cstr_define(volume_total, 31);
+	hps_cstr_define(weigh_total_c, 31);
+	hps_cstr_define(weigh_total_b, 31);
 	bool b_check = false;
 	int ret;
 	hps_datetime_t startDate;
 	hps_datetime_t endDate;
-	 Transaction tran_info;
+	 transaction_t tran_info;
 	int b_summary = 0;
-	char sz_terminal_id[9], sz_merchant_id[16];
+	hps_cstr_field(terminal_id_text, 8);
+	hps_cstr_field(merchant_id_text, 15);
 
-	if (!ui_get_merchant_id_and_terminal_id_from_user(sz_terminal_id, sz_merchant_id, 0x00)) {
+	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
 
@@ -1451,13 +1454,13 @@ void terminal_show_transactionby_date(void) {
 		return;
 
 	screen_clear();
-	b_summary = terminal_shifts_show_transaction_summary(0, &startDate, &endDate, NULL, NULL, 0, sz_terminal_id);
+	b_summary = terminal_shifts_show_transaction_summary(0, &startDate, &endDate, NULL, NULL, 0, terminal_id_text);
 	if (0 >= b_summary) {
 		return;
 	}
 
 
-	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (!pFs) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		goto Cleanup;
@@ -1471,8 +1474,8 @@ void terminal_show_transactionby_date(void) {
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, sz_terminal_id);
-	hps_cstr_copy_unbounded(tran_info.merchantId, sz_merchant_id);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
 	printform_print_report_date_header2_1(&tran_info, TR("گزارش تا تاریخ", "Merchant Reportdate"));
 	//strcpy(amttotal, "000000000000");
 	hps_zero_obj(amttotal);
@@ -1481,7 +1484,7 @@ void terminal_show_transactionby_date(void) {
 	hps_zero_obj(weigh_total_c);
 	hps_zero_obj(weigh_total_b);
 	{
-		char s_date_pr[64];
+		hps_cstr_field(s_date_pr, 63);
 		hps_datetime_t dt1, dt2;
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d - %02d/%02d/%04d", startDate.day, startDate.month, startDate.year, endDate.day, endDate.month, endDate.year);
@@ -1508,10 +1511,10 @@ void terminal_show_transactionby_date(void) {
 			case isoSalewID:
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 				}
 				break;
 
@@ -1536,7 +1539,7 @@ void terminal_show_transactionby_date(void) {
 
 	}
 	if (b_check) {
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
@@ -1595,18 +1598,18 @@ Cleanup:
 void terminal_show_date_time_transaction(void) {
 	LOG_MARK(LOG_MOD_TERMINAL);
 	file_management* pFs;
-	int n_counter[5];
-	char amttotal[32];
-	char amttotal_oil[32] = { 0 };
-	char volume_total[32] = { 0 };
-	char weigh_total_c[32] = { 0 };
-	char weigh_total_b[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_field(amttotal, 31);
+	hps_cstr_define(amttotal_oil, 31);
+	hps_cstr_define(volume_total, 31);
+	hps_cstr_define(weigh_total_c, 31);
+	hps_cstr_define(weigh_total_b, 31);
 	bool b_check = false;
 	int ret;
 
-	 Transaction tran_info;
+	 transaction_t tran_info;
 	int b_summary = 0;
-	char tmpp[256] = { 0 };
+	hps_cstr_define(tmpp, 255);
 
 	tran_info.receipt.secondary_print = false;
 
@@ -1634,8 +1637,8 @@ void terminal_show_date_time_transaction(void) {
 	//memset(nCounter, 0, sizeof(int) * 4);
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, reportTerminalID);
-	hps_cstr_copy_unbounded(tran_info.merchantId, reportMerchantID);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, reportTerminalID);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, reportMerchantID);
 	printform_print_report_date_header2_1(&tran_info, TR("بر اساس تاریخ-ساعت", "Merchant Reportdatetime"));
 
 	//strcpy(amttotal, "000000000000");
@@ -1645,8 +1648,8 @@ void terminal_show_date_time_transaction(void) {
 	hps_zero_obj(weigh_total_c);
 	hps_zero_obj(weigh_total_b);
 	{
-		char s_date_pr[64] = { 0 };
-		char s_time_pr[64] = { 0 };
+		hps_cstr_define(s_date_pr, 63);
+		hps_cstr_define(s_time_pr, 63);
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
 		font_convert_legacy_text(s_date_pr, -1, false);
@@ -1672,10 +1675,10 @@ void terminal_show_date_time_transaction(void) {
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
 				{
-					char amttmp[32];
-					hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+					hps_cstr_field(amount_text, 31);
+					hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 					//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+					common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 				}
 				break;
 
@@ -1701,7 +1704,7 @@ void terminal_show_date_time_transaction(void) {
 	}
 
 	if (b_check) {
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 
 		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
 
@@ -1769,9 +1772,9 @@ Cleanup:
 
 
 // if nNumber = 0 then sDate & eDate is valid
-int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id, short n_shift) {
-	int n_counter[4];
-	char amttotal[32];
+int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* terminal_id_text, short n_shift) {
+	hps_vec_storage(n_counter, int, 4);
+	hps_cstr_field(amttotal, 31);
 	int ret;
 
 	hps_datetime_t* startDate = (n_number == 0) ? s_date : 0;
@@ -1779,12 +1782,12 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 	hps_datetime_t* startTime = (n_number == 0) ? s_time : 0;
 	hps_datetime_t* endTime = (n_number == 0) ? e_time : 0;
 	file_management* pFs;
-	Transaction tran_info;
+	transaction_t tran_info;
 
 	tran_info.receipt.secondary_print = false;
 	screen_clear();
 
-	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(sz_terminal_id));
+	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 
 	if (!pFs) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
@@ -1811,7 +1814,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 			return -2;
 		}
-		hps_memset(&tran_info, 0, sizeof( Transaction));
+		hps_memset(&tran_info, 0, sizeof( transaction_t));
 		file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END);
 	}
 
@@ -1829,10 +1832,10 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 					case isoSalewID:
 						n_counter[1]++;
 						{
-							char amttmp[32];
-							hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+							hps_cstr_field(amount_text, 31);
+							hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 							//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-							common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+							common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 						}
 						break;
 					case isoNormalCharge:
@@ -1862,10 +1865,10 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 					case isoSalewID:
 						n_counter[1]++;
 						{
-							char amttmp[32];
-							hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+							hps_cstr_field(amount_text, 31);
+							hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 							//common_AddAmounts(tran_info.amount, amttmp, amttotal);
-							common_add_amounts_report(tran_info.amount, amttmp, amttotal);
+							common_add_amounts_report(tran_info.amount, amount_text, amttotal);
 						}
 						break;
 					case isoNormalCharge:
@@ -1889,7 +1892,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 	file_management_close_file(pFs);
 	//------------------------------------------------------------------------------------------------------------
 	if (n_counter[0] > 0) {
-		char s_tmp[256];
+		hps_cstr_field(s_tmp, 255);
 		char* p = amttotal;
 		int n_width, n_height;
 
@@ -1913,7 +1916,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
 		//1-sale
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -1930,7 +1933,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_count[16];
+			hps_cstr_field(tmp_count, 15);
 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[1]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("خرید", "Purchase"));
@@ -1958,7 +1961,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_count[16];
+			hps_cstr_field(tmp_count, 15);
 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[3]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("قبض", "Bill"));
@@ -1984,7 +1987,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_count[16];
+			hps_cstr_field(tmp_count, 15);
 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[2]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شارژ", "Charge"));
@@ -2011,7 +2014,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 		}
 		//------------------------------------------------------------------------------------------------------------
 		//4- total 
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -2024,8 +2027,8 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 		case DEVICE_MODEL_S58_MONO:
 		case DEVICE_MODEL_S58_COLOR:
 		{
-			char tmp[32] = { 0 };
-			char buffer_amt[32] = { 0 };
+			hps_cstr_define(tmp, 31);
+			hps_cstr_define(buffer_amt, 31);
 			int n_yes;
 			int n_no;
 			int n_space;
@@ -2107,8 +2110,8 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 		//------------------------------------------------------------------------------------------------------------
 		{
 			const char report_keys[] = { KBD_ENTER, KBD_ALPHA, KBD_CANCEL, '\0' };
-			timer_start(&menuTimer);
-			switch (keyboard_wait_for_key(&menuTimer, report_keys, 100u)) {
+			timer_start(&g_menu_timer);
+			switch (keyboard_wait_for_key(&g_menu_timer, report_keys, 100u)) {
 			case KBD_ENTER:
 				return 1;
 			case KBD_ALPHA:
@@ -2125,10 +2128,10 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 	}
 	return 0;
 }
-int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* sz_terminal_id) {
-	file_management* fileManagement = (file_management*)NULL;
-	int n_counter[4];
-	char amttotal[32];
+int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_datetime_t* e_date, hps_datetime_t* s_time, hps_datetime_t* e_time, bool b_only_sale, const char* terminal_id_text) {
+	file_management* storage_file = (file_management*)NULL;
+	hps_vec_storage(n_counter, int, 4);
+	hps_cstr_field(amttotal, 31);
 	int ret;
 
 
@@ -2138,7 +2141,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 	hps_datetime_t* endDate = (n_number == 0) ? e_date : 0;
 	hps_datetime_t* startTime = (n_number == 0) ? s_time : 0;
 	hps_datetime_t* endTime = (n_number == 0) ? e_time : 0;
-	Transaction transaction;
+	transaction_t transaction;
 	transaction_reset(&transaction);
 
 
@@ -2146,14 +2149,14 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 	transaction.receipt.secondary_print = false;
 	screen_clear();
 	//=============================================================================================================================
-	fileManagement = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(sz_terminal_id));
-	if (!fileManagement) {
+	storage_file = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(terminal_id_text));
+	if (!storage_file) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
 	}
 	//=============================================================================================================================
-	if (!file_management_seek_in_file(fileManagement, 0, FILE_SEEK_FROM_END)) {
-		file_management_close_file(fileManagement);
+	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
+		file_management_close_file(storage_file);
 
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return -2;
@@ -2167,7 +2170,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "Calculating"), NULL, BOTTOM, NULL);
 	//=============================================================================================================================
 	if (s_time == NULL && e_time == NULL) {
-		while ((ret = pv_merchant_receive_transaction2(fileManagement, &transaction, 0, 0)) > 0) {
+		while ((ret = pv_merchant_receive_transaction2(storage_file, &transaction, 0, 0)) > 0) {
 			if (ret == 2) {
 				n_counter[0]++;
 				switch (transaction.c_iso_msg_type) {
@@ -2176,10 +2179,10 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 					n_counter[1]++;
 					{
-						char amttmp[32];
-						hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+						hps_cstr_field(amount_text, 31);
+						hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 						//common_AddAmounts(transaction.amount, amttmp, amttotal);
-						common_add_amounts_report(transaction.amount, amttmp, amttotal);
+						common_add_amounts_report(transaction.amount, amount_text, amttotal);
 					}
 					break;
 				case isoNormalCharge:
@@ -2194,13 +2197,13 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			if (n_number > 0 && n_counter[0] >= n_number)
 				break;
 
-			if (!file_management_seek_in_file(fileManagement, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+			if (!file_management_seek_in_file(storage_file, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 				break;
 			}
 		}
 	}
 	else {
-		while ((ret = pv_merchant_receive_transaction_date_time(fileManagement, &transaction, startDate, endDate, startTime, endTime)) > 0) {
+		while ((ret = pv_merchant_receive_transaction_date_time(storage_file, &transaction, startDate, endDate, startTime, endTime)) > 0) {
 			if (ret == 2) {
 				n_counter[0]++;
 				switch (transaction.c_iso_msg_type) {
@@ -2209,10 +2212,10 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 					n_counter[1]++;
 					{
-						char amttmp[32];
-						hps_cstr_copy(amttmp, sizeof(amttmp), amttotal);
+						hps_cstr_field(amount_text, 31);
+						hps_cstr_copy(amount_text, sizeof(amount_text), amttotal);
 						//common_AddAmounts(transaction.amount, amttmp, amttotal);
-						common_add_amounts_report(transaction.amount, amttmp, amttotal);
+						common_add_amounts_report(transaction.amount, amount_text, amttotal);
 					}
 					break;
 				case isoNormalCharge:
@@ -2227,16 +2230,16 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			if (n_number > 0 && n_counter[0] >= n_number)
 				break;
 
-			if (!file_management_seek_in_file(fileManagement, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
+			if (!file_management_seek_in_file(storage_file, 0 - ((int)transaction_storage_size()), FILE_SEEK_FROM_CURRENT)) {
 				break;
 			}
 		}
 	}
-	file_management_close_file(fileManagement);
+	file_management_close_file(storage_file);
 	screen_clear();
 	//=============================================================================================================================
 	if (n_counter[0] > 0) {
-		char s_tmp[256];
+		hps_cstr_field(s_tmp, 255);
 		char* p = amttotal;
 		int n_width;
 		int n_height;
@@ -2258,7 +2261,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			break;
 		}
 		//1-sale-------------------------------------------------------------------------------------------------------------------
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -2275,7 +2278,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_count[16];
+			hps_cstr_field(tmp_count, 15);
 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[1]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("خرید", "Purchase"));
@@ -2302,7 +2305,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_count[16];
+			hps_cstr_field(tmp_count, 15);
 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[3]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("قبض", "Bill"));
@@ -2329,7 +2332,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_count[16];
+			hps_cstr_field(tmp_count, 15);
 
 			hps_cstr_format(tmp_count, sizeof(tmp_count), "% 4u", n_counter[2]);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شارژ", "Charge"));
@@ -2357,7 +2360,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 			}
 		}
 		//4- total-----------------------------------------------------------------------------------------------------------------
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -2370,8 +2373,8 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
 		{
-			char tmp[32] = { 0 };
-			char buffer_amt[12] = { 0 };
+			hps_cstr_define(tmp, 31);
+			hps_cstr_define(buffer_amt, 11);
 			int n_yes;
 			int n_no;
 			int n_space;
@@ -2411,7 +2414,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp[16];
+			hps_cstr_field(tmp, 15);
 
 			hps_cstr_copy(tmp, sizeof(tmp), TR("عدم چاپ", "Not Printed"));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("چاپ", "Printed"));
@@ -2450,8 +2453,8 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 		//-------------------------------------------------------------------------------------------------------------------------
 		{
 			const char report_keys[] = { KBD_ENTER, KBD_ALPHA, KBD_CANCEL, '\0' };
-			timer_start(&menuTimer);
-			switch (keyboard_wait_for_key(&menuTimer, report_keys, 100u)) {
+			timer_start(&g_menu_timer);
+			switch (keyboard_wait_for_key(&g_menu_timer, report_keys, 100u)) {
 			case KBD_ENTER:
 				return 1;
 			case KBD_ALPHA:
@@ -2469,11 +2472,11 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 	return 0;
 }
 
-int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal_showLastTransaction(Transaction* transaction)
-	char s_tmp[256] = { 0 };
+int merchant_show_last_transaction_summary(transaction_t* transaction) {//terminal_showLastTransaction(Transaction* transaction)
+	hps_cstr_define(s_tmp, 255);
 	int n_width;
 	int n_height;
-	char title[64] = { 0 };
+	hps_cstr_define(title, 63);
 	int line = 0;
 	int ret = 0;
 
@@ -2499,7 +2502,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	case isoNormalCharge:
 	case isoDirectCharge:
 	{
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -2526,7 +2529,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_value[20] = { 0 };
+			hps_cstr_define(tmp_value, 19);
 
 
 			if (transaction->c_iso_msg_type == isoDirectCharge) {
@@ -2583,7 +2586,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 				int n_no = 0;
 				int n_space;
 				int n_spaces = 0;
-				char tmp_value[31] = { 0 };
+				hps_cstr_define(tmp_value, 30);
 
 				//TODO: If sale with Id is for Zanjan, saleId must not be displayed
 				{
@@ -2605,8 +2608,8 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 					screen_show_string_on_center(line, s_tmp);
 				}
 				else {
-					char temporary1_value[16] = { 0 };
-					char temporary2_value[16] = { 0 };
+					hps_cstr_define(temporary1_value, 15);
+					hps_cstr_define(temporary2_value, 15);
 
 					display_show_text(line, 1, s_tmp);
 
@@ -2642,7 +2645,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_value[16] = { 0 };
+			hps_cstr_define(tmp_value, 15);
 
 			hps_memcpy(tmp_value, transaction->service.bill.bill_id, hps_cstr_length(transaction->service.bill.bill_id));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شناسه قبض", "Bill ID"));
@@ -2666,7 +2669,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		//pay id
 		{
 			int n_spaces = 0;
-			char tmp_value[16] = { 0 };
+			hps_cstr_define(tmp_value, 15);
 
 			hps_memcpy(tmp_value, transaction->service.bill.payment_id, hps_cstr_length(transaction->service.bill.payment_id));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ قبض", "Bill amount"));
@@ -2691,7 +2694,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	case isoBillPayment:
 	default:
 	{
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -2706,7 +2709,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_value[16] = { 0 };
+			hps_cstr_define(tmp_value, 15);
 
 			hps_cstr_format(tmp_value, sizeof(tmp_value), "%d", transaction->reference.stan);
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شماره پیگیری", "Trace number"));
@@ -2779,9 +2782,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_value[32] = { 0 };
-			char sz_temp[17] = { 0 };
-			char sz_temp2[256] = { 0 };
+			hps_cstr_define(tmp_value, 31);
+			hps_cstr_define(sz_temp, 16);
+			hps_cstr_define(sz_temp2, 255);
 
 			if (transaction->c_iso_msg_type == isoSale) {
 				
@@ -2823,7 +2826,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		break;
 	}
 	//6.Amount=====================================================================================================================
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 	case DEVICE_MODEL_S910_COLOR:
 	case DEVICE_MODEL_S910_MONO:
@@ -2838,9 +2841,9 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	{
 		int n_yes, n_no, n_space;
 		int n_spaces = 0;
-		char tmp_value[16] = { 0 };
-		char sz_temp[25] = { 0 };
-		char sz_thousands_number[40] = { 0 };
+		hps_cstr_define(tmp_value, 15);
+		hps_cstr_define(sz_temp, 24);
+		hps_cstr_define(sz_thousands_number, 39);
 
 		char* p = transaction->amount;
 		while (*p == '0') p++;
@@ -2874,7 +2877,7 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	{
 		int n_yes, n_no, n_space;
 		int n_spaces = 0;
-		char tmp[16];
+		hps_cstr_field(tmp, 15);
 
 		hps_cstr_copy(tmp, sizeof(tmp), TR("عدم چاپ", "Not Printed"));
 		hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("چاپ", "Printed"));
@@ -2902,8 +2905,8 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 		}
 	}
 	//=============================================================================================================================
-	timer_start(&menuTimer);
-	switch (keyboard_wait_for_key(&menuTimer, keyboard_confirm_cancel_keys, 0u)) {
+	timer_start(&g_menu_timer);
+	switch (keyboard_wait_for_key(&g_menu_timer, keyboard_confirm_cancel_keys, 0u)) {
 	case KBD_ENTER:
 		return true;
 	case KBD_CANCEL:
@@ -2914,11 +2917,11 @@ int merchant_show_last_transaction_summary(Transaction* transaction) {//terminal
 	//=============================================================================================================================
 	return ret;
 }
-int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInfo) {
-	char s_tmp[256] = { 0 };
+int merchant_show_last_transaction_summary_and_get_confirm(transaction_t* pTranInfo) {
+	hps_cstr_define(s_tmp, 255);
 	int n_width;
 	int n_height;
-	char title[64] = { 0 };
+	hps_cstr_define(title, 63);
 	int line = 0;
 	int ret = 0;
 
@@ -2951,7 +2954,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 	case isoDirectCharge:
 	{
 		//Title
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S910_COLOR:
 		case DEVICE_MODEL_S910_MONO:
@@ -2976,7 +2979,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_value[20] = { 0 };
+			hps_cstr_define(tmp_value, 19);
 
 
 			if (pTranInfo->c_iso_msg_type == isoDirectCharge) {
@@ -3037,7 +3040,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_value[16] = { 0 };
+			hps_cstr_define(tmp_value, 15);
 
 			hps_memcpy(tmp_value, pTranInfo->service.bill.bill_id, hps_cstr_length(pTranInfo->service.bill.bill_id));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شناسه قبض", "Bill ID"));
@@ -3062,7 +3065,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		{
 			int n_yes, n_no, n_space;
 			int n_spaces = 0;
-			char tmp_value[16] = { 0 };
+			hps_cstr_define(tmp_value, 15);
 
 			hps_memcpy(tmp_value, pTranInfo->service.bill.payment_id, hps_cstr_length(pTranInfo->service.bill.payment_id));
 			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ قبض", "Bill amount"));
@@ -3086,7 +3089,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 	if (pTranInfo->c_iso_msg_type != isoBillPayment) {
 		if (pTranInfo->c_iso_msg_type != (-999)) {
 			if (pTranInfo->c_iso_msg_type != (-999)) {
-				switch (deviceModel) {
+				switch (g_device_model) {
 				case DEVICE_MODEL_D210_COLOR:
 				case DEVICE_MODEL_S910_COLOR:
 				case DEVICE_MODEL_S910_MONO:
@@ -3101,7 +3104,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 				{
 					int n_yes, n_no, n_space;
 					int n_spaces = 0;
-					char tmp_value[16] = { 0 };
+					hps_cstr_define(tmp_value, 15);
 
 					hps_cstr_format(tmp_value, sizeof(tmp_value), "%d", pTranInfo->reference.stan);
 					hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شماره پیگیری", "Trace number"));
@@ -3134,9 +3137,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 			int n_no;
 			int n_space;
 			int n_spaces = 0;
-			char tmp_value[32] = { 0 };
-			char sz_temp[17] = { 0 };
-			char sz_temp2[256] = { 0 };
+			hps_cstr_define(tmp_value, 31);
+			hps_cstr_define(sz_temp, 16);
+			hps_cstr_define(sz_temp2, 255);
 
 
 			font_select_display_raw(FONT_SIZE_24_BOLD);
@@ -3167,7 +3170,7 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		}
 	}
 	//6.Amount---------------------------------------------------------------------------------------------------------------------
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 	case DEVICE_MODEL_S910_COLOR:
 	case DEVICE_MODEL_S910_MONO:
@@ -3184,9 +3187,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		int n_no;
 		int n_space;
 		int n_spaces = 0;
-		char tmp_value[16] = { 0 };
-		char sz_temp[25] = { 0 };
-		char sz_thousands_number[40] = { 0 };
+		hps_cstr_define(tmp_value, 15);
+		hps_cstr_define(sz_temp, 24);
+		hps_cstr_define(sz_thousands_number, 39);
 
 		char* p = pTranInfo->amount;
 		while (*p == '0') p++;
@@ -3247,9 +3250,9 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	timer_start(&menuTimer);
+	timer_start(&g_menu_timer);
 	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (keyboard_wait_for_key(&menuTimer, keyboard_confirm_cancel_keys, 0u)) {
+	switch (keyboard_wait_for_key(&g_menu_timer, keyboard_confirm_cancel_keys, 0u)) {
 	case KBD_ENTER:
 		return 1;
 	case KBD_CANCEL:
@@ -3262,13 +3265,13 @@ int merchant_show_last_transaction_summary_and_get_confirm(Transaction* pTranInf
 void merchant_show_transaction_column(unsigned char b_by_ref) {
 	LOG_DBG(LOG_MOD_TERMINAL, "bByRef: %d", b_by_ref);
 	file_management* pFs;
-	int n_counter[5];
-	char amttotal[32];
-	char amttotal_oil[32] = { 0 };
+	hps_vec_storage(n_counter, int, 5);
+	hps_cstr_field(amttotal, 31);
+	hps_cstr_define(amttotal_oil, 31);
 	bool b_check = false;
 	int ret;
-	 Transaction tran_info;
-	char sz_last_date[9] = { 0 };
+	 transaction_t tran_info;
+	hps_cstr_define(sz_last_date, 8);
 	int b_summary;
 
 	//strcpy(amttotal, "000000000000");
@@ -3297,8 +3300,8 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 	//memset(nCounter, 0, sizeof(int) * 4);
 	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال انجام", "In progress"), NULL, BOTTOM, NULL);
 	hps_zero_obj(n_counter);
-	hps_cstr_copy_unbounded(tran_info.terminalId, reportTerminalID);
-	hps_cstr_copy_unbounded(tran_info.merchantId, reportMerchantID);
+	hps_cstr_copy_unbounded(tran_info.terminal_id, reportTerminalID);
+	hps_cstr_copy_unbounded(tran_info.merchant_id, reportMerchantID);
 	if (!b_by_ref) {
 		printform_print_report_date_header2_1(&tran_info, TR("گزارش خلاصه", "Summary report"));
 	}
@@ -3308,8 +3311,8 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 	{
 		hps_datetime_t dt1;
 		hps_datetime_t dt2;
-		char s_date_pr[64] = { 0 };
-		char s_time_pr[64] = { 0 };
+		hps_cstr_define(s_date_pr, 63);
+		hps_cstr_define(s_time_pr, 63);
 		printer_arabic_set_reverse_mode_printing(1, 1);
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d   %02d/%02d/%04d", reportStartDate.day, reportStartDate.month, reportStartDate.year, reportEndDate.day, reportEndDate.month, reportEndDate.year);
 		font_convert_legacy_text(s_date_pr, -1, false);
@@ -3341,10 +3344,10 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 				}
 				b_check = true;
 				if (b_summary == 0x01) {
-					char sz_date[9];
-					date_time_convert_date_to_string(&tran_info.date_time.gregorian, sz_date);
-					if ((*sz_last_date == '\0') || (hps_cstr_compare(sz_date, sz_last_date) != 0)) {
-						char s_date_pr[64];
+					hps_cstr_field(date_text, 8);
+					date_time_convert_date_to_string(&tran_info.date_time.gregorian, date_text);
+					if ((*sz_last_date == '\0') || (hps_cstr_compare(date_text, sz_last_date) != 0)) {
+						hps_cstr_field(s_date_pr, 63);
 						hps_datetime_t dt;
 						date_time_convert_date_from_gregorian_to_persian(&dt, &tran_info.date_time.gregorian);
 
@@ -3354,7 +3357,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 						printer_print_line(s_date_pr, 'C');
 						printer_arabic_set_reverse_mode_printing(0, 0);
 					}
-					hps_cstr_copy(sz_last_date, sizeof(sz_last_date), sz_date);
+					hps_cstr_copy(sz_last_date, sizeof(sz_last_date), date_text);
 				}
 				if (b_summary == 0x01) {
 					if (b_by_ref)
@@ -3364,18 +3367,18 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 				}
 				n_counter[0]++;
 				if (tran_info.c_iso_msg_type == isoSale || tran_info.c_iso_msg_type == isoSale) {
-					char amttemp_oil[32];
+					hps_cstr_field(amttemp_oil, 31);
 					n_counter[4]++;
 					hps_cstr_copy(amttemp_oil, sizeof(amttemp_oil), amttotal_oil);
 					//common_AddAmounts(tran_info.amount, amttempOil, amttotalOil);
 					common_add_amounts_report(tran_info.amount, amttemp_oil, amttotal_oil);
 				}
 				else {
-					char amttemp[32];
+					hps_cstr_field(formatted_amount, 31);
 					n_counter[1]++;
-					hps_cstr_copy(amttemp, sizeof(amttemp), amttotal);
+					hps_cstr_copy(formatted_amount, sizeof(formatted_amount), amttotal);
 					//common_AddAmounts(tran_info.amount, amttemp, amttotal);
-					common_add_amounts_report(tran_info.amount, amttemp, amttotal);
+					common_add_amounts_report(tran_info.amount, formatted_amount, amttotal);
 				}
 				break;
 			}
@@ -3391,7 +3394,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		}
 	}
 	if (b_check) {
-		char s_tmp[32];
+		hps_cstr_field(s_tmp, 31);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[1]);
 		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
 		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
@@ -3422,7 +3425,7 @@ Cleanup:
 	printer_initialize();
 	return;
 }
-int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate,  Transaction* result) {
+int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate,  transaction_t* result) {
 	int b_ret = 0;
 	file_management* fs = file_management_open_file(terminal_config_get_main_all_transactions_file_name());
 	if (fs) {
@@ -3444,7 +3447,7 @@ int pv_find_transaction_refound(int n_factor_number, hps_datetime_t* dtDate,  Tr
 bool merchant_check_file_count(void) {
 	bool b_ret = false;
 	int file_count = 0;
-	Transaction tran_info;
+	transaction_t tran_info;
 	file_management* fs = file_management_open_file(terminal_config_get_main_all_transactions_file_name());
 	if (fs) {
 		while (pv_merchant_receive_transaction(fs, &tran_info, NULL, NULL)) {

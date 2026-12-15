@@ -97,7 +97,7 @@ void emv_select_file_by_name_get_command_apdu(command_apdu* outputCommandApdu, c
 void emv_select_application_by_aid_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_application_aid[], unsigned short input_application_aid_length);
 void emv_get_processing_option_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, char* inputAmountThatItShouldBeAuthorisedByContactlessPaltform);
 void emv_read_record_get_command_apdu(command_apdu* outputCommandApdu, unsigned char record_number);
-void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, Transaction* inputTransaction);
+void emv_generate_application_cryptogram_get_command_apdu(command_apdu* outputCommandApdu, unsigned char input_array[], int input_array_length, transaction_t* input_transaction);
 //====================================================================================================================
 
 //====================================================================================================================

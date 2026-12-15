@@ -1,5 +1,6 @@
 #ifndef _CUSTOMER_H_
 #define _CUSTOMER_H_
+#include "hps/string/hps_fixed_str.h"
 
 #include "app/base/primitive_types.h"
 #include "app/config/terminal_config.h"
@@ -23,51 +24,51 @@
 //} Customer;
 //Customer customer;
 ////-------------------------------------------------------------------------------------------------------------
-char customer_magnetic_card_track2[38];
-char customer_magnetic_card_plained_text_pin1[4 + 1];
-char customer_magnetic_card_ciphered_text_pin1[16 + 1];
+hps_cstr_field(customer_magnetic_card_track2, 37);
+hps_cstr_field(customer_magnetic_card_plained_text_pin1, 4);
+hps_cstr_field(customer_magnetic_card_ciphered_text_pin1, 16);
 //-------------------------------------------------------------------------------------------------------------
 void cust_customer_reset(void);
 
 bool cust_check_printer_paper(void);
-void customer_initialize_transaction(Transaction* transaction, char iso_message_type);
-bool customer_check_transaction_result(Transaction* transaction);
+void customer_initialize_transaction(transaction_t* transaction, char iso_message_type);
+bool customer_check_transaction_result(transaction_t* transaction);
 
 
-int customer_tap_kahroba_or_swipe_magnetic_card(Transaction* outputTransaction, char* outputTrack2);
+int customer_tap_kahroba_or_swipe_magnetic_card(transaction_t* outputTransaction, char* outputTrack2);
 
 
-CustomerResult customer_oil_getBalance(int);
-CustomerResult customer_oil_inquiery(int);
+customer_result_t customer_oil_getBalance(int);
+customer_result_t customer_oil_inquiery(int);
 
 
-CustomerResult customer_account_get_balance(void);
-CustomerResult customer_normal_charge(simcard_operator, unsigned long amount);
-CustomerResult customer_direct_charge(topup_type type, char * i_amount, char * i_n_mobile_no, simcard_operator i_OperatorType);
-CustomerResult cust_Nikookari(void);
-CustomerResult customer_bill_inquiry( Transaction* pti);
+customer_result_t customer_account_get_balance(void);
+customer_result_t customer_normal_charge(simcard_operator, unsigned long amount);
+customer_result_t customer_direct_charge(topup_type type, char * i_amount, char * i_n_mobile_no, simcard_operator i_OperatorType);
+customer_result_t cust_Nikookari(void);
+customer_result_t customer_bill_inquiry( transaction_t* pti);
 int cust_change_auto_connection_type(int b_flag_connect, int TryCount);
 int read_delimilator(char* begin, char* out, char delimitor, int skip);
-bool _show_transaction_summary_on_up_down_key(int n_number, const char* sz_terminal_id);
-menu_result menu_rep_trans_scroll_sale(const char* sz_terminal_id);
-menu_result menu_rep_trans_scroll_charge(const char* sz_terminal_id);
-menu_result menu_rep_trans_scroll_bill(const char* sz_terminal_id);
-menu_result menu_rep_trans_scroll_all(const char* sz_terminal_id);
-void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* sz_terminal_id);
-void _print_details_on_screen( Transaction* tran_info, char *_sz_temp_title, int _trans_count, int _counter);
+bool _show_transaction_summary_on_up_down_key(int n_number, const char* terminal_id_text);
+menu_result menu_rep_trans_scroll_sale(const char* terminal_id_text);
+menu_result menu_rep_trans_scroll_charge(const char* terminal_id_text);
+menu_result menu_rep_trans_scroll_bill(const char* terminal_id_text);
+menu_result menu_rep_trans_scroll_all(const char* terminal_id_text);
+void menu_rep_trans_scroll(char _transkind, int _trans_count, const char* terminal_id_text);
+void _print_details_on_screen( transaction_t* tran_info, char *_sz_temp_title, int _trans_count, int _counter);
 int _get_next_position(int _cur_position, char _trans_kind);
 int _get_prior_position(int _cur_position, char _trans_kind);
-void _print_rep_scroll_trans_details( Transaction *tran_info);
+void _print_rep_scroll_trans_details( transaction_t *tran_info);
 
 
-CustomerResult customer_bakery_print_current_turn_for_customer();
-CustomerResult customer_turning_print_current_turn_for_customer();
+customer_result_t customer_bakery_print_current_turn_for_customer();
+customer_result_t customer_turning_print_current_turn_for_customer();
 bool cust_is_this_card_track2_for_noor_institute(char* inputTrack2);
-bool cust_check_shift_limit(const char* sz_terminal_id);
+bool cust_check_shift_limit(const char* terminal_id_text);
 
 
-CustomerResult customer_terme_card_get_balance(void);
-CustomerResult customer_contact_less_transaction();
+customer_result_t customer_terme_card_get_balance(void);
+customer_result_t customer_contact_less_transaction();
 
 //----------------------------------------------------------------------------------------------
 

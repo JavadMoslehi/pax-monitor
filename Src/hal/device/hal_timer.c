@@ -42,11 +42,11 @@ unsigned int timer_get_this_time() {
 }
 //=============================================================================================================
 void timer_initialize_timers() {
-	timer_timer(&sleepTimer, 1, 11 MINUTES);
+	timer_timer(&g_sleep_timer, 1, 11 MINUTES);
 	timer_timer(&transactionReverseTimer, 2, 3 MINUTES);
-	timer_timer(&menuTimer, 3, 15 SECONDS);
-	timer_timer(&sslDisconnectTimer, 4, 10 MINUTES);
-	timer_timer(&backlightTimer, 5, 20 SECONDS);
+	timer_timer(&g_menu_timer, 3, 15 SECONDS);
+	timer_timer(&g_ssl_disconnect_timer, 4, 10 MINUTES);
+	timer_timer(&g_backlight_timer, 5, 20 SECONDS);
 	timer_timer(&emvPollinCardTimer, 6, 20 SECONDS);
 }
 

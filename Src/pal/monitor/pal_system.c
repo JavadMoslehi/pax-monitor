@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "hal/device/hal_hw_spec.h"
 #include "pal/ui/pal_screen_io.h"
 #include "pal/monitor/pal_system.h"
@@ -36,7 +37,7 @@ void pal_system_read_sn(uint8_t *serial_out) {
 }
 
 hps_status_t pal_system_read_serial_number(char *serial, size_t capacity) {
-    uint8_t raw[32] = { 0 };
+    hps_vec_storage(raw, uint8_t, 32) = { 0 };
     size_t length = 0u;
 
     if (serial == NULL) return HPS_ERR_NULL_ARG;
@@ -54,7 +55,7 @@ hps_status_t pal_system_read_serial_number(char *serial, size_t capacity) {
 }
 
 static unsigned char monitor_device_model(const uint8_t terminal_info[32]) {
-    uint8_t version_info[32] = { 0 };
+    hps_vec_storage(version_info, uint8_t, 32) = { 0 };
     bool color;
 
     switch (terminal_info[0]) {
@@ -98,14 +99,14 @@ static unsigned char monitor_device_model(const uint8_t terminal_info[32]) {
 
 unsigned char pal_system_get_model(void)
 {
-    uint8_t info[32] = { 0 };
+    hps_vec_storage(info, uint8_t, 32) = { 0 };
 
     (void)GetTermInfo(info);
     return monitor_device_model(info);
 }
 
 pal_terminal_capabilities_t pal_system_get_capabilities(pal_terminal_capabilities_t* out) {
-    uint8_t info[32] = { 0 };
+    hps_vec_storage(info, uint8_t, 32) = { 0 };
     (void)GetTermInfo(info);
     pal_terminal_capabilities_t result = HPS_ZERO_INIT_;
     result.has_modem = info[2] != 0u;
@@ -122,7 +123,7 @@ pal_terminal_capabilities_t pal_system_get_capabilities(pal_terminal_capabilitie
 
 
 uint32_t pal_system_random_u32(void) {
-    uint8_t random_bytes[8] = { 0 };
+    hps_vec_storage(random_bytes, uint8_t, 8) = { 0 };
 
     PciGetRandom(random_bytes);
     return ((uint32_t)random_bytes[0] << 24) |

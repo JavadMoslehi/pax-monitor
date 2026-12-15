@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "pal/ui/pal_font_internal.h"
 #include <posapi.h>
 #include "pal/ui/pal_screen_io.h"
@@ -67,28 +68,28 @@ int pal_screen_stop_animation(unsigned int animation)
 
 unsigned char pal_screen_write_at(unsigned short x, unsigned short y, unsigned char *text)
 {
-    char encoded[256];
+    hps_cstr_field(encoded, 255);
     font_prepare_pax_text((const char *)text, encoded, sizeof(encoded));
     return ArScrPrintAtXY(x, y, (unsigned char *)encoded);
 }
 
 unsigned char pal_screen_write(unsigned char *text)
 {
-    char encoded[256];
+    hps_cstr_field(encoded, 255);
     font_prepare_pax_text((const char *)text, encoded, sizeof(encoded));
     return ArScrPrint((unsigned char *)encoded);
 }
 
 unsigned char pal_screen_write_at_x(unsigned short x, unsigned char *text)
 {
-    char encoded[256];
+    hps_cstr_field(encoded, 255);
     font_prepare_pax_text((const char *)text, encoded, sizeof(encoded));
     return ArScrPrintAtX(x, (unsigned char *)encoded);
 }
 
 unsigned char pal_screen_write_at_y(unsigned short y, unsigned char *text)
 {
-    char encoded[256];
+    hps_cstr_field(encoded, 255);
     font_prepare_pax_text((const char *)text, encoded, sizeof(encoded));
     return ArScrPrintAtY(y, (unsigned char *)encoded);
 }
@@ -130,7 +131,7 @@ void pal_screen_set_reverse(unsigned char enabled, unsigned char fill)
 
 int pal_screen_text_width(unsigned char *text)
 {
-    char encoded[256];
+    hps_cstr_field(encoded, 255);
     font_prepare_pax_text((const char *)text, encoded, sizeof(encoded));
     return ArScrGetStrWidth((unsigned char *)encoded);
 }

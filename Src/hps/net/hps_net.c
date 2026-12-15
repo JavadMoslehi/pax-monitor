@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "hps/net/hps_net.h"
 #include "hps/memory/hps_memory.h"
 static void hps_net_lock_acquire(const hps_net_channel_t *ch) {
@@ -150,7 +151,7 @@ static hps_net_status_t hps_net_send_framed_unlocked(hps_net_channel_t *ch,
                                                      hps_net_frame_t framing,
                                                      const uint8_t *payload,
                                                      size_t payload_len) {
-    uint8_t hdr[4];
+    hps_vec_storage(hdr, uint8_t, 4);
     size_t hdr_len = 0u;
     hps_net_status_t st;
 
@@ -182,7 +183,7 @@ static hps_net_status_t hps_net_recv_framed_unlocked(hps_net_channel_t *ch,
                                                      uint8_t *buf,
                                                      size_t buf_cap,
                                                      size_t *out_len) {
-    uint8_t hdr[4];
+    hps_vec_storage(hdr, uint8_t, 4);
     size_t hdr_len = 0u;
     size_t payload_len = 0u;
     size_t offset = 0u;

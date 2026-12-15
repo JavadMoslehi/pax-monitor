@@ -50,7 +50,7 @@ enum ecd_txn_dto_limits_e {
     /* Host keys (sensitive) */
     ECD_KEY_BYTES           = 16,
     ECD_KEY_HEX_LEN         = ECD_KEY_BYTES * 2,
-    ECD_KCV_BYTES           = 8,
+    ECD_KCV_BYTES           = 16, /* Maximum received KCV, including the CBC padding block. */
     ECD_KCV_HEX_LEN         = ECD_KCV_BYTES * 2,
 
     /* Host terminal info */

@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -215,7 +216,7 @@ void debug_log_v(unsigned char level, unsigned int mod_mask,
 	if (title && title[0] != '\0') {
 		if (fmt && fmt[0] != '\0') {
 			/* Emit title + formatted body in one line via local combined format */
-			char merged[128];
+			hps_cstr_field(merged, 127);
 			size_t tlen = hps_cstr_length(title);
 			size_t flen = hps_cstr_length(fmt);
 			if (tlen + flen < sizeof(merged)) {

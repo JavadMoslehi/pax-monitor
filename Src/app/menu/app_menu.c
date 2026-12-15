@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 
 #include "app/menu/menu.h"
@@ -232,7 +233,7 @@ void menu_display_main_menu_for_color_devices(void) {
 	menu_result menuFunction = MENU_STAY;
 
 GoBack:
-	timer_start(&menuTimer);
+	timer_start(&g_menu_timer);
 	screen_clear();
 	font_select_default_screen();
 	screen_show_string_on_center(0, TR("منوی اصلی", "Main menu"));
@@ -240,7 +241,7 @@ GoBack:
 	screen_show_string_on_center(2, TR("2. پذیرنده", "2. Merchant"));
 	screen_show_string_on_center(3, TR("3. پشتیبانی", "3. Support"));
 	screen_show_string_on_center(4, TR("4. خاموش کردن", "4. Power off"));
-	while (!timer_is_timed_out(&menuTimer)) {
+	while (!timer_is_timed_out(&g_menu_timer)) {
 		char key_pressed_by_user = -1;
 		if (!(key_pressed_by_user = keyboard_get_key())) {
 			timer_create_delay(100);
@@ -356,9 +357,9 @@ Menu* menu_create_menu(const char* title, menu_action_fn_t action, menu_guard_fn
 		font_convert_legacy_text(menu->title, -1, true);
 	}
 	else if ((-120) <= code && code <= (-100)) {
-		char amount_market[12 + 1] = { 0 };
-		char sz_display_number[32] = { 0 };
-		char tmp_utf8[48] = { 0 };
+		hps_cstr_define(amount_market, 12);
+		hps_cstr_define(sz_display_number, 31);
+		hps_cstr_define(tmp_utf8, 47);
 		common_thousands_group(amount_market, sz_display_number);
 		hps_cstr_format(tmp_utf8, sizeof(tmp_utf8), "%s %s", sz_display_number, TR("ریال", "Rial"));
 		hps_cstr_copy_padded(menu->title, tmp_utf8, sizeof(menu->title) - 1u);
@@ -401,17 +402,17 @@ void menu_show_customer_menu_after_getting_card_track2(char* inputMagneticCardTr
 	if (0 > input_magnetic_card_track2_length || input_magnetic_card_track2_length > 37) {
 		return;
 	}
-	_netConnect2Management = 0;//danger
+	g_connect_to_management = 0;//danger
 	hps_cstr_copy_unbounded(customer_magnetic_card_track2, inputMagneticCardTrack2);
 	menu_customer_show_menu();
-	magnetic_card_reader_read_without_waitting(NULL);
+	magnetic_card_reader_try_read(NULL);
 }
 
 menu_result menu_show_customer_menu_before_getting_card_track2() {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	{
 		bool send_reversal_status = true;
-		if (terminal_check_is_there_any_transaction_for_sending()) {
+		if (terminal_has_pending_transactions()) {
 			int i;
 			send_reversal_status = false;
 			for (i = 0; i < 3; i++) {
@@ -489,20 +490,16 @@ menu_result menu_customer_show_menu(void) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	g_oil_type = 0;
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (terminal_has_business_id() == false) {
+	if (!terminal_is_provisioned()) {
+		LOG_WARN(LOG_MOD_EVENT, "Customer menu unavailable: main_ids=%d working_keys=%d",
+		         (int)terminal_has_business_id(), (int)terminal_config_has_working_keys());
 		ui_show_terminal_has_no_config();
-		switch (terminal_has_business_id()) {
-		case false:
-			LOG_MARK(LOG_MOD_EVENT);
+		if (!terminal_is_provisioned()) {
 			menu_terminal_config_change_business_id();
-			LOG_MARK(LOG_MOD_EVENT);
-			break;
-		case true:
-			break;
 		}
 		goto cleanup;
 	}
-	//-----------------------------------------------------------------------------------------------------------------------------
+
 	switch (battery_is_ready_for_transaction())	{
 	case true:
 		break;
@@ -511,7 +508,7 @@ menu_result menu_customer_show_menu(void) {
 		break;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	case DEVICE_MODEL_S58_COLOR:
@@ -526,8 +523,8 @@ menu_result menu_customer_show_menu(void) {
 		switch (terminal_config_get_connection_type()) {
 		case CONNECTION_TYPE_GPRS:
 			show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
-			timer_start(&menuTimer);
-			if (keyboard_wait_for_pending_key(&menuTimer) == '\0') {
+			timer_start(&g_menu_timer);
+			if (keyboard_wait_for_pending_key(&g_menu_timer) == '\0') {
 				goto cleanup;
 			}
 			goto cleanup;
@@ -691,8 +688,8 @@ menu_result menu_customer_show_menu(void) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_PURCHASE_WITH_ID_INDEX] == MENU_STATUS_PURCHASE_WITH_ID_ACTIVE) {
-		int string_id = -1;
-		menu_create_sub_menu(customerMenu, string_id, menu_customer_purchase_with_id, NULL);
+		menu_create_sub_menu(customerMenu, TR("خرید با شناسه", "Purchase with ID"),
+		                     menu_customer_purchase_with_id, NULL);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -740,13 +737,13 @@ cleanup:
 //added
 menu_result menu_change_connection_type_modem_test_unit(void) {
 	//backup_connectionType
-	unsigned char connectionType;
+	unsigned char connection_type;
 	bool connection_should_change = true;
 
 
-	connectionType = terminal_config_get_connection_type();
+	connection_type = terminal_config_get_connection_type();
 	
-	if (connectionType == CONNECTION_TYPE_HDLC) {
+	if (connection_type == CONNECTION_TYPE_HDLC) {
 		connection_should_change = false;
 	}
 
@@ -759,7 +756,7 @@ menu_result menu_change_connection_type_modem_test_unit(void) {
 
 
 	if (connection_should_change == true) {
-		terminal_config_set_connection_type(connectionType);
+		terminal_config_set_connection_type(connection_type);
 	}
 
 	terminal_config_save_file();
@@ -767,12 +764,12 @@ menu_result menu_change_connection_type_modem_test_unit(void) {
 }
 menu_result menu_change_connection_type_lan_test_unit(void)  {
 	//backup_connectionType
-	unsigned char connectionType;
+	unsigned char connection_type;
 	bool connection_should_change = true;
 
-	connectionType = terminal_config_get_connection_type();
+	connection_type = terminal_config_get_connection_type();
 
-	if (connectionType == CONNECTION_TYPE_LAN) {
+	if (connection_type == CONNECTION_TYPE_LAN) {
 		connection_should_change = false;
 	}
 
@@ -784,7 +781,7 @@ menu_result menu_change_connection_type_lan_test_unit(void)  {
 	test_unit_purchase(true, false);
 
 	if (connection_should_change == true) {
-		terminal_config_set_connection_type(connectionType);
+		terminal_config_set_connection_type(connection_type);
 	}
 
 	terminal_config_save_file();
@@ -792,15 +789,15 @@ menu_result menu_change_connection_type_lan_test_unit(void)  {
 }
 menu_result menu_change_connection_type_gprs_test_unit(void) {
 	//backup_connectionType
-	unsigned char connectionType;
+	unsigned char connection_type;
 	int route_default;
 	bool connection_should_change = true;
 
-	connectionType = terminal_config_get_connection_type();
+	connection_type = terminal_config_get_connection_type();
 	route_default = pal_net_get_route();
 
 
-	if (connectionType == CONNECTION_TYPE_GPRS || route_default == PAL_NET_ROUTE_CELLULAR) {
+	if (connection_type == CONNECTION_TYPE_GPRS || route_default == PAL_NET_ROUTE_CELLULAR) {
 		connection_should_change = false;
 	}
 
@@ -827,7 +824,7 @@ menu_result menu_change_connection_type_gprs_test_unit(void) {
 
 	cleanup:
 	if (connection_should_change == true) {
-		terminal_config_set_connection_type(connectionType);
+		terminal_config_set_connection_type(connection_type);
 		pal_net_set_route(route_default);
 	}
 	terminal_config_save_file();
@@ -835,15 +832,15 @@ menu_result menu_change_connection_type_gprs_test_unit(void) {
 }
 menu_result menu_change_connection_type_wifi_test_unit(void) {
 	//backup_connectionType
-	unsigned char connectionType;
+	unsigned char connection_type;
 	int route_default;
 	bool connection_should_change = true;
-	wifi_connection_config wifisetting;
+	wifi_connection_config_t wifisetting;
 
-	connectionType = terminal_config_get_connection_type();
+	connection_type = terminal_config_get_connection_type();
 	route_default = pal_net_get_route();
 
-	if (connectionType == CONNECTION_TYPE_WIFI || route_default == PAL_NET_ROUTE_WIFI) {
+	if (connection_type == CONNECTION_TYPE_WIFI || route_default == PAL_NET_ROUTE_WIFI) {
 		connection_should_change = false;
 	}
 
@@ -857,7 +854,7 @@ menu_result menu_change_connection_type_wifi_test_unit(void) {
 	test_unit_purchase(true, false);
 
 	if (connection_should_change == true) {
-		terminal_config_set_connection_type(connectionType);
+		terminal_config_set_connection_type(connection_type);
 		pal_net_set_route(route_default);
 		wifi_set_wifi_connection_config(&wifisetting);
 		wifi_dis_connect_from_current_wifi_information();
@@ -877,7 +874,7 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 
 
 	//===============================================================================================
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
@@ -954,7 +951,7 @@ menu_result menu2_manager_connection_type_test_unit(void) {
 
 menu_result menu_test(void) {
 	bool b_res=true;
-	if (terminal_check_is_there_any_transaction_for_sending()) {
+	if (terminal_has_pending_transactions()) {
 		LOG_DBG(LOG_MOD_TERM_CHG, "menu_terminalConfig_changeBusinessId() 1-3");
 		int i;
 		b_res = false;
@@ -1031,7 +1028,7 @@ menu_result menu_customer_get_balance_terme_card(void) {
 
 
 menu_result menu_customer_quick_purchase_normal() {
-	if (terminal_has_business_id() == false) {
+	if (!terminal_is_provisioned()) {
 		ui_show_terminal_has_no_config();
 		return MENU_STAY;
 	}
@@ -1182,16 +1179,16 @@ char* get_dynamic_password(char *support_password) {
 		hps_cstr_format_unbounded(support_password + 0, "%03d", remain_days_to_end_of_year_temporary);
 	}
 	{
-		char serialNumber[32 + 1] = { 0 };
-		char two_last_digits_of_serial_number[2 + 1];
+		hps_cstr_define(serial_number, 32);
+		hps_cstr_field(two_last_digits_of_serial_number, 2);
 		char summation_of_integer_of_two_last_digits_of_serial_number;
 
 		hps_zero_obj(two_last_digits_of_serial_number);
-		hps_zero_obj(serialNumber);
+		hps_zero_obj(serial_number);
 		//--------------------------------------------------------------------------------------------------------------		
-		pal_system_read_sn((unsigned char *)serialNumber);
+		pal_system_read_sn((unsigned char *)serial_number);
 		//--------------------------------------------------------------------------------------------------------------
-		common_sub_string(two_last_digits_of_serial_number, serialNumber, hps_cstr_length(serialNumber) - 2, 2);
+		common_sub_string(two_last_digits_of_serial_number, serial_number, hps_cstr_length(serial_number) - 2, 2);
 		//--------------------------------------------------------------------------------------------------------------
 		integer_of_two_last_digits_of_serial_number = hps_cstr_to_int(two_last_digits_of_serial_number);
 
@@ -1201,7 +1198,7 @@ char* get_dynamic_password(char *support_password) {
 	}
 	{
 		char digits_weight[4] = { 12, 14, 13, 15 };
-		char digits_of_integer[4];
+		hps_cstr_field(digits_of_integer, 3);
 		int i;
 		int summation = 0;
 
@@ -1264,12 +1261,12 @@ void reverse_string(char* str) {
 }
 void get_develope_password(char* developUnitPassword) {
 	hps_datetime_t dateTime;
-	char sn[32 + 1] = { 0 };
-	char develope_pass[5 + 1] = { 0 };
+	hps_cstr_define(sn, 32);
+	hps_cstr_define(develope_pass, 5);
 	unsigned int sn_len = 0;
 	unsigned int j = 0;
 	int i = 0;
-	char minute[2 + 1] = {0};
+	hps_cstr_define(minute, 2);
 
 	terminal_get_date_time(&dateTime);
 	pal_system_read_sn((unsigned char*)sn);
@@ -1288,13 +1285,13 @@ void get_develope_password(char* developUnitPassword) {
 }
 void get_testing_unit_password(char* testingUnitPassword) {
 	hps_datetime_t dateTime;
-	char sn[32 + 1] = { 0 };
-	char develope_pass[5 + 1] = { 0 };
-	char serial_last_digits[3 + 1] = { 0 };
+	hps_cstr_define(sn, 32);
+	hps_cstr_define(develope_pass, 5);
+	hps_cstr_define(serial_last_digits, 3);
 	unsigned int sn_len = 0;
 	int i = 0;
 	int j = 0;
-	char minute[2 + 1] = { 0 };
+	hps_cstr_define(minute, 2);
 
 	terminal_get_date_time(&dateTime);
 	pal_system_read_sn((unsigned char*)sn);
@@ -1442,7 +1439,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 			hps_datetime_t currentPersianDateTime;
 			hps_cstr_define(stringOfCurrentPersianDateTimeString, MENU_DATETIME_TEXT_CAP);
 
-			char string_of_ending_lock_date_time[20 + 1];
+			hps_cstr_field(string_of_ending_lock_date_time, 20);
 
 			hps_zero_obj(currentGregorianDateTime);
 			hps_zero_obj(stringOfCurrentGregorianDateTimeString);
@@ -1806,7 +1803,7 @@ menu_result menu_normal_charge_of_rightel10000_rials(void) {
 
 
 menu_result menu_show_customer_direct_charge_normal_mci(void) {
-	char mobile_no[12 + 1] = { 0 };
+	hps_cstr_define(mobile_no, 12);
 	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
@@ -1836,7 +1833,7 @@ menu_result menu_show_customer_direct_charge_normal_mci(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_show_customer_direct_charge_normal_mtn(void) {
-	char mobile_no[12 + 1] = { 0 };
+	hps_cstr_define(mobile_no, 12);
 	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
@@ -1869,7 +1866,7 @@ menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_show_customer_direct_charge_normal_rtl(void) {
-	char mobile_no[12 + 1] = { 0 };
+	hps_cstr_define(mobile_no, 12);
 	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
@@ -1902,7 +1899,7 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_show_customer_direct_charge_wonderful(void) {
-	char mobile_no[12 + 1] = { 0 };
+	hps_cstr_define(mobile_no, 12);
 	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
@@ -1932,7 +1929,7 @@ menu_result menu_show_customer_direct_charge_wonderful(void) {
 	return MENU_EXIT_ALL;
 }
 menu_result menu_show_customer_direct_charge_sensational(void) {
-	char mobile_no[12 + 1] = { 0 };
+	hps_cstr_define(mobile_no, 12);
 	simcard_operator oprator_Type = OPERATOR_INVALID;
 	Menu* menu = NULL;
 
@@ -2236,10 +2233,10 @@ menu_result menu_transaction_get_report_by_date_time(void) {
 
 
 	{
-		char s_date[10 + 1] = { 0 };
-		char e_date[10 + 1] = { 0 };
-		char s_time[5 + 1] = { 0 };
-		char e_time[5 + 1] = { 0 };
+		hps_cstr_define(s_date, 10);
+		hps_cstr_define(e_date, 10);
+		hps_cstr_define(s_time, 5);
+		hps_cstr_define(e_time, 5);
 
 	GettingDateTime:
 		LOG_MARK(LOG_MOD_TERMINAL);
@@ -2615,17 +2612,17 @@ int menu_terminal_config_change_business_id(void) {
 	
 	bool b_res = true;
 	//bool res_ResetShift = false;
-	unsigned char connectionType = 0;
+	unsigned char connection_type = 0;
 	unsigned char new_connection_type = 0;
 
 	//bool ret = false;
 	int ret = false;
-	hps_cstr_define(sz_merchant_id, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
-	hps_cstr_define(sz_terminal_id, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
+	hps_cstr_define(merchant_id_text, BUSINESS_ID_MAXIMUM_MERCHANT_ID_LENGTH);
+	hps_cstr_define(terminal_id_text, BUSINESS_ID_MAXIMUM_TERMINAL_ID_LENGTH);
 	bool b_updated = false;
 	//=============================================================================================================================
-	connectionType = terminal_config_get_connection_type();
-	if (terminal_check_is_there_any_transaction_for_sending()) {
+	connection_type = terminal_config_get_connection_type();
+	if (terminal_has_pending_transactions()) {
 		int i;
 		b_res = false;
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {
@@ -2643,10 +2640,10 @@ int menu_terminal_config_change_business_id(void) {
 	}
 
 	//================================================================================================
-	hps_cstr_copy_unbounded(sz_terminal_id, terminal_config_get_main_terminal_id());
-	hps_cstr_copy_unbounded(sz_merchant_id, terminal_config_get_main_merchant_id());
+	hps_cstr_copy_unbounded(terminal_id_text, terminal_config_get_main_terminal_id());
+	hps_cstr_copy_unbounded(merchant_id_text, terminal_config_get_main_merchant_id());
 	//================================================================================================
-	if (connectionType == CONNECTION_TYPE_HDLC) {
+	if (connection_type == CONNECTION_TYPE_HDLC) {
 		int counter = 1;
 		int ret = false;
 		do {			
@@ -2658,7 +2655,7 @@ int menu_terminal_config_change_business_id(void) {
 
 		} while (counter < 1);
 		if (ret == false) {
-			_netConnect2Management = 0;
+			g_connect_to_management = 0;
 			screen_clear();
 			return MENU_STAY;
 		}
@@ -2666,7 +2663,7 @@ int menu_terminal_config_change_business_id(void) {
 	else {
 				ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, true);
 		if (!ret) {
-			_netConnect2Management = 0;//danger
+			g_connect_to_management = 0;//danger
 			screen_clear();
 			return MENU_STAY;
 		}
@@ -2682,7 +2679,7 @@ int menu_terminal_config_change_business_id(void) {
 	}
 	//=============================================================================================================================
 	new_connection_type = terminal_config_get_connection_type();
-	terminal_config_set_connection_type(connectionType);
+	terminal_config_set_connection_type(connection_type);
 	//=============================================================================================================================
 	 if (terminal_config_get_sub_length_business_id() > 0) {
 
@@ -2694,7 +2691,7 @@ int menu_terminal_config_change_business_id(void) {
 		terminal_config_reset_all_sub_business_id();
 	}
 	//================================================================================================
-	printform_print_merchants_report(b_updated, sz_merchant_id, sz_terminal_id);
+	printform_print_merchants_report(b_updated, merchant_id_text, terminal_id_text);
 	//=============================================================================================================================
 
 	{
@@ -2845,7 +2842,7 @@ menu_result menu_connection_settings(void) {
 
 	pConnectionSettings = menu_create_menu(TR("تنظیمات ارتباط", "Connection settings"), NULL, NULL);
 
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_S58_COLOR:
 	case DEVICE_MODEL_S58_MONO:
 	{
@@ -3000,7 +2997,7 @@ menu_result menu_merchant(void) {
 		}
 	}
 	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("صدای کلیدها", "Keypad Sound"), menu_keyboard_sound_status, NULL);
-	if (deviceModel == DEVICE_MODEL_D210_COLOR) {
+	if (g_device_model == DEVICE_MODEL_D210_COLOR) {
 		menu_add_sub_i18n(merchantMenu, I18N_FA_EN("حالت خواب", "Sleep Mode"), menu_energy_saving_status, NULL);
 		if (pal_system_get_capabilities(NULL).has_wifi) {
 			Menu* wifiSettingMenu;
@@ -3012,7 +3009,7 @@ menu_result menu_merchant(void) {
 			}
 		}
 	}
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	case DEVICE_MODEL_S80_MONO_GPRS:
@@ -3068,7 +3065,7 @@ menu_result menu_supporter(void) {
 		return menu_support();
 	}
 }
-static char           s_support_test_ip[20] = "185.14.163.42";
+hps_cstr_define_from_ex(static, s_support_test_ip, 19, "185.14.163.42");
 static unsigned short s_support_test_port   = 60332;
 
 static menu_result menu_support_set_test_ip(void) {
@@ -3127,7 +3124,7 @@ menu_result menu_support(void) {
 			menu_add_sub_i18n(otherSetting, I18N_FA_EN("بازنشانی رمز",         "Reset Merchant PIN"), menu2_reset_pass, NULL);
 			menu_add_sub_i18n(otherSetting, I18N_FA_EN("چاپ دو خطی پیگیری",    "2-Line Trace Print"), menu2_two_line_on_off, NULL);
 			menu_add_sub_i18n(otherSetting, I18N_FA_EN("امضای رسید",           "Receipt Signature"),  menu2_manager_receipt_sign, menu_check_manager_private_password);
-			switch (deviceModel) {
+			switch (g_device_model) {
 			case DEVICE_MODEL_S80_COLOR:
 			case DEVICE_MODEL_S80_MONO:
 			case DEVICE_MODEL_S80_MONO_GPRS:
@@ -3185,7 +3182,7 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	menu_result res = MENU_EXIT_ALL;
 	Menu* connectionTypeMenu = NULL;
 	//===============================================================================================
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
 		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL);
@@ -3265,7 +3262,7 @@ menu_result menu2_manager_connection_type(void) {
 	Menu* pManagerConnectionType=NULL;
 	screen_clear();
 
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 		pManagerConnectionType = menu_create_i18n(I18N_FA_EN("نوع ارتباط", "Connection Type"), NULL, NULL);
 		if (pManagerConnectionType) {
@@ -3492,7 +3489,7 @@ menu_result menu_change_system_date_time(void) {
 	//	terminalConfig_saveFile();
 	//}
 	LOG_DBG(LOG_MOD_EVENT, "test");
-	event_management_detect_time_connect_to_configuration_server(NULL, "{firstTimeStatus: true}");
+	event_management_check_configuration(NULL, "{firstTimeStatus: true}");
 	return MENU_STAY;
 }
 

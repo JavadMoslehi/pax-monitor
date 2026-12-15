@@ -36,7 +36,7 @@ int magnetic_card_reader_read(char* outputTrack2) {
 	}
 	return (u_ret & 0x02u);
 }
-int magnetic_card_reader_read_without_waitting(char* outputTrack2) {
+int magnetic_card_reader_try_read(char* outputTrack2) {
 	unsigned char u_ret;
 	if (pal_magcard_swiped() != 0) {// no swipe? just return
 		return 0;

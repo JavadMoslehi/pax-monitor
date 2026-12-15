@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 #include "hps/encoding/hps_hex.h"
 #include "hps/memory/hps_memory.h"
@@ -13,31 +14,31 @@
 
 /* Legacy record used only to load existing TMS and dial-up settings. */
 typedef struct {
-    char tpdu[5];
-    char transaction_telephone[16];
-    char transaction_ip[16 + 1];
-    char transaction_port[5 + 1];
-    char response[800];
-    char tmp_min_amount[12 + 1];
+    hps_cstr_field(tpdu, 4);
+    hps_cstr_field(transaction_telephone, 15);
+    hps_cstr_field(transaction_ip, 16);
+    hps_cstr_field(transaction_port, 5);
+    hps_cstr_field(response, 799);
+    hps_cstr_field(tmp_min_amount, 12);
     unsigned char update_status;
-    char tms_telephone[16 + 1];
-    char tms_ip[16 + 1];
+    hps_cstr_field(tms_telephone, 16);
+    hps_cstr_field(tms_ip, 16);
     unsigned short tms_port;
-    char tms_username[16 + 1];
-    char tms_password[16 + 1];
-    char month_day_hour_minute_string_of_last_connection[8 + 1];
+    hps_cstr_field(tms_username, 16);
+    hps_cstr_field(tms_password, 16);
+    hps_cstr_field(month_day_hour_minute_string_of_last_connection, 8);
     hps_datetime_t lastConnet;
-    char management_code[12];
-    char advertising_text[192];
+    hps_cstr_field(management_code, 11);
+    hps_cstr_field(advertising_text, 191);
 } terminal_management_disk_t;
 
 unsigned char g_tms_update_pending;
-char g_management_dial_prefix[12];
-char g_tms_telephone[17];
-char g_tms_ip[17];
+hps_cstr_field(g_management_dial_prefix, 11);
+hps_cstr_field(g_tms_telephone, 16);
+hps_cstr_field(g_tms_ip, 16);
 unsigned short g_tms_port;
-char g_tms_username[17];
-char g_tms_password[17];
+hps_cstr_field(g_tms_username, 16);
+hps_cstr_field(g_tms_password, 16);
 
 void terminal_get_management_endpoint(unsigned char connection,
                                       const char **host, unsigned short *port)
@@ -121,7 +122,7 @@ bool terminal_connect_to_tms_and_downloading_and_installing(void) {
 	return result;
 }
 
-static bool terminal_exchange_management(Transaction *transaction, unsigned function_code, const char *stage) {
+static bool terminal_exchange_management(transaction_t *transaction, unsigned function_code, const char *stage) {
 	const char *error;
 	const char *failure_phase;
 
@@ -176,7 +177,7 @@ failed:
 	(void)failure_phase;
 	(void)function_code;
 	net_disconnect();
-	_netConnect2Management = 0;
+	g_connect_to_management = 0;
 	net_post_disconnect();
 	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, stage, error);
 	return false;
@@ -186,7 +187,7 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	(void)updating_mode;
 	(void)b_do_print;
 	m_force_disconnect = true;
-	_netConnect2Management = 1;
+	g_connect_to_management = 1;
 	if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC) {
 		LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration started: network=dialup");
 	}
@@ -212,14 +213,14 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	if (!net_preconnect(false)) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function: 995 stage=network_prepare network: %s",
 		        net_connection_type_name(terminal_config_get_connection_type()));
-		_netConnect2Management = 0;
+		g_connect_to_management = 0;
 		net_post_disconnect();
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شبکه آماده اتصال نیست", "Network is not ready"));
 		return false;
 	}
 
 
-	Transaction terminal_information = transaction_make(isoManagement, ECD_MGMT_PROC_GET_INFO);
+	transaction_t terminal_information = transaction_make(isoManagement, ECD_MGMT_PROC_GET_INFO);
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
 	if (!terminal_exchange_management(&terminal_information, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "terminal_information not successfull");
@@ -229,15 +230,15 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 
 	if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC && !net_preconnect(false)) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=996 stage=network_prepare network=dialup");
-		_netConnect2Management = 0;
+		g_connect_to_management = 0;
 		net_post_disconnect();
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("دریافت کلیدهای پایانه", "Get terminal keys"),
 		               TR("تماس با مرکز برقرار نشد", "Could not dial the server"));
 		return false;
 	}
 
-	Transaction terminal_key = transaction_make(isoManagement, ECD_MGMT_PROC_GET_KEYS);
-	hps_cstr_copy_padded(terminal_key.terminalId, terminal_information.terminalId, sizeof(terminal_key.terminalId) - 1);
+	transaction_t terminal_key = transaction_make(isoManagement, ECD_MGMT_PROC_GET_KEYS);
+	hps_cstr_copy_padded(terminal_key.terminal_id, terminal_information.terminal_id, sizeof(terminal_key.terminal_id) - 1);
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت کلیدهای پایانه", "Get terminal keys"));
 	if (!terminal_exchange_management(&terminal_key, 996u, TR("دریافت کلیدهای پایانه", "Get terminal keys"))) {
@@ -246,7 +247,7 @@ int terminal_connect_to_management(unsigned char updating_mode, bool b_do_print)
 	}
 
 	net_disconnect();
-	_netConnect2Management = 0;
+	g_connect_to_management = 0;
 	net_post_disconnect();
 	if (!terminal_config_save_file()) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "Terminal configuration stopped: stage=save_settings");
@@ -313,20 +314,20 @@ void merchant_reset_app_all(void) {
 	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("تراکنش موفق", "Transaction successful"));
 }
 void merchant_print_cnn_settings(void) {
-	char sz_buffer[1000 + 1];
-	char tmp[10] = { 0 };
-	char tmp_baudrate[10] = { 0 };
+	hps_cstr_field(sz_buffer, 1000);
+	hps_cstr_define(tmp, 9);
+	hps_cstr_define(tmp_baudrate, 9);
 	DEBUGDWORD(terminal_config_get_connection_type());
 
-	switch (deviceModel) {
+	switch (g_device_model) {
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
-		char sz_subnet[17];
-		char sz_gateway[17];
-		char sz_local_ip[17];
+		hps_cstr_field(sz_subnet, 16);
+		hps_cstr_field(sz_gateway, 16);
+		hps_cstr_field(sz_local_ip, 16);
 
 		bool bDHCP = hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0;
 		if (bDHCP) {
@@ -427,7 +428,7 @@ void merchant_print_cnn_settings(void) {
 			terminal_config_get_ssl_status() ? "Yes" : "No",
 			bDHCP ? "Yes" : "No",
 			bDHCP ? sz_local_ip : g_terminal_network_settings.lan.local_ip,
-			g_terminal_network_settings.lan.localPort,
+			g_terminal_network_settings.lan.local_port,
 			bDHCP ? sz_gateway : g_terminal_network_settings.lan.broadcast_ip_address,
 			bDHCP ? sz_subnet : g_terminal_network_settings.lan.sub_network_mask,
 			//=====================================================================================
@@ -442,9 +443,9 @@ void merchant_print_cnn_settings(void) {
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		char sz_subnet[17];
-		char sz_gateway[17];
-		char sz_local_ip[17];
+		hps_cstr_field(sz_subnet, 16);
+		hps_cstr_field(sz_gateway, 16);
+		hps_cstr_field(sz_local_ip, 16);
 		
 		bool bDHCP = hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0;
 		if (bDHCP) {
@@ -474,7 +475,7 @@ void merchant_print_cnn_settings(void) {
 		}
 		
 		hps_cstr_format(sz_buffer, sizeof(sz_buffer), "Lan Settings\nHost IP: %s\nHost Port: %d\nSSL: %s\nDHCP: %s\nLocal IP: %s\nLocal Port: %d\nGateway: %s\nSubnet: %s\nDial Settings\nTel Number 1: %s\nTel Number 2: %s\nCentre Code: %s\nBaudrate: %s\nActive Connection: %s\n\n\n",
-			g_terminal_network_settings.lan.host_ip, g_terminal_network_settings.lan.host_port, terminal_config_get_ssl_status() ? "Yes" : "No", bDHCP ? "Yes" : "No", bDHCP ? sz_local_ip : g_terminal_network_settings.lan.local_ip, g_terminal_network_settings.lan.localPort,
+			g_terminal_network_settings.lan.host_ip, g_terminal_network_settings.lan.host_port, terminal_config_get_ssl_status() ? "Yes" : "No", bDHCP ? "Yes" : "No", bDHCP ? sz_local_ip : g_terminal_network_settings.lan.local_ip, g_terminal_network_settings.lan.local_port,
 			bDHCP ? sz_gateway : g_terminal_network_settings.lan.broadcast_ip_address, bDHCP ? sz_subnet : g_terminal_network_settings.lan.sub_network_mask, g_terminal_network_settings.hdlc.telephone_number1, g_terminal_network_settings.hdlc.telephone_number2,
 			g_management_dial_prefix, tmp_baudrate, tmp/*terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? "Dial" : "Lan"*/);
 	}

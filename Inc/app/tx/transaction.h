@@ -1,5 +1,6 @@
 #ifndef _TRANSACTION_H
 #define _TRANSACTION_H
+#include "hps/string/hps_fixed_str.h"
 //==================================================================================================
 #include "hal/net/hal_net.h"
 #include "app/base/primitive_types.h"
@@ -43,55 +44,55 @@
 
 
 typedef struct {
-	char mti[4 + 1];
+	hps_cstr_field(mti, 4);
 	int trace_number;
-	char reference_number[MAXIMUM_NUMBER_OF_REFERENCE_NUMBER + 1];
-	char terminalId[MAXIMUM_NUMBER_OF_TERMINAL_ID + 1];
+	hps_cstr_field(reference_number, MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
+	hps_cstr_field(terminal_id, MAXIMUM_NUMBER_OF_TERMINAL_ID);
 } transaction_unique_data;
 
 
 //==================================================================================================
-int transaction_get_action_code(Transaction* thisTransaction);
-void transaction_set_action_code(Transaction* thisTransaction, int actionCode);
-unsigned char transaction_get_iso_message_type(Transaction* thisTransaction);
-void transaction_set_iso_message_type(Transaction* thisTransaction, char iso_message_type);
-int transaction_reset(Transaction* thisTransaction);
-int transaction_set_reference_number(Transaction *thisTransaction, char* inputReferenceNumber);
-int transaction_set_track2(Transaction* thisTransaction, char* track2);
-int transaction_set_amount(Transaction* thisTransaction, char* amount);
-int transaction_kahroba_set_application_id(Transaction* thisTransaction, char* application_id);
-bool transaction_is_kahroba(Transaction* thisTransaction);
-void transaction_kahroba_set_bin(Transaction* thisTransaction, uint8_t* bin);
-uint8_t* transaction_kahroba_get_bin(Transaction* thisTransaction);
-bool transaction_kahroba_get_pin_requirement(Transaction* thisTransaction);
-void transaction_kahroba_set_pin_requirement(Transaction* thisTransaction, bool pin_requirement);
-void transaction_kahroba_set_last4_digits_of_pan(Transaction* thisTransaction, char* last4_digits_of_pan);
-char* transaction_kahroba_get_last4_digits_of_pan(Transaction* thisTransaction);
-void transaction_kahroba_set_application_lable(Transaction* thisTransaction, char* application_lable);
-char* transaction_kahroba_get_application_lable(Transaction* thisTransaction);
-bool transaction_save_in_last_transaction_file(Transaction* thisTransaction);
+int transaction_get_action_code(transaction_t* current_transaction);
+void transaction_set_action_code(transaction_t* current_transaction, int actionCode);
+unsigned char transaction_get_iso_message_type(transaction_t* current_transaction);
+void transaction_set_iso_message_type(transaction_t* current_transaction, char iso_message_type);
+int transaction_reset(transaction_t* current_transaction);
+int transaction_set_reference_number(transaction_t *current_transaction, char* inputReferenceNumber);
+int transaction_set_track2(transaction_t* current_transaction, char* track2);
+int transaction_set_amount(transaction_t* current_transaction, char* amount);
+int transaction_kahroba_set_application_id(transaction_t* current_transaction, char* application_id);
+bool transaction_is_kahroba(transaction_t* current_transaction);
+void transaction_kahroba_set_bin(transaction_t* current_transaction, uint8_t* bin);
+uint8_t* transaction_kahroba_get_bin(transaction_t* current_transaction);
+bool transaction_kahroba_get_pin_requirement(transaction_t* current_transaction);
+void transaction_kahroba_set_pin_requirement(transaction_t* current_transaction, bool pin_requirement);
+void transaction_kahroba_set_last4_digits_of_pan(transaction_t* current_transaction, char* last4_digits_of_pan);
+char* transaction_kahroba_get_last4_digits_of_pan(transaction_t* current_transaction);
+void transaction_kahroba_set_application_lable(transaction_t* current_transaction, char* application_lable);
+char* transaction_kahroba_get_application_lable(transaction_t* current_transaction);
+bool transaction_save_in_last_transaction_file(transaction_t* current_transaction);
 void transaction_set_ok_last_transaction(void);
-int transaction_send(Transaction* transaction, int is_established_network);
-void transaction_send_bill_inquiry(Transaction* transaction);
-bool transaction_is_successful(Transaction* thisTransaction);
-bool transaction_confirmation_of_financial_send(const Transaction* inputFinancialTransaction, bool b_connect, bool b_change_connection);
-bool transaction_correction_of_financial_send(const Transaction* inputFinancialTransaction, bool b_connect, bool b_change_connection);
-bool transaction_should_it_be_reversed(Transaction* thisTransaction);
-bool transaction_is_financial_type(Transaction* transaction);
-char* transaction_get_card_number(Transaction* thisTransaction, char* outputCardNumber);
+int transaction_send(transaction_t* transaction, int is_established_network);
+void transaction_send_bill_inquiry(transaction_t* transaction);
+bool transaction_is_successful(transaction_t* current_transaction);
+bool transaction_send_confirmation(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change);
+bool transaction_send_reversal(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change);
+bool transaction_should_it_be_reversed(transaction_t* current_transaction);
+bool transaction_is_financial_type(transaction_t* transaction);
+char* transaction_get_card_number(transaction_t* current_transaction, char* outputCardNumber);
 //==================================================================================================
-Transaction* transaction_fill_data_time(Transaction* self);
-Transaction* transaction_get_date_time(Transaction* thisTransaction);
+transaction_t* transaction_fill_data_time(transaction_t* self);
+transaction_t* transaction_get_date_time(transaction_t* current_transaction);
 //===============================================================================================================================================
-int transaction_read_from_the_end_of_file(Transaction* outputTransaction, char* inputFileName);
-int transaction_write_at_the_end_of_file(Transaction* inputTransaction,const char* inputFileName);
+int transaction_read_from_the_end_of_file(transaction_t* outputTransaction, char* inputFileName);
+int transaction_write_at_the_end_of_file(transaction_t* input_transaction,const char* inputFileName);
 //===============================================================================================================================================
-void transaction_send_confirmation_before_reciept(Transaction* transaction);
-void transaction_send_confirmation_after_reciept(Transaction* transaction);
+void transaction_send_confirmation_before_reciept(transaction_t* transaction);
+void transaction_send_confirmation_after_reciept(transaction_t* transaction);
 
 
-void transaction_to_record(const Transaction *legacy, transaction_record_t *out_rec);
-void transaction_from_record(const transaction_record_t *rec, Transaction *out_legacy);
+void transaction_to_record(const transaction_t *legacy, transaction_record_t *out_rec);
+void transaction_from_record(const transaction_record_t *rec, transaction_t *out_legacy);
 
 
 /* Financial amount & bill validation helpers */
@@ -114,13 +115,13 @@ extern int  _CharityParentIndex;
 extern int  _discountIndex;
 extern int  _nOriginalAmount;
 extern int  _nMerchantAmt;
-extern char fixedAmount[12 + 1];
+hps_cstr_extern(fixedAmount, 12);
 extern bool fixedOtherAmount;
 extern int  prePrintFlag;
 
-bool transaction_save_to_default_file(Transaction *thisTransaction, const char *filename);
+bool transaction_save_to_default_file(transaction_t *current_transaction, const char *filename);
 
 
-Transaction transaction_make(char iso_msg_type,  int process_code);
+transaction_t transaction_make(char iso_msg_type,  int process_code);
 
 #endif

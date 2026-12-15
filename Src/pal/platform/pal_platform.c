@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "pal/platform/pal_platform.h"
 #include "hal/platform/hal.h"
 #include "hps/encoding/hps_bcd.h"
@@ -5,7 +6,7 @@
 #include "pal/monitor/pal_timer.h"
 
 static hps_status pal_clock_get_time_impl(hps_datetime_t *out_dt, void *ctx) {
-    unsigned char raw[7];
+    hps_vec_storage(raw, unsigned char, 7);
     (void)ctx;
     if (!out_dt) return HPS_ERR_NULL_ARG;
     pal_clock_read_bcd(raw);
@@ -20,7 +21,7 @@ static hps_status pal_clock_get_time_impl(hps_datetime_t *out_dt, void *ctx) {
 }
 
 static hps_status pal_clock_set_time_impl(const hps_datetime_t *in_dt, void *ctx) {
-    unsigned char raw[6];
+    hps_vec_storage(raw, unsigned char, 6);
     (void)ctx;
     if (!in_dt || in_dt->year < 2000u || in_dt->year > 2099u) {
         return HPS_ERR_OUT_OF_RANGE;

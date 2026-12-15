@@ -1,23 +1,24 @@
 #ifndef APP_CONFIG_WIFI_H
 #define APP_CONFIG_WIFI_H
+#include "hps/string/hps_fixed_str.h"
 
 
 typedef struct {
-	char local_ip[16 + 1];
-	unsigned short localPort;
+	hps_cstr_field(local_ip, 16);
+	unsigned short local_port;
 
-	char ssid[32];
-	char password[64];
+	hps_cstr_field(ssid, 31);
+	hps_cstr_field(password, 63);
 
-	char subnet_mask[16 + 1];
-	char gate_way[16 + 1];
+	hps_cstr_field(subnet_mask, 16);
+	hps_cstr_field(gate_way, 16);
 
-	char dns1[16 + 1];
-	char dns2[16 + 1];
+	hps_cstr_field(dns1, 16);
+	hps_cstr_field(dns2, 16);
 	int encrypted_mode;
 	int encrypted_index;
 	int dhcp_flag;
-	char reseved[30];
-} Wifi;
+	hps_cstr_field(reseved, 29);
+} wifi_settings_t;
 
 #endif /* APP_CONFIG_WIFI_H */

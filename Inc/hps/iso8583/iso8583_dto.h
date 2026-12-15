@@ -1,5 +1,6 @@
 #ifndef ISO8583_DTO_H
 #define ISO8583_DTO_H
+#include "hps/container/hps_fixed_vec.h"
 
 #include "hps/base/hps_common.h"
 #include "hps/base/hps_standard.h"
@@ -14,9 +15,9 @@ extern "C" {
 typedef struct {
     iso8583_mti_t    mti;
     iso8583_bitmap_t bitmap;
-    iso8583_field_t  fields[ISO8583_MAX_ACTIVE_DE];
+    hps_vec_storage(fields, iso8583_field_t, ISO8583_MAX_ACTIVE_DE);
     uint16_t         count;
-    uint8_t          storage[ISO8583_STORAGE_MAX];
+    hps_vec_storage(storage, uint8_t, ISO8583_STORAGE_MAX);
     uint16_t         storage_used;
 } iso8583_dto_t;
 

@@ -147,7 +147,7 @@ int	dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width
 	return SUCCESSFULL;
 }
 
-int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, IconPosition icon_position, int n_dlg_type) {
+int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, icon_position_t icon_position, int n_dlg_type) {
 	int n_width = 0;
 	int n_height = 0;
 	int gif_no = 0;
@@ -293,7 +293,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 		return (gif_no);
 	}
 	else if (n_dlg_type == DIALOG_SHOW_ANY_KEY) {
-		(void)keyboard_get_key_with_timer(&menuTimer);
+		(void)keyboard_get_key_with_timer(&g_menu_timer);
 		return (gif_no);
 	}
 	return (gif_no);

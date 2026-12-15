@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
 
 #include "app/log/debug.h"
@@ -12,8 +14,8 @@ typedef struct {
     char          c_iso_msg_type;
     int           message_type_id;
     int           process_code;
-    hps_cstr_field(terminalId, MAXIMUM_NUMBER_OF_TERMINAL_ID);
-    hps_cstr_field(merchantId, MAXIMUM_NUMBER_OF_MERCHANT_ID);
+    hps_cstr_field(terminal_id, MAXIMUM_NUMBER_OF_TERMINAL_ID);
+    hps_cstr_field(merchant_id, MAXIMUM_NUMBER_OF_MERCHANT_ID);
     hps_cstr_field(amount, MAXIMUM_NUMBER_OF_AMOUNT);
     hps_cstr_field(balance, MAXIMUM_NUMBER_OF_AMOUNT);
     int           trace_number;
@@ -21,43 +23,43 @@ typedef struct {
     hps_datetime_t      gregorianDateTime;
     hps_datetime_t      solarDateTime;
     transaction_kahroba_t kahroba;
-    char          track2[40];
-    char          encrypted_pin1[16 + 1];
+    hps_cstr_field(track2, 39);
+    hps_cstr_field(encrypted_pin1, 16);
     int           actionCode;
     int           communication_error;
     simcard_operator      OperatorType;
     service_type   service_type;
     int           n_print_type;
     bool          b_secondary_print;
-    char          sz_peyment_count[3];
+    hps_cstr_field(sz_peyment_count, 2);
     hps_cstr_field(charge_code, MAXIMUM_NUMBER_OF_NORMAL_CHARGE_CODE);
     hps_cstr_field(serial_code, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
     hps_cstr_field(saleId, MAXIMUM_NUMBER_OF_SALE_ID);
     hps_cstr_field(billId, MAXIMUM_NUMBER_OF_BIIL_ID);
     hps_cstr_field(payId, MAXIMUM_NUMBER_OF_PAY_ID);
-    char          sz_aut_id_res[6 + 1];
+    hps_cstr_field(sz_aut_id_res, 6);
     bool          b_is_reversal;
-    char          factor_no[7 + 1];
-    char          customer_id[8 + 1];
-    char          user_id[8 + 1];
-    char          reserved[14 + 1];
+    hps_cstr_field(factor_no, 7);
+    hps_cstr_field(customer_id, 8);
+    hps_cstr_field(user_id, 8);
+    hps_vec_storage(reserved, char, 14 + 1);
     short         n_shift;
-    char          field46[128];
-    char          field07[20];
-    char          field48[1024];
-    char          field55[1024];
-    char          field56[255 + 1];
-    char          field63[1024];
+    hps_cstr_field(field46, 127);
+    hps_cstr_field(field07, 19);
+    hps_cstr_field(field48, 1023);
+    hps_cstr_field(field55, 1023);
+    hps_cstr_field(field56, 255);
+    hps_cstr_field(field63, 1023);
     bool          test_status;
     int           piccStatus;
-    char          pos_id[12 + 1];
+    hps_cstr_field(pos_id, 12);
 } transaction_disk_t;
 
 #define TRANSACTION_DISK_FIELDS(COPY) \
     COPY(c_iso_msg_type, c_iso_msg_type) \
     COPY(process_code, process_code) \
-    COPY(terminalId, terminalId) \
-    COPY(merchantId, merchantId) \
+    COPY(terminal_id, terminal_id) \
+    COPY(merchant_id, merchant_id) \
     COPY(amount, amount) \
     COPY(trace_number, reference.stan) \
     COPY(reference_number, reference.rrn) \
@@ -88,12 +90,12 @@ typedef struct {
 
 /* Additional amounts fit in an unused legacy slot. The marker distinguishes
  * these records from earlier files that used no balance extension. */
-static const char balance_marker[] = "BAL1";
+hps_cstr_define_from_ex(static const, balance_marker, 4, "BAL1");
 HPS_STATIC_ASSERT(transaction_balances_fit_legacy_slot,
     sizeof(balance_marker) + 3u * sizeof(((transaction_disk_t *)0)->balance)
         <= sizeof(((transaction_disk_t *)0)->field46));
 
-static char *legacy_balance_slot(Transaction *transaction)
+static char *legacy_balance_slot(transaction_t *transaction)
 {
     if (transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID)
         return transaction->service.purchase.tip;
@@ -107,7 +109,7 @@ int transaction_storage_size(void)
     return (int)sizeof(transaction_disk_t);
 }
 
-int transaction_storage_read(file_management *file, Transaction *transaction)
+int transaction_storage_read(file_management *file, transaction_t *transaction)
 {
     transaction_disk_t disk;
     int bytes;
@@ -145,7 +147,7 @@ int transaction_storage_read(file_management *file, Transaction *transaction)
     return bytes == (int)sizeof(disk) ? bytes : (bytes < 0 ? bytes : 0);
 }
 
-int transaction_storage_write(file_management *file, const Transaction *transaction)
+int transaction_storage_write(file_management *file, const transaction_t *transaction)
 {
     transaction_disk_t disk;
     char *extra = disk.field46 + sizeof(balance_marker);

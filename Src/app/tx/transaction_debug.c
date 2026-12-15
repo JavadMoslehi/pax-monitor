@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_debug.h"
 
 #ifndef RELEASE
@@ -11,7 +12,7 @@
                 debug_log_emit(LOG_LVL_DBG, LOG_MOD_TXN, file, function, line, \
                                "%s <present>", (label_)); \
             } else { \
-                char display_[64]; \
+                hps_cstr_field(display_, 63); \
                 size_t index_; \
                 for (index_ = 0u; index_ + 1u < sizeof(display_) && \
                      index_ < sizeof(transaction->member_) && field_text_[index_] != '\0'; ++index_) { \
@@ -36,7 +37,7 @@ static void transaction_debug_date(const char *label, const hps_datetime_t *date
     }
 }
 
-void transaction_debug_at(const char *label, const Transaction *transaction,
+void transaction_debug_at(const char *label, const transaction_t *transaction,
                           const char *file, const char *function, long line)
 {
     if (transaction == NULL) {
@@ -62,8 +63,8 @@ void transaction_debug_at(const char *label, const Transaction *transaction,
     transaction_debug_date("gregorian", &transaction->date_time.gregorian, file, function, line);
     transaction_debug_date("solar", &transaction->date_time.solar, file, function, line);
 
-    transaction_debug_text("terminal_id", terminalId, false);
-    transaction_debug_text("merchant_id", merchantId, false);
+    transaction_debug_text("terminal_id", terminal_id, false);
+    transaction_debug_text("merchant_id", merchant_id, false);
     transaction_debug_text("amount", amount, false);
     transaction_debug_text("rrn", reference.rrn, false);
     transaction_debug_text("authorization_code", result.authorization_code, false);

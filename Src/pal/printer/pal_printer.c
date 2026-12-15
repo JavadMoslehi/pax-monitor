@@ -1,3 +1,6 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "pal/ui/pal_font_internal.h"
 #include <posapi.h>
 #include "pal/sdk/arabic_farsi_api.h"
@@ -8,7 +11,7 @@
 #include "hps/string/cstr.h"
 #include "pal/ui/pal_font.h"
 
-char m_PrintText[5 * 1024];
+hps_vec_storage(g_print_text, char, 5 * 1024);
 
 
 unsigned char iran_khodro_logo[] = {
@@ -5473,7 +5476,7 @@ void printer_set_font_height(int single_coding_font_height, int multi_coding_fon
 //=============================================================================================================
 
 unsigned char printer_arabic_print_string_on_this_position(unsigned char *input_string) {
-	char text[512];
+	hps_cstr_field(text, 511);
 	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
 	return ArPrnPrint((unsigned char *)text);
 }
@@ -5502,7 +5505,7 @@ void printer_arabic_set_align(unsigned char align) {
 	ArPrnAlign(align);
 }
 int printer_arabic_get_string_width_based_on_current_printer_font(const unsigned char *input_string) {
-	char text[512];
+	hps_cstr_field(text, 511);
 	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
 	return ArPrnGetStrWidth((unsigned char *)text);
 
@@ -5527,7 +5530,7 @@ void printer_arabic_font_initialize() {
 
 
 size_t printer_text_columns(const char *text) {
-	char encoded[512];
+	hps_cstr_field(encoded, 511);
 	return (size_t)font_prepare_pax_text(text, encoded, sizeof(encoded));
 }
 
@@ -5540,18 +5543,18 @@ void printer_feed_paper(void) {
 }
 void printer_open(void) {
 	PrnInit();
-	hps_memset(m_PrintText, 0, sizeof(m_PrintText));
+	hps_memset(g_print_text, 0, sizeof(g_print_text));
 }
 void printer_close(void) {
 }
-unsigned char printer_is_exsit_paper() {
+unsigned char printer_has_paper() {
 	unsigned char printer_status = printer_get_status();
 	return ((printer_status != PRINTER_HAS_NOT_PAPER) && (printer_status != PRINTER_HAS_PROBLEM));
 }
 
 void printer_print_line_rev(const char *text)
 {
-    switch (deviceModel) {
+    switch (g_device_model) {
     case DEVICE_MODEL_D210_COLOR:
     case DEVICE_MODEL_S910_COLOR:
     case DEVICE_MODEL_S910_MONO:
@@ -5617,7 +5620,7 @@ void printer_print_shaparak_logo(unsigned char b_header) {
 #endif
 
 
-		switch (deviceModel) {
+		switch (g_device_model) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S90_COLOR:
 		case DEVICE_MODEL_S90_MONO:
@@ -5637,8 +5640,8 @@ void printer_print_shaparak_logo(unsigned char b_header) {
 	}
 }
 void printer_print_bar_code(char *sz_text, char Align) {
-	int buffer[32];
-	char barcode[40];
+	hps_vec_storage(buffer, int, 32);
+	hps_cstr_field(barcode, 39);
 	const char sp_chars[] = "\xcd!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\xc8\xc9\xca\xcb\xcc\xce\xcf\xd0";
 	int i;
 	int j;
@@ -5650,7 +5653,7 @@ void printer_print_bar_code(char *sz_text, char Align) {
 	if (n_len > 30) n_len = 30;
 
 	for (i = 0; i < n_len; i++) {
-		char tmp[3] = { 0 };
+		hps_cstr_define(tmp, 2);
 		hps_memcpy(tmp, sz_text + (i * 2), 2);
 		buffer[i] = hps_cstr_to_int(tmp);
 		sum += (i + 1) * buffer[i];
@@ -5689,7 +5692,7 @@ static uint8_t prn_if_init(void)                              { return (uint8_t)
 static void    prn_if_open(void)                              { printer_open(); }
 static void    prn_if_close(void)                             { printer_close(); }
 static uint8_t prn_if_status(void)                            { return (uint8_t)printer_get_status(); }
-static bool    prn_if_has_paper(void)                         { return (printer_is_exsit_paper() != 0); }
+static bool    prn_if_has_paper(void)                         { return (printer_has_paper() != 0); }
 static int32_t prn_if_line_width(void)                        { return (int32_t)printer_get_length_width(); }
 static void    prn_if_feed_pixels(int16_t px)                 { printer_feed_printing_paper((short)px); }
 static void    prn_if_feed_line(void)                         { printer_feed_paper(); }

@@ -17,6 +17,8 @@ enum eIso {
 	isoManagement,
 	isoVerifyCharge,
 	isoDirectCharge,
+    isoPurchaseConfirm,
+    isoPurchaseReversal,
 isoEnd /* End sentinel. */
 };
 
@@ -34,6 +36,8 @@ isoEnd /* End sentinel. */
     item_(isoManagement, "isoManagement") \
     item_(isoVerifyCharge, "isoVerifyCharge") \
     item_(isoDirectCharge, "isoDirectCharge") \
+    item_(isoPurchaseConfirm, "isoPurchaseConfirm") \
+    item_(isoPurchaseReversal, "isoPurchaseReversal") \
     item_(isoEnd, "isoEnd")
 
 #ifdef __cplusplus

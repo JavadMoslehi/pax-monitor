@@ -11,14 +11,14 @@ typedef enum {
 	CUSTOMER_OK,
 	CUSTOMER_NOK,
 	CUSTOMER_FAIL
-} CustomerResult;
+} customer_result_t;
 
 #define CUSTOMER_RESULT_ITEMS(item_) \
     item_(CUSTOMER_OK, "CUSTOMER_OK") \
     item_(CUSTOMER_NOK, "CUSTOMER_NOK") \
     item_(CUSTOMER_FAIL, "CUSTOMER_FAIL")
 
-HPS_ENUM_DECLARE(CustomerResult, customer_result, CUSTOMER_RESULT_ITEMS);
+HPS_ENUM_DECLARE(customer_result_t, customer_result, CUSTOMER_RESULT_ITEMS);
 
 #ifdef __cplusplus
 }

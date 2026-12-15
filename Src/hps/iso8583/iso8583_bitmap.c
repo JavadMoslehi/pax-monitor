@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "iso8583_internal.h"
 #include "hps/container/hps_bitmap.h"
 #include "hps/encoding/hps_hex.h"
@@ -41,7 +43,7 @@ bool iso8583_bitmap_pack(const iso8583_bitmap_t *bitmap, iso8583_format_t encodi
                          uint8_t *out_buf, size_t out_cap, size_t *written) {
     const size_t bm_bytes = (size_t)bitmap->count * 8u;
     const size_t wire_size = encoding == ISO_FMT_BINARY ? bm_bytes : bm_bytes * 2u;
-    uint8_t bitmap_bytes[24];
+    hps_vec_storage(bitmap_bytes, uint8_t, 24);
     if ((bm_bytes != 8u && bm_bytes != 16u && bm_bytes != 24u) || wire_size > out_cap)
         return false;
     hps_memcpy(bitmap_bytes, bitmap->primary, sizeof(bitmap->primary));
@@ -52,7 +54,7 @@ bool iso8583_bitmap_pack(const iso8583_bitmap_t *bitmap, iso8583_format_t encodi
     if (encoding == ISO_FMT_BINARY) {
         hps_memcpy(out_buf, bitmap_bytes, bm_bytes);
     } else {
-        char hex[49];
+        hps_cstr_field(hex, 48);
         if (hps_hex_encode(bitmap_bytes, bm_bytes, hex, sizeof(hex)) != HPS_OK)
             return false;
         hps_memcpy(out_buf, hex, wire_size);

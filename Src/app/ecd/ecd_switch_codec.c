@@ -1,3 +1,5 @@
+#include "hps/container/hps_fixed_vec.h"
+#include "hps/string/hps_fixed_str.h"
 #include "app/ecd/ecd_switch_codec.h"
 #include "app/log/debug.h"
 #include "hps/string/cstr.h"
@@ -70,7 +72,7 @@ static uint16_t ecd_iran_system_codepoint(uint8_t byte)
 
 bool ecd_merchant_name_to_utf8(const char *value, char *out, size_t capacity)
 {
-    uint8_t bytes[ECD_MERCHANT_NAME_LEN / 2u];
+    hps_vec_storage(bytes, uint8_t, ECD_MERCHANT_NAME_LEN / 2u);
     size_t length;
     size_t i;
     size_t used = 0u;
@@ -125,9 +127,9 @@ enum { ECD_LENGTH_BYTES = 2, ECD_TPDU_BYTES = 5, ECD_MAC_BYTES = 8, ECD_MAC_FIEL
 
 typedef struct {
     txn_op_type_t op;
-    char          mti[5];
-    char          proc[7];
-    char          func[4];
+    hps_cstr_field(mti, 4);
+    hps_cstr_field(proc, 6);
+    hps_cstr_field(func, 3);
 } ecd_op_meta_t;
 
 static const ecd_op_meta_t ECD_OP_TABLE[] = {
@@ -177,8 +179,8 @@ static void left_pad_str(const char *src, char pad_ch, size_t width, char *dst, 
 }
 
 static void build_tpdu(const char *nii_str, uint8_t out_tpdu[5]) {
-    char nii4[5];
-    uint8_t nii_bin[2] = { 0x01, 0x29 };
+    hps_cstr_field(nii4, 4);
+    hps_vec_storage(nii_bin, uint8_t, 2) = { 0x01, 0x29 };
     left_pad_str((nii_str && nii_str[0]) ? nii_str : "129", '0', 4u, nii4, sizeof(nii4));
     iso_hex_to_bin(nii4, 4u, nii_bin, 2u);
     out_tpdu[0] = 0x60;
@@ -219,7 +221,7 @@ static bool build_de48_tlv(const transaction_dto_t *HPS_RESTRICT dto, char *HPS_
         ecd_tlv_add_str(&list, 0x01, lang);
         ecd_tlv_add_str(&list, 0x40, conn);
     } else if (dto->op == TXN_OP_BILL || dto->op == TXN_OP_BILL_CONFIRM || dto->op == TXN_OP_BILL_REVERSAL) {
-        char pad18[19];
+        hps_cstr_field(pad18, 18);
         if (!ecd_pay_id_is_empty(&dto->pay_id)) {
             left_pad_str(ecd_pay_id_cstr(&dto->pay_id), '0', 18u, pad18, sizeof(pad18));
             ecd_tlv_add_str(&list, 0x13, pad18);
@@ -285,7 +287,9 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     }
     hps_byte_buffer_t body = { out_wire + header_size, out_cap - header_size, 0u };
 
-    char mti[5], proc[7], func[4];
+    hps_cstr_field(mti, 4);
+    hps_cstr_field(proc, 6);
+    hps_cstr_field(func, 3);
     if (!ecd_switch_get_op_codes(dto->op, mti, proc, func)) {
         LOG_WARN(LOG_MOD_ECD, "Pack rejected: operation=%d is unsupported", (int)dto->op);
         return false;
@@ -296,7 +300,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     if (!iso8583_message_set_mti(&msg, mti)) return false;
 
     bool ok = true;
-    char pan_local[20] = { 0 };
+    hps_cstr_define(pan_local, 19);
     if (!ecd_pan_is_empty(&dto->pan)) {
         hps_cstr_copy_padded(pan_local, ecd_pan_cstr(&dto->pan), sizeof(pan_local) - 1u);
         pan_local[sizeof(pan_local) - 1u] = '\0';
@@ -316,7 +320,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         ok = ok && iso8583_put_str(&msg, 4, amt);
     }
 
-    char stan_str[7];
+    hps_cstr_field(stan_str, 6);
     ok = ok && hps_uint32_format_decimal(dto->stan % 1000000u, stan_str,
                                           sizeof(stan_str), 6u) == HPS_OK
             && iso8583_put_str(&msg, 11, stan_str);
@@ -351,7 +355,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
                                      (const uint8_t *)ecd_raw_de48_const_data(&dto->raw_de48),
                                      (uint16_t)ecd_raw_de48_len(&dto->raw_de48));
     } else {
-        char de48_buf[512];
+        hps_cstr_field(de48_buf, 511);
         ok = ok && build_de48_tlv(dto, de48_buf, sizeof(de48_buf));
         ok = ok && iso8583_put_str(&msg, 48, de48_buf);
     }
@@ -366,7 +370,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         }
     }
 
-    char sn12[13];
+    hps_cstr_field(sn12, 12);
     const char *serial = ecd_serial_number_cstr(&dto->serial_number);
     size_t serial_len = ecd_serial_number_len(&dto->serial_number);
     if (hps_cstr_compare(nii_str, "121") != 0) {
@@ -378,7 +382,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         return false;
     }
     const char *pcode = !ecd_pos_code_is_empty(&dto->pos_code) ? ecd_pos_code_cstr(&dto->pos_code) : "14";
-    char de62_buf[32];
+    hps_cstr_field(de62_buf, 31);
     de62_buf[0] = pcode[0];
     de62_buf[1] = pcode[1] ? pcode[1] : '4';
     hps_memcpy(&de62_buf[2], func, 3u);
@@ -387,7 +391,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     ok = ok && iso8583_put_str(&msg, 62, de62_buf);
 
     if (ok && mac_fn) {
-        const uint8_t placeholder[ECD_MAC_BYTES] = { 0 };
+        const hps_vec_storage(placeholder, uint8_t, ECD_MAC_BYTES) = { 0 };
         ok = iso8583_put_bytes(&msg, ECD_MAC_FIELD, placeholder, sizeof(placeholder));
     }
     if (ok) {
@@ -401,7 +405,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         return false;
     }
     if (mac_fn) {
-        uint8_t mac[ECD_MAC_BYTES] = { 0 };
+        hps_vec_storage(mac, uint8_t, ECD_MAC_BYTES) = { 0 };
         if (body.length < ECD_MAC_BYTES) return false;
         const size_t mac_offset = body.length - ECD_MAC_BYTES;
         if (!mac_fn(body.data, mac_offset, mac, mac_ctx)) {
@@ -418,6 +422,47 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
     out_wire[1] = (uint8_t)payload_size;
     *out_len = ECD_LENGTH_BYTES + payload_size;
     return true;
+}
+
+static void ecd_read_key_tag(const ecd_tlv_list_t *list, uint8_t tag,
+                             ecd_key_hex *key, ecd_kcv_hex *check, bool trace)
+{
+    const ecd_tlv_item_t *item = ecd_tlv_find(list, tag);
+    hps_cstr_define(key_text, 32);
+    hps_cstr_define(kcv_text, ECD_KCV_HEX_LEN);
+
+    if (!item) {
+        if (trace) {
+            LOG_DBG(LOG_MOD_ECD, "996 DE48 tag=%02X missing", (unsigned int)tag);
+        }
+        return;
+    }
+    if (!ecd_tlv_extract_key_kcv(item->value, key_text, kcv_text)) {
+        if (trace) {
+            LOG_DBG(LOG_MOD_ECD, "996 DE48 tag=%02X extraction failed value_bytes=%u",
+                    (unsigned int)tag, (unsigned int)item->length);
+        }
+    } else {
+        const hps_status key_status = ecd_key_hex_set(key, key_text);
+        if (trace) {
+            LOG_DBG(LOG_MOD_ECD, "996 DE48 tag=%02X value_bytes=%u key_chars=%u key_set_rc=%d",
+                    (unsigned int)tag, (unsigned int)item->length,
+                    (unsigned int)hps_cstr_length(key_text), (int)key_status);
+        }
+        (void)key_status;
+        if (kcv_text[0]) {
+            const hps_status kcv_status = ecd_kcv_hex_set(check, kcv_text);
+            if (trace) {
+                LOG_DBG(LOG_MOD_ECD, "996 DE48 tag=%02X kcv_chars=%u kcv_set_rc=%d",
+                        (unsigned int)tag, (unsigned int)hps_cstr_length(kcv_text), (int)kcv_status);
+            }
+            (void)kcv_status;
+        } else if (trace) {
+            LOG_DBG(LOG_MOD_ECD, "996 DE48 tag=%02X missing KCV", (unsigned int)tag);
+        }
+    }
+    hps_secure_zero(key_text, sizeof(key_text));
+    hps_secure_zero(kcv_text, sizeof(kcv_text));
 }
 
 bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
@@ -440,16 +485,22 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
 
     const hps_bytes_view body = hps_bytes_view_make(in_wire + ECD_TPDU_BYTES, in_len - ECD_TPDU_BYTES);
     iso8583_dto_t msg;
-    const hps_status_t status = iso8583_message_unpack(&msg, body, &ecd_iso8583_response_profile);
+    hps_status_t status = iso8583_message_unpack(&msg, body, &ecd_iso8583_response_profile);
+    /* ECD may zero-pad odd DE35 on an 0210 or a declined 0200 echo. */
+    const bool echo = body.length >= 2u && body.data[0] == 0x02u && body.data[1] == 0u;
+    const bool financial_response = body.length >= 2u && body.data[0] == 0x02u && body.data[1] == 0x10u;
+    if (status != HPS_OK && (echo || financial_response) && !is_config_op(io_dto->op)) {
+        status = iso8583_message_unpack(&msg, body, &ecd_zero_pad_response_profile);
+    }
     if (status != HPS_OK) {
         LOG_ERR(LOG_MOD_ISO, "ECD response unpack failed: status=%d bytes=%lu",
                 (int)status, (unsigned long)body.length);
         return false;
     }
 
-    char tmp_str[64];
+    hps_cstr_field(tmp_str, 63);
     if (is_config_op(io_dto->op)) {
-        char mti[5];
+        hps_cstr_field(mti, 4);
         if (!iso8583_get_mti(&msg, mti) || hps_cstr_compare(mti, "0810") != 0) {
             LOG_WARN(LOG_MOD_ECD, "Expected 0810 management response");
             hps_secure_zero(&msg, sizeof(msg));
@@ -468,6 +519,14 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
         hps_secure_zero(&msg, sizeof(msg));
         return false;
     }
+    if ((echo && tmp_str[0] == '0' && tmp_str[1] == '0') ||
+        (io_dto->op == TXN_OP_PURCHASE && !echo &&
+         (body.data[0] != 0x02u || body.data[1] != 0x10u)) ||
+        (io_dto->op == TXN_OP_PURCHASE_CONFIRM && (body.data[0] != 0x02u || body.data[1] != 0x30u)) ||
+        (io_dto->op == TXN_OP_PURCHASE_REVERSAL && (body.data[0] != 0x04u || body.data[1] != 0x30u))) {
+        hps_secure_zero(&msg, sizeof(msg));
+        return false;
+    }
     ecd_response_code_set(&io_dto->response_code, tmp_str);
     if (iso8583_get_str(&msg, 37, tmp_str, sizeof(tmp_str)) > 0) ecd_rrn_set(&io_dto->rrn, tmp_str);
     if (iso8583_get_str(&msg, 38, tmp_str, sizeof(tmp_str)) > 0) ecd_auth_code_set(&io_dto->auth_code, tmp_str);
@@ -480,7 +539,7 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
         }
     }
 
-    char de54_str[128];
+    hps_cstr_field(de54_str, 127);
     const uint16_t n54 = iso8583_get_str(&msg, 54, de54_str, sizeof(de54_str));
     if (n54 >= 20) {
         ecd_balance_set_n(&io_dto->avail_balance, &de54_str[8], 12u);
@@ -489,32 +548,29 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
         }
     }
 
-    char de48_str[1024];
+    hps_cstr_field(de48_str, 1023);
     const uint16_t n48 = iso8583_get_str(&msg, 48, de48_str, sizeof(de48_str));
+    const bool trace_keys = io_dto->op == TXN_OP_GET_TERMINAL_KEYS;
+    if (trace_keys) {
+        LOG_DBG(LOG_MOD_ECD, "996 DE48 bytes=%u", (unsigned int)n48);
+        if (n48 > 0u) {
+            LOG_HEX(LOG_MOD_ECD, "996 DE48 raw", de48_str, n48);
+        }
+    }
     if (n48 > 0) {
         const size_t store_n = (n48 <= ecd_raw_de48_capacity()) ? (size_t)n48 : ecd_raw_de48_capacity();
         ecd_raw_de48_set(&io_dto->raw_de48, de48_str, store_n);
 
         ecd_tlv_list_t tlv;
-        if (ecd_tlv_parse(de48_str, n48, &tlv)) {
+        const bool parsed = ecd_tlv_parse(de48_str, n48, &tlv);
+        if (trace_keys) {
+            LOG_DBG(LOG_MOD_ECD, "996 DE48 TLV parsed=%d items=%u", (int)parsed, (unsigned int)tlv.length);
+        }
+        if (parsed) {
             const ecd_tlv_item_t *it = NULL;
-            char khex[33];
-            char kcv[17];
-
-            if ((it = ecd_tlv_find(&tlv, 0x45)) != NULL && ecd_tlv_extract_key_kcv(it->value, khex, kcv)) {
-                ecd_key_hex_set(&io_dto->out_mac_key_hex, khex);
-                if (kcv[0]) ecd_kcv_hex_set(&io_dto->out_mac_kcv_hex, kcv);
-            }
-            if ((it = ecd_tlv_find(&tlv, 0x46)) != NULL && ecd_tlv_extract_key_kcv(it->value, khex, kcv)) {
-                ecd_key_hex_set(&io_dto->out_pin_key_hex, khex);
-                if (kcv[0]) ecd_kcv_hex_set(&io_dto->out_pin_kcv_hex, kcv);
-            }
-            if ((it = ecd_tlv_find(&tlv, 0x47)) != NULL && ecd_tlv_extract_key_kcv(it->value, khex, kcv)) {
-                ecd_key_hex_set(&io_dto->out_data_key_hex, khex);
-                if (kcv[0]) ecd_kcv_hex_set(&io_dto->out_data_kcv_hex, kcv);
-            }
-            hps_secure_zero(khex, sizeof(khex));
-            hps_secure_zero(kcv, sizeof(kcv));
+            ecd_read_key_tag(&tlv, 0x45u, &io_dto->out_mac_key_hex, &io_dto->out_mac_kcv_hex, trace_keys);
+            ecd_read_key_tag(&tlv, 0x46u, &io_dto->out_pin_key_hex, &io_dto->out_pin_kcv_hex, trace_keys);
+            ecd_read_key_tag(&tlv, 0x47u, &io_dto->out_data_key_hex, &io_dto->out_data_kcv_hex, trace_keys);
 
             if ((it = ecd_tlv_find(&tlv, 0x50)) != NULL) ecd_merchant_name_set(&io_dto->out_merchant_name, it->value);
             if ((it = ecd_tlv_find(&tlv, 0x59)) != NULL) ecd_merchant_phone_set(&io_dto->out_merchant_phone, it->value);

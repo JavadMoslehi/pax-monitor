@@ -1,3 +1,4 @@
+#include "hps/container/hps_fixed_vec.h"
 #include "hps/iso8583/iso8583_wire.h"
 #include "hps/iso8583/iso8583_engine.h"
 #include "iso8583_internal.h"
@@ -24,7 +25,7 @@ bool iso8583_wire_pack(iso8583_dto_t *HPS_RESTRICT msg,
     }
 
     if (mac_fn) {
-        const uint8_t zero8[8] = { 0 };
+        const hps_vec_storage(zero8, uint8_t, 8) = { 0 };
         const iso8583_field_def_t *def;
         mac_field = (uint16_t)(msg->bitmap.count * 64u);
         def = iso8583_find_field_def(defs, def_count, mac_field);
@@ -38,7 +39,7 @@ bool iso8583_wire_pack(iso8583_dto_t *HPS_RESTRICT msg,
     }
 
     if (mac_fn && iso_len >= 8u) {
-        uint8_t mac[8] = { 0 };
+        hps_vec_storage(mac, uint8_t, 8) = { 0 };
         if (!mac_fn(&out_buf[iso_start], iso_len - 8u, mac, mac_ctx)) return false;
         hps_memcpy(&out_buf[iso_start + iso_len - 8u], mac, 8u);
         iso8583_put_bytes(msg, mac_field, mac, 8);

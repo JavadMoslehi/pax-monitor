@@ -1,3 +1,4 @@
+#include "hps/string/hps_fixed_str.h"
 #include "hps/base/hps_common.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
@@ -622,7 +623,7 @@ enum {
 static size_t hps_internal_utoa(unsigned long value, const unsigned int base, const bool uppercase,
                                  char out[HPS_INTERNAL_INT_BUF_SIZE]) {
     const char *digits = uppercase ? "0123456789ABCDEF" : "0123456789abcdef";
-    char tmp[HPS_INTERNAL_INT_BUF_SIZE];
+    hps_cstr_field(tmp, (HPS_INTERNAL_INT_BUF_SIZE) - 1u);
     size_t pos = 0U;
     size_t len;
     size_t i;
@@ -712,7 +713,7 @@ int hps_cstr_vformat(char *dst, size_t capacity, const char *format, va_list arg
         bool is_size = false;
         bool numeric = false;
         char sign = '\0';
-        char local[HPS_INTERNAL_INT_BUF_SIZE];
+        hps_cstr_field(local, (HPS_INTERNAL_INT_BUF_SIZE) - 1u);
         const char *text = local;
         int width;
         int precision = -1;
@@ -791,7 +792,7 @@ int hps_cstr_vformat(char *dst, size_t capacity, const char *format, va_list arg
             local[0] = '0';
             local[1] = 'x';
             {
-                char digits[HPS_INTERNAL_INT_BUF_SIZE];
+                hps_cstr_field(digits, (HPS_INTERNAL_INT_BUF_SIZE) - 1u);
                 length = hps_internal_utoa(value, 16U, false, digits);
                 hps_memcpy(local + 2, digits, length);
                 length += 2U;

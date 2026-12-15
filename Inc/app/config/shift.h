@@ -50,8 +50,8 @@
 #define CONTINUE                         4
 
 #include "app/config/shift_type.h"
-extern Shift mainShift;
-extern Shift subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
+extern terminal_shift_t mainShift;
+extern terminal_shift_t subShift[BUSINESS_ID_MAXIMUM_SUB_COUNT];
 
 #include "app/config/shift_batchh_info.h"
 

@@ -1,5 +1,6 @@
 #ifndef HPS_UI_HPS_MENU_TYPE_H
 #define HPS_UI_HPS_MENU_TYPE_H
+#include "hps/string/hps_fixed_str.h"
 
 #include "hps/ui/hps_menu_action_fn.h"
 #include "hps/ui/hps_menu_guard_fn.h"
@@ -12,7 +13,7 @@ extern "C" {
 struct hps_menu_s;
 
 typedef struct hps_menu_s {
-    char                title[HPS_MENU_TITLE_MAX];
+    hps_cstr_field(title, (HPS_MENU_TITLE_MAX) - 1u);
     const void         *tag;           /* optional brand/i18n descriptor (e.g. const i18n_text_t*) */
     hps_menu_action_fn  action;
     hps_menu_guard_fn   guard;

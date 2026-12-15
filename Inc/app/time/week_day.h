@@ -15,7 +15,7 @@ typedef enum {
     WEEK_DAY_FRIDAY    = 5,
     WEEK_DAY_SATURDAY  = 6,
     WEEK_DAY_SUNDAY    = 7
-} WeekDay;
+} weekday_t;
 
 #define WEEK_DAY_ITEMS(item_) \
     item_(WEEK_DAY_MONDAY, "WEEK_DAY_MONDAY") \
@@ -26,7 +26,7 @@ typedef enum {
     item_(WEEK_DAY_SATURDAY, "WEEK_DAY_SATURDAY") \
     item_(WEEK_DAY_SUNDAY, "WEEK_DAY_SUNDAY")
 
-HPS_ENUM_DECLARE(WeekDay, week_day, WEEK_DAY_ITEMS);
+HPS_ENUM_DECLARE(weekday_t, week_day, WEEK_DAY_ITEMS);
 
 #ifdef __cplusplus
 }
