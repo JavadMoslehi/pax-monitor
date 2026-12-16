@@ -946,7 +946,8 @@ bool ui_show_out_of_paper_retry(void) {
 
 
 menu_result_t ui_show_menu(menu_t *menu) {
-	timer_start(&g_menu_timer);
+	if (!menu || !menu->submenu.length) return MENU_STAY;
+    timer_start(&g_menu_timer);
 	//=============================================================================================================================
 	screen_clear();
 	display_show_menu(menu);
@@ -990,10 +991,10 @@ menu_result_t ui_show_menu(menu_t *menu) {
 						return MENU_EXIT_ALL;
 					}
 				}
-				else {//Added by Moslehi
-					screen_clear();
-					return MENU_EXIT_ALL;
-				}//Added by Moslehi
+				else {
+                    screen_clear();
+                    return MENU_EXIT_ALL;
+                }
 			}
 		} break;
 
@@ -2378,7 +2379,7 @@ bool ui_get_bill_id(char* buffer) {
 
 	//	common_PadLeft(buffer, 13, '0');
 	//	common_trimLeft(buffer, '0');
-		check_bill_id = common_check_bill_id_new(buffer);
+		check_bill_id = hps_cstr_length(buffer) >= 2u && common_check_bill_id_new(buffer);
 		//CheckBillID = common_CheckBillID(buffer);
 	//CheckBillID = true;	// No Checking Bill ID
 	if (check_bill_id) {
@@ -2387,7 +2388,7 @@ bool ui_get_bill_id(char* buffer) {
 	else {
 		screen_clear();
 		screen_show_string_on_center(1, TR("شناسه وارد شده نامعتبر است", "Invalid ID"));
-		screen_show_string_on_center(2, TR("شناسه قبض یا پرداخت", "Bill or payment ID"));
+		screen_show_string_on_center(2, TR("شناسه‌ها را بررسی کنید", "Check the entered IDs"));
 
 		keyboard_clear_buffer();
 		timer_start(&g_menu_timer);
@@ -2406,7 +2407,7 @@ bool ui_get_bill_amount(char* bufferID, char* bufferAmount) {
 		return false;
 	//    common_PadLeft(bufferAmount, 13, '0');
 	//	common_trimLeft(bufferAmount, '0');
-		check_bill_amount=common_check_bill_amount_new(bufferID, bufferAmount);
+		check_bill_amount = hps_cstr_length(bufferAmount) >= 6u && common_check_bill_amount_new(bufferID, bufferAmount);
 		//CheckBillAmount=common_CheckBillAmount(bufferID, bufferAmount);
 	//CheckBillAmount = true;	// No Checking Bill Amount
 	if (check_bill_amount) {
@@ -2415,7 +2416,7 @@ bool ui_get_bill_amount(char* bufferID, char* bufferAmount) {
 	else {
 		screen_clear();
 		screen_show_string_on_center(1, TR("شناسه پرداخت نامعتبر است", "Invalid payment ID"));
-		screen_show_string_on_center(2, TR("شناسه قبض یا پرداخت", "Bill or payment ID"));
+		screen_show_string_on_center(2, TR("شناسه‌ها را بررسی کنید", "Check the entered IDs"));
 
 		keyboard_clear_buffer();
 		timer_start(&g_menu_timer);
@@ -2424,7 +2425,8 @@ bool ui_get_bill_amount(char* bufferID, char* bufferAmount) {
 		return false;
 	}
 }
-ui_showBillPaymentType(char* billID, int nline) {
+static void ui_showBillPaymentType(char* billID, int nline) {
+    if (!billID || hps_cstr_length(billID) < 2u) return;
 
 	hps_cstr_field(sz_bill_id, 127);
 	char service_code;
@@ -6642,11 +6644,17 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 		return false;
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
-	if (b_pass == 0x02 && !terminal_has_charge_business_id()) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1,
-		               TR("شناسه‌های شارژ تنظیم نشده‌اند", "Top-up IDs are not configured"));
-		return false;
-	}
+    if (b_pass == 0x02 && !terminal_has_charge_business_id()) {
+        /* ECD shared identity. Never mix a partial dedicated pair with the main pair. */
+        if (hps_cstr_has_content(terminal_config_get_charge_terminal_id()) ||
+            hps_cstr_has_content(terminal_config_get_charge_merchant_id())) {
+            ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1,
+                TR("شناسه‌های شارژ ناقص است", "Incomplete top-up IDs"));
+            return false;
+        }
+        LOG_INFO(LOG_MOD_CUSTOMER, "Recharge using main terminal and merchant IDs");
+        b_pass = 0x01;
+    }
 	if (ui_is_finished_get_business_id_by_user(outputTerminalId, outputMerchantId, b_pass) == true) {
 		return true;
 	}
@@ -6679,7 +6687,7 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 	//strcpy(title, TR("دریافت پذیرندگان", "Ui Select Merchant"));	
 	hps_cstr_copy(title, sizeof(title), TR("انتخاب پذیرنده", "Select Merchant"));
 	if (!(businessIdMenu = menu_create_menu(title, NULL, NULL))) {
-		return MENU_EXIT_ALL;
+		return false;
 	}
 	for (i = 0; i < business_id_length; i++) {
 		menu_add_sub_legacy_cp1256(businessIdMenu, business_id_get_merchant_name(&businessId[i]), NULL, NULL);
@@ -6687,7 +6695,11 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	screen_clear();
 	menuFunction = ui_show_menu(businessIdMenu);
-	if (menuFunction == MENU_EXIT_ALL) {
+	if (menuFunction != MENU_EXIT_ALL || !menu_get_submenu(businessIdMenu)) {
+        menu_destroy_menu(businessIdMenu);
+        return false;
+    }
+    {
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 17, businessIdMenu->selected_index: %d", (int)(businessIdMenu->selected_index));
 		hps_cstr_copy_unbounded(outputTerminalId, business_id_get_terminal_id(&businessId[businessIdMenu->selected_index - 1]));
 		hps_cstr_copy_unbounded(outputMerchantId, business_id_get_merchant_id(&businessId[businessIdMenu->selected_index - 1]));
@@ -6696,7 +6708,8 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 18, outputTerminalId: %s", (const char*)(outputTerminalId));
 		LOG_DBG(LOG_MOD_UI, "ui_getMerchantIdAndTerminalIdFromUser() 19, outputMerchantId: %s", (const char*)(outputMerchantId));
 	}
-	return menuFunction;
+	    menu_destroy_menu(businessIdMenu);
+        return true;
 }
 
 

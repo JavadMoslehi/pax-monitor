@@ -45,77 +45,121 @@
 
 int g_network_socket = -1;
 
-/* PPP reports 1 while establishing the data link and 0 when ready. */
-static int wl_wait_for_data(void)
-{
-    int remaining = 200;
-    int status = WlPppCheck();
+/* One modem operation per idle tick. SDK calls themselves are synchronous. */
+enum mobile_phase { MOBILE_OFF, MOBILE_CHECK, MOBILE_LOGOUT, MOBILE_SELECT,
+    MOBILE_INIT, MOBILE_LOGIN, MOBILE_WAIT, MOBILE_ROUTE, MOBILE_READY, MOBILE_BACKOFF };
+static enum mobile_phase mobile_state;
+static uint32_t mobile_since;
+static uint32_t mobile_last_poll;
+static unsigned char mobile_slot;
 
-    while (status == 1 && remaining-- > 0) {
-        timer_create_delay(50);
-        status = WlPppCheck();
+static void mobile_begin(bool force)
+{
+    mobile_slot = g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
+    mobile_state = force ? MOBILE_LOGOUT : MOBILE_CHECK;
+    g_sim_card = false;
+    LOG_INFO(LOG_MOD_NET, "Cellular start slot=%u reconfigure=%d",
+             (unsigned int)mobile_slot + 1u, (int)force);
+}
+
+void wl_start_saved(void)
+{
+    mobile_begin(false);
+}
+
+static void mobile_step(const char *pin)
+{
+    const uint32_t now = pal_timer_get_count();
+    int rc = 0;
+    int phase = (int)mobile_state;
+    if (mobile_state == MOBILE_BACKOFF) {
+        if ((uint32_t)(now - mobile_since) >= 30000u) mobile_begin(false);
+        return;
     }
-    return status;
+    if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_READY) return;
+    if (mobile_state == MOBILE_WAIT && (uint32_t)(now - mobile_last_poll) < 200u) return;
+    switch (mobile_state) {
+    case MOBILE_CHECK:
+        LOG_INFO(LOG_MOD_NET, "Cellular: WlPppCheck");
+        rc = WlPppCheck();
+        if (rc == 0) { g_sim_card = true; mobile_state = MOBILE_ROUTE; }
+        else if (rc == 1) { mobile_since = now; mobile_last_poll = now; mobile_state = MOBILE_WAIT; }
+        else mobile_state = MOBILE_SELECT;
+        break;
+    case MOBILE_LOGOUT:
+        LOG_INFO(LOG_MOD_NET, "Cellular: resetting data session");
+        rc = WlPppCheck();
+        if (rc == 0 || rc == 1) WlPppLogout();
+        mobile_state = MOBILE_SELECT;
+        break;
+    case MOBILE_SELECT:
+        LOG_INFO(LOG_MOD_NET, "Cellular: WlSelSim");
+        rc = WlSelSim(mobile_slot);
+        mobile_state = (rc == 0 || mobile_slot == 0u) ? MOBILE_INIT : MOBILE_BACKOFF;
+        break;
+    case MOBILE_INIT:
+        LOG_INFO(LOG_MOD_NET, "Cellular: WlInit");
+        rc = WlInit((const unsigned char *)pin);
+        g_sim_card = (rc == 0 || rc == -212);
+        mobile_state = g_sim_card ? MOBILE_LOGIN : MOBILE_BACKOFF;
+        break;
+    case MOBILE_LOGIN:
+        LOG_INFO(LOG_MOD_NET, "Cellular: WlPppLogin");
+        rc = WlPppLogin((unsigned char*)g_terminal_network_settings.gprs.apn, 0, 0, 0x01, 3000, 10000);
+        mobile_since = pal_timer_get_count();
+        mobile_last_poll = mobile_since;
+        mobile_state = (rc == 0 || rc == -13 || rc == 1) ? MOBILE_WAIT : MOBILE_BACKOFF;
+        break;
+    case MOBILE_WAIT:
+        mobile_last_poll = now;
+        rc = WlPppCheck();
+        if (rc == 1 && (uint32_t)(now - mobile_since) < 10000u) return;
+        mobile_state = rc == 0 ? MOBILE_ROUTE : MOBILE_BACKOFF;
+        break;
+    case MOBILE_ROUTE:
+        LOG_INFO(LOG_MOD_NET, "Cellular: selecting route");
+        rc = RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
+        mobile_state = rc == 0 ? MOBILE_READY : MOBILE_BACKOFF;
+        if (rc == 0) g_sim_card = true;
+        break;
+    default: return;
+    }
+    LOG_INFO(LOG_MOD_NET, "Cellular phase=%d rc=%d elapsed_ms=%lu next=%d", phase, rc,
+             (unsigned long)(uint32_t)(pal_timer_get_count() - now), (int)mobile_state);
+    if (mobile_state == MOBILE_BACKOFF) {
+        mobile_since = pal_timer_get_count();
+        LOG_WARN(LOG_MOD_NET, "Cellular unavailable rc=%d retry_s=30", rc);
+    }
+}
+
+bool wl_poll_saved(void)
+{
+    if (mobile_state == MOBILE_OFF) mobile_begin(false);
+    if (mobile_state == MOBILE_READY &&
+        (uint32_t)(pal_timer_get_count() - mobile_last_poll) >= 5000u) {
+        mobile_last_poll = pal_timer_get_count();
+        if (WlPppCheck() != 0) mobile_begin(false);
+    }
+    mobile_step("");
+    return mobile_state == MOBILE_READY;
 }
 
 int wl_init(const char* sim_pin)
 {
-    int ret;
-    const unsigned char sim_slot = g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
-
-    /* Avoid a redundant logout on a cold modem. Preserve forced reconfiguration
-     * for an active session when the user changes slot or APN. */
-    g_sim_card = false;
-    ret = WlPppCheck();
-    if (ret == 0 || ret == 1) {
-        WlPppLogout();
-    }
-    ret = WlSelSim(sim_slot);
-    if (ret != 0) {
-        LOG_WARN(LOG_MOD_GPRS, "Could not select SIM slot: slot=%u sdk_rc=%d",
-                 (unsigned int)sim_slot + 1u, ret);
-        /* Some single-SIM devices have no slot selector. Try the default slot. */
-        if (sim_slot != 0u) {
-            return -1;
-        }
-    }
-
-    ret = WlInit((const unsigned char *)sim_pin);
-    if (ret == -209) {
-        LOG_WARN(LOG_MOD_GPRS, "No SIM detected: slot=%u sdk_rc=%d",
-                 (unsigned int)sim_slot + 1u, ret);
-        return -1;
-    }
-    if (ret != 0 && ret != -212) {
-        LOG_ERR(LOG_MOD_GPRS, "Cellular modem initialization failed: sdk_rc=%d", ret);
-        return -1;
-    }
-    g_sim_card = true;
-
-    ret = WlPppLogin((unsigned char*)g_terminal_network_settings.gprs.apn, 0, 0, 0x01, -1, 10000);
-    if (ret == 0 || ret == -13) {
-        ret = wl_wait_for_data();
-    }
-    if (ret != 0) {
-        LOG_WARN(LOG_MOD_GPRS, "Cellular data link unavailable: slot=%u sdk_rc=%d",
-                 (unsigned int)sim_slot + 1u, ret);
-        return -1;
-    }
-    ret = RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
-    if (ret != 0) {
-        LOG_WARN(LOG_MOD_GPRS, "Could not select cellular route: sdk_rc=%d", ret);
-        return -1;
-    }
-    LOG_INFO(LOG_MOD_GPRS, "Cellular data link ready: slot=%u", (unsigned int)sim_slot + 1u);
-    return 0;
+    const uint32_t start = pal_timer_get_count();
+    mobile_begin(true);
+    do {
+        mobile_step(sim_pin);
+        if (mobile_state == MOBILE_READY) return 0;
+        if (mobile_state == MOBILE_BACKOFF) return -1;
+        timer_create_delay(50);
+    } while ((uint32_t)(pal_timer_get_count() - start) < 16000u);
+    return -1;
 }
 
 bool wl_check(void)
 {
-    if (g_sim_card && wl_wait_for_data() == 0) {
-        return RouteSetDefault(PAL_NET_ROUTE_CELLULAR) == 0;
-    }
-    return wl_init("") == 0;
+    return wl_poll_saved() && RouteSetDefault(PAL_NET_ROUTE_CELLULAR) == 0;
 }
 
 void wl_disconnect(void) {
@@ -207,6 +251,8 @@ error:
 }
 
 void wl_cleanup(void) {
+    mobile_state = MOBILE_OFF;
+    g_sim_card = false;
 	wl_disconnect();
 	WlPppLogout();
 }

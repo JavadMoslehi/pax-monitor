@@ -547,7 +547,6 @@ customer_result_t customer_purchase(bool with_purchase_id) {
 
 	//strcpy(tran_info.szTerminalID,terminalConfig.terminal1Id);
 	//strcpy(tran_info.szMerchantID,terminalConfig.merchant1Id);
-	transaction_save_in_last_transaction_file(&transaction);
 
 	terminal_config_save_file();
 
@@ -598,12 +597,12 @@ customer_result_t customer_purchase(bool with_purchase_id) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "customerResult: %s", string_boolalpha(customer_result));
 	if (!transaction_is_successful(&transaction)) {
 		LOG_MARK(LOG_MOD_CUSTOMER);
-		if (terminal_has_pending_transactions()) {
+		if (transaction_should_it_be_reversed(&transaction) && terminal_has_pending_transactions()) {
 			LOG_MARK(LOG_MOD_CUSTOMER);
 			int i = 0;
 			for (i = 0; i < 1; i++) {
 				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
-				if (transaction_send_reversal(&transaction, false, true)) {
+				if (transaction_send_reversal(&transaction, true, true)) {
 					LOG_MARK(LOG_MOD_CUSTOMER);
 					transaction_set_ok_last_transaction();
 					show_message_box(TR("برگشت تراکنش موفق بود", "Reversal successful"), NULL, MB_SUCCESSFULL, TOP, NULL);
@@ -823,7 +822,7 @@ cleanup:
 }
 customer_result_t customer_normal_charge(simcard_operator type, unsigned long amount) {
 	customer_result_t ret = CUSTOMER_OK;
-	transaction_t transaction;
+	transaction_t transaction = { 0 };
 	int i;
 	int n_number;
 	hps_cstr_field(s_temp, 12);
@@ -836,7 +835,7 @@ customer_result_t customer_normal_charge(simcard_operator type, unsigned long am
 		goto cleanup;
 	}
 	if (!ui_get_merchant_id_and_terminal_id_from_user(transaction.terminal_id, transaction.merchant_id, 0x02)) {
-		ret = false;
+		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 2, transaction.terminalId: %s", (const char*)(transaction.terminal_id));
@@ -846,42 +845,37 @@ customer_result_t customer_normal_charge(simcard_operator type, unsigned long am
 		goto cleanup;
 	}
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 3");
-	if ((n_number = ui_get_numberof_charges()) == 0) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 4, nNumber: %d", (int)(n_number));
+	n_number = ui_get_numberof_charges();
+    if (n_number < 1 || n_number > 9) return CUSTOMER_NOK;
+    LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 4, nNumber: %d", (int)(n_number));
 
 
-	hps_cstr_format(s_temp, sizeof(s_temp), "%012d", n_number * amount);
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 5, sTemp: %s", (const char*)(s_temp));
-
-	if (!cust_get_pin(false, s_temp)) {
-		ret = CUSTOMER_NOK;
-		goto cleanup;
-	}
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 6");
-
-	if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS || terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
-		connect_first = net_connect();
-		if (!connect_first) {
-			int result = -1;
-			result = cust_change_auto_connection_type(true, 3);
-			if (result == -1) {
-				ret = CUSTOMER_NOK;
-				goto cleanup;
-			}
-		}
-	}
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 7");
-
-	
-	//printform_PrePrint(&transaction);
-
-	LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 8");
-
-	for (i = 0; i < n_number; i++) {
-		ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش", "Transaction"), TR("در حال پردازش", "Processing"));
+	hps_cstr_format(s_temp, sizeof(s_temp), "%012lu", amount);
+    for (i = 0; i < n_number; ++i) {
+        /* Each 282 buys one voucher. Each requires a separate authorization. */
+        if (n_number > 1) {
+            hps_cstr_define(progress, 63);
+            hps_cstr_format(progress, sizeof(progress), "%s %d/%d",
+                            TR("کارت شارژ", "Voucher"), i + 1, n_number);
+            if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, progress,
+                                TR("پرداخت جداگانه؟", "Separate payment?")))
+                return CUSTOMER_NOK;
+        }
+        if (i > 0) {
+            hps_secure_zero(&transaction, sizeof(transaction));
+            if (!cust_check_printer_paper() ||
+                !ui_get_merchant_id_and_terminal_id_from_user(transaction.terminal_id,
+                                                             transaction.merchant_id, 0x02) ||
+                !cust_check_trans_limit(&transaction)) return CUSTOMER_NOK;
+        }
+        if (!cust_get_pin(false, s_temp)) return CUSTOMER_NOK;
+        connect_first = net_connect();
+        if (!connect_first) {
+            net_disconnect();
+            ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("اتصال برقرار نشد", "Connection failed"));
+            return CUSTOMER_NOK;
+        }
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش", "Transaction"), TR("در حال پردازش", "Processing"));
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 9");
 
 		customer_initialize_transaction(&transaction, isoNormalCharge);
@@ -892,45 +886,21 @@ customer_result_t customer_normal_charge(simcard_operator type, unsigned long am
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 10");
 
 		transaction.service.recharge.operator_type = type;
-		hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012d", amount);
+		hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012lu", amount);
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 11, transaction.amount: %s", (const char*)(transaction.amount));
 
-		hps_cstr_format(transaction.service.recharge.voucher_amount, sizeof(transaction.service.recharge.voucher_amount), "%012d", amount);
+		hps_cstr_format(transaction.service.recharge.voucher_amount, sizeof(transaction.service.recharge.voucher_amount), "%012lu", amount);
 		LOG_DBG(LOG_MOD_CUSTOMER, "customer_normalCharge() 12, tran_info.balance: %s", (const char*)(transaction.service.recharge.voucher_amount));
 
         bool customer_result = customer_execute_transaction(&transaction, connect_first, false)
             == CUSTOMER_TRANSACTION_HANDLED;
-		if (transaction_is_successful(&transaction)) {
-			net_disconnect(); //BUGGY
-			timer_create_delay(500);
-		}/* else {
-			if (terminal_checkIsThereAnyTransactionForSending()) {  //-reversal BUGGY
-				int i = 0;
-				for (i = 0; i < 2; i++) {//v.j
-					uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تائید می کنید", "Merchant Reversal Processing"), TR("در حال انجام", "Merchant Reversal Processing"));
-					if (transaction_correctionOfFinancial_send(&transaction, false, true)) {
-						transaction_setOkLastTransaction();
-						showMessageBox(TR("اخطار", "Transaction Response"), TR("تراکنش اصلاحیه", "Merchant Reversal Success"), MB_REVERSAL_SUCCESSFULL, TOP, NULL);
-					} else {
-						uiShowDialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"), TR("تراکنش با موفقیت", "Response Code Transaction Not Done Successful 93 90"));
-						//uiShowDialog(DIALOG_SHOW_NO_SLEEP, 1, TR("تعداد شارژ مورددرخواست:", "Merchant Reversal Not Done"));
-						timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
-						timer_start(&transactionReverseTimer);
-					}
-				}
-			}
-			ret = CUSTOMER_NOK;
-			goto cleanup;
-		}*/
-
-		if (customer_result == true) {
-			return ret;
-		}
-		else {
-			goto cleanup;
-		}
-
-	}
+		net_disconnect();
+        if (!customer_result || !transaction_is_successful(&transaction) ||
+            !transaction.service.recharge.voucher_pin[0] || terminal_has_pending_transactions()) {
+            return CUSTOMER_NOK;
+        }
+    }
+    return CUSTOMER_OK;
 cleanup:
 	net_disconnect();
 
@@ -957,13 +927,15 @@ customer_result_t customer_direct_charge(topup_type type, char* i_amount, char* 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 2");
 
 	if (!ui_get_merchant_id_and_terminal_id_from_user(transaction.terminal_id, transaction.merchant_id, 0x02)) {
-		ret = false;
+		LOG_INFO(LOG_MOD_CUSTOMER, "Direct charge stopped at terminal_selection");
+		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 3, transaction.terminalId: %s", (const char*)(transaction.terminal_id));
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 4, transaction.merchantId: %s", (const char*)(transaction.merchant_id));
 
 	if (!cust_check_trans_limit(&transaction)) {
+		LOG_INFO(LOG_MOD_CUSTOMER, "Direct charge stopped at transaction_limit");
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
@@ -974,8 +946,9 @@ customer_result_t customer_direct_charge(topup_type type, char* i_amount, char* 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 6");
 
 
-	hps_cstr_format(s_temp, sizeof(s_temp), "%012d", amount);
+	hps_cstr_format(s_temp, sizeof(s_temp), "%012lu", amount);
 	if (!cust_get_pin(false, s_temp)) {
+		LOG_INFO(LOG_MOD_CUSTOMER, "Direct charge stopped at pin_entry");
 		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
@@ -987,6 +960,7 @@ customer_result_t customer_direct_charge(topup_type type, char* i_amount, char* 
 			int result = -1;
 			result = cust_change_auto_connection_type(true, 3);
 			if (result == -1) {
+		LOG_INFO(LOG_MOD_CUSTOMER, "Direct charge stopped at connection");
 				ret = CUSTOMER_NOK;
 				goto cleanup;
 			}
@@ -1003,19 +977,24 @@ customer_result_t customer_direct_charge(topup_type type, char* i_amount, char* 
 	hps_cstr_copy(transaction.service.recharge.mobile_number, sizeof(transaction.service.recharge.mobile_number), i_MobileNo);
 
 	transaction.service.recharge.operator_type = o_OperatorType;
-	hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012d", amount);
+	hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012lu", amount);
     bool customer_result = customer_execute_transaction(&transaction, connect_first, false)
         == CUSTOMER_TRANSACTION_HANDLED;
 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 11");
 
-	transaction_set_ok_last_transaction();
+	if (customer_result && transaction_is_successful(&transaction)) {
+		transaction_set_ok_last_transaction();
+	} else {
+		ret = CUSTOMER_NOK;
+	}
 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 12");
 
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (customer_result == true) {
 				LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 13");
+        net_disconnect();
 		return ret;
 	}
 	else {
@@ -1201,7 +1180,7 @@ static bool bill_calc_amount(const char *payment_id, char *amount)
 }
 //=============================================================================================================
 customer_result_t customer_bill_pay(void) {
-	customer_result_t ret = CUSTOMER_OK;
+	customer_result_t ret = CUSTOMER_NOK;
 	bool customer_response;
 	hps_cstr_define(BillID, 18);
 	hps_cstr_define(bill_amount, 18);
@@ -1232,7 +1211,7 @@ customer_result_t customer_bill_pay(void) {
 	font_select(FONT_TARGET_PRINTER, FONT_PRINTER_DEFAULT_SIZE);
 
 	if (!ui_get_merchant_id_and_terminal_id_from_user(transaction.terminal_id, transaction.merchant_id, /*0x00*/0x01)) {
-		ret = false;
+		ret = CUSTOMER_NOK;
 		goto cleanup;
 	}
 	if (!cust_check_trans_limit(&transaction)) {
@@ -1247,7 +1226,7 @@ customer_result_t customer_bill_pay(void) {
 				
 				
 
-				customer_initialize_transaction(&transaction, isoBillPaymentInq);
+				
 				//cust_GenerateAndSetRRNForTransaction(&tran_info);
 
 
@@ -1284,33 +1263,18 @@ customer_result_t customer_bill_pay(void) {
 						goto cleanup;
 					}
 				    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("تراکنش", "Transaction"), TR("در حال پردازش", "Processing"));
-					if (customer_bill_inquiry(&transaction) == CUSTOMER_NOK) {
-						ret = CUSTOMER_NOK;
-						goto cleanup;
-					}
-					//if(terminalConfig.connectionType == CONNECTION_TYPE_GPRS || terminalConfig.connectionType == CONNECTION_TYPE_WIFI)
-					connect_first = net_connect();
-					if (!connect_first) {
-						m_force_disconnect = true;
-					}
-					if (terminal_config_get_customer_reciept_status() == SETTINGS_OF_PAPER_RECIEPT_CUSTOMER_IS_PRINTING) {//if (g_terminal_options.receipts.customer_mode == 0x00) {
-					//	printform_PrePrint(&transaction);
-					}
-
-
-					//v2.2.30-PF990625
-					hps_cstr_copy_unbounded(transaction.card.track2, customer_magnetic_card_track2);
-					hps_cstr_copy_unbounded(transaction.card.encrypted_pin, customer_magnetic_card_plained_text_pin1);
-
-
-					transaction.c_iso_msg_type = isoBillPayment;
-					transaction.reference.stan = terminal_config_next_stan();
-					terminal_config_save_stan();
-
-					customer_response = customer_execute_transaction(&transaction, connect_first, false) == CUSTOMER_TRANSACTION_HANDLED;
+					/* ECD 280 is a single bill payment after local ID checks and confirmation. */
+                    customer_initialize_transaction(&transaction, isoBillPayment);
+                    if (!net_connect()) {
+                        m_force_disconnect = true;
+                        goto cleanup;
+                    }
+                    connect_first = true;
+                    customer_response = customer_execute_transaction(&transaction, connect_first, false) == CUSTOMER_TRANSACTION_HANDLED;
+                    net_disconnect();
 					if (customer_response == true) {
 						font_select(FONT_TARGET_PRINTER, FONT_PRINTER_DEFAULT_SIZE);
-						return ret;
+						return transaction_is_successful(&transaction) ? CUSTOMER_OK : CUSTOMER_NOK;
 					}
 					else {
 						goto cleanup;
@@ -1699,6 +1663,25 @@ void reciept_print_after_timeout(transaction_t* transaction) {
 	}
 }
 
+/* An approved recharge always gets its customer copy, regardless of the
+ * purchase threshold. A printer failure must not trigger another debit. */
+static bool customer_finish_recharge(transaction_t *transaction)
+{
+    bool printed;
+    transaction->receipt.print_type = PRINT_TYPE_FULL;
+    transaction_send_confirmation_before_reciept(transaction);
+    reciept_demo_show_transaction(transaction);
+    printed = receipt_print_transaction(transaction, RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING);
+    LOG_INFO(LOG_MOD_CUSTOMER, "Recharge receipt: stan=%d printed=%d",
+             (int)transaction->reference.stan, (int)printed);
+    transaction_send_confirmation_after_reciept(transaction);
+    if (!printed) {
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("تراکنش موفق بود", "Payment approved"),
+                       TR("رسید چاپ نشد", "Receipt not printed"));
+    }
+    return true;
+}
+
 bool customer_check_transaction_result(transaction_t* transaction) {
 	LOG_DBG(LOG_MOD_CUSTOMER, "transaction->cIsoMsgType: %d", transaction->c_iso_msg_type);
 	//=============================================================================================================================
@@ -1801,6 +1784,10 @@ continue0220Transaction:
 			}
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
+        if (transaction->c_iso_msg_type == isoNormalCharge ||
+            transaction->c_iso_msg_type == isoDirectCharge) {
+            return customer_finish_recharge(transaction);
+        }
 		transaction_send_confirmation_before_reciept(transaction);
 		//-------------------------------------------------------------------------------------------------------------------------
 		transaction->receipt.print_type = PRINT_TYPE_FULL /*trying to fix Amount not Printing */;
@@ -2207,19 +2194,9 @@ continue0220Transaction:
 			break;
 		case false:
 			LOG_MARK(LOG_MOD_CUSTOMER);
-			if (transaction->c_iso_msg_type != isoSale
-				&&
-				transaction->c_iso_msg_type != isoSale
-				&&
-				transaction->c_iso_msg_type != (-999)
-				//Added by Moslehi for isoFuel must not be saved in last transaction
-				&&
-				transaction->c_iso_msg_type != (-999)
-				&&
-				transaction->c_iso_msg_type != (-999)
-				) {
-				LOG_MARK(LOG_MOD_CUSTOMER);
-				transaction_set_ok_last_transaction();
+			if (transaction->result.communication_error == COMM_ERR_SUCCESSFUL &&
+                transaction->result.action_code > 0 && transaction_is_financial_type(transaction)) {
+                transaction_set_ok_last_transaction();
 			}
 			break;
 		}
@@ -3157,7 +3134,7 @@ customer_result_t test_unit_purchase(bool with_purchase_id) {
 			int i = 0;
 			for (i = 0; i < 1; i++) {//v.j//for (i = 0; i < 2; i++) {//v.j
 				ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("برگشت تراکنش", "Reversing transaction"), TR("در حال انجام", "In progress"));
-				if (transaction_send_reversal(&transaction, false, true)) {
+				if (transaction_send_reversal(&transaction, true, true)) {
 					transaction_set_ok_last_transaction();
 					show_message_box(TR("برگشت تراکنش موفق بود", "Reversal successful"), NULL, MB_SUCCESSFULL, TOP, NULL);
 				}

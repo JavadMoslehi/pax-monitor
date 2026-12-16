@@ -19,7 +19,12 @@ enum eIso {
 	isoDirectCharge,
     isoPurchaseConfirm,
     isoPurchaseReversal,
-isoEnd /* End sentinel. */
+    isoBillConfirm,
+    isoVoucherConfirm,
+    isoBillReversal,
+    isoVoucherReversal,
+    isoTopupReversal,
+    isoEnd /* End sentinel. */
 };
 
 #define E_ISO_ITEMS(item_) \
@@ -38,6 +43,11 @@ isoEnd /* End sentinel. */
     item_(isoDirectCharge, "isoDirectCharge") \
     item_(isoPurchaseConfirm, "isoPurchaseConfirm") \
     item_(isoPurchaseReversal, "isoPurchaseReversal") \
+    item_(isoBillConfirm, "isoBillConfirm") \
+    item_(isoVoucherConfirm, "isoVoucherConfirm") \
+    item_(isoBillReversal, "isoBillReversal") \
+    item_(isoVoucherReversal, "isoVoucherReversal") \
+    item_(isoTopupReversal, "isoTopupReversal") \
     item_(isoEnd, "isoEnd")
 
 #ifdef __cplusplus

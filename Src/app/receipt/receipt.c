@@ -493,6 +493,18 @@ void printform_print_field(const char *label, char *value) {
     printform_print_aligned_field(label, value, false);
 }
 
+static void receipt_print_time_terminal(char *value)
+{
+    const char *label = TR("زمان/پایانه", "Time/Term");
+    hps_cstr_define(line, 127);
+    font_select(FONT_TARGET_PRINTER, FONT_SIZE_32);
+    hps_cstr_format(line, sizeof(line), "%s: %s", label, value);
+    if (printer_arabic_get_string_width_based_on_current_printer_font((unsigned char *)line) > 370)
+        font_select(FONT_TARGET_PRINTER, FONT_SIZE_24);
+    printform_print_aligned_field(label, value, false);
+    font_select(FONT_TARGET_PRINTER, FONT_PRINTER_DEFAULT_SIZE);
+}
+
 void printform_print_field_reverse(const char *label, char *value) {
     printform_print_aligned_field(label, value, true);
 }
@@ -772,7 +784,7 @@ void reciept_paper_print_terminal_id_and_date_time_1(transaction_t* transaction)
 		hps_cstr_field(buffer, 63);
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%s-%s-%s", time, date, terminal_id);//sprintf(buffer, "%s-%s/%s",  time, date, terminalId);
-		printform_print_field(TR("زمان/پایانه", "Time/Term"), buffer);
+		receipt_print_time_terminal(buffer);
 	}
 }
 void reciept_paper_print_terminal_id_and_date_time(transaction_t* transaction) {
@@ -844,7 +856,7 @@ void reciept_paper_print_terminal_id_and_date_time(transaction_t* transaction) {
 		hps_cstr_field(buffer, 63);
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%s/%s-%s", terminal_id, time, date );//sprintf(buffer, "%s-%s/%s",  time, date, terminalId);
-		printform_print_field(TR("زمان/پایانه", "Time/Term"), buffer);
+		receipt_print_time_terminal(buffer);
 	}
 }
 //This is better
@@ -944,7 +956,7 @@ void reciept_paper_print_voucher_id_and_date_time(transaction_t* current_transac
 		hps_cstr_field(buffer, 63);
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%s-%s-%s", time, date, terminal_id);//sprintf(buffer, "%s-%s/%s",  time, date, terminalId);
-		printform_print_field(TR("زمان/پایانه", "Time/Term"), buffer);
+		receipt_print_time_terminal(buffer);
 	}
 }
 void reciept_paper_print_card_number(transaction_t *transaction) {
@@ -4600,7 +4612,7 @@ void printform_date_time_terminal( transaction_t* pTranInfo) {
 	hps_cstr_format(sz_temp, sizeof(sz_temp), "%s/%2.2d:%2.2d-%2.2d/%2.2d/%4.4d", sz_terminal_id_trimed, pTranInfo->date_time.gregorian.hour, pTranInfo->date_time.gregorian.minute,
 		pTranInfo->date_time.solar.day, pTranInfo->date_time.solar.month, pTranInfo->date_time.solar.year);
 	font_convert_legacy_text(sz_temp, -1, false);
-	printform_print_field(TR("زمان/پایانه", "Time/Term"), sz_temp);
+	receipt_print_time_terminal(sz_temp);
 }
 //=========================================================================================================================
 //=========================================================================================================================

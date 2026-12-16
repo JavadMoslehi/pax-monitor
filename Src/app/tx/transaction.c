@@ -179,48 +179,19 @@ bool transaction_save_in_last_transaction_file(transaction_t* current_transactio
 	bool b_res = false;
 	//=========================================================================================================
 	switch (current_transaction->c_iso_msg_type) {
+    case isoSale:
+    case isoSalewID:
+    case isoBillPayment:
+    case isoNormalCharge:
+    case isoDirectCharge:
+        break;
+    default:
+        /* Follow-ups must never overwrite the pending original. */
+        return true;
+    }
 
-	case isoReversal:
-	case isoVerify:
-	case isoSale:
-	case isoPurchaseConfirm:
-	case isoPurchaseReversal:
-
-	case isoReversalCharge:
-	case isoVerifyCharge:
-
-
-	case isoManagement:
-		LOG_MARK(LOG_MOD_TXN);
-		return true;
-
-	default:
-		LOG_MARK(LOG_MOD_TXN);
-		break;
-	}
-
-	file_management_delete_file_by_name(FILE_NAME_OF_LAST_TRANSACTION);
-	LOG_MARK(LOG_MOD_TXN);
-	screen_icon_set(SCREEN_ICON_LOCK, SCREEN_ICON_DISABLE);//danger
-
-
-	switch (current_transaction->c_iso_msg_type) {
-	case isoSale:
-	case isoSalewID:
-	case isoNormalCharge:
-	case isoDirectCharge:
-		LOG_MARK(LOG_MOD_TXN);
-		break;
-
-	default:
-		LOG_MARK(LOG_MOD_TXN);
-		return true;
-	}
-
-
-	//=======================================================================================================	
-	{
-		file_management* storage_file = NULL;
+    {
+        file_management* storage_file = NULL;
 		storage_file = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
 		LOG_MARK(LOG_MOD_TXN);
 		if (storage_file == NULL) {
@@ -272,6 +243,7 @@ static bool transaction_exchange(transaction_t* transaction, int connected, bool
                 switch (transaction->c_iso_msg_type) {
                 case isoSale:
                 case isoSalewID:
+                case isoBillPayment:
                 case isoNormalCharge:
                 case isoDirectCharge:
                     break;
@@ -320,7 +292,10 @@ int transaction_send(transaction_t* transaction, int is_established_network) {
 
     transaction_debug("Transaction before exchange", transaction);
     sent = transaction_exchange(transaction, is_established_network, false);
-    transaction_save_in_last_transaction_file(transaction);
+    /* The transport already checkpointed the original after a complete write. */
+    if (sent && !transaction_save_in_last_transaction_file(transaction)) {
+        LOG_ERR(LOG_MOD_TXN, "Could not persist response stan=%d", (int)transaction->reference.stan);
+    }
     return sent;
 }
 
@@ -447,7 +422,12 @@ char* transaction_get_card_number(transaction_t* current_transaction, char* outp
 static char transaction_followup_kind(const transaction_t *source, bool confirmation)
 {
     const bool purchase = source->c_iso_msg_type == isoSale || source->c_iso_msg_type == isoSalewID;
+    if (confirmation && source->c_iso_msg_type == isoNormalCharge) return isoVoucherConfirm;
+    if (confirmation && source->c_iso_msg_type == isoBillPayment) return isoBillConfirm;
     if (confirmation) return purchase ? isoPurchaseConfirm : isoVerify;
+    if (source->c_iso_msg_type == isoBillPayment) return isoBillReversal;
+    if (source->c_iso_msg_type == isoNormalCharge) return isoVoucherReversal;
+    if (source->c_iso_msg_type == isoDirectCharge) return isoTopupReversal;
     return purchase ? isoPurchaseReversal : isoReversal;
 }
 
@@ -472,6 +452,13 @@ static bool transaction_send_followup(const transaction_t *source, bool connect_
     bool exchanged;
 
     if (!source) return false;
+    if (confirmation && (source->c_iso_msg_type == isoBillPayment || source->c_iso_msg_type == isoNormalCharge) &&
+        (source->result.communication_error != COMM_ERR_SUCCESSFUL ||
+         source->result.action_code != 0 || source->result.reversed ||
+         !hps_cstr_has_content(source->reference.rrn))) {
+        LOG_WARN(LOG_MOD_TXN, "Financial confirmation skipped: approval or RRN missing");
+        return false;
+    }
     switch (g_device_model) {
     case DEVICE_MODEL_S910_COLOR:
         allow_connection_change = false;
@@ -489,13 +476,17 @@ static bool transaction_send_followup(const transaction_t *source, bool connect_
         break;
     }
 
+    if (!confirmation) {
+        LOG_INFO(LOG_MOD_TXN, "Reversal 0420 function=400 stan=%d type=%d reconnect=%d",
+                 (int)source->reference.stan, (int)source->c_iso_msg_type, (int)connect_first);
+    }
     if (connect_first) m_force_disconnect = true;
     if (check_day) {
         hps_datetime_t now = { 0 };
         terminal_get_date_time(&now);
         if (source->date_time.gregorian.day != now.day) {
-            transaction_set_ok_last_transaction();
-            return true;
+            LOG_WARN(LOG_MOD_TXN, "Follow-up deferred: date changed");
+            return false;
         }
     }
     if (connect_first && !transaction_followup_connect(allow_connection_change)) return false;
@@ -569,7 +560,10 @@ bool transaction_should_be_send_correction_of_transaction(transaction_t* current
 bool transaction_should_it_be_reversed(transaction_t* current_transaction) {
 	//=====================================================================================================================
 	switch (current_transaction->c_iso_msg_type) {
-	case isoSale:
+	case isoBillPayment:
+    case isoNormalCharge:
+    case isoDirectCharge:
+    case isoSale:
 	case isoSalewID:
 	//case isoSale:
 	//case isoNormalCharge:
@@ -712,69 +706,31 @@ int transaction_write_at_the_end_of_file(transaction_t* input_transaction,const 
 
 
 //===============================================================================================================================================
-void transaction_send_confirmation_before_reciept(transaction_t* transaction) {
-	switch (g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status) {
-	case true:
-	{
-		switch (transaction->c_iso_msg_type) {
-		case isoSale:
-		case isoSalewID:
-			terminal_confirmation_of_financial_send(transaction);
-			break;
-		case isoNormalCharge:
-			break;
-		}
-	}
-	break;
-	case false:
-	{
-		switch (transaction->c_iso_msg_type) {
-		case isoSale:
-		case isoSalewID:
-		case isoNormalCharge:
-			break;
-		}
-	}
-	break;
-	}
-}
-void transaction_send_confirmation_after_reciept(transaction_t* transaction) {
-	switch (g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status) {
-	case true:
-	{
-		switch (transaction->c_iso_msg_type) {
-		case isoSale:
-		case isoSalewID:
-		case isoNormalCharge:
-			LOG_MARK(LOG_MOD_CUSTOMER);
-			break;
-		default:
-			LOG_MARK(LOG_MOD_CUSTOMER);
-			break;
-		}
-	}
-	break;
-	case false:
-	{
-		switch (transaction->c_iso_msg_type) {
-		case isoSale:
-		case isoSalewID:
-		case isoNormalCharge:
-			LOG_MARK(LOG_MOD_CUSTOMER);
-			terminal_confirmation_of_financial_send(transaction);
-			break;
-		default:
-			LOG_MARK(LOG_MOD_CUSTOMER);
-			break;
-		}
-	}
-	break;
-	}
+static void transaction_confirm_at_receipt_stage(transaction_t *transaction, bool before)
+{
+    if (!transaction || before != g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status)
+        return;
+    switch (transaction->c_iso_msg_type) {
+    case isoSale:
+    case isoSalewID:
+    case isoBillPayment:
+    case isoNormalCharge:
+        terminal_confirmation_of_financial_send(transaction);
+        break;
+    default:
+        break;
+    }
 }
 
+void transaction_send_confirmation_before_reciept(transaction_t *transaction)
+{
+    transaction_confirm_at_receipt_stage(transaction, true);
+}
 
-
-
+void transaction_send_confirmation_after_reciept(transaction_t *transaction)
+{
+    transaction_confirm_at_receipt_stage(transaction, false);
+}
 
 void transaction_to_record(const transaction_t *legacy, transaction_record_t *out_rec) {
 	hps_cstr_field(raw_pan, 23);

@@ -49,6 +49,7 @@ void printform_print_amount(const char* szFieldNameUtf8, char* amount, int b_rev
 void printform_print_volum(const char* szFieldNameUtf8, char* amount, int b_rev);
 bool printform_print_receipt_header(transaction_t*);
 bool printform_print_receipt_remnent(transaction_t*);
+void reciept_demo_show_transaction(transaction_t *transaction);
 bool receipt_print_transaction(transaction_t*, int n_print_num);
 
 /* ==========================================================================

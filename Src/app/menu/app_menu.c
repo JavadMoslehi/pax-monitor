@@ -34,7 +34,7 @@ static Menu* menu_alloc_node(menu_action_fn_t action, menu_guard_fn_t guard) {
 	Menu* menu = (Menu*)menu_pool_malloc(sizeof(Menu));
 	if (!menu) {
 		hps_mempool_stats st = menu_pool_stats();
-		LOG_ERR(LOG_MOD_UI,
+		LOG_ERR(LOG_MOD_CUSTOMER,
 			"menu_pool exhausted! used=%u/%u peak=%u",
 			st.used,
 			st.capacity,
@@ -45,7 +45,6 @@ static Menu* menu_alloc_node(menu_action_fn_t action, menu_guard_fn_t guard) {
 	menu->top_index = 1;
 	menu->submenu.length = 0;
 	menu->i18n.has_text = false;
-	lang_set(LANG_FA);
 	menu->action = action;
 	menu->guard = guard;
 	return menu;
@@ -100,7 +99,7 @@ void menu_go_to_index(menu_t* menu, char key_pressed) {
 	}
 }
 bool menu_validate_guard(const menu_t* menu) {
-	return (menu && menu->guard) ? menu->guard() : true;
+	return menu && (!menu->guard || menu->guard());
 }
 bool menu_validate_gaurd(menu_t* menu) {
 	return menu_validate_guard(menu);
@@ -109,7 +108,9 @@ menu_result_t menu_action(menu_t* menu) {
 	return (menu->action) ? ((*menu->action)()) : MENU_STAY;
 }
 menu_t* menu_get_submenu(menu_t* menu) {
-	return menu ? (menu->submenu.data[menu->selected_index - 1]) : NULL;
+	if (!menu || menu->selected_index < 1 || menu->selected_index > menu->submenu.length)
+        return NULL;
+    return menu->submenu.data[menu->selected_index - 1];
 
 }
 //=====================================================================
@@ -496,9 +497,6 @@ menu_result menu_customer_show_menu(void) {
 		LOG_WARN(LOG_MOD_EVENT, "Customer menu unavailable: main_ids=%d working_keys=%d",
 		         (int)terminal_has_business_id(), (int)terminal_config_has_working_keys());
 		ui_show_terminal_has_no_config();
-		if (!terminal_is_provisioned()) {
-			menu_terminal_config_change_business_id();
-		}
 		goto cleanup;
 	}
 
@@ -538,7 +536,8 @@ menu_result menu_customer_show_menu(void) {
 			break;
 
 		case CONNECTION_TYPE_WIFI:
-			break;
+            ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("وای‌فای متصل نیست", "Wi-Fi disconnected"));
+            break;
 
 		default:
 			break;
@@ -564,6 +563,7 @@ menu_result menu_customer_show_menu(void) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (!(customerMenu = menu_create_menu(TR("مشتری", "Customer"), NULL, NULL))) {
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("حافظه منو کافی نیست", "Menu memory full"));
 		goto cleanup;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -635,7 +635,7 @@ menu_result menu_customer_show_menu(void) {
 		//=========================================================================================================================
 		{		
 			Menu* normalChargeMenu;
-			if (!(normalChargeMenu = menu_create_sub_menu(chargeMenu, TR("خرید شارژ", "Mobile top-up"), NULL, NULL))) {
+			if (!(normalChargeMenu = menu_create_sub_menu(chargeMenu, TR("شارژ رمزدار", "Voucher recharge"), NULL, NULL))) {
 				goto cleanup;
 			}
 			{
@@ -723,7 +723,8 @@ menu_result menu_customer_show_menu(void) {
 		terminal_config_save_file();
 		m_auto_change_connection = false;
 	}
-	return menuFunctionResult;
+	menu_destroy_menu(customerMenu);
+    return menuFunctionResult;
 	//-----------------------------------------------------------------------------------------------------------------------------
 cleanup:
 	net_post_disconnect();
@@ -1814,25 +1815,24 @@ menu_result menu_show_customer_direct_charge_normal_mci(void) {
 
 	g_TopUptype = TOPUP_TYPE_NORMAL;
 	g_OperatorType = OPERATOR_MCI;
-	oprator_Type = ui_get_mobile_no(mobile_no);
+    oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
 		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		menu = menu_create_menu(TR("همراه اول", "MCI"), NULL, NULL);
 		if (menu == NULL)
-		return;
+		return MENU_STAY;
 		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_mci50000_rials, NULL);
 		menu_create_sub_menu(menu, TR("100,000 ریال", "100,000 rial"), menu_direct_charge_of_mci100000_rials, NULL);
 		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_mci200000_rials, NULL);
 		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_mci500000_rials, NULL);
 		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_mci1000000_rials, NULL);
-		ui_show_menu(menu);
-		menu_destroy_menu(menu);
+		menu_result selection = ui_show_menu(menu);
+        menu_destroy_menu(menu);
+        hps_zero_obj(g_DirectChargeMobileNo);
+        return selection;
 	}
-	else {
-		keyboard_is_pressed_cancle_key();
-	}
-	return MENU_EXIT_ALL;
+	return MENU_STAY;
 }
 menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 	hps_cstr_define(mobile_no, 12);
@@ -1844,14 +1844,14 @@ menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 	hps_zero_obj(g_TopUptype);
 
 	g_TopUptype = TOPUP_TYPE_NORMAL;
-	g_OperatorType = OPERATOR_MCI;
-	oprator_Type = ui_get_mobile_no(mobile_no);
+	g_OperatorType = OPERATOR_MTN;
+    oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
 		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		menu = menu_create_menu(TR("ایرانسل", "Irancell"), NULL, NULL);
 		if (menu == NULL)
-			return;
+			return MENU_STAY;
 		menu_create_sub_menu(menu, TR("10,000 ریال", "10,000 rial"), menu_direct_charge_of_mtn10000_rials, NULL);
 		menu_create_sub_menu(menu, TR("20,000 ریال", "20,000 rial"), menu_direct_charge_of_mtn20000_rials, NULL);
 		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_mtn50000_rials, NULL);
@@ -1859,13 +1859,12 @@ menu_result menu_show_customer_direct_charge_normal_mtn(void) {
 		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_mtn200000_rials, NULL);
 		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_mtn500000_rials, NULL);
 		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_mtn1000000_rials, NULL);
-		ui_show_menu(menu);
-		menu_destroy_menu(menu);
+		menu_result selection = ui_show_menu(menu);
+        menu_destroy_menu(menu);
+        hps_zero_obj(g_DirectChargeMobileNo);
+        return selection;
 	}
-	else {
-		keyboard_is_pressed_cancle_key();
-	}
-	return MENU_EXIT_ALL;
+	return MENU_STAY;
 }
 menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 	hps_cstr_define(mobile_no, 12);
@@ -1876,14 +1875,14 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
 
 	g_TopUptype = TOPUP_TYPE_NORMAL;
-	g_OperatorType = OPERATOR_MCI;
-	oprator_Type = ui_get_mobile_no(mobile_no);
+	g_OperatorType = OPERATOR_RTL;
+    oprator_Type = ui_get_mobile_no(mobile_no);
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
 		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
 		menu = menu_create_menu(TR("رایتل", "Customer Mobile Top-Up Rightel"), NULL, NULL);
 		if (menu == NULL)
-			return;
+			return MENU_STAY;
 		menu_create_sub_menu(menu, TR("10,000 ریال", "10,000 rial"), menu_direct_charge_of_rightel10000_rials, NULL);
 		menu_create_sub_menu(menu, TR("20,000 ریال", "20,000 rial"), menu_direct_charge_of_rightel20000_rials, NULL);
 		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_rightel50000_rials, NULL);
@@ -1892,80 +1891,31 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void) {
 		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_rightel500000_rials, NULL);
 		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_rightel1000000_rials, NULL);
 
-		ui_show_menu(menu);
-		menu_destroy_menu(menu);
+		menu_result selection = ui_show_menu(menu);
+        menu_destroy_menu(menu);
+        hps_zero_obj(g_DirectChargeMobileNo);
+        return selection;
 	}
-	else {
-		keyboard_is_pressed_cancle_key();
-	}
-	return MENU_EXIT_ALL;
+	return MENU_STAY;
 }
-menu_result menu_show_customer_direct_charge_wonderful(void) {
-	hps_cstr_define(mobile_no, 12);
-	simcard_operator oprator_Type = OPERATOR_INVALID;
-	Menu* menu = NULL;
-
-
-	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
-
-	g_TopUptype = TOPUP_TYPE_WONDERFUL;
-	oprator_Type = ui_get_mobile_no(mobile_no);
-	screen_clear();
-	if (oprator_Type != OPERATOR_INVALID) {
-		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
-		g_OperatorType = OPERATOR_MTN;
-		menu = menu_create_menu(TR("ایرانسل", "Irancell"), NULL, NULL);
-		if (menu == NULL)
-			return;
-
-		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_mtn50000_rials, NULL);
-		menu_create_sub_menu(menu, TR("100,000 ریال", "100,000 rial"), menu_direct_charge_of_mtn100000_rials, NULL);
-		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_mtn200000_rials, NULL);
-
-		ui_show_menu(menu);
-		menu_destroy_menu(menu);
-	}
-	else {
-		keyboard_is_pressed_cancle_key();
-	}
-	return MENU_EXIT_ALL;
+/* ECD 284 currently encodes standard airtime only. */
+static menu_result menu_special_topup_unsupported(void)
+{
+    ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("شارژ ویژه", "Special top-up"),
+                   TR("برای این سوئیچ فعال نیست", "Unavailable on this switch"));
+    return MENU_STAY;
 }
-menu_result menu_show_customer_direct_charge_sensational(void) {
-	hps_cstr_define(mobile_no, 12);
-	simcard_operator oprator_Type = OPERATOR_INVALID;
-	Menu* menu = NULL;
-
-
-	hps_memset(g_DirectChargeMobileNo, 0, sizeof(g_DirectChargeMobileNo));
-
-	g_TopUptype = TOPUP_TYPE_SENSATIONAL;
-	oprator_Type = ui_get_mobile_no(mobile_no);
-	screen_clear();
-	if (oprator_Type != OPERATOR_INVALID) {
-		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
-		g_OperatorType = OPERATOR_RTL;
-		menu = menu_create_menu(TR("رایتل", "Customer Mobile Top-Up Rightel"), NULL, NULL);
-		if (menu == NULL)
-			return;
-
-		menu_create_sub_menu(menu, TR("20,000 ریال", "20,000 rial"), menu_direct_charge_of_rightel20000_rials, NULL);
-		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_rightel50000_rials, NULL);
-		menu_create_sub_menu(menu, TR("100,000 ریال", "100,000 rial"), menu_direct_charge_of_rightel100000_rials, NULL);
-		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_rightel200000_rials, NULL);
-		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_rightel500000_rials, NULL);
-		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_rightel1000000_rials, NULL);
-
-		ui_show_menu(menu);
-		menu_destroy_menu(menu);
-	}
-	else {
-		keyboard_is_pressed_cancle_key();
-	}
-	return MENU_EXIT_ALL;
+menu_result menu_show_customer_direct_charge_wonderful(void)
+{
+    return menu_special_topup_unsupported();
+}
+menu_result menu_show_customer_direct_charge_sensational(void)
+{
+    return menu_special_topup_unsupported();
 }
 menu_result menu_show_customer_direct_charge_normal(void) {
 	g_OperatorType = OPERATOR_MTN;
-	hps_cstr_append_unbounded(g_DirectChargeMobileNo, "n");
+	
 	switch (customer_direct_charge(TOPUP_TYPE_NORMAL, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:
 		return MENU_EXIT_ALL;
@@ -1979,8 +1929,8 @@ menu_result menu_show_customer_direct_charge_normal(void) {
 
 menu_result menu_show_customer_direct_charge_type(char * i_amount) {
 	hps_memset(g_DirectChargeAmount, 0, sizeof(g_DirectChargeAmount));
-	hps_cstr_copy_padded(g_DirectChargeAmount, i_amount, hps_cstr_length(i_amount) + 1);
-	hps_cstr_append_unbounded(g_DirectChargeMobileNo, "n");
+	hps_cstr_copy(g_DirectChargeAmount, sizeof(g_DirectChargeAmount), i_amount);
+	
 	LOG_DBG(LOG_MOD_TERM_CHG, "g_TopUptype%d", (int)(g_TopUptype));
 	switch (customer_direct_charge(g_TopUptype, g_DirectChargeAmount, g_DirectChargeMobileNo, g_OperatorType)) {
 	case CUSTOMER_NOK:

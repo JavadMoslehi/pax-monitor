@@ -116,8 +116,13 @@ static bool event_management_has_saved_network(void) {
 static void event_management_start_runtime(void) {
 	const bool initialize_network = terminal_has_business_id() || event_management_has_saved_network();
 
-	if (initialize_network && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-		(void)terminal_prepare_mobile_data();
+	LOG_INFO(LOG_MOD_EVENT, "Boot network=%s pending=%d",
+             terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS ? "gprs" :
+             terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI ? "wifi" : "other",
+             (int)terminal_has_pending_transactions());
+    if (initialize_network && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+        if (terminal_is_provisioned()) wl_start_saved();
+        else (void)terminal_prepare_mobile_data();
 	} else {
 		int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
 		                               NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
@@ -146,22 +151,29 @@ static void event_management_start_runtime(void) {
 
 static void event_management_poll_once(void) {
 	static uint32_t last_mobile_status_ms;
+    bool ready = true;
 	const unsigned char connection = terminal_config_get_connection_type();
 
 	if (connection == CONNECTION_TYPE_WIFI) {
 		pal_wifi_poll_saved_link();
 	} else if (connection == CONNECTION_TYPE_GPRS) {
 		const uint32_t now = pal_timer_get_count();
-		if ((uint32_t)(now - last_mobile_status_ms) >= 2000u) {
+		ready = wl_poll_saved();
+        if ((uint32_t)(now - last_mobile_status_ms) >= 5000u && ready) {
 			last_mobile_status_ms = now;
 			terminal_refresh_mobile_data_icon();
 		}
 	}
 	event_management_check_timers(NULL, NULL);
-	event_management_check_pending_reversal(NULL, NULL);
+	if (ready) event_management_check_pending_reversal(NULL, NULL);
 	event_management_poll_magstripe(NULL, NULL);
 	event_management_poll_keyboard(NULL, NULL);
-	event_management_check_configuration(NULL, NULL);
+#if TERMINAL_PERIODIC_CONFIG_ENABLED
+    event_management_check_configuration(NULL, NULL);
+#else
+    if (!terminal_is_provisioned())
+        event_management_check_configuration(NULL, NULL);
+#endif
 	event_management_check_application_download(NULL, NULL);
 	pal_system_idle();
 }
@@ -171,9 +183,15 @@ void event_management_manage_all_events(void) {
 		LOG_INFO(LOG_MOD_EVENT, "Event initializing failed");
 		return;
 	}
-	LOG_INFO(LOG_MOD_EVENT, "Event initializing succsses");
+	LOG_INFO(LOG_MOD_EVENT, "Startup policy v2: periodic_config=%d ids=%d keys=%d",
+             (int)TERMINAL_PERIODIC_CONFIG_ENABLED, (int)terminal_has_business_id(),
+             (int)terminal_config_has_working_keys());
 	event_management_start_runtime();
-	LOG_INFO(LOG_MOD_EVENT, "Event loop started");
+	if (terminal_has_pending_transactions()) {
+        timer_set_time_out(&transactionReverseTimer, 5 SECONDS);
+        timer_start(&transactionReverseTimer);
+    }
+    LOG_INFO(LOG_MOD_EVENT, "Event loop started");
 	while (true) {
 		event_management_poll_once();
 	}
@@ -310,16 +328,14 @@ int event_management_check_pending_reversal(char* output_string, char* input_str
 
 
 		if (terminal_send_the_remaining_transaction(true)) {
-			timer_set_time_out(&transactionReverseTimer, 30001);
+			timer_set_time_out(&transactionReverseTimer, 5 SECONDS);
 		}
 		else {
-			if (timer_get_time_out(&transactionReverseTimer) < 15000) {
-				timer_set_time_out(&transactionReverseTimer, (timer_get_time_out(&transactionReverseTimer) * 2));
-			}
-			else {
-				timer_set_time_out(&transactionReverseTimer, 30000);
-			}
-			timer_start(&transactionReverseTimer);
+			const unsigned short ticks = timer_get_time_out(&transactionReverseTimer);
+            const unsigned short retry = ticks < (5 SECONDS) ? (5 SECONDS)
+                : (ticks >= (15 SECONDS) ? (30 SECONDS) : (unsigned short)(ticks * 2u));
+            timer_set_time_out(&transactionReverseTimer, retry);
+            timer_start(&transactionReverseTimer);
 			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
 		}
 		beh_reset_idle();
@@ -356,7 +372,7 @@ int event_management_poll_magstripe(char* output_string, char* input_string) {
 			send_reversal_status = false;
 			for (i = 0; i < 3; i++) {
 				if (terminal_send_the_remaining_transaction(true)) {
-					timer_set_time_out(&transactionReverseTimer, 30001);
+					timer_set_time_out(&transactionReverseTimer, 5 SECONDS);
 					transaction_set_ok_last_transaction();
 					send_reversal_status = true;
 					break;
@@ -818,7 +834,7 @@ int event_management_check_configuration(char* output_string, char* input_string
             if (!manual && !terminal_management_auto_ready())
                 return -1;
             ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-			LOG_DBG(LOG_MOD_EVENT, "Scheduled terminal configuration result=%d", ret);
+			LOG_INFO(LOG_MOD_EVENT, "Configuration result=%d source=%s", ret, manual ? "menu" : "schedule");
 			terminal_config_save_file();
 			terminal_save_management();
 			//--------------------------------------------------------------------------------------------------------------------

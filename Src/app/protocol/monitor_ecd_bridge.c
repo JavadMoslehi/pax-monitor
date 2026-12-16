@@ -101,13 +101,19 @@ static txn_op_type_t map_monitor_op(const transaction_t *tr) {
     case isoBalanceInquiry:  return TXN_OP_BALANCE_INQUIRY;
     case isoSale:
     case isoSalewID:         return TXN_OP_PURCHASE;
+    case isoVoucherConfirm:  return TXN_OP_VOUCHER_CONFIRM;
+    case isoBillConfirm:     return TXN_OP_BILL_CONFIRM;
     case isoPurchaseConfirm: return TXN_OP_PURCHASE_CONFIRM;
+    case isoBillReversal: return TXN_OP_BILL_REVERSAL;
+    case isoVoucherReversal: return TXN_OP_VOUCHER_REVERSAL;
+    case isoTopupReversal: return TXN_OP_TOPUP_REVERSAL;
     case isoPurchaseReversal:return TXN_OP_PURCHASE_REVERSAL;
     case isoBillPaymentInq:
     case isoVerify:
     case isoVerifyCharge:
     case isoReversal:
     case isoReversalCharge:
+        return TXN_OP_NONE;
     case isoDirectCharge:    return TXN_OP_TOPUP;
     case isoNormalCharge:    return TXN_OP_VOUCHER;
     //case isoDirectCharge:
@@ -243,12 +249,13 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, transaction_t *tr) {
     if (tr->service.bill.payment_id[0] != '\0') {
         ecd_pay_id_set(&dto.pay_id, tr->service.bill.payment_id);
     }
-    if (op == TXN_OP_TOPUP) {
+    if (op == TXN_OP_TOPUP || op == TXN_OP_TOPUP_REVERSAL) {
         ecd_mobile_number_set(&dto.mobile_number, tr->service.recharge.mobile_number);
     } else if (tr->service.purchase.sale_id[0] != '\0') {
         ecd_mobile_number_set(&dto.mobile_number, tr->service.purchase.sale_id);
     }
-    ecd_operator_code_set(&dto.operator_code, map_operator_code(tr->service.recharge.operator_type));
+    if (op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL || op == TXN_OP_TOPUP || op == TXN_OP_VOUCHER || op == TXN_OP_VOUCHER_CONFIRM)
+        ecd_operator_code_set(&dto.operator_code, map_operator_code(tr->service.recharge.operator_type));
 
     if (!ecd_switch_pack_wire(&dto, monitor_ecd_mac_cb, &op, wire_buf, sizeof(wire_buf), &wire_len)) {
         LOG_ERR(LOG_MOD_ECD, "ECD request encoding failed: op=%d stan=%lu", (int)op, (unsigned long)dto.stan);
@@ -379,10 +386,11 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t 
         return -1;
     }
 
-    if ((op == TXN_OP_PURCHASE || op == TXN_OP_PURCHASE_CONFIRM || op == TXN_OP_PURCHASE_REVERSAL) &&
+    if ((op == TXN_OP_BILL_REVERSAL || op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL ||
+         op == TXN_OP_VOUCHER_CONFIRM || op == TXN_OP_BILL_CONFIRM || op == TXN_OP_PURCHASE || op == TXN_OP_PURCHASE_CONFIRM || op == TXN_OP_PURCHASE_REVERSAL) &&
         (dto.stan != (uint32_t)tr->reference.stan ||
          hps_cstr_compare(tr->terminal_id, ecd_terminal_id_cstr(&dto.terminal_id)) != 0)) {
-        LOG_ERR(LOG_MOD_ECD, "Purchase response does not match request STAN or terminal ID");
+        LOG_ERR(LOG_MOD_ECD, "Financial response does not match request STAN or terminal ID");
         txndto_clear_sensitive(&dto);
         txndto_clear_keys(&dto);
         return -1;

@@ -571,7 +571,9 @@ static bool net_exchange_transaction(transaction_t *transaction, unsigned char t
     if (save_special) {
         net_save_special_transaction(transaction);
     }
-    transaction_save_in_last_transaction_file(transaction);
+    if (!transaction_save_in_last_transaction_file(transaction)) {
+        LOG_ERR(LOG_MOD_NET, "Pending record write failed stan=%d", (int)transaction->reference.stan);
+    }
 
     if (show_ui) {
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
@@ -625,6 +627,8 @@ int net_send(transaction_t *transaction) {
     display_gif_stop(gif_no);
     if (!ret) return false;
     if (iso8583_response_matches_request() == false) {
+        transaction->result.communication_error = COMM_ERR_BADFORMAT;
+        transaction->result.action_code = -1;
         return false;
     }
     return ret;

@@ -234,21 +234,27 @@ static bool build_de48_tlv(const transaction_dto_t *HPS_RESTRICT dto, char *HPS_
         ecd_tlv_add_str(&list, 0x01, lang);
         ecd_tlv_add_str(&list, 0x40, conn);
     } else if (dto->op == TXN_OP_BILL || dto->op == TXN_OP_BILL_CONFIRM || dto->op == TXN_OP_BILL_REVERSAL) {
-        hps_cstr_field(pad18, 18);
-        if (!ecd_pay_id_is_empty(&dto->pay_id)) {
-            left_pad_str(ecd_pay_id_cstr(&dto->pay_id), '0', 18u, pad18, sizeof(pad18));
-            ecd_tlv_add_str(&list, 0x13, pad18);
+        /* ECD sample 280 uses 0D-byte decimal IDs. Preserve longer inputs. */
+        const char *payment = ecd_pay_id_cstr(&dto->pay_id);
+        const char *bill = ecd_bill_id_cstr(&dto->bill_id);
+        hps_cstr_field(padded, 18);
+        if (dto->op == TXN_OP_BILL && (!*payment || !*bill)) return false;
+        if (*payment) {
+            left_pad_str(payment, '0', 13u, padded, sizeof(padded));
+            ecd_tlv_add_str(&list, 0x13, hps_cstr_length(payment) > 13u ? payment : padded);
         }
         ecd_tlv_add_str(&list, 0x40, conn);
-        if (!ecd_bill_id_is_empty(&dto->bill_id)) {
-            left_pad_str(ecd_bill_id_cstr(&dto->bill_id), '0', 18u, pad18, sizeof(pad18));
-            ecd_tlv_add_str(&list, 0x12, pad18);
+        if (*bill) {
+            left_pad_str(bill, '0', 13u, padded, sizeof(padded));
+            ecd_tlv_add_str(&list, 0x12, hps_cstr_length(bill) > 13u ? bill : padded);
         }
         ecd_tlv_add_str(&list, 0x01, lang);
         ecd_tlv_add_str(&list, 0x08, !ecd_operator_code_is_empty(&dto->operator_code)
                                      ? ecd_operator_code_cstr(&dto->operator_code) : "0001");
     } else if (dto->op == TXN_OP_TOPUP || dto->op == TXN_OP_TOPUP_CONFIRM || dto->op == TXN_OP_TOPUP_REVERSAL) {
         ecd_tlv_add_str(&list, 0x40, conn);
+        if (dto->op == TXN_OP_TOPUP && ecd_mobile_number_len(&dto->mobile_number) != 11u)
+            return false;
         if (!ecd_mobile_number_is_empty(&dto->mobile_number)) {
             ecd_tlv_add_str(&list, 0x37, ecd_mobile_number_cstr(&dto->mobile_number));
         }
@@ -538,8 +544,8 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
         (echo && tmp_str[0] == '0' && tmp_str[1] == '0') ||
         (io_dto->op == TXN_OP_PURCHASE && !echo &&
          (body.data[0] != 0x02u || body.data[1] != 0x10u)) ||
-        (io_dto->op == TXN_OP_PURCHASE_CONFIRM && (body.data[0] != 0x02u || body.data[1] != 0x30u)) ||
-        (io_dto->op == TXN_OP_PURCHASE_REVERSAL && (body.data[0] != 0x04u || body.data[1] != 0x30u))) {
+        (is_confirm_op(io_dto->op) && (body.data[0] != 0x02u || body.data[1] != 0x30u)) ||
+        (is_reversal_op(io_dto->op) && (body.data[0] != 0x04u || body.data[1] != 0x30u))) {
         hps_secure_zero(&msg, sizeof(msg));
         return false;
     }

@@ -15,9 +15,10 @@ bool terminal_has_pending_transactions(void) {
 //This function must be analyzed for sending reversal(confirmation or correction)
 connection_config get_connection_config() {
 
-	connection_config connectionConfig;
+	connection_config connectionConfig = {0};
 
 	switch (terminal_config_get_connection_type()) {
+	case CONNECTION_TYPE_WIFI:
 	case CONNECTION_TYPE_GPRS:
 	{
 		hps_cstr_copy_unbounded(connectionConfig.netSetting.gprs.host_ip, g_terminal_network_settings.gprs.host_ip);
@@ -34,12 +35,6 @@ connection_config get_connection_config() {
 	{
 		hps_cstr_copy_unbounded(connectionConfig.netSetting.lan.host_ip, g_terminal_network_settings.lan.host_ip);
 		connectionConfig.netSetting.lan.host_port = g_terminal_network_settings.lan.host_port;
-	}
-	break;
-	case CONNECTION_TYPE_WIFI:
-	{
-		hps_cstr_copy_unbounded(connectionConfig.netSetting.wifi.local_ip, g_terminal_network_settings.wifi.local_ip);
-		connectionConfig.netSetting.wifi.local_port = g_terminal_network_settings.wifi.local_port;
 	}
 	break;
 	default:
@@ -105,6 +100,19 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 		n_read = transaction_storage_read(storage_file, &transaction);
 		file_management_close_file(storage_file);
 		if (n_read == transaction_storage_size()) {
+            LOG_INFO(LOG_MOD_TERMINAL, "Recovery: type=%d stan=%d action=%d comm=%d",
+                     (int)transaction.c_iso_msg_type, (int)transaction.reference.stan,
+                     (int)transaction.result.action_code, (int)transaction.result.communication_error);
+            if (transaction.result.communication_error != COMM_ERR_SUCCESSFUL)
+                transaction.result.action_code = -1;
+            if (transaction.result.action_code != 0 && !transaction_should_it_be_reversed(&transaction)) {
+                if (transaction.result.communication_error == COMM_ERR_SUCCESSFUL && transaction.result.action_code > 0) {
+                    transaction_set_ok_last_transaction();
+                    return true;
+                }
+                LOG_WARN(LOG_MOD_TERMINAL, "Pending record needs review, no automatic reversal");
+                return false;
+            }
 			if (transaction.receipt.is_test==true) {
 
 				connection_config testUnitNetSetting;
@@ -181,7 +189,7 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 
 						}
 					}
-					set_connection_config(defaultNetSetting);
+					if (transaction.receipt.is_test) set_connection_config(defaultNetSetting);
 					return b_ret;
 
 				default://if transaction.actionCode != 0 means transaction has not been successful and must be send 0400 message
@@ -191,7 +199,10 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
 					//case (-999):
-				case isoSalewID:
+				case isoBillPayment:
+                case isoNormalCharge:
+                case isoDirectCharge:
+                case isoSalewID:
 					//case isoNormalCharge:
 					//case isoDirectCharge:
 				{
@@ -212,17 +223,9 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
-						if (transaction.date_time.gregorian.day != current_date_time.day) {
-
-							//timer_setTimeOut(&transactionReverseTimer, 30001);
-							//timer_start(&transactionReverseTimer);
-
-
-							transaction_set_ok_last_transaction();
-							b_ret = true;
-						}
+						LOG_WARN(LOG_MOD_TERMINAL, "Reversal pending, keeping original");
 					}
-					set_connection_config(defaultNetSetting);
+					if (transaction.receipt.is_test) set_connection_config(defaultNetSetting);
 					return b_ret;
 				}
 				default:
@@ -255,7 +258,7 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 
 						}
 					}
-					set_connection_config(defaultNetSetting);
+					if (transaction.receipt.is_test) set_connection_config(defaultNetSetting);
 					return b_ret;
 
 				default://if transaction.actionCode != 0 means transaction has not been successful and must be send 0400 message
@@ -265,7 +268,10 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
 					//case (-999):
-				case isoSalewID:
+				case isoBillPayment:
+                case isoNormalCharge:
+                case isoDirectCharge:
+                case isoSalewID:
 					//case isoNormalCharge:
 					//case isoDirectCharge:
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
@@ -285,15 +291,7 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 #ifdef COMMUNICATION_PORT_USB_TRANSMITTING_DATA_IS_ACTIVE
 						LOG_DBG(LOG_MOD_TERMINAL, "terminal_sendTheRemainingTransaction() in else");
 #endif
-						if (transaction.date_time.gregorian.day != current_date_time.day) {
-
-							//timer_setTimeOut(&transactionReverseTimer, 30001);
-							//timer_start(&transactionReverseTimer);
-
-
-							transaction_set_ok_last_transaction();
-							b_ret = true;
-						}
+						LOG_WARN(LOG_MOD_TERMINAL, "Reversal pending, keeping original");
 					}
 					return b_ret;
 				default:
@@ -304,19 +302,21 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 			}
 		}
 		else {
-			b_ret = true;
-			transaction_set_ok_last_transaction();//danger
+            LOG_ERR(LOG_MOD_TERMINAL, "Pending record read failed: bytes=%d", n_read);
+            return false;
 		}
 	}
 	else {
-		b_ret = true;
+        b_ret = !terminal_has_pending_transactions();
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	set_connection_config(defaultNetSetting);
+	if (transaction.receipt.is_test) set_connection_config(defaultNetSetting);
 	return b_ret;
 }
 void terminal_confirmation_of_financial_send(transaction_t* original_transaction) {
 	switch (original_transaction->c_iso_msg_type) {
+	case isoNormalCharge:
+	case isoBillPayment:
 	case isoSale:
 	case isoSalewID:
 	{
@@ -344,21 +344,6 @@ void terminal_confirmation_of_financial_send(transaction_t* original_transaction
 			ui_show_verify_successful();
 		}
 		timer_create_delay(500);
-	}
-	break;
-	case isoNormalCharge:
-	{
-	//	ui_ShowDoingVerify();
-	//	if (transaction_confirmationOfFinancial_send(inputFinancialTransaction, false, true)) {
-	//		transaction_setOkLastTransaction();
-	//		ui_ShowVerifySuccessful();
-	//	}
-	//	else {
-	//		ui_ShowVerifyNotDone();
-	//		timer_setTimeOut(&transactionReverseTimer, 3 MINUTES);
-	//		timer_start(&transactionReverseTimer);
-	//	}
-	//	timer_createDelay(500);
 	}
 	break;
 	default:
