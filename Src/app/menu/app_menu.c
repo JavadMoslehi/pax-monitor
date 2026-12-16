@@ -3359,7 +3359,7 @@ menu_result menu_apn_set_apn_for_mtn(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
 	return menu_apn_pick("MTNIRANCELL");
 }
-menu_result menu_apnset_apn_for_rightel(void *obj, size_t obj_size) {
+menu_result menu_apn_set_apn_for_rightel(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
 	return menu_apn_pick("RIGHTEL");
 }
@@ -3370,6 +3370,11 @@ menu_result menu_apn_set_apn_for_iran_kish(void *obj, size_t obj_size) {
 menu_result menu_apn_set_apn_for_samantel(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
 	return menu_apn_pick("samantel");
+}
+static menu_result menu_apn_set_apn_for_shatel(void *obj, size_t obj_size) {
+    (void)obj;
+    (void)obj_size;
+    return menu_apn_pick("shatelmobile");
 }
 menu_result menu_apn_set_apn_from_user(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
@@ -3383,13 +3388,16 @@ bool menu_apn_choose(void) {
 	Menu* menuForSettingApn = menu_create_i18n(I18N_FA_EN("انتخاب APN سیم‌کارت", "Select mobile data APN"), NULL, NULL, 0u, NULL, NULL, 0u);
 	apn_confirmed = false;
 	if (!menuForSettingApn) return false;
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایران کیش (KICCC)", "IranKish (KICCC)"), menu_apn_set_apn_for_iran_kish, NULL, 0u, NULL, NULL, 0u);
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("همراه اول", "MCI (mcinet)"),     menu_apn_set_apn_for_mci, NULL, 0u, NULL, NULL, 0u);
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایرانسل",   "Irancell (MTN)"),   menu_apn_set_apn_for_mtn, NULL, 0u, NULL, NULL, 0u);
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("رایتل",     "RighTel"),          menu_apnset_apn_for_rightel, NULL, 0u, NULL, NULL, 0u);
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سامانتل", "Samantel"),		  menu_apn_set_apn_for_samantel, NULL, 0u, NULL, NULL, 0u);
-	menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سایر",      "Other / Custom"),   menu_apn_set_apn_from_user, NULL, 0u, NULL, NULL, 0u);
-	keyboard_clear_buffer();
+    if (!menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("همراه اول", "MCI"), menu_apn_set_apn_for_mci, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایرانسل", "Irancell"), menu_apn_set_apn_for_mtn, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("رایتل", "RighTel"), menu_apn_set_apn_for_rightel, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سامانتل", "Samantel"), menu_apn_set_apn_for_samantel, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایران کیش", "Iran Kish"), menu_apn_set_apn_for_iran_kish, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("شاتل موبایل", "Shatel Mobile"), menu_apn_set_apn_for_shatel, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سایر", "Other / Custom"), menu_apn_set_apn_from_user, NULL, 0u, NULL, NULL, 0u)) {
+        menu_destroy_menu(menuForSettingApn);
+        return false;
+    }
 	ui_show_menu(menuForSettingApn);
 	menu_destroy_menu(menuForSettingApn);
 	return apn_confirmed;
