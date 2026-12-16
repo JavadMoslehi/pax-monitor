@@ -6686,11 +6686,11 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char* outputTerminalId, char* 
 	hps_cstr_define(title, 24);
 	//strcpy(title, TR("دریافت پذیرندگان", "Ui Select Merchant"));	
 	hps_cstr_copy(title, sizeof(title), TR("انتخاب پذیرنده", "Select Merchant"));
-	if (!(businessIdMenu = menu_create_menu(title, NULL, NULL))) {
+	if (!(businessIdMenu = menu_create_menu(title, NULL, NULL, 0u, NULL, NULL, 0u))) {
 		return false;
 	}
 	for (i = 0; i < business_id_length; i++) {
-		menu_add_sub_legacy_cp1256(businessIdMenu, business_id_get_merchant_name(&businessId[i]), NULL, NULL);
+		menu_add_sub_legacy_cp1256(businessIdMenu, business_id_get_merchant_name(&businessId[i]), NULL, NULL, 0u, NULL, NULL, 0u);
 	}
 	//-------------------------------------------------------------------------------------------------------------------------------------------
 	screen_clear();

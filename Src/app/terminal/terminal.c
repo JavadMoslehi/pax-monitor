@@ -337,8 +337,12 @@ int terminal_prepare_mobile_data(void)
 		display_gif_stop(progress);
 	}
 	terminal_refresh_mobile_data_icon();
-	if (result != 0) {
-		ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, g_sim_card
+	if (result == -211) {
+        ui_show_dialog(DIALOG_SHOW_SLEEP, 2,
+                       TR("خطای راه‌اندازی سیم‌کارت", "SIM init failed"),
+                       TR("کد خطا -211", "Error -211"));
+    } else if (result != 0) {
+        ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, g_sim_card
 		    ? TR("اتصال سیم کارت برقرار نشد", "Could not connect to mobile data")
 		    : TR("سیم کارت و شیار انتخابی را بررسی کنید", "Check the SIM card and selected slot"),
 		    UI_DIALOG_END);

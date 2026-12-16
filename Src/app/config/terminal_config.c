@@ -2058,3 +2058,41 @@ static void tc_wifi_reset_adapter(void) {
 }
 static const wifi_config_ops_t k_tc_wifi_ops = { tc_wifi_load_adapter, tc_wifi_save_adapter, tc_wifi_reset_adapter };
 
+
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+static enum terminal_debug_followup s_debug_followup = TERMINAL_DEBUG_OFF;
+static enum terminal_debug_followup s_debug_current = TERMINAL_DEBUG_OFF;
+
+enum terminal_debug_followup terminal_config_debug_followup(void)
+{
+    return s_debug_followup;
+}
+
+void terminal_config_set_debug_followup(enum terminal_debug_followup mode)
+{
+
+    s_debug_followup = (mode == TERMINAL_DEBUG_HOLD_0220 || mode == TERMINAL_DEBUG_DROP_0210)
+        ? mode : TERMINAL_DEBUG_OFF;
+}
+
+void terminal_config_debug_begin(void)
+{
+    s_debug_current = s_debug_followup;
+    s_debug_followup = TERMINAL_DEBUG_OFF;
+}
+
+enum terminal_debug_followup terminal_config_debug_current(void)
+{
+    return s_debug_current;
+}
+
+bool terminal_config_debug_hold_active(void)
+{
+    return s_debug_current == TERMINAL_DEBUG_HOLD_0220;
+}
+
+void terminal_config_debug_end(void)
+{
+    s_debug_current = TERMINAL_DEBUG_OFF;
+}
+#endif

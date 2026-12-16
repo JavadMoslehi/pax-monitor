@@ -78,6 +78,9 @@ bool transaction_is_successful(transaction_t* current_transaction);
 bool transaction_send_confirmation(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change);
 bool transaction_send_reversal(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change);
 bool transaction_should_it_be_reversed(transaction_t* current_transaction);
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+void transaction_debug_build_confirmation(const transaction_t *original);
+#endif
 bool transaction_is_financial_type(transaction_t* transaction);
 char* transaction_get_card_number(transaction_t* current_transaction, char* outputCardNumber);
 //==================================================================================================

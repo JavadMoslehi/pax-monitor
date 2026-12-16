@@ -18,6 +18,21 @@
 
 #include <stdarg.h>
 //--------------------------------------------------------------------------------------------------
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+/* Volatile session settings: never serialize fault injection into a deployed terminal. */
+enum terminal_debug_followup {
+    TERMINAL_DEBUG_OFF = 0,
+    TERMINAL_DEBUG_HOLD_0220,
+    TERMINAL_DEBUG_DROP_0210
+};
+enum terminal_debug_followup terminal_config_debug_followup(void);
+void terminal_config_set_debug_followup(enum terminal_debug_followup mode);
+bool terminal_config_debug_hold_active(void);
+void terminal_config_debug_begin(void);
+enum terminal_debug_followup terminal_config_debug_current(void);
+void terminal_config_debug_end(void);
+#endif
+
 /* Applies only to automatic refresh of already provisioned terminals. */
 #ifndef TERMINAL_PERIODIC_CONFIG_ENABLED
 #define TERMINAL_PERIODIC_CONFIG_ENABLED 0

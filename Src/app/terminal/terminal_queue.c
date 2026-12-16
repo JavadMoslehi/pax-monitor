@@ -1,3 +1,4 @@
+#include "app/config/terminal_config.h"
 #include "app/tx/transaction_storage.h"
 #include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
@@ -100,6 +101,14 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 		n_read = transaction_storage_read(storage_file, &transaction);
 		file_management_close_file(storage_file);
 		if (n_read == transaction_storage_size()) {
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+            if (transaction_is_financial_type(&transaction) && terminal_config_debug_hold_active() &&
+                transaction.result.action_code == 0 &&
+                transaction.result.communication_error == COMM_ERR_SUCCESSFUL) {
+                LOG_INFO(LOG_MOD_TERMINAL, "TEST 0220: held during customer payment");
+                return false;
+            }
+#endif
             LOG_INFO(LOG_MOD_TERMINAL, "Recovery: type=%d stan=%d action=%d comm=%d",
                      (int)transaction.c_iso_msg_type, (int)transaction.reference.stan,
                      (int)transaction.result.action_code, (int)transaction.result.communication_error);

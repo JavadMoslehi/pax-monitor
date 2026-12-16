@@ -27,10 +27,12 @@ struct menu_s;
 
 /* Menu Initializer Macros for Simplicity */
 #define MENU_I18N_INIT(fa_txt_, en_txt_)  { .fa = (fa_txt_), .en = (en_txt_) }
-#define MENU_INIT(fa_title_, en_title_, act_, grd_) \
+#define MENU_INIT(fa_title_, en_title_, act_, aobj_, asize_, grd_, gobj_, gsize_) \
     { \
         .i18n = MENU_I18N_INIT(fa_title_, en_title_), \
         .action = (act_), \
+        .action_obj = (aobj_), .action_size = (asize_), \
+        .guard_obj = (gobj_), .guard_size = (gsize_), \
         .guard = (grd_), \
         .selected_index = 0, \
         .top_index = 0 \

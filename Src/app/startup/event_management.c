@@ -151,14 +151,26 @@ static void event_management_start_runtime(void) {
 
 static void event_management_poll_once(void) {
 	static uint32_t last_mobile_status_ms;
+    static bool notified;
     bool ready = true;
 	const unsigned char connection = terminal_config_get_connection_type();
 
 	if (connection == CONNECTION_TYPE_WIFI) {
 		pal_wifi_poll_saved_link();
-	} else if (connection == CONNECTION_TYPE_GPRS) {
+	} else if (connection == CONNECTION_TYPE_GPRS &&
+               (terminal_has_business_id() || event_management_has_saved_network())) {
 		const uint32_t now = pal_timer_get_count();
 		ready = wl_poll_saved();
+        if (wl_last_init_error() == 0) notified = false;
+        if (!ready && wl_last_init_error() != 0) {
+
+            if (!notified) {
+                notified = true;
+                screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
+                ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("راه‌اندازی سیم‌کارت ناموفق بود", "SIM setup failed"),
+                               TR("تنظیمات شبکه را بررسی کنید", "Check network settings"));
+            }
+        }
         if ((uint32_t)(now - last_mobile_status_ms) >= 5000u && ready) {
 			last_mobile_status_ms = now;
 			terminal_refresh_mobile_data_icon();
@@ -183,7 +195,12 @@ void event_management_manage_all_events(void) {
 		LOG_INFO(LOG_MOD_EVENT, "Event initializing failed");
 		return;
 	}
-	LOG_INFO(LOG_MOD_EVENT, "Startup policy v2: periodic_config=%d ids=%d keys=%d",
+	#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    LOG_INFO(LOG_MOD_EVENT, "Support menu v3: followup_tests=1");
+#else
+    LOG_INFO(LOG_MOD_EVENT, "Support menu v3: followup_tests=0");
+#endif
+    LOG_INFO(LOG_MOD_EVENT, "Startup policy v2: periodic_config=%d ids=%d keys=%d",
              (int)TERMINAL_PERIODIC_CONFIG_ENABLED, (int)terminal_has_business_id(),
              (int)terminal_config_has_working_keys());
 	event_management_start_runtime();
@@ -324,7 +341,10 @@ int event_management_check_timers(char* output_string, char* input_string) {
 }
 
 int event_management_check_pending_reversal(char* output_string, char* input_string) {
-	if (terminal_has_pending_transactions()&&/*(timer_getTimeOut(&transactionReverseTimer) < 30001) &&*/ (timer_is_timed_out(&transactionReverseTimer) == true)) {
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    if (terminal_config_debug_hold_active()) return 0;
+#endif
+    if (terminal_has_pending_transactions()&&/*(timer_getTimeOut(&transactionReverseTimer) < 30001) &&*/ (timer_is_timed_out(&transactionReverseTimer) == true)) {
 
 
 		if (terminal_send_the_remaining_transaction(true)) {
@@ -602,7 +622,7 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 	switch (terminal_is_provisioned()) {
 	case false:
 		LOG_MARK(LOG_MOD_EVENT);
-		menu_terminal_config_change_business_id();
+		menu_terminal_config_change_business_id(NULL, 0u);
 		LOG_MARK(LOG_MOD_EVENT);
 		break;
 	case true:
@@ -646,12 +666,29 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 
 	return result ? 0 : -1;
 }
-static unsigned char s_first_boot_selected_conn = 0;
+static menu_result first_boot_select(void *obj, size_t size, unsigned char network)
+{
+    if (!obj || size != sizeof(unsigned char)) return MENU_STAY;
+    *(unsigned char *)obj = network;
+    return MENU_EXIT_ALL;
+}
+static menu_result first_boot_pick_wifi(void *obj, size_t size)
+{
+    return first_boot_select(obj, size, CONNECTION_TYPE_WIFI);
+}
+static menu_result first_boot_pick_gprs(void *obj, size_t size)
+{
+    return first_boot_select(obj, size, CONNECTION_TYPE_GPRS);
+}
+static menu_result first_boot_pick_lan(void *obj, size_t size)
+{
+    return first_boot_select(obj, size, CONNECTION_TYPE_LAN);
+}
+static menu_result first_boot_pick_modem(void *obj, size_t size)
+{
+    return first_boot_select(obj, size, CONNECTION_TYPE_HDLC);
+}
 
-static menu_result first_boot_pick_wifi(void)  { s_first_boot_selected_conn = CONNECTION_TYPE_WIFI; return MENU_EXIT_ALL; }
-static menu_result first_boot_pick_gprs(void)  { s_first_boot_selected_conn = CONNECTION_TYPE_GPRS; return MENU_EXIT_ALL; }
-static menu_result first_boot_pick_lan(void)   { s_first_boot_selected_conn = CONNECTION_TYPE_LAN;  return MENU_EXIT_ALL; }
-static menu_result first_boot_pick_modem(void) { s_first_boot_selected_conn = CONNECTION_TYPE_HDLC; return MENU_EXIT_ALL; }
 
 static bool event_management_setup_first_boot_mobile_data(void)
 {
@@ -669,6 +706,7 @@ static bool event_management_setup_first_boot_mobile_data(void)
 static bool event_management_run_first_boot_connection_wizard(void) {
 	bool has_modem, hasLan, hasGprs, hasWifi;
 	Menu *connMenu;
+    unsigned char selected_network = 0u;
 	network_settings_t previous_settings;
 	int previous_route = pal_net_get_route();
 	bool ready = false;
@@ -688,29 +726,28 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 		return false;
 	}
 
-	s_first_boot_selected_conn = 0;
-	connMenu = menu_create_i18n(I18N_FA_EN("نوع اتصال را انتخاب کنید", "Select network type"), NULL, NULL);
+	connMenu = menu_create_i18n(I18N_FA_EN("نوع اتصال را انتخاب کنید", "Select network type"), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (!connMenu) {
 		LOG_ERR(LOG_MOD_APP, "Could not create the network selection menu");
 		return false;
 	}
 
-	if (hasWifi) menu_add_sub_i18n(connMenu, I18N_FA_EN("وای فای", "Wi-Fi"), first_boot_pick_wifi, NULL);
-	if (hasGprs) menu_add_sub_i18n(connMenu, I18N_FA_EN("سیم کارت", "Mobile data (GPRS)"), first_boot_pick_gprs, NULL);
-	if (hasLan) menu_add_sub_i18n(connMenu, I18N_FA_EN("شبکه کابلی", "Ethernet (LAN)"), first_boot_pick_lan, NULL);
-	if (has_modem) menu_add_sub_i18n(connMenu, I18N_FA_EN("خط تلفن", "Dial-up"), first_boot_pick_modem, NULL);
+	if (hasWifi) menu_add_sub_i18n(connMenu, I18N_FA_EN("وای فای", "Wi-Fi"), first_boot_pick_wifi, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (hasGprs) menu_add_sub_i18n(connMenu, I18N_FA_EN("سیم کارت", "Mobile data (GPRS)"), first_boot_pick_gprs, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (hasLan) menu_add_sub_i18n(connMenu, I18N_FA_EN("شبکه کابلی", "Ethernet (LAN)"), first_boot_pick_lan, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (has_modem) menu_add_sub_i18n(connMenu, I18N_FA_EN("خط تلفن", "Dial-up"), first_boot_pick_modem, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
 
-	ui_show_menu(connMenu);
+    ui_show_menu(connMenu);
 	menu_destroy_menu(connMenu);
-	if (s_first_boot_selected_conn == 0) {
+	if (selected_network == 0) {
 		LOG_INFO(LOG_MOD_APP, "Network setup ended without a network selection");
 		return false;
 	}
 
-	LOG_INFO(LOG_MOD_APP, "Network selected: %s", net_connection_type_name(s_first_boot_selected_conn));
+	LOG_INFO(LOG_MOD_APP, "Network selected: %s", net_connection_type_name(selected_network));
 	previous_settings = g_terminal_network_settings;
-	terminal_config_set_connection_type(s_first_boot_selected_conn);
-	switch (s_first_boot_selected_conn) {
+	terminal_config_set_connection_type(selected_network);
+	switch (selected_network) {
 	case CONNECTION_TYPE_WIFI:
 		ready = ui_get_merchant_host_ip() &&
 		        ui_get_merchant_host_port() &&
@@ -748,8 +785,8 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 	}
 
 	if (!ready) {
-		LOG_WARN(LOG_MOD_APP, "Network setup incomplete: network=%s", net_connection_type_name(s_first_boot_selected_conn));
-		if (s_first_boot_selected_conn == CONNECTION_TYPE_LAN) {
+		LOG_WARN(LOG_MOD_APP, "Network setup incomplete: network=%s", net_connection_type_name(selected_network));
+		if (selected_network == CONNECTION_TYPE_LAN) {
 			pal_net_dhcp_stop();
 		}
 		g_terminal_network_settings = previous_settings;
@@ -759,16 +796,16 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 		return false;
 	}
 	/* The Wi-Fi setup callback already persisted the selected type and credentials. */
-	if (s_first_boot_selected_conn != CONNECTION_TYPE_WIFI) {
-		g_terminal_network_settings.gprs.saved_setup_type = s_first_boot_selected_conn;
+	if (selected_network != CONNECTION_TYPE_WIFI) {
+		g_terminal_network_settings.gprs.saved_setup_type = selected_network;
 	}
-	if (s_first_boot_selected_conn != CONNECTION_TYPE_WIFI && !terminal_config_save_network()) {
+	if (selected_network != CONNECTION_TYPE_WIFI && !terminal_config_save_network()) {
 		LOG_WARN(LOG_MOD_APP, "Network is ready but settings could not be saved");
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شبکه آماده است ولی تنظیمات ذخیره نشد", "Network ready, but settings could not be saved"));
 	}
 	m_force_disconnect = true;
 	LOG_INFO(LOG_MOD_APP, "Network setup complete: network=%s",
-	         net_connection_type_name(s_first_boot_selected_conn));
+	         net_connection_type_name(selected_network));
 	return true;
 }
 
@@ -789,10 +826,13 @@ int event_management_check_configuration(char* output_string, char* input_string
 			if (!event_management_has_saved_network()) {
 				s_auto_config_tried = true;
 				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; starting network setup");
-				if (!event_management_run_first_boot_connection_wizard()) {
-					LOG_INFO(LOG_MOD_APP, "break");
-					break;
-				}
+				bool setup_ok = event_management_run_first_boot_connection_wizard();
+                if (!setup_ok && wl_last_init_error() != 0 &&
+                    ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("انتخاب دوباره شبکه؟", "Choose network again?"),
+                                   TR("تایید برای انتخاب", "Enter to select"))) {
+                    setup_ok = event_management_run_first_boot_connection_wizard();
+                }
+                if (!setup_ok) break;
 			} else {
 				if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI && pal_wifi_poll_saved_link() != SUCCESSFULL) {
 					//LOG_INFO(LOG_MOD_APP, "break");
@@ -801,7 +841,7 @@ int event_management_check_configuration(char* output_string, char* input_string
 				s_auto_config_tried = true;
 				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; using saved network settings");
 			}
-			if (!terminal_connect_to_management(terminal_has_business_id()
+            if (!terminal_connect_to_management(terminal_has_business_id()
                     ? TERMINAL_CONFIG_GET_KEYS_ONLY
                     : TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, false)) {
 				LOG_INFO(LOG_MOD_APP, "Automatic setup stopped");
@@ -1042,7 +1082,7 @@ void key_pressed_detect_key(char character) {
 	case KBD_KEY4:
 	{
 		if (menu_check_terminal_password(TR("گزارش ها", "Reports"))) {
-			menu_transaction_show_reports_menu();
+			menu_transaction_show_reports_menu(NULL, 0u);
 		}
 	}
 	break;
@@ -1058,16 +1098,9 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY6:
 	{
-		hps_cstr_define(nfield, 31);
-		if (menu_check_manager_static_password(nfield)) {
-			if (hps_cstr_compare(nfield, "0852") == 0) {
-				menu_test();
-				hps_zero_obj(nfield);
-			}
-			else {
-				menu_terminal_config_change_business_id();
-			}
-		}
+		if (menu_check_manager_static_password()) {
+            menu_terminal_config_change_business_id(NULL, 0u);
+        }
 
 	}
 	break;

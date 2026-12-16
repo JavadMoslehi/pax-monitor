@@ -573,6 +573,18 @@ static bool net_exchange_transaction(transaction_t *transaction, unsigned char t
     }
     if (!transaction_save_in_last_transaction_file(transaction)) {
         LOG_ERR(LOG_MOD_NET, "Pending record write failed stan=%d", (int)transaction->reference.stan);
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    } else if (transaction_is_financial_type(transaction) &&
+               terminal_config_debug_current() == TERMINAL_DEBUG_DROP_0210) {
+        terminal_config_debug_end();
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت اصلاحیه", "Preparing reversal"));
+        transaction->result.communication_error = COMM_ERR_RECEIVETIMEOUT;
+        transaction->result.action_code = -1;
+        LOG_WARN(LOG_MOD_NET, "TEST 0420: 0200 saved, skipping 0210 read stan=%d",
+                 (int)transaction->reference.stan);
+        /* transaction_exchange closes the unread stream before reconnecting. */
+        return false;
+#endif
     }
 
     if (show_ui) {

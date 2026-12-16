@@ -14,6 +14,10 @@ typedef struct menu_s {
     hps_cstr_field(title, 2 * MENU_TITLE_LENGTH); /* UTF-8 or legacy menu text. */
     menu_action_fn_t action;
     menu_guard_fn_t  guard;
+    void *action_obj;
+    size_t action_size;
+    void *guard_obj;
+    size_t guard_size;
     int             selected_index;
     int             top_index;
     hps_vec_field(submenu, menu_submenu_t);

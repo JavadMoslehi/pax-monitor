@@ -22,7 +22,13 @@ POSLIB    = s80api
 COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(GCCDIR)\include -isystem $(GCCDIR)\arm-elf\include
 
 ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -Wall
-GCC       = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -w
+!IF "$(POS_CONFIGURATION)" == "Debug" || "$(POS_CONFIGURATION)" == ""
+FOLLOWUP_DEFINE = -DPOS_DEBUG_FOLLOWUP=1
+!MESSAGE Support follow-up tests enabled
+!ELSE
+FOLLOWUP_DEFINE =
+!ENDIF
+GCC       = $(GCCBIN)\arm-elf-gcc $(FOLLOWUP_DEFINE) -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -w
 PALINC    = $(COREINC) -I.\Src -I.\Src\pal\sdk -I$(SDKDIRECTORY)\include
 GCC_PAL   = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -w
 GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra

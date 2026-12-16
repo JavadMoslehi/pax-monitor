@@ -106,6 +106,9 @@ static txn_op_type_t map_monitor_op(const transaction_t *tr) {
     case isoPurchaseConfirm: return TXN_OP_PURCHASE_CONFIRM;
     case isoBillReversal: return TXN_OP_BILL_REVERSAL;
     case isoVoucherReversal: return TXN_OP_VOUCHER_REVERSAL;
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    case isoTopupConfirm: return TXN_OP_TOPUP_CONFIRM;
+#endif
     case isoTopupReversal: return TXN_OP_TOPUP_REVERSAL;
     case isoPurchaseReversal:return TXN_OP_PURCHASE_REVERSAL;
     case isoBillPaymentInq:

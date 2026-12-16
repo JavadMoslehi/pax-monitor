@@ -47,14 +47,22 @@ int g_network_socket = -1;
 
 /* One modem operation per idle tick. SDK calls themselves are synchronous. */
 enum mobile_phase { MOBILE_OFF, MOBILE_CHECK, MOBILE_LOGOUT, MOBILE_SELECT,
-    MOBILE_INIT, MOBILE_LOGIN, MOBILE_WAIT, MOBILE_ROUTE, MOBILE_READY, MOBILE_BACKOFF };
+    MOBILE_INIT, MOBILE_LOGIN, MOBILE_WAIT, MOBILE_ROUTE, MOBILE_READY, MOBILE_BACKOFF, MOBILE_MANUAL_RETRY };
 static enum mobile_phase mobile_state;
+static int mobile_init_error;
+
+int wl_last_init_error(void)
+{
+    return mobile_init_error;
+}
+
 static uint32_t mobile_since;
 static uint32_t mobile_last_poll;
 static unsigned char mobile_slot;
 
 static void mobile_begin(bool force)
 {
+    mobile_init_error = 0;
     mobile_slot = g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
     mobile_state = force ? MOBILE_LOGOUT : MOBILE_CHECK;
     g_sim_card = false;
@@ -76,7 +84,7 @@ static void mobile_step(const char *pin)
         if ((uint32_t)(now - mobile_since) >= 30000u) mobile_begin(false);
         return;
     }
-    if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_READY) return;
+    if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_READY || mobile_state == MOBILE_MANUAL_RETRY) return;
     if (mobile_state == MOBILE_WAIT && (uint32_t)(now - mobile_last_poll) < 200u) return;
     switch (mobile_state) {
     case MOBILE_CHECK:
@@ -101,7 +109,14 @@ static void mobile_step(const char *pin)
         LOG_INFO(LOG_MOD_NET, "Cellular: WlInit");
         rc = WlInit((const unsigned char *)pin);
         g_sim_card = (rc == 0 || rc == -212);
-        mobile_state = g_sim_card ? MOBILE_LOGIN : MOBILE_BACKOFF;
+        if (!g_sim_card && (rc == -211 || rc == -209 ||
+            (uint32_t)(pal_timer_get_count() - now) >= 16000u)) {
+            mobile_init_error = rc;
+            mobile_state = MOBILE_MANUAL_RETRY;
+            LOG_WARN(LOG_MOD_NET, "WlInit failed rc=%d, automatic retry paused until manual setup", rc);
+        } else {
+            mobile_state = g_sim_card ? MOBILE_LOGIN : MOBILE_BACKOFF;
+        }
         break;
     case MOBILE_LOGIN:
         LOG_INFO(LOG_MOD_NET, "Cellular: WlPppLogin");
@@ -151,10 +166,13 @@ int wl_init(const char* sim_pin)
     do {
         mobile_step(sim_pin);
         if (mobile_state == MOBILE_READY) return 0;
+        if (mobile_state == MOBILE_MANUAL_RETRY) return mobile_init_error;
         if (mobile_state == MOBILE_BACKOFF) return -1;
         timer_create_delay(50);
     } while ((uint32_t)(pal_timer_get_count() - start) < 16000u);
-    return -1;
+    mobile_state = MOBILE_MANUAL_RETRY;
+    mobile_init_error = -13;
+    return mobile_init_error;
 }
 
 bool wl_check(void)

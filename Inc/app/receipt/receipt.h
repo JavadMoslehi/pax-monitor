@@ -23,6 +23,7 @@
 /* ==========================================================================
  * LAYER 1: Physical Paper Receipt APIs (رسید کاغذی)
  * ========================================================================== */
+void printform_print_merchants_report(bool updated, char *merchant, char *terminal_id);
 bool printform_print_force(bool b_ui, bool b_feed);
 void printform_print_header(const char* terminal_id_text);
 void printer_print_transaction_title(const char* sz_text);

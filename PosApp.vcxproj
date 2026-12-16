@@ -36,13 +36,16 @@
     <OutDir>$(ProjectDir)obj_Sxx\</OutDir>
     <IntDir>$(ProjectDir)$(Configuration)\</IntDir>
     <NMakeBuildCommandLine>if not exist obj_Sxx mkdir obj_Sxx
-nmake /nologo /f makefile clean &amp;&amp; nmake /nologo /f makefile</NMakeBuildCommandLine>
+nmake /nologo /f makefile clean &amp;&amp; nmake /nologo /f makefile POS_CONFIGURATION=$(Configuration)</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>$(NMakeBuildCommandLine)</NMakeReBuildCommandLine>
     <NMakeCleanCommandLine>if not exist obj_Sxx mkdir obj_Sxx
 nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <NMakeOutput>$(ProjectDir)obj_Sxx\PaxMonitor.elf</NMakeOutput>
     <NMakePreprocessorDefinitions>_S80_POS;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir)Inc;$(ProjectDir);C:\PaxPayPro2014\include;C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;C:\PaxPayPro2014\build\gcc410\include;C:\PaxPayPro2014\build\gcc410\arm-elf\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'">
+    <NMakePreprocessorDefinitions>POS_DEBUG_FOLLOWUP=1;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <ItemGroup>
     <ClCompile Include="Src\pal\card\pal_picc.c" />

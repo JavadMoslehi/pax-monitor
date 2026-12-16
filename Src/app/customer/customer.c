@@ -417,6 +417,15 @@ typedef enum {
 static customer_transaction_result_t customer_execute_transaction(
     transaction_t* transaction, int connected, bool retry_kahroba_pin)
 {
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    const bool debug_payment = transaction_is_financial_type(transaction) &&
+        terminal_config_debug_followup() != TERMINAL_DEBUG_OFF;
+    if (debug_payment) {
+        terminal_config_debug_begin();
+        LOG_INFO(LOG_MOD_CUSTOMER, "Customer payment: consumed mode=%d armed=0 stan=%d",
+                 (int)terminal_config_debug_current(), (int)transaction->reference.stan);
+    }
+#endif
     transaction_send(transaction, connected);
 
     if (retry_kahroba_pin && transaction_is_kahroba(transaction) &&
@@ -425,6 +434,9 @@ static customer_transaction_result_t customer_execute_transaction(
         transaction_debug("Kahroba PIN retry", transaction);
         screen_clear();
         if (!cust_get_pin_for_kahroba(transaction, false, transaction->amount)) {
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+            if (debug_payment) terminal_config_debug_end();
+#endif
             return CUSTOMER_TRANSACTION_PIN_CANCELLED;
         }
 
@@ -434,10 +446,27 @@ static customer_transaction_result_t customer_execute_transaction(
         transaction_send(transaction, connected);
     }
 
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    if (debug_payment && terminal_config_debug_hold_active() &&
+        transaction->result.communication_error == COMM_ERR_SUCCESSFUL &&
+        transaction->result.action_code == 0) {
+        transaction_debug_build_confirmation(transaction);
+    }
+#endif
     /* Even a failed exchange goes through error, receipt and recovery handling. */
-    return customer_check_transaction_result(transaction)
-        ? CUSTOMER_TRANSACTION_HANDLED
-        : CUSTOMER_TRANSACTION_RESULT_FAILED;
+    {
+        bool handled = customer_check_transaction_result(transaction);
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+        if (debug_payment) {
+            if (terminal_config_debug_hold_active() && terminal_has_pending_transactions()) {
+                timer_set_time_out(&transactionReverseTimer, 30 SECONDS);
+                timer_start(&transactionReverseTimer);
+            }
+            terminal_config_debug_end();
+        }
+#endif
+        return handled ? CUSTOMER_TRANSACTION_HANDLED : CUSTOMER_TRANSACTION_RESULT_FAILED;
+    }
 }
 
 customer_result_t customer_purchase(bool with_purchase_id) {
@@ -978,13 +1007,19 @@ customer_result_t customer_direct_charge(topup_type type, char* i_amount, char* 
 
 	transaction.service.recharge.operator_type = o_OperatorType;
 	hps_cstr_format(transaction.amount, sizeof(transaction.amount), "%012lu", amount);
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    const bool hold_topup = terminal_config_debug_followup() == TERMINAL_DEBUG_HOLD_0220;
+#endif
     bool customer_result = customer_execute_transaction(&transaction, connect_first, false)
         == CUSTOMER_TRANSACTION_HANDLED;
 
 	LOG_DBG(LOG_MOD_CUSTOMER, "customer_directCharge() 11");
 
 	if (customer_result && transaction_is_successful(&transaction)) {
-		transaction_set_ok_last_transaction();
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+        if (!hold_topup)
+#endif
+        transaction_set_ok_last_transaction();
 	} else {
 		ret = CUSTOMER_NOK;
 	}

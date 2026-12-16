@@ -1,6 +1,11 @@
 #include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
 #include "app/tx/transaction.h"
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+#include "app/config/terminal_config.h"
+#include "app/protocol/iso8583_message.h"
+#include "hps/container/hps_fixed_vec.h"
+#endif
 #include "hps/string/cstr.h"
 #include "pal/monitor/pal_system.h"
 #include "hps/memory/hps_memory.h"
@@ -295,7 +300,11 @@ int transaction_send(transaction_t* transaction, int is_established_network) {
     /* The transport already checkpointed the original after a complete write. */
     if (sent && !transaction_save_in_last_transaction_file(transaction)) {
         LOG_ERR(LOG_MOD_TXN, "Could not persist response stan=%d", (int)transaction->reference.stan);
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+        if (transaction_is_financial_type(transaction)) terminal_config_debug_end();
+#endif
     }
+
     return sent;
 }
 
@@ -424,6 +433,9 @@ static char transaction_followup_kind(const transaction_t *source, bool confirma
     const bool purchase = source->c_iso_msg_type == isoSale || source->c_iso_msg_type == isoSalewID;
     if (confirmation && source->c_iso_msg_type == isoNormalCharge) return isoVoucherConfirm;
     if (confirmation && source->c_iso_msg_type == isoBillPayment) return isoBillConfirm;
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    if (confirmation && source->c_iso_msg_type == isoDirectCharge) return isoTopupConfirm;
+#endif
     if (confirmation) return purchase ? isoPurchaseConfirm : isoVerify;
     if (source->c_iso_msg_type == isoBillPayment) return isoBillReversal;
     if (source->c_iso_msg_type == isoNormalCharge) return isoVoucherReversal;
@@ -476,6 +488,10 @@ static bool transaction_send_followup(const transaction_t *source, bool connect_
         break;
     }
 
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    if (!confirmation && source->receipt.is_test)
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت اصلاحیه", "Preparing reversal"));
+#endif
     if (!confirmation) {
         LOG_INFO(LOG_MOD_TXN, "Reversal 0420 function=400 stan=%d type=%d reconnect=%d",
                  (int)source->reference.stan, (int)source->c_iso_msg_type, (int)connect_first);
@@ -706,10 +722,40 @@ int transaction_write_at_the_end_of_file(transaction_t* input_transaction,const 
 
 
 //===============================================================================================================================================
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+void transaction_debug_build_confirmation(const transaction_t *original)
+{
+    transaction_t request;
+    hps_vec_storage(frame, uint8_t, 1024);
+    hps_byte_buffer_t message;
+    bool ok;
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت تاییدیه", "Preparing confirmation"));
+    hps_copy_obj(request, *original);
+    request.c_iso_msg_type = transaction_followup_kind(original, true);
+    request.result.action_code = -1;
+    request.result.communication_error = COMM_ERR_SUCCESSFUL;
+    ok = hps_byte_buffer_init(&message, frame, sizeof(frame)) == HPS_OK &&
+         iso8583_message_pack_message(&message, &request) >= 0 &&
+         hps_byte_buffer_length(&message) > 0u;
+    LOG_INFO(LOG_MOD_TXN, "TEST 0220: stan=%d packed=%d bytes=%u sent=0",
+             (int)original->reference.stan, (int)ok,
+             ok ? (unsigned int)hps_byte_buffer_length(&message) : 0u);
+    hps_secure_zero(frame, sizeof(frame));
+    hps_secure_zero(&request, sizeof(request));
+    ui_show_dialog(DIALOG_SHOW_SLEEP, 1, ok ? TR("تاییدیه ساخته و نگه داشته شد", "0220 built and held") :
+                                            TR("ساخت تاییدیه ناموفق بود", "0220 build failed"));
+}
+#endif
+
 static void transaction_confirm_at_receipt_stage(transaction_t *transaction, bool before)
 {
     if (!transaction || before != g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status)
         return;
+#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
+    if (terminal_config_debug_hold_active() && transaction_is_financial_type(transaction)) {
+        return;
+    }
+#endif
     switch (transaction->c_iso_msg_type) {
     case isoSale:
     case isoSalewID:

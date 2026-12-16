@@ -89,38 +89,47 @@ void menu_display_main_menu_for_mono_devices(void);
 void menu_main_menu();
 bool menu_apn_choose(void);
 void menu_apn_set_apn(void);
-menu_result menu_apn_set_apn_for_iran_kish(void);
+menu_result menu_apn_set_apn_for_iran_kish(void *obj, size_t obj_size);
 menu_result menu_customer_quick_purchase_normal();
 
-Menu* menu_create_menu(const char* title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_create_sub_menu(Menu* pMenu, const char* title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_create_text(const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_add_sub_text(Menu* pMenu, const char* utf8Title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_create_i18n(i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_add_sub_i18n(Menu* pMenu, i18n_text_t title, menu_action_fn_t action, menu_guard_fn_t guard);
+/* Each callback borrows its own mutable object until menu destruction.
+ * Use NULL, 0u for no data. No inheritance or copy. Keep the menu tree
+ * on the UI thread and synchronize access to shared application data. */
+Menu* menu_create_menu(const char* title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
+Menu* menu_create_sub_menu(Menu* pMenu, const char* title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
+Menu* menu_create_text(const char* utf8Title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
+Menu* menu_add_sub_text(Menu* pMenu, const char* utf8Title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
+Menu* menu_create_i18n(i18n_text_t title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
+Menu* menu_add_sub_i18n(Menu* pMenu, i18n_text_t title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
 const char* menu_get_rendered_title(const Menu* menu, char* outBuf, unsigned int outCap);
 void menu_destroy_menu(Menu*);
 void menu_destroy_sub_menu(Menu*);
-menu_result menu_change_language(void);
+menu_result menu_change_language(void *obj, size_t obj_size);
 bool menu_check_terminal_password(const char *n_field);
-bool get_terminal_password();
+bool get_terminal_password(void *obj, size_t obj_size);
 bool menu_check_manager_dynamic_password(const char *n_field);
-bool menu_check_manager_static_password(char* n_field);
-bool get_manager_password();
+bool menu_check_manager_static_password(void);
+bool get_manager_password(void *obj, size_t obj_size);
 
 void menu_show_customer_menu_after_getting_card_track2(char* inputMagneticCardTrack2);
-menu_result menu_show_customer_menu_before_getting_card_track2(void);
+menu_result menu_show_customer_menu_before_getting_card_track2(void *obj, size_t obj_size);
 
 menu_result menu_ConnectionType(void);
-menu_result menu_customer_purchase_normal(void);
+menu_result menu_customer_purchase_normal(void *obj, size_t obj_size);
 menu_result menu_customer_purchaseSubsidy(void);
-menu_result menu_customer_pay_bill(void);
-menu_result menu_customer_get_balance(void);
-menu_result menu_customer_show_menu(void);
-menu_result menu_terminal_setting_host_ip(void);
+menu_result menu_customer_pay_bill(void *obj, size_t obj_size);
+menu_result menu_customer_get_balance(void *obj, size_t obj_size);
+menu_result menu_customer_show_menu(void *obj, size_t obj_size);
+menu_result menu_terminal_setting_host_ip(void *obj, size_t obj_size);
 menu_result menu_terminal_setting_boarcast_ip(void);
 menu_result menu_terminal_setting_subnet_mask_ip(void);
-menu_result menu_terminal_setting_host_port(void);
+menu_result menu_terminal_setting_host_port(void *obj, size_t obj_size);
 menu_result menu_terminal_setting_local_ip(void);
 menu_result menu_terminal_secondary_receipt(void);
 menu_result menu_terminal_secondary_receiptwithfactor(void);
@@ -131,63 +140,63 @@ menu_result menu_terminal_receiptwith_date(void);
 menu_result menu_customer_bakery_resetTurning();
 menu_result menu_merchant_bakery_resetTurning();
 
-menu_result menu_terminal_setting_wifi_ip(void);
-menu_result menu_terminal_setting_wifi_gat(void);
-menu_result menu_terminal_setting_wifi_mask(void);
+menu_result menu_terminal_setting_wifi_ip(void *obj, size_t obj_size);
+menu_result menu_terminal_setting_wifi_gat(void *obj, size_t obj_size);
+menu_result menu_terminal_setting_wifi_mask(void *obj, size_t obj_size);
 
 menu_result menu_customer_business_turning_reset_turning();
 
-menu_result menu_merchant_set_confirmation_transaction_status(void);
+menu_result menu_merchant_set_confirmation_transaction_status(void *obj, size_t obj_size);
 //=================================================================================================================================
-menu_result  menu_direct_charge_of_mci1000000_rials(void);
-menu_result  menu_direct_charge_of_mci500000_rials(void);
-menu_result menu_direct_charge_of_mci200000_rials(void);
-menu_result menu_direct_charge_of_mci100000_rials(void);
-menu_result menu_direct_charge_of_mci50000_rials(void);
+menu_result menu_direct_charge_of_mci1000000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mci500000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mci200000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mci100000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mci50000_rials(void *obj, size_t obj_size);
 menu_result menu_direct_charge_of_mci20000_rials(void);
 menu_result menu_direct_charge_of_mci10000_rials(void);
 //==================================================================================================
-menu_result  menu_direct_charge_of_mtn1000000_rials(void);
-menu_result  menu_direct_charge_of_mtn500000_rials(void);
-menu_result menu_direct_charge_of_mtn200000_rials(void);
-menu_result menu_direct_charge_of_mtn100000_rials(void);
-menu_result menu_direct_charge_of_mtn50000_rials(void);
-menu_result menu_direct_charge_of_mtn20000_rials(void);
-menu_result menu_direct_charge_of_mtn10000_rials(void);
+menu_result menu_direct_charge_of_mtn1000000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mtn500000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mtn200000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mtn100000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mtn50000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mtn20000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_mtn10000_rials(void *obj, size_t obj_size);
 //==================================================================================================
-menu_result  menu_direct_charge_of_rightel1000000_rials(void);
-menu_result  menu_direct_charge_of_rightel500000_rials(void);
-menu_result menu_direct_charge_of_rightel200000_rials(void);
-menu_result menu_direct_charge_of_rightel100000_rials(void);
-menu_result menu_direct_charge_of_rightel50000_rials(void);
-menu_result menu_direct_charge_of_rightel20000_rials(void);
-menu_result menu_direct_charge_of_rightel10000_rials(void);
+menu_result menu_direct_charge_of_rightel1000000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_rightel500000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_rightel200000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_rightel100000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_rightel50000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_rightel20000_rials(void *obj, size_t obj_size);
+menu_result menu_direct_charge_of_rightel10000_rials(void *obj, size_t obj_size);
 //=================================================================================================================================
-menu_result menu_normal_charge_of_mci1000000_rials(void);
-menu_result menu_normal_charge_of_mci500000_rials(void);
-menu_result menu_normal_charge_of_mci200000_rials(void);
-menu_result menu_normal_charge_of_mci100000_rials(void);
-menu_result menu_normal_charge_of_mci50000_rials(void);
+menu_result menu_normal_charge_of_mci1000000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_mci500000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_mci200000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_mci100000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_mci50000_rials(void *obj, size_t obj_size);
 menu_result menu_normal_charge_of_mci20000_rials(void);
 menu_result menu_normal_charge_of_mci10000_rials(void);
 //=================================================================================================================================
 menu_result menu_normal_charge_of_mtn1000000_rials(void);
 menu_result menu_normal_charge_of_mtn500000_rials(void);
-menu_result menu_normal_charge_of_mtn200000_rials(void);
-menu_result menu_normal_charge_of_mtn100000_rials(void);
-menu_result menu_normal_charge_of_mtn50000_rials(void);
+menu_result menu_normal_charge_of_mtn200000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_mtn100000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_mtn50000_rials(void *obj, size_t obj_size);
 menu_result menu_normal_charge_of_mtn20000_rials(void);
 menu_result menu_normal_charge_of_mtn10000_rials(void);
 //=================================================================================================================================
-menu_result menu_normal_charge_of_rightel500000_rials(void);
-menu_result menu_normal_charge_of_rightel200000_rials(void);
-menu_result menu_normal_charge_of_rightel100000_rials(void);
-menu_result menu_normal_charge_of_rightel50000_rials(void);
+menu_result menu_normal_charge_of_rightel500000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_rightel200000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_rightel100000_rials(void *obj, size_t obj_size);
+menu_result menu_normal_charge_of_rightel50000_rials(void *obj, size_t obj_size);
 menu_result menu_normal_charge_of_rightel20000_rials(void);
 menu_result menu_normal_charge_of_rightel10000_rials(void);
 //=================================================================================================================================
 
-menu_result menu_customer_purchase_with_id(void);
+menu_result menu_customer_purchase_with_id(void *obj, size_t obj_size);
 menu_result menu_customer_normal_charge(simcard_operator topUpType, char* sz_amount);
 //static menu_result menu_NotImplemented(void);
 menu_result menu_customer_purchaseForNoorInstitue(void);
@@ -200,37 +209,37 @@ menu_result menu2_manager_merchant_tel(void);
 menu_result menu2_manager_merchant_zip(void);
 menu_result menu2_manager_merchant_name(void);
 menu_result menu2_manager_merchant_address(void);
-menu_result menu_support(void);
+menu_result menu_support(void *obj, size_t obj_size);
 menu_result menu2_manager_terminal_merchant_no(void);
 menu_result menu2_manager_terminal_voucher_no(void);
 menu_result menu2_manager_terminal_terminal_no(void);
 //menu_result menu2_Manager_Merchant_Report_ByDate(void);
-menu_result menu_transaction_get_report_by_trace_number(void);
-menu_result menu_transaction_get_report_by_reference_number(void);
-menu_result menu_transaction_get_report_last_transaction(void);
-menu_result menu2_manager_merchant_report_column(void);
-menu_result menu2_manager_merchant_report_column_ref(void);
-menu_result menu_transaction_get_report_by_number(void);
-menu_result menu_transaction_get_report_totally(void);
-menu_result menu2_manager_merchant_show_date_time_report(void);
-menu_result menu_transaction_get_report_totally_day(void);
-menu_result menu2_manager_merchant_report_totally(void);
+menu_result menu_transaction_get_report_by_trace_number(void *obj, size_t obj_size);
+menu_result menu_transaction_get_report_by_reference_number(void *obj, size_t obj_size);
+menu_result menu_transaction_get_report_last_transaction(void *obj, size_t obj_size);
+menu_result menu2_manager_merchant_report_column(void *obj, size_t obj_size);
+menu_result menu2_manager_merchant_report_column_ref(void *obj, size_t obj_size);
+menu_result menu_transaction_get_report_by_number(void *obj, size_t obj_size);
+menu_result menu_transaction_get_report_totally(void *obj, size_t obj_size);
+menu_result menu2_manager_merchant_show_date_time_report(void *obj, size_t obj_size);
+menu_result menu_transaction_get_report_totally_day(void *obj, size_t obj_size);
+menu_result menu2_manager_merchant_report_totally(void *obj, size_t obj_size);
 menu_result menu2_manager_merchant_transactions(void);
-menu_result menu_keyboard_sound_status(void);
-menu_result menu_energy_saving_status(void);
-menu_result menu_merchant(void);
-bool menu_check_manager_private_password(void);
+menu_result menu_keyboard_sound_status(void *obj, size_t obj_size);
+menu_result menu_energy_saving_status(void *obj, size_t obj_size);
+menu_result menu_merchant(void *obj, size_t obj_size);
+bool menu_check_manager_private_password(void *obj, size_t obj_size);
 menu_result menu_manager_change_password(void);
 menu_result menu2_manager_choose_active_sim(void);
 
-menu_result menu_transaction_show_reports_menu(void);
-menu_result menu2_manager_connection_type(void);
+menu_result menu_transaction_show_reports_menu(void *obj, size_t obj_size);
+menu_result menu2_manager_connection_type(void *obj, size_t obj_size);
 menu_result menu2_manager_connection_type_short_key(void);
-menu_result menu_shift_get_report_current_shift(void);
-menu_result menu_shift_get_reports(void);
+menu_result menu_shift_get_report_current_shift(void *obj, size_t obj_size);
+menu_result menu_shift_get_reports(void *obj, size_t obj_size);
 
 //menu_result menu_terminalConfig_changeBusinessId(void);
-int menu_terminal_config_change_business_id(void);
+menu_result menu_terminal_config_change_business_id(void *obj, size_t obj_size);
 
 void report_trans_scroll(void) ;
 
@@ -266,7 +275,7 @@ menu_result menu_merchant_bakery_resetTurning();
 
 menu_result menu_customer_business_turning_turn_to_customer();
 menu_result menu_customer_business_turning_reset_turning();
-menu_result menu_turning_business_reset_turning();
+menu_result menu_turning_business_reset_turning(void *obj, size_t obj_size);
 
 
 menu_result menu_customer_kishLoverFirstMarket_inquieryForRegistering(void);
@@ -274,27 +283,28 @@ menu_result menu_customer_kishLoverFirstMarket_purchase(void);
 menu_result menu_customer_kishLoverSecondMarket_purchase(void);
 
 
-Menu* menu_create_legacy_cp1256(char* title, menu_action_fn_t action, menu_guard_fn_t guard);
-Menu* menu_add_sub_legacy_cp1256(Menu* pMenu, char* title, menu_action_fn_t action, menu_guard_fn_t guard);
+Menu* menu_create_legacy_cp1256(char* title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
+Menu* menu_add_sub_legacy_cp1256(Menu* pMenu, char* title, menu_action_fn_t action, void *action_obj, size_t action_size,
+    menu_guard_fn_t guard, void *guard_obj, size_t guard_size);
 
-menu_result menu_test(void);
-menu_result menu_supporter(void);
+menu_result menu_supporter(void *obj, size_t obj_size);
 
 
 menu_result menu_show_customer_direct_charge_type(char* i_amount);
-menu_result menu_show_customer_direct_charge_normal_mci(void);
-menu_result menu_show_customer_direct_charge_normal_mtn(void);
-menu_result menu_show_customer_direct_charge_normal_rtl(void);
-menu_result menu_show_customer_direct_charge_wonderful(void);
-menu_result menu_show_customer_direct_charge_sensational(void);
-menu_result menu_show_battery_percentage(void);
+menu_result menu_show_customer_direct_charge_normal_mci(void *obj, size_t obj_size);
+menu_result menu_show_customer_direct_charge_normal_mtn(void *obj, size_t obj_size);
+menu_result menu_show_customer_direct_charge_normal_rtl(void *obj, size_t obj_size);
+menu_result menu_show_customer_direct_charge_wonderful(void *obj, size_t obj_size);
+menu_result menu_show_customer_direct_charge_sensational(void *obj, size_t obj_size);
+menu_result menu_show_battery_percentage(void *obj, size_t obj_size);
 
 
 
-menu_result menu_change_system_date_time(void);
+menu_result menu_change_system_date_time(void *obj, size_t obj_size);
 
 
-menu_result menu_show_developer_version(void);
+menu_result menu_show_developer_version(void *obj, size_t obj_size);
 
 
 
