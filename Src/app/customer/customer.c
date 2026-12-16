@@ -555,7 +555,6 @@ customer_result_t customer_purchase(bool with_purchase_id) {
 	//----------------------------------------------------------------------------------------------------------------
 	screen_clear();
 	//if (!cust_GetPin(false, amt)) {
-	net_purchase_prepare();
 	if (!cust_get_pin_for_kahroba(&transaction, false, amt)) {
 		ret = CUSTOMER_NOK;
 		goto cleanup;
@@ -563,7 +562,6 @@ customer_result_t customer_purchase(bool with_purchase_id) {
 	//----------------------------------------------------------------------------------------------------------------
 	if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS || terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
 		connect_first = net_connect();
-        net_purchase_cancel();
 		if (!connect_first) {
 			int result = -1;
 			result = cust_change_auto_connection_type(true, 3);
@@ -677,7 +675,6 @@ customer_result_t customer_purchase(bool with_purchase_id) {
 	LOG_MARK(LOG_MOD_CUSTOMER);
 	//-----------------------------------------------------------------------------------------------------------------------------
 cleanup:
-    net_purchase_cancel();
 	LOG_DBG(LOG_MOD_CUSTOMER, "in to cleanup");
 	if ((transaction_is_kahroba(&transaction)) && (ret == CUSTOMER_NOK)) {
 		transaction_set_ok_last_transaction();

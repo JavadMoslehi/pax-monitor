@@ -316,9 +316,9 @@ void terminal_refresh_mobile_data_icon(void)
     screen_icon_set(SCREEN_ICON_SIGNAL, icon_mode);
     if (status.ppp_result != previous_ppp || status.signal_result != previous_signal_result ||
         status.held != previous_held || status.signal_raw != previous_signal || (int)status.sim_initialized != previous_sim) {
-        LOG_DBG(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u valid=%d held=%d",
+        LOG_DBG(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u valid=%d held=%d sample=%u",
                 (int)status.sim_initialized, status.ppp_result, status.signal_result,
-                (unsigned int)status.signal_raw, (unsigned int)icon_mode, (int)status.signal_valid, (int)status.held);
+                (unsigned int)status.signal_raw, (unsigned int)icon_mode, (int)status.signal_valid, (int)status.held, (unsigned int)status.sample);
         previous_held = status.held;
         previous_ppp = status.ppp_result;
         previous_signal_result = status.signal_result;

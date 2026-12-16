@@ -505,6 +505,18 @@ static bool transaction_send_followup(const transaction_t *source, bool connect_
             return false;
         }
     }
+#ifndef RELEASE
+    /* Compare a fresh TCP connection with socket reuse. Keep PPP up.
+     * Only before the first send; never replay an unanswered request. */
+    if (confirmation && !connect_first &&
+        terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS &&
+        !terminal_config_get_ssl_status()) {
+        LOG_INFO(LOG_MOD_TXN, "Cellular v8: fresh TCP for confirmation");
+        net_disconnect();
+        connect_first = true;
+        allow_connection_change = false;
+    }
+#endif
     if (connect_first && !transaction_followup_connect(allow_connection_change)) return false;
 
     hps_copy_obj(request, *source);

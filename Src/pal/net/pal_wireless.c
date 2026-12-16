@@ -50,14 +50,14 @@ enum mobile_phase { MOBILE_OFF, MOBILE_CHECK, MOBILE_LOGOUT, MOBILE_SELECT,
     MOBILE_INIT, MOBILE_LOGIN, MOBILE_WAIT, MOBILE_ROUTE, MOBILE_READY,
     MOBILE_BACKOFF, MOBILE_MANUAL_RETRY, MOBILE_LOGOUT_WAIT };
 #define MOBILE_PPP_POLL_MS       200u
-#define MOBILE_STATUS_POLL_MS   5000u
+#define MOBILE_STATUS_POLL_MS   2000u
 #define MOBILE_SIGNAL_MAX_AGE_MS 15000u
 #define MOBILE_LOGIN_WAIT_MS    30000u
 #define MOBILE_LOGOUT_WAIT_MS   10000u
 #define MOBILE_RETRY_MS         30000u
 #define MOBILE_SETUP_WAIT_MS    40000u
 /* Monitor 20.5: non-Q26Elite PPP keepalive interval in seconds. */
-#define MOBILE_PPP_ALIVE_SECONDS 10
+#define MOBILE_PPP_ALIVE_SECONDS 10000
 
 static enum mobile_phase mobile_state;
 static int mobile_init_error;
@@ -75,6 +75,7 @@ static bool mobile_signal_polled;
 static int mobile_ppp_result = -1;
 static int mobile_signal_result = -1;
 static bool mobile_signal_held;
+static unsigned char mobile_signal_sample = 0xffu;
 static unsigned char mobile_signal_raw = 0xffu;
 static unsigned int mobile_login_failures;
 
@@ -96,6 +97,7 @@ static bool mobile_profile_matches(void)
 
 static void mobile_clear_signal(void)
 {
+    mobile_signal_sample = 0xffu;
     mobile_signal_held = false;
     mobile_signal_valid = false;
     mobile_signal_polled = false;
@@ -107,6 +109,7 @@ static unsigned char mobile_sample_signal(void)
 {
     unsigned char raw = 0xffu;
     mobile_signal_result = pal_net_cellular_signal(&raw);
+    mobile_signal_sample = raw;
     mobile_signal_poll_at = pal_timer_get_count();
     mobile_signal_polled = true;
     /* During PPP the SDK returns cached samples. Bridge a short gap only. */
@@ -114,7 +117,8 @@ static unsigned char mobile_sample_signal(void)
         (mobile_signal_result != 0 || raw >= 5u) &&
         (uint32_t)(mobile_signal_poll_at - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
     if (mobile_signal_held) return raw;
-    if (mobile_signal_result == 0 && raw <= 5u) {
+    if (mobile_signal_result != 0 || raw >= 5u) mobile_signal_valid = false;
+    if (mobile_signal_result == 0 && raw < 5u) {
         mobile_signal_raw = raw;
         mobile_signal_at = mobile_signal_poll_at;
         mobile_signal_valid = true;
@@ -130,6 +134,7 @@ void wl_get_status(wl_status_t *status)
     status->signal_result = mobile_signal_result;
     status->signal_valid = mobile_signal_valid &&
         (uint32_t)(pal_timer_get_count() - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
+    status->sample = mobile_signal_sample;
     status->held = mobile_signal_held && status->signal_valid;
     status->signal_raw = status->signal_valid ? mobile_signal_raw : 0xffu;
 }
@@ -238,11 +243,11 @@ static void mobile_step(const char *pin)
         }
         break;
     case MOBILE_LOGIN:
-        /* Monitor 20.4: query the modem directly before PPP takes the port. */
+        /* Guide 20.4: query the modem directly before PPP starts. */
         mobile_clear_signal();
         (void)mobile_sample_signal();
-        LOG_INFO(LOG_MOD_GPRS, "Signal before PPP: rc=%d raw=%u", mobile_signal_result,
-                 (unsigned)mobile_signal_raw);
+        LOG_INFO(LOG_MOD_GPRS, "Signal before PPP: rc=%d raw=%u",
+                 mobile_signal_result, (unsigned int)mobile_signal_sample);
         LOG_INFO(LOG_MOD_NET, "Cellular: WlPppLogin timeout_ms=0 alive_s=%d",
                  MOBILE_PPP_ALIVE_SECONDS);
         /* PAX Guide 20.5: timeout zero starts PPP; -13 is an accepted

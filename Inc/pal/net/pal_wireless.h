@@ -25,6 +25,7 @@ typedef struct {
     unsigned char signal_raw; /* Monitor convention: 0 strongest, 5 no bars. */
     bool signal_valid;
     bool held;
+    unsigned char sample; /* Latest SDK sample, before temporary retention. */
 } wl_status_t;
 
 void wl_get_status(wl_status_t *status);
