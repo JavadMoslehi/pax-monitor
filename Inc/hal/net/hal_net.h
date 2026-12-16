@@ -42,6 +42,8 @@ const char *net_connection_type_name(unsigned char type);
 int  net_init(void);
 int  net_refresh(void);
 int  net_preconnect(bool allow_connection_change);
+void net_purchase_prepare(void);
+void net_purchase_cancel(void);
 int  net_connect(void);
 int  net_send(transaction_t *transaction);
 int  net_send_in_background(transaction_t *pti);

@@ -45,34 +45,130 @@
 
 int g_network_socket = -1;
 
-/* One modem operation per idle tick. SDK calls themselves are synchronous. */
+/* SDK calls are synchronous; never sample signal from the TCP exchange path. */
 enum mobile_phase { MOBILE_OFF, MOBILE_CHECK, MOBILE_LOGOUT, MOBILE_SELECT,
-    MOBILE_INIT, MOBILE_LOGIN, MOBILE_WAIT, MOBILE_ROUTE, MOBILE_READY, MOBILE_BACKOFF, MOBILE_MANUAL_RETRY };
+    MOBILE_INIT, MOBILE_LOGIN, MOBILE_WAIT, MOBILE_ROUTE, MOBILE_READY,
+    MOBILE_BACKOFF, MOBILE_MANUAL_RETRY, MOBILE_LOGOUT_WAIT };
+#define MOBILE_PPP_POLL_MS       200u
+#define MOBILE_STATUS_POLL_MS   5000u
+#define MOBILE_SIGNAL_MAX_AGE_MS 15000u
+#define MOBILE_LOGIN_WAIT_MS    30000u
+#define MOBILE_LOGOUT_WAIT_MS   10000u
+#define MOBILE_RETRY_MS         30000u
+#define MOBILE_SETUP_WAIT_MS    40000u
+/* Monitor 20.5: non-Q26Elite PPP keepalive interval in seconds. */
+#define MOBILE_PPP_ALIVE_SECONDS 10
+
 static enum mobile_phase mobile_state;
 static int mobile_init_error;
+static uint32_t mobile_since;
+static uint32_t mobile_last_poll;
+static uint32_t mobile_signal_at;
+static uint32_t mobile_signal_poll_at;
+static unsigned char mobile_slot;
+static char mobile_apn[sizeof(g_terminal_network_settings.gprs.apn)];
+static bool mobile_profile_known;
+static bool mobile_force_pending;
+static bool mobile_initialized;
+static bool mobile_signal_valid;
+static bool mobile_signal_polled;
+static int mobile_ppp_result = -1;
+static int mobile_signal_result = -1;
+static bool mobile_signal_held;
+static unsigned char mobile_signal_raw = 0xffu;
+static unsigned int mobile_login_failures;
 
 int wl_last_init_error(void)
 {
     return mobile_init_error;
 }
 
-static uint32_t mobile_since;
-static uint32_t mobile_last_poll;
-static unsigned char mobile_slot;
+static unsigned char mobile_selected_slot(void)
+{
+    return g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
+}
+
+static bool mobile_profile_matches(void)
+{
+    return mobile_profile_known && mobile_slot == mobile_selected_slot() &&
+        hps_cstr_compare(mobile_apn, g_terminal_network_settings.gprs.apn) == 0;
+}
+
+static void mobile_clear_signal(void)
+{
+    mobile_signal_held = false;
+    mobile_signal_valid = false;
+    mobile_signal_polled = false;
+    mobile_signal_result = -1;
+    mobile_signal_raw = 0xffu;
+}
+
+static unsigned char mobile_sample_signal(void)
+{
+    unsigned char raw = 0xffu;
+    mobile_signal_result = pal_net_cellular_signal(&raw);
+    mobile_signal_poll_at = pal_timer_get_count();
+    mobile_signal_polled = true;
+    /* During PPP the SDK returns cached samples. Bridge a short gap only. */
+    mobile_signal_held = mobile_signal_valid && mobile_signal_raw < 5u &&
+        (mobile_signal_result != 0 || raw >= 5u) &&
+        (uint32_t)(mobile_signal_poll_at - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
+    if (mobile_signal_held) return raw;
+    if (mobile_signal_result == 0 && raw <= 5u) {
+        mobile_signal_raw = raw;
+        mobile_signal_at = mobile_signal_poll_at;
+        mobile_signal_valid = true;
+    }
+    return raw;
+}
+
+void wl_get_status(wl_status_t *status)
+{
+    if (!status) return;
+    status->sim_initialized = g_sim_card;
+    status->ppp_result = mobile_ppp_result;
+    status->signal_result = mobile_signal_result;
+    status->signal_valid = mobile_signal_valid &&
+        (uint32_t)(pal_timer_get_count() - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
+    status->held = mobile_signal_held && status->signal_valid;
+    status->signal_raw = status->signal_valid ? mobile_signal_raw : 0xffu;
+}
+
+static int mobile_check_ppp(void)
+{
+    mobile_ppp_result = WlPppCheck();
+    mobile_last_poll = pal_timer_get_count();
+    return mobile_ppp_result;
+}
 
 static void mobile_begin(bool force)
 {
+    const bool changed = mobile_profile_known && !mobile_profile_matches();
+    const bool same_slot = mobile_profile_known && mobile_slot == mobile_selected_slot();
+    if (force || changed || mobile_force_pending || !mobile_profile_known) {
+        /* An APN change does not require selecting the same SIM or initializing
+         * the modem a second time (PAX Guide 20.3, 20.12). */
+        if (!same_slot) {
+            mobile_initialized = false;
+            g_sim_card = false;
+        }
+        mobile_clear_signal();
+        mobile_login_failures = 0u;
+    }
     mobile_init_error = 0;
-    mobile_slot = g_terminal_network_settings.simcard_status == 1u ? 1u : 0u;
-    mobile_state = force ? MOBILE_LOGOUT : MOBILE_CHECK;
-    g_sim_card = false;
+    mobile_slot = mobile_selected_slot();
+    hps_cstr_copy(mobile_apn, sizeof(mobile_apn), g_terminal_network_settings.gprs.apn);
+    mobile_profile_known = true;
+    mobile_force_pending = force || changed || mobile_force_pending;
+    mobile_state = mobile_force_pending ? MOBILE_LOGOUT : MOBILE_CHECK;
+    mobile_ppp_result = -1;
     LOG_INFO(LOG_MOD_NET, "Cellular start slot=%u reconfigure=%d",
-             (unsigned int)mobile_slot + 1u, (int)force);
+             (unsigned int)mobile_slot + 1u, (int)mobile_force_pending);
 }
 
 void wl_start_saved(void)
 {
-    mobile_begin(false);
+    if (mobile_state == MOBILE_OFF || !mobile_profile_matches()) mobile_begin(false);
 }
 
 static void mobile_step(const char *pin)
@@ -81,61 +177,96 @@ static void mobile_step(const char *pin)
     int rc = 0;
     int phase = (int)mobile_state;
     if (mobile_state == MOBILE_BACKOFF) {
-        if ((uint32_t)(now - mobile_since) >= 30000u) mobile_begin(false);
+        if ((uint32_t)(now - mobile_since) >= MOBILE_RETRY_MS) mobile_begin(false);
         return;
     }
     if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_READY || mobile_state == MOBILE_MANUAL_RETRY) return;
-    if (mobile_state == MOBILE_WAIT && (uint32_t)(now - mobile_last_poll) < 200u) return;
+    if ((mobile_state == MOBILE_WAIT || mobile_state == MOBILE_LOGOUT_WAIT) &&
+        (uint32_t)(now - mobile_last_poll) < MOBILE_PPP_POLL_MS) return;
     switch (mobile_state) {
     case MOBILE_CHECK:
         LOG_INFO(LOG_MOD_NET, "Cellular: WlPppCheck");
-        rc = WlPppCheck();
+        rc = mobile_check_ppp();
         if (rc == 0) { g_sim_card = true; mobile_state = MOBILE_ROUTE; }
-        else if (rc == 1) { mobile_since = now; mobile_last_poll = now; mobile_state = MOBILE_WAIT; }
-        else mobile_state = MOBILE_SELECT;
+        else if (rc == 1) { mobile_since = now; mobile_state = MOBILE_WAIT; }
+        else if (rc == 2) { mobile_since = now; mobile_state = MOBILE_LOGOUT_WAIT; }
+        else mobile_state = mobile_initialized ? MOBILE_LOGIN : MOBILE_SELECT;
         break;
     case MOBILE_LOGOUT:
         LOG_INFO(LOG_MOD_NET, "Cellular: resetting data session");
-        rc = WlPppCheck();
+        rc = mobile_check_ppp();
         if (rc == 0 || rc == 1) WlPppLogout();
-        mobile_state = MOBILE_SELECT;
+        if (rc == 0 || rc == 1 || rc == 2) {
+            mobile_since = pal_timer_get_count();
+            mobile_last_poll = mobile_since;
+            mobile_state = MOBILE_LOGOUT_WAIT;
+        } else {
+            mobile_state = mobile_initialized ? MOBILE_LOGIN : MOBILE_SELECT;
+            if (mobile_initialized) mobile_force_pending = false;
+        }
+        break;
+    case MOBILE_LOGOUT_WAIT:
+        rc = mobile_check_ppp();
+        if (rc == 0 || rc == 1 || rc == 2) {
+            if ((uint32_t)(now - mobile_since) < MOBILE_LOGOUT_WAIT_MS) return;
+            mobile_state = MOBILE_BACKOFF;
+        } else {
+            mobile_state = mobile_initialized ? MOBILE_LOGIN : MOBILE_SELECT;
+            if (mobile_initialized) mobile_force_pending = false;
+        }
         break;
     case MOBILE_SELECT:
         LOG_INFO(LOG_MOD_NET, "Cellular: WlSelSim");
         rc = WlSelSim(mobile_slot);
+        /* Preserve slot-1 fallback for single-slot Monitor devices. */
         mobile_state = (rc == 0 || mobile_slot == 0u) ? MOBILE_INIT : MOBILE_BACKOFF;
         break;
     case MOBILE_INIT:
         LOG_INFO(LOG_MOD_NET, "Cellular: WlInit");
         rc = WlInit((const unsigned char *)pin);
         g_sim_card = (rc == 0 || rc == -212);
+        mobile_initialized = g_sim_card;
         if (!g_sim_card && (rc == -211 || rc == -209 ||
-            (uint32_t)(pal_timer_get_count() - now) >= 16000u)) {
+            (uint32_t)(pal_timer_get_count() - now) >= MOBILE_SETUP_WAIT_MS)) {
             mobile_init_error = rc;
             mobile_state = MOBILE_MANUAL_RETRY;
             LOG_WARN(LOG_MOD_NET, "WlInit failed rc=%d, automatic retry paused until manual setup", rc);
         } else {
+            if (g_sim_card) mobile_force_pending = false;
+
             mobile_state = g_sim_card ? MOBILE_LOGIN : MOBILE_BACKOFF;
         }
         break;
     case MOBILE_LOGIN:
-        LOG_INFO(LOG_MOD_NET, "Cellular: WlPppLogin");
-        rc = WlPppLogin((unsigned char*)g_terminal_network_settings.gprs.apn, 0, 0, 0x01, 3000, 10000);
+        /* Monitor 20.4: query the modem directly before PPP takes the port. */
+        mobile_clear_signal();
+        (void)mobile_sample_signal();
+        LOG_INFO(LOG_MOD_GPRS, "Signal before PPP: rc=%d raw=%u", mobile_signal_result,
+                 (unsigned)mobile_signal_raw);
+        LOG_INFO(LOG_MOD_NET, "Cellular: WlPppLogin timeout_ms=0 alive_s=%d",
+                 MOBILE_PPP_ALIVE_SECONDS);
+        /* PAX Guide 20.5: timeout zero starts PPP; -13 is an accepted
+         * asynchronous start, not a failed login. Keep existing PAP policy. */
+        rc = WlPppLogin((unsigned char*)mobile_apn, 0, 0, 0x01, 0, MOBILE_PPP_ALIVE_SECONDS);
+        mobile_ppp_result = rc;
         mobile_since = pal_timer_get_count();
         mobile_last_poll = mobile_since;
         mobile_state = (rc == 0 || rc == -13 || rc == 1) ? MOBILE_WAIT : MOBILE_BACKOFF;
         break;
     case MOBILE_WAIT:
-        mobile_last_poll = now;
-        rc = WlPppCheck();
-        if (rc == 1 && (uint32_t)(now - mobile_since) < 10000u) return;
+        rc = mobile_check_ppp();
+        if (rc == 1 && (uint32_t)(now - mobile_since) < MOBILE_LOGIN_WAIT_MS) return;
         mobile_state = rc == 0 ? MOBILE_ROUTE : MOBILE_BACKOFF;
         break;
     case MOBILE_ROUTE:
         LOG_INFO(LOG_MOD_NET, "Cellular: selecting route");
         rc = RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
         mobile_state = rc == 0 ? MOBILE_READY : MOBILE_BACKOFF;
-        if (rc == 0) g_sim_card = true;
+        if (rc == 0) {
+            g_sim_card = true;
+            mobile_initialized = true;
+            mobile_login_failures = 0u;
+        }
         break;
     default: return;
     }
@@ -143,41 +274,110 @@ static void mobile_step(const char *pin)
              (unsigned long)(uint32_t)(pal_timer_get_count() - now), (int)mobile_state);
     if (mobile_state == MOBILE_BACKOFF) {
         mobile_since = pal_timer_get_count();
+        if (phase == MOBILE_LOGIN || phase == MOBILE_WAIT) {
+            if (++mobile_login_failures >= 2u) {
+                /* Do not reselect/reinitialize an already initialized SIM
+                 * merely because PPP failed. Keep retrying the data session. */
+                LOG_WARN(LOG_MOD_NET, "Repeated PPP failure; keeping modem initialized");
+                mobile_login_failures = 0u;
+            }
+        }
         LOG_WARN(LOG_MOD_NET, "Cellular unavailable rc=%d retry_s=30", rc);
     }
 }
 
 bool wl_poll_saved(void)
 {
-    if (mobile_state == MOBILE_OFF) mobile_begin(false);
+    uint32_t now;
+    if (mobile_state == MOBILE_OFF || !mobile_profile_matches()) mobile_begin(false);
+    now = pal_timer_get_count();
     if (mobile_state == MOBILE_READY &&
-        (uint32_t)(pal_timer_get_count() - mobile_last_poll) >= 5000u) {
-        mobile_last_poll = pal_timer_get_count();
-        if (WlPppCheck() != 0) mobile_begin(false);
+        (uint32_t)(now - mobile_last_poll) >= MOBILE_STATUS_POLL_MS) {
+        const int rc = mobile_check_ppp();
+        if (rc != 0) {
+            mobile_begin(false);
+            mobile_ppp_result = rc;
+        }
     }
     mobile_step("");
+    now = pal_timer_get_count();
+    if (mobile_state == MOBILE_READY &&
+        mobile_initialized && mobile_ppp_result == 0 &&
+        (!mobile_signal_polled || (uint32_t)(now - mobile_signal_poll_at) >= MOBILE_STATUS_POLL_MS)) {
+        mobile_sample_signal();
+    }
     return mobile_state == MOBILE_READY;
 }
 
 int wl_init(const char* sim_pin)
 {
     const uint32_t start = pal_timer_get_count();
-    mobile_begin(true);
+    if (mobile_state == MOBILE_READY && mobile_profile_matches() && wl_check()) return 0;
+    if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_MANUAL_RETRY ||
+        !mobile_profile_matches()) {
+        mobile_begin(true);
+    } else if (mobile_state == MOBILE_BACKOFF) {
+        mobile_begin(false);
+    }
     do {
         mobile_step(sim_pin);
-        if (mobile_state == MOBILE_READY) return 0;
+        if (mobile_state == MOBILE_READY) {
+            (void)mobile_sample_signal();
+            return 0;
+        }
         if (mobile_state == MOBILE_MANUAL_RETRY) return mobile_init_error;
         if (mobile_state == MOBILE_BACKOFF) return -1;
         timer_create_delay(50);
-    } while ((uint32_t)(pal_timer_get_count() - start) < 16000u);
-    mobile_state = MOBILE_MANUAL_RETRY;
-    mobile_init_error = -13;
-    return mobile_init_error;
+    } while ((uint32_t)(pal_timer_get_count() - start) < MOBILE_SETUP_WAIT_MS);
+    /* A UI timeout is not proof of a SIM error. Let an in-flight PPP finish. */
+    return -13;
 }
 
 bool wl_check(void)
 {
-    return wl_poll_saved() && RouteSetDefault(PAL_NET_ROUTE_CELLULAR) == 0;
+    int rc;
+    if (!mobile_profile_matches()) return false;
+    /* A login can complete while the UI is outside the idle loop. */
+    if (mobile_state == MOBILE_WAIT || mobile_state == MOBILE_ROUTE) {
+        rc = mobile_check_ppp();
+        if (rc != 0) return false;
+        mobile_state = MOBILE_ROUTE;
+        mobile_step("");
+        return mobile_state == MOBILE_READY;
+    }
+    if (mobile_state != MOBILE_READY) return false;
+    rc = mobile_check_ppp();
+    if (rc != 0) {
+        LOG_WARN(LOG_MOD_NET, "Cellular link not ready: ppp=%d", rc);
+        mobile_begin(false);
+        mobile_ppp_result = rc;
+        return false;
+    }
+    if (RouteGetDefault() != PAL_NET_ROUTE_CELLULAR) {
+        const int rc = RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
+        if (rc != 0) {
+            LOG_WARN(LOG_MOD_NET, "Cellular route selection failed: sdk_rc=%d", rc);
+            mobile_state = MOBILE_ROUTE;
+            return false;
+        }
+    }
+    return true;
+}
+
+/* Bounded readiness barrier for startup and GPRS preconnect. Unlike the
+ * legacy infinite wait, an absent SIM or failed login cannot trap the UI. */
+bool wl_wait_ready(void)
+{
+    const uint32_t started = pal_timer_get_count();
+    if (wl_check()) return true;
+    do {
+        if (wl_poll_saved()) return true;
+        if (mobile_state == MOBILE_MANUAL_RETRY || mobile_state == MOBILE_BACKOFF)
+            return false;
+        timer_create_delay(50);
+    } while ((uint32_t)(pal_timer_get_count() - started) < MOBILE_SETUP_WAIT_MS);
+    LOG_WARN(LOG_MOD_NET, "Cellular readiness wait expired; leaving pending PPP intact");
+    return false;
 }
 
 void wl_disconnect(void) {
@@ -241,9 +441,22 @@ int wl_connect(void) {
 		}
 		break;
 	}
-	case CONNECTION_TYPE_GPRS:
-		RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
+	case CONNECTION_TYPE_GPRS: {
+        wl_status_t status;
+        if (!wl_check()) {
+            error_message = TR("اتصال داده سیم کارت برقرار نیست", "Mobile data is not connected");
+            goto error;
+        }
+        if (RouteSetDefault(PAL_NET_ROUTE_CELLULAR) != 0) {
+            error_message = TR("مسیر ارتباط سیم کارت برقرار نیست", "Mobile route unavailable");
+            goto error;
+        }
+        wl_get_status(&status);
+        LOG_INFO(LOG_MOD_GPRS, "Cellular TCP/SSL link: ppp=%d signal_rc=%d signal=%u valid=%d route=%d",
+                 status.ppp_result, status.signal_result, (unsigned int)status.signal_raw,
+                 (int)status.signal_valid, RouteGetDefault());
 		break;
+    }
 	}
 	//==================================================================================================
 	{
@@ -270,6 +483,10 @@ error:
 
 void wl_cleanup(void) {
     mobile_state = MOBILE_OFF;
+    mobile_initialized = false;
+    mobile_force_pending = true;
+    mobile_ppp_result = -1;
+    mobile_clear_signal();
     g_sim_card = false;
 	wl_disconnect();
 	WlPppLogout();

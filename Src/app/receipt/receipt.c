@@ -69,13 +69,16 @@ void printform_print_brand_footer(void);
 int prePrintFlag = false;
 bool repscroll_HeaderMustPrint = false ;
 void reciept_paper_print_signal_strength() {
-	unsigned char signal = 5;
+	wl_status_t mobile_status;
+	unsigned char signal;
 	//int wifiSignal;
 	hps_cstr_field(Result, 63);
 	hps_cstr_copy(Result, sizeof(Result), TR("قدرت سیگنال", "Signal strength"));
 	switch (terminal_config_get_connection_type())	{
 	case CONNECTION_TYPE_GPRS:
-		pal_net_cellular_signal(&signal);
+		wl_get_status(&mobile_status);
+		if (!mobile_status.signal_valid) break;
+		signal = mobile_status.signal_raw;
 		switch (signal)		{
 		case 0x00:
 			hps_cstr_append(Result, sizeof(Result), "5");

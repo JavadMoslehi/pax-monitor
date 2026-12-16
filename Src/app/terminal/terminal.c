@@ -290,37 +290,40 @@ void terminal_refresh_mobile_data_icon(void)
     static int previous_ppp = -2;
     static int previous_signal_result = -2;
     static unsigned char previous_signal = 0xffu;
-    unsigned char signal = 0xffu;
+    static int previous_sim = -1;
+    static bool previous_held;
+    wl_status_t status;
     unsigned char icon_mode = SCREEN_ICON_DISABLE;
-    int ppp = -1;
-    int signal_result = -1;
 
     if (terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS) {
         screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
         previous_ppp = -2;
+        previous_sim = -1;
         return;
     }
 
     screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-    if (g_sim_card) {
-        ppp = pal_net_cellular_check();
-        if (ppp == 0) {
-            signal_result = pal_net_cellular_signal(&signal);
-            /* PPP can be ready before the modem reports a signal level. */
-            icon_mode = signal_result == 0 && signal <= 4u
-                ? (unsigned char)(6u - signal)
-                : SCREEN_ICON_ENABLE;
-        }
+    wl_get_status(&status);
+    if (status.sim_initialized && status.signal_valid && status.signal_raw <= 5u) {
+        /* Monitor guide: INITSIGNAL=1, INITSIGNAL+5=6 (strongest).
+         * Raw 5 means no/unknown signal: show the empty signal frame. */
+        icon_mode = (unsigned char)(6u - status.signal_raw);
+    } else if (status.sim_initialized && status.ppp_result == 0) {
+        /* PPP is online, but signal sample is stale/unavailable. Display
+         * zero bars, not a fabricated last-known positive signal. */
+        icon_mode = 1u;
     }
     screen_icon_set(SCREEN_ICON_SIGNAL, icon_mode);
-    if (ppp != previous_ppp || signal_result != previous_signal_result ||
-        signal != previous_signal) {
-        LOG_DBG(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u",
-                (int)g_sim_card, ppp, signal_result, (unsigned int)signal,
-                (unsigned int)icon_mode);
-        previous_ppp = ppp;
-        previous_signal_result = signal_result;
-        previous_signal = signal;
+    if (status.ppp_result != previous_ppp || status.signal_result != previous_signal_result ||
+        status.held != previous_held || status.signal_raw != previous_signal || (int)status.sim_initialized != previous_sim) {
+        LOG_DBG(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u valid=%d held=%d",
+                (int)status.sim_initialized, status.ppp_result, status.signal_result,
+                (unsigned int)status.signal_raw, (unsigned int)icon_mode, (int)status.signal_valid, (int)status.held);
+        previous_held = status.held;
+        previous_ppp = status.ppp_result;
+        previous_signal_result = status.signal_result;
+        previous_signal = status.signal_raw;
+        previous_sim = (int)status.sim_initialized;
     }
 }
 

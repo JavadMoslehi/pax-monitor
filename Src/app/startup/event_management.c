@@ -121,8 +121,13 @@ static void event_management_start_runtime(void) {
              terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI ? "wifi" : "other",
              (int)terminal_has_pending_transactions());
     if (initialize_network && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-        if (terminal_is_provisioned()) wl_start_saved();
-        else (void)terminal_prepare_mobile_data();
+        if (terminal_is_provisioned()) {
+            int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
+                                           NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
+            wl_start_saved();
+            (void)wl_wait_ready();
+            if (loading >= 0) display_gif_stop(loading);
+        } else (void)terminal_prepare_mobile_data();
 	} else {
 		int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
 		                               NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
@@ -171,7 +176,7 @@ static void event_management_poll_once(void) {
                                TR("تنظیمات شبکه را بررسی کنید", "Check network settings"));
             }
         }
-        if ((uint32_t)(now - last_mobile_status_ms) >= 5000u && ready) {
+        if ((uint32_t)(now - last_mobile_status_ms) >= 1000u) {
 			last_mobile_status_ms = now;
 			terminal_refresh_mobile_data_icon();
 		}

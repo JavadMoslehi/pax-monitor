@@ -222,7 +222,7 @@ int net_preconnect(bool allow_connection_change) {
         return true;
 
     case CONNECTION_TYPE_GPRS:
-        if (wl_check()) {
+        if (wl_wait_ready()) {
             return true;
         }
         if (!g_sim_card) {
@@ -298,6 +298,146 @@ int net_connect(void) {
  * 4. Low-Level TCP / SSL Endpoint & Framed I/O (Backed by `hps_net`)
  * ========================================================================== */
 
+/* Only the plain TCP / GPRS path. Never retry a financial message here.
+ * A new socket may be retried once on connect timeout, before any NetSend.
+ * Restore the SDK's original socket timeout before returning a live socket.
+ * If the SDK does not implement these ioctls, retain its existing policy. */
+#define CELLULAR_TCP_CONNECT_TIMEOUT_MS 10000
+#define CELLULAR_TCP_CONNECT_ATTEMPTS 2
+#define CELLULAR_TCP_TIMEOUT_RC (-13)
+#define CELLULAR_TCP_ALREADY_CONNECTED_RC (-12)
+
+/* Owned by the foreground purchase screen. No financial bytes before PIN approval. */
+static int prepared_socket = -1;
+static uint32_t prepared_at;
+static unsigned short prepared_port;
+hps_cstr_define_ex(static, prepared_ip, 63);
+
+void net_purchase_cancel(void)
+{
+    if (prepared_socket >= 0) pal_net_socket_close(prepared_socket);
+    prepared_socket = -1;
+}
+
+void net_purchase_prepare(void)
+{
+    const char *ip = g_terminal_network_settings.gprs.host_ip;
+    unsigned short port = g_terminal_network_settings.gprs.host_port;
+    int rc;
+    net_purchase_cancel();
+    if (terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS ||
+        terminal_config_get_ssl_status() || g_connect_to_management ||
+        !g_sim_card || !port || pal_net_tcp_validate_endpoint(ip, port) ||
+        pal_net_cellular_check() != 0) return;
+    prepared_socket = pal_net_tcp_open();
+    if (prepared_socket < 0) return;
+    if (pal_net_tcp_bind_cellular(prepared_socket) != 0 ||
+        pal_net_tcp_async_mode(prepared_socket, 1) != 0) {
+        net_purchase_cancel();
+        return;
+    }
+    hps_cstr_copy(prepared_ip, sizeof(prepared_ip), ip);
+    prepared_port = port;
+    prepared_at = pal_timer_get_count();
+    rc = pal_net_tcp_connect(prepared_socket, ip, port);
+    LOG_INFO(LOG_MOD_GPRS, "Purchase TCP start: rc=%d call_ms=%lu", rc,
+        (unsigned long)(uint32_t)(pal_timer_get_count()-prepared_at));
+    if (rc != 0 && rc != -14 && rc != CELLULAR_TCP_ALREADY_CONNECTED_RC)
+        net_purchase_cancel();
+}
+
+static bool net_purchase_take(const char *ip, unsigned short port)
+{
+    uint32_t start = pal_timer_get_count();
+    int ready;
+    if (prepared_socket < 0) return false;
+    if (!g_connect_to_management && prepared_port == port &&
+        hps_cstr_compare(prepared_ip, ip) == 0) {
+        while ((uint32_t)(pal_timer_get_count()-prepared_at) < CELLULAR_TCP_CONNECT_TIMEOUT_MS) {
+            ready = pal_net_tcp_write_ready(prepared_socket);
+            if (ready < 0) break;
+            if (ready > 0) {
+                if (pal_net_tcp_async_mode(prepared_socket, 0) != 0) break;
+                g_network_socket = prepared_socket;
+                prepared_socket = -1;
+                LOG_INFO(LOG_MOD_GPRS, "Purchase TCP ready: after_pin_wait_ms=%lu",
+                    (unsigned long)(uint32_t)(pal_timer_get_count()-start));
+                return true;
+            }
+            timer_create_delay(50);
+        }
+    }
+    net_purchase_cancel();
+    LOG_WARN(LOG_MOD_GPRS, "Prepared socket unavailable, using normal connect");
+    return false;
+}
+
+static int net_connect_cellular_tcp(const char *ip, unsigned short port, int first_attempt)
+{
+    int attempt;
+    int rc = -1;
+    for (attempt = first_attempt; attempt <= CELLULAR_TCP_CONNECT_ATTEMPTS; ++attempt) {
+        uint32_t started = pal_timer_get_count();
+        uint32_t opened;
+        uint32_t ready;
+        int bind_rc;
+        int bound_if;
+        int saved_timeout;
+        int timeout_rc = -1;
+        int restore_rc = 0;
+        bool timeout_changed = false;
+
+        g_network_socket = pal_net_tcp_open();
+        if (g_network_socket < 0) {
+            LOG_ERR(LOG_MOD_GPRS, "Cellular TCP socket open failed: rc=%d", g_network_socket);
+            rc = g_network_socket;
+            g_network_socket = -1;
+            return rc;
+        }
+        opened = pal_timer_get_count();
+        bind_rc = pal_net_tcp_bind_cellular(g_network_socket);
+        bound_if = pal_net_tcp_get_bound_interface(g_network_socket);
+        if (bind_rc != 0) {
+            LOG_WARN(LOG_MOD_GPRS, "Cellular socket bind unsupported/failed: rc=%d if=%d; using default route", bind_rc, bound_if);
+        }
+        saved_timeout = pal_net_tcp_get_timeout(g_network_socket);
+        /* Do not overwrite an unknown or already shorter SDK policy. */
+        if (saved_timeout == 0 || saved_timeout > CELLULAR_TCP_CONNECT_TIMEOUT_MS) {
+            timeout_rc = pal_net_tcp_set_timeout(g_network_socket, CELLULAR_TCP_CONNECT_TIMEOUT_MS);
+            timeout_changed = timeout_rc == 0;
+        }
+        LOG_INFO(LOG_MOD_GPRS, "Cellular TCP policy: attempt=%d bind_rc=%d if=%d route=%d saved_timeout_ms=%d set_timeout_rc=%d effective_timeout_ms=%d",
+                 attempt, bind_rc, bound_if, pal_net_get_route(), saved_timeout, timeout_rc,
+                 pal_net_tcp_get_timeout(g_network_socket));
+        ready = pal_timer_get_count();
+        rc = pal_net_tcp_connect(g_network_socket, ip, port);
+        LOG_INFO(LOG_MOD_NET, "TCP timing: socket_ms=%lu route_ms=%lu connect_ms=%lu sdk_rc=%d",
+                 (unsigned long)(opened - started), (unsigned long)(ready - opened),
+                 (unsigned long)(pal_timer_get_count() - ready), rc);
+        if (rc == 0 || rc == CELLULAR_TCP_ALREADY_CONNECTED_RC) {
+            if (timeout_changed) {
+                restore_rc = pal_net_tcp_set_timeout(g_network_socket, saved_timeout);
+                LOG_INFO(LOG_MOD_GPRS, "Cellular TCP timeout restore: rc=%d timeout_ms=%d", restore_rc, saved_timeout);
+            }
+            if (restore_rc == 0) {
+                LOG_INFO(LOG_MOD_NET, "TCP connected: socket=%d", g_network_socket);
+                return 0;
+            }
+            /* Never pass a socket with an unintended financial I/O timeout. */
+            rc = restore_rc;
+        }
+        pal_net_socket_close(g_network_socket);
+        g_network_socket = -1;
+        /* Retry only the explicit pre-send timeout, and only if the SDK
+         * accepted the bounded timeout. Unsupported SDKs keep old behavior. */
+        if (rc != CELLULAR_TCP_TIMEOUT_RC || !timeout_changed || restore_rc != 0 ||
+            attempt == CELLULAR_TCP_CONNECT_ATTEMPTS) break;
+        LOG_WARN(LOG_MOD_GPRS, "Cellular TCP connect timed out; retrying on a fresh socket before send");
+    }
+    LOG_ERR(LOG_MOD_GPRS, "Cellular TCP connect failed: sdk_rc=%d", rc);
+    return rc;
+}
+
 int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
     int ret;
     uint32_t started;
@@ -312,6 +452,11 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
     if ((ret = pal_net_tcp_validate_endpoint(ip, port)) != 0) {
         LOG_ERR(LOG_MOD_NET, "Invalid TCP address: ret=%d", ret);
         return ret;
+    }
+    if (!bind_ethernet && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+        int first_attempt = prepared_socket >= 0 ? 2 : 1;
+        if (net_purchase_take(ip, port)) return 0;
+        return net_connect_cellular_tcp(ip, port, first_attempt);
     }
     started = pal_timer_get_count();
     if ((g_network_socket = pal_net_tcp_open()) < 0) {
@@ -398,7 +543,13 @@ int net_send_raw(int sock, net_transport_proto proto, const unsigned char *data,
         return len;
     }
     while (sent < len) {
+        const bool cellular = terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
+        const uint32_t started = cellular ? pal_timer_get_count() : 0u;
         int r = pal_net_socket_send(sock, (char *)(data + sent), len - sent, 0);
+        if (cellular) {
+            LOG_INFO(LOG_MOD_GPRS, "Cellular TCP send: requested=%d rc=%d elapsed_ms=%lu",
+                     len - sent, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
+        }
         if (r <= 0) {
             LOG_ERR(LOG_MOD_NET, "pal_net_socket_send failed: r=%d sent=%d/%d", r, sent, len);
             return (r < 0) ? r : -1;
@@ -443,7 +594,13 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
 
     if (!buf || maxBuf < 3) return -1;
     while (got < 2) {
+        const bool cellular = terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
+        const uint32_t started = cellular ? pal_timer_get_count() : 0u;
         r = pal_net_socket_receive(sock, (char *)(buf + got), 2 - got, 0);
+        if (cellular) {
+            LOG_INFO(LOG_MOD_GPRS, "Cellular TCP recv header: requested=%d rc=%d elapsed_ms=%lu",
+                     2 - got, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
+        }
         if (r <= 0) {
             LOG_ERR(LOG_MOD_NET, "TCP frame header read failed: sdk_rc=%d bytes_read=%d", r, got);
             return (r < 0) ? r : -1;
@@ -456,7 +613,13 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
         return -1;
     }
     while (got < (expected + 2)) {
+        const bool cellular = terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
+        const uint32_t started = cellular ? pal_timer_get_count() : 0u;
         r = pal_net_socket_receive(sock, (char *)(buf + got), (expected + 2) - got, 0);
+        if (cellular) {
+            LOG_INFO(LOG_MOD_GPRS, "Cellular TCP recv payload: requested=%d rc=%d elapsed_ms=%lu",
+                     (expected + 2) - got, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
+        }
         if (r <= 0) {
             LOG_ERR(LOG_MOD_NET, "TCP frame read failed: sdk_rc=%d bytes_read=%d expected_bytes=%d", r, got, expected + 2);
             return (r < 0) ? r : -1;
