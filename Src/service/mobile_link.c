@@ -1,7 +1,6 @@
+#include "hal/net/hal_network_io.h"
 #include "service/mobile_link.h"
 #include "hal/net/hal_net.h"
-#include "pal/net/pal_network_io.h"
-#include "pal/device/pal_timer.h"
 #include "app/config/terminal_config.h"
 #include "app/terminal/terminal.h"
 #include "app/i18n/language.h"
@@ -77,18 +76,18 @@ static void mobile_clear_signal(void)
 static void mobile_power_cycle(void)
 {
     LOG_WARN(LOG_MOD_NET, "Cellular: power cycling modem");
-    pal_net_cellular_power(0);
+    hal_network_io.cellular_power(0);
     timer_create_delay(1000);
-    pal_net_cellular_power(1);
+    hal_network_io.cellular_power(1);
     timer_create_delay(2000);
 }
 
 static unsigned char mobile_sample_signal(void)
 {
     unsigned char raw = 0xffu;
-    mobile_signal_result = pal_net_cellular_signal(&raw);
+    mobile_signal_result = hal_network_io.cellular_signal(&raw);
     mobile_signal_sample = raw;
-    mobile_signal_poll_at = pal_timer_get_count();
+    mobile_signal_poll_at = hal_network_io.time_ms();
     mobile_signal_polled = true;
     /* During PPP the SDK returns cached samples. Bridge a short gap only. */
     mobile_signal_held = mobile_signal_valid && mobile_signal_raw < 5u &&
@@ -111,7 +110,7 @@ void wl_get_status(wl_status_t* status)
     status->ppp_result = mobile_ppp_result;
     status->signal_result = mobile_signal_result;
     status->signal_valid = mobile_signal_valid &&
-        (uint32_t)(pal_timer_get_count() - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
+        (uint32_t)(hal_network_io.time_ms() - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
     status->sample = mobile_signal_sample;
     status->held = mobile_signal_held && status->signal_valid;
     status->signal_raw = status->signal_valid ? mobile_signal_raw : 0xffu;
@@ -119,8 +118,8 @@ void wl_get_status(wl_status_t* status)
 
 static int mobile_check_ppp(void)
 {
-    mobile_ppp_result = pal_net_cellular_check();
-    mobile_last_poll = pal_timer_get_count();
+    mobile_ppp_result = hal_network_io.cellular_check();
+    mobile_last_poll = hal_network_io.time_ms();
     return mobile_ppp_result;
 }
 
@@ -162,7 +161,7 @@ void wl_start_saved(void)
 
 static void mobile_step(const char* pin)
 {
-    const uint32_t now = pal_timer_get_count();
+    const uint32_t now = hal_network_io.time_ms();
     int rc = 0;
     int phase = (int)mobile_state;
     if (mobile_state == MOBILE_BACKOFF) {
@@ -184,9 +183,9 @@ static void mobile_step(const char* pin)
     case MOBILE_LOGOUT:
         LOG_INFO(LOG_MOD_NET, "Cellular: resetting data session");
         rc = mobile_check_ppp();
-        if (rc == 0 || rc == 1) pal_net_cellular_logout();
+        if (rc == 0 || rc == 1) hal_network_io.cellular_logout();
         if (rc == 0 || rc == 1 || rc == 2) {
-            mobile_since = pal_timer_get_count();
+            mobile_since = hal_network_io.time_ms();
             mobile_last_poll = mobile_since;
             mobile_state = MOBILE_LOGOUT_WAIT;
         }
@@ -208,14 +207,14 @@ static void mobile_step(const char* pin)
         break;
     case MOBILE_SELECT:
         LOG_INFO(LOG_MOD_NET, "Cellular: WlSelSim slot=%u", (unsigned int)mobile_slot + 1u);
-        rc = pal_net_cellular_select(mobile_slot);
+        rc = hal_network_io.cellular_select(mobile_slot);
         /* Preserve slot-1 fallback for single-slot Monitor devices. */
         mobile_state = (rc == 0 || mobile_slot == 0u) ? MOBILE_INIT : MOBILE_BACKOFF;
         break;
     case MOBILE_INIT: {
         const unsigned char* effective_pin = (pin && pin[0] != '\0') ? (const unsigned char*)pin : NULL;
         LOG_INFO(LOG_MOD_NET, "Cellular: WlInit");
-        rc = pal_net_cellular_init(effective_pin);
+        rc = hal_network_io.cellular_init(effective_pin);
         g_sim_card = (rc == 0 || rc == -212);
         mobile_initialized = g_sim_card;
         if (!g_sim_card) {
@@ -227,7 +226,7 @@ static void mobile_step(const char* pin)
                 LOG_WARN(LOG_MOD_NET, "WlInit rc=-211, retrying once after modem power cycle");
             }
             else if (rc == -211 || rc == -209 ||
-                (uint32_t)(pal_timer_get_count() - now) >= MOBILE_SETUP_WAIT_MS) {
+                (uint32_t)(hal_network_io.time_ms() - now) >= MOBILE_SETUP_WAIT_MS) {
                 mobile_state = MOBILE_MANUAL_RETRY;
                 LOG_WARN(LOG_MOD_NET, "WlInit failed rc=%d (no SIM or no network reg), pausing auto-retry", rc);
             }
@@ -256,9 +255,9 @@ static void mobile_step(const char* pin)
             MOBILE_PPP_ALIVE_SECONDS);
         /* PAX Guide 20.5: timeout zero starts PPP; -13 is an accepted
          * asynchronous start, not a failed login. Keep existing PAP policy. */
-        rc = pal_net_cellular_login((unsigned char*)mobile_apn, empty_cred, empty_cred, 0x01, 0, MOBILE_PPP_ALIVE_SECONDS);
+        rc = hal_network_io.cellular_login((unsigned char*)mobile_apn, empty_cred, empty_cred, 0x01, 0, MOBILE_PPP_ALIVE_SECONDS);
         mobile_ppp_result = rc;
-        mobile_since = pal_timer_get_count();
+        mobile_since = hal_network_io.time_ms();
         mobile_last_poll = mobile_since;
         mobile_state = (rc == 0 || rc == -13 || rc == 1) ? MOBILE_WAIT : MOBILE_BACKOFF;
         break;
@@ -270,7 +269,7 @@ static void mobile_step(const char* pin)
         break;
     case MOBILE_ROUTE:
         LOG_INFO(LOG_MOD_NET, "Cellular: selecting route");
-        rc = pal_net_set_route(PAL_NET_ROUTE_CELLULAR);
+        rc = hal_network_io.set_route(hal_network_io.cellular_route);
         mobile_state = rc == 0 ? MOBILE_READY : MOBILE_BACKOFF;
         if (rc == 0) {
             g_sim_card = true;
@@ -281,9 +280,9 @@ static void mobile_step(const char* pin)
     default: return;
     }
     LOG_INFO(LOG_MOD_NET, "Cellular phase=%d rc=%d elapsed_ms=%lu next=%d", phase, rc,
-        (unsigned long)(uint32_t)(pal_timer_get_count() - now), (int)mobile_state);
+        (unsigned long)(uint32_t)(hal_network_io.time_ms() - now), (int)mobile_state);
     if (mobile_state == MOBILE_BACKOFF) {
-        mobile_since = pal_timer_get_count();
+        mobile_since = hal_network_io.time_ms();
         if (phase == MOBILE_LOGIN || phase == MOBILE_WAIT) {
             if (++mobile_login_failures >= 2u) {
                 LOG_WARN(LOG_MOD_NET, "Repeated PPP failure; keeping modem initialized");
@@ -298,7 +297,7 @@ bool wl_poll_saved(void)
 {
     uint32_t now;
     if (mobile_state == MOBILE_OFF || !mobile_profile_matches()) mobile_begin(false);
-    now = pal_timer_get_count();
+    now = hal_network_io.time_ms();
     if (mobile_state == MOBILE_READY &&
         (uint32_t)(now - mobile_last_poll) >= MOBILE_STATUS_POLL_MS) {
         const int rc = mobile_check_ppp();
@@ -308,7 +307,7 @@ bool wl_poll_saved(void)
         }
     }
     mobile_step("");
-    now = pal_timer_get_count();
+    now = hal_network_io.time_ms();
     if (mobile_initialized &&
         (mobile_state == MOBILE_READY || mobile_state == MOBILE_BACKOFF) &&
         (!mobile_signal_polled || (uint32_t)(now - mobile_signal_poll_at) >= MOBILE_STATUS_POLL_MS)) {
@@ -319,7 +318,7 @@ bool wl_poll_saved(void)
 
 int wl_init(const char* sim_pin)
 {
-    const uint32_t start = pal_timer_get_count();
+    const uint32_t start = hal_network_io.time_ms();
     if (mobile_state == MOBILE_READY && mobile_profile_matches() && wl_check()) return 0;
     if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_MANUAL_RETRY ||
         !mobile_profile_matches()) {
@@ -338,7 +337,7 @@ int wl_init(const char* sim_pin)
         if (mobile_state == MOBILE_MANUAL_RETRY) return mobile_init_error;
         if (mobile_state == MOBILE_BACKOFF) return -1;
         timer_create_delay(50);
-    } while ((uint32_t)(pal_timer_get_count() - start) < MOBILE_SETUP_WAIT_MS);
+    } while ((uint32_t)(hal_network_io.time_ms() - start) < MOBILE_SETUP_WAIT_MS);
     /* A UI timeout is not proof of a SIM error. Let an in-flight PPP finish. */
     return -13;
 }
@@ -357,7 +356,7 @@ bool wl_check(void)
     }
     if (mobile_state != MOBILE_READY) return false;
     if (mobile_ppp_result == 0 &&
-        (uint32_t)(pal_timer_get_count() - mobile_last_poll) < MOBILE_STATUS_POLL_MS) {
+        (uint32_t)(hal_network_io.time_ms() - mobile_last_poll) < MOBILE_STATUS_POLL_MS) {
         rc = 0;
     }
     else {
@@ -369,8 +368,8 @@ bool wl_check(void)
         mobile_ppp_result = rc;
         return false;
     }
-    if (pal_net_get_route() != PAL_NET_ROUTE_CELLULAR) {
-        const int route_rc = pal_net_set_route(PAL_NET_ROUTE_CELLULAR);
+    if (hal_network_io.get_route() != hal_network_io.cellular_route) {
+        const int route_rc = hal_network_io.set_route(hal_network_io.cellular_route);
         if (route_rc != 0) {
             LOG_WARN(LOG_MOD_NET, "Cellular route selection failed: sdk_rc=%d", route_rc);
             mobile_state = MOBILE_ROUTE;
@@ -384,14 +383,14 @@ bool wl_check(void)
  * legacy infinite wait, an absent SIM or failed login cannot trap the UI. */
 bool wl_wait_ready(void)
 {
-    const uint32_t started = pal_timer_get_count();
+    const uint32_t started = hal_network_io.time_ms();
     if (wl_check()) return true;
     do {
         if (wl_poll_saved()) return true;
         if (mobile_state == MOBILE_MANUAL_RETRY || mobile_state == MOBILE_BACKOFF)
             return false;
         timer_create_delay(50);
-    } while ((uint32_t)(pal_timer_get_count() - started) < MOBILE_SETUP_WAIT_MS);
+    } while ((uint32_t)(hal_network_io.time_ms() - started) < MOBILE_SETUP_WAIT_MS);
     LOG_WARN(LOG_MOD_NET, "Cellular readiness wait expired; leaving pending PPP intact");
     return false;
 }
@@ -414,7 +413,7 @@ void wl_disconnect(void) {
 
     }
     else if (g_network_socket >= 0) {
-        pal_net_socket_close(g_network_socket);
+        hal_network_io.socket_close(g_network_socket);
         g_network_socket = -1;
     }
 }
@@ -445,16 +444,16 @@ int wl_connect(void) {
         hps_cstr_define(wifi_mask, 19);
         hps_cstr_define(wifi_gateway, 19);
         hps_cstr_define(wifi_dns, 19);
-        int r_route = pal_net_set_route(PAL_NET_ROUTE_WIFI);
-        int r_dev = pal_net_get_interface(PAL_NET_ROUTE_WIFI, wifi_ip, wifi_mask, wifi_gateway, wifi_dns);
+        int r_route = hal_network_io.set_route(hal_network_io.wifi_route);
+        int r_dev = hal_network_io.get_interface(hal_network_io.wifi_route, wifi_ip, wifi_mask, wifi_gateway, wifi_dns);
         if ((r_dev != 0 || wifi_ip[0] == '\0' || hps_cstr_compare(wifi_ip, "0.0.0.0") == 0) &&
             g_terminal_network_settings.wifi.dhcp_flag == DHCP_IP) {
             int t = 0;
-            pal_net_dhcp_start();
+            hal_network_io.dhcp_start();
             while (t++ < 20) {
                 timer_create_delay(150);
                 hps_zero_obj(wifi_ip);
-                r_dev = pal_net_get_interface(PAL_NET_ROUTE_WIFI, wifi_ip, wifi_mask, wifi_gateway, wifi_dns);
+                r_dev = hal_network_io.get_interface(hal_network_io.wifi_route, wifi_ip, wifi_mask, wifi_gateway, wifi_dns);
                 if (r_dev == 0 && wifi_ip[0] != '\0' && hps_cstr_compare(wifi_ip, "0.0.0.0") != 0) {
                     break;
                 }
@@ -476,15 +475,15 @@ int wl_connect(void) {
             error_message = TR("اتصال داده سیم کارت برقرار نیست", "Mobile data is not connected");
             goto error;
         }
-        if (pal_net_get_route() != PAL_NET_ROUTE_CELLULAR &&
-            pal_net_set_route(PAL_NET_ROUTE_CELLULAR) != 0) {
+        if (hal_network_io.get_route() != hal_network_io.cellular_route &&
+            hal_network_io.set_route(hal_network_io.cellular_route) != 0) {
             error_message = TR("مسیر ارتباط سیم کارت برقرار نیست", "Mobile route unavailable");
             goto error;
         }
         wl_get_status(&status);
         LOG_INFO(LOG_MOD_GPRS, "Cellular TCP/SSL link: ppp=%d signal_rc=%d signal=%u valid=%d route=%d",
             status.ppp_result, status.signal_result, (unsigned int)status.signal_raw,
-            (int)status.signal_valid, pal_net_get_route());
+            (int)status.signal_valid, hal_network_io.get_route());
         break;
     }
     }
@@ -520,5 +519,5 @@ void wl_cleanup(void) {
     mobile_clear_signal();
     g_sim_card = false;
     wl_disconnect();
-    pal_net_cellular_logout();
+    hal_network_io.cellular_logout();
 }

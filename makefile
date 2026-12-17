@@ -167,7 +167,11 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
 OBJ = $(DEVICE_OBJ) $(COMMON_OBJ) $(SWITCH_OBJ)
 !INCLUDE "$(DEVICE_DIR)\link.mk"
 
-$(OBJ): $(LOCOBJ)\directories.stamp ".\Inc\service\payment_switch.h"
+$(OBJ): $(LOCOBJ)\directories.stamp
+$(LOCOBJ)\Src\service\mobile_link.o $(LOCOBJ)\Src\service\network_session.o: ".\Inc\hal\net\hal_network_io.h"
+$(LOCOBJ)\Src\hal\device\hal_lcd.o $(LOCOBJ)\Src\app\config\terminal_config.o: ".\Inc\hal\platform\hal_settings.h"
+$(LOCOBJ)\Src\app\config\terminal_config.o $(LOCOBJ)\Src\app\terminal\terminal_management.o $(LOCOBJ)\Src\app\ui\app_ui.o $(LOCOBJ)\Src\app\receipt\receipt.o: ".\Inc\service\payment_switch.h"
+$(SWITCH_OBJ): ".\Inc\service\payment_switch.h"
 
 $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)\target.mk" "$(DEVICE_DIR)\link.mk" "$(DEVICE_DIR)\rules.mk" "$(SWITCH_DIR)\rules.mk"
 	@if not exist "$(LOCOBJ)\Src\app" mkdir "$(LOCOBJ)\Src\app"
@@ -286,7 +290,7 @@ $(LOCOBJ)\Src\hal\device\hal_debug.o: ".\Src\hal\device\hal_debug.c" ".\Inc\hal\
 	$(GCC) ".\Src\hal\device\hal_debug.c" -o "$(LOCOBJ)\Src\hal\device\hal_debug.o"
 $(LOCOBJ)\Src\hal\net\hal_network_io.o: ".\Src\hal\net\hal_network_io.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h"
 	$(GCC) ".\Src\hal\net\hal_network_io.c" -o "$(LOCOBJ)\Src\hal\net\hal_network_io.o"
-$(LOCOBJ)\Src\hal\net\hal_net.o: ".\Src\hal\net\hal_net.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\app\tx\transaction_debug.h" ".\Inc\service\payment_switch.h"
+$(LOCOBJ)\Src\hal\net\hal_net.o: ".\Src\hal\net\hal_net.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\hal\platform\hal_settings.h"
 	$(GCC) ".\Src\hal\net\hal_net.c" -o "$(LOCOBJ)\Src\hal\net\hal_net.o"
 $(LOCOBJ)\Src\hal\card\hal_command_apdu.o: ".\Src\hal\card\hal_command_apdu.c"
 	$(GCC) ".\Src\hal\card\hal_command_apdu.c" -o "$(LOCOBJ)\Src\hal\card\hal_command_apdu.o"

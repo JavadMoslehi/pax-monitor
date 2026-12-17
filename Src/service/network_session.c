@@ -1,7 +1,5 @@
 #include "service/network_session.h"
 #include "hal/net/hal_network_io.h"
-#include "pal/net/pal_network_io.h"
-#include "pal/device/pal_timer.h"
 #include "app/config/terminal_config.h"
 #include "app/terminal/terminal.h"
 #include "app/ui/app_ui.h"
@@ -82,12 +80,12 @@ int mdm_dial(void) {
         return false;
     }
 
-    uc_ret = pal_net_modem_dial(dial_number, g_terminal_network_settings.hdlc.baudrate);
+    uc_ret = hal_network_io.modem_dial(dial_number, g_terminal_network_settings.hdlc.baudrate);
     LOG_DBG(LOG_MOD_NET, "ModemDial() ucRet: %hhx", uc_ret);
     if (uc_ret == 0 || uc_ret == 0x0a) {
         timer_create_delay(100);
-        uc_ret = pal_net_modem_check();
-        LOG_DBG(LOG_MOD_NET, "pal_net_modem_check() ucRet: %hhx", uc_ret);
+        uc_ret = hal_network_io.modem_check();
+        LOG_DBG(LOG_MOD_NET, "hal_network_io.modem_check() ucRet: %hhx", uc_ret);
         return (uc_ret == 0 || uc_ret == 0x0a);
     }
 
@@ -97,19 +95,19 @@ int mdm_dial(void) {
 }
 
 int mdm_send(unsigned char* p_data, int len) {
-    return (pal_net_modem_send(p_data, len) == 0);
+    return (hal_network_io.modem_send(p_data, len) == 0);
 }
 
 int mdm_recv(unsigned char* buffer, unsigned short* p_buff_len) {
     unsigned char uc_ret;
-    while ((uc_ret = pal_net_modem_receive(buffer, p_buff_len)) == 0x0c) {
+    while ((uc_ret = hal_network_io.modem_receive(buffer, p_buff_len)) == 0x0c) {
         timer_create_delay(100);
     }
     return (uc_ret == 0);
 }
 
 void mdm_hangup(void) {
-    pal_net_modem_hangup();
+    hal_network_io.modem_hangup();
 }
 
 /* ==========================================================================
@@ -129,7 +127,7 @@ const char* net_connection_type_name(unsigned char type) {
 static int net_prepare_link(bool wait_for_wifi) {
     switch (terminal_config_get_connection_type()) {
     case CONNECTION_TYPE_GPRS: return wl_init("");
-    case CONNECTION_TYPE_WIFI: return wait_for_wifi ? pal_wifi_connect_saved() : pal_wifi_poll_saved_link();
+    case CONNECTION_TYPE_WIFI: return wait_for_wifi ? hal_network_io.wifi_connect_saved() : hal_network_io.wifi_poll_saved_link();
     case CONNECTION_TYPE_HDLC: return true;
     case CONNECTION_TYPE_LAN:  return net_setup_lan();
     default:                   return false;
@@ -172,8 +170,8 @@ int net_preconnect(bool allow_connection_change) {
     }
 
     case CONNECTION_TYPE_WIFI:
-        hal_network_io.set_route(PAL_NET_ROUTE_WIFI);
-        if (pal_wifi_connect_saved() == SUCCESSFULL) {
+        hal_network_io.set_route(hal_network_io.wifi_route);
+        if (hal_network_io.wifi_connect_saved() == SUCCESSFULL) {
             return true;
         }
         if (cust_change_auto_connection_type(false, attempt_limit) != 1) {
@@ -223,7 +221,7 @@ int net_connect(void) {
         int tries = 0;
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("به سرور", "To server"), TR("در حال اتصال", "Connecting"));
         while (tries++ < 600) {
-            uc_ret = pal_net_modem_check();
+            uc_ret = hal_network_io.modem_check();
             if (uc_ret == 0x0a) {
                 timer_create_delay(100);
                 continue;
@@ -278,14 +276,14 @@ int net_connect_tcp(const char* ip, unsigned short port, bool bind_ethernet) {
     /* wl_connect already selected the PPP route. Use one fresh socket
      * with SDK defaults, as in the original Monitor wireless path. */
     if (!bind_ethernet && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-        LOG_INFO(LOG_MOD_GPRS, "Cellular TCP v7: single socket, SDK defaults, route=%d", pal_net_get_route());
+        LOG_INFO(LOG_MOD_GPRS, "Cellular TCP v7: single socket, SDK defaults, route=%d", hal_network_io.get_route());
     }
-    started = pal_timer_get_count();
+    started = hal_network_io.time_ms();
     if ((g_network_socket = hal_network_io.tcp_open()) < 0) {
         LOG_ERR(LOG_MOD_NET, "TCP socket open failed: ret=%d", g_network_socket);
         return g_network_socket;
     }
-    opened = pal_timer_get_count();
+    opened = hal_network_io.time_ms();
     if (bind_ethernet) {
         if ((ret = hal_network_io.tcp_bind_ethernet(g_network_socket)) < 0) {
             LOG_ERR(LOG_MOD_NET, "Ethernet socket bind failed: ret=%d", ret);
@@ -295,17 +293,17 @@ int net_connect_tcp(const char* ip, unsigned short port, bool bind_ethernet) {
         }
     }
     else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
-        int route_status = hal_network_io.set_route(PAL_NET_ROUTE_WIFI);
+        int route_status = hal_network_io.set_route(hal_network_io.wifi_route);
         if (route_status != 0) {
             LOG_WARN(LOG_MOD_WIFI, "Wi-Fi route selection failed: sdk_rc=%d", route_status);
         }
     }
 
-    ready = pal_timer_get_count();
+    ready = hal_network_io.time_ms();
     ret = hal_network_io.tcp_connect(g_network_socket, ip, port);
     LOG_INFO(LOG_MOD_NET, "TCP timing: socket_ms=%lu route_ms=%lu connect_ms=%lu sdk_rc=%d",
         (unsigned long)(opened - started), (unsigned long)(ready - opened),
-        (unsigned long)(pal_timer_get_count() - ready), ret);
+        (unsigned long)(hal_network_io.time_ms() - ready), ret);
     if (ret != 0) {
         if (!bind_ethernet && hal_network_io.is_already_connected(ret) &&
             (ret != -16 || terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS)) {
@@ -370,7 +368,7 @@ void net_disconnect(void) {
     }
     switch (connection_kind) {
     case CONNECTION_TYPE_HDLC:
-        pal_net_modem_hangup();
+        hal_network_io.modem_hangup();
         break;
     case CONNECTION_TYPE_GPRS:
     case CONNECTION_TYPE_WIFI:
@@ -386,14 +384,14 @@ void net_disconnect(void) {
 
 void net_post_disconnect(void) {
     if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC || _net_temp_dial) {
-        (void)pal_net_modem_reset();
+        (void)hal_network_io.modem_reset();
         mdm_hangup();
         _net_temp_dial = 0;
     }
 }
 
 void net_post_disconnect_new(void) {
-    (void)pal_net_modem_reset();
+    (void)hal_network_io.modem_reset();
     mdm_hangup();
     _net_temp_dial = 0;
 }

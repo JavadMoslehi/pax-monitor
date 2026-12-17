@@ -1,0 +1,95 @@
+#include "hal/net/hal_network_io.h"
+#include <assert.h>
+#include "app/config/terminal_config.h"
+#include "hal/net/hal_net.h"
+#include "pal/net/pal_network_io.h"
+#include "pal/device/pal_timer.h"
+#include "hal/device/hal_timer.h"
+
+network_settings_t g_terminal_network_settings;
+bool g_sim_card;
+static uint32_t now;
+static int phase;
+static int samples;
+static int checks;
+
+uint32_t pal_timer_get_count(void) { return now; }
+void timer_create_delay(unsigned short n) { (void)n; assert(0); }
+void pal_net_cellular_power(unsigned char enabled) { (void)enabled; assert(0); }
+void pal_net_cellular_logout(void) { assert(0); }
+int pal_net_cellular_select(unsigned char slot)
+{
+    assert(slot == 0 && phase == 0);
+    phase = 1;
+    return 0;
+}
+int pal_net_cellular_init(const unsigned char *pin)
+{
+    assert(phase == 1 && !pin);
+    phase = 2;
+    return 0;
+}
+int pal_net_cellular_login(unsigned char *apn, unsigned char *user, unsigned char *pass,
+                           long auth, int timeout, int alive)
+{
+    assert(phase == 2 && timeout == 0 && auth == 1 && alive == 10000);
+    assert(apn && user && pass);
+    phase = 3;
+    return -13;
+}
+int pal_net_cellular_check(void)
+{
+    assert(phase >= 3);
+    ++checks;
+    return 0;
+}
+int pal_net_set_route(int route)
+{
+    assert(checks && route == PAL_NET_ROUTE_CELLULAR);
+    phase = 4;
+    return 0;
+}
+int pal_net_cellular_signal(unsigned char *level)
+{
+    assert(phase >= 2);
+    ++samples;
+    *level = now < 2000u ? 2u : 0xffu;
+    return now < 2000u ? 0 : -1;
+}
+
+const hal_network_io_t hal_network_io = {
+    .cellular_init = pal_net_cellular_init,
+    .cellular_select = pal_net_cellular_select,
+    .cellular_logout = pal_net_cellular_logout,
+    .cellular_check = pal_net_cellular_check,
+    .cellular_login = pal_net_cellular_login,
+    .cellular_signal = pal_net_cellular_signal,
+    .cellular_power = pal_net_cellular_power,
+    .time_ms = pal_timer_get_count,
+    .set_route = pal_net_set_route,
+    .cellular_route = PAL_NET_ROUTE_CELLULAR
+};
+
+int main(void)
+{
+    wl_status_t status;
+    int before;
+    assert(!wl_poll_saved() && phase == 1);
+    assert(!wl_poll_saved() && phase == 2);
+    assert(!wl_poll_saved() && phase == 3);
+    now = 199u;
+    assert(!wl_poll_saved() && checks == 0);
+    now = 200u;
+    assert(!wl_poll_saved() && checks == 1);
+    assert(wl_poll_saved() && phase == 4);
+    now = 2300u;
+    assert(wl_poll_saved());
+    before = samples;
+    wl_get_status(&status);
+    assert(status.signal_valid && status.held && status.signal_raw == 2);
+    now = 16000u;
+    wl_get_status(&status);
+    assert(!status.signal_valid && !status.held && status.signal_raw == 0xff);
+    assert(samples == before);
+    return 0;
+}
