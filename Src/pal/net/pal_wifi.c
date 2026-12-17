@@ -1,48 +1,16 @@
+#include <posapi.h>
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
-#include "pal/net/pal_network_io.h"
-#include <posapi.h>
-#include "app/base/primitive_types.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "app/time/date_time.h"
-#include "hal/device/hal_timer.h"
-#include "pal/monitor/pal_timer.h"
-#include "hal/device/hal_battery.h"
-#include "hps/ui/hps_rgb_color.h"
-#include "app/merchant/business_id.h"
-#include "app/tx/transaction_types.h"
-#include "app/menu/menu_types.h"
+#include "pal/net/pal_network_io.h"
+#include "pal/net/pal_wifi.h"
+#include "pal/device/pal_timer.h"
 #include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
-#include "hal/card/hal_magcard_reader.h"
-#include "app/receipt/printer.h"
-#include "hal/card/hal_smart.h"
-#include "hal/card/hal_picc_reader.h"
-#include "app/config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/ui/pal_bitmap.h"
-#include "app/menu/menu.h"
-#include "app/customer/customer.h"
-#include "pal/sdk/UI.h"
-#include "app/protocol/messaging.h"
-#include "app/tx/transaction.h"
-#include "app/receipt/receipt.h"
-#include "app/terminal/terminal.h"
-#include "hal/net/hal_net.h"
-#include "app/crypto/des.h"
-#include "app/protocol/iso8583_message.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/ui/pal_font.h"
-#include "app/i18n/language.h"
-#include "hal/device/hal_hw_spec.h"
-#include "app/base/version.h"
-#include "pal/sdk/Wifi.h"
-
-/* ==========================================================================
- * 1. Low-Level PAX Wi-Fi Module Wrappers
- * ========================================================================== */
+#include "hal/device/hal_lcd.h"
+#include "hal/ui/hal_display.h"
+#include "hal/net/wifi_ui.h"
+#include "diagnostics/debug.h"
 
 int wifi_open_wifi_module(void) {
     return WifiOpen();
@@ -75,7 +43,7 @@ int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, 
     hps_vec_storage(tmp, unsigned char, 4);
 
     if (!destination_ip_address || !source_ip_address) {
-        return FAIL;
+        return -1;
     }
 
     hps_zero_obj(tmp);
@@ -95,13 +63,13 @@ int wifi_copy_ip_address_format_for_wifi(unsigned char *destination_ip_address, 
             }
         }
     }
-    return SUCCESSFULL;
+    return 0;
 }
 
 int wifi_is_connected_wifi_information(void) {
     ST_WIFI_AP ap;
     hps_zero_obj(ap);
-    return (wifi_get_current_status_of_wifi_information(&ap) > 0) ? SUCCESSFULL : FAIL;
+    return (wifi_get_current_status_of_wifi_information(&ap) > 0) ? 0 : -1;
 }
 
 /* ==========================================================================
@@ -131,10 +99,10 @@ int wifi_set_wifi_connection_config(wifi_connection_config_t *cfg)
 {
     if (!cfg || !s_wifi_cfg_ops || !s_wifi_cfg_ops->save_config ||
         !s_wifi_cfg_ops->save_config(cfg)) {
-        return FAIL;
+        return -1;
     }
     s_wifi_cfg = *cfg;
-    return SUCCESSFULL;
+    return 0;
 }
 
 void wifi_get_wifi_connection_config(wifi_connection_config_t *cfg) {
@@ -318,56 +286,10 @@ static int wifi_save_verified_config(wifi_connection_config_t *targetCfg,
     return wifi_set_wifi_connection_config(&toSave);
 }
 
-static int wifi_select_ap_from_list(const ST_WIFI_AP *ap_list, int ap_count) {
-    enum { ROWS_PER_PAGE = 3 };
-    int selected = 0;
-
-    if (!ap_list || ap_count <= 0) {
-        return -1;
-    }
-    for (;;) {
-        int start = (selected / ROWS_PER_PAGE) * ROWS_PER_PAGE;
-        int i;
-
-        screen_clear();
-        show_message_box(TR("شبکه وای فای را انتخاب کنید", "Select a Wi-Fi network"),
-                         NULL, NULL, UNKHOWN, NULL);
-        for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
-            hps_cstr_field(line, 23);
-            hps_cstr_field(ssid, 15);
-            hps_cstr_copy_n(ssid, sizeof(ssid), (const char *)ap_list[i].Ssid, sizeof(ap_list[i].Ssid));
-            hps_cstr_format(line, sizeof(line), "%d-%s", i + 1, ssid);
-            if (i == selected) {
-                display_show_text_hightlight(i - start + 1, 0, line);
-            } else {
-                display_show_text(i - start + 1, 0, line);
-            }
-        }
-
-        timer_start(&g_menu_timer);
-        for (;;) {
-            char key;
-            if (timer_is_timed_out(&g_menu_timer)) {
-                return -1;
-            }
-            key = keyboard_get_key();
-            if (key == KEYENTER) {
-                return selected;
-            }
-            if (key == KBD_CANCEL) {
-                return -1;
-            }
-            if (key == KEYDOWN && selected + 1 < ap_count) {
-                ++selected;
-                break;
-            }
-            if (key == KEYUP && selected > 0) {
-                --selected;
-                break;
-            }
-            timer_create_delay(100);
-        }
-    }
+static void read_ssid(const void *items, int index, char *out, size_t capacity)
+{
+    const ST_WIFI_AP *list = (const ST_WIFI_AP *)items;
+    hps_cstr_copy_n(out, capacity, (const char *)list[index].Ssid, sizeof(list[index].Ssid));
 }
 
 /* ==========================================================================
@@ -395,39 +317,39 @@ int wifi_search_network(wifi_connection_config_t *thisWifiConnectionConfig,
 
     wifi_close_wifi_module();
     if (wifi_open_wifi_module() != 0) {
-        show_message_box(TR("توجه", "Warning"), TR("وای فای روشن نشد", "Could not start Wi-Fi"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        wifi_ui.notify(WIFI_UI_OPEN_ERROR, 0);
         wifi_close_wifi_module();
-        return FAIL;
+        return -1;
     }
 
     if (first_time_flag == true) {
         int ap_count;
         screen_clear();
-        gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("جستجوی شبکه های وای فای", "Scanning for Wi-Fi networks"), 0, BOTTOM, 0);
+        gif_no = wifi_ui.notify(WIFI_UI_SCANNING, 0);
         ap_count = wifi_scan(apList, 32);
         display_gif_stop(gif_no);
-        if (ap_count <= 0) {
+        if (ap_count <= 0 || ap_count > 32) {
             LOG_WARN(LOG_MOD_WIFI, "Wi-Fi scan found no usable network: scan_rc=%d", ap_count);
-            show_message_box(TR("توجه", "Warning"), TR("شبکه وای فای یافت نشد", "No Wi-Fi networks found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+            wifi_ui.notify(WIFI_UI_NO_NETWORK, 0);
             wifi_close_wifi_module();
-            return FAIL;
+            return -1;
         }
 
-        selected_idx = wifi_select_ap_from_list(apList, ap_count);
-        if (selected_idx < 0) {
+        selected_idx = wifi_ui.select(apList, ap_count, read_ssid);
+        if (selected_idx < 0 || selected_idx >= ap_count) {
             LOG_INFO(LOG_MOD_WIFI, "Wi-Fi setup ended without a network selection");
             wifi_close_wifi_module();
-            return FAIL;
+            return -1;
         }
 
         if (apList[selected_idx].SecMode != WLAN_SEC_UNSEC) {
-            if (!ui_ente_wifi_pass(wifi_password)) {
+            if (!wifi_ui.password(wifi_password)) {
                 LOG_INFO(LOG_MOD_WIFI, "Wi-Fi password entry ended without confirmation");
                 wifi_close_wifi_module();
-                return FAIL;
+                return -1;
             }
             screen_clear();
-            gif_no = show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال اتصال به وای فای", "Connecting to Wi-Fi"), 0, BOTTOM, 0);
+            gif_no = wifi_ui.notify(WIFI_UI_CONNECTING, 0);
         }
     } else if (thisWifiConnectionConfig) {
         hps_cstr_copy_padded(apList[0].Ssid, thisWifiConnectionConfig->ssid, sizeof(apList[0].Ssid));
@@ -440,9 +362,9 @@ int wifi_search_network(wifi_connection_config_t *thisWifiConnectionConfig,
     if (ret != 0) {
         LOG_ERR(LOG_MOD_WIFI, "Wi-Fi connect request failed: sdk_rc=%d", ret);
         display_gif_stop(gif_no);
-        show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        wifi_ui.notify(WIFI_UI_CONNECT_ERROR, 0);
         wifi_close_wifi_module();
-        return FAIL;
+        return -1;
     }
 
     ret = wifi_wait_for_association_and_ip(&apList[selected_idx], dhcp_status, signal_level,
@@ -450,25 +372,23 @@ int wifi_search_network(wifi_connection_config_t *thisWifiConnectionConfig,
     display_gif_stop(gif_no);
     if (ret < 0) {
         screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-        show_message_box(ret == -2 ? TR("آدرس آی پی دریافت نشد", "Wi-Fi did not get an IP address")
-                                   : TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        wifi_ui.notify(WIFI_UI_LINK_ERROR, ret);
         wifi_close_wifi_module();
-        return FAIL;
+        return -1;
     }
 
     screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)(signal_level ? *signal_level : 1));
     if (idle_flag) {
-        return SUCCESSFULL;
+        return 0;
     }
 
     if (wifi_save_verified_config(thisWifiConnectionConfig, &assignedCfg, &apList[selected_idx],
-                                  wifi_password, dhcp_status) != SUCCESSFULL) {
+                                  wifi_password, dhcp_status) != 0) {
         LOG_WARN(LOG_MOD_WIFI, "Wi-Fi connected but settings could not be saved");
-        show_message_box(TR("وای فای وصل شد ولی تنظیمات ذخیره نشد", "Wi-Fi connected, but settings could not be saved"),
-                         NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
+        wifi_ui.notify(WIFI_UI_SAVE_ERROR, 0);
     }
     pal_wifi_enable_saved_link();
-    return SUCCESSFULL;
+    return 0;
 }
 
 /* WifiConnect starts association. The idle loop checks its progress later. */
@@ -491,7 +411,7 @@ static int wifi_start_saved_association(const wifi_connection_config_t *cfg)
 
     (void)wifi_close_wifi_module();
     if (wifi_open_wifi_module() != 0) {
-        return FAIL;
+        return -1;
     }
     return wifi_connect_to_wifi_information(&ap, &parameters);
 }
@@ -521,18 +441,18 @@ static int wifi_poll_link(bool immediate)
     int signal;
 
     if (!s_wifi_auto_enabled) {
-        return FAIL;
+        return -1;
     }
     if (!immediate && s_wifi_poll_started &&
         (uint32_t)(now - s_wifi_last_poll) < WIFI_LINK_POLL_MS) {
-        return s_wifi_link_ready ? SUCCESSFULL : FAIL;
+        return s_wifi_link_ready ? 0 : -1;
     }
     s_wifi_poll_started = true;
     s_wifi_last_poll = now;
 
     wifi_get_wifi_connection_config(&cfg);
     if (cfg.ssid[0] == '\0') {
-        return FAIL;
+        return -1;
     }
 
     hps_zero_obj(ap);
@@ -553,7 +473,7 @@ static int wifi_poll_link(bool immediate)
             s_wifi_associating = false;
             s_wifi_retry_pending = false;
             screen_icon_set(SCREEN_ICON_WIFI, (unsigned char)signal);
-            return SUCCESSFULL;
+            return 0;
         }
         /* DHCP keeps its own longer window once the AP is associated. */
         if (!s_wifi_waiting_for_ip) {
@@ -581,7 +501,7 @@ static int wifi_poll_link(bool immediate)
             ? WIFI_LINK_IP_TIMEOUT_MS : WIFI_LINK_ASSOC_TIMEOUT_MS;
 
         if ((uint32_t)(now - s_wifi_attempt_time) < timeout) {
-            return FAIL;
+            return -1;
         }
         (void)wifi_close_wifi_module();
         s_wifi_associating = false;
@@ -591,14 +511,14 @@ static int wifi_poll_link(bool immediate)
     }
     if (s_wifi_retry_pending &&
         (uint32_t)(now - s_wifi_attempt_time) < WIFI_LINK_RETRY_MS) {
-        return FAIL;
+        return -1;
     }
 
     s_wifi_attempt_time = now;
     s_wifi_dhcp_started = false;
     s_wifi_associating = wifi_start_saved_association(&cfg) == 0;
     s_wifi_retry_pending = !s_wifi_associating;
-    return FAIL;
+    return -1;
 }
 
 int pal_wifi_poll_saved_link(void)
@@ -613,17 +533,17 @@ int pal_wifi_connect_saved(void)
 
     wifi_get_wifi_connection_config(&cfg);
     if (!s_wifi_auto_enabled || cfg.ssid[0] == '\0') {
-        return FAIL;
+        return -1;
     }
 
     start = pal_timer_get_count();
     do {
-        if (wifi_poll_link(true) == SUCCESSFULL) {
-            return SUCCESSFULL;
+        if (wifi_poll_link(true) == 0) {
+            return 0;
         }
         timer_create_delay(WIFI_LINK_POLL_MS);
     } while ((uint32_t)(pal_timer_get_count() - start) < WIFI_LINK_CONNECT_TIMEOUT_MS);
-    return FAIL;
+    return -1;
 }
 
 void pal_wifi_enable_saved_link(void)
@@ -644,7 +564,7 @@ int wifi_close_wifi(void)
     (void)wifi_dis_connect_from_current_wifi_information();
     (void)wifi_close_wifi_module();
     screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
-    return SUCCESSFULL;
+    return 0;
 }
 
 int wifi_is_established_network(void)
@@ -653,12 +573,12 @@ int wifi_is_established_network(void)
     int level;
 
     hps_zero_obj(ap);
-    level = s_wifi_auto_enabled ? wifi_get_current_status_of_wifi_information(&ap) : FAIL;
+    level = s_wifi_auto_enabled ? wifi_get_current_status_of_wifi_information(&ap) : -1;
     screen_icon_set(SCREEN_ICON_WIFI, level > 0 ? (unsigned char)level : SCREEN_ICON_DISABLE);
-    return level > 0 ? SUCCESSFULL : FAIL;
+    return level > 0 ? 0 : -1;
 }
 
 int pal_wifi_resume(void)
 {
-    return pal_wifi_poll_saved_link() == SUCCESSFULL;
+    return pal_wifi_poll_saved_link() == 0;
 }

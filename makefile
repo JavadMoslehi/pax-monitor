@@ -30,7 +30,8 @@ ISO8583_HEADERS = ".\Inc\hps\iso8583\iso8583_format.h" ".\Inc\hps\iso8583\iso858
 
 !INCLUDE "$(DEVICE_DIR)\target.mk"
 !INCLUDE "$(SWITCH_DIR)\target.mk"
-COMMON_OBJ = $(LOCOBJ)\Src\service\mobile_link.o \
+COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
+    $(LOCOBJ)\Src\service\mobile_link.o \
     $(LOCOBJ)\Src\app\menu\menu_render.o \
     $(LOCOBJ)\Src\service\network_session.o \
     $(LOCOBJ)\Src\service\card_data.o \
@@ -222,6 +223,10 @@ $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)
 
 !INCLUDE "$(DEVICE_DIR)\rules.mk"
 !INCLUDE "$(SWITCH_DIR)\rules.mk"
+
+$(LOCOBJ)\Src\app\ui\wifi_setup.o: ".\Src\app\ui\wifi_setup.c" ".\Inc\hal\net\wifi_ui.h"
+	$(GCC) ".\Src\app\ui\wifi_setup.c" -o "$(LOCOBJ)\Src\app\ui\wifi_setup.o"
+
 
 $(LOCOBJ)\Src\service\mobile_link.o: ".\Src\service\mobile_link.c" ".\Inc\service\mobile_link.h"
 	$(GCC) ".\Src\service\mobile_link.c" -o "$(LOCOBJ)\Src\service\mobile_link.o"
