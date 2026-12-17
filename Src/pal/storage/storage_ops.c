@@ -4,10 +4,10 @@
  * Generic storage_i vtable adapter
  * ========================================================================== */
 static file_management* st_if_create(const char* fn) {
-    return file_management_create_file((char*)fn);
+    return file_management_create_file(fn);
 }
 static file_management* st_if_open(const char* fn) {
-    return file_management_open_file((char*)fn);
+    return file_management_open_file(fn);
 }
 static void st_if_close(file_management* h) {
     file_management_close_file(h);

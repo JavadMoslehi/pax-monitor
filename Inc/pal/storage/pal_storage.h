@@ -22,8 +22,8 @@ extern "C" {
 #include "pal/storage/storage_ops.h"
 
 int pal_storage_file_exists_status(const char *name);
-file_management *file_management_create_file(char *sz_file_name);
-file_management *file_management_open_file(char *fileName);
+file_management *file_management_create_file(const char *sz_file_name);
+file_management *file_management_open_file(const char *fileName);
 void            file_management_close_file(file_management *thisFileManagement);
 long            file_management_get_offset(direction_of_move_in_file directionOfMoveInFile, long number_of_bytes);
 void            file_management_delete_file(file_management *thisFileManagement);

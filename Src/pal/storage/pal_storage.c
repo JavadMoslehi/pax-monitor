@@ -1,48 +1,14 @@
-#include "hps/string/hps_fixed_str.h"
 #include <posapi.h>
-#include "pal/sdk/FileManagement.h"
+#include "pal/storage/pal_storage.h"
+#include "diagnostics/debug.h"
 #include "hps/memory/hps_memory.h"
-#include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
-#include "app/time/date_time.h"
-#include "hal/device/hal_timer.h"
-#include "hal/device/hal_battery.h"
-#include "hps/ui/hps_rgb_color.h"
-#include "app/merchant/business_id.h"
-#include "app/tx/transaction_types.h"
-#include "app/menu/menu_types.h"
-#include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
-#include "hal/card/hal_magcard_reader.h"
-#include "app/receipt/printer.h"
-#include "hal/card/hal_smart.h"
-#include "hal/card/hal_picc_reader.h"
-#include "app/config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/ui/pal_bitmap.h"
-#include "app/menu/menu.h"
-#include "app/customer/customer.h"
-#include "pal/sdk/UI.h"
-#include "app/protocol/messaging.h"
-#include "app/tx/transaction.h"
-#include "app/receipt/receipt.h"
-#include "app/terminal/terminal.h"
-#include "hal/net/hal_net.h"
-#include "app/crypto/des.h"
-#include "app/protocol/iso8583_message.h"
-#include "app/config/terminal_config.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/ui/pal_font.h"
-#include "app/i18n/language.h"
-#include "hal/device/hal_hw_spec.h"
-#include "app/base/version.h"
 #include "hps/memory/hps_mempool.h"
 
 HPS_MEMPOOL_DEFINE(storage_file_pool, file_management, 16u)
 HPS_BUFFER_POOL_DEFINE(storage_mem_pool, 2048u, 4u)
 
-file_management *file_management_create_file(char *fileName) {
+file_management *file_management_create_file(const char *fileName) {
     file_management *storage_file;
     if (!fileName || fileName[0] == '\0') {
         return NULL;
@@ -54,7 +20,7 @@ file_management *file_management_create_file(char *fileName) {
     hps_memset(storage_file, 0, sizeof(file_management));
     hps_cstr_copy_padded(storage_file->fileName, fileName, MAX_FILE_LENGTH - 1);
     storage_file->fileName[MAX_FILE_LENGTH - 1] = '\0';
-    storage_file->file_handle = open(fileName, O_RDWR | O_CREATE);
+    storage_file->file_handle = open((char *)fileName, O_RDWR | O_CREATE);
     if (storage_file->file_handle >= 0) {
         LOG_DBG(LOG_MOD_FILE, "file %s created successfully", storage_file->fileName);
         return storage_file;
@@ -64,7 +30,7 @@ file_management *file_management_create_file(char *fileName) {
     return NULL;
 }
 
-file_management *file_management_open_file(char *fileName) {
+file_management *file_management_open_file(const char *fileName) {
     file_management *storage_file;
     if (!hps_cstr_has_content(fileName)) {
         return NULL;
@@ -76,7 +42,7 @@ file_management *file_management_open_file(char *fileName) {
     hps_memset(storage_file, 0, sizeof(file_management));
     hps_cstr_copy_padded(storage_file->fileName, fileName, MAX_FILE_LENGTH - 1);
     storage_file->fileName[MAX_FILE_LENGTH - 1] = '\0';
-    storage_file->file_handle = open(fileName, O_RDWR);
+    storage_file->file_handle = open((char *)fileName, O_RDWR);
     if (storage_file->file_handle >= 0) {
         LOG_DBG(LOG_MOD_FILE, "file %s opened successfully", storage_file->fileName);
         return storage_file;
