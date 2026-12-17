@@ -1,3 +1,4 @@
+#include "service/card_data.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"

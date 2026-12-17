@@ -3,7 +3,7 @@
 #include "hps/string/cstr.h"
 //============================================================================================================
 #include "hps/memory/hps_mempool.h"
-#include <app/log/debug.h>
+#include "diagnostics/debug.h"
 HPS_MEMPOOL_DEFINE(rsp_apdu_pool, response_apdu, 8u)
 //============================================================================================================
 void response_apdu_reset(response_apdu* thisResponseApdu) {
