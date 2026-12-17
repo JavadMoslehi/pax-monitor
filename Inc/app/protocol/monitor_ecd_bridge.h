@@ -1,3 +1,4 @@
+#include "service/payment_switch.h"
 #ifndef _MONITOR_ECD_BRIDGE_H_
 #define _MONITOR_ECD_BRIDGE_H_
 
@@ -53,9 +54,9 @@ HPS_STATIC_ASSERT(ecd_switch_nii_size, sizeof(ECD_SWITCH_NII) == 4u);
 #define ECD_DEFAULT_MASTER_KEY "1C1C1C1C1C1C1C1C1010101010101010"
 #define ECD_DEFAULT_INIT_MAC_KEY "1C1C1C1C1C1C1C1C1B1B1B1B1B1B1B1B"
 
-int  monitor_ecd_pack_message(hps_byte_buffer_t *msg, transaction_t *tr);
-int  monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t *tr);
-bool monitor_ecd_is_matching_response(void);
+int  monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *msg, transaction_t *tr);
+int  monitor_ecd_unpack_message(payment_exchange_t *exchange, const unsigned char *res, int len, transaction_t *tr);
+bool monitor_ecd_is_matching_response(const payment_exchange_t *exchange);
 /* Debug transport trace. A framed byte span includes the 2-byte length. */
 void monitor_ecd_log_frame(const char *transport, bool receive, bool framed,
                            const uint8_t *frame, size_t length);

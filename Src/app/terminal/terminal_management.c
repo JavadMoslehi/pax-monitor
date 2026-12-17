@@ -10,7 +10,7 @@
 #include "pal/device/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
-#include "app/protocol/monitor_ecd_bridge.h"
+#include "service/payment_switch.h"
 
 
 /* Legacy record used only to load existing TMS and dial-up settings. */
@@ -259,7 +259,7 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 
     transaction_t terminal_information;
     if (!keys_only) {
-    	terminal_information = transaction_make(isoManagement, ECD_MGMT_PROC_GET_INFO);
+    	terminal_information = transaction_make(isoManagement, payment_switch.info_code);
     	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
     	if (!terminal_exchange_management(&terminal_information, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
     		LOG_ERR(LOG_MOD_TERM_CHG, "terminal_information not successfull");
@@ -277,7 +277,7 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
     	}
 
     }
-	transaction_t terminal_key = transaction_make(isoManagement, ECD_MGMT_PROC_GET_KEYS);
+	transaction_t terminal_key = transaction_make(isoManagement, payment_switch.keys_code);
 	hps_cstr_copy_padded(terminal_key.terminal_id, keys_only ? terminal_config_get_main_terminal_id() : terminal_information.terminal_id, sizeof(terminal_key.terminal_id) - 1);
 
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت کلیدهای پایانه", "Get terminal keys"));

@@ -31,7 +31,7 @@
 #include "hal/net/hal_net.h"
 #include "app/crypto/des.h"
 #include "app/protocol/iso8583_message.h"
-#include "app/protocol/monitor_ecd_bridge.h"
+#include "service/payment_switch.h"
 #include "app/config/terminal_config.h"
 #include "pal/ui/pal_font.h"
 #include "app/i18n/language.h"
@@ -442,7 +442,7 @@ int net_send_framed(int sock, net_transport_proto proto, const unsigned char* pa
     if (net_send_raw(sock, proto, frame, total_len) < 0) {
         return -1;
     }
-    monitor_ecd_log_frame(proto == NET_PROTO_SSL ? "lan/tls" : "lan/tcp",
+    payment_switch.trace(proto == NET_PROTO_SSL ? "lan/tls" : "lan/tcp",
         false, true, frame, (size_t)total_len);
     LOG_INFO(LOG_MOD_NET, "%s send framed OK: %d bytes (payload=%d)",
         (proto == NET_PROTO_SSL) ? "SSL" : "TCP", total_len, payloadLen);
@@ -550,7 +550,7 @@ static int net_transaction_read(uint8_t* frame, int capacity, bool framed,
     return net_recv_framed(g_network_socket, proto, frame, capacity);
 }
 
-static bool net_exchange_transaction(transaction_t* transaction, unsigned char type, bool show_ui)
+static bool net_exchange_transaction(transaction_t* transaction, unsigned char type, bool show_ui, payment_exchange_t *exchange)
 {
     hps_vec_storage(frame, uint8_t, 1024) = { 0 };
     hps_byte_buffer_t message;
@@ -569,7 +569,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
         return false;
     }
     if (hps_byte_buffer_init(&message, frame + prefix, (size_t)(capacity - prefix)) != HPS_OK ||
-        iso8583_message_pack_message(&message, transaction) < 0 ||
+        payment_switch.pack(exchange, &message, transaction) < 0 ||
         hps_byte_buffer_length(&message) == 0u) {
         transaction->result.communication_error = COMM_ERR_BADFORMAT;
         LOG_WARN(LOG_MOD_NET, "Could not encode transaction: transport=%s", transport);
@@ -590,7 +590,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
             transport, wire_bytes, result);
         return false;
     }
-    monitor_ecd_log_frame(transport, false, framed, frame, (size_t)wire_bytes);
+    payment_switch.trace(transport, false, framed, frame, (size_t)wire_bytes);
 
     transaction->result.communication_error = COMM_ERR_RECEIVEERROR;
     if (save_special) {
@@ -633,10 +633,10 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
             transport, wire_bytes);
         return false;
     }
-    monitor_ecd_log_frame(transport, true, framed, frame, (size_t)wire_bytes);
+    payment_switch.trace(transport, true, framed, frame, (size_t)wire_bytes);
 
     transaction->result.communication_error = COMM_ERR_SUCCESSFUL;
-    if (iso8583_message_unpack_message(frame + prefix, payload_bytes, transaction) < 0) {
+    if (payment_switch.unpack(exchange, frame + prefix, payload_bytes, transaction) < 0) {
         transaction->result.communication_error = COMM_ERR_BADFORMAT;
         return false;
     }
@@ -644,6 +644,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
 }
 
 int net_send(transaction_t* transaction) {
+    payment_exchange_t exchange = {0};
     const unsigned char connection_kind = net_transaction_connection_type();
     int n_width = 0;
     int n_height = 0;
@@ -658,13 +659,13 @@ int net_send(transaction_t* transaction) {
     screen_get_size(&n_width, &n_height);
     gif_no = display_gif_start(n_width - 40, n_height + 30, "waitting_green.gif");
 
-    ret = net_exchange_transaction(transaction, connection_kind, true);
+    ret = net_exchange_transaction(transaction, connection_kind, true, &exchange);
 
     transaction_debug("Transaction after network exchange", transaction);
 
     display_gif_stop(gif_no);
     if (!ret) return false;
-    if (iso8583_response_matches_request() == false) {
+    if (payment_switch.matches(&exchange) == false) {
         transaction->result.communication_error = COMM_ERR_BADFORMAT;
         transaction->result.action_code = -1;
         return false;
@@ -673,14 +674,15 @@ int net_send(transaction_t* transaction) {
 }
 
 int net_send_in_background(transaction_t* transaction) {
+    payment_exchange_t exchange = {0};
     const unsigned char type = net_transaction_connection_type();
 
     if (net_transaction_transport(type, NET_PROTO_TCP) == NULL) {
         transaction->result.communication_error = COMM_ERR_NOSETTING;
         return false;
     }
-    if (!net_exchange_transaction(transaction, type, false)) return false;
-    if (!iso8583_response_matches_request()) {
+    if (!net_exchange_transaction(transaction, type, false, &exchange)) return false;
+    if (!payment_switch.matches(&exchange)) {
         transaction->result.communication_error = COMM_ERR_BADFORMAT;
         return false;
     }

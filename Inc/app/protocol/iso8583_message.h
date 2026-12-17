@@ -45,8 +45,7 @@
 
 
 int iso8583_message_pack_message(hps_byte_buffer_t* iso8583Message, transaction_t* transaction);
-int iso8583_message_unpack_message(const unsigned char* res, int len, transaction_t* pti);
-bool iso8583_response_matches_request(void);
+
 
 #endif
 

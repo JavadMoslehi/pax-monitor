@@ -39,7 +39,7 @@
 #include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"
 #include "app/base/version.h"
-#include <app/protocol/monitor_ecd_bridge.h>
+#include "service/payment_switch.h"
 
 static const wifi_config_ops_t k_tc_wifi_ops;
 
@@ -866,7 +866,7 @@ static void terminal_config_set_initial_keys(void)
     /* Older records filled all three slots with the initial MAC key. */
     if (complete && (working_key_state == 0u || working_key_state == 0xffu)) {
         complete = hps_memcmp(keys->mac_key, keys->testKey, 32u) != 0 &&
-                   hps_memcmp(keys->mac_key, ECD_DEFAULT_INIT_MAC_KEY, 32u) != 0 &&
+                   hps_memcmp(keys->mac_key, payment_switch.initial_mac_hex, 32u) != 0 &&
                    hps_memcmp(keys->mac_key, keys->pin_block_key, 32u) != 0 &&
                    hps_memcmp(keys->mac_key, keys->data_key, 32u) != 0;
         if (complete) working_key_state = KEY_STATE_INSTALLED;
@@ -877,7 +877,7 @@ static void terminal_config_set_initial_keys(void)
         hps_secure_zero(g_terminal_transaction_settings.pin_block_key, 33u);
         hps_secure_zero(g_terminal_transaction_settings.data_key, 33u);
     }
-    terminal_config_set_test_key(ECD_DEFAULT_INIT_MAC_KEY);
+    terminal_config_set_test_key(payment_switch.initial_mac_hex);
 }
 
 int terminal_config_management_stan(void)
@@ -1123,7 +1123,7 @@ int terminal_config_get_data_key(char* outputDataKey, int output_data_key_total_
 	string_copy(outputDataKey, output_data_key_total_length, g_terminal_transaction_settings.data_key);
 	return 0;
 }
-int terminal_config_set_test_key(char* inputTestKey) {
+int terminal_config_set_test_key(const char* inputTestKey) {
 	if (inputTestKey == NULL) return -1;
 	hps_cstr_copy_padded(g_terminal_transaction_settings.testKey, inputTestKey, 32);
 	g_terminal_transaction_settings.testKey[32] = '\0';

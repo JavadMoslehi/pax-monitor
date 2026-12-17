@@ -1,6 +1,7 @@
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
-#include "app/ecd/ecd_merchant_name.h"
+#include "service/payment_switch.h"
+#define UI_MERCHANT_TITLE_BYTES 63u
 #include "pal/net/pal_network_io.h"
 #include "pal/ui/pal_screen_io.h"
 #include "app/ui/app_ui.h"
@@ -4666,9 +4667,9 @@ bool ui_show_balance(const transaction_t *transaction)
 static void ui_draw_merchant_title(const char *merchant, bool color)
 {
     const size_t limit = color ? 30u : 20u;
-    hps_cstr_field(localized, 2u * ECD_MERCHANT_NAME_LEN);
-    hps_cstr_field(caption, (2u * ECD_MERCHANT_NAME_LEN + 4u) - 1u);
-    const bool utf8 = ecd_merchant_name_to_utf8(merchant, localized, sizeof(localized));
+    hps_cstr_field(localized, 2u * UI_MERCHANT_TITLE_BYTES);
+    hps_cstr_field(caption, (2u * UI_MERCHANT_TITLE_BYTES + 4u) - 1u);
+    const bool utf8 = payment_switch.merchant_utf8(merchant, localized, sizeof(localized));
     const char *name = utf8 ? localized : (merchant && *merchant ? merchant : " ");
     const char *tail = name + hps_cstr_length(name);
     size_t count = 0u;

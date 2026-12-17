@@ -193,7 +193,7 @@ int terminal_config_set_mac_key(char* inputMacKey);
 int terminal_config_get_mac_key(char* outputMacKey, int output_mac_key_total_length);
 int terminal_config_set_data_key(char* inputDataKey);
 int terminal_config_get_data_key(char* outputDataKey, int output_data_key_total_length);
-int terminal_config_set_test_key(char* inputTestKey);
+int terminal_config_set_test_key(const char* inputTestKey);
 int terminal_config_get_test_key(char* outputTestKey, int output_test_key_total_length);
 //===============================================================================================================================================
 //===============================================================================================================================================

@@ -1,3 +1,4 @@
+#include "service/payment_switch.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/protocol/monitor_ecd_bridge.h"
@@ -14,11 +15,7 @@
 #include "app/ecd/ecd_switch_codec.h"
 #include "app/ecd/ecd_iso8583_profile.h"
 
-static int  g_last_tx_stan = 0;
-static int  g_last_rx_stan = 0;
-hps_cstr_define_ex(static, g_last_tx_tid, 8);
-hps_cstr_define_ex(static, g_last_rx_tid, 8);
-static bool g_last_tx_is_info = false;
+
 
 static void write_2d(char *dst, int v) {
     if (v < 0) v = 0;
@@ -137,7 +134,7 @@ static const char *map_operator_code(simcard_operator op) {
     }
 }
 
-int monitor_ecd_pack_message(hps_byte_buffer_t *msg, transaction_t *tr) {
+int monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *msg, transaction_t *tr) {
     transaction_dto_t dto;
     hps_vec_storage(wire_buf, uint8_t, 1024);
     size_t wire_len = 0;
@@ -276,10 +273,11 @@ int monitor_ecd_pack_message(hps_byte_buffer_t *msg, transaction_t *tr) {
 
     LOG_DBG(LOG_MOD_ECD, "ECD request encoded: op=%d stan=%lu payload_bytes=%u",
             (int)op, (unsigned long)dto.stan, (unsigned)(wire_len - 2u));
-    g_last_tx_stan = (int)(dto.stan % 1000000u);
-    hps_cstr_copy_padded(g_last_tx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
-    g_last_tx_tid[8] = '\0';
-    g_last_tx_is_info = (op == TXN_OP_GET_TERMINAL_INFO);
+    exchange->request_ready = true;
+    exchange->tx_stan = (int)(dto.stan % 1000000u);
+    hps_cstr_copy_padded(exchange->tx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
+    exchange->tx_tid[8] = '\0';
+    exchange->tx_is_info = (op == TXN_OP_GET_TERMINAL_INFO);
 
     txndto_clear_sensitive(&dto);
     return (int)hps_byte_buffer_length(msg);
@@ -372,7 +370,7 @@ static bool monitor_ecd_install_working_keys(const transaction_dto_t *dto)
     return valid;
 }
 
-int monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t *tr) {
+int monitor_ecd_unpack_message(payment_exchange_t *exchange, const unsigned char *res, int len, transaction_t *tr) {
     transaction_dto_t dto;
     txn_op_type_t op;
     int result = 0;
@@ -430,13 +428,14 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t 
 
     LOG_DBG(LOG_MOD_ECD, "ECD response decoded: op=%d stan=%d response_code=%d payload_bytes=%d",
             (int)op, tr->reference.stan, tr->result.action_code, len);
-    g_last_rx_stan = (int)dto.stan;
-    hps_cstr_copy_padded(g_last_rx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
-    g_last_rx_tid[8] = '\0';
+    exchange->response_ready = true;
+    exchange->rx_stan = (int)dto.stan;
+    hps_cstr_copy_padded(exchange->rx_tid, ecd_terminal_id_cstr(&dto.terminal_id), 8);
+    exchange->rx_tid[8] = '\0';
 
     /* Step 1 (995): Persist Terminal ID, Merchant ID & Merchant Info (matches Tianyu TabariSwitch.c) */
     if (tr->result.action_code == 0 && op == TXN_OP_GET_TERMINAL_INFO &&
-        monitor_ecd_is_matching_response()) {
+        monitor_ecd_is_matching_response(exchange)) {
         if (!ecd_terminal_id_is_empty(&dto.terminal_id)) {
             terminal_config_set_main_terminal_id((char *)ecd_terminal_id_cstr(&dto.terminal_id));
         }
@@ -467,7 +466,7 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t 
 #endif
         terminal_config_save_file();
     } else if (tr->result.action_code == 0 && op == TXN_OP_GET_TERMINAL_KEYS) {
-        if (monitor_ecd_is_matching_response() && monitor_ecd_install_working_keys(&dto)) {
+        if (monitor_ecd_is_matching_response(exchange) && monitor_ecd_install_working_keys(&dto)) {
             LOG_INFO(LOG_MOD_ECD, "0810/996 working keys verified, saved and read back");
         } else {
             result = -1;
@@ -479,13 +478,14 @@ int monitor_ecd_unpack_message(const unsigned char *res, int len, transaction_t 
     return result;
 }
 
-bool monitor_ecd_is_matching_response(void) {
-    if (g_last_tx_stan != g_last_rx_stan) {
+bool monitor_ecd_is_matching_response(const payment_exchange_t *exchange) {
+    if (!exchange->request_ready || !exchange->response_ready) return false;
+    if (exchange->tx_stan != exchange->rx_stan) {
         LOG_DBG(LOG_MOD_ECD, "Response STAN mismatch: expected=%lu received=%lu",
-                (unsigned long)g_last_tx_stan, (unsigned long)g_last_rx_stan);
+                (unsigned long)exchange->tx_stan, (unsigned long)exchange->rx_stan);
         return false;
     }
-    if (!g_last_tx_is_info && hps_cstr_compare(g_last_tx_tid, g_last_rx_tid) != 0) {
+    if (!exchange->tx_is_info && hps_cstr_compare(exchange->tx_tid, exchange->rx_tid) != 0) {
         LOG_DBG(LOG_MOD_ECD, "Response terminal ID mismatch");
         return false;
     }
@@ -539,3 +539,12 @@ void monitor_ecd_log_frame(const char *transport, bool receive, bool framed,
     (void)length;
 #endif
 }
+
+#include "app/ecd/ecd_merchant_name.h"
+
+const payment_switch_t payment_switch = {
+    ECD_MGMT_PROC_GET_INFO, ECD_MGMT_PROC_GET_KEYS, ECD_DEFAULT_INIT_MAC_KEY,
+    monitor_ecd_pack_message, monitor_ecd_unpack_message,
+    monitor_ecd_is_matching_response, monitor_ecd_log_frame,
+    ecd_merchant_name_to_utf8
+};

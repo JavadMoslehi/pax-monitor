@@ -7,7 +7,7 @@
 #include "pal/device/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
-#include "app/protocol/monitor_ecd_bridge.h"
+#include "service/payment_switch.h"
 
 bool terminal_has_pending_transactions(void) {
 	return pal_storage_file_exists_status(FILE_NAME_OF_LAST_TRANSACTION) != -1;

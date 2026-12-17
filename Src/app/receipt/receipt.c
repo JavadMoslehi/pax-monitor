@@ -1,4 +1,4 @@
-#include "app/ecd/ecd_merchant_name.h"
+#include "service/payment_switch.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
@@ -524,7 +524,7 @@ void str_pad_with_space(char* io_lpszText, uint16_t i_wLen) {
 
 static void receipt_merchant_text(char *out, size_t capacity, const char *raw)
 {
-    if (!ecd_merchant_name_to_utf8(raw, out, capacity)) {
+    if (!payment_switch.merchant_utf8(raw, out, capacity)) {
         hps_cstr_copy(out, capacity, raw ? raw : "");
         font_convert_legacy_text(out, -1, true);
     }

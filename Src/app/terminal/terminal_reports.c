@@ -10,7 +10,7 @@
 #include "pal/device/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
-#include "app/protocol/monitor_ecd_bridge.h"
+#include "service/payment_switch.h"
 
 static bool transaction_is_purchase(const transaction_t *transaction)
 {

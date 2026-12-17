@@ -8,7 +8,7 @@
 #include "pal/device/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
-#include "app/protocol/monitor_ecd_bridge.h"
+#include "service/payment_switch.h"
 
 void merchant_change_shift(void) {
 	hps_vec_storage(n_counter, int, 5);
