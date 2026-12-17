@@ -360,6 +360,12 @@
     <ClCompile Include="Src\hps\encoding\hps_binary.c">
       <Filter>hps\encoding</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\memory\hps_sequence.c">
+      <Filter>hps\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\string\hps_string.c">
+      <Filter>hps\string</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_byte_buffer.c">
       <Filter>hps\memory</Filter>
     </ClCompile>
@@ -1022,6 +1028,12 @@
     </ClInclude>
     <ClInclude Include="Inc\hps\encoding\hps_binary.h">
       <Filter>hps\encoding</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\memory\hps_sequence.h">
+      <Filter>hps\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\string\hps_string.h">
+      <Filter>hps\string</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\memory\hps_byte_buffer.h">
       <Filter>hps\memory</Filter>
