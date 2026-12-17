@@ -16,3 +16,11 @@ const hal_network_io_t hal_network_io = {
     pal_net_socket_receive,
     pal_net_socket_close
 };
+
+#include "hal/net/hal_exchange_lock.h"
+#include "pal/net/pal_exchange_lock.h"
+
+const hps_lock_t *hal_exchange_lock(void)
+{
+    return pal_exchange_lock();
+}

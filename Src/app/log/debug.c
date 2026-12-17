@@ -1,3 +1,4 @@
+#include "hps/base/hps_thread_local.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
@@ -18,12 +19,12 @@ static unsigned int  g_compat_mask   = LOG_ACTIVE_MASK;
 static unsigned char g_compat_level  = LOG_GLOBAL_LEVEL;
 
 /* Curried context for strict ISO C89 LOG_* facade calls */
-static unsigned char g_c89_lvl       = LOG_LVL_DBG;
-static const char*   g_c89_file      = NULL;
-static const char*   g_c89_func      = NULL;
-static long          g_c89_line      = 0L;
-static int           g_c89_scope     = 1;
-static int           g_c89_file_en   = 1;
+static HPS_THREAD_LOCAL unsigned char g_c89_lvl       = LOG_LVL_DBG;
+static HPS_THREAD_LOCAL const char*   g_c89_file      = NULL;
+static HPS_THREAD_LOCAL const char*   g_c89_func      = NULL;
+static HPS_THREAD_LOCAL long          g_c89_line      = 0L;
+static HPS_THREAD_LOCAL int           g_c89_scope     = 1;
+static HPS_THREAD_LOCAL int           g_c89_file_en   = 1;
 
 static const char* const g_mod_names[LOG_ID_COUNT] = {
 	"APP",  /* LOG_ID_APP       */

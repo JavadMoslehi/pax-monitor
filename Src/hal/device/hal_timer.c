@@ -3,6 +3,13 @@
 //=============================================================================================================
 #include "pal/device/pal_timer.h"
 //=============================================================================================================
+Timer g_backlight_timer;
+Timer transactionReverseTimer;
+Timer g_sleep_timer;
+Timer g_ssl_disconnect_timer;
+Timer g_menu_timer;
+Timer emvPollinCardTimer;
+
 Timer* timer_reset(Timer* thisTimer) {
 	if (!thisTimer)
 		return NULL;

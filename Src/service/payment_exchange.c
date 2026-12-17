@@ -1,3 +1,4 @@
+#include "hal/net/hal_exchange_lock.h"
 #include "service/payment_exchange.h"
 #include "service/payment_switch.h"
 #include "app/tx/transaction.h"
@@ -138,7 +139,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
     return true;
 }
 
-int net_send(transaction_t* transaction) {
+static int send_foreground(transaction_t* transaction) {
     payment_exchange_t exchange = {0};
     const unsigned char connection_kind = net_transaction_connection_type();
     int n_width = 0;
@@ -168,7 +169,7 @@ int net_send(transaction_t* transaction) {
     return ret;
 }
 
-int net_send_in_background(transaction_t* transaction) {
+static int send_background(transaction_t* transaction) {
     payment_exchange_t exchange = {0};
     const unsigned char type = net_transaction_connection_type();
 
@@ -184,3 +185,31 @@ int net_send_in_background(transaction_t* transaction) {
     return true;
 }
 
+
+static int send_serialized(transaction_t *transaction, int (*send_fn)(transaction_t *))
+{
+    const hps_lock_t *lock = hal_exchange_lock();
+    int result;
+
+    if (transaction == NULL) return false;
+    if (hps_lock_acquire(lock) != HPS_OK) {
+        transaction->result.communication_error = COMM_ERR_SENDINGFAILED;
+        return false;
+    }
+    result = send_fn(transaction);
+    /* Unlock failure cannot turn an approved payment into a retry. */
+    if (hps_lock_release(lock) != HPS_OK) {
+        LOG_ERR(LOG_MOD_NET, "Payment exchange unlock failed");
+    }
+    return result;
+}
+
+int net_send(transaction_t *transaction)
+{
+    return send_serialized(transaction, send_foreground);
+}
+
+int net_send_in_background(transaction_t *transaction)
+{
+    return send_serialized(transaction, send_background);
+}

@@ -1,3 +1,4 @@
+#include "hps/base/hps_thread_local.h"
 #include "hps/string/hps_fixed_str.h"
 #include "hps/base/hps_common.h"
 #include "hps/memory/hps_memory.h"
@@ -29,7 +30,7 @@ static unsigned char       g_global_level = HPS_LOG_LVL_TRACE;
 static unsigned char       g_default_level = HPS_LOG_LVL_ERR;
 static bool                g_ansi_color = false;
 static bool                g_initialized = false;
-static hps_log_c89_ctx   g_c89_ctx;
+static HPS_THREAD_LOCAL hps_log_c89_ctx   g_c89_ctx;
 
 /* ============================================================================
  * Bounded Zero-Dependency String Builder & Micro-Formatter

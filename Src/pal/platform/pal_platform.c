@@ -63,3 +63,12 @@ hps_status pal_register_hal(void) {
     ops.hps_clock     = pal_clock_ops_get();
     return hal_register_platform(&ops);
 }
+
+#include "pal/net/pal_exchange_lock.h"
+
+/* Monitor runs the payment workflow on its single event loop. */
+const hps_lock_t *pal_exchange_lock(void)
+{
+    static const hps_lock_t owner = { NULL, NULL, HPS_LOCK_SINGLE_OWNER };
+    return &owner;
+}

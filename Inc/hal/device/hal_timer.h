@@ -14,12 +14,12 @@ typedef struct {
 	unsigned char timer_number;
 } Timer;
 //=============================================================================================================
-Timer g_backlight_timer;
-Timer transactionReverseTimer;
-Timer g_sleep_timer;
-Timer g_ssl_disconnect_timer;
-Timer g_menu_timer;
-Timer emvPollinCardTimer;
+extern Timer g_backlight_timer;
+extern Timer transactionReverseTimer;
+extern Timer g_sleep_timer;
+extern Timer g_ssl_disconnect_timer;
+extern Timer g_menu_timer;
+extern Timer emvPollinCardTimer;
 //=============================================================================================================
 Timer* timer_reset(Timer* thisTimer);
 void timer_set_timer_number(Timer* thisTimer, unsigned char timer_number);
