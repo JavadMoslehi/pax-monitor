@@ -1,7 +1,7 @@
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/emv/emv.h"
-#include "pal/monitor/pal_system.h"
+#include "pal/device/pal_system.h"
 #include "hps/memory/hps_memory.h"
 //====================================================================================================================
 void emv_select_master_file_get_command_apdu(command_apdu* outputCommandApdu) {

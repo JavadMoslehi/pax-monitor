@@ -5,12 +5,11 @@
 #include "hps/encoding/hps_hex.h"
 #include "hps/memory/hps_memory.h"
 #include "app/customer/customer.h"
-#include "pal/monitor/pal_system.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/monitor/pal_magcard.h"
+#include "pal/device/pal_system.h"
+#include "pal/device/pal_magcard.h"
 #include "hps/memory/hps_mempool.h"
 HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
-#include "pal/monitor/pal_timer.h"
+#include "pal/device/pal_timer.h"
 //=============================================================================
 #include "app/base/primitive_types.h"
 #include "hps/string/cstr.h"
@@ -41,7 +40,6 @@ HPS_BUFFER_POOL_DEFINE(cust_rrn_pool, 16u, 8u)
 #include "app/crypto/des.h"
 #include "app/protocol/iso8583_message.h"
 #include "app/config/terminal_config.h"
-#include "pal/monitor/pal_serial.h"
 #include "pal/ui/pal_font.h"
 #include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"

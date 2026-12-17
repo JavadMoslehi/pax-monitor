@@ -4,7 +4,7 @@
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/emv/kahroba.h"
-#include "pal/monitor/pal_system.h"
+#include "pal/device/pal_system.h"
 
 //====================================================================================================================
 #include "app/customer/customer.h"

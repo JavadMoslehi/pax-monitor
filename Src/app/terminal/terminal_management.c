@@ -1,4 +1,4 @@
-#include "pal/monitor/pal_timer.h"
+#include "pal/device/pal_timer.h"
 #include "pal/net/pal_wifi.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
@@ -6,9 +6,8 @@
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 #include "app/terminal/terminal.h"
-#include "pal/monitor/pal_system.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/monitor/pal_clock.h"
+#include "pal/device/pal_system.h"
+#include "pal/device/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
 #include "app/protocol/monitor_ecd_bridge.h"

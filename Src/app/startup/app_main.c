@@ -7,7 +7,7 @@
  **********************************************************************************************************************************/
 
  //#include <unicapt.h>
-#include "pal/monitor/pal_system.h"
+#include "pal/device/pal_system.h"
 
 #include "app/startup/event_management.h"
 #include "pal/platform/pal_platform.h"

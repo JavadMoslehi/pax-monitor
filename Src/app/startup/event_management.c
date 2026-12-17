@@ -3,8 +3,8 @@
 unsigned long m_h_main_handle = 0;
 #include "app/startup/event_management.h"
 #include "hps/memory/hps_memory.h"
-#include "pal/monitor/pal_system.h"
-#include "pal/monitor/pal_timer.h"
+#include "pal/device/pal_system.h"
+#include "pal/device/pal_timer.h"
 //=============================================================================================================================================
 
 #include "app/base/primitive_types.h"
@@ -36,7 +36,6 @@ unsigned long m_h_main_handle = 0;
 #include "app/crypto/des.h"
 #include "app/protocol/iso8583_message.h"
 #include "app/config/terminal_config.h"
-#include "pal/monitor/pal_serial.h"
 #include "pal/ui/pal_font.h"
 #include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"

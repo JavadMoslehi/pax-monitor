@@ -2,8 +2,8 @@
 #include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/monitor/pal_timer.h"
+#include "pal/device/pal_serial.h"
+#include "pal/device/pal_timer.h"
 /*
  * Debug.c -- PAX Platform Adaptation Layer (PAL) & backward-compatible facade
  *            mounted on top of the portable hps_log engine.

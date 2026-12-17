@@ -6,7 +6,7 @@
 #include "app/menu/menu.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/monitor/pal_system.h"
+#include "pal/device/pal_system.h"
 #include "hps/container/hps_containers.h"
 
 enum {

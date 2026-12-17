@@ -2,7 +2,6 @@
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
 //============================================================================================================
-#include "pal/monitor/pal_serial.h"
 #include "hps/memory/hps_mempool.h"
 #include <app/log/debug.h>
 HPS_MEMPOOL_DEFINE(rsp_apdu_pool, response_apdu, 8u)

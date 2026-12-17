@@ -2,7 +2,7 @@
 #include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/monitor/pal_magcard.h"
+#include "pal/device/pal_magcard.h"
 
 
 

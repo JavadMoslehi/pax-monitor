@@ -6,8 +6,8 @@
 #include "app/ui/app_ui.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/monitor/pal_system.h"
-#include "pal/monitor/pal_timer.h"
+#include "pal/device/pal_system.h"
+#include "pal/device/pal_timer.h"
 #include "pal/ui/pal_bitmap.h"
 #include "pal/ui/pal_font.h"
 

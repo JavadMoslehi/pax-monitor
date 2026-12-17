@@ -7,7 +7,7 @@
 #include "app/tx/service_type.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/storage/pal_storage.h"
+#include "hal/storage/hal_storage.h"
 
 /* Physical layout of records written before Transaction was split. */
 typedef struct {

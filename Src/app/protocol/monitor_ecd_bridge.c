@@ -3,7 +3,7 @@
 #include "app/protocol/monitor_ecd_bridge.h"
 #include "hps/string/cstr.h"
 #include "hps/memory/hps_memory.h"
-#include "pal/monitor/pal_system.h"
+#include "pal/device/pal_system.h"
 #include "app/log/debug.h"
 #include "app/config/terminal_config.h"
 #include "app/crypto/des_block.h"

@@ -4,9 +4,8 @@
 #include "app/terminal/terminal.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/monitor/pal_system.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/monitor/pal_clock.h"
+#include "pal/device/pal_system.h"
+#include "pal/device/pal_clock.h"
 #include "hps/memory/hps_mempool.h"
 
 #include "app/protocol/monitor_ecd_bridge.h"

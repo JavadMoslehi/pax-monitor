@@ -7,7 +7,7 @@
 #include "hps/container/hps_fixed_vec.h"
 #endif
 #include "hps/string/cstr.h"
-#include "pal/monitor/pal_system.h"
+#include "hal/device/hal_random.h"
 #include "hps/memory/hps_memory.h"
 
 //==================================================================================================
@@ -482,7 +482,7 @@ static bool transaction_send_followup(const transaction_t* source, bool connect_
 	case DEVICE_MODEL_S90_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 	case DEVICE_MODEL_S58_MONO:
-		if (pal_system_battery_level() < 2) connect_first = true;
+		if (battery_get_level() < 2) connect_first = true;
 		break;
 	default:
 		break;
@@ -1101,7 +1101,7 @@ int common_generate_random_number(int floor, int ceil, hps_datetime_t transactio
 	if (ceil <= 0) {
 		return floor;
 	}
-	return floor + (int)(pal_system_random_u32() % (unsigned int)ceil);
+	return floor + (int)(hal_random_u32() % (unsigned int)ceil);
 }
 
 int _CharityIndex = 0;
