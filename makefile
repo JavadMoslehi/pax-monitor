@@ -78,6 +78,8 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\hps\base\hps_policy.o \
     $(LOCOBJ)\Src\hps\time\hps_datetime.o \
     $(LOCOBJ)\Src\hps\log\hps_log.o \
+    $(LOCOBJ)\Src\hps\memory\hps_bits.o \
+    $(LOCOBJ)\Src\hps\encoding\hps_binary.o \
     $(LOCOBJ)\Src\hps\memory\hps_byte_buffer.o \
     $(LOCOBJ)\Src\hps\memory\hps_mem.o \
     $(LOCOBJ)\Src\hps\memory\hps_region.o \
@@ -334,6 +336,12 @@ $(LOCOBJ)\Src\hps\time\hps_datetime.o: ".\Src\hps\time\hps_datetime.c"
 	$(GCC_HPS) ".\Src\hps\time\hps_datetime.c" -o "$(LOCOBJ)\Src\hps\time\hps_datetime.o"
 $(LOCOBJ)\Src\hps\log\hps_log.o: ".\Src\hps\log\hps_log.c"
 	$(GCC_HPS) ".\Src\hps\log\hps_log.c" -o "$(LOCOBJ)\Src\hps\log\hps_log.o"
+$(LOCOBJ)\Src\hps\memory\hps_bits.o: ".\Inc\hps\memory\hps_bits.h" ".\Src\hps\memory\hps_bits.c"
+	$(GCC_HPS) ".\Src\hps\memory\hps_bits.c" -o "$(LOCOBJ)\Src\hps\memory\hps_bits.o"
+
+$(LOCOBJ)\Src\hps\encoding\hps_binary.o: ".\Inc\hps\encoding\hps_binary.h" ".\Src\hps\encoding\hps_binary.c"
+	$(GCC_HPS) ".\Src\hps\encoding\hps_binary.c" -o "$(LOCOBJ)\Src\hps\encoding\hps_binary.o"
+
 $(LOCOBJ)\Src\hps\memory\hps_byte_buffer.o: ".\Src\hps\memory\hps_byte_buffer.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\hps\memory\hps_memory.h"
 	$(GCC_HPS) ".\Src\hps\memory\hps_byte_buffer.c" -o "$(LOCOBJ)\Src\hps\memory\hps_byte_buffer.o"
 $(LOCOBJ)\Src\hps\memory\hps_mem.o: ".\Src\hps\memory\hps_mem.c"

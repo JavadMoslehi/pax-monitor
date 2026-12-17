@@ -354,6 +354,12 @@
     <ClCompile Include="Src\hps\log\hps_log.c">
       <Filter>hps\log</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\memory\hps_bits.c">
+      <Filter>hps\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\encoding\hps_binary.c">
+      <Filter>hps\encoding</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_byte_buffer.c">
       <Filter>hps\memory</Filter>
     </ClCompile>
@@ -1010,6 +1016,12 @@
     </ClInclude>
     <ClInclude Include="Inc\hps\log\hps_log.h">
       <Filter>hps\log</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\memory\hps_bits.h">
+      <Filter>hps\memory</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\encoding\hps_binary.h">
+      <Filter>hps\encoding</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\memory\hps_byte_buffer.h">
       <Filter>hps\memory</Filter>

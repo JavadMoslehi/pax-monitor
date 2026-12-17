@@ -114,6 +114,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\iso8583\iso8583_wire.c" />
     <ClCompile Include="Src\hps\iso8583\iso8583_engine.c" />
     <ClCompile Include="Src\hps\log\hps_log.c" />
+    <ClCompile Include="Src\hps\memory\hps_bits.c" />
+    <ClCompile Include="Src\hps\encoding\hps_binary.c" />
     <ClCompile Include="Src\hps\memory\hps_byte_buffer.c" />
     <ClCompile Include="Src\hps\memory\hps_mem.c" />
     <ClCompile Include="Src\hps\memory\hps_mempool.c" />
@@ -335,6 +337,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hps\iso8583\iso8583_wire.h" />
     <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h" />
     <ClInclude Include="Inc\hps\log\hps_log.h" />
+    <ClInclude Include="Inc\hps\memory\hps_bits.h" />
+    <ClInclude Include="Inc\hps\encoding\hps_binary.h" />
     <ClInclude Include="Inc\hps\memory\hps_byte_buffer.h" />
     <ClInclude Include="Inc\hps\memory\hps_memory.h" />
     <ClInclude Include="Inc\hps\memory\hps_mempool.h" />
