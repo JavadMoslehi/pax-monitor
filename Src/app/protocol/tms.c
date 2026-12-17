@@ -37,7 +37,7 @@ bool tms_is_in_update_window(const hps_datetime_t* const scheduled_time) {
 bool tms_is_it_time_to_connec_to_tms_for_downloading_1() {
 	hps_datetime_t current_date_time = { 0 };
 	terminal_get_date_time(&current_date_time);
-	hps_datetime_t* scheduled_download_time = terminal_config_get_local_date_time_to_connect_to_tms();
+	const hps_datetime_t* scheduled_download_time = terminal_config_get_local_date_time_to_connect_to_tms();
 	//return (
 	//	terminal_hasBusinessId()
 	//	&&
@@ -64,7 +64,7 @@ void tms_change_hour_to7_am_to9_pm(hps_datetime_t* scheduled_download_time) {
 bool tms_is_download_due() {
 	hps_datetime_t current_date_time = { 0 };
 	terminal_get_date_time(&current_date_time);
-	hps_datetime_t* scheduled_download_time = terminal_config_get_local_date_time_to_connect_to_tms();
+	const hps_datetime_t* scheduled_download_time = terminal_config_get_local_date_time_to_connect_to_tms();
 
 	return (
 		terminal_has_business_id()
