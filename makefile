@@ -30,7 +30,8 @@ ISO8583_HEADERS = ".\Inc\hps\iso8583\iso8583_format.h" ".\Inc\hps\iso8583\iso858
 
 !INCLUDE "$(DEVICE_DIR)\target.mk"
 !INCLUDE "$(SWITCH_DIR)\target.mk"
-COMMON_OBJ = $(LOCOBJ)\Src\app\menu\menu_render.o \
+COMMON_OBJ = $(LOCOBJ)\Src\service\mobile_link.o \
+    $(LOCOBJ)\Src\app\menu\menu_render.o \
     $(LOCOBJ)\Src\service\network_session.o \
     $(LOCOBJ)\Src\service\card_data.o \
     $(LOCOBJ)\Src\app\startup\app_main.o \
@@ -221,6 +222,10 @@ $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)
 
 !INCLUDE "$(DEVICE_DIR)\rules.mk"
 !INCLUDE "$(SWITCH_DIR)\rules.mk"
+
+$(LOCOBJ)\Src\service\mobile_link.o: ".\Src\service\mobile_link.c" ".\Inc\service\mobile_link.h"
+	$(GCC) ".\Src\service\mobile_link.c" -o "$(LOCOBJ)\Src\service\mobile_link.o"
+
 
 $(LOCOBJ)\Src\app\menu\menu_render.o: ".\Src\app\menu\menu_render.c" ".\Inc\app\menu\menu.h"
 	$(GCC) ".\Src\app\menu\menu_render.c" -o "$(LOCOBJ)\Src\app\menu\menu_render.o"

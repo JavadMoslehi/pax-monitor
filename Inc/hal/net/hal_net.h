@@ -3,7 +3,7 @@
 
 #include "hps/base/hps_common.h"
 #include "hps/net/hps_net.h"
-#include "pal/net/pal_wireless.h"
+#include "hal/net/mobile_link.h"
 #include "pal/net/pal_ssl.h"
 #include "pal/net/pal_wifi.h"
 
