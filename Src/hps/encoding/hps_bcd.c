@@ -101,7 +101,7 @@ hps_status hps_bcd_bytes_to_uint32(const uint8_t* bcd, size_t len, uint32_t* out
     if (len == 0u || len > 4u) return HPS_ERR_OUT_OF_RANGE;
     for (i = 0u; i < len; ++i) {
         if (!hps_bcd_byte_is_valid(bcd[i])) return HPS_ERR_POLICY_VIOLATION;
-        acc = (acc * 100ul) + (uint32_t)hps_bcd_to_uint8(bcd[i]);
+        acc = (acc * (uint32_t)100u) + (uint32_t)hps_bcd_to_uint8(bcd[i]);
     }
     *out_val = acc;
     return HPS_OK;

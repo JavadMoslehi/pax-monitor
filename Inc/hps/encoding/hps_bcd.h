@@ -78,7 +78,7 @@ HPS_ENUM_DECLARE(hps_bcd_pad, hps_bcd_pad, HPS_BCD_PAD_ITEMS);
     static hps_inline uint32_t hps_bcd_to_uint32(uint32_t bcd) {
         uint32_t hi = (uint32_t)hps_bcd_to_uint16((uint16_t)((bcd >> 16) & 0xFFFFu));
         uint32_t lo = (uint32_t)hps_bcd_to_uint16((uint16_t)(bcd & 0xFFFFu));
-        return (hi * 10000ul) + lo;
+        return (hi * (uint32_t)10000u) + lo;
     }
 
     static hps_inline uint32_t hps_uint32_to_bcd(uint32_t val) {

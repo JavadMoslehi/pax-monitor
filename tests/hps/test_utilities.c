@@ -1,3 +1,5 @@
+#include "hps/encoding/hps_bcd.h"
+#include "hps/ui/hps_rgb_color.h"
 #include "hps/memory/hps_bits.h"
 #include "hps/memory/hps_sequence.h"
 #include "hps/memory/hps_memory_bytes.h"
@@ -21,6 +23,11 @@ int main(void)
     bool flag;
     hps_byte_buffer_t buf;
     uint64_t value;
+    uint32_t decimal;
+    static const uint8_t packed[] = { 0x99u, 0x99u, 0x99u, 0x99u };
+    CHECK(hps_bcd_bytes_to_uint32(packed, sizeof(packed), &decimal) == HPS_OK);
+    CHECK(decimal == 99999999u && hps_bcd_to_uint32(0x99999999u) == decimal);
+    CHECK(rgb_color_get_orgb(255u, 128u, 1u, 2u) == 0xff800102u);
     for (i = 0u; i <= 255u; ++i) {
         byte = (uint8_t)i;
         CHECK(hps_byte_make(hps_byte_high(byte), hps_byte_low(byte), &byte) == HPS_OK);
