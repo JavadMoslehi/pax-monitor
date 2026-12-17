@@ -2,7 +2,7 @@
 #define APP_TRANSACTION_STORAGE_H
 
 #include "app/tx/transaction_type.h"
-#include "pal/storage/file_management.h"
+#include "hal/storage/hal_storage.h"
 
 #ifdef __cplusplus
 extern "C" {

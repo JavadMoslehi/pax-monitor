@@ -36,3 +36,13 @@ uint8_t pal_serial_tx_pending(uint8_t channel) {
 uint8_t pal_serial_usb_channel(void) {
     return COM_USB;
 }
+
+void pal_debug_open(void)
+{
+    (void)pal_serial_open(pal_serial_usb_channel(), (const uint8_t *)"9600,8,n,1");
+}
+
+void pal_debug_write(const uint8_t *data, uint16_t length)
+{
+    (void)pal_serial_send(pal_serial_usb_channel(), data, length);
+}

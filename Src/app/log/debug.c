@@ -3,10 +3,9 @@
 #include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"
-#include "pal/device/pal_serial.h"
-#include "pal/device/pal_timer.h"
+#include "hal/device/hal_debug.h"
 /*
- * Debug.c -- PAX Platform Adaptation Layer (PAL) & backward-compatible facade
+ * Debug.c -- Application log & backward-compatible facade
  *            mounted on top of the portable hps_log engine.
  *
  * Written in strict ISO C89-clean C so it compiles cleanly under -std=c89,
@@ -14,7 +13,7 @@
  */
 
 #ifndef RELEASE
-static bool          g_pax_log_ready = false;
+static bool          g_app_log_ready = false;
 static unsigned int  g_compat_mask   = LOG_ACTIVE_MASK;
 static unsigned char g_compat_level  = LOG_GLOBAL_LEVEL;
 
@@ -52,18 +51,18 @@ static const char* const g_mod_names[LOG_ID_COUNT] = {
 	"UI"    /* LOG_ID_UI        */
 };
 
-/* PAX USB Sink callback */
-static void pal_usb_sink_write(const char* data, size_t len, void* ctx) {
+/* Debug Sink callback */
+static void debug_sink_write(const char* data, size_t len, void* ctx) {
 	(void)ctx;
 	if (data && len > 0u) {
-		pal_serial_send(pal_serial_usb_channel(), (const uint8_t *)data, (uint16_t)len);
+		hal_debug_write(data, len);
 	}
 }
 
-/* PAX monotonic millisecond clock hook */
-static unsigned long pal_log_time_ms(void* ctx) {
+/* HAL monotonic millisecond clock hook */
+static unsigned long debug_time_ms(void* ctx) {
 	(void)ctx;
-	return (unsigned long)pal_timer_get_count();
+	return hal_debug_time_ms();
 }
 
 static bool log_module_is_muted(unsigned int id) {
@@ -86,8 +85,8 @@ static void apply_mask_to_hps_log(void) {
 	}
 }
 
-static void ensure_pax_log_ready(void) {
-	if (g_pax_log_ready) { 
+static void ensure_app_log_ready(void) {
+	if (g_app_log_ready) {
 		return; 
 	}
 	hps_log_init((unsigned char)LOG_DEFAULT_LEVEL);
@@ -95,13 +94,13 @@ static void ensure_pax_log_ready(void) {
 	{
 		hps_log_hooks hooks;
 		hps_zero_obj(hooks);
-		hooks.time_ms = pal_log_time_ms;
+		hooks.time_ms = debug_time_ms;
 		hps_log_set_hooks(&hooks);
 	}
 	{
 		hps_log_sink usb_sink;
 		hps_zero_obj(usb_sink);
-		usb_sink.write = pal_usb_sink_write;
+		usb_sink.write = debug_sink_write;
 		usb_sink.max_level = HPS_LOG_LVL_TRACE;
 		usb_sink.enabled = true;
 		hps_log_add_sink(&usb_sink);
@@ -113,7 +112,7 @@ static void ensure_pax_log_ready(void) {
 			hps_log_reg_module(id, g_mod_names[id], log_module_level(id));
 		}
 	}
-	g_pax_log_ready = true;
+	g_app_log_ready = true;
 }
 #endif
 
@@ -131,14 +130,14 @@ unsigned int log_mod_to_id(unsigned int mod_mask) {
 
 void log_init(void) {
 #ifndef RELEASE
-	pal_serial_open(pal_serial_usb_channel(), (const uint8_t *)"9600,8,n,1");
-	ensure_pax_log_ready();
+	hal_debug_open();
+	ensure_app_log_ready();
 #endif
 }
 
 void log_set_mask(unsigned int mask) {
 #ifndef RELEASE
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	g_compat_mask = mask & ~LOG_MUTED_MASK;
 	apply_mask_to_hps_log();
 #else
@@ -156,7 +155,7 @@ unsigned int log_get_mask(void) {
 
 void log_enable_mod(unsigned int mod) {
 #ifndef RELEASE
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	g_compat_mask |= mod & ~LOG_MUTED_MASK;
 	apply_mask_to_hps_log();
 #else
@@ -166,7 +165,7 @@ void log_enable_mod(unsigned int mod) {
 
 void log_disable_mod(unsigned int mod) {
 #ifndef RELEASE
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	g_compat_mask &= ~mod;
 	apply_mask_to_hps_log();
 #else
@@ -176,7 +175,7 @@ void log_disable_mod(unsigned int mod) {
 
 void log_set_level(unsigned char level) {
 #ifndef RELEASE
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	g_compat_level = level;
 	hps_log_set_global_level(level);
 	apply_mask_to_hps_log();
@@ -196,7 +195,7 @@ unsigned char log_get_level(void) {
 bool log_is_enabled(unsigned int mod, unsigned char level) {
 #ifndef RELEASE
 	const unsigned int id = log_mod_to_id(mod);
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	return !log_module_is_muted(id) && hps_log_should_emit(id, level, 1, 1);
 #else
 	(void)mod; (void)level;
@@ -209,7 +208,7 @@ void debug_log_v(unsigned char level, unsigned int mod_mask,
                  const char* title, const char* fmt, va_list args) {
 #ifndef RELEASE
 	unsigned int mod_id;
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	mod_id = log_mod_to_id(mod_mask);
 	if (log_module_is_muted(mod_id)) {
 		return;
@@ -244,7 +243,7 @@ void debug_log_emit(unsigned char level, unsigned int mod_mask,
 #ifndef RELEASE
 	va_list args;
 	const unsigned int id = log_mod_to_id(mod_mask);
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	if (log_module_is_muted(id)) {
 		return;
 	}
@@ -261,7 +260,7 @@ void debug_log_hex(unsigned char level, unsigned int mod_mask,
                    const char* title, const void* data, size_t len) {
 #ifndef RELEASE
 	const unsigned int id = log_mod_to_id(mod_mask);
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	if (!log_module_is_muted(id)) {
 		hps_log_hexdump(level, id, file, func, line, title, data, len);
 	}
@@ -275,7 +274,7 @@ static void debug_log_emit_c89(unsigned int mod, const char* fmt, ...) {
 #ifndef RELEASE
 	va_list args;
 	unsigned int mod_id;
-	ensure_pax_log_ready();
+	ensure_app_log_ready();
 	mod_id = log_mod_to_id(mod);
 	if (log_module_is_muted(mod_id) ||
 	    !hps_log_should_emit(mod_id, g_c89_lvl, g_c89_scope, g_c89_file_en)) {

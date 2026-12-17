@@ -38,6 +38,8 @@
 extern "C" {
 #endif
 
+void pal_debug_open(void);
+void pal_debug_write(const uint8_t *data, uint16_t length);
 uint8_t pal_serial_usb_channel(void);
 uint8_t pal_serial_open(uint8_t channel, const uint8_t *para);
 uint8_t pal_serial_close(uint8_t channel);

@@ -290,6 +290,7 @@
       <Filter>hal\platform</Filter>
     </ClCompile>
     <ClCompile Include="Src\service\payment_exchange.c" />
+    <ClCompile Include="Src\hal\device\hal_debug.c" />
     <ClCompile Include="Src\hal\net\hal_network_io.c" />
     <ClCompile Include="Src\hal\net\hal_net.c">
       <Filter>hal\net</Filter>

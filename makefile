@@ -49,6 +49,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\startup\app_main.o \
     $(LOCOBJ)\Src\app\emv\kahroba.o \
     $(LOCOBJ)\Src\hal\platform\hal.o \
     $(LOCOBJ)\Src\service\payment_exchange.o \
+    $(LOCOBJ)\Src\hal\device\hal_debug.o \
     $(LOCOBJ)\Src\hal\net\hal_network_io.o \
     $(LOCOBJ)\Src\hal\net\hal_net.o \
     $(LOCOBJ)\Src\hal\card\hal_command_apdu.o \
@@ -256,6 +257,8 @@ $(LOCOBJ)\Src\hal\platform\hal.o: ".\Src\hal\platform\hal.c"
 	$(GCC) ".\Src\hal\platform\hal.c" -o "$(LOCOBJ)\Src\hal\platform\hal.o"
 $(LOCOBJ)\Src\service\payment_exchange.o: ".\Src\service\payment_exchange.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h"
 	$(GCC) ".\Src\service\payment_exchange.c" -o "$(LOCOBJ)\Src\service\payment_exchange.o"
+$(LOCOBJ)\Src\hal\device\hal_debug.o: ".\Src\hal\device\hal_debug.c" ".\Inc\hal\device\hal_debug.h"
+	$(GCC) ".\Src\hal\device\hal_debug.c" -o "$(LOCOBJ)\Src\hal\device\hal_debug.o"
 $(LOCOBJ)\Src\hal\net\hal_network_io.o: ".\Src\hal\net\hal_network_io.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h"
 	$(GCC) ".\Src\hal\net\hal_network_io.c" -o "$(LOCOBJ)\Src\hal\net\hal_network_io.o"
 $(LOCOBJ)\Src\hal\net\hal_net.o: ".\Src\hal\net\hal_net.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\app\tx\transaction_debug.h" ".\Inc\service\payment_switch.h"

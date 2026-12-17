@@ -145,7 +145,10 @@ int monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *ms
     txn_op_type_t op;
     char *tid_cfg = NULL;
 
-    if (!hps_byte_buffer_data(msg) || !tr) {
+    if (!exchange) return -1;
+    exchange->request_ready = false;
+    exchange->response_ready = false;
+    if (!msg || !hps_byte_buffer_data(msg) || !tr) {
         LOG_ERR(LOG_MOD_ECD, "return -1");
         return -1;
     }
@@ -375,6 +378,8 @@ int monitor_ecd_unpack_message(payment_exchange_t *exchange, const unsigned char
     txn_op_type_t op;
     int result = 0;
 
+    if (!exchange || !exchange->request_ready) return -1;
+    exchange->response_ready = false;
     if (!res || len <= 0 || !tr) {
         LOG_ERR(LOG_MOD_ECD, "return -1");
         return -1;
@@ -479,7 +484,7 @@ int monitor_ecd_unpack_message(payment_exchange_t *exchange, const unsigned char
 }
 
 bool monitor_ecd_is_matching_response(const payment_exchange_t *exchange) {
-    if (!exchange->request_ready || !exchange->response_ready) return false;
+    if (!exchange || !exchange->request_ready || !exchange->response_ready) return false;
     if (exchange->tx_stan != exchange->rx_stan) {
         LOG_DBG(LOG_MOD_ECD, "Response STAN mismatch: expected=%lu received=%lu",
                 (unsigned long)exchange->tx_stan, (unsigned long)exchange->rx_stan);
