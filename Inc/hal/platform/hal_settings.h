@@ -8,6 +8,7 @@ typedef struct hal_settings_s {
     bool (*compact)(void);
     unsigned int (*foreground)(void);
     unsigned int (*background)(void);
+    void (*toggle_density)(void);
 } hal_settings_t;
 extern const hal_settings_t hal_settings;
 #endif

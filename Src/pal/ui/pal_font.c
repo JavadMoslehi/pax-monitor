@@ -3,7 +3,8 @@
 #include "pal/ui/pal_font.h"
 #include "hps/string/cstr.h"
 
-#include "app/config/terminal_config.h"
+#include "hal/platform/hal_settings.h"
+#include "diagnostics/debug.h"
 #include "hal/device/hal_hw_spec.h"
 #include "pal/sdk/arabic_farsi_api.h"
 
@@ -116,7 +117,7 @@ uint8_t font_resolve_display_index(uint8_t size_index) {
     case DEVICE_MODEL_S58_COLOR:
     case DEVICE_MODEL_S80_COLOR_GPRS:
     case DEVICE_MODEL_S80_MONO_GPRS:
-        return (uint8_t)(g_terminal_options.display.compact_mode ? (2u + size_index) : size_index);
+        return (uint8_t)(hal_settings.compact() ? (2u + size_index) : size_index);
     case DEVICE_MODEL_S910_MONO:
         return size_index;
     case DEVICE_MODEL_S90_MONO:
@@ -198,8 +199,7 @@ void font_deinit(void) {
 }
 
 void font_toggle_display_density(void) {
-    g_terminal_options.display.compact_mode = g_terminal_options.display.compact_mode ? 0x00 : 0x01;
-    terminal_config_save_file();
+    hal_settings.toggle_density();
 
     switch (g_device_model) {
     case DEVICE_MODEL_D210_COLOR:

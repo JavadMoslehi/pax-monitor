@@ -2107,8 +2107,15 @@ static bool display_compact(void)
     return g_terminal_options.display.compact_mode != 0;
 }
 
+static void toggle_display_density(void)
+{
+    g_terminal_options.display.compact_mode = g_terminal_options.display.compact_mode ? 0x00 : 0x01;
+    terminal_config_save_file();
+}
+
 const hal_settings_t hal_settings = {
     session_cellular, display_compact,
     terminal_config_get_default_fore_ground_color,
-    terminal_config_get_default_back_ground_color
+    terminal_config_get_default_back_ground_color,
+    toggle_display_density
 };
