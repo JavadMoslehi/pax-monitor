@@ -55,3 +55,11 @@ images_and_fonts/images/*.zip
 *.suo
 *.user
 *.vcxproj.user
+!/targets/
+!/targets/**
+!/switches/
+!/switches/**
+!/workspaces/
+!/workspaces/**
+!/docs/
+!/docs/*.md
