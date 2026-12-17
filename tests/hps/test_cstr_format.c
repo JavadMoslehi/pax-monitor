@@ -54,5 +54,25 @@ int main(void)
     if (hps_cstr_format(output, sizeof(output), "%*s", INT_MIN, empty) != -1)
         return 8;
 
+    if (!hps_cstr_is_decimal("012") || hps_cstr_is_decimal(NULL) ||
+        hps_cstr_is_decimal("") || hps_cstr_is_decimal("12a"))
+        return 9;
+
+    hps_memset(small, 'X', sizeof(small));
+    if (hps_cstr_copy(small, 0u, "abc") != small || small[0] != 'X' ||
+        hps_cstr_copy(NULL, 1u, "abc") != NULL ||
+        hps_cstr_copy(small, 1u, "abc") != small || small[0] != '\0' || small[1] != 'X')
+        return 10;
+    if (hps_cstr_copy(small, 4u, "1234") != small ||
+        !hps_cstr_equals(small, "123") || small[4] != 'X')
+        return 11;
+    if (hps_cstr_copy(small + 1, 4u, small) != small + 1 || !hps_cstr_equals(small, "1123"))
+        return 12;
+    if (hps_cstr_copy_padded(small, "a", sizeof(small)) != small ||
+        hps_memcmp(small, "a\0\0\0", sizeof(small)) != 0)
+        return 13;
+    if (string_convert_hex_string_to_ascii_string(small, 2, "123") != 0 ||
+        small[0] != '\0' || string_convert_hex_string_to_ascii_string(small, -1, "123") != 0)
+        return 14;
     return 0;
 }

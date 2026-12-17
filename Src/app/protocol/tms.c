@@ -95,7 +95,7 @@ static void tms_decode_serial_time(const uint8_t *serial, uint8_t *hour,
 }
 
 hps_datetime_t* tms_set_time_from_serial(hps_datetime_t* const scheduled_time, uint8_t* serial_number) {
-	if (!scheduled_time || string_is_empty(serial_number) || string_length(serial_number) < 5 || !string_is_decimal(serial_number + hps_cstr_length(serial_number) - 5)) {
+	if (!scheduled_time || hps_cstr_length(serial_number) < 5 || !hps_cstr_is_decimal(serial_number + hps_cstr_length(serial_number) - 5)) {
 		return !scheduled_time ? NULL : scheduled_time;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------
@@ -148,7 +148,7 @@ void tms_schedule_if_needed() {
 	}
 }
 hps_datetime_t* tms_schedule_next_download(hps_datetime_t* const scheduled_time, uint8_t* serial_number, bool today_tms_remote_download_status) {
-	if (!scheduled_time || !serial_number || (hps_cstr_length(serial_number) == 0) || string_length(serial_number) < 5 || !string_is_decimal(serial_number + hps_cstr_length(serial_number) - 5)) {
+	if (!scheduled_time || hps_cstr_length(serial_number) < 5 || !hps_cstr_is_decimal(serial_number + hps_cstr_length(serial_number) - 5)) {
 		return !scheduled_time ? NULL : scheduled_time;
 	}
 	//---------------------------------------------------------------------------------------------------------------------------------------

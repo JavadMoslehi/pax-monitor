@@ -1262,7 +1262,7 @@ char* response_apdu_get_description_of_sw1_sw2(response_apdu* thisResponseApdu, 
 	}
 
 	if (p) {
-		hps_cstr_copy_padded(output_string, p, string_length(p));
+		hps_cstr_copy_padded(output_string, p, hps_cstr_length(p));
 	}
 	return output_string;
 }

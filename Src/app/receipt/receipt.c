@@ -48,6 +48,9 @@
 #include "pal/ui/pal_font.h"
 #include "app/i18n/language.h"
 
+void reciept_paper_print_title_and_response_code(transaction_t *transaction, int n_print_number);
+void printform_print72_hours(transaction_t *transaction);
+
 /* Forward declarations in receipt.c */
 bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_number);
 bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number);
@@ -2661,163 +2664,169 @@ bool printform_print_transaction_failed(transaction_t* transaction) {
 	return printform_print_force(false, false);
 }
 int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char* output_string, int output_string_total_length, transaction_t* input_transaction, int n_print_number) {
+	if (!output_string || output_string_total_length <= 0 || !input_transaction) return -1;
 	switch (input_transaction->c_iso_msg_type) {
 	case isoSale:
-		string_copy(output_string, output_string_total_length, "***");
-		string_concatenate(output_string, output_string_total_length, TR("خرید", "Purchase"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
-		string_concatenate(output_string, output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
-		string_concatenate(output_string, output_string_total_length, "***");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید", "Purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "***");
 		break;
 
 
 	case isoBalanceInquiry:
-		string_copy(output_string, output_string_total_length, "***");
-		string_concatenate(output_string,output_string_total_length, TR("موجودی کارت", "Balance inquiry"));
-		string_concatenate(output_string,output_string_total_length, "-");
-		string_concatenate(output_string,output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
-		string_concatenate(output_string,output_string_total_length, "***");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("موجودی کارت", "Balance inquiry"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "-");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "***");
 		break;
 
 	case isoBillPayment:
 	case isoBillPaymentInq:
 		if (input_transaction->c_iso_msg_type == isoBillPaymentInq && input_transaction->result.action_code == 48) {
-			//string_copy(value, ARRAY_LENGTH(value), "*");
-			//string_concatenate(value, ARRAY_LENGTH(value), TR("کاربران تعریف شده", "Billpaymnt Receipt"));
-			//string_concatenate(value, ARRAY_LENGTH(value), "\x28");
-			//string_concatenate(value, ARRAY_LENGTH(value), nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal"));
-			//string_concatenate(value, ARRAY_LENGTH(value), "\x29");
-			//string_concatenate(value, ARRAY_LENGTH(value), TR("صادرکننده", "Transaction Successful"));
-			//string_concatenate(value, ARRAY_LENGTH(value), "*");
+			/* Preserve the existing prefix for response 48. */
 		}
 		else {
-			string_copy(output_string, output_string_total_length, "*");
-			string_concatenate(output_string, output_string_total_length, TR("پرداخت قبض", "Bill payment"));
-			string_concatenate(output_string, output_string_total_length, "\x28");
-			string_concatenate(output_string, output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
-			string_concatenate(output_string, output_string_total_length, "\x29");
-			string_concatenate(output_string, output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
-			string_concatenate(output_string, output_string_total_length, "*");
+			hps_memset(output_string, 0, (size_t)output_string_total_length);
+			hps_cstr_copy(output_string, (size_t)output_string_total_length, "*");
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پرداخت قبض", "Bill payment"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
+			hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, "*");
 		}
 		break;
 
 	case isoNormalCharge:
-		string_copy(output_string, output_string_total_length, "**");
-		string_concatenate(output_string, output_string_total_length, TR("خرید کارت شارژ", "Voucher purchase"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید کارت شارژ", "Voucher purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 			//case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			string_concatenate(output_string, output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-			string_concatenate(output_string, output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
 			break;
 		}
-		//string_concatenate(value, ARRAY_LENGTH(value), nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
-		string_concatenate(output_string, output_string_total_length, "**");
+
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 		break;
 
 	case isoDirectCharge:
-		string_copy(output_string, output_string_total_length, "**");
-		string_concatenate(output_string, output_string_total_length, TR("شارژ مستقیم", "Direct top-up"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("شارژ مستقیم", "Direct top-up"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 			//case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			string_concatenate(output_string, output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-			string_concatenate(output_string, output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
 			break;
 		}
-		//string_concatenate(outputString, outputStringTotalLength, nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
-		string_concatenate(output_string, output_string_total_length, "**");
+
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 
 		break;
 	}
 	return 0;
 }
 int reciept_title_and_response_code_get_string_of_successfull_transaction(char* output_string, int output_string_total_length, transaction_t* input_transaction, int n_print_number) {
+	if (!output_string || output_string_total_length <= 0 || !input_transaction) return -1;
 	switch (input_transaction->c_iso_msg_type) {
 	case isoSale:
-		string_copy(output_string, output_string_total_length, "***");
-		string_concatenate(output_string, output_string_total_length, TR("خرید", "Purchase"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
-		string_concatenate(output_string, output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
-		string_concatenate(output_string, output_string_total_length, "***");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید", "Purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "***");
 		break;
 	case isoBalanceInquiry:
-		string_copy(output_string, output_string_total_length, "**");
-		string_concatenate(output_string, output_string_total_length, TR("موجودی کارت", "Balance inquiry"));
-		string_concatenate(output_string, output_string_total_length, "-");
-		string_concatenate(output_string, output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
-		string_concatenate(output_string, output_string_total_length, "**");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("موجودی کارت", "Balance inquiry"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "-");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 		break;
 	case isoBillPayment:
 	case isoBillPaymentInq:
-		string_copy(output_string, output_string_total_length, "*");
-		string_concatenate(output_string, output_string_total_length, TR("پرداخت قبض", "Bill payment"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
-		string_concatenate(output_string, output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
-		string_concatenate(output_string, output_string_total_length, "*");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "*");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پرداخت قبض", "Bill payment"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "*");
 		break;
 	case isoNormalCharge:
-		string_copy(output_string, output_string_total_length, "**");
-		string_concatenate(output_string, output_string_total_length, TR("خرید کارت شارژ", "Voucher purchase"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید کارت شارژ", "Voucher purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 			//case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			string_concatenate(output_string, output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-			string_concatenate(output_string, output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
 			break;
 		}
-		//string_concatenate(value, outputStringTotalLength, nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
-		string_concatenate(output_string, output_string_total_length, "**");
+
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 		break;
 	case isoDirectCharge:
-		string_copy(output_string, output_string_total_length, "**");
-		string_concatenate(output_string, output_string_total_length, TR("شارژ مستقیم", "Direct top-up"));
-		string_concatenate(output_string, output_string_total_length, "\x28");
+		hps_memset(output_string, 0, (size_t)output_string_total_length);
+		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("شارژ مستقیم", "Direct top-up"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			string_concatenate(output_string, output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
-			string_concatenate(output_string, output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
 			break;
 		}
-		//string_concatenate(outputString, outputStringTotalLength, nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("منو", "Customer") : TR("را بردارید", "Terminal"));
-		string_concatenate(output_string, output_string_total_length, "\x29");
-		string_concatenate(output_string, output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
-		string_concatenate(output_string, output_string_total_length, "**");
+
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 
 
 		break;
@@ -2963,13 +2972,14 @@ void reciept_paper_print_title_and_response_code(transaction_t* transaction, int
 		if (transaction->c_iso_msg_type == isoBillPaymentInq && transaction->result.action_code == 48) {
 			LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 18");
 
-			string_copy(value, ARRAY_LENGTH(value), "*");
-			string_concatenate(value, ARRAY_LENGTH(value), TR("پرداخت قبض", "Bill payment"));
-			string_concatenate(value, ARRAY_LENGTH(value), "\x28");
-			string_concatenate(value, ARRAY_LENGTH(value), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
-			string_concatenate(value, ARRAY_LENGTH(value), "\x29");
-			string_concatenate(value, ARRAY_LENGTH(value), TR("تراکنش موفق", "Transaction successful"));
-			string_concatenate(value, ARRAY_LENGTH(value), "*");
+			hps_memset(value, 0, sizeof(value));
+			hps_cstr_copy(value, ARRAY_LENGTH(value), "*");
+			hps_cstr_append(value, ARRAY_LENGTH(value), TR("پرداخت قبض", "Bill payment"));
+			hps_cstr_append(value, ARRAY_LENGTH(value), "\x28");
+			hps_cstr_append(value, ARRAY_LENGTH(value), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+			hps_cstr_append(value, ARRAY_LENGTH(value), "\x29");
+			hps_cstr_append(value, ARRAY_LENGTH(value), TR("تراکنش موفق", "Transaction successful"));
+			hps_cstr_append(value, ARRAY_LENGTH(value), "*");
 			printer_print_line(value, 'c');
 		}
 		

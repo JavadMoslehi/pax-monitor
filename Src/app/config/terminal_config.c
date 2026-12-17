@@ -1079,17 +1079,18 @@ int terminal_config_set_pin_block_key(char* inputPinBlockKey) {
 		return -1;
 	}
 	hps_cstr_copy_unbounded(g_terminal_transaction_settings.pin_block_key, inputPinBlockKey);
-	//string_copy(g_terminal_transaction_settings.pinBlockKey, ARRAY_LENGTH(g_terminal_transaction_settings.pinBlockKey), inputPinBlockKey);
+
 	return 0;
 }
 int terminal_config_get_pin_block_key(char* outputPinBlockKey, int output_pin_block_key_total_length) {
 	if (outputPinBlockKey == NULL) {
 		return -1;
 	}
-	if (string_length(g_terminal_transaction_settings.pin_block_key) > output_pin_block_key_total_length - 1) {
+	if ((output_pin_block_key_total_length <= 0) ||
+	    (hps_cstr_length(g_terminal_transaction_settings.pin_block_key) >= (size_t)output_pin_block_key_total_length)) {
 		return -2;
 	}
-	string_copy(outputPinBlockKey, output_pin_block_key_total_length, g_terminal_transaction_settings.pin_block_key);
+	if (hps_cstr_copy_padded(outputPinBlockKey, g_terminal_transaction_settings.pin_block_key, (size_t)output_pin_block_key_total_length) == NULL) return -1;
 	return 0;
 }
 
@@ -1099,17 +1100,18 @@ int terminal_config_set_mac_key(char* inputMacKey) {
 		return -1;
 	}
 	hps_cstr_copy_unbounded(g_terminal_transaction_settings.mac_key, inputMacKey);
-	//string_copy(g_terminal_transaction_settings.macKey, ARRAY_LENGTH(g_terminal_transaction_settings.macKey), inputMacKey);
+
 	return 0;
 }
 int terminal_config_get_mac_key(char* outputMacKey, int output_mac_key_total_length) {
 	if (outputMacKey == NULL) {
 		return -1;
 	}
-	if (string_length(g_terminal_transaction_settings.mac_key) > output_mac_key_total_length - 1) {
+	if ((output_mac_key_total_length <= 0) ||
+	    (hps_cstr_length(g_terminal_transaction_settings.mac_key) >= (size_t)output_mac_key_total_length)) {
 		return -2;
 	}
-	string_copy(outputMacKey, output_mac_key_total_length, g_terminal_transaction_settings.mac_key);
+	if (hps_cstr_copy_padded(outputMacKey, g_terminal_transaction_settings.mac_key, (size_t)output_mac_key_total_length) == NULL) return -1;
 	return 0;
 }
 int terminal_config_set_data_key(char* inputDataKey) {
@@ -1120,8 +1122,9 @@ int terminal_config_set_data_key(char* inputDataKey) {
 }
 int terminal_config_get_data_key(char* outputDataKey, int output_data_key_total_length) {
 	if (outputDataKey == NULL) return -1;
-	if (string_length(g_terminal_transaction_settings.data_key) > output_data_key_total_length - 1) return -2;
-	string_copy(outputDataKey, output_data_key_total_length, g_terminal_transaction_settings.data_key);
+	if ((output_data_key_total_length <= 0) ||
+	    (hps_cstr_length(g_terminal_transaction_settings.data_key) >= (size_t)output_data_key_total_length)) return -2;
+	if (hps_cstr_copy_padded(outputDataKey, g_terminal_transaction_settings.data_key, (size_t)output_data_key_total_length) == NULL) return -1;
 	return 0;
 }
 int terminal_config_set_test_key(const char* inputTestKey) {
@@ -1132,8 +1135,9 @@ int terminal_config_set_test_key(const char* inputTestKey) {
 }
 int terminal_config_get_test_key(char* outputTestKey, int output_test_key_total_length) {
 	if (outputTestKey == NULL) return -1;
-	if (string_length(g_terminal_transaction_settings.testKey) > output_test_key_total_length - 1) return -2;
-	string_copy(outputTestKey, output_test_key_total_length, g_terminal_transaction_settings.testKey);
+	if ((output_test_key_total_length <= 0) ||
+	    (hps_cstr_length(g_terminal_transaction_settings.testKey) >= (size_t)output_test_key_total_length)) return -2;
+	if (hps_cstr_copy_padded(outputTestKey, g_terminal_transaction_settings.testKey, (size_t)output_test_key_total_length) == NULL) return -1;
 	return 0;
 }
 void terminal_config_set_default_back_ground_color(unsigned int default_back_ground_color) {
@@ -1828,9 +1832,9 @@ bool terminal_config_configuration_server_is_the_first_time() {
 	return result;
 }
 hps_datetime_t* terminal_config_set_update_time_from_serial(hps_datetime_t* const scheduled_time, char* serial_number) {
-	if (!scheduled_time || !string_has_content(serial_number) ||
-		string_length(serial_number) < 6 ||
-		!string_is_decimal(serial_number + hps_cstr_length(serial_number) - 6)) {
+	if (!scheduled_time || !hps_cstr_has_content(serial_number) ||
+		hps_cstr_length(serial_number) < 6 ||
+		!hps_cstr_is_decimal(serial_number + hps_cstr_length(serial_number) - 6)) {
 		return !scheduled_time ? NULL : scheduled_time;
 	}
 	//===============================================================================================================================

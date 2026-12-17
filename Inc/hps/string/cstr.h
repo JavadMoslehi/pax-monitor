@@ -9,6 +9,7 @@ extern "C" {
 #endif
 
 /* Basics */
+bool hps_cstr_is_decimal(const char *self);
 bool hps_cstr_is_empty(const char *self);
 bool hps_cstr_has_content(const char *self);
 size_t hps_cstr_length(const char *self);
@@ -37,7 +38,9 @@ char *hps_cstr_find(const char *text, const char *needle);
 int hps_cstr_to_int(const char *text);
 long hps_cstr_to_long(const char *text);
 
-/* Copy */
+/* Copy truncates to capacity - 1 and terminates when capacity is positive.
+ * NULL input means empty. Unused tail bytes are unchanged. Overlap is valid.
+ * For fixed-width zero padding use hps_cstr_copy_padded with a known fit. */
 char *hps_cstr_copy(char *self, const size_t self_capacity, const char *input);
 char *hps_cstr_copy_n(char *self, const size_t self_capacity, const char *input, const size_t length);
 char *hps_cstr_copy_range(char *self, const size_t self_capacity, const char *input,
@@ -90,13 +93,6 @@ bool hps_buffer_is_alpha(const char *buf, const size_t len);
 bool hps_buffer_is_number(const char *buf, const size_t len);
 
 /* Legacy string & byte-buffer utilities */
-int string_length(const char *thisString);
-bool string_is_empty(const char * const thisString);
-bool string_has_content(const char * const thisString);
-bool string_is_decimal(const char * const thisString);
-int string_get_empty_space(const char *thisString, int this_string_total_length);
-char *string_copy(char *thisString, int this_string_total_length, const char *input_string);
-char *string_concatenate(char *thisString, int this_string_total_length, const char *input_string);
 char *string_sub_string_from_index(char *output_string, const char *input_string, int start_index);
 char *string_substring_from_index_to_length(char *output_string, const char *input_string, int start_index, int length);
 

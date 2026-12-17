@@ -27,7 +27,7 @@ int transaction_set_track2(transaction_t* current_transaction, char* track2) {
 	if (track2 == NULL) {
 		return -2;
 	}
-	if (string_length(track2) <= 0) {
+	if (hps_cstr_is_empty(track2)) {
 		return -3;
 	}
 	hps_cstr_copy_unbounded(current_transaction->card.track2, track2);
@@ -40,10 +40,14 @@ int transaction_set_amount(transaction_t* current_transaction, char* amount) {
 	if (amount == NULL) {
 		return -2;
 	}
-	if (string_length(amount) <= 0) {
+	if (hps_cstr_is_empty(amount)) {
 		return -3;
 	}
-	string_copy(current_transaction->amount, ARRAY_LENGTH(current_transaction->amount), amount);
+	hps_cstr_copy(current_transaction->amount, sizeof(current_transaction->amount), amount);
+	{
+		size_t used = hps_cstr_length(current_transaction->amount);
+		hps_memset(current_transaction->amount + used, 0, sizeof(current_transaction->amount) - used);
+	}
 	return 0;
 }
 int transaction_kahroba_set_application_id(transaction_t* current_transaction, char* application_id) {
@@ -53,14 +57,19 @@ int transaction_kahroba_set_application_id(transaction_t* current_transaction, c
 	if (application_id == NULL) {
 		return -2;
 	}
-	if (string_length(application_id) <= 0) {
+	if (hps_cstr_is_empty(application_id)) {
 		return -3;
 	}
-	string_concatenate(current_transaction->kahroba.application_id, ARRAY_LENGTH(current_transaction->kahroba.application_id), application_id);
+	hps_cstr_append(current_transaction->kahroba.application_id, ARRAY_LENGTH(current_transaction->kahroba.application_id), application_id);
+	{
+		size_t used = hps_cstr_length(current_transaction->kahroba.application_id);
+		hps_memset(current_transaction->kahroba.application_id + used, 0,
+		           sizeof(current_transaction->kahroba.application_id) - used);
+	}
 	return 0;
 }
 void transaction_kahroba_set_bin(transaction_t* current_transaction, uint8_t* bin) {
-	if (!current_transaction || !bin || string_length(bin) <= 0) {
+	if (!current_transaction || !bin || bin[0] == 0u) {
 		return;
 	}
 	hps_memset(current_transaction->kahroba.bin, 0, sizeof(current_transaction->kahroba.bin));
@@ -73,7 +82,7 @@ uint8_t* transaction_kahroba_get_bin(transaction_t* current_transaction) {
 	return NULL;
 }
 void transaction_kahroba_set_last4_digits_of_pan(transaction_t* current_transaction, char* last4_digits_of_pan) {
-	if (!current_transaction || !last4_digits_of_pan || string_length(last4_digits_of_pan) <= 0) {
+	if (!current_transaction || !last4_digits_of_pan || hps_cstr_is_empty(last4_digits_of_pan)) {
 		return;
 	}
 	hps_memset(current_transaction->kahroba.last4_digits_of_pan, 0, sizeof(current_transaction->kahroba.last4_digits_of_pan));
@@ -86,7 +95,7 @@ char* transaction_kahroba_get_last4_digits_of_pan(transaction_t* current_transac
 	return NULL;
 }
 void transaction_kahroba_set_application_lable(transaction_t* current_transaction, char* application_lable) {
-	if (!current_transaction || !application_lable || string_length(application_lable) <= 0) {
+	if (!current_transaction || !application_lable || hps_cstr_is_empty(application_lable)) {
 		return;
 	}
 	hps_memset(current_transaction->kahroba.application_lable, 0, sizeof(current_transaction->kahroba.application_lable));
@@ -120,11 +129,11 @@ int transaction_set_reference_number(transaction_t* current_transaction, char* i
 	if (inputReferenceNumber == NULL) {
 		return -2;
 	}
-	if (string_length(inputReferenceNumber) <= 0) {
+	if (hps_cstr_is_empty(inputReferenceNumber)) {
 		return -3;
 	}
 	hps_memset(current_transaction->reference.rrn, 0, sizeof(current_transaction->reference.rrn));
-	string_copy(current_transaction->reference.rrn, ARRAY_LENGTH(current_transaction->reference.rrn), inputReferenceNumber);
+	hps_cstr_copy(current_transaction->reference.rrn, ARRAY_LENGTH(current_transaction->reference.rrn), inputReferenceNumber);
 	return 0;
 }
 //================================================================================================================================
