@@ -1,3 +1,4 @@
+#include "hal/platform/hal_settings.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "hps/base/hps_policy.h"
@@ -2095,3 +2096,19 @@ void terminal_config_debug_end(void)
     s_debug_current = TERMINAL_DEBUG_OFF;
 }
 #endif
+
+static bool session_cellular(void)
+{
+    return terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
+}
+
+static bool display_compact(void)
+{
+    return g_terminal_options.display.compact_mode != 0;
+}
+
+const hal_settings_t hal_settings = {
+    session_cellular, display_compact,
+    terminal_config_get_default_fore_ground_color,
+    terminal_config_get_default_back_ground_color
+};

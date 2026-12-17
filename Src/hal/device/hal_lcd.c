@@ -1,41 +1,9 @@
-#include "pal/ui/pal_screen_io.h"
 #include "hal/device/hal_lcd.h"
-#include "hps/memory/hps_memory.h"
-//=============================================================================================================
-#include "app/base/primitive_types.h"
-#include "hps/string/cstr.h"
-#include "app/time/date_time.h"
-#include "hal/device/hal_timer.h"
-#include "hal/device/hal_battery.h"
-#include "hps/ui/hps_rgb_color.h"
-#include "app/merchant/business_id.h"
-#include "app/tx/transaction_types.h"
-#include "app/menu/menu_types.h"
-#include "hal/device/hal_keyboard.h"
-#include "hal/ui/hal_display.h"
-#include "hal/card/hal_magcard_reader.h"
-#include "app/receipt/printer.h"
-#include "hal/card/hal_smart.h"
-#include "hal/card/hal_picc_reader.h"
-#include "app/config/shift.h"
-#include "hal/storage/hal_storage.h"
-#include "pal/ui/pal_bitmap.h"
-#include "app/menu/menu.h"
-#include "app/customer/customer.h"
-#include "app/ui/app_ui.h"
-#include "app/protocol/messaging.h"
-#include "app/tx/transaction.h"
-#include "app/receipt/receipt.h"
-#include "app/terminal/terminal.h"
-#include "hal/net/hal_net.h"
-#include "app/crypto/des.h"
-#include "app/protocol/iso8583_message.h"
-#include "app/config/terminal_config.h"
-#include "pal/ui/pal_font.h"
-#include "app/i18n/language.h"
 #include "hal/device/hal_hw_spec.h"
-#include "app/base/version.h"
-//=============================================================================================================
+#include "hal/platform/hal_settings.h"
+#include "pal/ui/pal_screen_io.h"
+#include "hps/memory/hps_memory.h"
+
 unsigned char screen_arabic_font_display_string_at_coordinate(unsigned char *input_string, unsigned short x_coordinate, unsigned short y_coordinate) {
 	return pal_screen_write_at(x_coordinate, y_coordinate, input_string);
 }
@@ -79,7 +47,7 @@ int screen_arabic_font_get_string_width(unsigned char *input_string) {
 int screen_get_maximum_menu_items_which_can_be_showed(void) {
 	switch (screen_is_color()) {
 	case true:
-		return g_terminal_options.display.compact_mode ? 3 : 4;
+		return hal_settings.compact() ? 3 : 4;
 	case false:
 		return 3;
 	}
@@ -99,7 +67,7 @@ int screen_get_maximum_row(void) {
 int screen_get_character_width(void) {
 	switch (screen_is_color()) {
 	case true:
-		return g_terminal_options.display.compact_mode ? 6 : 12;
+		return hal_settings.compact() ? 6 : 12;
 	case false:
 		return 6;
 
@@ -109,7 +77,7 @@ int screen_get_character_width(void) {
 int screen_get_row_height(void) {
 	switch (screen_is_color()) {
 	case true:
-		return g_terminal_options.display.compact_mode ? 16 : 36;
+		return hal_settings.compact() ? 16 : 36;
 	case false:
 		return 16;
 	}
@@ -128,9 +96,9 @@ void screen_clear(void) {
 		//screen_color_setBackGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
 
 
-		screen_color_set_fore_ground_color(terminal_config_get_default_fore_ground_color());
+		screen_color_set_fore_ground_color(hal_settings.foreground());
 		//-----------------------------------------------------------------------------------------------------------------------------
-		screen_color_set_back_ground_color(terminal_config_get_default_back_ground_color());
+		screen_color_set_back_ground_color(hal_settings.background());
 		break;
 	case false:
 		break;

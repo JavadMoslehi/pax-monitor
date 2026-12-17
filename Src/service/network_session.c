@@ -1,0 +1,567 @@
+#include "service/network_session.h"
+#include "hal/net/hal_network_io.h"
+#include "pal/net/pal_network_io.h"
+#include "pal/device/pal_timer.h"
+#include "app/config/terminal_config.h"
+#include "app/terminal/terminal.h"
+#include "app/ui/app_ui.h"
+#include "app/i18n/language.h"
+#include "hal/device/hal_hw_spec.h"
+#include "diagnostics/debug.h"
+
+int g_connect_to_management = 0;
+int _net_temp_dial = 0;
+
+/* ==========================================================================
+ * 1. Internal DRY Helpers
+ * ========================================================================== */
+
+
+static bool net_setup_lan(void) {
+    bool bDhcp = (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0);
+    if (bDhcp) {
+        if (hal_network_io.dhcp_start() < 0) {
+            return false;
+        }
+    }
+    else {
+        hal_network_io.dhcp_stop();
+        if (hal_network_io.ethernet_set(g_terminal_network_settings.lan.local_ip,
+            g_terminal_network_settings.lan.sub_network_mask,
+            g_terminal_network_settings.lan.broadcast_ip_address, 0) != 0) {
+            return false;
+        }
+    }
+    if (hal_network_io.set_route(0) < 0) {
+        if (bDhcp) {
+            hal_network_io.dhcp_stop();
+        }
+        return false;
+    }
+    if (terminal_config_get_ssl_status()) {
+        ssl_init();
+    }
+    return true;
+}
+
+static bool net_build_dial_string(char* dial_number, size_t cap) {
+    hps_memset(dial_number, 0, cap);
+    if (g_connect_to_management) {
+        hps_cstr_format(dial_number, cap, "%s%.15s.", g_management_dial_prefix,
+            terminal_get_management_telephone());
+        return true;
+    }
+    if (*(g_terminal_network_settings.hdlc.telephone_number1) &&
+        *(g_terminal_network_settings.hdlc.telephone_number2)) {
+        hps_cstr_format_unbounded(dial_number, "%s;%s.",
+            g_terminal_network_settings.hdlc.telephone_number1,
+            g_terminal_network_settings.hdlc.telephone_number2);
+        return true;
+    }
+    if (*(g_terminal_network_settings.hdlc.telephone_number1)) {
+        hps_cstr_format_unbounded(dial_number, "%s.", g_terminal_network_settings.hdlc.telephone_number1);
+        return true;
+    }
+    if (*(g_terminal_network_settings.hdlc.telephone_number2)) {
+        hps_cstr_format_unbounded(dial_number, "%s.", g_terminal_network_settings.hdlc.telephone_number2);
+        return true;
+    }
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
+    return false;
+}
+
+/* ==========================================================================
+ * 2. Dialup / HDLC Modem Primitives
+ * ========================================================================== */
+
+int mdm_dial(void) {
+    unsigned char uc_ret;
+    hps_cstr_field(dial_number, 31);
+
+    if (!net_build_dial_string(dial_number, sizeof(dial_number))) {
+        return false;
+    }
+
+    uc_ret = pal_net_modem_dial(dial_number, g_terminal_network_settings.hdlc.baudrate);
+    LOG_DBG(LOG_MOD_NET, "ModemDial() ucRet: %hhx", uc_ret);
+    if (uc_ret == 0 || uc_ret == 0x0a) {
+        timer_create_delay(100);
+        uc_ret = pal_net_modem_check();
+        LOG_DBG(LOG_MOD_NET, "pal_net_modem_check() ucRet: %hhx", uc_ret);
+        return (uc_ret == 0 || uc_ret == 0x0a);
+    }
+
+    LOG_DBG(LOG_MOD_NET, "mdm_dial failed: ucRet=%hhx", uc_ret);
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
+    return false;
+}
+
+int mdm_send(unsigned char* p_data, int len) {
+    return (pal_net_modem_send(p_data, len) == 0);
+}
+
+int mdm_recv(unsigned char* buffer, unsigned short* p_buff_len) {
+    unsigned char uc_ret;
+    while ((uc_ret = pal_net_modem_receive(buffer, p_buff_len)) == 0x0c) {
+        timer_create_delay(100);
+    }
+    return (uc_ret == 0);
+}
+
+void mdm_hangup(void) {
+    pal_net_modem_hangup();
+}
+
+/* ==========================================================================
+ * 3. Connection Lifecycle (Switch-Case, Zero Duplicate Code)
+ * ========================================================================== */
+
+const char* net_connection_type_name(unsigned char type) {
+    switch (type) {
+    case CONNECTION_TYPE_WIFI: return "wifi";
+    case CONNECTION_TYPE_GPRS: return "gprs";
+    case CONNECTION_TYPE_LAN: return "ethernet";
+    case CONNECTION_TYPE_HDLC: return "dialup";
+    default: return "unknown";
+    }
+}
+
+static int net_prepare_link(bool wait_for_wifi) {
+    switch (terminal_config_get_connection_type()) {
+    case CONNECTION_TYPE_GPRS: return wl_init("");
+    case CONNECTION_TYPE_WIFI: return wait_for_wifi ? pal_wifi_connect_saved() : pal_wifi_poll_saved_link();
+    case CONNECTION_TYPE_HDLC: return true;
+    case CONNECTION_TYPE_LAN:  return net_setup_lan();
+    default:                   return false;
+    }
+}
+
+int net_init(void) { return net_prepare_link(false); }
+int net_refresh(void) { return net_prepare_link(true); }
+
+int net_preconnect(bool allow_connection_change) {
+    unsigned char connection_kind = terminal_config_get_connection_type();
+    int attempt_limit = 3;
+    LOG_DBG(LOG_MOD_NET, "");
+    switch (g_device_model) {
+    case DEVICE_MODEL_S910_COLOR:
+    case DEVICE_MODEL_S910_MONO:
+    case DEVICE_MODEL_D210_COLOR:
+        allow_connection_change = false;
+        break;
+    default:
+        break;
+    }
+    if (!allow_connection_change) {
+        attempt_limit = 1;
+    }
+
+    switch (connection_kind) {
+    case CONNECTION_TYPE_HDLC:
+        mdm_hangup();
+        LOG_DBG(LOG_MOD_NET, "Dial-up: starting server call");
+        return mdm_dial();
+
+    case CONNECTION_TYPE_LAN: {
+        long state = 0;
+        int ret = hal_network_io.ethernet_get(0, 0, 0, 0, &state);
+        if (ret != 0) {
+            LOG_WARN(LOG_MOD_NET, "Could not read Ethernet link state: sdk_rc=%d", ret);
+            return false;
+        }
+        if ((state & 0x1) == 0) {
+            LOG_WARN(LOG_MOD_NET, "Ethernet link is down");
+            return false;
+        }
+        LOG_DBG(LOG_MOD_NET, "Ethernet link is up");
+        return true;
+    }
+
+    case CONNECTION_TYPE_WIFI:
+        hal_network_io.set_route(PAL_NET_ROUTE_WIFI);
+        if (pal_wifi_connect_saved() == SUCCESSFULL) {
+            return true;
+        }
+        if (cust_change_auto_connection_type(false, attempt_limit) != 1) {
+            LOG_WARN(LOG_MOD_NET, "Saved Wi-Fi and configured fallback did not establish a link");
+            return false;
+        }
+        return true;
+
+    case CONNECTION_TYPE_GPRS:
+        if (wl_wait_ready()) {
+            return true;
+        }
+        if (!g_sim_card) {
+            LOG_WARN(LOG_MOD_NET, "GPRS unavailable: SIM or modem could not be initialized");
+        }
+        else {
+            LOG_WARN(LOG_MOD_NET, "GPRS unavailable: no active cellular data link");
+        }
+        return terminal_config_get_auto_change_connection_type_status() &&
+            cust_change_auto_connection_type(false, attempt_limit) == 1;
+
+    default:
+        return true;
+    }
+}
+
+int net_connect(void) {
+    unsigned char connection_kind = terminal_config_get_connection_type();
+
+    if (connection_kind == CONNECTION_TYPE_GPRS && !g_sim_card) {
+        LOG_WARN(LOG_MOD_NET, "GPRS connection skipped: SIM unavailable");
+        return false;
+    }
+    if (connection_kind != CONNECTION_TYPE_GPRS &&
+        connection_kind != CONNECTION_TYPE_WIFI &&
+        _net_temp_dial) {
+        connection_kind = CONNECTION_TYPE_HDLC;
+    }
+
+    switch (connection_kind) {
+    case CONNECTION_TYPE_GPRS:
+    case CONNECTION_TYPE_WIFI:
+        return (wl_connect() == 0);
+
+    case CONNECTION_TYPE_HDLC: {
+        unsigned char uc_ret = 0xFF;
+        int tries = 0;
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("به سرور", "To server"), TR("در حال اتصال", "Connecting"));
+        while (tries++ < 600) {
+            uc_ret = pal_net_modem_check();
+            if (uc_ret == 0x0a) {
+                timer_create_delay(100);
+                continue;
+            }
+            break;
+        }
+        if (uc_ret != 0) {
+            LOG_WARN(LOG_MOD_NET, "Dial-up connection failed: modem_rc=0x%02X", (unsigned)uc_ret);
+        }
+        return (uc_ret == 0);
+    }
+
+    case CONNECTION_TYPE_LAN: {
+        const char* dst_ip = g_terminal_network_settings.lan.host_ip;
+        unsigned short dst_port = g_terminal_network_settings.lan.host_port;
+        net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
+        if (g_connect_to_management) {
+            terminal_get_management_endpoint(CONNECTION_TYPE_LAN, &dst_ip, &dst_port);
+        }
+        if (net_connect_endpoint(dst_ip, dst_port, proto, true, g_connect_to_management != 0) != 0) {
+            return false;
+        }
+        break;
+    }
+
+    default:
+        break;
+    }
+
+    return true;
+}
+
+/* ==========================================================================
+ * 4. Low-Level TCP / SSL Endpoint & Framed I/O (Backed by `hps_net`)
+ * ========================================================================== */
+
+int net_connect_tcp(const char* ip, unsigned short port, bool bind_ethernet) {
+    int ret;
+    uint32_t started;
+    uint32_t opened;
+    uint32_t ready;
+
+    if (!ip || ip[0] == '\0' || port == 0) {
+        LOG_ERR(LOG_MOD_NET, "TCP invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
+        return -1;
+    }
+    LOG_INFO(LOG_MOD_NET, "Connecting: transport=tcp endpoint=%s:%u bind_ethernet=%d", ip, (unsigned int)port, bind_ethernet ? 1 : 0);
+    if ((ret = hal_network_io.tcp_validate_endpoint(ip, port)) != 0) {
+        LOG_ERR(LOG_MOD_NET, "Invalid TCP address: ret=%d", ret);
+        return ret;
+    }
+    /* wl_connect already selected the PPP route. Use one fresh socket
+     * with SDK defaults, as in the original Monitor wireless path. */
+    if (!bind_ethernet && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+        LOG_INFO(LOG_MOD_GPRS, "Cellular TCP v7: single socket, SDK defaults, route=%d", pal_net_get_route());
+    }
+    started = pal_timer_get_count();
+    if ((g_network_socket = hal_network_io.tcp_open()) < 0) {
+        LOG_ERR(LOG_MOD_NET, "TCP socket open failed: ret=%d", g_network_socket);
+        return g_network_socket;
+    }
+    opened = pal_timer_get_count();
+    if (bind_ethernet) {
+        if ((ret = hal_network_io.tcp_bind_ethernet(g_network_socket)) < 0) {
+            LOG_ERR(LOG_MOD_NET, "Ethernet socket bind failed: ret=%d", ret);
+            hal_network_io.socket_close(g_network_socket);
+            g_network_socket = -1;
+            return ret;
+        }
+    }
+    else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+        int route_status = hal_network_io.set_route(PAL_NET_ROUTE_WIFI);
+        if (route_status != 0) {
+            LOG_WARN(LOG_MOD_WIFI, "Wi-Fi route selection failed: sdk_rc=%d", route_status);
+        }
+    }
+
+    ready = pal_timer_get_count();
+    ret = hal_network_io.tcp_connect(g_network_socket, ip, port);
+    LOG_INFO(LOG_MOD_NET, "TCP timing: socket_ms=%lu route_ms=%lu connect_ms=%lu sdk_rc=%d",
+        (unsigned long)(opened - started), (unsigned long)(ready - opened),
+        (unsigned long)(pal_timer_get_count() - ready), ret);
+    if (ret != 0) {
+        if (!bind_ethernet && hal_network_io.is_already_connected(ret) &&
+            (ret != -16 || terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS)) {
+            LOG_INFO(LOG_MOD_NET, "TCP already connected (ret=%d, sock=%d)", ret, g_network_socket);
+            return 0;
+        }
+        LOG_ERR(LOG_MOD_NET, "TCP connect failed: endpoint=%s:%u reason=%s sdk_rc=%d",
+            ip, (unsigned int)port, ret == -13 ? "timeout" : "sdk_error", ret);
+        hal_network_io.socket_close(g_network_socket);
+        g_network_socket = -1;
+        return ret;
+    }
+    LOG_INFO(LOG_MOD_NET, "TCP connected: socket=%d", g_network_socket);
+    return 0;
+}
+
+int net_connect_ssl(const char* ip, unsigned short port, bool initSsl) {
+    int sret;
+    if (!ip || ip[0] == '\0' || port == 0) {
+        LOG_ERR(LOG_MOD_SSL, "SSL invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
+        return -1;
+    }
+    if (initSsl) {
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
+        ssl_init();
+    }
+    LOG_INFO(LOG_MOD_SSL, "Connecting: transport=tls endpoint=%s:%u", ip, (unsigned int)port);
+    sret = ssl_connect((char*)ip, (short)port);
+    if (sret < 0) {
+        LOG_ERR(LOG_MOD_SSL, "TLS connect failed: endpoint=%s:%u sdk_rc=%d", ip, (unsigned int)port, sret);
+        return -1;
+    }
+    LOG_INFO(LOG_MOD_SSL, "TLS connected: handle=%d", handleOfSslSocket);
+    return 0;
+}
+
+int net_connect_endpoint(const char* ip, unsigned short port, net_transport_proto proto,
+    bool bind_ethernet, bool initSsl) {
+    return (proto == NET_PROTO_SSL)
+        ? net_connect_ssl(ip, port, initSsl)
+        : net_connect_tcp(ip, port, bind_ethernet);
+}
+
+int net_connect_to_endpoint(const net_endpoint_t* endpnt) {
+    if (!endpnt) return -1;
+    return net_connect_endpoint(endpnt->ip, endpnt->port, endpnt->proto,
+        endpnt->bind_lan_if, endpnt->init_ssl);
+}
+
+bool hal_net_temporary_dial(void)
+{
+    return _net_temp_dial != 0;
+}
+
+void net_disconnect(void) {
+    unsigned char connection_kind = _net_temp_dial
+        ? CONNECTION_TYPE_HDLC
+        : terminal_config_get_connection_type();
+
+    if (g_network_socket >= 0 || connection_kind == CONNECTION_TYPE_HDLC) {
+        LOG_DBG(LOG_MOD_NET, "Closing connection: network=%s", net_connection_type_name(connection_kind));
+    }
+    switch (connection_kind) {
+    case CONNECTION_TYPE_HDLC:
+        pal_net_modem_hangup();
+        break;
+    case CONNECTION_TYPE_GPRS:
+    case CONNECTION_TYPE_WIFI:
+        wl_disconnect();
+        break;
+    case CONNECTION_TYPE_LAN:
+        wl_disconnect();
+        break;
+    default:
+        break;
+    }
+}
+
+void net_post_disconnect(void) {
+    if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC || _net_temp_dial) {
+        (void)pal_net_modem_reset();
+        mdm_hangup();
+        _net_temp_dial = 0;
+    }
+}
+
+void net_post_disconnect_new(void) {
+    (void)pal_net_modem_reset();
+    mdm_hangup();
+    _net_temp_dial = 0;
+}
+
+void net_cleanup(void) {
+    wl_cleanup();
+}
+
+int net_lan_check(void) {
+    if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
+        long state = 0;
+        int ret = hal_network_io.ethernet_get(0, 0, 0, 0, &state);
+        if (ret != 0) {
+            LOG_WARN(LOG_MOD_NET, "Could not read Ethernet link state: sdk_rc=%d", ret);
+            return false;
+        }
+        return ((state & 0x1) != 0);
+    }
+    return true;
+}
+
+/* ==========================================================================
+ * 7. Thread-Safe `hps_net_ops_t` PAX Adapter + Legacy `network_i` VTable
+ * ========================================================================== */
+
+static hps_net_status_t pal_hps_net_init(void* ctx) {
+    const unsigned char connection = terminal_config_get_connection_type();
+    const int status = net_init();
+    (void)ctx;
+
+    if (connection == CONNECTION_TYPE_WIFI || connection == CONNECTION_TYPE_GPRS) {
+        return status == SUCCESSFULL ? HPS_NET_OK : HPS_NET_ERR_IO;
+    }
+    return status > 0 ? HPS_NET_OK : HPS_NET_ERR_IO;
+}
+
+static hps_net_status_t pal_hps_net_preconnect(bool allow_fallback, void* ctx) {
+    (void)ctx;
+    return net_preconnect(allow_fallback) ? HPS_NET_OK : HPS_NET_ERR_NOT_READY;
+}
+
+static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t* ep,
+    hps_net_handle_t* out_handle,
+    void* ctx) {
+    net_transport_proto proto;
+    bool bindLan;
+    bool initSsl;
+    int ret;
+    (void)ctx;
+
+    if (!ep || !out_handle) return HPS_NET_ERR_INVALID_ARG;
+    proto = (ep->proto == HPS_NET_PROTO_TLS) ? NET_PROTO_SSL : NET_PROTO_TCP;
+    bindLan = ((ep->flags & HPS_NET_FLAG_BIND_IF) != 0u);
+    initSsl = ((ep->flags & HPS_NET_FLAG_INIT_TLS) != 0u);
+
+    ret = net_connect_endpoint(ep->host, ep->port, proto, bindLan, initSsl);
+    if (ret != 0) {
+        return (ret == -13) ? HPS_NET_ERR_TIMEOUT : HPS_NET_ERR_CONNECT;
+    }
+    *out_handle = (proto == NET_PROTO_SSL) ? (hps_net_handle_t)handleOfSslSocket : (hps_net_handle_t)g_network_socket;
+    return HPS_NET_OK;
+}
+
+static void pal_hps_net_close(hps_net_handle_t handle, void* ctx) {
+    (void)ctx;
+    if (terminal_config_get_ssl_status() && handle == (hps_net_handle_t)handleOfSslSocket) {
+        ssl_disconnect();
+    }
+    else if (handle >= 0) {
+        hal_network_io.socket_close((int)handle);
+        if ((int)handle == g_network_socket) {
+            g_network_socket = -1;
+        }
+    }
+}
+
+static int32_t pal_hps_net_send_some(hps_net_handle_t handle, const uint8_t* data, size_t len, void* ctx) {
+    net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
+    (void)ctx;
+    if (proto == NET_PROTO_SSL) {
+        return (int32_t)ssl_send((char*)data, (int)len);
+    }
+    return (int32_t)hal_network_io.socket_send((int)handle, (char*)data, (int)len, 0);
+}
+
+static int32_t pal_hps_net_recv_some(hps_net_handle_t handle, uint8_t* buf, size_t cap, void* ctx) {
+    net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
+    (void)ctx;
+    if (proto == NET_PROTO_SSL) {
+        return (int32_t)ssl_recv((char*)buf, (int)cap);
+    }
+    return (int32_t)hal_network_io.socket_receive((int)handle, (char*)buf, (int)cap, 0);
+}
+
+static void pal_hps_net_cleanup(void* ctx) {
+    (void)ctx;
+    net_cleanup();
+}
+
+static const hps_net_ops_t s_pal_hps_net_ops = {
+    pal_hps_net_init,
+    pal_hps_net_preconnect,
+    pal_hps_net_open,
+    pal_hps_net_close,
+    pal_hps_net_send_some,
+    pal_hps_net_recv_some,
+    pal_hps_net_cleanup
+};
+
+const hps_net_ops_t* pal_net_ops_get(void) {
+    return &s_pal_hps_net_ops;
+}
+
+static int32_t net_if_init(void) { return (int32_t)net_init(); }
+static int32_t net_if_preconnect(bool allow_fallback) { return (int32_t)net_preconnect(allow_fallback); }
+static int32_t net_if_connect(void) { return (int32_t)net_connect(); }
+static void    net_if_disconnect(void) { net_disconnect(); }
+static void    net_if_cleanup(void) { net_cleanup(); }
+
+static int32_t net_if_connect_tcp(const char* ip, uint16_t port, bool bind_lan) {
+    return (int32_t)net_connect_tcp(ip, (unsigned short)port, bind_lan);
+}
+static int32_t net_if_connect_ssl(const char* ip, uint16_t port, bool init_ssl) {
+    return (int32_t)net_connect_ssl(ip, (unsigned short)port, init_ssl);
+}
+static int32_t net_if_connect_endpoint(const char* ip, uint16_t port, net_transport_proto proto,
+    bool bind_lan, bool init_ssl) {
+    return (int32_t)net_connect_endpoint(ip, (unsigned short)port, proto, bind_lan, init_ssl);
+}
+static int32_t net_if_send_raw(net_socket_t sock, net_transport_proto proto, const uint8_t* data, int32_t len) {
+    return (int32_t)net_send_raw((int)sock, proto, (const unsigned char*)data, (int)len);
+}
+static int32_t net_if_recv_raw(net_socket_t sock, net_transport_proto proto, uint8_t* buf, int32_t max_buf) {
+    return (int32_t)net_recv_raw((int)sock, proto, (unsigned char*)buf, (int)max_buf);
+}
+static int32_t net_if_send_framed(net_socket_t sock, net_transport_proto proto, const uint8_t* payload, int32_t len) {
+    return (int32_t)net_send_framed((int)sock, proto, (const unsigned char*)payload, (int)len);
+}
+static int32_t net_if_recv_framed(net_socket_t sock, net_transport_proto proto, uint8_t* buf, int32_t max_buf) {
+    return (int32_t)net_recv_framed((int)sock, proto, (unsigned char*)buf, (int)max_buf);
+}
+
+static const network_ops_t s_network_ops = {
+    net_if_init,
+    net_if_preconnect,
+    net_if_connect,
+    net_if_disconnect,
+    net_if_cleanup,
+    net_if_connect_tcp,
+    net_if_connect_ssl,
+    net_if_connect_endpoint,
+    net_if_send_raw,
+    net_if_recv_raw,
+    net_if_send_framed,
+    net_if_recv_framed
+};
+
+const network_ops_t* network_ops_get(void) {
+    return &s_network_ops;
+}
+
+bool g_sim_card = false;
+bool m_auto_change_connection = false;
+bool m_force_disconnect = false;
+int net_sock = -1;

@@ -61,7 +61,6 @@ int  net_recv_raw(int sock, net_transport_proto proto, unsigned char *buf, int m
 int  net_send_framed(int sock, net_transport_proto proto, const unsigned char *payload, int payloadLen);
 int  net_recv_framed(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf);
 int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
-int  net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf);
 
 
 /* Communication error codes */
