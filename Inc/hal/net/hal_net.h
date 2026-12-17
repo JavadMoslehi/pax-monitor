@@ -2,7 +2,6 @@
 #define _NET_H__INCLUDED
 
 #include "app/base/primitive_types.h"
-#include "app/tx/transaction_types.h"
 #include "hps/net/hps_net.h"
 #include "pal/net/pal_wireless.h"
 #include "pal/net/pal_ssl.h"
@@ -43,8 +42,7 @@ int  net_init(void);
 int  net_refresh(void);
 int  net_preconnect(bool allow_connection_change);
 int  net_connect(void);
-int  net_send(transaction_t *transaction);
-int  net_send_in_background(transaction_t *pti);
+bool hal_net_temporary_dial(void);
 void net_disconnect(void);
 void net_cleanup(void);
 void net_post_disconnect(void);

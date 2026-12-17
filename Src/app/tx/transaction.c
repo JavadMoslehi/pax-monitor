@@ -1,3 +1,4 @@
+#include "service/payment_exchange.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
 #include "app/tx/transaction.h"

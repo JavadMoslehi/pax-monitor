@@ -289,6 +289,8 @@
     <ClCompile Include="Src\hal\platform\hal.c">
       <Filter>hal\platform</Filter>
     </ClCompile>
+    <ClCompile Include="Src\service\payment_exchange.c" />
+    <ClCompile Include="Src\hal\net\hal_network_io.c" />
     <ClCompile Include="Src\hal\net\hal_net.c">
       <Filter>hal\net</Filter>
     </ClCompile>

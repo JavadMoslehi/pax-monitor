@@ -1,3 +1,4 @@
+#include "service/payment_exchange.h"
 #include "pal/device/pal_timer.h"
 #include "pal/net/pal_wifi.h"
 #include "hps/string/hps_fixed_str.h"

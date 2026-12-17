@@ -67,6 +67,8 @@ OBJ       = $(LOCOBJ)\init.o \
             $(LOCOBJ)\Src\app\emv\emv.o \
             $(LOCOBJ)\Src\app\emv\kahroba.o \
             $(LOCOBJ)\Src\hal\platform\hal.o \
+            $(LOCOBJ)\Src\service\payment_exchange.o \
+            $(LOCOBJ)\Src\hal\net\hal_network_io.o \
             $(LOCOBJ)\Src\hal\net\hal_net.o \
             $(LOCOBJ)\Src\hal\card\hal_command_apdu.o \
             $(LOCOBJ)\Src\hal\card\hal_iso14443.o \
@@ -216,6 +218,7 @@ $(OBJ): $(LOCOBJ)\directories.stamp
 
 $(LOCOBJ)\directories.stamp: .\makefile
 	@if not exist "$(LOCOBJ)\Src\app" mkdir "$(LOCOBJ)\Src\app"
+	@if not exist "$(LOCOBJ)\Src\service" mkdir "$(LOCOBJ)\Src\service"
 	@if not exist "$(LOCOBJ)\Src\app\config" mkdir "$(LOCOBJ)\Src\app\config"
 	@if not exist "$(LOCOBJ)\Src\app\crypto" mkdir "$(LOCOBJ)\Src\app\crypto"
 	@if not exist "$(LOCOBJ)\Src\app\ecd" mkdir "$(LOCOBJ)\Src\app\ecd"
@@ -315,6 +318,10 @@ $(LOCOBJ)\Src\app\emv\kahroba.o: ".\Src\app\emv\kahroba.c" ".\Inc\hps\encoding\h
 	$(GCC) ".\Src\app\emv\kahroba.c" -o "$(LOCOBJ)\Src\app\emv\kahroba.o"
 $(LOCOBJ)\Src\hal\platform\hal.o: ".\Src\hal\platform\hal.c"
 	$(GCC) ".\Src\hal\platform\hal.c" -o "$(LOCOBJ)\Src\hal\platform\hal.o"
+$(LOCOBJ)\Src\service\payment_exchange.o: ".\Src\service\payment_exchange.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h"
+	$(GCC) ".\Src\service\payment_exchange.c" -o "$(LOCOBJ)\Src\service\payment_exchange.o"
+$(LOCOBJ)\Src\hal\net\hal_network_io.o: ".\Src\hal\net\hal_network_io.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h"
+	$(GCC) ".\Src\hal\net\hal_network_io.c" -o "$(LOCOBJ)\Src\hal\net\hal_network_io.o"
 $(LOCOBJ)\Src\hal\net\hal_net.o: ".\Src\hal\net\hal_net.c" ".\Inc\hps\memory\hps_byte_buffer.h" ".\Inc\app\tx\transaction_debug.h" ".\Inc\app\protocol\monitor_ecd_bridge.h"
 	$(GCC) ".\Src\hal\net\hal_net.c" -o "$(LOCOBJ)\Src\hal\net\hal_net.o"
 $(LOCOBJ)\Src\hal\card\hal_command_apdu.o: ".\Src\hal\card\hal_command_apdu.c"
