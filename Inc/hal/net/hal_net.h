@@ -1,7 +1,7 @@
 #ifndef _NET_H__INCLUDED
 #define _NET_H__INCLUDED
 
-#include "app/base/primitive_types.h"
+#include "hps/base/hps_common.h"
 #include "hps/net/hps_net.h"
 #include "pal/net/pal_wireless.h"
 #include "pal/net/pal_ssl.h"

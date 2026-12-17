@@ -1,7 +1,7 @@
 #ifndef _WL_H__INCLUDED
 #define _WL_H__INCLUDED
 
-#include "app/base/primitive_types.h"
+#include "hps/base/hps_common.h"
 
 
 

@@ -1,7 +1,7 @@
 #ifndef _FILE_MANAGEMENT_H
 #define _FILE_MANAGEMENT_H
 
-#include "app/base/primitive_types.h"
+#include "hps/base/hps_common.h"
 
 #ifdef __cplusplus
 extern "C" {

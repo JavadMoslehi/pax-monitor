@@ -1,4 +1,7 @@
 #include "hal/card/hal_magcard_reader.h"
+#include "hal/device/hal_keyboard.h"
+#include "hal/device/hal_timer.h"
+#include "app/i18n/language.h"
 #include "app/log/debug.h"
 #include "hps/memory/hps_memory.h"
 #include "hps/string/cstr.h"

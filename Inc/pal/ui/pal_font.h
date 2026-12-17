@@ -1,7 +1,7 @@
 #ifndef _FONT_H_
 #define _FONT_H_
 
-#include "app/base/primitive_types.h"
+#include "hps/base/hps_common.h"
 
 #ifdef __cplusplus
 extern "C" {

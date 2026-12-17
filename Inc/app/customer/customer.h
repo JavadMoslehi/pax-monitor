@@ -1,5 +1,6 @@
 #ifndef _CUSTOMER_H_
 #define _CUSTOMER_H_
+#include "app/menu/menu_result.h"
 #include "hps/string/hps_fixed_str.h"
 
 #include "app/base/primitive_types.h"

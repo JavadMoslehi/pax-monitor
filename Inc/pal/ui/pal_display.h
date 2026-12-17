@@ -1,8 +1,8 @@
 #ifndef __DISPLAY_H__
 #define __DISPLAY_H__
 
-#include "app/base/primitive_types.h"
-#include "app/menu/menu_types.h"
+#include "hps/base/hps_common.h"
+struct menu_s;
 
 #ifdef __cplusplus
 extern "C" {
@@ -33,7 +33,7 @@ typedef struct display_ops_s {
     void    (*draw_text_center)(int32_t line, const char *text);
     void    (*draw_text_highlight)(int32_t line, int32_t col, const char *text);
     void    (*draw_title)(const char *title);
-    void    (*show_menu)(Menu *menu);
+    void    (*show_menu)(struct menu_s *menu);
     int32_t (*draw_image)(const char *file_name, int32_t line);
     int32_t (*start_gif)(int32_t x, int32_t y, char *file_name);
     int32_t (*stop_gif)(int32_t gif_id);
@@ -59,7 +59,7 @@ void display_convert_number_to_persian(char *sz_text);
 void dis_clear_screen_new(void);
 void display_beep_not_ok(void);
 
-void display_show_menu(Menu *menu);
+void display_show_menu(struct menu_s *menu);
 void display_format_menu(char *result, int menu_number, char *sz_menu_title, bool b_last_item, bool b_first_item);
 void dis_show_text_from_right2(int n_line, int n_row, const char *sz_text);
 int  display_image(const char *fileName, int i_line);

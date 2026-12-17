@@ -2,7 +2,7 @@
 #define _WIFI_H__INCLUDED
 
 
-#include "app/base/primitive_types.h"
+#include "hps/base/hps_common.h"
 
 
 #define  STATIC_IP								1

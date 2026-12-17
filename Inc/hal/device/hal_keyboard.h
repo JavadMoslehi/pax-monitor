@@ -2,7 +2,7 @@
 #ifndef __KEYBOARD_H__
 #define __KEYBOARD_H__
 
-#include "app/base/primitive_types.h"
+#include "hps/base/hps_common.h"
 #include "hal/device/hal_timer.h"
 
 #define KBD_KEY0        48
