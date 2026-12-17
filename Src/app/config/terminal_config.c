@@ -2113,9 +2113,20 @@ static void toggle_display_density(void)
     terminal_config_save_file();
 }
 
+static hal_route_t active_route(void)
+{
+    switch (terminal_config_get_connection_type()) {
+    case CONNECTION_TYPE_LAN: return HAL_ROUTE_LAN;
+    case CONNECTION_TYPE_WIFI: return HAL_ROUTE_WIFI;
+    case CONNECTION_TYPE_GPRS: return HAL_ROUTE_CELLULAR;
+    default: return HAL_ROUTE_UNCHANGED;
+    }
+}
+
 const hal_settings_t hal_settings = {
     session_cellular, display_compact,
     terminal_config_get_default_fore_ground_color,
     terminal_config_get_default_back_ground_color,
-    toggle_display_density
+    toggle_display_density,
+    active_route
 };

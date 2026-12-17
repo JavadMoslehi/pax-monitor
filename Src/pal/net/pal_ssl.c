@@ -1,47 +1,15 @@
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
+#include "hps/string/cstr.h"
+#include "hps/memory/hps_memory.h"
 #include "pal/net/pal_network_io.h"
 #include <posapi.h>
 #include "pal/sdk/sslapi.h"
-#include "app/base/primitive_types.h"
-#include "hps/memory/hps_memory.h"
-#include "hps/string/cstr.h"
-#include "app/time/date_time.h"
-#include "hal/device/hal_timer.h"
-#include "hal/device/hal_battery.h"
-#include "hps/ui/hps_rgb_color.h"
-#include "app/merchant/business_id.h"
-#include "app/tx/transaction_types.h"
-#include "app/menu/menu_types.h"
-#include "hal/device/hal_keyboard.h"
-#include "pal/sdk/Display.h"
-#include "hal/card/hal_magcard_reader.h"
-#include "app/receipt/printer.h"
-#include "hal/card/hal_smart.h"
-#include "hal/card/hal_picc_reader.h"
-#include "app/config/shift.h"
-#include "pal/sdk/FileManagement.h"
-#include "pal/ui/pal_bitmap.h"
-#include "app/menu/menu.h"
-#include "app/customer/customer.h"
-#include "pal/sdk/UI.h"
-#include "app/protocol/messaging.h"
-#include "app/tx/transaction.h"
-#include "app/receipt/receipt.h"
-#include "app/terminal/terminal.h"
-#include "hal/net/hal_net.h"
-#include "app/crypto/des.h"
-#include "app/protocol/iso8583_message.h"
-#include "app/config/terminal_config.h"
-#include "pal/sdk/BarcodePrint.h"
-#include "pal/monitor/pal_serial.h"
-#include "pal/ui/pal_font.h"
-#include "app/i18n/language.h"
-#include "hal/device/hal_hw_spec.h"
-#include "app/base/version.h"
-#include "pal/monitor/pal_clock.h"
-#include "pal/sdk/ssl.h"
-//=================================================================================================================================
+#include "pal/device/pal_clock.h"
+#include "pal/net/pal_ssl.h"
+#include "hal/platform/hal_settings.h"
+#include "diagnostics/debug.h"
+
 int handleOfSslSocket = -1;
 static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned short local_port, long flag) {
 	int s;
@@ -57,15 +25,15 @@ static int ssl_open(char *remote_addr, unsigned short remote_port, unsigned shor
 	}
 	Netioctl(s, CMD_IO_SET, 0);
 	Netioctl(s, CMD_TO_SET, 6*1000);
-	switch (terminal_config_get_connection_type()) {
-	case CONNECTION_TYPE_LAN:
+	switch (hal_settings.route()) {
+	case HAL_ROUTE_LAN:
 		RouteSetDefault(0);
 		Netioctl(s, CMD_IF_SET, 0);
 		break;
-	case CONNECTION_TYPE_WIFI:
+	case HAL_ROUTE_WIFI:
 		RouteSetDefault(PAL_NET_ROUTE_WIFI);
 		break;
-	case CONNECTION_TYPE_GPRS:
+	case HAL_ROUTE_CELLULAR:
 		RouteSetDefault(PAL_NET_ROUTE_CELLULAR);
 		break;
 	default:
@@ -303,7 +271,7 @@ static int net_open(char *remote_addr, short remote_port, short local_port, long
 		return iSocket;	// FAIL
 	}
 
-	memset(&addr, 0, sizeof(addr));
+	hps_memset(&addr, 0, sizeof(addr));
 	iError = SockAddrSet(&addr, remote_addr, remote_port);
 	if (iError < 0)
 	{
@@ -361,14 +329,14 @@ int ssl_Connect(char* szAddr, short nPort) {
 		SSL_SYS_OPS s80_ssl_sys;
 		s80_ssl_ops.net_open = net_open;
 		SslSetNetOps(&s80_ssl_ops);
-		memset(&s80_ssl_sys, 0, sizeof(SSL_SYS_OPS));
+		hps_memset(&s80_ssl_sys, 0, sizeof(SSL_SYS_OPS));
 		s80_ssl_sys.ServCertAck = OurServCertAck;
 		SslSetSysOps(&s80_ssl_sys);	
 
 		g_byInitSSL = false;
 	}
 
-	length = SslDecodePem(pos_cert_pem, strlen(pos_cert_pem),
+	length = SslDecodePem(pos_cert_pem, hps_cstr_length(pos_cert_pem),
 		g_pos_cer_buf, sizeof(g_pos_cer_buf));
 
 

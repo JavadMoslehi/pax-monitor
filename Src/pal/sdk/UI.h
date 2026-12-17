@@ -1,1 +1,2 @@
-#include "app/ui/app_ui.h"
+/* Compatibility include for the display contract. */
+#include "pal/ui/pal_display.h"

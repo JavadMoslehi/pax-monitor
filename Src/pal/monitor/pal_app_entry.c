@@ -1,5 +1,5 @@
 #include <posapi.h>
-#include "app/base/version.h"
+#include "build/product_version.h"
 #include "pal/monitor/pal_system.h"
 
 const APPINFO AppInfo = {
