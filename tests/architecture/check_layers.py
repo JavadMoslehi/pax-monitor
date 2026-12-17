@@ -4,16 +4,24 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 for root in ('Inc', 'Src'):
-    for layer in ('hps', 'app', 'hal', 'service'):
+    for layer in ('hps', 'app', 'hal', 'service', 'pal', 'diagnostics'):
         for p in (Path(root)/layer).rglob('*.[ch]'):
             text = p.read_text(errors='replace')
             includes = re.findall(r'^\s*#\s*include\s*[<"]([^">]+)', text, re.M)
             for name in includes:
+                if layer == 'service':
+                    assert not name.lower().startswith('pal/'), (p,name)
+                if layer in ('pal', 'hal', 'diagnostics'):
+                    assert not name.lower().startswith(('app/', 'service/')), (p,name)
+                if layer == 'pal' and root == 'Src':
+                    continue
                 assert not name.lower().startswith(('pal/monitor/', 'pal/sdk/', 'posapi.h')), (p,name)
                 if layer == 'hps':
-                    assert not name.startswith(('app/', 'hal/', 'pal/', 'service/')), (p,name)
+                    assert not name.startswith(('app/', 'hal/', 'pal/', 'service/', 'diagnostics/', 'build/')), (p,name)
                 if 'ecd' not in p.parts and not p.stem.startswith('monitor_ecd_bridge'):
                     assert not name.startswith(('app/ecd/', 'app/protocol/monitor_ecd_bridge')), (p,name)
+            if layer in ('hal', 'service') or 'tx' in p.parts:
+                assert 'DEVICE_MODEL_' not in text, p
             if layer == 'hps':
                 assert not re.search(r'(?<![.>])\b(malloc|calloc|realloc|free)\s*\(', text), p
 

@@ -119,4 +119,3 @@ void display_show_menu_title(const char *sz_menu_title) {
     hps_cstr_format(sz_temp, sizeof(sz_temp), " %s", sz_menu_title ? sz_menu_title : "");
     screen_show_string_on_center(0, sz_temp);
 }
-

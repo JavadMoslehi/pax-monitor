@@ -54,8 +54,28 @@ UI, legacy hash map pools, log sink configuration and device state still
 need owner discipline. Avoid re-entry from callbacks while holding the lock.
 Initialize logging before starting workers. Thread-local C89 metadata does
 not serialize the sinks or protect nested logging on the same thread.
-The shared HAL still contains legacy application configuration dependencies.
-Treat this as a migration in progress.
+## Dependency checks and remaining work
+
+HAL and PAL may not import application or service headers. Service units
+use HAL instead of importing PAL headers. The architecture suite compiles
+the HAL with application and service include directories removed and checks
+the public HAL and PAL headers individually. A clean NMAKE build is still
+needed whenever a target or include contract changes.
+
+The application supplies live settings through hal_settings and localized
+Wi-Fi prompts through wifi_ui. Keep the bindings immutable. A Wi-Fi list
+belongs to the port and must never outlive the selection callback.
+The service owns the cellular state machine. Its status accessor is passive.
+Use hal_network_io for modem, time, DHCP, routing and socket operations.
+The Monitor model adapter maps deployed model IDs to display and reconnect
+features. Other device targets must implement pal_model_features_make and
+the network primitives selected by the HAL table.
+
+Some PAL implementation files still consume HAL callbacks, display functions
+and model declarations. Legacy menus, reporting and startup still contain
+model-specific decisions. Service code still consumes application models,
+configuration and some UI functions. No claim of complete layering or
+thread safety follows from the static include tests.
 
     sh tests/architecture/check.sh
     sh tests/architecture/check_core.sh
