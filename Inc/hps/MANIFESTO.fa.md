@@ -1,60 +1,491 @@
-# HPS · High-Performance & Safe C Framework
+# منشور HPS — High-Performance & Safety-Critical Framework
 
-HPS زیرساختی عمومی برای برنامه‌نویسی سیستمی به زبان C است. هدف آن فراهم کردن ابزارهایی با هزینهٔ قابل تحلیل و قرارداد حافظهٔ روشن برای MCU، پردازش بسته در شبکه، مسیر دادهٔ مخابرات و سامانه‌های بلادرنگ است. هیچ‌یک از این کاربردها نباید هسته را به دستگاه، سیستم‌عامل، SDK یا سوئیچ پذیرنده وابسته کند.
+**نسخه ۱** | ۲۷ آذر ۱۴۰۵  
+**وضعیت:** اصول بنیادی | قابل بازبینی برای هر انتشار
 
-## اصول طراحی و بازبینی
+---
 
-- **زمان اجرا** را با بدترین حالت ورودی بسنجیم. هزینهٔ هر پیمایش، کپی، قفل و تخصیص باید معلوم باشد. هر انتزاع جدید باید در مقایسه با پیاده‌سازی مستقیم روی هدف ارزیابی شود. پیش‌بینی‌پذیری به معنی زمان ثابت برای همهٔ ورودی‌ها نیست.
-- **حافظه** در اختیار فراخواننده است. هسته از heap، تخصیص پنهان، VLA و وابستگی به libc پرهیز می‌کند. اندازه، طول معتبر، مالک، هم‌پوشانی مجاز و طول عمر هر ناحیه باید مشخص باشد. Arena و Pool فقط در محدودهٔ حافظهٔ واگذارشده کار می‌کنند.
-- **پردازش بدون کپی** در اولویت است. برای جست‌وجو و تعیین مرز، اندیس و طول کافی است. در تبدیل قالب، ویرایش یا ساخت پیام، هزینهٔ نوشتن و نیاز به فضای مقصد باید صریح باشد.
-- **ایمنی** از قرارداد شروع می‌شود. پیش از نوشتن، اعتبار ورودی، ظرفیت، محدودهٔ شیفت و محاسبات اندازه بررسی می‌شوند. پس از بررسی offset <= length، اندازه را با length - offset مقایسه می‌کنیم. قرارداد شکست باید وضعیت خروجی و تغییرات احتمالی را تعیین کند.
-- **هم‌زمانی** با حذف وضعیت تغییرپذیر سراسری و نگه‌داری وضعیت در اختیار فراخواننده آغاز می‌شود. عملیات مستقل روی ذخیره‌گاه‌های مجزا قابل اجرای هم‌زمان‌اند. برای نوشتن مشترک، مالک باید دسترسی به کل عملیات را همگام کند. حتی تغییر دو بیت متفاوت در یک بایت می‌تواند به از دست رفتن داده منجر شود.
-- **قابلیت حمل** بر مبنای C89 است. قابلیت‌های C11 تا C23 پس از تشخیص پشتیبانی کامپایلر و با مسیر جایگزین سازگار فعال می‌شوند. تشخیص ویژگی‌ها در base متمرکز می‌شود. برای ساخت مقدار در C89 از تابع make استفاده می‌کنیم. فایل‌های عمومی قرارداد را در هدر و بدنهٔ تابع را در سورس نگه می‌دارند.
-- **نام‌گذاری** برای توابع و انواع عمومی به صورت snake_case با پیشوند hps_ و برای ثابت‌ها و ماکروها با HPS_ است. نوع عمومی پسوند _t دارد.
-- **رابط خارجی** برای C++ از پیوند C استفاده می‌کند. در مرز Rust FFI باید اندازه، چیدمان، alignment، نمایش bool و enum و مالکیت اشاره‌گرها برای ABI هدف کنترل شود. آزمون هدر C++ این موارد را برای Rust اثبات نمی‌کند.
+## بیانیهٔ اصول
 
-## مسیر وابستگی
+ما HPS را برای سیستم‌های جایی می‌سازیم که هم سرعت و هم ایمنی غیرقابل‌مس‌کن‌اند. سازمان‌های هوافضایی، خودروسازی، پزشکی و دفاعی فقط کدی می‌پذیرند که هزاران ساعت عمل در ارتفاع، جاده یا درون بیمار بدون شکست تحمل کند.
 
-هر لایه فقط از قراردادهای پایین‌تر و اجزای مستقل هم‌سطح استفاده می‌کند. جدول، مسئولیت منطقی را نشان می‌دهد. چیدمان فعلی پوشه‌ها در [راهنمای هسته](README.md) آمده است.
+**HPS سختگیرانه است، زیرا پیامد انعطاف‌پذیری سالمندی است.**
 
-| لایه | مسئولیت | نمونه |
-|---|---|---|
-| ۰ — Base / Platform | تشخیص زبان و کامپایلر، ویژگی‌ها، اندازه و نمایش نوع | hps_compiler.h، hps_attributes.h، hps_stdint.h |
-| ۱ — Diag / Error | اعتبارسنجی قرارداد، وضعیت و نتیجه | hps_status_t و پارامتر خروجی معتبر در موفقیت |
-| ۲ — Memory / Alloc | عملیات حافظه و مدیریت ناحیهٔ محدود | hps_memmove، Arena، Pool |
-| ۳ — Data Structures | ساختار داده، مالکیت و دسترسی بدون کپی | بافر ثابت، نماها و RingBuffer در معماری هدف |
+---
 
-در لایهٔ ۱، زوج وضعیت و پارامتر خروجی نقش نتیجهٔ دارای خطا را در C89 ایفا می‌کند. برای جست‌وجوهای ساده می‌توان از اندیس خارج از بازه استفاده کرد، به شرط آنکه قرارداد صریح باشد.
+## سختگیری اساسی (۸ ستون)
 
-## نقشهٔ راه و معیار پذیرش
+### ۱. بدون هیچ تخمین
 
-۱. لایهٔ پایه را تثبیت کنیم. هدرهای کامپایلر، صفات و انواع در این مخزن وجود دارند. عرض نوع و محدودیت‌های ABI باید روی هر هدف کنترل شوند.
-۲. هر قابلیت را ابتدا در C89 و سپس در استانداردهای جدید بسنجیم. انتخاب استانداردهای قابل پشتیبانی باید با آزمون قابلیت در سیستم ساخت انجام شود. ماتریس فعلی استانداردها را صریحاً اجرا می‌کند.
-۳. پیش از توسعهٔ ByteView، StringView و ArrayView، قراردادهای موجود را از نظر مالکیت و طول عمر بازبینی کنیم. در این تغییر هیچ نمای تازه‌ای اضافه نشده است.
-۴. برای انتشار روی هدف، بودجهٔ پشته و RAM، زمان بدترین حالت، رفتار هم‌زمان، کامپایل و لینک با ابزار هدف و آزمون روی سخت‌افزار را ثبت کنیم.
+**اصل:** هر محدوده، هزینه، طول‌عمر و رفتار باید قابل اثبات باشد یا ممنوع.
 
-MISRA C:2012/2023 و SEI CERT C مبنای بازبینی‌اند. ادعای انطباق نیازمند تعیین نسخه و قواعد قابل اعمال، تحلیل ایستا، ثبت انحراف‌ها، ردیابی الزامات و شواهد آزمون است. گذر از تست‌های این مخزن گواهی انطباق یا ایمنی کارکردی ISO 26262 محسوب نمی‌شود.
+- متغیرها در compile-time بودجه‌بندی شوند. VLA و recursion بی‌کران ممنوع.
+- Heap allocation ممنوع. صرفاً آرنا، پول و بافر ثابت.
+- هر حلقه: کران ثابت یا شمارنده صریح یا معیار پیشرفت قابل اثبات.
+- بدون global mutable state. دولت باید نزد فراخواننده و قابل بررسی باشد.
 
-## راهنمای استفاده از توابع عمومی
+**چرا؟** قرار است از شکست غیرمنتظره جلوگیری کنیم. تخمین، ناگاه ریختن است.
 
-| نیاز | مرجع و قرارداد |
+---
+
+### ۲. نه ورودی، نه خروجی — قرارداد صریح
+
+**اصل:** API شما باید مثل قرارداد حقوقی باشد. شرط خریدار و فروشنده روشن.
+
+هر تابع باید اعلام کند:
+
+```
+پیش‌شرط:  چه چیزی فراخواننده مسئول است (موقعیت معتبر، طول، هم‌ترازی)
+پس‌شرط:  چه گارانتی‌ای من می‌دهم (نتیجه، تغییرات، آزادی از عارضه)
+خطا:      اگر شرط نقض شود (کد وضعیت، تغییر جزئی یا بدون تغییر)
+هزینه:    فضا و زمان (O(...), stack, registers پیش از جریان دنبالهٔ ترجمه)
+جانب:     آیا وضعیت تغییر می‌کند؟ (pure، read-only، write-only)
+طول‌عمر:  کی می‌توانم منابع دور ریخت؟
+```
+
+**نمونه نقض:**
+
+```c
+// ❌ ممنوع — قرارداد نامبهم
+int hps_process(void *data, int len);
+// — data null؟ uninitialized؟ aligned؟
+// — len منفی؟ صفر؟ 2 GB؟
+// — چه می‌شود اگر نقض شود؟
+
+// ✓ درست — قرارداد واضح
+hps_status_t hps_process(
+    const hps_byte_view_t data,  // [req] data.ptr != NULL, 0 < data.len < 4GB
+    hps_config_t *cfg            // [req] cfg validated by hps_config_validate
+);
+// [post] buffer state unchanged if status != OK
+// [fail] INVALID_ARG if precondition violated, CAPACITY if output > MAX
+// [cost] O(data.len), stack <= 32 bytes, no allocation
+```
+
+**چرا؟** چون "معمولاً درست کار می‌کند" در حیات یا مرگ کافی نیست.
+
+---
+
+### ۳. Fail-Secure — نه Fail-Open
+
+**اصل:** اگر شک دارید، به جای اینکه خطرناک حدس بزنید، متوقف شوید.
+
+- **خطای تشخیص‌شدهٔ معلوم:** بازگردان کد وضعیت. فراخواننده تصمیم می‌گیرد.
+- **خطای تشخیص‌نشده یا ناپیش‌بینی‌شده:** متوقف شوید (trap/abort). بهتر از خاموشی.
+- **محدود‌کردن دسترسی:** اگر شک دارم کاربر مجاز است، دسترسی انکار کنم.
+- **رمزنگاری:** اگر شک دارم کلید معتبر است، به جای استفادهٔ خطرناک، پاک کنم.
+
+**نمونه:**
+
+```c
+// ❌ ممنوع — open-on-error
+hps_status_t open_door(hps_keycard_t *card) {
+    if (!validate_card(card)) {
+        return OK;  // 🔓 خطرناک! درا را باز کنید اگر کارت بد است
+    }
+    unlock();
+    return OK;
+}
+
+// ✓ درست — secure-on-error
+hps_status_t open_door(hps_keycard_t *card) {
+    hps_status_t s = validate_card(card);
+    if (s != OK) {
+        return s;  // 🔒 درا بسته بماند
+    }
+    return unlock();
+}
+```
+
+**چرا؟** تاریخ پر است از نقص‌های ایمنی که از «معقول فرض کردن» متولد شده‌اند.
+
+---
+
+### ۴. شفافیت کامل — بدون سری و پنهان
+
+**اصل:** هر تصمیم، محدوده، توانایی یا محدودیت را مستند کن.
+
+- کد منتشر‌شده source-available.
+- هیچ backdoor، ثابت سخت‌کدشدہ یا مسیر مخفی.
+- هر divergence از قاعده باید در deviation register ثبت شود با دلیل، خطر، کنترل و آزمون.
+- نسخه‌بندی و git history نشان دهد چه کس چه کی تغییر داد.
+- Audit trail برای هر تغییر مهم.
+
+**چرا؟** چون blind trust یعنی blind liability.
+
+---
+
+### ۵. زمان ثابت برای داده‌های محرمانه
+
+**اصل:** بدون درجهٔ لیک از طریق timing.
+
+- مقایسهٔ کلید: `hps_const_time_eq()` نه `memcmp()`
+- انتخاب رمزنگاری: هیچ شاخهٔ وابسته‌به‌داده
+- دسترسی حافظه: pattern یکسان صرف‌نظر از کلید یا پیام
+
+**نمونه:**
+
+```c
+// ❌ ممنوع — timing leak
+int check_pin(const uint8_t *pin, const uint8_t *expected) {
+    for (int i = 0; i < PIN_LEN; i++) {
+        if (pin[i] != expected[i]) {
+            return 0;  // ⏱️ اگر i==0 fail شود، زمان تقریباً صفر؛ 
+                       // اگر i==7، زمان بیشتر است
+        }
+    }
+    return 1;
+}
+
+// ✓ درست — constant-time
+int check_pin(const uint8_t *pin, const uint8_t *expected) {
+    int result = 0;
+    for (int i = 0; i < PIN_LEN; i++) {
+        result |= pin[i] ^ expected[i];  // همیشه PIN_LEN cycles
+    }
+    return result == 0;
+}
+```
+
+**چرا؟** چون مهاجم می‌تواند میکروثانیه را بشمارد.
+
+---
+
+### ۶. آزمون تا نقطهٔ نقض
+
+**اصل:** برای هر حد و تقریب، test case نوشت: صفر، یک، حد دقیق، اضافی یک بایت.
+
+- **Boundary:** length=0, 1, MAX-1, MAX, MAX+1
+- **Overlap:** src == dst, src+1 == dst, (پوشش)
+- **Alignment:** unaligned، cache-line boundary، page boundary
+- **Fuzzing:** 10,000+ random sequences تا crash یا UB
+- **Coverage:** 100% MC/DC برای paths مهم
+
+**نمونه:**
+
+```c
+// test_buffer_copy.c
+void test_zero_length() {
+    uint8_t dst[64], src[64];
+    hps_status_t s = hps_copy(dst, 64, src, 0);
+    assert(s == OK);
+    // — چه شد اگر dst==src؟
+    // — pointer unchanged؟
+}
+
+void test_capacity_boundary() {
+    uint8_t dst[32], src[1024];
+    hps_status_t s = hps_copy(dst, 32, src, 32);
+    assert(s == CAPACITY);  // دقیقاً 32 bytes جا دارم
+    
+    s = hps_copy(dst, 32, src, 33);
+    assert(s == CAPACITY);  // بیش‌تر از ظرفیت
+}
+
+void test_self_overlap() {
+    uint8_t buf[100];
+    // overlapping copy باید predictable باشد
+}
+```
+
+**چرا؟** چون "معمولاً کار می‌کند" یعنی "در تست نمونه کوچک".
+
+---
+
+### ۷. No Undefined Behavior — Signed For Logic, Unsigned For Bits
+
+**اصل:** undefined behavior بدتر از crash است (crash ۱۰۰ جا واضح است، UB می‌تواند ۶ ماه بعد و ۱۰۰ تست رد کردند بعد از‌ گذشته ظاهر شود).
+
+**قوانین:**
+
+- **Signed overflow:** ممنوع. پیش‌شرط یا wrap-around واضح.
+  ```c
+  // ❌ ممنوع — signed overflow UB
+  int sum = a + b;  // اگر sum > INT_MAX، undefined
+  
+  // ✓ درست
+  if (a > INT_MAX - b) return OVERFLOW;
+  int sum = a + b;
+  ```
+
+- **Shift:** فقط `>>` و `<<` با مقادیر بدون علامت، تعداد < عرض.
+  ```c
+  // ❌ ممنوع
+  int x = -5 << 2;  // UB!
+  
+  // ✓ درست
+  unsigned x = 5u;
+  unsigned y = x << 2u;  // همیشه معتبر
+  ```
+
+- **Array indexing:** bounds-check پیش از دسترسی.
+  ```c
+  if (idx >= len) return INDEX_OUT_OF_BOUNDS;
+  uint8_t byte = array[idx];
+  ```
+
+- **Pointer arithmetic:** null-check و alignment.
+
+- **Type punning:** ممنوع. استفاده کن `memcpy` یا view ساختار.
+
+**چرا؟** چون compiler بسیار خاصی است و می‌توانید چندین هفته بگذرانید تا "چرا?".
+
+---
+
+### ۸. صادرکنندهٔ تهدید و کنترل لایه‌شده
+
+**اصل:** دفاع layered — اگر یکی شکست، دوباره می‌شمردیم.
+
+- **Layer 0 — Input Validation:** همهٔ ورودی (مخصوصاً network، file، user) checked.
+- **Layer 1 — Capability Checks:** permission و authorization.
+- **Layer 2 — Resource Limits:** rate limiting، memory budgets، timeout.
+- **Layer 3 — Fail-Safe Default:** اگر شک دارم، deny or drop.
+
+**نمونه:**
+
+```c
+hps_status_t process_packet(const hps_byte_view_t pkt, hps_session_t *s) {
+    // Layer 0: Input validation
+    if (pkt.len == 0 || pkt.len > HPS_MAX_PACKET_SIZE) {
+        return INVALID_SIZE;
+    }
+    
+    // Layer 1: Session capability
+    if (s == NULL || !s->authenticated) {
+        return UNAUTHORIZED;
+    }
+    
+    // Layer 2: Rate limit
+    if (s->packet_count >= QUOTA_PER_SECOND) {
+        return RATE_LIMITED;
+    }
+    
+    // Layer 3: Safe default on suspicious pattern
+    if (detect_malformed_header(pkt)) {
+        s->packet_count++;  // log and increment but do not process
+        return REJECTED;
+    }
+    
+    return process_trusted(pkt, s);
+}
+```
+
+**چرا؟** چون هیچ یک layer نمی‌تواند ۱۰۰٪ perfect باشد. بقیه می‌شمردند.
+
+---
+
+## سختگیری برتر (۵ ستون تقویت)
+
+### ۹. Cryptographic Agility
+
+**اصل:** فرض نکن که امروزی‌های رمزنگاری سالم باقی می‌مانند. ساختاری برای جایگزینی.
+
+- Algorithm نام‌زد — نه hard-coded.
+- KDF، cipher، hash انتخاب‌پذیر at init.
+- پیش‌ترجمهٔ versioning برای key derivation.
+- Transition plan برای deprecation.
+
+```c
+struct hps_crypto_config {
+    hps_cipher_id_t cipher;    // AES_256_GCM or CHACHA20_POLY1305
+    hps_hash_id_t hash;        // SHA256 or SHA3_256
+    hps_kdf_id_t kdf;          // PBKDF2 or Argon2
+};
+```
+
+**چرا؟** چون Q computers یا نقص یافت‌شده ممکن است قریب‌الوقوع باشد.
+
+---
+
+### ۱۰. Reproducible Builds & Audit Trail
+
+**اصل:** یک commit hash یعنی binary یعنی رفتار، محدودیت نشده.
+
+- Compiler، flags، dependencies ثبت‌شده.
+- Build deterministic بدون timestamps.
+- Git history immutable (GPG-signed commits).
+- Deviation register signed و tamper-evident.
+
+```sh
+# verify build reproducibility
+sha256sum hps.a
+# باید صرف‌نظر از کاربر/زمان/سیستم یکی باشد
+```
+
+**چرا؟** چون "من این را منتشر نکردم" باید نامعقول باشد.
+
+---
+
+### ۱۱. Certifiable-by-Design
+
+**اصل:** ساختار از ابتدا برای certification (DO-178C, ISO 26262, IEC 62304).
+
+- Traceability matrix: HPS-NNN → Design → Code → Test.
+- MC/DC coverage reports خودکار.
+- Deviation log و risk assessment برای هر divergence.
+- Configuration management و version control.
+
+```c
+// هر function signature باید قابل‌ردیابی باشد
+//
+// REQ-HPS-032: String copy باید دقیقاً capacity - 1 کپی کند
+// DESIGN: hps_cstr_copy(...) reference implementation
+// TEST: test_cstr_copy_boundary()
+// STATUS: Requirement coverage 100%, MC/DC 100% (target: DO-178C AL-C)
+```
+
+**چرا؟** چون "همانطور که ما ادعا می‌کنیم" باید قابل اثبات باشد.
+
+---
+
+### ۱۲. No Silent Failures
+
+**اصل:** هر error channel باید observable باشد.
+
+- Return codes — نه exceptions.
+- Status struct — نه magic numbers.
+- Logging hook — اختیاری اما standby.
+- Metrics export — برای production monitoring.
+
+```c
+struct hps_error_handler {
+    void (*on_invalid_arg)(const hps_error_t *);
+    void (*on_allocation_failure)(size_t requested);
+    void (*on_timing_anomaly)(const char *context);
+};
+
+void hps_set_error_handler(const struct hps_error_handler *handler);
+```
+
+**چرا؟** چون "نمی‌دانم چرا fail شد" یعنی "نمی‌توانم آن را ثابت کنم".
+
+---
+
+### ۱۳. Hardware & Target-Aware
+
+**اصل:** Abstraction is free — but only until it costs. For HPS, cost is crime.
+
+- Cache-line alignment و DMA-safe buffers هنگامی که relevant.
+- Core affinity options برای RTOS.
+- Memory barrier selection per-target.
+- WCET (Worst-Case Execution Time) analysis per-platform.
+
+```c
+// hps_platform.h — target-specific
+#define HPS_CACHE_LINE_SIZE 64U  // or 32, 128 per CPU
+#define HPS_ALIGN_DMA HPS_ALIGNED(64)
+#define HPS_MEMORY_BARRIER() __asm__ volatile("dmb" ::: "memory")
+```
+
+**چرا؟** چون "معمولاً O(1)" یعنی "؟ اگر میتا طول داده است".
+
+---
+
+### ۱۴. Supply Chain Transparency
+
+**اصل:** Third-party dependency minimal. اگر وجود دارد، رکورد.
+
+- Dependencies listed در SBOM (Software Bill of Materials).
+- هر dependency audited برای security و HPS-compliance.
+- Vendored یا pinned version.
+- SRI hash یا GPG-signed.
+- Libc/compiler تنها external.
+
+```
+SBOM (HPS v1.0):
+- libc (glibc, musl, newlib) — VENDORED per platform
+- libm (optional for DSP) — approved only: OpenBLAS, EIGEN
+- zlib (optional) — audited, PINNED to v1.2.13
+- zero external crypto libraries (all in-tree)
+```
+
+**چرا؟** چون supply-chain attack بر dependencies کاربردی‌ترین است.
+
+---
+
+### ۱۵. Telemetry by Explicit Opt-In
+
+**اصل:** تا بدی من می‌دانم چه می‌شود، اما user باید control کند.
+
+- Logging، metrics، remote reporting — همگی optional.
+- Telemetry hook اختیاری، نه default.
+- No PII، no covert channels.
+- User می‌تواند audit logs را خوانده و disable کند.
+
+```c
+struct hps_telemetry {
+    bool enable_metrics;      // default: false
+    bool send_errors_remote;  // default: false
+    int max_log_size_mb;      // <= 1 MB per session
+};
+
+void hps_set_telemetry(const struct hps_telemetry *cfg);
+```
+
+**چرا؟** چون "برای بهتر کردن" نباید "بدون بپرسیدن" معنی داشته باشد.
+
+---
+
+## سختگیری پذیرش (Acceptance Criteria)
+
+کد در اصلی**merge نمی‌شود** مگر:
+
+| معیار | شاهد |
 |---|---|
-| کپی، جابه‌جایی، پرکردن و پاک‌سازی | memory/hps_memory_bytes.h و memory/hps_byte_buffer.h برای درج، حذف و ویرایش در ظرفیت ثابت |
-| جست‌وجو در متن و بایت | memory/hps_sequence.h با طول صریح. الگوی خالی یا نامعتبر مانند عدم تطابق، اندیس length می‌دهد. شمارش بدون هم‌پوشانی است. جست‌وجوی مستقیم در بدترین حالت O(n × m) و فضای کمکی O(1) دارد. |
-| جایگزینی و وارونه‌کردن | hps_bytes_replace با منبع مجزا و حداکثر یک جابه‌جایی دنباله. hps_bytes_reverse ترتیب بایت‌ها را تغییر می‌دهد و برای وارونه‌کردن حروف UTF-8 مناسب نیست. |
-| متن طول‌دار | string/hps_string.h صفر میانی را داده می‌داند. trim بدون کپی، آغاز و طول را برمی‌گرداند. تغییر حالت حروف فقط ASCII است. سازندهٔ JSON دو گذر دارد و اعتبار UTF-8 بر عهدهٔ فراخواننده است. |
-| رشتهٔ C | string/cstr.h برای ورودی پایان‌یافته با صفر است. hps_string_to_cstr ظرفیت شامل پایان‌دهنده می‌خواهد و صفر میانی را رد می‌کند تا داده بی‌صدا کوتاه نشود. |
-| اعداد و هگز | encoding/hps_number_text.h، hps_bcd.h، hps_hex.h و hps_binary.h. عرض عدد بدون علامت روی سیم بین ۱ تا ۸ بایت و ترتیب بایت صریح است. تبدیل float به الگوی بیتی قابل حمل فرض نشده است. |
-| بیت و نیبل | memory/hps_bits.h اندیس صفرمبنا دارد. بیت صفر در HPS_MSB0 ماسک 0x80 و در HPS_LSB0 ماسک 0x01 دارد. bitmap فعلی ISO8583 یک‌مبناست. ورودی عددی نیبل ۰ تا ۱۵ است. برای کاراکتر ابتدا hps_hex_to_nibble را فراخوانی کنید. |
+| **Requirement Tracing** | Mapping دوطرفهٔ REQ → Design → Code → Test |
+| **MC/DC Coverage** | 100% برای paths مهم (targeting DO-178C) |
+| **Static Analysis** | PC-lint Plus یا Coverity، تعیین تکلیف همهٔ هشدار‌ها |
+| **Dynamic Testing** | ASan، UBSan، TSan پاس‌شده. Fuzzing ۱۰۰۰۰+ input |
+| **Boundary & Error** | صفر، یک، MAX-1، MAX، MAX+1 test، وضعیت تمام شاخه‌ها |
+| **Platform Verification** | WCET، memory layout، alignment روی target hardware |
+| **Code Review** | دو reviewer independent، checklist passed |
+| **Deviation Register** | هر استثنا signed و risk-assessed |
+| **Documentation** | API contract، preconditions، postconditions، examples |
+| **Reproducible Build** | Same binary from commit hash |
 
-برای نمونه، در دادهٔ سه‌بایتی `A 00 B` جست‌وجوی B اندیس ۲ را می‌دهد. ارسال همان داده به تابع معمولی C-string فقط A را قابل مشاهده می‌کند. در نتیجه تبدیل صریح به C-string با HPS_ERR_INVALID_ARG شکست می‌خورد و مقصد قبلی حفظ می‌شود.
+---
 
-### تصمیم دربارهٔ کدهای مرجع
+## فلسفهٔ نهایی
 
-- منطق مشترک LibArray، uint8array، bytearray، strutils و stringbuilder بین عملیات حافظه، دنباله، قالب عددی و متن تقسیم شد. توابع مربوط به نماها صرفاً برای استخراج الگوریتم بررسی شدند.
-- منطق byte، char، libUint8 و bitwise از عملیات ASCII، hex و بیت استفاده می‌کند. برای تشخیص رقم ده‌دهی و حرف از hps_ascii_is_digit و hps_ascii_is_alpha موجود استفاده کنید.
-- برای mem، smartenum و بخش‌های مربوط به انواع پایه از ماژول‌های موجود حافظه، enum/traits و base استفاده می‌کنیم. قالب‌بندی وابسته به libc، مدیریت خودکار heap و افزونه‌های GNU در smartpointer، closure و interface_assert وارد مسیر C89 نمی‌شوند. callback با context صریح و انتساب به اشاره‌گر تابع نوع‌دار جایگزین قابل حمل‌اند.
-- مقایسهٔ عددی با تفریق ممکن است سرریز کند. مقایسهٔ ترتیب آدرس اشیای مستقل نیز قرارداد عمومی معتبری ندارد. برای مقایسهٔ محتوای بایت‌ها از hps_memcmp و برای ترتیب اشیای دامنه از مقایسه‌گر نوع‌دار استفاده کنید.
-- پروفایل سوئیچ و قواعد دستگاه خارج از هسته می‌مانند. قالب bitmap هر سوئیچ باید از طریق پروفایل موتور موجود ISO8583 تعیین شود.
+**HPS نه framework برای همه است.**
 
-از ریشهٔ مخزن، `sh tests/hps/check_freestanding.sh` برای ماتریس زبان و `sh tests/architecture/check.sh` برای بررسی مرز لایه‌ها و رفتار تراکنش اجرا می‌شود.
+اگر:
+- 99% سرعت کافی است (نه ۹۹.۹۹۹%)
+- Fail-open منطقی است (نه fail-secure)
+- Undefined behavior «ناپیش‌بینی‌شده» به معنی acceptable است
+- Timing leaks «عملی» نیست
+- Audit trail اختیاری است
+
+**... پس از دیگری استفاده کنید.**
+
+---
+
+**HPS برای مواردی است که شکست = death, injury, breach یا bankruptcy.**
+
+اگر یا:
+- آسمان پرواز می‌کند
+- موتور می‌دود
+- پیوند خصوصی
+- شبکهٔ هسته
+
+**... و شما می‌خواهید امشب خواب بخور.**
+
+---
+
+## تعهد
+
+ما تعهد می‌کنیم:
+
+1. هرگز **convenience در خطر** را ترجیح ندهیم.
+2. **Transparency** را maintenance burden فرض کنیم.
+3. **Signed deviations** را خواری عرف کنیم.
+4. **Reproducibility** را requirement نه option فرض کنیم.
+5. به **hardware** احترام بگذاریم (compile و run، نه abstract away).
+6. **Certification** را architecture design کنیم (نه afterwards band-aid).
+7. **Developers** را trust کنیم اما **قرارداد** ایجاد کنیم.
+8. **Timing** و **semantics** را جدی بگیریم.
+
+---
+
+**HPS: نه معذلت‌خواهی. صرفاً حقایق و اثبات.**
+
