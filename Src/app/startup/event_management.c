@@ -153,36 +153,52 @@ static void event_management_start_runtime(void) {
 		//LOG_INFO(LOG_MOD_EVENT, "after");
 	}
 }
-
-static void event_management_poll_once(void) {
-	static uint32_t last_mobile_status_ms;
-    static bool notified;
-    bool ready = true;
-	const unsigned char connection = terminal_config_get_connection_type();
-
-	if (connection == CONNECTION_TYPE_WIFI) {
+static bool update_connection_status(const uint8_t connection) {
+	bool ready = true;
+	//static bool notified;
+	//static uint32_t last_mobile_status_ms;
+	//if (connection == CONNECTION_TYPE_WIFI) {
+	//	pal_wifi_poll_saved_link();
+	//}
+	//else if (connection == CONNECTION_TYPE_GPRS && (terminal_has_business_id() || event_management_has_saved_network())) {
+	//	const uint32_t now = pal_timer_get_count();
+	//	ready = wl_poll_saved();
+	//	if (wl_last_init_error() == 0) {
+	//		notified = false;
+	//	}
+	//	if (!ready && wl_last_init_error() != 0) {
+	//		if (!notified) {
+	//			notified = true;
+	//			screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
+	//			ui_show_dialog(DIALOG_SHOW_SLEEP,
+	//				2,
+	//				TR("راه‌اندازی سیم‌کارت ناموفق بود", "SIM setup failed"),
+	//				TR("تنظیمات شبکه را بررسی کنید", "Check network settings"));
+	//		}
+	//	}
+	//	if ((uint32_t)(now - last_mobile_status_ms) >= 1000u) {
+	//		last_mobile_status_ms = now;
+	//		terminal_refresh_mobile_data_icon();
+	//	}
+	//}
+	switch (connection) {
+	case CONNECTION_TYPE_WIFI:
 		pal_wifi_poll_saved_link();
-	} else if (connection == CONNECTION_TYPE_GPRS &&
-               (terminal_has_business_id() || event_management_has_saved_network())) {
+		break;
+	case CONNECTION_TYPE_GPRS: {
 		const uint32_t now = pal_timer_get_count();
 		ready = wl_poll_saved();
-        if (wl_last_init_error() == 0) notified = false;
-        if (!ready && wl_last_init_error() != 0) {
-
-            if (!notified) {
-                notified = true;
-                screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
-                ui_show_dialog(DIALOG_SHOW_SLEEP, 2, TR("راه‌اندازی سیم‌کارت ناموفق بود", "SIM setup failed"),
-                               TR("تنظیمات شبکه را بررسی کنید", "Check network settings"));
-            }
-        }
-        if ((uint32_t)(now - last_mobile_status_ms) >= 1000u) {
-			last_mobile_status_ms = now;
-			terminal_refresh_mobile_data_icon();
-		}
+	} break;
+	default:
+		break;
 	}
 	event_management_check_timers(NULL, NULL);
-	if (ready) event_management_check_pending_reversal(NULL, NULL);
+	return ready;
+}
+static void event_management_poll_once(void) {
+	if (update_connection_status(terminal_config_get_connection_type())) {
+		event_management_check_pending_reversal(NULL, NULL);
+	}
 	event_management_poll_magstripe(NULL, NULL);
 	event_management_poll_keyboard(NULL, NULL);
 #if TERMINAL_PERIODIC_CONFIG_ENABLED
@@ -404,7 +420,6 @@ int event_management_poll_magstripe(char* output_string, char* input_string) {
 				}
 			}
 		}
-
 		//--------------------------------------------------
 		if (send_reversal_status) {
 			menu_show_customer_menu_after_getting_card_track2(customer_card_track2);

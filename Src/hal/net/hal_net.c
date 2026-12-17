@@ -49,7 +49,7 @@ int _net_temp_dial = 0;
  * 1. Internal DRY Helpers
  * ========================================================================== */
 
-static void net_save_special_transaction(transaction_t *tr) { (void)tr; }
+static void net_save_special_transaction(transaction_t* tr) { (void)tr; }
 
 static bool net_setup_lan(void) {
     bool bDhcp = (hps_cstr_compare(g_terminal_network_settings.lan.sub_network_mask, "255.255.255.255") == 0);
@@ -57,11 +57,12 @@ static bool net_setup_lan(void) {
         if (pal_net_dhcp_start() < 0) {
             return false;
         }
-    } else {
+    }
+    else {
         pal_net_dhcp_stop();
         if (pal_net_ethernet_set(g_terminal_network_settings.lan.local_ip,
-                   g_terminal_network_settings.lan.sub_network_mask,
-                   g_terminal_network_settings.lan.broadcast_ip_address, 0) != 0) {
+            g_terminal_network_settings.lan.sub_network_mask,
+            g_terminal_network_settings.lan.broadcast_ip_address, 0) != 0) {
             return false;
         }
     }
@@ -77,18 +78,18 @@ static bool net_setup_lan(void) {
     return true;
 }
 
-static bool net_build_dial_string(char *dial_number, size_t cap) {
+static bool net_build_dial_string(char* dial_number, size_t cap) {
     hps_memset(dial_number, 0, cap);
     if (g_connect_to_management) {
         hps_cstr_format(dial_number, cap, "%s%.15s.", g_management_dial_prefix,
-                        terminal_get_management_telephone());
+            terminal_get_management_telephone());
         return true;
     }
     if (*(g_terminal_network_settings.hdlc.telephone_number1) &&
         *(g_terminal_network_settings.hdlc.telephone_number2)) {
         hps_cstr_format_unbounded(dial_number, "%s;%s.",
-                g_terminal_network_settings.hdlc.telephone_number1,
-                g_terminal_network_settings.hdlc.telephone_number2);
+            g_terminal_network_settings.hdlc.telephone_number1,
+            g_terminal_network_settings.hdlc.telephone_number2);
         return true;
     }
     if (*(g_terminal_network_settings.hdlc.telephone_number1)) {
@@ -129,11 +130,11 @@ int mdm_dial(void) {
     return false;
 }
 
-int mdm_send(unsigned char *p_data, int len) {
+int mdm_send(unsigned char* p_data, int len) {
     return (pal_net_modem_send(p_data, len) == 0);
 }
 
-int mdm_recv(unsigned char *buffer, unsigned short *p_buff_len) {
+int mdm_recv(unsigned char* buffer, unsigned short* p_buff_len) {
     unsigned char uc_ret;
     while ((uc_ret = pal_net_modem_receive(buffer, p_buff_len)) == 0x0c) {
         timer_create_delay(100);
@@ -149,7 +150,7 @@ void mdm_hangup(void) {
  * 3. Connection Lifecycle (Switch-Case, Zero Duplicate Code)
  * ========================================================================== */
 
-const char *net_connection_type_name(unsigned char type) {
+const char* net_connection_type_name(unsigned char type) {
     switch (type) {
     case CONNECTION_TYPE_WIFI: return "wifi";
     case CONNECTION_TYPE_GPRS: return "gprs";
@@ -227,11 +228,12 @@ int net_preconnect(bool allow_connection_change) {
         }
         if (!g_sim_card) {
             LOG_WARN(LOG_MOD_NET, "GPRS unavailable: SIM or modem could not be initialized");
-        } else {
+        }
+        else {
             LOG_WARN(LOG_MOD_NET, "GPRS unavailable: no active cellular data link");
         }
         return terminal_config_get_auto_change_connection_type_status() &&
-               cust_change_auto_connection_type(false, attempt_limit) == 1;
+            cust_change_auto_connection_type(false, attempt_limit) == 1;
 
     default:
         return true;
@@ -275,7 +277,7 @@ int net_connect(void) {
     }
 
     case CONNECTION_TYPE_LAN: {
-        const char *dst_ip = g_terminal_network_settings.lan.host_ip;
+        const char* dst_ip = g_terminal_network_settings.lan.host_ip;
         unsigned short dst_port = g_terminal_network_settings.lan.host_port;
         net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
         if (g_connect_to_management) {
@@ -298,7 +300,7 @@ int net_connect(void) {
  * 4. Low-Level TCP / SSL Endpoint & Framed I/O (Backed by `hps_net`)
  * ========================================================================== */
 
-int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
+int net_connect_tcp(const char* ip, unsigned short port, bool bind_ethernet) {
     int ret;
     uint32_t started;
     uint32_t opened;
@@ -331,7 +333,8 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
             g_network_socket = -1;
             return ret;
         }
-    } else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+    }
+    else if (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
         int route_status = pal_net_set_route(PAL_NET_ROUTE_WIFI);
         if (route_status != 0) {
             LOG_WARN(LOG_MOD_WIFI, "Wi-Fi route selection failed: sdk_rc=%d", route_status);
@@ -341,8 +344,8 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
     ready = pal_timer_get_count();
     ret = pal_net_tcp_connect(g_network_socket, ip, port);
     LOG_INFO(LOG_MOD_NET, "TCP timing: socket_ms=%lu route_ms=%lu connect_ms=%lu sdk_rc=%d",
-             (unsigned long)(opened - started), (unsigned long)(ready - opened),
-             (unsigned long)(pal_timer_get_count() - ready), ret);
+        (unsigned long)(opened - started), (unsigned long)(ready - opened),
+        (unsigned long)(pal_timer_get_count() - ready), ret);
     if (ret != 0) {
         if (!bind_ethernet && pal_net_is_already_connected(ret) &&
             (ret != -16 || terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS)) {
@@ -350,7 +353,7 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
             return 0;
         }
         LOG_ERR(LOG_MOD_NET, "TCP connect failed: endpoint=%s:%u reason=%s sdk_rc=%d",
-                ip, (unsigned int)port, ret == -13 ? "timeout" : "sdk_error", ret);
+            ip, (unsigned int)port, ret == -13 ? "timeout" : "sdk_error", ret);
         pal_net_socket_close(g_network_socket);
         g_network_socket = -1;
         return ret;
@@ -359,7 +362,7 @@ int net_connect_tcp(const char *ip, unsigned short port, bool bind_ethernet) {
     return 0;
 }
 
-int net_connect_ssl(const char *ip, unsigned short port, bool initSsl) {
+int net_connect_ssl(const char* ip, unsigned short port, bool initSsl) {
     int sret;
     if (!ip || ip[0] == '\0' || port == 0) {
         LOG_ERR(LOG_MOD_SSL, "SSL invalid endpoint: ip='%s' port=%u", ip ? ip : "", (unsigned int)port);
@@ -370,7 +373,7 @@ int net_connect_ssl(const char *ip, unsigned short port, bool initSsl) {
         ssl_init();
     }
     LOG_INFO(LOG_MOD_SSL, "Connecting: transport=tls endpoint=%s:%u", ip, (unsigned int)port);
-    sret = ssl_connect((char *)ip, (short)port);
+    sret = ssl_connect((char*)ip, (short)port);
     if (sret < 0) {
         LOG_ERR(LOG_MOD_SSL, "TLS connect failed: endpoint=%s:%u sdk_rc=%d", ip, (unsigned int)port, sret);
         return -1;
@@ -379,24 +382,24 @@ int net_connect_ssl(const char *ip, unsigned short port, bool initSsl) {
     return 0;
 }
 
-int net_connect_endpoint(const char *ip, unsigned short port, net_transport_proto proto,
-                        bool bind_ethernet, bool initSsl) {
+int net_connect_endpoint(const char* ip, unsigned short port, net_transport_proto proto,
+    bool bind_ethernet, bool initSsl) {
     return (proto == NET_PROTO_SSL)
         ? net_connect_ssl(ip, port, initSsl)
         : net_connect_tcp(ip, port, bind_ethernet);
 }
 
-int net_connect_to_endpoint(const net_endpoint_t *endpnt) {
+int net_connect_to_endpoint(const net_endpoint_t* endpnt) {
     if (!endpnt) return -1;
     return net_connect_endpoint(endpnt->ip, endpnt->port, endpnt->proto,
-                               endpnt->bind_lan_if, endpnt->init_ssl);
+        endpnt->bind_lan_if, endpnt->init_ssl);
 }
 
-int net_send_raw(int sock, net_transport_proto proto, const unsigned char *data, int len) {
+int net_send_raw(int sock, net_transport_proto proto, const unsigned char* data, int len) {
     int sent = 0;
     if (!data || len <= 0) return -1;
     if (proto == NET_PROTO_SSL) {
-        int r = ssl_send((char *)data, len);
+        int r = ssl_send((char*)data, len);
         if (r < 0) {
             LOG_ERR(LOG_MOD_SSL, "ssl_Send failed: ret=%d len=%d", r, len);
             return r;
@@ -406,10 +409,10 @@ int net_send_raw(int sock, net_transport_proto proto, const unsigned char *data,
     while (sent < len) {
         const bool cellular = terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
         const uint32_t started = cellular ? pal_timer_get_count() : 0u;
-        int r = pal_net_socket_send(sock, (char *)(data + sent), len - sent, 0);
+        int r = pal_net_socket_send(sock, (char*)(data + sent), len - sent, 0);
         if (cellular) {
             LOG_INFO(LOG_MOD_GPRS, "Cellular TCP send: requested=%d rc=%d elapsed_ms=%lu",
-                     len - sent, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
+                len - sent, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
         }
         if (r <= 0) {
             LOG_ERR(LOG_MOD_NET, "pal_net_socket_send failed: r=%d sent=%d/%d", r, sent, len);
@@ -420,15 +423,15 @@ int net_send_raw(int sock, net_transport_proto proto, const unsigned char *data,
     return sent;
 }
 
-int net_recv_raw(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf) {
+int net_recv_raw(int sock, net_transport_proto proto, unsigned char* buf, int maxBuf) {
     if (!buf || maxBuf <= 0) return -1;
     if (proto == NET_PROTO_SSL) {
-        return ssl_recv((char *)buf, maxBuf);
+        return ssl_recv((char*)buf, maxBuf);
     }
-    return pal_net_socket_receive(sock, (char *)buf, maxBuf, 0);
+    return pal_net_socket_receive(sock, (char*)buf, maxBuf, 0);
 }
 
-int net_send_framed(int sock, net_transport_proto proto, const unsigned char *payload, int payloadLen) {
+int net_send_framed(int sock, net_transport_proto proto, const unsigned char* payload, int payloadLen) {
     hps_vec_storage(frame, unsigned char, 1024);
     int total_len = payloadLen + 2;
     if (!payload || payloadLen <= 0 || total_len > (int)sizeof(frame)) {
@@ -442,13 +445,13 @@ int net_send_framed(int sock, net_transport_proto proto, const unsigned char *pa
         return -1;
     }
     monitor_ecd_log_frame(proto == NET_PROTO_SSL ? "lan/tls" : "lan/tcp",
-                          false, true, frame, (size_t)total_len);
+        false, true, frame, (size_t)total_len);
     LOG_INFO(LOG_MOD_NET, "%s send framed OK: %d bytes (payload=%d)",
-             (proto == NET_PROTO_SSL) ? "SSL" : "TCP", total_len, payloadLen);
+        (proto == NET_PROTO_SSL) ? "SSL" : "TCP", total_len, payloadLen);
     return total_len;
 }
 
-int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
+int net_recv_framed_tcp(int sock, unsigned char* buf, int maxBuf) {
     int got = 0;
     int r;
     int expected;
@@ -457,10 +460,10 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     while (got < 2) {
         const bool cellular = terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
         const uint32_t started = cellular ? pal_timer_get_count() : 0u;
-        r = pal_net_socket_receive(sock, (char *)(buf + got), 2 - got, 0);
+        r = pal_net_socket_receive(sock, (char*)(buf + got), 2 - got, 0);
         if (cellular) {
             LOG_INFO(LOG_MOD_GPRS, "Cellular TCP recv header: requested=%d rc=%d elapsed_ms=%lu",
-                     2 - got, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
+                2 - got, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
         }
         if (r <= 0) {
             LOG_ERR(LOG_MOD_NET, "TCP frame header read failed: sdk_rc=%d bytes_read=%d", r, got);
@@ -476,10 +479,10 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
     while (got < (expected + 2)) {
         const bool cellular = terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS;
         const uint32_t started = cellular ? pal_timer_get_count() : 0u;
-        r = pal_net_socket_receive(sock, (char *)(buf + got), (expected + 2) - got, 0);
+        r = pal_net_socket_receive(sock, (char*)(buf + got), (expected + 2) - got, 0);
         if (cellular) {
             LOG_INFO(LOG_MOD_GPRS, "Cellular TCP recv payload: requested=%d rc=%d elapsed_ms=%lu",
-                     (expected + 2) - got, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
+                (expected + 2) - got, r, (unsigned long)(uint32_t)(pal_timer_get_count() - started));
         }
         if (r <= 0) {
             LOG_ERR(LOG_MOD_NET, "TCP frame read failed: sdk_rc=%d bytes_read=%d expected_bytes=%d", r, got, expected + 2);
@@ -492,15 +495,15 @@ int net_recv_framed_tcp(int sock, unsigned char *buf, int maxBuf) {
 }
 
 
-static int net_recv_framed_ssl(unsigned char *buf, int maxBuf) {
-    int r = ssl_recv((char *)buf, maxBuf);
+static int net_recv_framed_ssl(unsigned char* buf, int maxBuf) {
+    int r = ssl_recv((char*)buf, maxBuf);
     if (r < 0) {
         LOG_ERR(LOG_MOD_SSL, "SSL recv framed failed: ret=%d", r);
     }
     return r;
 }
 
-int net_recv_framed(int sock, net_transport_proto proto, unsigned char *buf, int maxBuf) {
+int net_recv_framed(int sock, net_transport_proto proto, unsigned char* buf, int maxBuf) {
     return (proto == NET_PROTO_SSL)
         ? net_recv_framed_ssl(buf, maxBuf)
         : net_recv_framed_tcp(sock, buf, maxBuf);
@@ -516,7 +519,7 @@ static unsigned char net_transaction_connection_type(void)
     return type;
 }
 
-static const char *net_transaction_transport(unsigned char type, net_transport_proto proto)
+static const char* net_transaction_transport(unsigned char type, net_transport_proto proto)
 {
     switch (type) {
     case CONNECTION_TYPE_WIFI: return proto == NET_PROTO_SSL ? "wifi/tls" : "wifi/tcp";
@@ -527,8 +530,8 @@ static const char *net_transaction_transport(unsigned char type, net_transport_p
     }
 }
 
-static int net_transaction_write(uint8_t *frame, int length, bool framed,
-                                 net_transport_proto proto)
+static int net_transaction_write(uint8_t* frame, int length, bool framed,
+    net_transport_proto proto)
 {
     if (!framed) {
         return mdm_send(frame, length) ? length : -1;
@@ -538,8 +541,8 @@ static int net_transaction_write(uint8_t *frame, int length, bool framed,
     return net_send_raw(g_network_socket, proto, frame, length);
 }
 
-static int net_transaction_read(uint8_t *frame, int capacity, bool framed,
-                                net_transport_proto proto)
+static int net_transaction_read(uint8_t* frame, int capacity, bool framed,
+    net_transport_proto proto)
 {
     unsigned short length = (unsigned short)capacity;
 
@@ -549,12 +552,12 @@ static int net_transaction_read(uint8_t *frame, int capacity, bool framed,
     return net_recv_framed(g_network_socket, proto, frame, capacity);
 }
 
-static bool net_exchange_transaction(transaction_t *transaction, unsigned char type, bool show_ui)
+static bool net_exchange_transaction(transaction_t* transaction, unsigned char type, bool show_ui)
 {
     hps_vec_storage(frame, uint8_t, 1024) = { 0 };
     hps_byte_buffer_t message;
     const net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
-    const char *transport = net_transaction_transport(type, proto);
+    const char* transport = net_transaction_transport(type, proto);
     const bool framed = type != CONNECTION_TYPE_HDLC;
     const bool save_special = type == CONNECTION_TYPE_HDLC || type == CONNECTION_TYPE_LAN;
     const int prefix = framed ? 2 : 0;
@@ -586,7 +589,7 @@ static bool net_exchange_transaction(transaction_t *transaction, unsigned char t
             net_save_special_transaction(transaction);
         }
         LOG_WARN(LOG_MOD_NET, "Transaction write failed: transport=%s expected_bytes=%d sdk_rc=%d",
-                 transport, wire_bytes, result);
+            transport, wire_bytes, result);
         return false;
     }
     monitor_ecd_log_frame(transport, false, framed, frame, (size_t)wire_bytes);
@@ -598,14 +601,15 @@ static bool net_exchange_transaction(transaction_t *transaction, unsigned char t
     if (!transaction_save_in_last_transaction_file(transaction)) {
         LOG_ERR(LOG_MOD_NET, "Pending record write failed stan=%d", (int)transaction->reference.stan);
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
-    } else if (transaction_is_financial_type(transaction) &&
-               terminal_config_debug_current() == TERMINAL_DEBUG_DROP_0210) {
+    }
+    else if (transaction_is_financial_type(transaction) &&
+        terminal_config_debug_current() == TERMINAL_DEBUG_DROP_0210) {
         terminal_config_debug_end();
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت اصلاحیه", "Preparing reversal"));
         transaction->result.communication_error = COMM_ERR_RECEIVETIMEOUT;
         transaction->result.action_code = -1;
         LOG_WARN(LOG_MOD_NET, "TEST 0420: 0200 saved, skipping 0210 read stan=%d",
-                 (int)transaction->reference.stan);
+            (int)transaction->reference.stan);
         /* transaction_exchange closes the unread stream before reconnecting. */
         return false;
 #endif
@@ -625,10 +629,10 @@ static bool net_exchange_transaction(transaction_t *transaction, unsigned char t
     payload_bytes = wire_bytes - prefix;
     if (wire_bytes > capacity ||
         (framed && (payload_bytes > 1000 ||
-                    payload_bytes != (((int)frame[0] << 8) | (int)frame[1])))) {
+            payload_bytes != (((int)frame[0] << 8) | (int)frame[1])))) {
         transaction->result.communication_error = COMM_ERR_BADFORMAT;
         LOG_WARN(LOG_MOD_NET, "Invalid transaction frame length: transport=%s wire_bytes=%d",
-                 transport, wire_bytes);
+            transport, wire_bytes);
         return false;
     }
     monitor_ecd_log_frame(transport, true, framed, frame, (size_t)wire_bytes);
@@ -641,7 +645,7 @@ static bool net_exchange_transaction(transaction_t *transaction, unsigned char t
     return true;
 }
 
-int net_send(transaction_t *transaction) {
+int net_send(transaction_t* transaction) {
     const unsigned char connection_kind = net_transaction_connection_type();
     int n_width = 0;
     int n_height = 0;
@@ -670,7 +674,7 @@ int net_send(transaction_t *transaction) {
     return ret;
 }
 
-int net_send_in_background(transaction_t *transaction) {
+int net_send_in_background(transaction_t* transaction) {
     const unsigned char type = net_transaction_connection_type();
 
     if (net_transaction_transport(type, NET_PROTO_TCP) == NULL) {
@@ -744,7 +748,7 @@ int net_lan_check(void) {
  * 7. Thread-Safe `hps_net_ops_t` PAX Adapter + Legacy `network_i` VTable
  * ========================================================================== */
 
-static hps_net_status_t pal_hps_net_init(void *ctx) {
+static hps_net_status_t pal_hps_net_init(void* ctx) {
     const unsigned char connection = terminal_config_get_connection_type();
     const int status = net_init();
     (void)ctx;
@@ -755,14 +759,14 @@ static hps_net_status_t pal_hps_net_init(void *ctx) {
     return status > 0 ? HPS_NET_OK : HPS_NET_ERR_IO;
 }
 
-static hps_net_status_t pal_hps_net_preconnect(bool allow_fallback, void *ctx) {
+static hps_net_status_t pal_hps_net_preconnect(bool allow_fallback, void* ctx) {
     (void)ctx;
     return net_preconnect(allow_fallback) ? HPS_NET_OK : HPS_NET_ERR_NOT_READY;
 }
 
-static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
-                                         hps_net_handle_t *out_handle,
-                                         void *ctx) {
+static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t* ep,
+    hps_net_handle_t* out_handle,
+    void* ctx) {
     net_transport_proto proto;
     bool bindLan;
     bool initSsl;
@@ -770,7 +774,7 @@ static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
     (void)ctx;
 
     if (!ep || !out_handle) return HPS_NET_ERR_INVALID_ARG;
-    proto   = (ep->proto == HPS_NET_PROTO_TLS) ? NET_PROTO_SSL : NET_PROTO_TCP;
+    proto = (ep->proto == HPS_NET_PROTO_TLS) ? NET_PROTO_SSL : NET_PROTO_TCP;
     bindLan = ((ep->flags & HPS_NET_FLAG_BIND_IF) != 0u);
     initSsl = ((ep->flags & HPS_NET_FLAG_INIT_TLS) != 0u);
 
@@ -782,11 +786,12 @@ static hps_net_status_t pal_hps_net_open(const hps_net_endpoint_t *ep,
     return HPS_NET_OK;
 }
 
-static void pal_hps_net_close(hps_net_handle_t handle, void *ctx) {
+static void pal_hps_net_close(hps_net_handle_t handle, void* ctx) {
     (void)ctx;
     if (terminal_config_get_ssl_status() && handle == (hps_net_handle_t)handleOfSslSocket) {
         ssl_disconnect();
-    } else if (handle >= 0) {
+    }
+    else if (handle >= 0) {
         pal_net_socket_close((int)handle);
         if ((int)handle == g_network_socket) {
             g_network_socket = -1;
@@ -794,25 +799,25 @@ static void pal_hps_net_close(hps_net_handle_t handle, void *ctx) {
     }
 }
 
-static int32_t pal_hps_net_send_some(hps_net_handle_t handle, const uint8_t *data, size_t len, void *ctx) {
+static int32_t pal_hps_net_send_some(hps_net_handle_t handle, const uint8_t* data, size_t len, void* ctx) {
     net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
     (void)ctx;
     if (proto == NET_PROTO_SSL) {
-        return (int32_t)ssl_send((char *)data, (int)len);
+        return (int32_t)ssl_send((char*)data, (int)len);
     }
-    return (int32_t)pal_net_socket_send((int)handle, (char *)data, (int)len, 0);
+    return (int32_t)pal_net_socket_send((int)handle, (char*)data, (int)len, 0);
 }
 
-static int32_t pal_hps_net_recv_some(hps_net_handle_t handle, uint8_t *buf, size_t cap, void *ctx) {
+static int32_t pal_hps_net_recv_some(hps_net_handle_t handle, uint8_t* buf, size_t cap, void* ctx) {
     net_transport_proto proto = terminal_config_get_ssl_status() ? NET_PROTO_SSL : NET_PROTO_TCP;
     (void)ctx;
     if (proto == NET_PROTO_SSL) {
-        return (int32_t)ssl_recv((char *)buf, (int)cap);
+        return (int32_t)ssl_recv((char*)buf, (int)cap);
     }
-    return (int32_t)pal_net_socket_receive((int)handle, (char *)buf, (int)cap, 0);
+    return (int32_t)pal_net_socket_receive((int)handle, (char*)buf, (int)cap, 0);
 }
 
-static void pal_hps_net_cleanup(void *ctx) {
+static void pal_hps_net_cleanup(void* ctx) {
     (void)ctx;
     net_cleanup();
 }
@@ -827,37 +832,37 @@ static const hps_net_ops_t s_pal_hps_net_ops = {
     pal_hps_net_cleanup
 };
 
-const hps_net_ops_t *pal_net_ops_get(void) {
+const hps_net_ops_t* pal_net_ops_get(void) {
     return &s_pal_hps_net_ops;
 }
 
-static int32_t net_if_init(void)                      { return (int32_t)net_init(); }
+static int32_t net_if_init(void) { return (int32_t)net_init(); }
 static int32_t net_if_preconnect(bool allow_fallback) { return (int32_t)net_preconnect(allow_fallback); }
-static int32_t net_if_connect(void)                   { return (int32_t)net_connect(); }
-static void    net_if_disconnect(void)                { net_disconnect(); }
-static void    net_if_cleanup(void)                   { net_cleanup(); }
+static int32_t net_if_connect(void) { return (int32_t)net_connect(); }
+static void    net_if_disconnect(void) { net_disconnect(); }
+static void    net_if_cleanup(void) { net_cleanup(); }
 
-static int32_t net_if_connect_tcp(const char *ip, uint16_t port, bool bind_lan) {
+static int32_t net_if_connect_tcp(const char* ip, uint16_t port, bool bind_lan) {
     return (int32_t)net_connect_tcp(ip, (unsigned short)port, bind_lan);
 }
-static int32_t net_if_connect_ssl(const char *ip, uint16_t port, bool init_ssl) {
+static int32_t net_if_connect_ssl(const char* ip, uint16_t port, bool init_ssl) {
     return (int32_t)net_connect_ssl(ip, (unsigned short)port, init_ssl);
 }
-static int32_t net_if_connect_endpoint(const char *ip, uint16_t port, net_transport_proto proto,
-                                       bool bind_lan, bool init_ssl) {
+static int32_t net_if_connect_endpoint(const char* ip, uint16_t port, net_transport_proto proto,
+    bool bind_lan, bool init_ssl) {
     return (int32_t)net_connect_endpoint(ip, (unsigned short)port, proto, bind_lan, init_ssl);
 }
-static int32_t net_if_send_raw(net_socket_t sock, net_transport_proto proto, const uint8_t *data, int32_t len) {
-    return (int32_t)net_send_raw((int)sock, proto, (const unsigned char *)data, (int)len);
+static int32_t net_if_send_raw(net_socket_t sock, net_transport_proto proto, const uint8_t* data, int32_t len) {
+    return (int32_t)net_send_raw((int)sock, proto, (const unsigned char*)data, (int)len);
 }
-static int32_t net_if_recv_raw(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf) {
-    return (int32_t)net_recv_raw((int)sock, proto, (unsigned char *)buf, (int)max_buf);
+static int32_t net_if_recv_raw(net_socket_t sock, net_transport_proto proto, uint8_t* buf, int32_t max_buf) {
+    return (int32_t)net_recv_raw((int)sock, proto, (unsigned char*)buf, (int)max_buf);
 }
-static int32_t net_if_send_framed(net_socket_t sock, net_transport_proto proto, const uint8_t *payload, int32_t len) {
-    return (int32_t)net_send_framed((int)sock, proto, (const unsigned char *)payload, (int)len);
+static int32_t net_if_send_framed(net_socket_t sock, net_transport_proto proto, const uint8_t* payload, int32_t len) {
+    return (int32_t)net_send_framed((int)sock, proto, (const unsigned char*)payload, (int)len);
 }
-static int32_t net_if_recv_framed(net_socket_t sock, net_transport_proto proto, uint8_t *buf, int32_t max_buf) {
-    return (int32_t)net_recv_framed((int)sock, proto, (unsigned char *)buf, (int)max_buf);
+static int32_t net_if_recv_framed(net_socket_t sock, net_transport_proto proto, uint8_t* buf, int32_t max_buf) {
+    return (int32_t)net_recv_framed((int)sock, proto, (unsigned char*)buf, (int)max_buf);
 }
 
 static const network_ops_t s_network_ops = {
@@ -875,7 +880,7 @@ static const network_ops_t s_network_ops = {
     net_if_recv_framed
 };
 
-const network_ops_t *network_ops_get(void) {
+const network_ops_t* network_ops_get(void) {
     return &s_network_ops;
 }
 

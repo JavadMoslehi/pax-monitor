@@ -25,7 +25,7 @@ int transaction_set_track2(transaction_t* current_transaction, char* track2) {
 	if (track2 == NULL) {
 		return -2;
 	}
-	if (string_length(track2) <=0) {
+	if (string_length(track2) <= 0) {
 		return -3;
 	}
 	hps_cstr_copy_unbounded(current_transaction->card.track2, track2);
@@ -184,19 +184,19 @@ bool transaction_save_in_last_transaction_file(transaction_t* current_transactio
 	bool b_res = false;
 	//=========================================================================================================
 	switch (current_transaction->c_iso_msg_type) {
-    case isoSale:
-    case isoSalewID:
-    case isoBillPayment:
-    case isoNormalCharge:
-    case isoDirectCharge:
-        break;
-    default:
-        /* Follow-ups must never overwrite the pending original. */
-        return true;
-    }
+	case isoSale:
+	case isoSalewID:
+	case isoBillPayment:
+	case isoNormalCharge:
+	case isoDirectCharge:
+		break;
+	default:
+		/* Follow-ups must never overwrite the pending original. */
+		return true;
+	}
 
-    {
-        file_management* storage_file = NULL;
+	{
+		file_management* storage_file = NULL;
 		storage_file = file_management_open_file(FILE_NAME_OF_LAST_TRANSACTION);
 		LOG_MARK(LOG_MOD_TXN);
 		if (storage_file == NULL) {
@@ -225,92 +225,92 @@ void transaction_set_ok_last_transaction(void) {
 	terminal_config_save_file();
 }
 static bool transaction_exchange(transaction_t* transaction, int connected, bool bill_inquiry) {
-    unsigned int attempt;
+	unsigned int attempt;
 
-    for (attempt = 0; attempt < 2; ++attempt) {
-        LOG_TRACE(LOG_MOD_TXN, "Exchange attempt: attempt=%u type=%u",
-                  attempt + 1U, (unsigned int)transaction->c_iso_msg_type);
-        if (!connected) {
-            if (!bill_inquiry) {
-                m_force_disconnect = true;
-            }
-            connected = net_connect();
-        }
-        if (!connected) {
-            m_force_disconnect = true;
-            transaction->result.communication_error = COMM_ERR_NOSERVER;
-            LOG_ERR(LOG_MOD_TXN, "Exchange failed: switch connection unavailable");
-            return false;
-        }
+	for (attempt = 0; attempt < 2; ++attempt) {
+		LOG_TRACE(LOG_MOD_TXN, "Exchange attempt: attempt=%u type=%u",
+			attempt + 1U, (unsigned int)transaction->c_iso_msg_type);
+		if (!connected) {
+			if (!bill_inquiry) {
+				m_force_disconnect = true;
+			}
+			connected = net_connect();
+		}
+		if (!connected) {
+			m_force_disconnect = true;
+			transaction->result.communication_error = COMM_ERR_NOSERVER;
+			LOG_ERR(LOG_MOD_TXN, "Exchange failed: switch connection unavailable");
+			return false;
+		}
 
-        if (net_send(transaction)) {
-            if (!bill_inquiry) {
-                switch (transaction->c_iso_msg_type) {
-                case isoSale:
-                case isoSalewID:
-                case isoBillPayment:
-                case isoNormalCharge:
-                case isoDirectCharge:
-                    break;
-                default:
-                    net_disconnect();
-                    break;
-                }
-            }
-            return true;
-        }
+		if (net_send(transaction)) {
+			if (!bill_inquiry) {
+				switch (transaction->c_iso_msg_type) {
+				case isoSale:
+				case isoSalewID:
+				case isoBillPayment:
+				case isoNormalCharge:
+				case isoDirectCharge:
+					break;
+				default:
+					net_disconnect();
+					break;
+				}
+			}
+			return true;
+		}
 
-        if (transaction->result.communication_error == COMM_ERR_SENDINGFAILED && attempt == 0) {
-            LOG_WARN(LOG_MOD_TXN, "Request send failed, reconnecting for one retry");
-            m_force_disconnect = true;
-            net_disconnect();
-            connected = false;
-            continue;
-        }
-        break;
-    }
+		if (transaction->result.communication_error == COMM_ERR_SENDINGFAILED && attempt == 0) {
+			LOG_WARN(LOG_MOD_TXN, "Request send failed, reconnecting for one retry");
+			m_force_disconnect = true;
+			net_disconnect();
+			connected = false;
+			continue;
+		}
+		break;
+	}
 
-    if (transaction->result.communication_error == 0 &&
-        (bill_inquiry || transaction->result.action_code < 0)) {
-        transaction->result.communication_error = COMM_ERR_BADFORMAT;
-    }
-    LOG_ERR(LOG_MOD_TXN, "Exchange ended with communication_error=%d",
-            (int)transaction->result.communication_error);
-    m_force_disconnect = true;
-    net_disconnect();
-    return false;
+	if (transaction->result.communication_error == 0 &&
+		(bill_inquiry || transaction->result.action_code < 0)) {
+		transaction->result.communication_error = COMM_ERR_BADFORMAT;
+	}
+	LOG_ERR(LOG_MOD_TXN, "Exchange ended with communication_error=%d",
+		(int)transaction->result.communication_error);
+	m_force_disconnect = true;
+	net_disconnect();
+	return false;
 }
 
 int transaction_send(transaction_t* transaction, int is_established_network) {
-    bool sent;
+	bool sent;
 
-    common_encrypt_pin(transaction);
-    if ((transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID) &&
-        transaction->card.encrypted_pin[0] && hps_cstr_length(transaction->card.encrypted_pin) != 16u) {
-        hps_secure_zero(transaction->card.encrypted_pin, sizeof(transaction->card.encrypted_pin));
-        transaction->result.communication_error = COMM_ERR_BADFORMAT;
-        transaction->result.action_code = -1;
-        LOG_ERR(LOG_MOD_TXN, "Purchase PIN block preparation failed");
-        net_disconnect();
-        return false;
-    }
+	common_encrypt_pin(transaction);
+	if ((transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID) &&
+		transaction->card.encrypted_pin[0] && hps_cstr_length(transaction->card.encrypted_pin) != 16u) {
+		hps_secure_zero(transaction->card.encrypted_pin, sizeof(transaction->card.encrypted_pin));
+		transaction->result.communication_error = COMM_ERR_BADFORMAT;
+		transaction->result.action_code = -1;
+		LOG_ERR(LOG_MOD_TXN, "Purchase PIN block preparation failed");
+		net_disconnect();
+		return false;
+	}
 
-    transaction_debug("Transaction before exchange", transaction);
-    sent = transaction_exchange(transaction, is_established_network, false);
-    /* The transport already checkpointed the original after a complete write. */
-    if (sent && !transaction_save_in_last_transaction_file(transaction)) {
-        LOG_ERR(LOG_MOD_TXN, "Could not persist response stan=%d", (int)transaction->reference.stan);
+	transaction_debug("Transaction before exchange", transaction);
+	sent = transaction_exchange(transaction, is_established_network, false);
+	/* The transport already checkpointed the original after a complete write. */
+	if (sent && !transaction_save_in_last_transaction_file(transaction)) {
+		LOG_ERR(LOG_MOD_TXN, "Could not persist response stan=%d", (int)transaction->reference.stan);
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
-        if (transaction_is_financial_type(transaction)) terminal_config_debug_end();
+		if (transaction_is_financial_type(transaction)) terminal_config_debug_end();
 #endif
-    }
+	}
 
-    return sent;
+	return sent;
 }
 
 void transaction_send_bill_inquiry(transaction_t* transaction) {
-    /* The inquiry leaves its connection available for the payment step. */
-    (void)transaction_exchange(transaction, false, true);
+	/* The inquiry leaves its connection available for the payment step. */
+	(void)transaction_exchange(transaction, false, true);
 }
 
 bool transaction_has_communication_error(transaction_t* current_transaction) {
@@ -335,7 +335,7 @@ bool transaction_is_successful(transaction_t* current_transaction) {
 	}
 	//=========================================================================================================
 	bool reversed_status;
-		switch (current_transaction->c_iso_msg_type) {
+	switch (current_transaction->c_iso_msg_type) {
 	case isoVerify:
 	case isoReversal:
 		LOG_MARK(LOG_MOD_TXN);
@@ -352,10 +352,10 @@ bool transaction_is_successful(transaction_t* current_transaction) {
 	case true:
 	{
 		switch (current_transaction->result.action_code) {
-		//case 80:
-		//case 84:
+			//case 80:
+			//case 84:
 		case 91:
-		//case 5:
+			//case 5:
 		case -1:
 			LOG_MARK(LOG_MOD_TXN);
 			return false;
@@ -395,7 +395,7 @@ int transaction_get_action_code(transaction_t* current_transaction) {
 	return current_transaction->result.action_code;
 }
 void transaction_set_action_code(transaction_t* current_transaction, int actionCode) {
-	 current_transaction->result.action_code = actionCode;
+	current_transaction->result.action_code = actionCode;
 }
 unsigned char transaction_get_iso_message_type(transaction_t* current_transaction) {
 	return current_transaction->c_iso_msg_type;
@@ -415,7 +415,7 @@ char* transaction_get_card_number(transaction_t* current_transaction, char* outp
 		break;
 
 	}
-	
+
 	char* lpEq = hps_cstr_find_char(current_transaction->card.track2, deleimnator_character);
 	if (lpEq) {
 		n_eq_index = lpEq - current_transaction->card.track2;
@@ -428,127 +428,129 @@ char* transaction_get_card_number(transaction_t* current_transaction, char* outp
 	return outputCardNumber;
 }
 
-static char transaction_followup_kind(const transaction_t *source, bool confirmation)
+static char transaction_followup_kind(const transaction_t* source, bool confirmation)
 {
-    const bool purchase = source->c_iso_msg_type == isoSale || source->c_iso_msg_type == isoSalewID;
-    if (confirmation && source->c_iso_msg_type == isoNormalCharge) return isoVoucherConfirm;
-    if (confirmation && source->c_iso_msg_type == isoBillPayment) return isoBillConfirm;
+	const bool purchase = source->c_iso_msg_type == isoSale || source->c_iso_msg_type == isoSalewID;
+	if (confirmation && source->c_iso_msg_type == isoNormalCharge) return isoVoucherConfirm;
+	if (confirmation && source->c_iso_msg_type == isoBillPayment) return isoBillConfirm;
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
-    if (confirmation && source->c_iso_msg_type == isoDirectCharge) return isoTopupConfirm;
+	if (confirmation && source->c_iso_msg_type == isoDirectCharge) return isoTopupConfirm;
 #endif
-    if (confirmation) return purchase ? isoPurchaseConfirm : isoVerify;
-    if (source->c_iso_msg_type == isoBillPayment) return isoBillReversal;
-    if (source->c_iso_msg_type == isoNormalCharge) return isoVoucherReversal;
-    if (source->c_iso_msg_type == isoDirectCharge) return isoTopupReversal;
-    return purchase ? isoPurchaseReversal : isoReversal;
+	if (confirmation) return purchase ? isoPurchaseConfirm : isoVerify;
+	if (source->c_iso_msg_type == isoBillPayment) return isoBillReversal;
+	if (source->c_iso_msg_type == isoNormalCharge) return isoVoucherReversal;
+	if (source->c_iso_msg_type == isoDirectCharge) return isoTopupReversal;
+	return purchase ? isoPurchaseReversal : isoReversal;
 }
 
 static bool transaction_followup_connect(bool allow_connection_change)
 {
-    if (net_preconnect(allow_connection_change)) {
-        if (net_connect()) return true;
-        net_disconnect();
-    }
-    m_force_disconnect = true;
-    ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC
-        ? TR("خط تلفن در دسترس نیست", "No telephone line")
-        : TR("شبکه در دسترس نیست", "Network unavailable"));
-    return false;
+	if (net_preconnect(allow_connection_change)) {
+		if (net_connect()) return true;
+		net_disconnect();
+	}
+	m_force_disconnect = true;
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC
+		? TR("خط تلفن در دسترس نیست", "No telephone line")
+		: TR("شبکه در دسترس نیست", "Network unavailable"));
+	return false;
 }
 
-static bool transaction_send_followup(const transaction_t *source, bool connect_first,
-                                      bool allow_connection_change, bool confirmation,
-                                      bool check_day)
+static bool transaction_send_followup(const transaction_t* source, bool connect_first,
+	bool allow_connection_change, bool confirmation,
+	bool check_day)
 {
-    transaction_t request;
-    bool exchanged;
+	transaction_t request;
+	bool exchanged;
 
-    if (!source) return false;
-    if (confirmation && (source->c_iso_msg_type == isoBillPayment || source->c_iso_msg_type == isoNormalCharge) &&
-        (source->result.communication_error != COMM_ERR_SUCCESSFUL ||
-         source->result.action_code != 0 || source->result.reversed ||
-         !hps_cstr_has_content(source->reference.rrn))) {
-        LOG_WARN(LOG_MOD_TXN, "Financial confirmation skipped: approval or RRN missing");
-        return false;
-    }
-    switch (g_device_model) {
-    case DEVICE_MODEL_S910_COLOR:
-        allow_connection_change = false;
-        connect_first = true;
-        break;
-    case DEVICE_MODEL_D210_COLOR:
-    case DEVICE_MODEL_S910_MONO:
-    case DEVICE_MODEL_S90_COLOR:
-    case DEVICE_MODEL_S90_MONO:
-    case DEVICE_MODEL_S58_COLOR:
-    case DEVICE_MODEL_S58_MONO:
-        if (pal_system_battery_level() < 2) connect_first = true;
-        break;
-    default:
-        break;
-    }
+	if (!source) return false;
+	if (confirmation && (source->c_iso_msg_type == isoBillPayment || source->c_iso_msg_type == isoNormalCharge) &&
+		(source->result.communication_error != COMM_ERR_SUCCESSFUL ||
+			source->result.action_code != 0 || source->result.reversed ||
+			!hps_cstr_has_content(source->reference.rrn))) {
+		LOG_WARN(LOG_MOD_TXN, "Financial confirmation skipped: approval or RRN missing");
+		return false;
+	}
+	switch (g_device_model) {
+	case DEVICE_MODEL_S910_COLOR:
+		allow_connection_change = false;
+		connect_first = true;
+		break;
+	case DEVICE_MODEL_D210_COLOR:
+	case DEVICE_MODEL_S910_MONO:
+	case DEVICE_MODEL_S90_COLOR:
+	case DEVICE_MODEL_S90_MONO:
+	case DEVICE_MODEL_S58_COLOR:
+	case DEVICE_MODEL_S58_MONO:
+		if (pal_system_battery_level() < 2) connect_first = true;
+		break;
+	default:
+		break;
+	}
 
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
-    if (!confirmation && source->receipt.is_test)
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت اصلاحیه", "Preparing reversal"));
+	if (!confirmation && source->receipt.is_test)
+		ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت اصلاحیه", "Preparing reversal"));
 #endif
-    if (!confirmation) {
-        LOG_INFO(LOG_MOD_TXN, "Reversal 0420 function=400 stan=%d type=%d reconnect=%d",
-                 (int)source->reference.stan, (int)source->c_iso_msg_type, (int)connect_first);
-    }
-    if (connect_first) m_force_disconnect = true;
-    if (check_day) {
-        hps_datetime_t now = { 0 };
-        terminal_get_date_time(&now);
-        if (source->date_time.gregorian.day != now.day) {
-            LOG_WARN(LOG_MOD_TXN, "Follow-up deferred: date changed");
-            return false;
-        }
-    }
-#ifndef RELEASE
-    /* Compare a fresh TCP connection with socket reuse. Keep PPP up.
-     * Only before the first send; never replay an unanswered request. */
-    if (confirmation && !connect_first &&
-        terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS &&
-        !terminal_config_get_ssl_status()) {
-        LOG_INFO(LOG_MOD_TXN, "Cellular v8: fresh TCP for confirmation");
-        net_disconnect();
-        connect_first = true;
-        allow_connection_change = false;
-    }
-#endif
-    if (connect_first && !transaction_followup_connect(allow_connection_change)) return false;
+	if (!confirmation) {
+		LOG_INFO(LOG_MOD_TXN, "Reversal 0420 function=400 stan=%d type=%d reconnect=%d",
+			(int)source->reference.stan, (int)source->c_iso_msg_type, (int)connect_first);
+	}
+	if (connect_first) m_force_disconnect = true;
+	if (check_day) {
+		hps_datetime_t now = { 0 };
+		terminal_get_date_time(&now);
+		if (source->date_time.gregorian.day != now.day) {
+			LOG_WARN(LOG_MOD_TXN, "Follow-up deferred: date changed");
+			return false;
+		}
+	}
+	if (connect_first && !transaction_followup_connect(allow_connection_change)) return false;
 
-    hps_copy_obj(request, *source);
-    request.c_iso_msg_type = transaction_followup_kind(source, confirmation);
-    request.result.action_code = -1;
-    request.result.communication_error = COMM_ERR_SUCCESSFUL;
-    if ((g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && source->c_iso_msg_type == isoSale) ||
-        (g_terminal_options.sales.purchase_id_is_national_id && source->c_iso_msg_type == isoSalewID)) {
-        request.process_code = 500000;
-    }
-    exchanged = confirmation ? net_send_in_background(&request) : net_send(&request);
-    if (connect_first) {
-        net_disconnect();
-        net_post_disconnect();
-    }
-    return exchanged && transaction_is_successful(&request);
+	hps_copy_obj(request, *source);
+	request.c_iso_msg_type = transaction_followup_kind(source, confirmation);
+	request.result.action_code = -1;
+	request.result.communication_error = COMM_ERR_SUCCESSFUL;
+	if ((g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_UP50 && source->c_iso_msg_type == isoSale) ||
+		(g_terminal_options.sales.purchase_id_is_national_id && source->c_iso_msg_type == isoSalewID)) {
+		request.process_code = 500000;
+	}
+	exchanged = confirmation ? net_send_in_background(&request) : net_send(&request);
+	if (!exchanged && confirmation && !connect_first &&
+		terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS &&
+		!terminal_config_get_ssl_status() &&
+		request.result.communication_error == COMM_ERR_SENDINGFAILED) {
+		LOG_WARN(LOG_MOD_TXN, "Cellular confirmation socket reuse failed; reconnecting once");
+		net_disconnect();
+		if (transaction_followup_connect(false)) {
+			request.result.action_code = -1;
+			request.result.communication_error = COMM_ERR_SUCCESSFUL;
+			exchanged = net_send_in_background(&request);
+			net_disconnect();
+			net_post_disconnect();
+		}
+	}
+	else if (connect_first) {
+		net_disconnect();
+		net_post_disconnect();
+	}
+	return exchanged && transaction_is_successful(&request);
 }
 
 bool transaction_send_confirmation_with_reconnect(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change) {
-    return transaction_send_followup(original_transaction, connect_first, allow_connection_change, true, true);
+	return transaction_send_followup(original_transaction, connect_first, allow_connection_change, true, true);
 }
 
 bool transaction_send_reversal_with_reconnect(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change) {
-    return transaction_send_followup(original_transaction, connect_first, allow_connection_change, false, true);
+	return transaction_send_followup(original_transaction, connect_first, allow_connection_change, false, true);
 }
 
 bool transaction_send_confirmation(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change) {
-    return transaction_send_followup(original_transaction, connect_first, allow_connection_change, true, false);
+	return transaction_send_followup(original_transaction, connect_first, allow_connection_change, true, false);
 }
 
 bool transaction_send_reversal(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change) {
-    return transaction_send_followup(original_transaction, connect_first, allow_connection_change, false, false);
+	return transaction_send_followup(original_transaction, connect_first, allow_connection_change, false, false);
 }
 
 bool transaction_should_be_send_confirmation_of_transaction(transaction_t* current_transaction) {
@@ -589,12 +591,12 @@ bool transaction_should_it_be_reversed(transaction_t* current_transaction) {
 	//=====================================================================================================================
 	switch (current_transaction->c_iso_msg_type) {
 	case isoBillPayment:
-    case isoNormalCharge:
-    case isoDirectCharge:
-    case isoSale:
+	case isoNormalCharge:
+	case isoDirectCharge:
+	case isoSale:
 	case isoSalewID:
-	//case isoSale:
-	//case isoNormalCharge:
+		//case isoSale:
+		//case isoNormalCharge:
 		break;
 	default:
 		return false;
@@ -630,7 +632,7 @@ transaction_t* transaction_get_last_transaction(transaction_t* outputTransaction
 		return NULL;
 	}
 
-	file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
+	file = file_management_open_file((char*)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (file == NULL) {
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
 		return NULL;
@@ -663,18 +665,18 @@ transaction_t* transaction_get_last_transaction(transaction_t* outputTransaction
 }
 bool transaction_is_financial_type(transaction_t* transaction) {
 	switch (transaction->c_iso_msg_type) {
-	//case isoSale:
-	//case isoSalewID:
-	//case isoSale:
-	//case isoIsacoFinancial:
-	//case isoIsacoVerify://This must be here, Do not delete it
-	//case isoSale:
-	//case isoSale:
-	//case isoSale:
-	//case isoSale:
-	//case isoFuelFinancial:
-	////these are from if with || operator
-		//-----------------------------------------------------------------------------
+		//case isoSale:
+		//case isoSalewID:
+		//case isoSale:
+		//case isoIsacoFinancial:
+		//case isoIsacoVerify://This must be here, Do not delete it
+		//case isoSale:
+		//case isoSale:
+		//case isoSale:
+		//case isoSale:
+		//case isoFuelFinancial:
+		////these are from if with || operator
+			//-----------------------------------------------------------------------------
 	case isoSale:
 	case isoSalewID:
 	case isoBillPayment://Added
@@ -715,7 +717,7 @@ int transaction_read_from_the_end_of_file(transaction_t* outputTransaction, char
 	return raed_bytes;
 }
 //===============================================================================================================================================
-int transaction_write_at_the_end_of_file(transaction_t* input_transaction,const char* inputFileName) {
+int transaction_write_at_the_end_of_file(transaction_t* input_transaction, const char* inputFileName) {
 	file_management* storage_file = (file_management*)NULL;
 	int written_bytes = 0;
 	storage_file = file_management_open_file((char*)inputFileName);
@@ -735,84 +737,84 @@ int transaction_write_at_the_end_of_file(transaction_t* input_transaction,const 
 
 //===============================================================================================================================================
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
-void transaction_debug_build_confirmation(const transaction_t *original)
+void transaction_debug_build_confirmation(const transaction_t* original)
 {
-    transaction_t request;
-    hps_vec_storage(frame, uint8_t, 1024);
-    hps_byte_buffer_t message;
-    bool ok;
-    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت تاییدیه", "Preparing confirmation"));
-    hps_copy_obj(request, *original);
-    request.c_iso_msg_type = transaction_followup_kind(original, true);
-    request.result.action_code = -1;
-    request.result.communication_error = COMM_ERR_SUCCESSFUL;
-    ok = hps_byte_buffer_init(&message, frame, sizeof(frame)) == HPS_OK &&
-         iso8583_message_pack_message(&message, &request) >= 0 &&
-         hps_byte_buffer_length(&message) > 0u;
-    LOG_INFO(LOG_MOD_TXN, "TEST 0220: stan=%d packed=%d bytes=%u sent=0",
-             (int)original->reference.stan, (int)ok,
-             ok ? (unsigned int)hps_byte_buffer_length(&message) : 0u);
-    hps_secure_zero(frame, sizeof(frame));
-    hps_secure_zero(&request, sizeof(request));
-    ui_show_dialog(DIALOG_SHOW_SLEEP, 1, ok ? TR("تاییدیه ساخته و نگه داشته شد", "0220 built and held") :
-                                            TR("ساخت تاییدیه ناموفق بود", "0220 build failed"));
+	transaction_t request;
+	hps_vec_storage(frame, uint8_t, 1024);
+	hps_byte_buffer_t message;
+	bool ok;
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت تاییدیه", "Preparing confirmation"));
+	hps_copy_obj(request, *original);
+	request.c_iso_msg_type = transaction_followup_kind(original, true);
+	request.result.action_code = -1;
+	request.result.communication_error = COMM_ERR_SUCCESSFUL;
+	ok = hps_byte_buffer_init(&message, frame, sizeof(frame)) == HPS_OK &&
+		iso8583_message_pack_message(&message, &request) >= 0 &&
+		hps_byte_buffer_length(&message) > 0u;
+	LOG_INFO(LOG_MOD_TXN, "TEST 0220: stan=%d packed=%d bytes=%u sent=0",
+		(int)original->reference.stan, (int)ok,
+		ok ? (unsigned int)hps_byte_buffer_length(&message) : 0u);
+	hps_secure_zero(frame, sizeof(frame));
+	hps_secure_zero(&request, sizeof(request));
+	ui_show_dialog(DIALOG_SHOW_SLEEP, 1, ok ? TR("تاییدیه ساخته و نگه داشته شد", "0220 built and held") :
+		TR("ساخت تاییدیه ناموفق بود", "0220 build failed"));
 }
 #endif
 
-static void transaction_confirm_at_receipt_stage(transaction_t *transaction, bool before)
+static void transaction_confirm_at_receipt_stage(transaction_t* transaction, bool before)
 {
-    if (!transaction || before != g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status)
-        return;
+	if (!transaction || before != g_terminal_transaction_settings.sending_confirmation_before_paper_recipt_status)
+		return;
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
-    if (terminal_config_debug_hold_active() && transaction_is_financial_type(transaction)) {
-        return;
-    }
+	if (terminal_config_debug_hold_active() && transaction_is_financial_type(transaction)) {
+		return;
+	}
 #endif
-    switch (transaction->c_iso_msg_type) {
-    case isoSale:
-    case isoSalewID:
-    case isoBillPayment:
-    case isoNormalCharge:
-        terminal_confirmation_of_financial_send(transaction);
-        break;
-    default:
-        break;
-    }
+	switch (transaction->c_iso_msg_type) {
+	case isoSale:
+	case isoSalewID:
+	case isoBillPayment:
+	case isoNormalCharge:
+		terminal_confirmation_of_financial_send(transaction);
+		break;
+	default:
+		break;
+	}
 }
 
-void transaction_send_confirmation_before_reciept(transaction_t *transaction)
+void transaction_send_confirmation_before_reciept(transaction_t* transaction)
 {
-    transaction_confirm_at_receipt_stage(transaction, true);
+	transaction_confirm_at_receipt_stage(transaction, true);
 }
 
-void transaction_send_confirmation_after_reciept(transaction_t *transaction)
+void transaction_send_confirmation_after_reciept(transaction_t* transaction)
 {
-    transaction_confirm_at_receipt_stage(transaction, false);
+	transaction_confirm_at_receipt_stage(transaction, false);
 }
 
-void transaction_to_record(const transaction_t *legacy, transaction_record_t *out_rec) {
+void transaction_to_record(const transaction_t* legacy, transaction_record_t* out_rec) {
 	hps_cstr_field(raw_pan, 23);
 	if (!legacy || !out_rec) return;
 	transaction_record_init(out_rec, TX_OP_NONE);
-	out_rec->stan        = (uint32_t)legacy->reference.stan;
+	out_rec->stan = (uint32_t)legacy->reference.stan;
 	out_rec->action_code = (int32_t)legacy->result.action_code;
-	out_rec->comm_error  = (int32_t)legacy->result.communication_error;
-	out_rec->shift_id    = (int16_t)legacy->receipt.shift_number;
-	out_rec->reversed    = legacy->result.reversed;
+	out_rec->comm_error = (int32_t)legacy->result.communication_error;
+	out_rec->shift_id = (int16_t)legacy->receipt.shift_number;
+	out_rec->reversed = legacy->result.reversed;
 	if (legacy->result.reversed) out_rec->status = TX_STATUS_REVERSED;
 	else if (legacy->result.action_code == 0) out_rec->status = TX_STATUS_APPROVED;
 	else if (legacy->result.communication_error != 0) out_rec->status = TX_STATUS_COMM_ERROR;
 	else out_rec->status = TX_STATUS_DECLINED;
-	hps_cstr_copy_padded(out_rec->terminal_id,    legacy->terminal_id,      TX_REC_TERMINAL_ID_LEN);
-	hps_cstr_copy_padded(out_rec->merchant_id,    legacy->merchant_id,      TX_REC_MERCHANT_ID_LEN);
-	hps_cstr_copy_padded(out_rec->amount,         legacy->amount,          TX_REC_AMOUNT_LEN);
-	hps_cstr_copy_padded(out_rec->balance,        legacy->service.balance.available,         TX_REC_BALANCE_LEN);
-	hps_cstr_copy_padded(out_rec->rrn,            legacy->reference.rrn, TX_REC_RRN_LEN);
-	hps_cstr_copy_padded(out_rec->auth_code,      legacy->result.authorization_code,      TX_REC_AUTH_CODE_LEN);
-	hps_cstr_copy_padded(out_rec->bill_id,        legacy->service.bill.bill_id,          TX_REC_BILL_ID_LEN);
-	hps_cstr_copy_padded(out_rec->pay_id,         legacy->service.bill.payment_id,           TX_REC_PAY_ID_LEN);
-	hps_cstr_copy_padded(out_rec->sale_id,        legacy->service.purchase.sale_id,          TX_REC_SALE_ID_LEN);
-	hps_cstr_copy_padded(out_rec->voucher_serial, legacy->service.recharge.voucher_serial,      TX_REC_VOUCHER_SERIAL_LEN);
+	hps_cstr_copy_padded(out_rec->terminal_id, legacy->terminal_id, TX_REC_TERMINAL_ID_LEN);
+	hps_cstr_copy_padded(out_rec->merchant_id, legacy->merchant_id, TX_REC_MERCHANT_ID_LEN);
+	hps_cstr_copy_padded(out_rec->amount, legacy->amount, TX_REC_AMOUNT_LEN);
+	hps_cstr_copy_padded(out_rec->balance, legacy->service.balance.available, TX_REC_BALANCE_LEN);
+	hps_cstr_copy_padded(out_rec->rrn, legacy->reference.rrn, TX_REC_RRN_LEN);
+	hps_cstr_copy_padded(out_rec->auth_code, legacy->result.authorization_code, TX_REC_AUTH_CODE_LEN);
+	hps_cstr_copy_padded(out_rec->bill_id, legacy->service.bill.bill_id, TX_REC_BILL_ID_LEN);
+	hps_cstr_copy_padded(out_rec->pay_id, legacy->service.bill.payment_id, TX_REC_PAY_ID_LEN);
+	hps_cstr_copy_padded(out_rec->sale_id, legacy->service.purchase.sale_id, TX_REC_SALE_ID_LEN);
+	hps_cstr_copy_padded(out_rec->voucher_serial, legacy->service.recharge.voucher_serial, TX_REC_VOUCHER_SERIAL_LEN);
 	hps_zero_obj(raw_pan);
 	if (legacy->card.track2[0] != '\0') {
 		size_t k = 0u;
@@ -826,47 +828,47 @@ void transaction_to_record(const transaction_t *legacy, transaction_record_t *ou
 	}
 }
 
-void transaction_from_record(const transaction_record_t *rec, transaction_t *out_legacy) {
+void transaction_from_record(const transaction_record_t* rec, transaction_t* out_legacy) {
 	if (!rec || !out_legacy) return;
 	transaction_reset(out_legacy);
-	out_legacy->reference.stan        = (int)rec->stan;
-	out_legacy->result.action_code         = (int)rec->action_code;
+	out_legacy->reference.stan = (int)rec->stan;
+	out_legacy->result.action_code = (int)rec->action_code;
 	out_legacy->result.communication_error = (int)rec->comm_error;
-	out_legacy->receipt.shift_number             = (short)rec->shift_id;
-	out_legacy->result.reversed        = rec->reversed;
-	hps_cstr_copy_padded(out_legacy->terminal_id,      rec->terminal_id,    MAXIMUM_NUMBER_OF_TERMINAL_ID);
-	hps_cstr_copy_padded(out_legacy->merchant_id,      rec->merchant_id,    MAXIMUM_NUMBER_OF_MERCHANT_ID);
-	hps_cstr_copy_padded(out_legacy->amount,          rec->amount,         MAXIMUM_NUMBER_OF_AMOUNT);
-	hps_cstr_copy_padded(out_legacy->service.balance.available,         rec->balance,        MAXIMUM_NUMBER_OF_AMOUNT);
-	hps_cstr_copy_padded(out_legacy->reference.rrn, rec->rrn,            MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
-	hps_cstr_copy_padded(out_legacy->result.authorization_code,      rec->auth_code,      6u);
-	hps_cstr_copy_padded(out_legacy->service.bill.bill_id,          rec->bill_id,        MAXIMUM_NUMBER_OF_BIIL_ID);
-	hps_cstr_copy_padded(out_legacy->service.bill.payment_id,           rec->pay_id,         MAXIMUM_NUMBER_OF_PAY_ID);
-	hps_cstr_copy_padded(out_legacy->service.purchase.sale_id,          rec->sale_id,        MAXIMUM_NUMBER_OF_SALE_ID);
-	hps_cstr_copy_padded(out_legacy->service.recharge.voucher_serial,      rec->voucher_serial, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
+	out_legacy->receipt.shift_number = (short)rec->shift_id;
+	out_legacy->result.reversed = rec->reversed;
+	hps_cstr_copy_padded(out_legacy->terminal_id, rec->terminal_id, MAXIMUM_NUMBER_OF_TERMINAL_ID);
+	hps_cstr_copy_padded(out_legacy->merchant_id, rec->merchant_id, MAXIMUM_NUMBER_OF_MERCHANT_ID);
+	hps_cstr_copy_padded(out_legacy->amount, rec->amount, MAXIMUM_NUMBER_OF_AMOUNT);
+	hps_cstr_copy_padded(out_legacy->service.balance.available, rec->balance, MAXIMUM_NUMBER_OF_AMOUNT);
+	hps_cstr_copy_padded(out_legacy->reference.rrn, rec->rrn, MAXIMUM_NUMBER_OF_REFERENCE_NUMBER);
+	hps_cstr_copy_padded(out_legacy->result.authorization_code, rec->auth_code, 6u);
+	hps_cstr_copy_padded(out_legacy->service.bill.bill_id, rec->bill_id, MAXIMUM_NUMBER_OF_BIIL_ID);
+	hps_cstr_copy_padded(out_legacy->service.bill.payment_id, rec->pay_id, MAXIMUM_NUMBER_OF_PAY_ID);
+	hps_cstr_copy_padded(out_legacy->service.purchase.sale_id, rec->sale_id, MAXIMUM_NUMBER_OF_SALE_ID);
+	hps_cstr_copy_padded(out_legacy->service.recharge.voucher_serial, rec->voucher_serial, MAXIMUM_NUMBER_OF_NORMAL_SERIAL_CODE);
 }
 
 /* Financial amount & bill validation helpers */
 #define MAX_LEN 20
 
 void common_convert_amount2_string(unsigned long amount, char* sz_text) {
-    hps_cstr_define(sz_temp, 29);
-    int n_temp_index = 28;
-    sz_temp[n_temp_index] = '0';
-    do {
-        sz_temp[n_temp_index] = (amount % 10) + '0';
-        n_temp_index--;
-        amount /= 10;
+	hps_cstr_define(sz_temp, 29);
+	int n_temp_index = 28;
+	sz_temp[n_temp_index] = '0';
+	do {
+		sz_temp[n_temp_index] = (amount % 10) + '0';
+		n_temp_index--;
+		amount /= 10;
 	} while (amount);
-    hps_cstr_copy_unbounded(sz_text, sz_temp + n_temp_index + 1);
+	hps_cstr_copy_unbounded(sz_text, sz_temp + n_temp_index + 1);
 }
 void common_convert_string2_amount(char* sz_text, unsigned long* pAmount) {
-    *pAmount = 0;
-    while(*sz_text) {
-        *pAmount *= 10;
-        *pAmount += *sz_text - '0';
-        ++sz_text;
-    }
+	*pAmount = 0;
+	while (*sz_text) {
+		*pAmount *= 10;
+		*pAmount += *sz_text - '0';
+		++sz_text;
+	}
 }
 void common_thousands_group(char* szInput, char* szOutput) {
 	int n_index = hps_cstr_length(szInput) % 3;
@@ -900,16 +902,16 @@ void common_add_amounts(const char* inputAmount1, const char* inputAmount2, char
 
 	for (i = 0; i < 12; i++) {
 		int n_t = (amount1[11 - i] - '0') + (amount2[11 - i] - '0') + n_last_ten;
-		output[11 - i] = n_t%10 + '0';
-		n_last_ten = n_t/10;
+		output[11 - i] = n_t % 10 + '0';
+		n_last_ten = n_t / 10;
 	}
 	output[12] = '\0';
 
 }
 void common_add_amounts_report(const char* amt1, const char* amt2, char* output) {
 	int i, n_last_ten = 0;
-	hps_cstr_define(tmp1, (MAX_LEN) - 1u);
-	hps_cstr_define(tmp2, (MAX_LEN) - 1u);
+	hps_cstr_define(tmp1, (MAX_LEN)-1u);
+	hps_cstr_define(tmp2, (MAX_LEN)-1u);
 	int len1 = hps_cstr_length(amt1);
 	int len2 = hps_cstr_length(amt2);
 
@@ -935,24 +937,25 @@ bool common_check_bill_id(char* Bbuffer) {
 	int j = 1;
 	int Sum = 0;
 	for (i = 11; i >= 0; i--) {
-        j++;
-        if(j>7)
-			j=2;
+		j++;
+		if (j > 7)
+			j = 2;
 		{
-            Sum +=  (Bbuffer[i] - 48) * j ;
-        }
-    }
-    Sum = Sum % 11 ;
-    
+			Sum += (Bbuffer[i] - 48) * j;
+		}
+	}
+	Sum = Sum % 11;
+
 	if (Sum == 1 || Sum == 0) {
-        Sum = 0 ;
-    } else {
+		Sum = 0;
+	}
+	else {
 		Sum = 11 - Sum;
 	}
 	if (Sum == Bbuffer[12] - 48) {
-        return true;
-    }
-    return false;
+		return true;
+	}
+	return false;
 }
 bool common_check_bill_amount(char* bufferID, char* bufferAmount) {
 	hps_cstr_define(fullbill, 33);
@@ -969,7 +972,7 @@ bool common_check_bill_amount(char* bufferID, char* bufferAmount) {
 	for (i = 10; i >= 0; i--) {
 		j++;
 		if (j > 7) j = 2; {
-			Sum += (bufferAmount[i] - 48)* j;
+			Sum += (bufferAmount[i] - 48) * j;
 		}
 	}
 	Sum = Sum % 11;
@@ -988,7 +991,7 @@ bool common_check_bill_amount(char* bufferID, char* bufferAmount) {
 	for (i = hps_cstr_length(fullbill) - 2; i >= 0; i--) {
 		j++;
 		if (j > 7) j = 2; {
-			Sum += (fullbill[i] - 48)* j;
+			Sum += (fullbill[i] - 48) * j;
 		}
 	}
 	Sum = Sum % 11;
@@ -1041,7 +1044,7 @@ bool common_check_bill_id_new(char* Bbuffer) {
 }
 bool common_check_bill_amount_new(char* bufferID, char* bufferAmount) {
 	hps_cstr_field(lpsz_sub, 127);
-	char *pTemp;
+	char* pTemp;
 	hps_cstr_field(szMain, 255);
 
 	hps_cstr_copy(lpsz_sub, sizeof(lpsz_sub), bufferID);
@@ -1075,7 +1078,7 @@ bool common_check_national_code(const char* p) {
 	reminder = (buffer[9] - '0');
 
 	for (i = 0; i < 9; i++) {
-		sum += (buffer[i] - '0')*(10 - i);
+		sum += (buffer[i] - '0') * (10 - i);
 	}
 
 	sum = (sum % 11);
@@ -1084,7 +1087,7 @@ bool common_check_national_code(const char* p) {
 		return true;
 	return (sum + reminder == 11);
 }
-const char*common_get_res_value(int n_process_code) {
+const char* common_get_res_value(int n_process_code) {
 	switch (n_process_code) {
 	case 0: return TR("خرید", "Purchase");
 	case 310000: return TR("موجودی کارت", "Balance inquiry");
@@ -1094,11 +1097,11 @@ const char*common_get_res_value(int n_process_code) {
 }
 
 int common_generate_random_number(int floor, int ceil, hps_datetime_t transactionDateTime) {
-    (void)transactionDateTime;
-    if (ceil <= 0) {
-        return floor;
-    }
-    return floor + (int)(pal_system_random_u32() % (unsigned int)ceil);
+	(void)transactionDateTime;
+	if (ceil <= 0) {
+		return floor;
+	}
+	return floor + (int)(pal_system_random_u32() % (unsigned int)ceil);
 }
 
 int _CharityIndex = 0;
@@ -1110,28 +1113,29 @@ hps_cstr_define(fixedAmount, 12);
 bool fixedOtherAmount = false;
 
 
-bool transaction_save_to_default_file(transaction_t *current_transaction, const char *filename) {
-    file_management *storage_file = NULL;
-    bool b_res = false;
-    if (!current_transaction || !filename) return false;
-    storage_file = file_management_open_file(filename);
-    if (storage_file == NULL) {
-        storage_file = file_management_create_file(filename);
-    }
-    if (storage_file) {
-        if (transaction_storage_write(storage_file, current_transaction) == transaction_storage_size()) {
-            file_management_close_file(storage_file);
-            b_res = true;
-        } else {
-            file_management_close_file(storage_file);
-        }
-    }
-    return b_res;
+bool transaction_save_to_default_file(transaction_t* current_transaction, const char* filename) {
+	file_management* storage_file = NULL;
+	bool b_res = false;
+	if (!current_transaction || !filename) return false;
+	storage_file = file_management_open_file(filename);
+	if (storage_file == NULL) {
+		storage_file = file_management_create_file(filename);
+	}
+	if (storage_file) {
+		if (transaction_storage_write(storage_file, current_transaction) == transaction_storage_size()) {
+			file_management_close_file(storage_file);
+			b_res = true;
+		}
+		else {
+			file_management_close_file(storage_file);
+		}
+	}
+	return b_res;
 }
 
 transaction_t transaction_make(char iso_msg_type, int process_code) {
 	transaction_t result = HPS_ZERO_INIT_;
-	result.c_iso_msg_type= iso_msg_type;
+	result.c_iso_msg_type = iso_msg_type;
 	result.process_code = process_code;
 	result.result.action_code = -1;
 	result.result.communication_error = COMM_ERR_SUCCESSFUL;
