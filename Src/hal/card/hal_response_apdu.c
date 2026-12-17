@@ -7,7 +7,9 @@
 HPS_MEMPOOL_DEFINE(rsp_apdu_pool, response_apdu, 8u)
 //============================================================================================================
 void response_apdu_reset(response_apdu* thisResponseApdu) {
-	hps_memset(thisResponseApdu, 0, sizeof(thisResponseApdu));
+	if (thisResponseApdu != NULL) {
+        hps_secure_zero(thisResponseApdu, sizeof(*thisResponseApdu));
+    }
 }
 response_apdu* response_apdu_new() {
 	response_apdu* responseApdu = (response_apdu*)rsp_apdu_pool_malloc(sizeof(response_apdu));

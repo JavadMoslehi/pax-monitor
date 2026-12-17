@@ -6,7 +6,9 @@
 HPS_MEMPOOL_DEFINE(cmd_apdu_pool, command_apdu, 8u)
 //============================================================================================================
 void command_apdu_reset(command_apdu* thisCommandApdu) {
-	hps_memset(thisCommandApdu, 0, sizeof(thisCommandApdu));
+	if (thisCommandApdu != NULL) {
+        hps_secure_zero(thisCommandApdu, sizeof(*thisCommandApdu));
+    }
 }
 command_apdu* command_apdu_new() {
 	command_apdu* commandApdu = (command_apdu*)cmd_apdu_pool_malloc(sizeof(command_apdu));
@@ -50,9 +52,17 @@ unsigned char command_apdu_get_data_length(command_apdu* thisCommandApdu) {
 	return (unsigned char)thisCommandApdu->Lc;
 }
 void command_apdu_set_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short length_of_data) {
-	thisCommandApdu->Lc = length_of_data;
-	hps_zero_obj(thisCommandApdu->DataIn);
-	hps_memcpy(&thisCommandApdu->DataIn, data, length_of_data);
+    if (thisCommandApdu == NULL) return;
+    if (length_of_data > sizeof(thisCommandApdu->DataIn) ||
+        (length_of_data != 0u && data == NULL)) {
+        command_apdu_reset(thisCommandApdu);
+        return;
+    }
+    thisCommandApdu->Lc = length_of_data;
+    hps_zero_obj(thisCommandApdu->DataIn);
+    if (length_of_data != 0u) {
+        hps_memcpy(thisCommandApdu->DataIn, data, length_of_data);
+    }
 }
 void command_apdu_get_data(command_apdu* thisCommandApdu, unsigned char data[], unsigned short *length_of_data) {
 	*length_of_data = thisCommandApdu->Lc;
@@ -76,7 +86,11 @@ unsigned short command_apdu_get_epilogue_data_length(command_apdu* thisCommandAp
 
 //these functions are for testing, if these functions act correctly, use them and up functions should be deleted
 command_apdu* command_apdu_create_case4(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData, unsigned short input_epilogue_data_length) {
-	command_apdu_reset(thisCommandApdu);
+    if (thisCommandApdu == NULL || input_data_length > sizeof(thisCommandApdu->DataIn) ||
+        (input_data_length != 0u && inputData == NULL)) {
+        return NULL;
+    }
+    command_apdu_reset(thisCommandApdu);
 	command_apdu_set_class(thisCommandApdu, input_class);
 	command_apdu_set_insruction(thisCommandApdu, input_instruction);
 	command_apdu_set_parameter1(thisCommandApdu, input_parameter1);
@@ -87,16 +101,13 @@ command_apdu* command_apdu_create_case4(command_apdu* thisCommandApdu, unsigned 
 	return thisCommandApdu;
 }
 command_apdu* command_apdu_create_case3(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_data_length, unsigned char* inputData) {
-	command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, input_data_length, inputData, 0x0000);
-	return thisCommandApdu;
+    return command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, input_data_length, inputData, 0x0000);
 }
 command_apdu* command_apdu_create_case2(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2, unsigned short input_epilogue_data_length) {
-	command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, 0x0000, NULL, input_epilogue_data_length);
-	return thisCommandApdu;
+    return command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, 0x0000, NULL, input_epilogue_data_length);
 }
 command_apdu* command_apdu_create_case1(command_apdu* thisCommandApdu, unsigned char input_class, unsigned char input_instruction, unsigned char input_parameter1, unsigned char input_parameter2) {
-	command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, 0x0000, NULL, 0x0000);
-	return thisCommandApdu;
+    return command_apdu_create_case4(thisCommandApdu, input_class, input_instruction, input_parameter1, input_parameter2, 0x0000, NULL, 0x0000);
 }
 
 
