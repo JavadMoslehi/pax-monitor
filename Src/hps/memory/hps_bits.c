@@ -124,3 +124,51 @@ hps_status_t hps_bits_toggle(uint8_t *data, size_t length, size_t bit, hps_bit_o
     }
     return status;
 }
+
+hps_status_t hps_bits_count(const uint8_t *data, size_t length, size_t *out)
+{
+    size_t i;
+    size_t count = 0u;
+    unsigned int bits;
+    if ((out == NULL) || ((data == NULL) && (length != 0u))) {
+        return HPS_ERR_NULL_ARG;
+    }
+    for (i = 0u; i < length; ++i) {
+        bits = data[i];
+        while (bits != 0u) {
+            if (count == (size_t)-1) {
+                return HPS_ERR_OVERFLOW;
+            }
+            bits &= bits - 1u;
+            ++count;
+        }
+    }
+    *out = count;
+    return HPS_OK;
+}
+
+hps_status_t hps_bits_find(const uint8_t *data, size_t length, size_t start,
+                           hps_bit_order_t order, bool value, size_t *out)
+{
+    size_t i;
+    size_t j = start % 8u;
+    if ((out == NULL) || ((data == NULL) && (length != 0u))) {
+        return HPS_ERR_NULL_ARG;
+    }
+    if ((order != HPS_MSB0) && (order != HPS_LSB0)) {
+        return HPS_ERR_INVALID_ARG;
+    }
+    for (i = start / 8u; i < length; ++i) {
+        for (; j < 8u; ++j) {
+            if (((data[i] & bit_mask(j, order)) != 0u) == (value != 0)) {
+                if (i > (((size_t)-1 - j) / 8u)) {
+                    return HPS_ERR_OVERFLOW;
+                }
+                *out = (i * 8u) + j;
+                return HPS_OK;
+            }
+        }
+        j = 0u;
+    }
+    return HPS_ERR_OUT_OF_RANGE;
+}

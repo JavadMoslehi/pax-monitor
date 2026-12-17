@@ -32,6 +32,11 @@ hps_status_t hps_bits_set(uint8_t *data, size_t length, size_t bit,
                           hps_bit_order_t order, bool value);
 hps_status_t hps_bits_toggle(uint8_t *data, size_t length, size_t bit, hps_bit_order_t order);
 
+/* Count set bits. Find starts at start inclusive and returns OUT_OF_RANGE on miss. */
+hps_status_t hps_bits_count(const uint8_t *data, size_t length, size_t *out);
+hps_status_t hps_bits_find(const uint8_t *data, size_t length, size_t start,
+                           hps_bit_order_t order, bool value, size_t *out);
+
 #ifdef __cplusplus
 }
 #endif
