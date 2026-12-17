@@ -134,6 +134,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\pal\monitor\pal_magcard.c" />
     <ClCompile Include="Src\pal\monitor\pal_monotonic.c" />
     <ClCompile Include="Src\pal\monitor\pal_serial.c" />
+    <ClCompile Include="Src\pal\monitor\pal_model.c" />
     <ClCompile Include="Src\pal\monitor\pal_system.c" />
     <ClCompile Include="Src\pal\monitor\pal_timer.c" />
     <ClCompile Include="Src\pal\ui\pal_bitmap.c" />
@@ -363,6 +364,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\pal\monitor\pal_serial.h" />
     <ClInclude Include="Inc\pal\net\pal_ssl.h" />
     <ClInclude Include="Inc\pal\storage\pal_storage.h" />
+    <ClInclude Include="Inc\pal\device\pal_model.h" />
     <ClInclude Include="Inc\pal\monitor\pal_system.h" />
     <ClInclude Include="Inc\pal\monitor\pal_timer.h" />
     <ClInclude Include="Inc\pal\ui\pal_ui_ops.h" />

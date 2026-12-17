@@ -13,18 +13,12 @@
 //===============================================================================================================================================
 #include "hal/device/hardware_specification.h"
 //===============================================================================================================================================
-#define DEVICE_MODEL_D210_COLOR     1
-#define DEVICE_MODEL_S910_COLOR     2
-#define DEVICE_MODEL_S910_MONO      3
-#define DEVICE_MODEL_S80_COLOR      4
-#define DEVICE_MODEL_S80_MONO       5
-#define DEVICE_MODEL_S90_MONO       6
-#define DEVICE_MODEL_S90_COLOR      7
-#define DEVICE_MODEL_S58_MONO       8
-#define DEVICE_MODEL_S58_COLOR      9
-#define DEVICE_MODEL_UNKNOWN        10
-#define DEVICE_MODEL_S80_COLOR_GPRS 11
-#define DEVICE_MODEL_S80_MONO_GPRS  12
+#include "pal/device/pal_model.h"
+
+bool hal_display_has_color(void);
+bool hal_network_has_fixed_link(void);
+bool hal_followup_requires_reconnect(void);
+bool hal_followup_checks_power(void);
 
 #include "hal/device/device.h"
 

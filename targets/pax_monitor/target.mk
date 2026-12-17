@@ -37,6 +37,7 @@ DEVICE_OBJ = $(LOCOBJ)\init.o \
     $(LOCOBJ)\Src\pal\monitor\pal_magcard.o \
     $(LOCOBJ)\Src\pal\monitor\pal_monotonic.o \
     $(LOCOBJ)\Src\pal\monitor\pal_serial.o \
+    $(LOCOBJ)\Src\pal\monitor\pal_model.o \
     $(LOCOBJ)\Src\pal\monitor\pal_system.o \
     $(LOCOBJ)\Src\pal\monitor\pal_timer.o \
     $(LOCOBJ)\Src\pal\posix\pal_posix_sync.o \

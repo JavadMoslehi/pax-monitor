@@ -1,3 +1,4 @@
+#include "hal/device/hal_hw_spec.h"
 #include "service/payment_exchange.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
@@ -472,22 +473,12 @@ static bool transaction_send_followup(const transaction_t* source, bool connect_
 		LOG_WARN(LOG_MOD_TXN, "Financial confirmation skipped: approval or RRN missing");
 		return false;
 	}
-	switch (g_device_model) {
-	case DEVICE_MODEL_S910_COLOR:
-		allow_connection_change = false;
-		connect_first = true;
-		break;
-	case DEVICE_MODEL_D210_COLOR:
-	case DEVICE_MODEL_S910_MONO:
-	case DEVICE_MODEL_S90_COLOR:
-	case DEVICE_MODEL_S90_MONO:
-	case DEVICE_MODEL_S58_COLOR:
-	case DEVICE_MODEL_S58_MONO:
-		if (battery_get_level() < 2) connect_first = true;
-		break;
-	default:
-		break;
-	}
+	if (hal_followup_requires_reconnect()) {
+        allow_connection_change = false;
+        connect_first = true;
+    } else if (hal_followup_checks_power() && battery_get_level() < 2) {
+        connect_first = true;
+    }
 
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
 	if (!confirmation && source->receipt.is_test)

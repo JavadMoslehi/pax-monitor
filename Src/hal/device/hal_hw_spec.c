@@ -23,3 +23,23 @@ uint32_t hal_random_u32(void)
 {
     return pal_system_random_u32();
 }
+
+bool hal_display_has_color(void)
+{
+    return pal_model_features_make(g_device_model).color;
+}
+
+bool hal_network_has_fixed_link(void)
+{
+    return pal_model_features_make(g_device_model).fixed_link;
+}
+
+bool hal_followup_requires_reconnect(void)
+{
+    return pal_model_features_make(g_device_model).reconnect_before_followup;
+}
+
+bool hal_followup_checks_power(void)
+{
+    return pal_model_features_make(g_device_model).reconnect_on_low_power;
+}

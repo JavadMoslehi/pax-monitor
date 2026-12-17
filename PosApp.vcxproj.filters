@@ -420,6 +420,7 @@
     <ClCompile Include="Src\pal\monitor\pal_serial.c">
       <Filter>pal\monitor</Filter>
     </ClCompile>
+    <ClCompile Include="Src\pal\monitor\pal_model.c" />
     <ClCompile Include="Src\pal\monitor\pal_system.c">
       <Filter>pal\monitor</Filter>
     </ClCompile>

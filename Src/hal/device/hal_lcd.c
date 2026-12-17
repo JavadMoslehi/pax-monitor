@@ -178,25 +178,9 @@ int screen_color_gif_stop(unsigned int gif_number) {
 	return result;
 }
 
-unsigned char screen_is_color() {
-
-	switch (g_device_model) {
-	case DEVICE_MODEL_D210_COLOR:
-	case DEVICE_MODEL_S910_COLOR:
-	case DEVICE_MODEL_S90_COLOR:
-	case DEVICE_MODEL_S80_COLOR:
-	case DEVICE_MODEL_S58_COLOR:
-	case DEVICE_MODEL_S80_COLOR_GPRS:
-		return true;
-
-	case DEVICE_MODEL_S910_MONO:
-	case DEVICE_MODEL_S90_MONO:
-	case DEVICE_MODEL_S80_MONO:
-	case DEVICE_MODEL_S58_MONO:
-	case DEVICE_MODEL_S80_MONO_GPRS:
-		return false;
-	}
-	return false;
+unsigned char screen_is_color(void)
+{
+    return hal_display_has_color();
 }
 //=================================================================================================================================
 void screen_icon_set(unsigned char icon, unsigned char mode) {

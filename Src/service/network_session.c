@@ -143,14 +143,8 @@ int net_preconnect(bool allow_connection_change) {
     unsigned char connection_kind = terminal_config_get_connection_type();
     int attempt_limit = 3;
     LOG_DBG(LOG_MOD_NET, "");
-    switch (g_device_model) {
-    case DEVICE_MODEL_S910_COLOR:
-    case DEVICE_MODEL_S910_MONO:
-    case DEVICE_MODEL_D210_COLOR:
+    if (hal_network_has_fixed_link()) {
         allow_connection_change = false;
-        break;
-    default:
-        break;
     }
     if (!allow_connection_change) {
         attempt_limit = 1;

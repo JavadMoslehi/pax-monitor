@@ -73,3 +73,6 @@ $(LOCOBJ)\Src\pal\net\pal_tms.o: ".\Src\pal\net\pal_tms.c" ".\Inc\pal\net\pal_tm
 $(LOCOBJ)\Src\pal\ui\pal_screen_io.o: ".\Src\pal\ui\pal_screen_io.c" ".\Inc\pal\ui\pal_screen_io.h"
 	$(GCC_PAL) ".\Src\pal\ui\pal_screen_io.c" -o "$(LOCOBJ)\Src\pal\ui\pal_screen_io.o"
 
+
+$(LOCOBJ)\Src\pal\monitor\pal_model.o: ".\Src\pal\monitor\pal_model.c" ".\Inc\pal\device\pal_model.h"
+	$(GCC_PAL) ".\Src\pal\monitor\pal_model.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_model.o"
