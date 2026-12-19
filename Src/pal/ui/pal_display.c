@@ -22,7 +22,10 @@ static void display_render_aligned(int line, int col, const char *text, int alig
 }
 
 static void display_clear_and_center(int n_line, const char *sz_text, bool wide_line3) {
-    if (n_line == 4 || (wide_line3 && n_line == 3)) {
+    if (wide_line3 && n_line == 3) {
+        /* Physical line 5 belongs to the lower half of prompt row 2. */
+        ScrClrLine(6, 8);
+    } else if (n_line == 4) {
         ScrClrLine((unsigned char)((n_line * 2) - 1), (unsigned char)((n_line * 2) + 2));
     } else if (n_line != 0) {
         ScrClrLine((unsigned char)(n_line * 2), (unsigned char)(n_line * 2));

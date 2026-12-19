@@ -3965,7 +3965,7 @@ void printform_print_trans_col(transaction_t* pTranInfo) {
 	}
 	printer_print_line(buffer, 'C');
 }
-void printform_print_trans_col_reference( transaction_t* pTranInfo) {
+void printform_print_trans_col_reference(transaction_t* pTranInfo) {
 	hps_cstr_field(buffer, 255);
 
 	if (!pTranInfo) {

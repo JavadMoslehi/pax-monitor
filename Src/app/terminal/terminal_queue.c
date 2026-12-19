@@ -185,7 +185,7 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 					ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"), UI_DIALOG_END);
 					if (b_ret = transaction_send_confirmation(&transaction, true, allow_connection_change)) {
 						transaction_set_ok_last_transaction();
-						ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"), UI_DIALOG_END);
+						ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش موفق بود", "Confirmation successful"), UI_DIALOG_END);
 					}
 					else {
 						ui_show_dialog_text(DIALOG_SHOW_SLEEP, TR("تایید تراکنش انجام نشد", "Confirmation failed"), UI_DIALOG_END);
@@ -254,7 +254,7 @@ bool terminal_send_the_remaining_transaction(bool allow_connection_change) {
 					ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش", "Confirming transaction"), TR("در حال انجام", "In progress"), UI_DIALOG_END);
 					if (b_ret = transaction_send_confirmation(&transaction, true, allow_connection_change)) {
 						transaction_set_ok_last_transaction();
-						ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش موفق بود", "Confirmation successful"), TR("تایید تراکنش موفق بود", "Confirmation successful"), UI_DIALOG_END);
+						ui_show_dialog_text(DIALOG_SHOW_NO_SLEEP, TR("تایید تراکنش موفق بود", "Confirmation successful"), UI_DIALOG_END);
 					}
 					else {
 						ui_show_dialog_text(DIALOG_SHOW_SLEEP, TR("تایید تراکنش انجام نشد", "Confirmation failed"), UI_DIALOG_END);

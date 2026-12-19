@@ -20,15 +20,15 @@ enum {
     UI_DIALOG_WAIT_FOR_KEY
 };
 
-#define TRANS_AMT_TITLE "Amount (Rial): "
+#define TRANS_AMT_TITLE TR("مبلغ (ریال): ", "Amount (Rial): ")
 enum { UI_PAYMENT_TIMEOUT_SECONDS = 40 };
 
 static bool ui_prompt_pin_timed(char* sz_pin, const char* szLine1, const char* szLine2, char* amt,
                                 unsigned short timeout_ticks) {
 	hps_cstr_define(sz_entered_pin, 4);
 	hps_cstr_define(sz_display_pin, 4);
-	hps_cstr_define(buffer, 31);
-	hps_cstr_define(buffer_amt, 11);
+	hps_cstr_define(buffer, 63);
+	hps_cstr_define(buffer_amt, 12);
 	bool beep_status = -1;
 	Timer timer;
 	int n_pin_length;
@@ -55,62 +55,6 @@ static bool ui_prompt_pin_timed(char* sz_pin, const char* szLine1, const char* s
 			screen_show_string_on_center(0, TR("کارمزد موجودی", "Balance inquiry fee"));
 			screen_arabic_font_set_reverse_mode(0, 1);
 		}
-		/*else
-		{
-		screen_arabicFont_setReverseMode(1, 1);
-		display_show_text(0, 0, TR("نامعتبر است", "Response Code Reversal Balance Is Invalid 13"));
-		screen_arabicFont_setReverseMode(0, 1);
-		}*/
-
-
-
-
-		//if (amt) {
-		//	char *p = amt;
-		//	char tmp[32] = { 0 };
-		//	strcpy(buffer, TRANS_AMT_TITLE);
-		//	/* already CP1256 */
-		//	while (*p == '0')
-		//		p++;
-		//	strcpy(bufferAmt, ((*p) ? p : "0"));
-		//	
-		//	common_ThousandsGroup(bufferAmt, tmp);
-		//
-		//	if ((strlen(buffer) + strlen(tmp)) < screen_getRowHeight()) {
-		//		strcat(buffer, tmp);
-		//	}
-		//	else {
-		//		memset(buffer, 0, sizeof(buffer));
-		//		strcpy(buffer, tmp);
-		//		strcat(buffer, TR("شهرداری", "Customer Bill Payment Rial"));
-		//	}
-		//
-		//	switch (deviceModel) {
-		//	case DEVICE_MODEL_D210_COLOR:
-		//	case DEVICE_MODEL_S910_COLOR:
-		//	case DEVICE_MODEL_S80_COLOR:
-		//	case DEVICE_MODEL_S90_COLOR:
-		//	case DEVICE_MODEL_S58_COLOR:
-
-		//
-		//		screen_arabicFont_setReverseMode(1, 1);
-		//		screen_showStringOnCenter(0, buffer);
-		//		screen_arabicFont_setReverseMode(0, 1);
-		//
-
-		//		break;
-		//	case DEVICE_MODEL_S80_MONO:
-		//	case DEVICE_MODEL_S90_MONO:
-		//	case DEVICE_MODEL_S910_MONO:
-		//	case DEVICE_MODEL_S58_MONO:
-		//
-		//		screen_arabicFont_setReverseMode(1, 1);
-		//		screen_showStringOnCenter(0, buffer);
-		//		screen_arabicFont_setReverseMode(0, 1);
-		//		break;
-		//	}
-		//}
-
 
 		if (amt) {
 			char *p = amt;
@@ -128,19 +72,14 @@ static bool ui_prompt_pin_timed(char* sz_pin, const char* szLine1, const char* s
 
 				common_thousands_group(buffer_amt, tmp);
 
-				if ((int)(hps_cstr_length(buffer) + hps_cstr_length(tmp)) < screen_get_row_height()) {
-					hps_cstr_append(buffer, sizeof(buffer), tmp);
-				}
-				else {
-					hps_zero_obj(buffer);
-					hps_cstr_copy(buffer, sizeof(buffer), tmp);
-					hps_cstr_append(buffer, sizeof(buffer), TR("ریال", "Rial"));
-				}
-
+				hps_cstr_append(buffer, sizeof(buffer), tmp);
 				switch (screen_is_color()) {
 				case true:
-
 					font_select_display_raw(FONT_SIZE_12);
+					screen_get_size(&n_width, &n_height);
+					if (n_width > 0 && screen_arabic_font_get_string_width((unsigned char *)buffer) > n_width) {
+						font_select_display_raw(FONT_SIZE_08);
+					}
 					screen_arabic_font_set_reverse_mode(true, true);
 					screen_show_string_on_center(0, buffer);
 					screen_arabic_font_set_reverse_mode(false, true);
@@ -675,8 +614,8 @@ bool ui_get_confirm_from_user(unsigned short time_out) {
 
 int ui_confirm_amount2(const char* amt) {
 	const char *p = amt;
-	hps_cstr_field(buffer, 31);
-	hps_cstr_field(buffer_amt, 11);
+	hps_cstr_field(buffer, 63);
+	hps_cstr_field(buffer_amt, 12);
 	Timer ts;
 
 	screen_clear();
@@ -722,8 +661,8 @@ int ui_confirm_amount2(const char* amt) {
 }
 int ui_confirm_amount(const char* amt) {
 	const char *p = amt;
-	hps_cstr_field(buffer, 31);
-	hps_cstr_field(buffer_amt, 11);
+	hps_cstr_field(buffer, 63);
+	hps_cstr_field(buffer_amt, 12);
 	Timer ts;
 
 	screen_clear();
@@ -1946,24 +1885,7 @@ void ui_show_doing_transaction(void) {
 //main function
 bool ui_show_transaction_error2(transaction_t* trans, int b_print) {
 	int n_error = trans->result.action_code;
-	int n_message;
-	const char* szMessage = NULL;
-	switch (trans->c_iso_msg_type)	{
-	case isoSale:
-	case isoSalewID:
-	case isoBillPaymentInq:
-	case isoBillPayment:
-	case isoNormalCharge:
-	case isoDirectCharge:
-		szMessage = msg_get_error_message2(n_error);
-		if (n_message == TR("خطای نامشخص تراکنش", "Unknown transaction error")) {
-			szMessage = msg_get_error_message2(n_error);
-		}
-		break;
-	default:
-		szMessage = msg_get_error_message2(n_error);
-		break;
-	}
+	const char* szMessage = msg_get_error_message2(n_error);
 	//=============================================================================================================================
 	screen_clear();
 	if (szMessage != NULL) {
@@ -1984,24 +1906,7 @@ bool ui_show_transaction_error2(transaction_t* trans, int b_print) {
 
 bool ui_show_transaction_error_with_timeout(transaction_t* current_transaction, bool print_status, uint16_t timeout) {
 	int n_error = current_transaction->result.action_code;
-	int n_message;
-	const char* szMessage = NULL;
-	switch (current_transaction->c_iso_msg_type) {
-	case isoSale:
-	case isoSalewID:
-	case isoBillPaymentInq:
-	case isoBillPayment:
-	case isoNormalCharge:
-	case isoDirectCharge:
-		szMessage = msg_get_error_message2(n_error);
-		if (n_message == TR("خطای نامشخص تراکنش", "Unknown transaction error")) {
-			szMessage = msg_get_error_message2(n_error);
-		}
-		break;
-	default:
-		szMessage = msg_get_error_message2(n_error);
-		break;
-	}
+	const char* szMessage = msg_get_error_message2(n_error);
 	//=============================================================================================================================
 	screen_clear();
 	if (szMessage != NULL) {
@@ -2591,7 +2496,6 @@ void ui_show_doing_verify(void) {
 }
 void ui_show_verify_successful(void) {
 	(void)ui_show_dialog_text(UI_DIALOG_STATUS,
-	                          TR("تایید تراکنش موفق بود", "Confirmation successful"),
 	                          TR("تایید تراکنش موفق بود", "Confirmation successful"),
 	                          UI_DIALOG_END);
 }
@@ -3207,7 +3111,7 @@ bool ui_get_date(char* buffer, int n_line, int flag, int* timeTypeOutput) {
 	}
 	return false;
 }
-bool ui_get_time_1(char* buffer, int n_line, int line2) {
+bool ui_get_time_1(char* buffer, int n_line, const char *line2) {
 	int	n_max_length = 5;
 	hps_cstr_define(sz_temp, 2);
 	int n_length;
@@ -3222,9 +3126,9 @@ bool ui_get_time_1(char* buffer, int n_line, int line2) {
 
 
 
-	if (line2 == TR("گزارش از ساعت", "Report start time"))
+	if (hps_cstr_equals(line2, TR("گزارش از ساعت", "Report start time")))
 		hps_cstr_copy_unbounded(buffer, "00:00");
-	else if (line2 == TR("گزارش تا ساعت", "Report end time"))
+	else if (hps_cstr_equals(line2, TR("گزارش تا ساعت", "Report end time")))
 		hps_cstr_copy_unbounded(buffer, "23:59");
 	else {
 		terminal_get_date_time(&dt);
@@ -3307,11 +3211,11 @@ bool ui_get_time_1(char* buffer, int n_line, int line2) {
 	return false;
 }
 
-bool ui_get_time(char* buffer, int n_line, int line2, int timeType) {
+bool ui_get_time(char* buffer, int n_line, const char *line2, int timeType) {
 	int n_max_lenght;
 	hps_cstr_define(sz_temp, 2);
 	int n_length;
-	hps_cstr_define(time_text, 5);
+	hps_cstr_define(time_text, 8);
 	hps_datetime_t dt;
 	hps_cstr_define(sz_display_number, 19);
 	char c;
@@ -3328,9 +3232,9 @@ bool ui_get_time(char* buffer, int n_line, int line2, int timeType) {
 
 
 
-	if (line2 == TR("گزارش از ساعت", "Report start time"))
+	if (hps_cstr_equals(line2, TR("گزارش از ساعت", "Report start time")))
 		hps_cstr_copy_unbounded(buffer, "00:00");
-	else if (line2 == TR("گزارش تا ساعت", "Report end time"))
+	else if (hps_cstr_equals(line2, TR("گزارش تا ساعت", "Report end time")))
 		hps_cstr_copy_unbounded(buffer, "23:59");
 	else {
 		terminal_get_date_time(&dt);
@@ -4927,7 +4831,7 @@ void ui_show_no_sim_card(void) {
 bool ui_display_string(const char* ids_string) {
 	keyboard_clear_buffer();
 	screen_clear();
-	if (ids_string != -1) 
+	if (ids_string != NULL)
 		screen_show_string_on_center(0, ids_string);
 	//screen_clear();
 	return true;

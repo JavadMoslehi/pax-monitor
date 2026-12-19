@@ -308,23 +308,17 @@ hps_menu_result_t hps_menu_run(const hps_menu_session_t* session, hps_menu_t* ro
 
 static void hps_format_thousands(const char* src, char* dst, size_t dst_cap) {
     size_t len = hps_menu_strlen(src);
-    size_t first_grp;
-    size_t si = 0u;
+    size_t si;
     size_t di = 0u;
 
     if (dst_cap == 0u) return;
-    if (len == 0u) {
-        dst[0] = '\0';
-        return;
-    }
-    first_grp = len % 3u;
-    if (first_grp == 0u) first_grp = 3u;
-
-    while (si < len && di + 1u < dst_cap) {
-        if (si > 0u && ((si - first_grp) % 3u == 0u) && di + 2u < dst_cap) {
+    /* Count from the right. Never subtract a larger group offset from si. */
+    for (si = 0u; si < len && di < dst_cap - 1u; ++si) {
+        if (si != 0u && (len - si) % 3u == 0u) {
+            if (dst_cap - di < 3u) break;
             dst[di++] = ',';
         }
-        dst[di++] = src[si++];
+        dst[di++] = src[si];
     }
     dst[di] = '\0';
 }

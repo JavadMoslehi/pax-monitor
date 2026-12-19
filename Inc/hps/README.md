@@ -1,5 +1,8 @@
 # معماری هسته و مدیریت حافظهٔ HPS در v23
 
+[شناسنامهٔ فارسی HPS](HPS_Profile_FA.pdf) · [نسخهٔ قابل ویرایش](HPS_Profile_FA.md)
+
+
 High-Performance & Safe C Framework (HPS)
 
 [الزامات سخت‌گیرانه و معیارهای پذیرش HPS](HPS_Framework_Specification.md)
