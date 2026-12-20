@@ -93,8 +93,9 @@ static bool monitor_ecd_mac_cb(const uint8_t *data, size_t data_len, uint8_t out
 static txn_op_type_t map_monitor_op(const transaction_t *tr) {
     switch (tr->c_iso_msg_type) {
     case isoManagement:
-        return (tr->process_code == ECD_MGMT_PROC_GET_KEYS)
-               ? TXN_OP_GET_TERMINAL_KEYS : TXN_OP_GET_TERMINAL_INFO;
+        if (tr->process_code == ECD_MGMT_PROC_GET_KEYS) return TXN_OP_GET_TERMINAL_KEYS;
+        if (tr->process_code == ECD_MGMT_PROC_GET_INFO) return TXN_OP_GET_TERMINAL_INFO;
+        return TXN_OP_NONE;
     case isoBalanceInquiry:  return TXN_OP_BALANCE_INQUIRY;
     case isoSale:
     case isoSalewID:         return TXN_OP_PURCHASE;
@@ -103,9 +104,7 @@ static txn_op_type_t map_monitor_op(const transaction_t *tr) {
     case isoPurchaseConfirm: return TXN_OP_PURCHASE_CONFIRM;
     case isoBillReversal: return TXN_OP_BILL_REVERSAL;
     case isoVoucherReversal: return TXN_OP_VOUCHER_REVERSAL;
-#if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
     case isoTopupConfirm: return TXN_OP_TOPUP_CONFIRM;
-#endif
     case isoTopupReversal: return TXN_OP_TOPUP_REVERSAL;
     case isoPurchaseReversal:return TXN_OP_PURCHASE_REVERSAL;
     case isoBillPaymentInq:
@@ -252,12 +251,12 @@ int monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *ms
     if (tr->service.bill.payment_id[0] != '\0') {
         ecd_pay_id_set(&dto.pay_id, tr->service.bill.payment_id);
     }
-    if (op == TXN_OP_TOPUP || op == TXN_OP_TOPUP_REVERSAL) {
+    if (op == TXN_OP_TOPUP || op == TXN_OP_TOPUP_CONFIRM || op == TXN_OP_TOPUP_REVERSAL) {
         ecd_mobile_number_set(&dto.mobile_number, tr->service.recharge.mobile_number);
     } else if (tr->service.purchase.sale_id[0] != '\0') {
         ecd_mobile_number_set(&dto.mobile_number, tr->service.purchase.sale_id);
     }
-    if (op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL || op == TXN_OP_TOPUP || op == TXN_OP_VOUCHER || op == TXN_OP_VOUCHER_CONFIRM)
+    if (op == TXN_OP_TOPUP_CONFIRM || op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL || op == TXN_OP_TOPUP || op == TXN_OP_VOUCHER || op == TXN_OP_VOUCHER_CONFIRM)
         ecd_operator_code_set(&dto.operator_code, map_operator_code(tr->service.recharge.operator_type));
 
     if (!ecd_switch_pack_wire(&dto, monitor_ecd_mac_cb, &op, wire_buf, sizeof(wire_buf), &wire_len)) {
@@ -392,7 +391,7 @@ int monitor_ecd_unpack_message(payment_exchange_t *exchange, const unsigned char
         return -1;
     }
 
-    if ((op == TXN_OP_BILL_REVERSAL || op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL ||
+    if ((op == TXN_OP_TOPUP || op == TXN_OP_TOPUP_CONFIRM || op == TXN_OP_BILL_REVERSAL || op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL ||
          op == TXN_OP_VOUCHER_CONFIRM || op == TXN_OP_BILL_CONFIRM || op == TXN_OP_PURCHASE || op == TXN_OP_PURCHASE_CONFIRM || op == TXN_OP_PURCHASE_REVERSAL) &&
         (dto.stan != (uint32_t)tr->reference.stan ||
          hps_cstr_compare(tr->terminal_id, ecd_terminal_id_cstr(&dto.terminal_id)) != 0)) {

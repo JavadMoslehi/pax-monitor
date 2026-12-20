@@ -1,4 +1,5 @@
-#include "service/payment_exchange.h"
+#include "app/i18n/text.h"
+#include "app/tx/transaction.h"
 #include "pal/device/pal_timer.h"
 #include "pal/net/pal_wifi.h"
 #include "hps/string/hps_fixed_str.h"
@@ -69,10 +70,10 @@ bool terminal_connect_to_tms(void) {
 		if ((n_ret = tms_remote_download()) == 0) {
 			g_tms_update_pending = false;
 			terminal_save_management();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("عملیات TMS انجام شد", "TMS operation completed"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(TMS_OPERATION_COMPLETED));
 			pal_system_reboot();
 		}
-		else if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("عملیات TMS ناموفق بود", "TMS operation failed"), TR("دوباره تلاش کنید", "Try again"))) {
+		else if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(TMS_OPERATION_FAILED), TXT(TRY_AGAIN))) {
 			break;
 		}
 	}
@@ -94,7 +95,7 @@ bool terminal_connect_to_tms_and_downloading_and_installing(void) {
 			g_tms_update_pending = false;
 			LOG_DBG(LOG_MOD_TMS, "TMS update pending: %s", string_boolalpha(g_tms_update_pending));
 			terminal_save_management();
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("عملیات TMS انجام شد", "TMS operation completed"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(TMS_OPERATION_COMPLETED));
 			LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 			pal_system_reboot();
 			break;
@@ -109,7 +110,7 @@ bool terminal_connect_to_tms_and_downloading_and_installing(void) {
 			break;
 
 		default:
-			if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("عملیات TMS ناموفق بود", "TMS operation failed"), TR("دوباره تلاش کنید", "Try again"))) {
+			if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(TMS_OPERATION_FAILED), TXT(TRY_AGAIN))) {
 				LOG_MARK(LOG_MOD_TMS);
 				LOG_DBG(LOG_MOD_TMS, "tryNumber: %hhu", try_number);
 				try_number = 0;
@@ -132,45 +133,27 @@ static bool terminal_exchange_management(transaction_t *transaction, unsigned fu
 	if (transaction->reference.stan <= 0) {
 		transaction->result.communication_error = COMM_ERR_NOSETTING;
 		failure_phase = "save_stan";
-		error = TR("ذخیره شماره پیگیری انجام نشد", "Could not save STAN");
+		error = TXT(COULD_NOT_SAVE_STAN);
 		goto failed;
 	}
 	LOG_INFO(LOG_MOD_TERM_CHG, "0800 connecting: function=%u stan=%d mac_source=%s",
 	         function_code, transaction->reference.stan,
 	         terminal_config_has_working_keys() ? "working" : "initial");
 
-	if (!net_connect()) {
-		transaction->result.communication_error = COMM_ERR_NOSERVER;
-		error = TR("اتصال به سرور برقرار نشد", "Could not connect to server");
-		failure_phase = "connect";
-	} else {
-		LOG_INFO(LOG_MOD_TERM_CHG, "0800 transport connected: "
-			"function=%u stan=%d; "
-			"starting message exchange",
-		         function_code,
-			transaction->reference.stan);
-
-		if (net_send(transaction)) {
-			if (transaction->result.action_code == 0) {
-				LOG_INFO(LOG_MOD_TERM_CHG, "0800 response accepted: function=%u stan=%d response_code=%02d",
-				         function_code, transaction->reference.stan, transaction->result.action_code);
-				return true;
-			}
-			LOG_ERR(LOG_MOD_TERM_CHG, 
-				"transaction->result.action_code: %02d",
-				transaction->result.action_code);
-			failure_phase = "response";
-			error = TR("درخواست توسط سرور رد شد", "Server rejected the request");
-		} else {
-			failure_phase = "exchange";
-			if (transaction->result.communication_error == COMM_ERR_RECEIVETIMEOUT) {
-				failure_phase = "receive_timeout";
-				error = TR("مهلت دریافت پاسخ تمام شد", "Server response timed out");
-			} else {
-				error = TR("تبادل پیام با سرور ناموفق بود", "Server message exchange failed");
-			}
-		}
-	}
+	if (transaction_send(transaction, false)) {
+        if (transaction->result.action_code == 0) return true;
+        failure_phase = "response";
+        error = TXT(SERVER_REJECTED_THE_REQUEST);
+    } else if (transaction->result.communication_error == COMM_ERR_NOSERVER) {
+        failure_phase = "connect";
+        error = TXT(COULD_NOT_CONNECT_TO_SERVER);
+    } else if (transaction->result.communication_error == COMM_ERR_RECEIVETIMEOUT) {
+        failure_phase = "receive_timeout";
+        error = TXT(SERVER_RESPONSE_TIMED_OUT);
+    } else {
+        failure_phase = "exchange";
+        error = TXT(SERVER_MESSAGE_EXCHANGE_FAILED);
+    }
 
 failed:
 	LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=%u stan=%d stage=%s comm_error=%d response_code=%d",
@@ -243,8 +226,8 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 	}
 	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1,
 	               terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS
-	                   ? TR("در حال آماده‌سازی اتصال سیم‌کارت", "Preparing mobile data")
-	                   : TR("آماده‌سازی اتصال شبکه", "Preparing network connection"));
+	                   ? TXT(PREPARING_MOBILE_DATA)
+	                   : TXT(PREPARING_NETWORK_CONNECTION));
 	if ((terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI &&
          pal_wifi_poll_saved_link() != SUCCESSFULL) || !net_preconnect(false)) {
         preparation_failed = true;
@@ -253,7 +236,7 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 		        net_connection_type_name(terminal_config_get_connection_type()));
 		g_connect_to_management = 0;
 		net_post_disconnect();
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شبکه آماده اتصال نیست", "Network is not ready"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(NETWORK_IS_NOT_READY));
 		return false;
 	}
 
@@ -261,8 +244,8 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
     transaction_t terminal_information;
     if (!keys_only) {
     	terminal_information = transaction_make(isoManagement, payment_switch.info_code);
-    	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت اطلاعات پایانه", "Get terminal information"));
-    	if (!terminal_exchange_management(&terminal_information, 995u, TR("دریافت اطلاعات پایانه", "Get terminal information"))) {
+    	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(GET_TERMINAL_INFORMATION));
+    	if (!terminal_exchange_management(&terminal_information, 995u, TXT(GET_TERMINAL_INFORMATION))) {
     		LOG_ERR(LOG_MOD_TERM_CHG, "terminal_information not successfull");
     		return false;
     	}
@@ -272,8 +255,8 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
     		LOG_ERR(LOG_MOD_TERM_CHG, "0800 stopped: function=996 stage=network_prepare network=dialup");
     		g_connect_to_management = 0;
     		net_post_disconnect();
-    		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("دریافت کلیدهای پایانه", "Get terminal keys"),
-    		               TR("تماس با مرکز برقرار نشد", "Could not dial the server"));
+    		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(GET_TERMINAL_KEYS),
+    		               TXT(COULD_NOT_DIAL_THE_SERVER));
     		return false;
     	}
 
@@ -281,8 +264,8 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 	transaction_t terminal_key = transaction_make(isoManagement, payment_switch.keys_code);
 	hps_cstr_copy_padded(terminal_key.terminal_id, keys_only ? terminal_config_get_main_terminal_id() : terminal_information.terminal_id, sizeof(terminal_key.terminal_id) - 1);
 
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("دریافت کلیدهای پایانه", "Get terminal keys"));
-	if (!terminal_exchange_management(&terminal_key, 996u, TR("دریافت کلیدهای پایانه", "Get terminal keys"))) {
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(GET_TERMINAL_KEYS));
+	if (!terminal_exchange_management(&terminal_key, 996u, TXT(GET_TERMINAL_KEYS))) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "Error in recieving get terminal keys");
 		return false;
 	}
@@ -292,11 +275,11 @@ static int terminal_run_management(unsigned char updating_mode, bool b_do_print)
 	net_post_disconnect();
 	if (!terminal_config_save_file()) {
 		LOG_ERR(LOG_MOD_TERM_CHG, "Terminal configuration stopped: stage=save_settings");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("ذخیره تنظیمات انجام نشد", "Could not save settings"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(COULD_NOT_SAVE_SETTINGS));
 		return false;
 	}
 	LOG_INFO(LOG_MOD_TERM_CHG, "Terminal configuration complete: keys_only=%d settings_saved=1", (int)keys_only);
-	show_message_box(TR("راه اندازی پایانه انجام شد", "Terminal setup complete"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
+	show_message_box(TXT(TERMINAL_SETUP_COMPLETE), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 	return true;
 }
 
@@ -366,7 +349,7 @@ void terminal_save_management(void)
 void merchant_reset_app_all(void) {
 	transaction_set_ok_last_transaction();
 	m_force_disconnect = true;
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("تراکنش موفق", "Transaction successful"));
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(TRANSACTION_SUCCESSFUL));
 }
 void merchant_print_cnn_settings(void) {
 	hps_cstr_field(sz_buffer, 1000);

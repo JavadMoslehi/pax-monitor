@@ -64,6 +64,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\app\emv\kahroba.c" />
     <ClCompile Include="Src\app\i18n\app_lang.c" />
     <ClCompile Include="Src\app\i18n\language.c" />
+    <ClCompile Include="Src\app\i18n\text.c" />
     <ClCompile Include="Src\app\iso8583\iso_dto.c" />
     <ClCompile Include="Src\app\iso8583\iso_transaction_mapper.c" />
     <ClCompile Include="Src\app\log\debug.c" />
@@ -81,6 +82,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\app\receipt\receipt.c" />
     <ClCompile Include="Src\app\startup\app_main.c" />
     <ClCompile Include="Src\app\startup\event_management.c" />
+    <ClCompile Include="Src\app\terminal\followup_queue.c" />
     <ClCompile Include="Src\app\terminal\terminal.c" />
     <ClCompile Include="Src\app\terminal\terminal_management.c" />
     <ClCompile Include="Src\app\terminal\terminal_queue.c" />
@@ -140,6 +142,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hps\encoding\hps_hex.c" />
     <ClCompile Include="Src\hps\encoding\hps_number_text.c" />
     <ClCompile Include="Src\hps\geometry\coordinate.c" />
+    <ClCompile Include="Src\hps\i18n\hps_i18n.c" />
     <ClCompile Include="Src\hps\iso8583\iso8583_bitmap.c" />
     <ClCompile Include="Src\hps\iso8583\iso8583_dto.c" />
     <ClCompile Include="Src\hps\iso8583\iso8583_engine.c" />
@@ -222,6 +225,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\service\mobile_link.c" />
     <ClCompile Include="Src\service\network_session.c" />
     <ClCompile Include="Src\service\payment_exchange.c" />
+    <ClCompile Include="Src\service\transaction_flow.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Inc\app\base\primitive_types.h" />
@@ -309,6 +313,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\i18n\i18n.h" />
     <ClInclude Include="Inc\app\i18n\i18n_text.h" />
     <ClInclude Include="Inc\app\i18n\language.h" />
+    <ClInclude Include="Inc\app\i18n\text.h" />
+    <ClInclude Include="Inc\app\i18n\text_catalog.h" />
     <ClInclude Include="Inc\app\iso8583\iso_dto.h" />
     <ClInclude Include="Inc\app\iso8583\iso_dto_limits_e.h" />
     <ClInclude Include="Inc\app\iso8583\iso_dto_type.h" />
@@ -348,6 +354,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\receipt\printer.h" />
     <ClInclude Include="Inc\app\receipt\receipt.h" />
     <ClInclude Include="Inc\app\startup\event_management.h" />
+    <ClInclude Include="Inc\app\terminal\followup_queue.h" />
     <ClInclude Include="Inc\app\terminal\terminal.h" />
     <ClInclude Include="Inc\app\time\date_time.h" />
     <ClInclude Include="Inc\app\time\interval_date_time.h" />
@@ -494,6 +501,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hps\enum\traits.h" />
     <ClInclude Include="Inc\hps\geometry\coordinate.h" />
     <ClInclude Include="Inc\hps\geometry\size.h" />
+    <ClInclude Include="Inc\hps\i18n\hps_i18n.h" />
     <ClInclude Include="Inc\hps\iso8583\iso8583_bitmap.h" />
     <ClInclude Include="Inc\hps\iso8583\iso8583_dto.h" />
     <ClInclude Include="Inc\hps\iso8583\iso8583_engine.h" />
@@ -634,6 +642,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\service\network_session.h" />
     <ClInclude Include="Inc\service\payment_exchange.h" />
     <ClInclude Include="Inc\service\payment_switch.h" />
+    <ClInclude Include="Inc\service\transaction_flow.h" />
     <ClInclude Include="Src\hps\cache\cache_internal.h" />
     <ClInclude Include="Src\hps\iso8583\iso8583_internal.h" />
     <ClInclude Include="Src\hps\memory\hps_region_internal.h" />
@@ -668,7 +677,9 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="Inc\hps\manifesto-v2.md" />
     <None Include="Inc\hps\mermaid-diagram.png" />
     <None Include="Inc\hps\منشور الزامات فنی و تضمین_پذیری فریمورک HPS_1797548991737.pdf" />
+    <None Include="docs\i18n.fa.md" />
     <None Include="docs\multibrand.md" />
+    <None Include="docs\transaction-flow.fa.md" />
     <None Include="makefile" />
     <None Include="switches\ecd\rules.mk" />
     <None Include="switches\ecd\target.mk" />
@@ -682,6 +693,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="tests\architecture\test_apdu.c" />
     <None Include="tests\architecture\test_cstr_migration.c" />
     <None Include="tests\architecture\test_exchange.c" />
+    <None Include="tests\architecture\test_fifo.c" />
+    <None Include="tests\architecture\test_flow.c" />
     <None Include="tests\architecture\test_match.c" />
     <None Include="tests\architecture\test_mobile.c" />
     <None Include="tests\architecture\test_model.c" />
@@ -693,6 +706,10 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="tests\hps\test_enum_traits.c" />
     <None Include="tests\hps\test_iso8583_portability.c" />
     <None Include="tests\hps\test_utilities.c" />
+    <None Include="tests\i18n\check.sh" />
+    <None Include="tests\i18n\test_dialog.c" />
+    <None Include="tests\i18n\test_hps_i18n.c" />
+    <None Include="tests\i18n\test_text.c" />
     <None Include="tests\menu\context.c" />
     <None Include="tests\ui\check_amount.sh" />
     <None Include="tests\ui\test_amount.c" />

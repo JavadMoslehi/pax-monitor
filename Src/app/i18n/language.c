@@ -1,42 +1,44 @@
 #include "app/i18n/language.h"
 
-typedef struct {
-    const char *code;
-    const char *native_name;
-    bool        is_rtl;
-} lang_meta;
+#include "app/i18n/text.h"
 
-static const lang_meta g_lang_meta[LANG_COUNT] = {
-    [LANG_FA] = { .code = "fa", .native_name = "فارسی",   .is_rtl = true  },
-    [LANG_EN] = { .code = "en", .native_name = "English", .is_rtl = false }
+static const hps_i18n_language_t g_lang_meta[LANG_COUNT] = {
+    { "fa", "فارسی", HPS_I18N_DIRECTION_RTL },
+    { "en", "English", HPS_I18N_DIRECTION_LTR }
 };
 
-static app_lang_t g_current_lang = LANG_FA;
+/* Only the UI loop changes this context. Other tasks use text_get_for. */
+static hps_i18n_context_t ui_language = { &app_text_catalog, LANG_FA, LANG_EN };
 
-void lang_set(app_lang_t lang) {
-    if ((unsigned int)lang < (unsigned int)LANG_COUNT) {
-        g_current_lang = lang;
-    } else {
-        g_current_lang = LANG_FA;
-    }
+void lang_set(app_lang_t lang)
+{
+    if (hps_i18n_set_language(&ui_language, (size_t)lang) != HPS_OK)
+        ui_language.language_id = LANG_FA;
 }
-app_lang_t lang_get(void) {
-    return g_current_lang;
+
+app_lang_t lang_get(void)
+{
+    return (app_lang_t)ui_language.language_id;
+}
+
+const char *text_get(text_id_t id)
+{
+    return hps_i18n_get(&ui_language, (size_t)id);
 }
 
 bool lang_is_rtl(app_lang_t lang) {
     if ((unsigned int)lang < (unsigned int)LANG_COUNT) {
-        return g_lang_meta[lang].is_rtl;
+        return g_lang_meta[lang].direction == HPS_I18N_DIRECTION_RTL;
     }
     return true;
 }
 
 bool lang_is_persian(void) {
-    return (g_current_lang == LANG_FA);
+    return (lang_get() == LANG_FA);
 }
 
 bool lang_is_english(void) {
-    return (g_current_lang == LANG_EN);
+    return (lang_get() == LANG_EN);
 }
 
 const char *lang_code(app_lang_t lang) {
@@ -53,35 +55,13 @@ const char *lang_native_name(app_lang_t lang) {
     return "فارسی";
 }
 
-const char *lang_resolve(const i18n_text_t *item) {
-    if (!item) return "";
-    if ((unsigned int)g_current_lang < (unsigned int)LANG_COUNT) {
-        const char *s = item->text[g_current_lang];
-        if (s && s[0] != '\0') return s;
-    }
-    if (item->text[LANG_EN] && item->text[LANG_EN][0] != '\0') {
-        return item->text[LANG_EN];
-    }
-    if (item->text[LANG_FA] && item->text[LANG_FA][0] != '\0') {
-        return item->text[LANG_FA];
-    }
-    for (unsigned int i = 0u; i < (unsigned int)LANG_COUNT; ++i) {
-        if (item->text[i] && item->text[i][0] != '\0') {
-            return item->text[i];
-        }
-    }
-    return "";
+const char *lang_resolve(const i18n_text_t *item)
+{
+    return lang_resolve_for(item, lang_get());
 }
 
-const char *lang_pick(const char *fa_utf8, const char *en_utf8) {
-    if (g_current_lang == LANG_EN) {
-        if (en_utf8 && en_utf8[0] != '\0') {
-            return en_utf8;
-        }
-        return fa_utf8 ? fa_utf8 : "" ;
-    }
-    if (fa_utf8 && fa_utf8[0] != '\0') {
-        return fa_utf8;
-    }
-    return en_utf8 ? en_utf8 : "";
+const char *lang_resolve_for(const i18n_text_t *item, app_lang_t language)
+{
+    if (!item) return "";
+    return hps_i18n_resolve(item->text, LANG_COUNT, (size_t)language, LANG_EN);
 }

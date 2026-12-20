@@ -1,6 +1,7 @@
 #ifndef __UI_H__
 #define __UI_H__
 
+#include "app/i18n/text.h"
 #include "app/menu/menu_types.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "app/tx/transaction_types.h"
@@ -212,7 +213,7 @@ void ui_show_no_sim_card(void);
 bool ui_show_dialog(int n_dlg_type, int n_args, ...);
 
 /* Pass zero to five const char * values followed by UI_DIALOG_END.
- * TR() already returns const char *. Use UI_DIALOG_BLANK to leave a row empty. */
+ * TXT() already returns const char *. Use UI_DIALOG_BLANK to leave a row empty. */
 #define UI_DIALOG_END   ((const char *)0)
 #define UI_DIALOG_BLANK ((const char *)"")
 bool ui_show_dialog_text(int dlg_type, ...);

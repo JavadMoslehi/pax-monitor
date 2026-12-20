@@ -373,6 +373,8 @@ hps_status hps_ui_read_input(const hps_ui_ops_t* ops,
     int32_t last_digit = -1;
     size_t tap_idx = 0u;
     bool upper;
+    bool first_draw = true;
+    size_t drawn_len = 0u;
     hps_cstr_field(disp, 95);
 
     if (!ops || !spec || !buf) return HPS_ERR_NULL_ARG;
@@ -397,24 +399,30 @@ hps_status hps_ui_read_input(const hps_ui_ops_t* ops,
         int32_t key;
         uint32_t now;
 
-        if (spec->mask_char != '\0') {
-            size_t m = (len < sizeof(disp) - 1u) ? len : (sizeof(disp) - 1u);
-            hps_memset(disp, (unsigned char)spec->mask_char, m);
-            disp[m] = '\0';
-        }
-        else if (spec->group_thousands &&
-            (spec->mode == HPS_INPUT_DIGITS || spec->mode == HPS_INPUT_AMOUNT)) {
-            hps_format_thousands(buf, disp, sizeof(disp));
-        }
-        else {
-            hps_menu_copy_str(disp, sizeof(disp), buf);
-        }
+        /* Amount editing only appends or removes digits. Do not clear and
+         * repaint an unchanged line on every keyboard poll. */
+        if (spec->mode != HPS_INPUT_AMOUNT || first_draw || len != drawn_len) {
+            first_draw = false;
+            drawn_len = len;
+            if (spec->mask_char != '\0') {
+                size_t m = (len < sizeof(disp) - 1u) ? len : (sizeof(disp) - 1u);
+                hps_memset(disp, (unsigned char)spec->mask_char, m);
+                disp[m] = '\0';
+            }
+            else if (spec->group_thousands &&
+                (spec->mode == HPS_INPUT_DIGITS || spec->mode == HPS_INPUT_AMOUNT)) {
+                hps_format_thousands(buf, disp, sizeof(disp));
+            }
+            else {
+                hps_menu_copy_str(disp, sizeof(disp), buf);
+            }
 
-        if (ops->draw_center) {
-            ops->draw_center(spec->line, disp, ops_ctx);
-        }
-        else if (ops->draw_line) {
-            ops->draw_line(spec->line, disp, false, false, ops_ctx);
+            if (ops->draw_center) {
+                ops->draw_center(spec->line, disp, ops_ctx);
+            }
+            else if (ops->draw_line) {
+                ops->draw_line(spec->line, disp, false, false, ops_ctx);
+            }
         }
 
         key = ops->poll_key ? ops->poll_key(ops_ctx) : HPS_KEY_NONE;

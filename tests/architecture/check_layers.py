@@ -45,3 +45,14 @@ for obj in objects:
 for p in ['PosApp.vcxproj','PosApp.vcxproj.filters']:
     ET.parse(p)
 print('PASS dependency boundaries and',len(objects),'NMAKE object rules')
+
+# Keep switch dispatch in the shared flow. The ISO wrapper is only for local
+# message construction (e.g. diagnostic previews), never network delivery.
+for file in Path("Src/app").rglob("*.c"):
+    if file.name != "transaction.c":
+        assert not re.search(r"\bnet_send(?:_in_background)?\s*\(", file.read_text()), file
+for file in ["Src/app/terminal/followup_queue.c", "Src/service/payment_exchange.c"]:
+    src = Path(file).read_text()
+    assert "transaction_flow_encode(" in src and "transaction_flow_decode(" in src
+    assert "payment_switch.pack(" not in src and "payment_switch.unpack(" not in src
+print("PASS shared transaction routing")

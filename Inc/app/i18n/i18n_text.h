@@ -2,14 +2,13 @@
 #define APP_I18N_TEXT_H
 
 #include "app/i18n/app_lang.h"
+#include "hps/i18n/hps_i18n.h"
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-typedef struct i18n_text_s {
-    const char *text[LANG_COUNT]; /* UTF-8 string per language */
-} i18n_text_t;
+HPS_I18N_ROW_TYPE(i18n_text_t, LANG_COUNT);
 
 #ifdef __cplusplus
 }

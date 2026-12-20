@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "service/card_data.h"
 #include "app/i18n/language.h"
 #include "hps/memory/hps_memory.h"
@@ -51,69 +52,68 @@ void common_format_track2_data(char* track2, char* output) {
 }
 typedef struct {
 	const char *bin;
-	const char *fa;
-	const char *en;
+	text_id_t name;
 } card_issuer_bin_entry_t;
 
 static const card_issuer_bin_entry_t k_card_issuer_bins[] = {
-	{ "603799", "بانک ملی ایران", "Bank Melli Iran" },
-	{ "603769", "بانک صادرات", "Bank Saderat" },
-	{ "610433", "بانک ملت", "Bank Mellat" },
-	{ "589210", "بانک سپه", "Bank Sepah" },
-	{ "627353", "بانک تجارت", "Bank Tejarat" },
-	{ "585983", "بانک تجارت", "Bank Tejarat" },
-	{ "627488", "بانک کارآفرین", "Karafarin Bank" },
-	{ "603770", "بانک کشاورزی", "Bank Keshavarzi" },
-	{ "639217", "بانک کشاورزی", "Bank Keshavarzi" },
-	{ "627884", "بانک پارسیان", "Parsian Bank" },
-	{ "622106", "بانک پارسیان", "Parsian Bank" },
-	{ "628023", "بانک مسکن", "Bank Maskan" },
-	{ "589463", "بانک رفاه", "Refah Bank" },
-	{ "502229", "بانک پاسارگاد", "Bank Pasargad" },
-	{ "639347", "بانک پاسارگاد", "Bank Pasargad" },
-	{ "627412", "اقتصاد نوین", "EN Bank" },
-	{ "627381", "سپه(انصار سابق)", "Bank Sepah (Ansar)" },
-	{ "621986", "بانک سامان", "Saman Bank" },
-	{ "639346", "بانک سینا", "Sina Bank" },
-	{ "504706", "بانک شهر", "Shahr Bank" },
-	{ "502806", "بانک شهر", "Shahr Bank" },
-	{ "639607", "بانک سرمایه", "Sarmayeh Bank" },
-	{ "627760", "پست بانک ایران", "Post Bank of Iran" },
-	{ "606373", "بانک مهر ایران", "Mehr Iran Bank" },
-	{ "636214", "بانک آینده", "Ayandeh Bank" },
-	{ "627961", "صنعت و معدن", "Bank of Industry & Mine" },
-	{ "502938", "بانک دی", "Day Bank" },
-	{ "628157", "اعتباری توسعه", "Tosee Credit Inst." },
-	{ "627648", "توسعه صادرات", "Export Dev. Bank" },
-	{ "207177", "توسعه صادرات", "Export Dev. Bank" },
-	{ "504172", "بانک رسالت", "Resalat Bank" },
-	{ "502908", "توسعه تعاون", "Tosee Taavon Bank" },
-	{ "505785", "ایران زمین", "Iran Zamin Bank" },
-	{ "505416", "بانک گردشگری", "Tourism Bank" },
-	{ "636949", "سپه(حکمت سابق)", "Bank Sepah (Hekmat)" },
-	{ "639599", "سپه(قوامین سابق)", "Bank Sepah (Ghavamin)" },
-	{ "639591", "سپه(قوامین سابق)", "Bank Sepah (Ghavamin)" },
-	{ "505809", "بانک خاورمیانه", "Middle East Bank" },
-	{ "585947", "بانک خاورمیانه", "Middle East Bank" },
-	{ "505801", "سپه(کوثر سابق)", "Bank Sepah (Kosar)" },
-	{ "606256", "موسسه  ملل", "Melal Credit Inst." },
-	{ "300033", "ستارگان سپیر", "Setaregan Sepir" },
-	{ "581874", "ایران ونزوئل", "Iran-Venezuela Bank" },
-	{ "507677", "موسسه اع. نور", "Noor Credit Inst." },
-	{ "186214", "بانک آینده", "Ayandeh Bank" },
-	{ "636795", "بانک مرکزی", "Central Bank of Iran" },
-	{ "16606", "بانک مرکزی", "Central Bank of Iran" },
-	{ "639370", "بانک مرکزی", "Central Bank of Iran" },
+	{ "603799", TXT_ID_BANK_MELLI_IRAN },
+	{ "603769", TXT_ID_BANK_SADERAT },
+	{ "610433", TXT_ID_BANK_MELLAT },
+	{ "589210", TXT_ID_BANK_SEPAH },
+	{ "627353", TXT_ID_BANK_TEJARAT },
+	{ "585983", TXT_ID_BANK_TEJARAT },
+	{ "627488", TXT_ID_KARAFARIN_BANK },
+	{ "603770", TXT_ID_BANK_KESHAVARZI },
+	{ "639217", TXT_ID_BANK_KESHAVARZI },
+	{ "627884", TXT_ID_PARSIAN_BANK },
+	{ "622106", TXT_ID_PARSIAN_BANK },
+	{ "628023", TXT_ID_BANK_MASKAN },
+	{ "589463", TXT_ID_REFAH_BANK },
+	{ "502229", TXT_ID_BANK_PASARGAD },
+	{ "639347", TXT_ID_BANK_PASARGAD },
+	{ "627412", TXT_ID_EN_BANK },
+	{ "627381", TXT_ID_BANK_SEPAH_ANSAR },
+	{ "621986", TXT_ID_SAMAN_BANK },
+	{ "639346", TXT_ID_SINA_BANK },
+	{ "504706", TXT_ID_SHAHR_BANK },
+	{ "502806", TXT_ID_SHAHR_BANK },
+	{ "639607", TXT_ID_SARMAYEH_BANK },
+	{ "627760", TXT_ID_POST_BANK_OF_IRAN },
+	{ "606373", TXT_ID_MEHR_IRAN_BANK },
+	{ "636214", TXT_ID_AYANDEH_BANK },
+	{ "627961", TXT_ID_BANK_OF_INDUSTRY_MINE },
+	{ "502938", TXT_ID_DAY_BANK },
+	{ "628157", TXT_ID_TOSEE_CREDIT_INST },
+	{ "627648", TXT_ID_EXPORT_DEV_BANK },
+	{ "207177", TXT_ID_EXPORT_DEV_BANK },
+	{ "504172", TXT_ID_RESALAT_BANK },
+	{ "502908", TXT_ID_TOSEE_TAAVON_BANK },
+	{ "505785", TXT_ID_IRAN_ZAMIN_BANK },
+	{ "505416", TXT_ID_TOURISM_BANK },
+	{ "636949", TXT_ID_BANK_SEPAH_HEKMAT },
+	{ "639599", TXT_ID_BANK_SEPAH_GHAVAMIN },
+	{ "639591", TXT_ID_BANK_SEPAH_GHAVAMIN },
+	{ "505809", TXT_ID_MIDDLE_EAST_BANK },
+	{ "585947", TXT_ID_MIDDLE_EAST_BANK },
+	{ "505801", TXT_ID_BANK_SEPAH_KOSAR },
+	{ "606256", TXT_ID_MELAL_CREDIT_INST },
+	{ "300033", TXT_ID_SETAREGAN_SEPIR },
+	{ "581874", TXT_ID_IRAN_VENEZUELA_BANK },
+	{ "507677", TXT_ID_NOOR_CREDIT_INST },
+	{ "186214", TXT_ID_AYANDEH_BANK },
+	{ "636795", TXT_ID_CENTRAL_BANK_OF_IRAN },
+	{ "16606", TXT_ID_CENTRAL_BANK_OF_IRAN },
+	{ "639370", TXT_ID_CENTRAL_BANK_OF_IRAN },
 };
 
 const char* card_get_issuer_bank_name_utf8(const char* szBin) {
 	unsigned int i;
-	if (!szBin || szBin[0] == '\0') return TR("بانک نامشخص", "Unknown Issuer");
-	if (hps_cstr_compare_n(szBin, "16606", 5) == 0) return TR("بانک مرکزی", "Central Bank of Iran");
+	if (!szBin || szBin[0] == '\0') return TXT(UNKNOWN_ISSUER);
+	if (hps_cstr_compare_n(szBin, "16606", 5) == 0) return TXT(CENTRAL_BANK_OF_IRAN);
 	for (i = 0u; i < (unsigned int)(sizeof(k_card_issuer_bins) / sizeof(k_card_issuer_bins[0])); ++i) {
 		if (hps_cstr_compare_n(szBin, k_card_issuer_bins[i].bin, 6) == 0) {
-			return TR(k_card_issuer_bins[i].fa, k_card_issuer_bins[i].en);
+			return text_get(k_card_issuer_bins[i].name);
 		}
 	}
-	return TR("بانک نامشخص", "Unknown Issuer");
+	return TXT(UNKNOWN_ISSUER);
 }

@@ -19,6 +19,8 @@ int pal_net_set_route(int route);
 int pal_net_get_route(void);
 int pal_net_get_interface(int route, char *ip, char *mask, char *gateway, char *dns);
 int pal_net_ping(char *ip, long timeout, int size);
+int pal_net_async_open(const char *ip, unsigned short port, int ethernet);
+int pal_net_async_transfer(int socket, unsigned char *data, int length, int sending);
 int pal_net_socket_close(int socket);
 int pal_net_socket_send(int socket, const void *buf, int size, int flags);
 int pal_net_socket_receive(int socket, void *buf, int size, int flags);

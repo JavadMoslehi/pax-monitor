@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "service/card_data.h"
 #include "service/payment_switch.h"
 #include "hps/container/hps_fixed_vec.h"
@@ -76,7 +77,7 @@ void reciept_paper_print_signal_strength() {
 	unsigned char signal;
 	//int wifiSignal;
 	hps_cstr_field(Result, 63);
-	hps_cstr_copy(Result, sizeof(Result), TR("قدرت سیگنال", "Signal strength"));
+	hps_cstr_copy(Result, sizeof(Result), TXT(SIGNAL_STRENGTH));
 	switch (terminal_config_get_connection_type())	{
 	case CONNECTION_TYPE_GPRS:
 		wl_get_status(&mobile_status);
@@ -144,12 +145,12 @@ void reciept_paper_print_battery_status(void) {
 	hps_cstr_field(BatteryLevel, 95);
 	unsigned char battery_status;
 
-	hps_cstr_copy(BatteryLevel, sizeof(BatteryLevel), TR("سطح باتری", "Battery level"));
+	hps_cstr_copy(BatteryLevel, sizeof(BatteryLevel), TXT(BATTERY_LEVEL));
 	battery_status = pal_system_battery_level();
 	switch (battery_status) {
 	case 0:
-		hps_cstr_append(BatteryLevel, sizeof(BatteryLevel), TR("شارژ کافی ندارد", "Low battery"));
-		hps_cstr_append(BatteryLevel, sizeof(BatteryLevel), TR("باتری پایانه", "Terminal battery"));
+		hps_cstr_append(BatteryLevel, sizeof(BatteryLevel), TXT(LOW_BATTERY));
+		hps_cstr_append(BatteryLevel, sizeof(BatteryLevel), TXT(TERMINAL_BATTERY));
 		printer_print_line(BatteryLevel, 'C');
 		break;
 	case 1:
@@ -170,7 +171,7 @@ void reciept_paper_print_battery_status(void) {
 		printer_print_line(BatteryLevel, 'C');
 		break;
 	case 5:
-		hps_cstr_append(BatteryLevel, sizeof(BatteryLevel), TR("باتری در حال شارژ است", "Battery charging"));
+		hps_cstr_append(BatteryLevel, sizeof(BatteryLevel), TXT(BATTERY_CHARGING));
 		printer_print_line(BatteryLevel, 'C');
 		break;
 	default:
@@ -180,25 +181,25 @@ void reciept_paper_print_battery_status(void) {
 void reciept_paper_print_connection_type(void) {
 	hps_cstr_field(conection_type, 127);
 
-	hps_cstr_copy(conection_type, sizeof(conection_type), TR("اتصال با", "Connect using"));
+	hps_cstr_copy(conection_type, sizeof(conection_type), TXT(CONNECT_USING));
 	switch (terminal_config_get_connection_type())
 	{
 	case CONNECTION_TYPE_GPRS:
 
-		hps_cstr_append(conection_type, sizeof(conection_type), TR("داده سیم کارت", "Mobile data"));
+		hps_cstr_append(conection_type, sizeof(conection_type), TXT(MOBILE_DATA));
 		printer_print_line(conection_type, 'C');
 		break;
 	case CONNECTION_TYPE_HDLC:
-		hps_cstr_append(conection_type, sizeof(conection_type), TR("خط تلفن", "Dial-up"));
+		hps_cstr_append(conection_type, sizeof(conection_type), TXT(DIAL_UP));
 		printer_print_line(conection_type, 'C');
 		break;
 	case CONNECTION_TYPE_LAN:
-		hps_cstr_append(conection_type, sizeof(conection_type), TR("شبکه کابلی", "Ethernet"));
-		//strcat(conectionType, TR("ارتباط از طریق ", "Connection Type LAN"));
+		hps_cstr_append(conection_type, sizeof(conection_type), TXT(ETHERNET));
+		//strcat(conectionType, "Connection Type LAN");
 		printer_print_line(conection_type, 'C');
 		break;
 	case CONNECTION_TYPE_WIFI:
-		hps_cstr_append(conection_type, sizeof(conection_type), TR("وای فای", "Wi-Fi"));
+		hps_cstr_append(conection_type, sizeof(conection_type), TXT(WI_FI_2));
 		printer_print_line(conection_type, 'C');
 		break;
 	default:
@@ -208,23 +209,23 @@ void reciept_paper_print_connection_type(void) {
 void reciept_paper_print_pin_requirement(transaction_t*current_transaction) {
 	hps_vec_storage(buffer, uint8_t, 128) = { 0 };
 	if (transaction_is_kahroba(current_transaction)) {
-		hps_cstr_copy_unbounded(buffer, TR("تراکنش", "Transaction"));
+		hps_cstr_copy_unbounded(buffer, TXT(TRANSACTION));
 		hps_cstr_append_unbounded(buffer, " ");
-		hps_cstr_append_unbounded(buffer, TR("غیرتماسی", "Contactless"));
+		hps_cstr_append_unbounded(buffer, TXT(CONTACTLESS));
 		hps_cstr_append_unbounded(buffer, " ");
 		if (transaction_kahroba_get_pin_requirement(current_transaction)) {
-		hps_cstr_append_unbounded(buffer, TR("با رمز", "With PIN"));
+		hps_cstr_append_unbounded(buffer, TXT(WITH_PIN));
 		}
 		else {
-			hps_cstr_append_unbounded(buffer, TR("بدون رمز", "Without PIN"));
+			hps_cstr_append_unbounded(buffer, TXT(WITHOUT_PIN));
 		}
 	}
 	else {
-		hps_cstr_copy_unbounded(buffer, TR("تراکنش", "Transaction"));
+		hps_cstr_copy_unbounded(buffer, TXT(TRANSACTION));
 		hps_cstr_append_unbounded(buffer, " ");
-		hps_cstr_append_unbounded(buffer, TR("مغناطیسی", "Magnetic"));
+		hps_cstr_append_unbounded(buffer, TXT(MAGNETIC));
 		hps_cstr_append_unbounded(buffer, " ");
-			hps_cstr_append_unbounded(buffer, TR("با رمز", "With PIN"));
+			hps_cstr_append_unbounded(buffer, TXT(WITH_PIN));
 	}
 
 
@@ -235,23 +236,23 @@ void reciept_paper_print_pin_requirement(transaction_t*current_transaction) {
 void reciept_paper_print_picc_status(int PiccStatus) {
 	hps_cstr_field(picc_result, 127);
 	
-	hps_cstr_copy(picc_result, sizeof(picc_result), TR("آزمون کارت غیرتماسی", "Contactless card test"));
+	hps_cstr_copy(picc_result, sizeof(picc_result), TXT(CONTACTLESS_CARD_TEST));
 	switch (PiccStatus)
 	{
 	case PICC_OK:
-		hps_cstr_append(picc_result, sizeof(picc_result), TR("کارت شناسایی شد", "Card detected"));
+		hps_cstr_append(picc_result, sizeof(picc_result), TXT(CARD_DETECTED));
 		printer_print_line(picc_result, 'C');
 		break;
 	case PICC_NOT_OK:
-		hps_cstr_append(picc_result, sizeof(picc_result), TR("کارت شناسایی نشد", "Card not detected"));
+		hps_cstr_append(picc_result, sizeof(picc_result), TXT(CARD_NOT_DETECTED));
 		printer_print_line(picc_result, 'C');
 		break;
 	case PICC_CANCELED:
-		hps_cstr_append(picc_result, sizeof(picc_result), TR("آزمون لغو شد", "Test canceled"));
+		hps_cstr_append(picc_result, sizeof(picc_result), TXT(TEST_CANCELED));
 		printer_print_line(picc_result, 'C');
 		break;
 	case PICC_NOT_EXIST:
-		hps_cstr_append(picc_result, sizeof(picc_result), TR("کارتخوان غیرتماسی موجود نیست", "No contactless reader"));
+		hps_cstr_append(picc_result, sizeof(picc_result), TXT(NO_CONTACTLESS_READER));
 		printer_print_line(picc_result, 'C');
 		break;
 	default:
@@ -287,19 +288,19 @@ bool printform_print_force(bool b_ui, bool b_feed) {
 		if (!b_ret) {
 			switch (result) {
 			case 0x02:
-				if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("کاغذ تمام شد", "Out of paper"), TR("دوباره تلاش کنید", "Try again"))) {
+				if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(OUT_OF_PAPER), TXT(TRY_AGAIN))) {
 					printer_initialize();
 					return b_ret;
 				}
 				break;
 			case 0x08:
-				if (!ui_show_dialog(DIALOG_PLS_WAIT, 2, TR("دمای چاپگر بالاست", "Printer overheated"), TR("در حال بارگذاری ...", "Please Wait"))) {
+				if (!ui_show_dialog(DIALOG_PLS_WAIT, 2, TXT(PRINTER_OVERHEATED), TXT(PLEASE_WAIT))) {
 					printer_initialize();
 					return b_ret;
 				}
 				break;
 			default:
-				if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("خطا در چاپ رسید", "Receipt print failed"), TR("دوباره تلاش کنید", "Try again"))) {
+				if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(RECEIPT_PRINT_FAILED), TXT(TRY_AGAIN))) {
 					printer_initialize();
 					return b_ret;
 				}
@@ -333,19 +334,19 @@ void reciept_paper_print_rrn_and_trace_number(const transaction_t* pti) {
 	if (err != 0) {
 		hps_zero_obj(buffer);
 		hps_cstr_format(buffer, sizeof(buffer), "%d", pti->reference.stan);
-		printform_print_field(TR("پیگیری", "Trace"), buffer);
+		printform_print_field(TXT(TRACE_2), buffer);
 	}
 	else {
 		if (g_terminal_two_line_status == 0x00) {
 			hps_zero_obj(buffer);
 			hps_cstr_format(buffer, sizeof(buffer), "%d / %s", pti->reference.stan, pti->reference.rrn);
-			printform_print_field(TR("شماره پیگیری", "Trace number"), buffer);
+			printform_print_field(TXT(TRACE_NUMBER), buffer);
 		}
 		else if (g_terminal_two_line_status == 0x01) {
-			printform_print_field(TR("شماره مرجع", "Reference number"), (char *)pti->reference.rrn);
+			printform_print_field(TXT(REFERENCE_NUMBER), (char *)pti->reference.rrn);
 			hps_zero_obj(buffer);
 			hps_cstr_format(buffer, sizeof(buffer), "%d", pti->reference.stan);
-			printform_print_field(TR("پیگیری", "Trace"), buffer);
+			printform_print_field(TXT(TRACE_2), buffer);
 		}
 	}
 }
@@ -501,7 +502,7 @@ void printform_print_field(const char *label, char *value) {
 
 static void receipt_print_time_terminal(char *value)
 {
-    const char *label = TR("زمان/پایانه", "Time/Term");
+    const char *label = TXT(TIME_TERM);
     hps_cstr_define(line, 127);
     font_select(FONT_TARGET_PRINTER, FONT_SIZE_32);
     hps_cstr_format(line, sizeof(line), "%s: %s", label, value);
@@ -597,18 +598,18 @@ void printform_print_header(const char* terminal_id_text) {
 			if ((hps_cstr_length(tmp2) + hps_cstr_length(tmp1)) >= 30) {
 				hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_phone_number(terminal_id_text));
 
-				szFieldUtf8 = TR("تلفن پذیرنده", "Merchant Phone");
+				szFieldUtf8 = TXT(MERCHANT_PHONE);
 			}
 		}
 		else if (*terminal_config_get_merchant_postal_code(terminal_id_text)) {
 			hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_postal_code(terminal_id_text));
 
-			szFieldUtf8 = TR("کدپستی", "Postal Code");
+			szFieldUtf8 = TXT(POSTAL_CODE);
 		}
 		//else if (*terminalConfig_getMerchantAdderss(szTerminalID)) {
 		//	strcpy(buffer, terminalConfig_getMerchantAdderss(szTerminalID));
 		//	/* already CP1256 */
-		//	szFieldUtf8 = TR("آدرس", "Address");
+		//	szFieldUtf8 = "Address";
 		//}
 		if (szFieldUtf8 != NULL) {
 		printform_print_field(szFieldUtf8, buffer);
@@ -653,18 +654,18 @@ void printform_print_header(const char* terminal_id_text) {
 			if ((hps_cstr_length(tmp2) + hps_cstr_length(tmp1)) >= 30) {
 				hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_phone_number(terminal_id_text));
 
-				szFieldUtf8 = TR("تلفن پذیرنده", "Merchant Phone");
+				szFieldUtf8 = TXT(MERCHANT_PHONE);
 			}
 		}
 		else if (*terminal_config_get_merchant_postal_code(terminal_id_text)) {
 			hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_postal_code(terminal_id_text));
 
-			szFieldUtf8 = TR("کدپستی", "Postal Code");
+			szFieldUtf8 = TXT(POSTAL_CODE);
 		}
 		else if (*terminal_config_get_merchant_adderss(terminal_id_text)) {
 			hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_adderss(terminal_id_text));
 
-			szFieldUtf8 = TR("آدرس", "Address");
+			szFieldUtf8 = TXT(ADDRESS);
 		}
 		if (szFieldUtf8 != NULL) {
 		printform_print_field(szFieldUtf8, buffer);
@@ -706,10 +707,10 @@ void reciept_paper_print_terminal_id(transaction_t* pti) {
 		if (terminal_config_get_shift_status() == true) {
 			hps_cstr_format(buffer, sizeof(buffer), "%s/%d", sz_temp, n_shift);
 		}
-		printform_print_field(TR("شیفت پایانه", "Terminal shift"), buffer);
+		printform_print_field(TXT(TERMINAL_SHIFT), buffer);
 	}
 	else
-		printform_print_field(TR("پایانه", "Terminal"), sz_temp);
+		printform_print_field(TXT(TERMINAL), sz_temp);
 }
 void reciept_paper_print_terminal_id_and_date_time_1(transaction_t* transaction) {
 	hps_datetime_t gregorianDateTime = { 0 };
@@ -769,7 +770,7 @@ void reciept_paper_print_terminal_id_and_date_time_1(transaction_t* transaction)
 		if (terminal_config_get_shift_status() == true) {
 			hps_cstr_format(buffer, sizeof(buffer), "%s/%d", temporary, n_shift);
 		}
-		printform_print_field(TR("شیفت پایانه", "Terminal shift"), buffer);
+		printform_print_field(TXT(TERMINAL_SHIFT), buffer);
 		//-------------------------------------------print dateTime----------------------------------------------------
 		hps_zero_obj(buffer);
 		int len1 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char*)date);
@@ -853,7 +854,7 @@ void reciept_paper_print_terminal_id_and_date_time(transaction_t* transaction) {
 		if (terminal_config_get_shift_status() == true) {
 			hps_cstr_format(buffer, sizeof(buffer), "%s/%d", temporary, n_shift);
 		}
-		printform_print_field(TR("شیفت پایانه", "Terminal shift"), buffer);
+		printform_print_field(TXT(TERMINAL_SHIFT), buffer);
 		//-------------------------------------------print dateTime----------------------------------------------------
 		reciept_paper_print_date_time(transaction);
 		//------------------------------------------------------------------------------------------------------------
@@ -886,10 +887,10 @@ void reciept_paper_print_merchant_id(transaction_t* transaction) {
 			n_shift = terminal_config_get_merchant_current_shift(merchant_id)->shift_number;
 		}
 		hps_cstr_format(buffer, sizeof(buffer), "%s/%d", temporary, n_shift);
-		printform_print_field(TR("گزارش شیفت", "Shift report"), buffer);
+		printform_print_field(TXT(SHIFT_REPORT_2), buffer);
 	}
 	else {
-		printform_print_field(TR("پذیرنده", "Merchant"), temporary);
+		printform_print_field(TXT(MERCHANT), temporary);
 	}
 }
 
@@ -909,10 +910,10 @@ void reciept_paper_print_voucher_id(transaction_t* transaction) {
 		if (terminal_config_get_shift_status() == true) {
 			hps_cstr_format(buffer, sizeof(buffer), "%s/%d", sz_temp, transaction->receipt.shift_number);
 		}
-		printform_print_field(TR("شیفت پایانه", "Terminal shift"), buffer);
+		printform_print_field(TXT(TERMINAL_SHIFT), buffer);
 	}
 	else {
-		printform_print_field(TR("پایانه", "Terminal"), sz_temp);
+		printform_print_field(TXT(TERMINAL), sz_temp);
 	}
 }
 void reciept_paper_print_voucher_id_and_date_time(transaction_t* current_transaction) {
@@ -953,7 +954,7 @@ void reciept_paper_print_voucher_id_and_date_time(transaction_t* current_transac
 		if (terminal_config_get_shift_status() == true) {
 			hps_cstr_format(buffer, sizeof(buffer), "%s/%d", temporary, n_shift);
 		}
-		printform_print_field(TR("شیفت پایانه", "Terminal shift"), buffer);
+		printform_print_field(TXT(TERMINAL_SHIFT), buffer);
 		//-------------------------------------------print dateTime----------------------------------------------------------------
 		reciept_paper_print_date_time(current_transaction);
 		//-------------------------------------------------------------------------------------------------------------------------
@@ -980,7 +981,7 @@ void reciept_paper_print_card_number(transaction_t *transaction) {
 		hps_cstr_append_prefix(sz_temp, transaction_kahroba_get_bin(transaction), 6);
 
 
-		//strcpy(szTemp2,TR("کارت اعتباری ایران کیش", "Card Number"));
+		//strcpy(szTemp2,"Card Number");
 		hps_cstr_copy(sz_temp2, sizeof(sz_temp2), card_get_issuer_bank_name_utf8(transaction_kahroba_get_bin(transaction)));
 	}
 	else {
@@ -1194,7 +1195,7 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 		//			if (uiShowDialog(
 		//				//terminalConfig_getMerchantRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_MERCHANT_IS_ON ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK,
 		//				terminalConfig_getBillRecieptStatus() == SETTINGS_OF_PAPER_RECIEPT_BILL_IS_ON ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK,
-		//				2, //				TR("محل امضای مشتری", "Print Merchant Receipt"), //				TR("آیا رسید فروشگاه", "Print Merchant Receipt"))
+		//				2, //				"Print Merchant Receipt", //				"Print Merchant Receipt")
 		//				) {
 		//				communicationPort_usb_string_send("reciept_paper_printTransaction() 15", "", "");
 		//				transaction->nPrintType = PRINT_TYPE_FULL;
@@ -1260,25 +1261,25 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //			}
 //			else {
 //				if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
-//					strcpy(buffer, TR("گاز مایع خانوار", "Oil Sale"));
+//					strcpy(buffer, "Oil Sale");
 //				}
 //				else if (pTranInfo->cIsoMsgType == isoSale) {
-//					strcpy(buffer, TR("گزارش نازل(سوخت)", "Purchase Terme"));
+//					strcpy(buffer, "Purchase Terme");
 //				}
 //				else {
 //					if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE) {
-//						strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? TR("مشتری", "Customer Purchase") : TR("یکشنبه", "Customer Payment Service"));
+//						strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? "Customer Purchase" : "Customer Payment Service");
 //					}
 //					else if (project_subsidy_getStatus() == PROJECT_IS_ACTIVE) {
-//						strcpy(buffer, TR("مشتری", "Customer Purchase"));
+//						strcpy(buffer, "Customer Purchase");
 //					}
 //					else {
-//						strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? TR("مشتری", "Customer Purchase") : TR("شناسه پرداخت:", "Customer Sale with ID"));
+//						strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? "Customer Purchase" : "Customer Sale with ID");
 //					}
 //				}
 //			}
 //			strcat(buffer, " - ");
-//			strcat(buffer, nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مبلغ(ریال)", "Customer Receipt") : TR("رسید مشتری", "Merchant Receipt"));
+//			strcat(buffer, nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER ? "Customer Receipt" : "Merchant Receipt");
 //			//////TODO: These line has been commented by Moslehi for deleting highlighting
 //			////printer_PrintLineRev(buffer);
 //			//printer_PrintLine(buffer, 'c');
@@ -1306,13 +1307,13 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //					if (nDataLength > 377) {
 //						char szData[64] = { 0 };
 //						strncpy(szData, pTranInfo->saleId, 15);
-//						printform_PrintField(TR("خرید با شناسه", "Print Sale ID Number"), szData);
+//						printform_PrintField("Print Sale ID Number", szData);
 //
 //						strcpy(szData, pTranInfo->saleId + 15);
 //						printer_PrintLine(szData, 'l');
 //					}
 //					else {
-//							printform_PrintField(TR("خرید با شناسه", "Print Sale ID Number"), pTranInfo->saleId);
+//							printform_PrintField("Print Sale ID Number", pTranInfo->saleId);
 //					}
 //				}
 //			}
@@ -1320,25 +1321,25 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //			reciept_paper_printRrnAndTraceNumber(pTranInfo);
 //			//=====================================================================================================================
 //			if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
-//				const char* oilType = TR("سوخت", "Fuel");
+//				const char* oilType = "Fuel";
 //				char szText[128] = { 0 };
 //				char szTemp[20] = { 0 };
 //
 //				if (pTranInfo->cIsoMsgType == isoSale) {//Gas 
 //						strcat(szText, "\x20");
-//						strcat(szText, TR("کیلوگرمی", "Silandr"));
+//						strcat(szText, "Silandr");
 //						strcat(szText, "\x20\x20");
 //						strcat(szText, szTemp);
 //						strcat(szText, "\x20");
-//						strcat(szText, TR("کیلوگرم", "Gas Kilogrami"));
+//						strcat(szText, "Gas Kilogrami");
 //					}
 //						strcat(szText, "\x20");
-//						strcat(szText, TR("لیست سیلندر", "Kilogram"));
+//						strcat(szText, "Kilogram");
 //					}
 //				}
 //				else if (pTranInfo->cIsoMsgType == isoSale) {//Oil
 //					strcat(szText, "\x20\x20");
-//					strcat(szText, TR("مرجع خرید سوخت", "Liter"));
+//					strcat(szText, "Liter");
 //				}
 //				strcat(szText, "\x20\x20");
 //				strcat(szText, oilType);
@@ -1347,11 +1348,11 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //					if (strlen(pTranInfo->balance) > 0) {
 //						strcat(szText, "\x20");
 //						strcat(szText, "-");
-//						strcat(szText, TR("پایانه/شیفت", "Reports Oil Remaining"));
+//						strcat(szText, "Reports Oil Remaining");
 //						strcat(szText, "\x20");
 //						strcat(szText, pTranInfo->balance);
 //						strcat(szText, "\x20");
-//						strcat(szText, TR("مرجع خرید سوخت", "Liter"));
+//						strcat(szText, "Liter");
 //					}
 //				}
 //
@@ -1374,10 +1375,10 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //					char sAmtDis[13];
 //					sprintf(sAmtDis, "%012d", _nOriginalAmount);
 //
-//					printform_PrintAmount(TR("تنظیم بادریت", "Print Total Amount"), sAmtDis, 0);
+//					printform_PrintAmount("Print Total Amount", sAmtDis, 0);
 //					sprintf(sAmtDis, "%012d", amtDis);
 //
-//					printform_PrintAmount(TR("تنظیمات تسهیم", "Print Discount Amt"), sAmtDis, 0);
+//					printform_PrintAmount("Print Discount Amt", sAmtDis, 0);
 //				}
 //			}
 //			//=====================================================================================================================
@@ -1388,26 +1389,26 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //
 //					if (atoi(pTranInfo->amount) == _nOriginalAmount) {
 //						sprintf(sAmtDis, "%012d", _nOriginalAmount);
-//						printform_PrintAmount(TR("تنظیم بادریت", "Print Total Amount"), sAmtDis, 0);
+//						printform_PrintAmount("Print Total Amount", sAmtDis, 0);
 //					}
 //					sprintf(sAmtDis, "%012d", _nMerchantAmt);
 //
-//					printform_PrintAmount(TR("مبلغ کل(ریال)", "Print Share Amount"), sAmtDis, 0);
+//					printform_PrintAmount("Print Share Amount", sAmtDis, 0);
 //				}
 //				sprintf(szAmt, "%012d", atoi(pTranInfo->amount) - _nMerchantAmt);
-//				printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), szAmt, 1);
+//				printform_PrintAmount("Print Amount Rial", szAmt, 1);
 //			}
 //			else if ((nPrintNumber != RECIEPT_PAPER_IS_FOR_MERCHANT) && (g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP)) {
 //				char amt[12 + 1];
 //				common_AddAmounts(pTranInfo->amount, pTranInfo->balance, amt);
-//				printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), amt, 1);
+//				printform_PrintAmount("Print Amount Rial", amt, 1);
 //			}
 //			else {
 //				if (project_subsidy_getStatus() == PROJECT_IS_ACTIVE) {
 //					reciept_paper_printSubsidyAmount(pTranInfo);
 //				}
 //				else {
-//					printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), pTranInfo->amount, 1);
+//					printform_PrintAmount("Print Amount Rial", pTranInfo->amount, 1);
 //				}
 //			}
 //			//=====================================================================================================================
@@ -1416,7 +1417,7 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //			if (nPrintNumber == RECIEPT_PAPER_IS_FOR_CUSTOMER) {
 //				if (terminalConfig.receiptSignStatus == 1) {
 //					int i = 0;
-//					strcpy(buffer, TR("نوع پروتکل به", "Receipt Sign"));
+//					strcpy(buffer, "Receipt Sign");
 //					printer_PrintLine(buffer, 'C');
 //					if (terminalConfig.ReceiptSignLines == 4) {
 //						printer_feedPaper();
@@ -1459,7 +1460,7 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //				return true;
 //			if (terminalConfig_getMerchantRecieptStatus())
 //				timer_setTimeOut(&menuTimer, 5 SECONDS);
-//			if (uiShowDialog(terminalConfig_getMerchantRecieptStatus() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, TR("رسید پذیرنده", "Merchant receipt"), TR("چاپ شود؟", "Print receipt?"))) {
+//			if (uiShowDialog(terminalConfig_getMerchantRecieptStatus() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, "Merchant receipt", "Print receipt?")) {
 //				pTranInfo->nPrintType = PRINT_TYPE_FULL;
 //				timer_setTimeOut(&menuTimer, 15 SECONDS);
 //				ret = false;
@@ -1475,9 +1476,9 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //}
 static const char *receipt_purchase_title(const transaction_t *transaction)
 {
-    if (transaction->receipt.is_test) return TR("خرید آزمایشی", "Test purchase");
+    if (transaction->receipt.is_test) return TXT(TEST_PURCHASE);
     return transaction->c_iso_msg_type == isoSalewID
-        ? TR("خرید با شناسه", "Purchase with ID") : TR("خرید", "Purchase");
+        ? TXT(PURCHASE_WITH_ID) : TXT(PURCHASE);
 }
 
 void receipt_purchase_amount(const transaction_t *transaction, bool customer_copy, char *amount)
@@ -1502,16 +1503,16 @@ void reciept_print_trans_type_and_owner_and_result(transaction_t* pTranInfo ,int
 		if(n_print_number!=-2){
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintPurchase() 17");
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("رسید مشتری", "Customer receipt") : TR("رسید پذیرنده", "Merchant receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER_RECEIPT_2) : TXT(MERCHANT_RECEIPT_2));
 		}
 		else {
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("چاپ رسید دوم", "Print second receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(PRINT_SECOND_RECEIPT));
 		}
 	}
 
 		hps_cstr_define(value, 31);
-		hps_cstr_format(value, sizeof(value), "-%s", TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_format(value, sizeof(value), "-%s", TXT(TRANSACTION_SUCCESSFUL));
 		hps_cstr_append(buffer, sizeof(buffer), value);
 		hps_cstr_format(result, sizeof(result), "*%s*", buffer);
 
@@ -1563,7 +1564,7 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
 			LOG_MARK(LOG_MOD_PRINTER);
 			if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
 				LOG_MARK(LOG_MOD_PRINTER);
-				printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+				printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 				LOG_MARK(LOG_MOD_PRINTER);
 			}
 			//reciept_paper_printTerminalId(pTranInfo);			
@@ -1582,14 +1583,14 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
 					if (n_data_length > 377) {
 						hps_cstr_define(sz_data, 63);
 						hps_cstr_copy_padded(sz_data, pTranInfo->service.purchase.sale_id, 15);
-						printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+						printform_print_field(TXT(PURCHASE_ID), sz_data);
 
 						hps_cstr_copy(sz_data, sizeof(sz_data), pTranInfo->service.purchase.sale_id + 15);
 						printer_print_line(sz_data, 'l');
 						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					else {
-						printform_print_field(TR("شناسه خرید", "Purchase ID"), pTranInfo->service.purchase.sale_id);
+						printform_print_field(TXT(PURCHASE_ID), pTranInfo->service.purchase.sale_id);
 						LOG_MARK(LOG_MOD_PRINTER);
 					}
 				}
@@ -1602,14 +1603,14 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
 						if (n_data_length > 377) {
 							hps_cstr_define(sz_data, 63);
 							hps_cstr_copy_padded(sz_data, pTranInfo->service.purchase.sale_id, 15);
-							printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+							printform_print_field(TXT(PURCHASE_ID), sz_data);
 
 							hps_cstr_copy(sz_data, sizeof(sz_data), pTranInfo->service.purchase.sale_id + 15);
 							printer_print_line(sz_data, 'l');
 							LOG_MARK(LOG_MOD_PRINTER);						
 						}
 						else {
-							printform_print_field(TR("شناسه خرید", "Purchase ID"), pTranInfo->service.purchase.sale_id);
+							printform_print_field(TXT(PURCHASE_ID), pTranInfo->service.purchase.sale_id);
 							LOG_MARK(LOG_MOD_PRINTER);
 						}
 					}
@@ -1639,25 +1640,25 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
 					hps_cstr_define(s_amt_dis, 12);
 					hps_cstr_format(s_amt_dis, sizeof(s_amt_dis), "%012d", _nOriginalAmount);
 
-					printform_print_amount(TR("مبلغ کل", "Total amount"), s_amt_dis, 0);
+					printform_print_amount(TXT(TOTAL_AMOUNT), s_amt_dis, 0);
 					hps_cstr_format(s_amt_dis, sizeof(s_amt_dis), "%012d", amt_dis);
 
-					printform_print_amount(TR("تخفیف (ریال)", "Discount (rial)"), s_amt_dis, 0);
+					printform_print_amount(TXT(DISCOUNT_RIAL), s_amt_dis, 0);
 					LOG_MARK(LOG_MOD_PRINTER);
 				}
 			}
             {
                 hps_cstr_define(amount, MAXIMUM_NUMBER_OF_AMOUNT);
                 receipt_purchase_amount(pTranInfo, n_print_number != RECIEPT_PAPER_IS_FOR_MERCHANT, amount);
-                printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), amount, 1);
+                printform_print_amount(TXT(AMOUNT_RIAL), amount, 1);
                 LOG_MARK(LOG_MOD_PRINTER);
             }
 			//=====================================================================================================================
 			if (transaction_is_kahroba(pTranInfo) && pTranInfo->c_iso_msg_type == isoSale) {
 				LOG_MARK(LOG_MOD_PRINTER);
-				printform_print_field(TR("عنوان برنامه کهربا", "Kahroba app label"), pTranInfo->kahroba.application_lable);
-				printform_print_field(TR("برنامه کهربا", "Kahroba application"), pTranInfo->kahroba.application_id);
-				printform_print_field(TR("کریپتوگرام کهربا", "Kahroba cryptogram"), pTranInfo->kahroba.application_cryptogram);
+				printform_print_field(TXT(KAHROBA_APP_LABEL), pTranInfo->kahroba.application_lable);
+				printform_print_field(TXT(KAHROBA_APPLICATION), pTranInfo->kahroba.application_id);
+				printform_print_field(TXT(KAHROBA_CRYPTOGRAM), pTranInfo->kahroba.application_cryptogram);
 				reciept_paper_print_pin_requirement(pTranInfo);
 				LOG_MARK(LOG_MOD_PRINTER);
 			}
@@ -1692,7 +1693,7 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
 				if (g_terminal_receipt_sign_status == 1) {
 					LOG_MARK(LOG_MOD_PRINTER);
 					int i = 0;
-					hps_cstr_copy(buffer, sizeof(buffer), TR("امضای رسید", "Receipt signature"));
+					hps_cstr_copy(buffer, sizeof(buffer), TXT(RECEIPT_SIGNATURE));
 					printer_print_line(buffer, 'C');
 					if (g_terminal_receipt_sign_lines == 4) {
 						LOG_MARK(LOG_MOD_PRINTER);
@@ -1746,7 +1747,7 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
 				timer_set_time_out(&g_menu_timer, 5 SECONDS);
 				LOG_MARK(LOG_MOD_PRINTER);
 			}
-			if (ui_show_dialog(terminal_config_get_merchant_reciept_status() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, TR("رسید پذیرنده", "Merchant receipt"), TR("چاپ شود؟", "Print receipt?"))) {
+			if (ui_show_dialog(terminal_config_get_merchant_reciept_status() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, TXT(MERCHANT_RECEIPT_2), TXT(PRINT_RECEIPT))) {
 				pTranInfo->receipt.print_type = PRINT_TYPE_FULL;
 				timer_set_time_out(&g_menu_timer, 15 SECONDS);
 				ret = false;
@@ -1808,7 +1809,7 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 			if (pTranInfo->receipt.is_test == false) {
 				LOG_MARK(LOG_MOD_PRINTER);
 				hps_cstr_append(buffer, sizeof(buffer), " - ");
-				hps_cstr_append(buffer, sizeof(buffer), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("رسید مشتری", "Customer receipt") : TR("رسید پذیرنده", "Merchant receipt"));
+				hps_cstr_append(buffer, sizeof(buffer), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER_RECEIPT_2) : TXT(MERCHANT_RECEIPT_2));
 			}
 			switch (terminal_config_get_paper_reciept_high_light_status()) {
 			case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON:
@@ -1824,7 +1825,7 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 			//=====================================================================================================================
 			reciept_paper_print_terminal_id(pTranInfo);
 			if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-				printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+				printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 			}
 
 
@@ -1840,14 +1841,14 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 					if (n_data_length > 377) {
 						hps_cstr_define(sz_data, 63);
 						hps_cstr_copy_padded(sz_data, pTranInfo->service.purchase.sale_id, 15);
-						printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+						printform_print_field(TXT(PURCHASE_ID), sz_data);
 
 						hps_cstr_copy(sz_data, sizeof(sz_data), pTranInfo->service.purchase.sale_id + 15);
 						printer_print_line(sz_data, 'l');
 						LOG_MARK(LOG_MOD_PRINTER);
 					}
 					else {
-						printform_print_field(TR("شناسه خرید", "Purchase ID"), pTranInfo->service.purchase.sale_id);
+						printform_print_field(TXT(PURCHASE_ID), pTranInfo->service.purchase.sale_id);
 						LOG_MARK(LOG_MOD_PRINTER);
 					}
 				}
@@ -1860,14 +1861,14 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 						if (n_data_length > 377) {
 							hps_cstr_define(sz_data, 63);
 							hps_cstr_copy_padded(sz_data, pTranInfo->service.purchase.sale_id, 15);
-							printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+							printform_print_field(TXT(PURCHASE_ID), sz_data);
 
 							hps_cstr_copy(sz_data, sizeof(sz_data), pTranInfo->service.purchase.sale_id + 15);
 							printer_print_line(sz_data, 'l');
 							LOG_MARK(LOG_MOD_PRINTER);
 						}
 						else {
-							printform_print_field(TR("شناسه خرید", "Purchase ID"), pTranInfo->service.purchase.sale_id);
+							printform_print_field(TXT(PURCHASE_ID), pTranInfo->service.purchase.sale_id);
 							LOG_MARK(LOG_MOD_PRINTER);
 						}
 					}
@@ -1893,10 +1894,10 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 					hps_cstr_define(s_amt_dis, 12);
 					hps_cstr_format(s_amt_dis, sizeof(s_amt_dis), "%012d", _nOriginalAmount);
 
-					printform_print_amount(TR("مبلغ کل", "Total amount"), s_amt_dis, 0);
+					printform_print_amount(TXT(TOTAL_AMOUNT), s_amt_dis, 0);
 					hps_cstr_format(s_amt_dis, sizeof(s_amt_dis), "%012d", amt_dis);
 
-					printform_print_amount(TR("تخفیف (ریال)", "Discount (rial)"), s_amt_dis, 0);
+					printform_print_amount(TXT(DISCOUNT_RIAL), s_amt_dis, 0);
 					LOG_MARK(LOG_MOD_PRINTER);
 				}
 			}
@@ -1904,15 +1905,15 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
             {
                 hps_cstr_define(amount, MAXIMUM_NUMBER_OF_AMOUNT);
                 receipt_purchase_amount(pTranInfo, n_print_number != RECIEPT_PAPER_IS_FOR_MERCHANT, amount);
-                printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), amount, 1);
+                printform_print_amount(TXT(AMOUNT_RIAL), amount, 1);
                 LOG_MARK(LOG_MOD_PRINTER);
             }
 			//=====================================================================================================================
 			if (transaction_is_kahroba(pTranInfo) && pTranInfo->c_iso_msg_type == isoSale) {
 				LOG_MARK(LOG_MOD_PRINTER);
-				printform_print_field(TR("عنوان برنامه کهربا", "Kahroba app label"), pTranInfo->kahroba.application_lable);
-				printform_print_field(TR("برنامه کهربا", "Kahroba application"), pTranInfo->kahroba.application_id);
-				printform_print_field(TR("کریپتوگرام کهربا", "Kahroba cryptogram"), pTranInfo->kahroba.application_cryptogram);
+				printform_print_field(TXT(KAHROBA_APP_LABEL), pTranInfo->kahroba.application_lable);
+				printform_print_field(TXT(KAHROBA_APPLICATION), pTranInfo->kahroba.application_id);
+				printform_print_field(TXT(KAHROBA_CRYPTOGRAM), pTranInfo->kahroba.application_cryptogram);
 				reciept_paper_print_pin_requirement(pTranInfo);
 				LOG_MARK(LOG_MOD_PRINTER);
 			}
@@ -1949,7 +1950,7 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 				if (g_terminal_receipt_sign_status == 1) {
 					LOG_MARK(LOG_MOD_PRINTER);
 					int i = 0;
-					hps_cstr_copy(buffer, sizeof(buffer), TR("امضای رسید", "Receipt signature"));
+					hps_cstr_copy(buffer, sizeof(buffer), TXT(RECEIPT_SIGNATURE));
 					printer_print_line(buffer, 'C');
 					if (g_terminal_receipt_sign_lines == 4) {
 						LOG_MARK(LOG_MOD_PRINTER);
@@ -2003,7 +2004,7 @@ bool printform_print_purchase(transaction_t* pTranInfo, int n_print_number) {
 				timer_set_time_out(&g_menu_timer, 5 SECONDS);
 				LOG_MARK(LOG_MOD_PRINTER);
 			}
-			if (ui_show_dialog(terminal_config_get_merchant_reciept_status() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, TR("رسید پذیرنده", "Merchant receipt"), TR("چاپ شود؟", "Print receipt?"))) {
+			if (ui_show_dialog(terminal_config_get_merchant_reciept_status() ? DIALOG_OK_CANCEL : DIALOG_CANCEL_OK, 2, TXT(MERCHANT_RECEIPT_2), TXT(PRINT_RECEIPT))) {
 				pTranInfo->receipt.print_type = PRINT_TYPE_FULL;
 				timer_set_time_out(&g_menu_timer, 15 SECONDS);
 				ret = false;
@@ -2042,14 +2043,14 @@ void printform_print_turning_customer_current_turn() {
 
 		//===================================================================================================
 		font_select(FONT_TARGET_PRINTER, FONT_SIZE_32_BOLD);
-		hps_cstr_copy(sn_buff, sizeof(sn_buff), TR("نوبت شما", "Your Turn"));
+		hps_cstr_copy(sn_buff, sizeof(sn_buff), TXT(YOUR_TURN));
 
 		hps_cstr_format(buffer, sizeof(buffer), "%s:  %d", sn_buff, g_terminal_business_settings.turningRatingsSetting.current_turn);
 		//==================================================================================================
 
-		//strcpy(snBuff, TR("نوبت شما", "Your Turn"));
+		//strcpy(snBuff, "Your Turn");
 
-		//sprintf(buffer, "%s:  %d", TR("نوبت شما", "Your Turn"), algorithmTypeForBakery.currentTurn);
+		//sprintf(buffer, "%s:  %d", "Your Turn", algorithmTypeForBakery.currentTurn);
 
 		//==================================================================================================
 		printer_print_line_rev(buffer);
@@ -2081,33 +2082,33 @@ void reciept_bill_payment_type(char* billID, char* outputBillType) {
 
 	hps_cstr_copy(sz_bill_id, sizeof(sz_bill_id), billID);
 
-	hps_cstr_copy_unbounded(outputBillType, TR("قبض", "Bill"));
+	hps_cstr_copy_unbounded(outputBillType, TXT(BILL));
     if (hps_cstr_length(sz_bill_id) < 2u) return;
     service_code = sz_bill_id[hps_cstr_length(sz_bill_id) - 2u];
 
 	switch (service_code)
 	{
 	case WATER_BILLS_ID: // water
-		hps_cstr_copy_unbounded(outputBillType, TR("قبض آب", "Water bill"));
+		hps_cstr_copy_unbounded(outputBillType, TXT(WATER_BILL));
 		break;
 	case ELECT_BILLS_ID:// electricity
-		hps_cstr_copy_unbounded(outputBillType, TR("قبض برق", "Electricity bill"));
+		hps_cstr_copy_unbounded(outputBillType, TXT(ELECTRICITY_BILL));
 
 		break;
 	case GAS_BILLS_ID:// gas
-		hps_cstr_copy_unbounded(outputBillType, TR("قبض گاز", "Gas bill"));
+		hps_cstr_copy_unbounded(outputBillType, TXT(GAS_BILL));
 
 		break;
 	case PHONE_BILLS_ID://phone	
-		hps_cstr_copy_unbounded(outputBillType, TR("قبض تلفن", "Telephone bill"));
+		hps_cstr_copy_unbounded(outputBillType, TXT(TELEPHONE_BILL));
 
 		break;
 	case MOBILE_BILLS_ID:// mobile
-		hps_cstr_copy_unbounded(outputBillType, TR("قبض موبایل", "Mobile phone bill"));
+		hps_cstr_copy_unbounded(outputBillType, TXT(MOBILE_PHONE_BILL));
 
 		break;
 	case SHAHR_BILLS_ID://SHAHRDARI	
-		hps_cstr_copy_unbounded(outputBillType, TR("قبض شهرداری", "Municipality bill"));
+		hps_cstr_copy_unbounded(outputBillType, TXT(MUNICIPALITY_BILL));
 		break;
 		//case '8':
 		//case '9':
@@ -2133,17 +2134,17 @@ bool printform_print_billpayment(transaction_t* transaction, char b_store) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
 			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 5");
-			hps_cstr_append(buffer, sizeof(buffer), TR("رسید مشتری", "Customer receipt"));
+			hps_cstr_append(buffer, sizeof(buffer), TXT(CUSTOMER_RECEIPT_2));
 			break;
 		case RECIEPT_PAPER_FOR_AGAIN:
 			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 6");
 
-			hps_cstr_append(buffer, sizeof(buffer), TR("چاپ رسید دوم", "Print second receipt"));
+			hps_cstr_append(buffer, sizeof(buffer), TXT(PRINT_SECOND_RECEIPT));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 			LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 7");
-			hps_cstr_append(buffer, sizeof(buffer), TR("رسید پذیرنده", "Merchant receipt"));
+			hps_cstr_append(buffer, sizeof(buffer), TXT(MERCHANT_RECEIPT_2));
 			break;
 		}
 
@@ -2163,15 +2164,15 @@ bool printform_print_billpayment(transaction_t* transaction, char b_store) {
 		
 		reciept_paper_print_terminal_id(transaction);
 		if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 		}
 
 		//reciept_paper_printTerminalIdAndDateTime(transaction);
 
 
 		//reciept_paper_printMerchantId(transaction);
-		printform_print_field(TR("شناسه قبض", "Bill ID"), transaction->service.bill.bill_id);
-		printform_print_field(TR("شناسه پرداخت", "Payment ID"), transaction->service.bill.payment_id);
+		printform_print_field(TXT(BILL_ID), transaction->service.bill.bill_id);
+		printform_print_field(TXT(PAYMENT_ID), transaction->service.bill.payment_id);
 		reciept_paper_print_card_number(transaction);
 		reciept_paper_print_rrn_and_trace_number(transaction);
 		reciept_paper_print_date_time(transaction);
@@ -2179,7 +2180,7 @@ bool printform_print_billpayment(transaction_t* transaction, char b_store) {
 	}
 	if (pv_is_printing_remnent(transaction)) {
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintBillpayment() 8");
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), transaction->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), transaction->amount, 1);
 
 		//reciept_paper_printTitleAndResponseCode(transaction, bStore);
 
@@ -2201,7 +2202,7 @@ void printform_print_issuer_name(const char* szBin) {
 	hps_cstr_field(sz_temp2, 255);
 	int len, len2, len3;
 	hps_cstr_copy(sz_temp, sizeof(sz_temp), card_get_issuer_bank_name_utf8(szBin));
-	hps_cstr_format_unbounded(sz_temp2, "%s:", TR("بانک صادرکننده", "Card issuer"));
+	hps_cstr_format_unbounded(sz_temp2, "%s:", TXT(CARD_ISSUER));
 
 	len = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char*)sz_temp);
 	len2 = printer_arabic_get_string_width_based_on_current_printer_font((unsigned char*)sz_temp2);
@@ -2217,10 +2218,10 @@ void printform_print_issuer_name(const char* szBin) {
 static const char *receipt_operator(const transaction_t *transaction)
 {
     switch (transaction->service.recharge.operator_type) {
-    case OPERATOR_MTN: return TR("ایرانسل", "Irancell");
-    case OPERATOR_MCI: return TR("همراه اول", "MCI");
-    case OPERATOR_RTL: return TR("رایتل", "RighTel");
-    default: return TR("نامشخص", "Unknown");
+    case OPERATOR_MTN: return TXT(IRANCELL);
+    case OPERATOR_MCI: return TXT(MCI);
+    case OPERATOR_RTL: return TXT(RIGHTEL);
+    default: return TXT(UNKNOWN);
     }
 }
 
@@ -2244,26 +2245,26 @@ static bool receipt_print_recharge(transaction_t *transaction, int copy)
         reciept_paper_print_title_of_charge_type(transaction, copy);
         reciept_paper_print_terminal_id(transaction);
         if (transaction->receipt.pos_id[0])
-            printform_print_field(TR("شناسه دستگاه", "POS ID"), transaction->receipt.pos_id);
+            printform_print_field(TXT(POS_ID), transaction->receipt.pos_id);
         reciept_paper_print_card_number(transaction);
         reciept_paper_print_rrn_and_trace_number(transaction);
         reciept_paper_print_date_time(transaction);
     }
     if (complete) {
-        printform_print_field(TR("اپراتور", "Operator"), operator_name);
+        printform_print_field(TXT(OPERATOR), operator_name);
         if (!voucher)
-            printform_print_field(TR("شماره موبایل", "Mobile number"), transaction->service.recharge.mobile_number);
-        printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), transaction->amount, 1);
+            printform_print_field(TXT(MOBILE_NUMBER), transaction->service.recharge.mobile_number);
+        printform_print_amount(TXT(AMOUNT_RIAL), transaction->amount, 1);
         font_select(FONT_TARGET_PRINTER, FONT_PRINTER_DEFAULT_SIZE);
         if (voucher && receipt_approved(transaction)) {
             if (customer && !transaction->receipt.secondary_print) {
                 if (transaction->service.recharge.voucher_pin[0])
-                    printform_print_field(TR("رمز شارژ", "Voucher PIN"), transaction->service.recharge.voucher_pin);
+                    printform_print_field(TXT(VOUCHER_PIN), transaction->service.recharge.voucher_pin);
                 else
-                    printer_print_line(TR("رمز شارژ دریافت نشد", "Voucher PIN unavailable"), 'C');
+                    printer_print_line(TXT(VOUCHER_PIN_UNAVAILABLE), 'C');
             }
             if (transaction->service.recharge.voucher_serial[0])
-                printform_print_field(TR("سریال شارژ", "Voucher serial"), transaction->service.recharge.voucher_serial);
+                printform_print_field(TXT(VOUCHER_SERIAL), transaction->service.recharge.voucher_serial);
         }
     }
     printform_print_response_code(transaction);
@@ -2287,17 +2288,17 @@ bool reciept_paper_print_account_balance(transaction_t *transaction)
         printform_print_header(transaction->terminal_id);
         reciept_paper_print_terminal_id_and_date_time(transaction);
         if (transaction->receipt.pos_id[0])
-            printform_print_field(TR("شناسه دستگاه", "POS ID"), transaction->receipt.pos_id);
+            printform_print_field(TXT(POS_ID), transaction->receipt.pos_id);
         reciept_paper_print_card_number(transaction);
         reciept_paper_print_rrn_and_trace_number(transaction);
     }
     if (pv_is_printing_remnent(transaction) && receipt_approved(transaction)) {
         if (transaction->service.balance.available[0])
-            printform_print_amount(TR("قابل برداشت (ریال)", "Available (rial)"), transaction->service.balance.available, 2);
+            printform_print_amount(TXT(AVAILABLE_RIAL), transaction->service.balance.available, 2);
         if (transaction->service.balance.ledger[0])
-            printform_print_amount(TR("مانده حساب (ریال)", "Ledger (rial)"), transaction->service.balance.ledger, 2);
+            printform_print_amount(TXT(LEDGER_RIAL), transaction->service.balance.ledger, 2);
         if (!transaction->service.balance.available[0] && !transaction->service.balance.ledger[0])
-            printer_print_line(TR("موجودی دریافت نشد", "Balance unavailable"), 'C');
+            printer_print_line(TXT(BALANCE_UNAVAILABLE), 'C');
     }
     reciept_paper_print_title_and_response_code(transaction, RECIEPT_PAPER_IS_FOR_CUSTOMER);
     if (pv_is_printing_remnent(transaction)) printform_print_brand_footer();
@@ -2316,25 +2317,25 @@ bool printform_print_balance(transaction_t* pTranInfo) {
 		LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 2");
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoSale:
-			hps_cstr_copy(buffer, sizeof(buffer), TR("خرید", "Purchase"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(PURCHASE));
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 3");
 			break;
 		case isoSalewID:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 4");
-			hps_cstr_copy(buffer, sizeof(buffer), TR("استعلام خرید سوخت", "Fuel purchase inquiry"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(FUEL_PURCHASE_INQUIRY));
 			break;
 		case isoBillPaymentInq:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 5");
-			hps_cstr_copy(buffer, sizeof(buffer), TR("موجودی ترمه", "Terme balance"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(TERME_BALANCE));
 			break;
 		default:
 			LOG_DBG(LOG_MOD_PRINTER, "printform_PrintBalance() 6");
-			hps_cstr_copy(buffer, sizeof(buffer), TR("موجودی کارت", "Balance inquiry"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(BALANCE_INQUIRY));
 			break;
 		}
 
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("رسید مشتری", "Customer receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(CUSTOMER_RECEIPT_2));
 
 
 
@@ -2351,7 +2352,7 @@ bool printform_print_balance(transaction_t* pTranInfo) {
 
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 
 
@@ -2369,10 +2370,10 @@ bool printform_print_balance(transaction_t* pTranInfo) {
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoBalanceInquiry:
 		case isoSale:
-			printform_print_amount(TR("موجودی", "Balance"), pTranInfo->service.balance.available, 2);
+			printform_print_amount(TXT(BALANCE), pTranInfo->service.balance.available, 2);
 			break;
 		case isoSalewID:
-			printform_print_volum(TR("موجودی (کیلوگرم):", "Print Balance Volum"), pTranInfo->service.balance.available, 2);
+			printform_print_volum(TXT(PRINT_BALANCE_VOLUM), pTranInfo->service.balance.available, 2);
 			break;
 		}
 		printform_print_response_code(pTranInfo);
@@ -2380,7 +2381,7 @@ bool printform_print_balance(transaction_t* pTranInfo) {
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoBalanceInquiry:
 		case isoSale:
-			printer_print_line(TR("کارمزد موجودی", "Balance inquiry fee"), 'C');
+			printer_print_line(TXT(BALANCE_INQUIRY_FEE), 'C');
 			break;
 		}
 		printform_print_brand_footer();
@@ -2397,31 +2398,31 @@ void reciept_paper_print_title_of_charge_type(transaction_t* transaction, int b_
 	hps_cstr_define(buffer, 127);
 	//=============================================================================================================================
 	if (transaction->c_iso_msg_type == isoDirectCharge) {
-		hps_cstr_copy(buffer, sizeof(buffer), TR("شارژ مستقیم", "Direct top-up"));
+		hps_cstr_copy(buffer, sizeof(buffer), TXT(DIRECT_TOP_UP));
 	}
 	else {
-		hps_cstr_copy(buffer, sizeof(buffer), TR("خرید کارت شارژ", "Voucher purchase"));
+		hps_cstr_copy(buffer, sizeof(buffer), TXT(VOUCHER_PURCHASE));
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	switch (b_sec) {
 	case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
 	case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("رسید مشتری", "Customer receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(CUSTOMER_RECEIPT_2));
 		break;
 	case RECIEPT_PAPER_FOR_AGAIN:
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("چاپ رسید دوم", "Print second receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(PRINT_SECOND_RECEIPT));
 		break;
 	case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 	case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("رسید پذیرنده", "Merchant receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(MERCHANT_RECEIPT_2));
 		break;
 	}
 	//if (bSec) {
 	//	strcat(buffer, " - ");
-	//	strcat(buffer, (bSec == 1) ? TR("وجود ندارد", "Print Secondary Receipt") : TR("مبلغ(ریال)", "Customer Receipt"));
+	//	strcat(buffer, (bSec == 1) ? "Print Secondary Receipt" : "Customer Receipt");
 	//}
 	//-----------------------------------------------------------------------------------------------------------------------------
 
@@ -2447,13 +2448,13 @@ void reciept_paper_print_amount_and_operator(transaction_t *transaction)
 {
     hps_cstr_define(operator_name, 31);
     hps_cstr_copy(operator_name, sizeof(operator_name), receipt_operator(transaction));
-    printform_print_field(TR("اپراتور", "Operator"), operator_name);
-    printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), transaction->amount, 1);
+    printform_print_field(TXT(OPERATOR), operator_name);
+    printform_print_amount(TXT(AMOUNT_RIAL), transaction->amount, 1);
 }
 void printform_print_factor_number(int factor_number) {
 	hps_cstr_define(sz_temp, 24);
 	hps_cstr_format(sz_temp, sizeof(sz_temp), "%d", factor_number);
-	printform_print_field(TR("شماره فاکتور", "Invoice number"), sz_temp);
+	printform_print_field(TXT(INVOICE_NUMBER), sz_temp);
 }
 bool printform_print_peyment_reversal( transaction_t* lpTran) {
 	if (pv_is_printing_remnent(lpTran)) {
@@ -2461,9 +2462,9 @@ bool printform_print_peyment_reversal( transaction_t* lpTran) {
 
 		printform_print_header(lpTran->terminal_id);
 
-		printform_print_line_resource(TR("برگشت خرید اعتباری", "Print Custormer Peyment Refound"), 'C');
+		printform_print_line_resource(TXT(PRINT_CUSTORMER_PEYMENT_REFOUND), 'C');
 
-		printform_print_line_resource(TR("رسید مشتری", "Customer receipt"), 'C');
+		printform_print_line_resource(TXT(CUSTOMER_RECEIPT_2), 'C');
 
 		//printform_PrintSolidLine();
 
@@ -2478,18 +2479,18 @@ bool printform_print_peyment_reversal( transaction_t* lpTran) {
 		reciept_paper_print_terminal_id(lpTran);
 
 		if (hps_cstr_length(lpTran->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), lpTran->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), lpTran->receipt.pos_id);
 		}
 
 		printform_print_factor_number(lpTran->reference.stan);
 
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), lpTran->amount, 0);
+		printform_print_amount(TXT(AMOUNT_RIAL), lpTran->amount, 0);
 
-		printform_print_line_resource(TR("برگشت موفق", "Reversal successful"), 'C');
+		printform_print_line_resource(TXT(REVERSAL_SUCCESSFUL), 'C');
 
 		//printform_PrintSolidLine();
 
-		printform_print_line_resource(TR("با تشکر", "Thank you"), 'C');
+		printform_print_line_resource(TXT(THANK_YOU), 'C');
 
 		return printform_print_force(true, true);
 	}
@@ -2504,9 +2505,9 @@ bool printform_print_credit_reversal( transaction_t* lpTran) {
 
 		printform_print_header(lpTran->terminal_id);
 
-		printform_print_line_resource(TR("برگشت اعتبار مشتری", "Customer credit refund"), 'C');
+		printform_print_line_resource(TXT(CUSTOMER_CREDIT_REFUND), 'C');
 
-		printform_print_line_resource(TR("رسید مشتری", "Customer receipt"), 'C');
+		printform_print_line_resource(TXT(CUSTOMER_RECEIPT_2), 'C');
 
 		//printform_PrintSolidLine();
 
@@ -2521,18 +2522,18 @@ bool printform_print_credit_reversal( transaction_t* lpTran) {
 		reciept_paper_print_terminal_id(lpTran);
 
 		if (hps_cstr_length(lpTran->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), lpTran->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), lpTran->receipt.pos_id);
 		}
 
 		printform_print_factor_number(lpTran->reference.stan);
 
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), lpTran->amount, 0);
+		printform_print_amount(TXT(AMOUNT_RIAL), lpTran->amount, 0);
 
-		printform_print_line_resource(TR("برگشت موفق", "Reversal successful"), 'C');
+		printform_print_line_resource(TXT(REVERSAL_SUCCESSFUL), 'C');
 
 		//printform_PrintSolidLine();
 
-		printform_print_line_resource(TR("با تشکر", "Thank you"), 'C');
+		printform_print_line_resource(TXT(THANK_YOU), 'C');
 
 		return printform_print_force(true, true);
 	}
@@ -2547,9 +2548,9 @@ bool printform_print_reversal(transaction_t* lpTran) {
 
 		printform_print_header(lpTran->terminal_id);
 
-		printform_print_line_resource(TR("برگشت تراکنش موفق بود", "Reversal successful"), 'C');
+		printform_print_line_resource(TXT(REVERSAL_SUCCESSFUL_2), 'C');
 
-		printform_print_line_resource(TR("رسید مشتری", "Customer receipt"), 'C');
+		printform_print_line_resource(TXT(CUSTOMER_RECEIPT_2), 'C');
 
 		////printform_PrintSolidLine();
 
@@ -2562,20 +2563,20 @@ bool printform_print_reversal(transaction_t* lpTran) {
 		reciept_paper_print_terminal_id(lpTran);
 
 		if (hps_cstr_length(lpTran->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), lpTran->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), lpTran->receipt.pos_id);
 		}
 
 
 		//reciept_paper_printMerchantId(lpTran);
 		printform_print_factor_number(lpTran->reference.stan);
 
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), lpTran->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), lpTran->amount, 1);
 
-		printform_print_line_resource(TR("برگشت موفق", "Reversal successful"), 'C');
+		printform_print_line_resource(TXT(REVERSAL_SUCCESSFUL), 'C');
 
 		//printform_PrintSolidLine();
 
-		printform_print_line_resource(TR("با تشکر", "Thank you"), 'C');
+		printform_print_line_resource(TXT(THANK_YOU), 'C');
 
 		return printform_print_force(true, true);
 	}
@@ -2669,11 +2670,11 @@ int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char
 	case isoSale:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید", "Purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(PURCHASE));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(OPERATION_FAILED));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "***");
 		break;
 
@@ -2681,9 +2682,9 @@ int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char
 	case isoBalanceInquiry:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("موجودی کارت", "Balance inquiry"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(BALANCE_INQUIRY));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "-");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(OPERATION_FAILED));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "***");
 		break;
 
@@ -2695,11 +2696,11 @@ int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char
 		else {
 			hps_memset(output_string, 0, (size_t)output_string_total_length);
 			hps_cstr_copy(output_string, (size_t)output_string_total_length, "*");
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پرداخت قبض", "Bill payment"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(BILL_PAYMENT));
 			hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
-			hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 			hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(OPERATION_FAILED));
 			hps_cstr_append(output_string, (size_t)output_string_total_length, "*");
 		}
 		break;
@@ -2707,46 +2708,46 @@ int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char
 	case isoNormalCharge:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید کارت شارژ", "Voucher purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(VOUCHER_PURCHASE));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 			//case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(CUSTOMER));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TERMINAL));
 			break;
 		}
 
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(OPERATION_FAILED));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 		break;
 
 	case isoDirectCharge:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("شارژ مستقیم", "Direct top-up"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(DIRECT_TOP_UP));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 			//case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(CUSTOMER));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TERMINAL));
 			break;
 		}
 
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(OPERATION_FAILED));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 
 		break;
@@ -2759,73 +2760,73 @@ int reciept_title_and_response_code_get_string_of_successfull_transaction(char* 
 	case isoSale:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید", "Purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(PURCHASE));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TRANSACTION_SUCCESSFUL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "***");
 		break;
 	case isoBalanceInquiry:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("موجودی کارت", "Balance inquiry"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(BALANCE_INQUIRY));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "-");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TRANSACTION_SUCCESSFUL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 		break;
 	case isoBillPayment:
 	case isoBillPaymentInq:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "*");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پرداخت قبض", "Bill payment"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(BILL_PAYMENT));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TRANSACTION_SUCCESSFUL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "*");
 		break;
 	case isoNormalCharge:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("خرید کارت شارژ", "Voucher purchase"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(VOUCHER_PURCHASE));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 			//case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(CUSTOMER));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TERMINAL));
 			break;
 		}
 
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TRANSACTION_SUCCESSFUL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 		break;
 	case isoDirectCharge:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "**");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("شارژ مستقیم", "Direct top-up"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(DIRECT_TOP_UP));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		switch (n_print_number) {
 		case RECIEPT_PAPER_IS_FOR_CUSTOMER:
 		case RECIEPT_PAPER_FOR_AGAIN:
 		case RECIEPT_PAPER_FOR_MERCHANT_SHOULD_BE_ASKED:
 		case RECIEPT_PAPER_FOR_CUSTOMER_WITHOUT_ASKING:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("مشتری", "Customer"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(CUSTOMER));
 			break;
 		case RECIEPT_PAPER_IS_FOR_MERCHANT:
-			hps_cstr_append(output_string, (size_t)output_string_total_length, TR("پایانه", "Terminal"));
+			hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TERMINAL));
 			break;
 		}
 
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(TRANSACTION_SUCCESSFUL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "**");
 
 
@@ -2863,7 +2864,7 @@ void reciept_paper_print_title_and_response_code(transaction_t* transaction, int
 				if (transaction->result.communication_error == COMM_ERR_RECEIVETIMEOUT || transaction->result.communication_error == COMM_ERR_RECEIVEERROR) {
 					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 6");
 					hps_cstr_define(buffer, 255);
-					//sprintf(buffer, "***%s***", TR("پیگیری/مرجع", "Tran Error Unsucessfull Operation"));
+					//sprintf(buffer, "***%s***", "Tran Error Unsucessfull Operation");
 					//printer_PrintLine(buffer, 'c');
 					
 					if (transaction->c_iso_msg_type == isoDirectCharge || transaction->c_iso_msg_type == isoBillPayment) {
@@ -2873,14 +2874,14 @@ void reciept_paper_print_title_and_response_code(transaction_t* transaction, int
 					else {
 						LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 8");
 						hps_zero_obj(buffer);
-						hps_cstr_copy(buffer, sizeof(buffer), TR("درصورت کسروجه از حساب شما مبلغ مذکور ظرف 72 ساعت به حساب شما عودت خواهد شد درغیر اینصورت جهت پیگیری لطفا با شماره تلفن 1688 تماس حاصل فرمائید.", "If debited, amount will be refunded within 72 hours; otherwise call 1688."));
+						hps_cstr_copy(buffer, sizeof(buffer), TXT(IF_DEBITED_AMOUNT_WILL_BE_REFUNDED_WITHIN_72_HOURS_OTHERWI));
 
 						printer_print_line(buffer, 'c');
 					}
 				}
 				else {
 					LOG_DBG(LOG_MOD_RECEIPT, "reciept_paper_printTitleAndResponseCode(): 9");
-					//sprintf(buffer, "***%s***", TR("گزارش ستونی با مرجع", "Tran Error Unsucessfull Connectin"));
+					//sprintf(buffer, "***%s***", "Tran Error Unsucessfull Connectin");
 					//printer_PrintLine(buffer, 'c');
 				}
 			}
@@ -2921,7 +2922,7 @@ void reciept_paper_print_title_and_response_code(transaction_t* transaction, int
 						//sprintf(messageText, "***%s***", nMessage[i]);
 						hps_cstr_format(message_text, sizeof(message_text), "***%s***", n_message[i]);
 
-						hps_cstr_format(un_succeful, sizeof(un_succeful), "*%s*", TR("عملیات ناموفق بود", "Operation failed"));
+						hps_cstr_format(un_succeful, sizeof(un_succeful), "*%s*", TXT(OPERATION_FAILED));
 						printer_print_line(un_succeful, 'c');
 						printer_print_line(message_text, 'c');
 					}
@@ -2963,7 +2964,7 @@ void reciept_paper_print_title_and_response_code(transaction_t* transaction, int
 		
 		const char* szErrorMsg = NULL;
 
-		hps_cstr_format(un_succeful, sizeof(un_succeful), "*%s*", TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_format(un_succeful, sizeof(un_succeful), "*%s*", TXT(OPERATION_FAILED));
 		printer_print_line(un_succeful, 'c');
 		printer_print_line(value, 'c');
 
@@ -2974,11 +2975,11 @@ void reciept_paper_print_title_and_response_code(transaction_t* transaction, int
 
 			hps_memset(value, 0, sizeof(value));
 			hps_cstr_copy(value, ARRAY_LENGTH(value), "*");
-			hps_cstr_append(value, ARRAY_LENGTH(value), TR("پرداخت قبض", "Bill payment"));
+			hps_cstr_append(value, ARRAY_LENGTH(value), TXT(BILL_PAYMENT));
 			hps_cstr_append(value, ARRAY_LENGTH(value), "\x28");
-			hps_cstr_append(value, ARRAY_LENGTH(value), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TR("مشتری", "Customer") : TR("پایانه", "Terminal"));
+			hps_cstr_append(value, ARRAY_LENGTH(value), n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 			hps_cstr_append(value, ARRAY_LENGTH(value), "\x29");
-			hps_cstr_append(value, ARRAY_LENGTH(value), TR("تراکنش موفق", "Transaction successful"));
+			hps_cstr_append(value, ARRAY_LENGTH(value), TXT(TRANSACTION_SUCCESSFUL));
 			hps_cstr_append(value, ARRAY_LENGTH(value), "*");
 			printer_print_line(value, 'c');
 		}
@@ -3006,8 +3007,8 @@ void printform_print_response_code(transaction_t* transaction) {
 		for (i = 0; i < 3; i++) {
 			if (n_message[i] != NULL) {
 				hps_zero_obj(message_text);
-				if (hps_cstr_compare(n_message[i], TR("عملیات ناموفق بود", "Operation failed")) != 0) {
-					hps_cstr_format(un_succesful, sizeof(un_succesful), "*%s*", TR("عملیات ناموفق بود", "Operation failed"));
+				if (hps_cstr_compare(n_message[i], TXT(OPERATION_FAILED)) != 0) {
+					hps_cstr_format(un_succesful, sizeof(un_succesful), "*%s*", TXT(OPERATION_FAILED));
 				    printer_print_line(un_succesful, 'c');
 				}
 
@@ -3022,7 +3023,7 @@ void printform_print_response_code(transaction_t* transaction) {
 	else if (transaction->result.action_code == 0) {
 		LOG_DBG(LOG_MOD_RECEIPT, "printform_PrintResponseCode() 2");
 		hps_cstr_define(value, 31);
-		hps_cstr_format(value, sizeof(value), "***%s***", TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_format(value, sizeof(value), "***%s***", TXT(TRANSACTION_SUCCESSFUL));
 		printer_print_line(value, 'c'); 
 	}
 	else{
@@ -3049,7 +3050,7 @@ void printform_print_response_code(transaction_t* transaction) {
 			}
 		}
 		}
-		hps_cstr_format(un_succesful, sizeof(un_succesful), "*%s*", TR("عملیات ناموفق بود", "Operation failed"));
+		hps_cstr_format(un_succesful, sizeof(un_succesful), "*%s*", TXT(OPERATION_FAILED));
 		printer_print_line(un_succesful, 'c');
 		printer_print_line(buffer, 'c');
 	}
@@ -3075,11 +3076,11 @@ bool pv_is_printing_remnent(transaction_t* transaction) {
 }
 void printform_print_settlement_header(transaction_t* transaction) {
 	printform_print_header(transaction->terminal_id);
-	printform_print_line_resource(TR("تسویه حساب", "Settlement"), 'C');
+	printform_print_line_resource(TXT(SETTLEMENT), 'C');
 	//reciept_paper_printMerchantId(transaction);
 	reciept_paper_print_terminal_id(transaction);
 	if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-		printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+		printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 	}
 }
 
@@ -3088,7 +3089,7 @@ void printform_print_print_settlemnet( transaction_t* transaction) {
 		printform_print_line_resource(common_get_res_value(transaction->process_code), 'C');
 		reciept_paper_print_date_time(transaction);
 		if (transaction->process_code == 0) {
-			printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), transaction->amount, 0);
+			printform_print_amount(TXT(AMOUNT_RIAL), transaction->amount, 0);
 		}
 	}
 }
@@ -3128,23 +3129,23 @@ void printform_print_settlement_header2( transaction_t* Tran_info) {
 		if ((hps_cstr_length(tmp2) + hps_cstr_length(tmp1)) >= 30) {
 			hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_phone_number(Tran_info->terminal_id));
 
-			szFieldUtf8 = TR("تلفن پذیرنده", "Merchant Phone");
+			szFieldUtf8 = TXT(MERCHANT_PHONE);
 		}
 	}
 	else if (*terminal_config_get_merchant_postal_code(Tran_info->terminal_id)) {
 		hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_postal_code(Tran_info->terminal_id));
 
-		szFieldUtf8 = TR("کدپستی", "Postal Code");
+		szFieldUtf8 = TXT(POSTAL_CODE);
 	}
 	else if (*terminal_config_get_merchant_adderss(Tran_info->terminal_id)) {
 		hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_adderss(Tran_info->terminal_id));
 
-		szFieldUtf8 = TR("آدرس", "Address");
+		szFieldUtf8 = TXT(ADDRESS);
 	}
 	if (szFieldUtf8 != NULL)
 		printform_print_field(szFieldUtf8, buffer);
 
-	printform_print_line_resource(TR("تسویه حساب", "Settlement"), 'C');
+	printform_print_line_resource(TXT(SETTLEMENT), 'C');
 	//reciept_paper_printMerchantId(Tran_info);
 }
 
@@ -3154,46 +3155,46 @@ void printform_print_print_settlemnet2(transaction_t* transaction) {
 	case isoSale:
 	case isoBillPaymentInq:
 	case isoVerifyCharge:
-		//printer_PrintLineRev(TR("مشتری", "Customer Purchase"));
-		////printer_PrintLine(TR("مشتری", "Customer Purchase"), 'C');
-		printer_print_transaction_title(TR("خرید", "Purchase"));
+		//printer_PrintLineRev("Customer Purchase");
+		////printer_PrintLine("Customer Purchase", 'C');
+		printer_print_transaction_title(TXT(PURCHASE));
 		reciept_paper_print_terminal_id(transaction);
 		if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(tran_info);
 		break;
 	case isoReversalCharge:
 	case isoManagement:
-		//printer_PrintLineRev(TR("گاز مایع خانوار", "Oil Sale"));
-		////printer_PrintLine(TR("مشتری", "Customer Purchase"), 'C');
-		printer_print_transaction_title(TR("گاز مایع خانوار", "Oil Sale"));
+		//printer_PrintLineRev("Oil Sale");
+		////printer_PrintLine("Customer Purchase", 'C');
+		printer_print_transaction_title(TXT(OIL_SALE));
 		reciept_paper_print_terminal_id(transaction);
 		if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(tran_info);
 		break;
 	case isoSalewID:
-		//printer_PrintLineRev(TR("شناسه پرداخت:", "Customer Sale with ID"));
-		////printer_PrintLine(TR("شناسه پرداخت:", "Customer Sale with ID"), 'C');
+		//printer_PrintLineRev("Customer Sale with ID");
+		////printer_PrintLine("Customer Sale with ID", 'C');
 		if (0)
-			printer_print_transaction_title(TR("خدمات پرداخت", "Payment services"));
+			printer_print_transaction_title(TXT(PAYMENT_SERVICES));
 		else
-			printer_print_transaction_title(TR("خرید با شناسه", "Purchase with ID"));
+			printer_print_transaction_title(TXT(PURCHASE_WITH_ID));
 		reciept_paper_print_terminal_id(transaction);
 		if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(tran_info);
 		break;
 	case isoVerify:
-		//printer_PrintLineRev(TR("کد موزع", "Purchase Parmiss"));
-		////printer_PrintLine(TR("کد موزع", "Purchase Parmiss"), 'C');
-		printer_print_transaction_title(TR("خرید پارمیس", "Parmiss purchase"));
+		//printer_PrintLineRev("Purchase Parmiss");
+		////printer_PrintLine("Purchase Parmiss", 'C');
+		printer_print_transaction_title(TXT(PARMISS_PURCHASE));
 		reciept_paper_print_terminal_id(transaction);
 		if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(tran_info);
 		break;
@@ -3208,12 +3209,12 @@ void printform_print_print_settlemnet2(transaction_t* transaction) {
 		//reciept_paper_printMerchantId(transaction);
 		break;
 	case isoBillPayment:
-		//printer_PrintLineRev(TR("همراه اول", "Customer Bill Payment"));
-		////printer_PrintLine(TR("همراه اول", "Customer Bill Payment"), 'C');
-		printer_print_transaction_title(TR("پرداخت قبض", "Bill payment"));
+		//printer_PrintLineRev("Customer Bill Payment");
+		////printer_PrintLine("Customer Bill Payment", 'C');
+		printer_print_transaction_title(TXT(BILL_PAYMENT));
 		reciept_paper_print_terminal_id(transaction);
 		if (hps_cstr_length(transaction->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), transaction->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), transaction->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(transaction);
 		break;
@@ -3231,27 +3232,27 @@ void printform_print_print_settlemnet2(transaction_t* transaction) {
 			if (n_data_length > 377) {
 				hps_cstr_define(sz_data, 63);
 				hps_cstr_copy_padded(sz_data, transaction->service.purchase.sale_id, 15);
-				printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+				printform_print_field(TXT(PURCHASE_ID), sz_data);
 				hps_cstr_copy(sz_data, sizeof(sz_data), transaction->service.purchase.sale_id + 15);
 				printer_print_line(sz_data, 'l');
 			}
 			else {
-				printform_print_field(TR("شناسه خرید", "Purchase ID"), transaction->service.purchase.sale_id);
+				printform_print_field(TXT(PURCHASE_ID), transaction->service.purchase.sale_id);
 			}
 		}
 	}
 	else if (transaction->c_iso_msg_type == isoSale) {
-		printform_print_field(TR("شماره فاکتور", "Invoice number"), transaction->service.purchase.invoice_number);
-		printform_print_field(TR("کد مشتری", "Customer ID"), transaction->service.purchase.customer_id);
-		printform_print_field(TR("شناسه کاربر", "Enter user ID"), transaction->service.purchase.user_id);
+		printform_print_field(TXT(INVOICE_NUMBER), transaction->service.purchase.invoice_number);
+		printform_print_field(TXT(CUSTOMER_ID), transaction->service.purchase.customer_id);
+		printform_print_field(TXT(ENTER_USER_ID), transaction->service.purchase.user_id);
 	}
 	//------------------------------------------------------------------------------------------------------------------
 	hps_zero_obj(buffer);
 	hps_cstr_format(buffer, sizeof(buffer), "%d / %s", transaction->reference.stan, transaction->reference.rrn);
-	printform_print_field(TR("شماره پیگیری", "Trace number"), buffer);
+	printform_print_field(TXT(TRACE_NUMBER), buffer);
 	//------------------------------------------------------------------------------------------------------------------
 	if (transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSale) {
-		const char* oilType = TR("سوخت", "Fuel");
+		const char* oilType = TXT(FUEL);
 		hps_cstr_define(sz_text, 127);
 		hps_cstr_define(sz_temp, 19);
 
@@ -3259,23 +3260,23 @@ void printform_print_print_settlemnet2(transaction_t* transaction) {
 			if (hps_cstr_to_int(transaction->service.bill.bill_id) == 1) {//cylinder
 				hps_cstr_copy(sz_text, sizeof(sz_text), transaction->service.purchase.sale_id);
 				hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-				hps_cstr_append(sz_text, sizeof(sz_text), TR("سیلندر", "Cylinder"));
+				hps_cstr_append(sz_text, sizeof(sz_text), TXT(CYLINDER));
 				hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20");
 				//strcat(szText, szTemp);
 				hps_cstr_append(sz_text, sizeof(sz_text), transaction->service.bill.payment_id);
 				hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-				hps_cstr_append(sz_text, sizeof(sz_text), TR("کیلوگرم", "kg"));
+				hps_cstr_append(sz_text, sizeof(sz_text), TXT(KG));
 			}
 			else if (hps_cstr_to_int(transaction->service.bill.bill_id) == 2) {//Bulk
 				hps_cstr_copy(sz_text, sizeof(sz_text), transaction->service.purchase.sale_id);
 				hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-				hps_cstr_append(sz_text, sizeof(sz_text), TR("کیلوگرم", "Kilogram"));
+				hps_cstr_append(sz_text, sizeof(sz_text), TXT(KILOGRAM));
 			}
 		}
 		else if (transaction->c_iso_msg_type == isoSale) {//Oil
 			hps_cstr_copy(sz_text, sizeof(sz_text), transaction->service.purchase.sale_id);
 			hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20");
-			hps_cstr_append(sz_text, sizeof(sz_text), TR("لیتر", "Liter"));
+			hps_cstr_append(sz_text, sizeof(sz_text), TXT(LITER));
 		}
 		hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20\x20\x20");
 		hps_cstr_append(sz_text, sizeof(sz_text), oilType);
@@ -3285,29 +3286,29 @@ void printform_print_print_settlemnet2(transaction_t* transaction) {
 	//------------------------------------------------------------------------------------------------------------------
 	switch (transaction->c_iso_msg_type) {
 	case isoNormalCharge:
-		printform_print_field(TR("سریال کارت شارژ", "Voucher serial"), transaction->service.recharge.voucher_serial);
+		printform_print_field(TXT(VOUCHER_SERIAL_2), transaction->service.recharge.voucher_serial);
 		break;
 	case isoDirectCharge:
 	{
 		hps_cstr_define(tmp_value, 11);
 		hps_memcpy(tmp_value, transaction->service.recharge.mobile_number, 11);
-		printform_print_field(TR("شارژ مستقیم", "Direct top-up"), tmp_value);
+		printform_print_field(TXT(DIRECT_TOP_UP), tmp_value);
 	}
 	break;
 	case isoBillPayment:
-		printform_print_field(TR("شناسه قبض", "Bill ID"), transaction->service.bill.bill_id);
-		printform_print_field(TR("شناسه پرداخت", "Payment ID"), transaction->service.bill.payment_id);
+		printform_print_field(TXT(BILL_ID), transaction->service.bill.bill_id);
+		printform_print_field(TXT(PAYMENT_ID), transaction->service.bill.payment_id);
 		break;
 	}
 	////------------------------------------------------------------------------------------------------------------------
 	
-	//printform_PrintAmount(TR("شماره مرجع", "Print Amount Rial"), transaction->amount, 0);
+	//printform_PrintAmount("Print Amount Rial", transaction->amount, 0);
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
 		break;
 	default:
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), transaction->amount, 0);
+		printform_print_amount(TXT(AMOUNT_RIAL), transaction->amount, 0);
 		break;
 	}
 }
@@ -3318,16 +3319,16 @@ void pv_print_serial_number(void) {
 	terminal_config_get_serial_number(sz_temp);
 	common_trim_left(sz_temp, '0');
 	hps_cstr_copy_padded(sz_temp2, sz_temp, 10);
-	printform_print_field(TR("شماره سریال", "Serial number"), sz_temp2);
+	printform_print_field(TXT(SERIAL_NUMBER), sz_temp2);
 }
 
 void printform_print_report_date_header( transaction_t* Tran_info) {
 	printform_print_header(Tran_info->terminal_id);
-	printform_print_line_resource(TR("گزارش تا تاریخ", "Merchant Reportdate"), 'C');
+	printform_print_line_resource(TXT(MERCHANT_REPORTDATE), 'C');
 	//reciept_paper_printMerchantId(Tran_info);
 	reciept_paper_print_terminal_id(Tran_info);
 	if (hps_cstr_length(Tran_info->receipt.pos_id) != 0) {
-		printform_print_field(TR("پایانه", "Terminal"), Tran_info->receipt.pos_id);
+		printform_print_field(TXT(TERMINAL), Tran_info->receipt.pos_id);
 	}
 }
 //bug
@@ -3367,18 +3368,18 @@ void printform_print_report_date_header2_1( transaction_t* Tran_info, const char
 		if ((hps_cstr_length(tmp2) + hps_cstr_length(tmp1)) >= 30) {
 			hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_phone_number(Tran_info->terminal_id));
 
-			szFieldUtf8 = TR("تلفن پذیرنده", "Merchant Phone");
+			szFieldUtf8 = TXT(MERCHANT_PHONE);
 		}
 	}
 	else if (*terminal_config_get_merchant_postal_code(Tran_info->terminal_id)) {
 		hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_postal_code(Tran_info->terminal_id));
 
-		szFieldUtf8 = TR("کدپستی", "Postal Code");
+		szFieldUtf8 = TXT(POSTAL_CODE);
 	}
 	else if (*terminal_config_get_merchant_adderss(Tran_info->terminal_id)) {
 		hps_cstr_copy(buffer, sizeof(buffer), terminal_config_get_merchant_adderss(Tran_info->terminal_id));
 
-		szFieldUtf8 = TR("آدرس", "Address");
+		szFieldUtf8 = TXT(ADDRESS);
 	}
 	
 	if (szFieldUtf8 != NULL) {
@@ -3387,10 +3388,10 @@ void printform_print_report_date_header2_1( transaction_t* Tran_info, const char
 	
 
 
-	if (szTitleUtf8 && hps_cstr_compare(szTitleUtf8, TR("گزارش جامع", "Merchant Summary Report")) == 0) {
+	if (szTitleUtf8 && hps_cstr_compare(szTitleUtf8, TXT(MERCHANT_SUMMARY_REPORT)) == 0) {
 		reciept_paper_print_terminal_id(Tran_info);//TODO: Added by Moslehi
 		if (hps_cstr_length(Tran_info->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), Tran_info->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), Tran_info->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(Tran_info);		
 		printer_arabic_set_reverse_mode_printing(1, 1);
@@ -3399,10 +3400,10 @@ void printform_print_report_date_header2_1( transaction_t* Tran_info, const char
 		//printform_PrintCurrentDateTime();
 		return;
 	}
-	if (szTitleUtf8 && (hps_cstr_compare(szTitleUtf8, TR("گزارش بر اساس تاریخ و ساعت", "Report by Date & Time")) == 0 || hps_cstr_compare(szTitleUtf8, TR("گزارش بر اساس تاریخ", "Report by Date")) == 0)) {
+	if (szTitleUtf8 && (hps_cstr_compare(szTitleUtf8, TXT(REPORT_BY_DATE_TIME)) == 0 || hps_cstr_compare(szTitleUtf8, TXT(REPORT_BY_DATE)) == 0)) {
 		reciept_paper_print_terminal_id(Tran_info);//TODO: Added by Moslehi
 		if (hps_cstr_length(Tran_info->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), Tran_info->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), Tran_info->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(Tran_info);	
 		printer_arabic_set_reverse_mode_printing(1, 1);
@@ -3414,7 +3415,7 @@ void printform_print_report_date_header2_1( transaction_t* Tran_info, const char
 	if (szTitleUtf8 != NULL) {
 		reciept_paper_print_terminal_id(Tran_info);
 		if (hps_cstr_length(terminal_config_get_pos_id()) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), terminal_config_get_pos_id());
+			printform_print_field(TXT(TERMINAL), terminal_config_get_pos_id());
 		}
 	}
 	//reciept_paper_printMerchantId(Tran_info);
@@ -3513,7 +3514,7 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 		else if (pTranInfo->c_iso_msg_type == isoDirectCharge) {
 			reciept_paper_print_terminal_id(pTranInfo);
 			if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-				printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+				printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 			}
 		}
 
@@ -3529,27 +3530,27 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 			hps_cstr_define(sz_mob, 11);
 			hps_zero_obj(sz_mob);
 			hps_memcpy(sz_mob, pTranInfo->service.recharge.mobile_number, 11);
-			printform_print_field(TR("شارژ مستقیم", "Direct top-up"), sz_mob);
+			printform_print_field(TXT(DIRECT_TOP_UP), sz_mob);
 
 			hps_zero_obj(buffer);
-			hps_cstr_copy(buffer, sizeof(buffer), TR("نوع شارژ مستقیم", "Direct top-up type"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(DIRECT_TOP_UP_TYPE));
 			switch (pTranInfo->service.recharge.operator_type) {
 			case OPERATOR_MTN:
-				hps_cstr_append(buffer, sizeof(buffer), TR("شارژ شگفت انگیز", "Irancell special top-up"));
+				hps_cstr_append(buffer, sizeof(buffer), TXT(IRANCELL_SPECIAL_TOP_UP));
 				break;
 			case OPERATOR_MCI:
-				hps_cstr_append(buffer, sizeof(buffer), TR("شارژ عادی", "Standard top-up"));
+				hps_cstr_append(buffer, sizeof(buffer), TXT(STANDARD_TOP_UP));
 				break;
 			case OPERATOR_RTL:
-				hps_cstr_append(buffer, sizeof(buffer), TR("شارژ شورانگیز", "RighTel special top-up"));
+				hps_cstr_append(buffer, sizeof(buffer), TXT(RIGHTEL_SPECIAL_TOP_UP));
 				break;
 			}
 			printer_print_line(buffer, 'C');
 		}
 		if (pTranInfo->c_iso_msg_type == isoNormalCharge) {
-			printform_print_field(TR("سریال کارت شارژ", "Voucher serial"), pTranInfo->service.recharge.voucher_serial);
+			printform_print_field(TXT(VOUCHER_SERIAL_2), pTranInfo->service.recharge.voucher_serial);
 		}
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), pTranInfo->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), pTranInfo->amount, 1);
 		printform_print_response_code(pTranInfo);
 		printform_print_brand_footer();
 		printform_print_force(false, false);
@@ -3565,28 +3566,28 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 		font_select(FONT_TARGET_PRINTER, FONT_SIZE_40_BOLD);
 		printform_print_header(pTranInfo->terminal_id);
 		//if (pTranInfo->cIsoMsgType == isoSale) {
-		//	strcpy(buffer, TR("کد موزع", "Purchase Parmiss"));
+		//	strcpy(buffer, "Purchase Parmiss");
 		//}
 		//else if (pTranInfo->cIsoMsgType == isoSale || pTranInfo->cIsoMsgType == isoSale) {
-		//	strcpy(buffer, TR("گاز مایع خانوار", "Oil Sale"));
+		//	strcpy(buffer, "Oil Sale");
 		//}
 		//else {
 		//	if (projectOfPaymentService.status == ALGORITHM_TYPE_IS_EXIST && projectOfPaymentService.type == ALGORITHM_TYPE_FOR_PAYMENT_SERVICE) {
-		//		strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? TR("مشتری", "Customer Purchase") : TR("یکشنبه", "Customer Payment Service"));
+		//		strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? "Customer Purchase" : "Customer Payment Service");
 		//	}
 		//	else {
-		//		strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? TR("مشتری", "Customer Purchase") : TR("شناسه پرداخت:", "Customer Sale with ID"));
+		//		strcpy(buffer, pTranInfo->cIsoMsgType == isoSale ? "Customer Purchase" : "Customer Sale with ID");
 		//	}
 		//}
 		//strcat(buffer, " - ");
-		//strcat(buffer, TR("وجود ندارد", "Print Secondary Receipt"));
+		//strcat(buffer, "Print Secondary Receipt");
 		//printer_PrintLineRev(buffer);
 		
 		//printer_PrintLine(buffer, 'C');
 		//reciept_paper_printTerminalId(pTranInfo);
 		reciept_paper_print_terminal_id_and_date_time(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(pTranInfo);
 		reciept_paper_print_card_number(pTranInfo);
@@ -3598,44 +3599,44 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 				if (n_data_length > 377) {
 					hps_cstr_define(sz_data, 63);
 					hps_cstr_copy_padded(sz_data, pTranInfo->service.purchase.sale_id, 15);
-					printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+					printform_print_field(TXT(PURCHASE_ID), sz_data);
 					hps_cstr_copy(sz_data, sizeof(sz_data), pTranInfo->service.purchase.sale_id + 15);
 					printer_print_line(sz_data, 'l');
 				}
 				else {
-					printform_print_field(TR("شناسه خرید", "Purchase ID"), pTranInfo->service.purchase.sale_id);
+					printform_print_field(TXT(PURCHASE_ID), pTranInfo->service.purchase.sale_id);
 				}
 
 			}
 
 		}
 		else if (pTranInfo->c_iso_msg_type == isoSale) {
-			printform_print_field(TR("شماره فاکتور", "Invoice number"), pTranInfo->service.purchase.invoice_number);
-			printform_print_field(TR("کد مشتری", "Customer ID"), pTranInfo->service.purchase.customer_id);
-			printform_print_field(TR("شناسه کاربر", "Enter user ID"), pTranInfo->service.purchase.user_id);
+			printform_print_field(TXT(INVOICE_NUMBER), pTranInfo->service.purchase.invoice_number);
+			printform_print_field(TXT(CUSTOMER_ID), pTranInfo->service.purchase.customer_id);
+			printform_print_field(TXT(ENTER_USER_ID), pTranInfo->service.purchase.user_id);
 		}
 
 		reciept_paper_print_rrn_and_trace_number(pTranInfo);
 		//reciept_paper_printDateTime(pTranInfo);
 		reciept_print_trans_type_and_owner_and_result(pTranInfo,-2);
 		if (pTranInfo->c_iso_msg_type == isoSale || pTranInfo->c_iso_msg_type == isoSale) {
-			const char* oilType = TR("سوخت", "Fuel");
+			const char* oilType = TXT(FUEL);
 			hps_cstr_define(sz_text, 127);
 			hps_cstr_define(sz_temp, 19);
 
 			if (pTranInfo->c_iso_msg_type == isoSale) {
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("سیلندر", "Cylinder"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(CYLINDER));
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20");
 					hps_cstr_append(sz_text, sizeof(sz_text), sz_temp);
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("کیلوگرم", "kg"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(KG));
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("کیلوگرم", "Kilogram"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(KILOGRAM));
 				}
 				else {
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("لیتر", "Liter"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(LITER));
 				}
 			hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20\x20\x20");
 			hps_cstr_append(sz_text, sizeof(sz_text), oilType);
@@ -3643,10 +3644,10 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 			printer_print_line(sz_text, 'c');
 		}
 
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), pTranInfo->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), pTranInfo->amount, 1);
 		//{
 		//	char value[32] = { 0 };
-		//	sprintf(value, "***%s***", TR("صادرکننده", "Transaction Successful"));
+		//	sprintf(value, "***%s***", "Transaction Successful");
 		//	printer_PrintLine(value, 'c');
 		//}
 
@@ -3659,25 +3660,25 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 	{
 		font_select(FONT_TARGET_PRINTER, FONT_PRINTER_DEFAULT_SIZE);
 		printform_print_header(pTranInfo->terminal_id);
-		hps_cstr_copy(buffer, sizeof(buffer), TR("پرداخت قبض", "Bill payment"));
+		hps_cstr_copy(buffer, sizeof(buffer), TXT(BILL_PAYMENT));
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("چاپ رسید دوم", "Print second receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(PRINT_SECOND_RECEIPT));
 		printer_print_line(buffer, 'C');
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(pTranInfo);
-		printform_print_field(TR("شناسه قبض", "Bill ID"), pTranInfo->service.bill.bill_id);
-		printform_print_field(TR("مبلغ قبض", "Bill amount"), pTranInfo->service.bill.payment_id);
+		printform_print_field(TXT(BILL_ID), pTranInfo->service.bill.bill_id);
+		printform_print_field(TXT(BILL_AMOUNT), pTranInfo->service.bill.payment_id);
 		reciept_paper_print_card_number(pTranInfo);
 
 		reciept_paper_print_rrn_and_trace_number(pTranInfo);
 		reciept_paper_print_date_time(pTranInfo);
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), pTranInfo->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), pTranInfo->amount, 1);
 		{
 			hps_cstr_define(value, 31);
-			hps_cstr_format(value, sizeof(value), "***%s***", TR("تراکنش موفق", "Transaction successful"));
+			hps_cstr_format(value, sizeof(value), "***%s***", TXT(TRANSACTION_SUCCESSFUL));
 			printer_print_line(value, 'c');
 		}
 		printform_print_brand_footer();
@@ -3692,22 +3693,22 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 
 		switch (pTranInfo->c_iso_msg_type) {
 		case isoReversal:
-			hps_cstr_copy(buffer, sizeof(buffer), TR("خرید پارمیس", "Parmiss purchase"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(PARMISS_PURCHASE));
 			break;
 // 		case isoSale:
 // 		case isoSale:
 // 		case isoSale:
-			hps_cstr_copy(buffer, sizeof(buffer), TR("خرید ترمه", "Terme purchase"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(TERME_PURCHASE));
 			break;
 		default:
 			if (0)
-				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TR("خرید", "Purchase") : TR("خدمات پرداخت", "Payment services"));
+				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TXT(PURCHASE) : TXT(PAYMENT_SERVICES));
 			else
-				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TR("خرید", "Purchase") : TR("خرید با شناسه", "Purchase with ID"));
+				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TXT(PURCHASE) : TXT(PURCHASE_WITH_ID));
 			break;
 		}
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("چاپ رسید دوم", "Print second receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(PRINT_SECOND_RECEIPT));
 		//////TODO: These line has been commented by Moslehi for deleting highlighting
 		////printer_PrintLineRev(buffer);
 		//printer_PrintLine(buffer, 'c');
@@ -3721,7 +3722,7 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 		}
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(pTranInfo);
 		reciept_paper_print_card_number(pTranInfo);
@@ -3734,44 +3735,44 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 				if (n_data_length > 377) {
 					hps_cstr_define(sz_data, 63);
 					hps_cstr_copy_padded(sz_data, pTranInfo->service.purchase.sale_id, 15);
-					printform_print_field(TR("شناسه خرید", "Purchase ID"), sz_data);
+					printform_print_field(TXT(PURCHASE_ID), sz_data);
 					hps_cstr_copy(sz_data, sizeof(sz_data), pTranInfo->service.purchase.sale_id + 15);
 					printer_print_line(sz_data, 'l');
 				}
 				else {
-					printform_print_field(TR("شناسه خرید", "Purchase ID"), pTranInfo->service.purchase.sale_id);
+					printform_print_field(TXT(PURCHASE_ID), pTranInfo->service.purchase.sale_id);
 				}
 
 			}
 
 		}
 		else if (pTranInfo->c_iso_msg_type == isoSale) {
-			printform_print_field(TR("شماره فاکتور", "Invoice number"), pTranInfo->service.purchase.invoice_number);
-			printform_print_field(TR("کد مشتری", "Customer ID"), pTranInfo->service.purchase.customer_id);
-			printform_print_field(TR("شناسه کاربر", "Enter user ID"), pTranInfo->service.purchase.user_id);
+			printform_print_field(TXT(INVOICE_NUMBER), pTranInfo->service.purchase.invoice_number);
+			printform_print_field(TXT(CUSTOMER_ID), pTranInfo->service.purchase.customer_id);
+			printform_print_field(TXT(ENTER_USER_ID), pTranInfo->service.purchase.user_id);
 		}
 
 		reciept_paper_print_rrn_and_trace_number(pTranInfo);
 		reciept_paper_print_date_time(pTranInfo);
 
 		if (pTranInfo->c_iso_msg_type == isoSale || pTranInfo->c_iso_msg_type == isoSale) {
-			const char* oilType = TR("سوخت", "Fuel");
+			const char* oilType = TXT(FUEL);
 			hps_cstr_define(sz_text, 127);
 			hps_cstr_define(sz_temp, 19);
 
 			if (pTranInfo->c_iso_msg_type == isoSale) {
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("سیلندر", "Cylinder"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(CYLINDER));
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20");
 					hps_cstr_append(sz_text, sizeof(sz_text), sz_temp);
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("کیلوگرم", "kg"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(KG));
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("کیلوگرم", "Kilogram"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(KILOGRAM));
 				}
 				else {
 					hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20");
-					hps_cstr_append(sz_text, sizeof(sz_text), TR("لیتر", "Liter"));
+					hps_cstr_append(sz_text, sizeof(sz_text), TXT(LITER));
 				}
 			hps_cstr_append(sz_text, sizeof(sz_text), "\x20\x20\x20\x20");
 			hps_cstr_append(sz_text, sizeof(sz_text), oilType);
@@ -3779,10 +3780,10 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 			printer_print_line(sz_text, 'c');
 		}
 
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), pTranInfo->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), pTranInfo->amount, 1);
 		{
 			hps_cstr_define(value, 31);
-			hps_cstr_format(value, sizeof(value), "***%s***", TR("تراکنش موفق", "Transaction successful"));
+			hps_cstr_format(value, sizeof(value), "***%s***", TXT(TRANSACTION_SUCCESSFUL));
 			printer_print_line(value, 'c');
 		}
 
@@ -3797,7 +3798,7 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 		printform_print_header(pTranInfo->terminal_id);
 		reciept_paper_print_terminal_id_and_date_time(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(pTranInfo);
 		reciept_paper_print_card_number(pTranInfo);
@@ -3808,10 +3809,10 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 		//reciept_paper_printDateTime(pTranInfo);
 		reciept_print_trans_type_and_owner_and_result(pTranInfo, -2);
 
-		printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), pTranInfo->amount, 1);
+		printform_print_amount(TXT(AMOUNT_RIAL), pTranInfo->amount, 1);
 		//{
 		//	char value[32] = { 0 };
-		//	sprintf(value, "***%s***", TR("صادرکننده", "Transaction Successful"));
+		//	sprintf(value, "***%s***", "Transaction Successful");
 		//	printer_PrintLine(value, 'c');
 		//}
 
@@ -3826,26 +3827,26 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 
 		switch (pTranInfo->c_iso_msg_type) {
 // 		case isoSale:
-			hps_cstr_copy(buffer, sizeof(buffer), TR("خرید پارمیس", "Parmiss purchase"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(PARMISS_PURCHASE));
 			break;
 // 		case isoSale:
 // 		case isoSale:
 // 		case isoSale:
-			hps_cstr_copy(buffer, sizeof(buffer), TR("خرید ترمه", "Terme purchase"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(TERME_PURCHASE));
 			break;
 // 		case isoSale:
 // 		case isoSale:
-			hps_cstr_copy(buffer, sizeof(buffer), TR("خرید", "Purchase"));
+			hps_cstr_copy(buffer, sizeof(buffer), TXT(PURCHASE));
 			break;
 		default:
 			if (0)
-				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TR("خرید", "Purchase") : TR("خدمات پرداخت", "Payment services"));
+				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TXT(PURCHASE) : TXT(PAYMENT_SERVICES));
 			else
-				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TR("خرید", "Purchase") : TR("خرید با شناسه", "Purchase with ID"));
+				hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TXT(PURCHASE) : TXT(PURCHASE_WITH_ID));
 			break;
 		}
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("چاپ رسید دوم", "Print second receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(PRINT_SECOND_RECEIPT));
 		//////TODO: These line has been commented by Moslehi for deleting highlighting
 		////printer_PrintLineRev(buffer);
 		//printer_PrintLine(buffer, 'c');
@@ -3859,20 +3860,20 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 		}
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		//reciept_paper_printMerchantId(pTranInfo);
 		reciept_paper_print_card_number(pTranInfo);
 		reciept_paper_print_rrn_and_trace_number(pTranInfo);
 		reciept_paper_print_date_time(pTranInfo);
 		if (pTranInfo->c_iso_msg_type == isoSale) {
-			printform_print_amount(TR("مبلغ (ریال)", "Amount (rial)"), pTranInfo->amount, 1);
+			printform_print_amount(TXT(AMOUNT_RIAL), pTranInfo->amount, 1);
 		}
 		else if (pTranInfo->c_iso_msg_type == isoSale) {
 		}
 		{
 			hps_cstr_define(value, 31);
-			hps_cstr_format(value, sizeof(value), "***%s***", TR("تراکنش موفق", "Transaction successful"));
+			hps_cstr_format(value, sizeof(value), "***%s***", TXT(TRANSACTION_SUCCESSFUL));
 			printer_print_line(value, 'c');
 		}
 
@@ -3886,7 +3887,7 @@ void reciept_paper_print_transaction_again(transaction_t* pTranInfo) {
 void printform_print72_hours(transaction_t* transaction) {
 	hps_cstr_field(buffer, 255);
 	hps_zero_obj(buffer);
-	hps_cstr_copy(buffer, sizeof(buffer), TR("درصورت کسروجه از حساب شما مبلغ مذکور ظرف 72 ساعت به حساب شما عودت خواهد شد درغیر اینصورت جهت پیگیری لطفا با شماره تلفن 1688 تماس حاصل فرمائید.", "If debited, amount will be refunded within 72 hours; otherwise call 1688."));
+	hps_cstr_copy(buffer, sizeof(buffer), TXT(IF_DEBITED_AMOUNT_WILL_BE_REFUNDED_WITHIN_72_HOURS_OTHERWI));
 
 
 	switch (transaction->c_iso_msg_type) {
@@ -3903,7 +3904,7 @@ void printform_print72_hours(transaction_t* transaction) {
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
 	case isoSalewID:
-		hps_cstr_copy(buffer, sizeof(buffer), TR("همچنین می توانید با استفاده از کد مرجع چاپ شده بر روی رسید از طریق استعلام خرید سوخت از خرید خود اطمینان حاصل فرمایید", "You may verify your fuel purchase using the printed reference number."));
+		hps_cstr_copy(buffer, sizeof(buffer), TXT(YOU_MAY_VERIFY_YOUR_FUEL_PURCHASE_USING_THE_PRINTED_REFERE));
 
 		printer_print_line(buffer, 'c');
 		break;
@@ -3920,11 +3921,11 @@ void printform_print_trans_col(transaction_t* pTranInfo) {
 		hps_cstr_field(tertiary_text, 31);
 		hps_cstr_field(s_space, 199);
 		int len1, len2, len3, len4;
-		hps_cstr_copy(s_temp1, sizeof(s_temp1), TR("مبلغ(ریال)", "Amount(Rial)"));
+		hps_cstr_copy(s_temp1, sizeof(s_temp1), TXT(AMOUNT_RIAL_COMPACT));
 
-		hps_cstr_copy_unbounded(secondary_text, TR("ساعت          ", "Time          "));
+		hps_cstr_copy_unbounded(secondary_text, TXT(TIME_2));
 
-		hps_cstr_copy_unbounded(tertiary_text, TR("پیگیری", "Trace"));
+		hps_cstr_copy_unbounded(tertiary_text, TXT(TRACE_2));
 
 		hps_cstr_copy_unbounded(s_space, " ");
 
@@ -3974,11 +3975,11 @@ void printform_print_trans_col_reference(transaction_t* pTranInfo) {
 		hps_cstr_field(tertiary_text, 31);
 		hps_cstr_field(s_space, 199);
 		int len1, len2, len3, len4;
-		hps_cstr_copy(s_temp1, sizeof(s_temp1), TR("مبلغ(ریال)", "Amount(Rial)"));
+		hps_cstr_copy(s_temp1, sizeof(s_temp1), TXT(AMOUNT_RIAL_COMPACT));
 
-		hps_cstr_copy_unbounded(secondary_text, TR("    ساعت      ", "    Time      "));
+		hps_cstr_copy_unbounded(secondary_text, TXT(TIME_3));
 
-		hps_cstr_copy_unbounded(tertiary_text, TR("مرجع", "Ref"));
+		hps_cstr_copy_unbounded(tertiary_text, TXT(REF));
 
 		hps_cstr_copy_unbounded(s_space, " ");
 
@@ -4055,20 +4056,20 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 			LOG_MARK(LOG_MOD_TERM_CHG);
 			hps_cstr_copy(b_buff, sizeof(b_buff), terminal_config_get_merchant_phone_number(terminal_config_get_main_terminal_id()));
 			font_convert_legacy_text(b_buff, -1, false);
-			printform_print_field(TR("تلفن پذیرنده", "Merchant phone"), b_buff);
+			printform_print_field(TXT(MERCHANT_PHONE_2), b_buff);
 		}
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	switch (terminal_config_get_paper_reciept_high_light_status()) {
 	case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_ON:
 		printer_arabic_set_reverse_mode_printing(1, 1);
-		printform_print_line_resource(TR("تنظیمات اولیه", "Change Merchant"), 'C');
+		printform_print_line_resource(TXT(CHANGE_MERCHANT_2), 'C');
 		printer_arabic_set_reverse_mode_printing(0, 0);
 		LOG_MARK(LOG_MOD_TERM_CHG);
 		break;
 	case SETTINGS_OF_PAPER_RECIEPT_HIGHLIGHT_IS_OFF:
 		//printer_arabic_setReverseModePrinting(1, 1);
-		printform_print_line_resource(TR("تنظیمات اولیه", "Change Merchant"), 'C');
+		printform_print_line_resource(TXT(CHANGE_MERCHANT_2), 'C');
 		//printer_arabic_setReverseModePrinting(0, 0);
 		LOG_MARK(LOG_MOD_TERM_CHG);
 		break;
@@ -4087,7 +4088,7 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 			}
 			hps_cstr_copy(b_buff, sizeof(b_buff), i_Merchant);
 			font_convert_legacy_text(b_buff, -1, false);
-			printform_print_field(TR("پذیرنده قبلی", "Previous merchant"), b_buff);
+			printform_print_field(TXT(PREVIOUS_MERCHANT), b_buff);
 			LOG_MARK(LOG_MOD_TERM_CHG);
 
 		}
@@ -4104,21 +4105,21 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 			}
 			hps_cstr_copy(b_buff, sizeof(b_buff), i_TermId);
 			font_convert_legacy_text(b_buff, -1, false);
-			printform_print_field(TR("پایانه قبلی", "Previous terminal"), b_buff);
+			printform_print_field(TXT(PREVIOUS_TERMINAL), b_buff);
 			LOG_MARK(LOG_MOD_TERM_CHG);
 
 		}
 		//-------------------------------------------------------------------------------------------------------------------------
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	printform_print_field(TR("پذیرنده", "Merchant"), terminal_config_get_main_merchant_id());
+	printform_print_field(TXT(MERCHANT), terminal_config_get_main_merchant_id());
 	LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getMainMerchantId(): %s", terminal_config_get_main_merchant_id());
 	//-----------------------------------------------------------------------------------------------------------------------------
-	printform_print_field(TR("پایانه", "Terminal"), terminal_config_get_main_terminal_id());
+	printform_print_field(TXT(TERMINAL), terminal_config_get_main_terminal_id());
 	LOG_DBG(LOG_MOD_TERM_CHG, "terminalConfig_getMainTerminalId(): %s", terminal_config_get_main_terminal_id());
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (hps_cstr_length(terminal_config_get_pos_id()) != 0) {
-		printform_print_field(TR("پایانه", "Terminal"), terminal_config_get_pos_id());
+		printform_print_field(TXT(TERMINAL), terminal_config_get_pos_id());
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	reciept_paper_print_date_time(&ti);
@@ -4134,10 +4135,10 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 			if (*terminal_config_get_merchant_phone_number(terminal_config_get_sub_terminal_id(i))) {
 				hps_cstr_copy(b_buff, sizeof(b_buff), terminal_config_get_merchant_phone_number(terminal_config_get_sub_terminal_id(i)));
 				font_convert_legacy_text(b_buff, -1, false);
-				printform_print_field(TR("تلفن پذیرنده", "Merchant phone"), b_buff);
+				printform_print_field(TXT(MERCHANT_PHONE_2), b_buff);
 			}
-			printform_print_field(TR("پذیرنده", "Merchant"), terminal_config_get_sub_merchant_id(i));
-			printform_print_field(TR("پایانه", "Terminal"), terminal_config_get_sub_terminal_id(i));
+			printform_print_field(TXT(MERCHANT), terminal_config_get_sub_merchant_id(i));
+			printform_print_field(TXT(TERMINAL), terminal_config_get_sub_terminal_id(i));
 		}
 
 	}
@@ -4152,10 +4153,10 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 	//	if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_0))) {
 	//		strcpy(bBuff, terminalConfig_getMerchantPhoneNumber(terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_0)));
 	//		font_convert_legacy_text(bBuff, -1, false);
-	//		printform_PrintField(TR("چاپ شود", "Print Merchant Phone"), bBuff);
+	//		printform_PrintField("Print Merchant Phone", bBuff);
 	//	}
-	//	printform_PrintField(TR("تراکنش", "Merchant"), terminalConfig_getSubMerchantId(BUSINESS_ID_INDEX_OF_SUB_0));
-	//	printform_PrintField(TR("شماره پذیرنده", "Terminal"), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_0));
+	//	printform_PrintField("Merchant", terminalConfig_getSubMerchantId(BUSINESS_ID_INDEX_OF_SUB_0));
+	//	printform_PrintField("Terminal", terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_0));
 	//	//printform_PrintSolidLine();
 	//	
 	//	if (terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1)) {
@@ -4166,10 +4167,10 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 	//		if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1))) {
 	//			strcpy(bBuff, terminalConfig_getMerchantPhoneNumber(terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1)));
 	//			font_convert_legacy_text(bBuff, -1, false);
-	//			printform_PrintField(TR("چاپ شود", "Print Merchant Phone"), bBuff);
+	//			printform_PrintField("Print Merchant Phone", bBuff);
 	//		}
-	//		printform_PrintField(TR("تراکنش", "Merchant"), terminalConfig_getSubMerchantId(BUSINESS_ID_INDEX_OF_SUB_1));
-	//		printform_PrintField(TR("شماره پذیرنده", "Terminal"), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1));
+	//		printform_PrintField("Merchant", terminalConfig_getSubMerchantId(BUSINESS_ID_INDEX_OF_SUB_1));
+	//		printform_PrintField("Terminal", terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_1));
 	//		//printform_PrintSolidLine();
 	//
 	//		if (terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2)) {
@@ -4181,10 +4182,10 @@ void printform_print_merchants_report(bool b_updated, char* i_Merchant, char* i_
 	//			if (*terminalConfig_getMerchantPhoneNumber(terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2))) {
 	//				strcpy(bBuff, terminalConfig_getMerchantPhoneNumber(terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2)));
 	//				font_convert_legacy_text(bBuff, -1, false);
-	//				printform_PrintField(TR("چاپ شود", "Print Merchant Phone"), bBuff);
+	//				printform_PrintField("Print Merchant Phone", bBuff);
 	//			}
-	//			printform_PrintField(TR("تراکنش", "Merchant"), terminalConfig_getSubMerchantId(BUSINESS_ID_INDEX_OF_SUB_2));
-	//			printform_PrintField(TR("شماره پذیرنده", "Terminal"), terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2));
+	//			printform_PrintField("Merchant", terminalConfig_getSubMerchantId(BUSINESS_ID_INDEX_OF_SUB_2));
+	//			printform_PrintField("Terminal", terminalConfig_getSubTerminalId(BUSINESS_ID_INDEX_OF_SUB_2));
 	//		}
 	//	}
 	//}
@@ -4199,13 +4200,13 @@ bool printform_print_bonus(transaction_t* pTranInfo) {
 	if (pv_is_printing_header(pTranInfo)) {
 		printform_print_header(pTranInfo->terminal_id);
 		hps_cstr_field(buffer, 127);
-		hps_cstr_copy(buffer, sizeof(buffer), TR("خرید", "Purchase"));
+		hps_cstr_copy(buffer, sizeof(buffer), TXT(PURCHASE));
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("مبلغ انعام (ریال):", "Customer Bonus"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(CUSTOMER_BONUS));
 		printer_print_line(buffer, 'C');
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		reciept_paper_print_card_number(pTranInfo);
 		reciept_paper_print_rrn_and_trace_number(pTranInfo);
@@ -4214,10 +4215,10 @@ bool printform_print_bonus(transaction_t* pTranInfo) {
 	}
 	if (pv_is_printing_remnent(pTranInfo)) {
 		hps_cstr_define(value, 31);
-		hps_cstr_format(value, sizeof(value), "***%s***", TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_format(value, sizeof(value), "***%s***", TXT(TRANSACTION_SUCCESSFUL));
 		printer_print_line(value, 'c');
 		//TODO: Added by Moslehi
-		printform_print_amount(TR("مبلغ انعام", "Tip amount"), pTranInfo->service.purchase.tip, 0);//printform_PrintAmount(TR("رسید انعام", "Print Bonus Amount"), pTranInfo->Balance, 1);
+		printform_print_amount(TXT(TIP_AMOUNT), pTranInfo->service.purchase.tip, 0);//printform_PrintAmount(TXT(PRINT_BONUS_AMOUNT), pTranInfo->Balance, 1);
 		printform_print_brand_footer();
 		LOG_MARK(LOG_MOD_RECEIPT);
 		return printform_print_force(false, false);
@@ -4246,13 +4247,13 @@ void pv_print_date_time_shift(const terminal_shift_t* pti, int b_start) {
 	hps_cstr_append(buffer, sizeof(buffer), "\x20\x20\x20");
 	hps_cstr_append(buffer, sizeof(buffer), date_text);
 
-    printform_print_field(b_start ? TR("شروع", "Start") : TR("پایان", "End"), buffer);
+    printform_print_field(b_start ? TXT(START) : TXT(END), buffer);
 }
 void printform_print_shift(terminal_shift_t* shift,  terminal_shift_t* currSH) {
 	hps_cstr_field(buffer, 31);
 	hps_cstr_define(user, 31);
 
-	hps_cstr_format(buffer, sizeof(buffer), "%s %u", TR("شماره شیفت:", "Shift Number:"), shift->shift_number);
+	hps_cstr_format(buffer, sizeof(buffer), "%s %u", TXT(SHIFT_NUMBER), shift->shift_number);
 
 	printer_print_line(buffer, 'C');
 
@@ -4261,21 +4262,21 @@ void printform_print_shift(terminal_shift_t* shift,  terminal_shift_t* currSH) {
 		pv_print_date_time_shift(shift, 0);
 
 	hps_cstr_format(buffer, sizeof(buffer), "%u", shift->number_of_total_transactions);
-	printform_print_amount(TR("همه تراکنش ها", "All transactions"), buffer, 0);
+	printform_print_amount(TXT(ALL_TRANSACTIONS_2), buffer, 0);
 	if (shift->number_of_purchase_transactions) {
 		hps_cstr_format(buffer, sizeof(buffer), "%u", shift->number_of_purchase_transactions);
-		printform_print_amount(TR("تراکنش های خرید", "All purchases"), buffer, 0);
-		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), shift->amount_of_purchase_transactions, 0);
+		printform_print_amount(TXT(ALL_PURCHASES), buffer, 0);
+		printform_print_amount(TXT(TOTAL_PURCHASE_AMOUNT), shift->amount_of_purchase_transactions, 0);
 	}
 	if (shift->number_of_charge_transactions) {
 		hps_cstr_format(buffer, sizeof(buffer), "%u", shift->number_of_charge_transactions);
-		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), buffer, 0);
-		printform_print_amount(TR("مبلغ کل شارژ", "Total top-ups"), shift->amount_of_charge_transactions, 0);
+		printform_print_amount(TXT(ALL_TOP_UPS), buffer, 0);
+		printform_print_amount(TXT(TOTAL_TOP_UPS), shift->amount_of_charge_transactions, 0);
 	}
 	if (shift->number_of_bill_transactions) {
 		hps_cstr_format(buffer, sizeof(buffer), "%u", shift->number_of_bill_transactions);
-		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), buffer, 0);
-		printform_print_amount(TR("مبلغ کل قبض", "Total bill amount"), shift->amount_of_bill_transactions, 0);
+		printform_print_amount(TXT(ALL_BILL_PAYMENTS), buffer, 0);
+		printform_print_amount(TXT(TOTAL_BILL_AMOUNT), shift->amount_of_bill_transactions, 0);
 	}
 }
 void printform_pre_print(transaction_t* lpTran) {
@@ -4312,7 +4313,7 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 	//}
 	reciept_paper_print_terminal_id(pTranInfo);
 	if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-		printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+		printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 	}
 	////-----------------------------------------------------------------------------------------------------------------------------
 	//switch (pTranInfo->cIsoMsgType) {
@@ -4321,8 +4322,8 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 	//case isoBalanceInquiry:
 	//	break;
 	//case isoBillPayment:
-	//	printform_PrintField(TR("شماره خطا", "Print Billid"), pTranInfo->billId);
-	//	printform_PrintField(TR("شماره تلفن پشتیبانی", "Print Billamount"), pTranInfo->payId);
+	//	printform_PrintField("Print Billid", pTranInfo->billId);
+	//	printform_PrintField("Print Billamount", pTranInfo->payId);
 	//	break;
 	//case isoNormalCharge:
 	//	break;
@@ -4334,9 +4335,9 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 	////-----------------------------------------------------------------------------------------------------------------------------
 
 	if (pTranInfo->c_iso_msg_type == isoBillPayment) {
-		hps_cstr_copy(buffer, sizeof(buffer), TR("پرداخت قبض", "Bill payment"));
+		hps_cstr_copy(buffer, sizeof(buffer), TXT(BILL_PAYMENT));
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("رسید مشتری", "Customer receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(CUSTOMER_RECEIPT_2));
 
 		printer_print_line_rev(buffer);
 		//printer_PrintLine(buffer, 'C');
@@ -4344,32 +4345,32 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
-		printform_print_field(TR("شناسه قبض", "Bill ID"), pTranInfo->service.bill.bill_id);
-		printform_print_field(TR("مبلغ قبض", "Bill amount"), pTranInfo->service.bill.payment_id);
+		printform_print_field(TXT(BILL_ID), pTranInfo->service.bill.bill_id);
+		printform_print_field(TXT(BILL_AMOUNT), pTranInfo->service.bill.payment_id);
 	}
 	else {
 		{
 			if (pTranInfo->c_iso_msg_type == isoSale || pTranInfo->c_iso_msg_type == isoSale) {
-				hps_cstr_copy(buffer, sizeof(buffer), TR("گاز مایع خانوار", "Oil Sale"));
+				hps_cstr_copy(buffer, sizeof(buffer), TXT(OIL_SALE));
 			}
 			else if (pTranInfo->c_iso_msg_type == (-999)) {
-				hps_cstr_copy(buffer, sizeof(buffer), TR("خرید ایساکو", "ISACO purchase"));
+				hps_cstr_copy(buffer, sizeof(buffer), TXT(ISACO_PURCHASE));
 			}
 			else if (pTranInfo->c_iso_msg_type == (-999)) {
-				hps_cstr_copy(buffer, sizeof(buffer), TR("استعلام خرید ایساکو", "ISACO purchase inquiry"));
+				hps_cstr_copy(buffer, sizeof(buffer), TXT(ISACO_PURCHASE_INQUIRY));
 			}
 			else {
 				if (0)
-					hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TR("خرید", "Purchase") : TR("خدمات پرداخت", "Payment services"));
+					hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSale ? TXT(PURCHASE) : TXT(PAYMENT_SERVICES));
 				else
-					hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSalewID ? TR("خرید با شناسه", "Purchase with ID") : TR("خرید", "Purchase"));
+					hps_cstr_copy(buffer, sizeof(buffer), pTranInfo->c_iso_msg_type == isoSalewID ? TXT(PURCHASE_WITH_ID) : TXT(PURCHASE));
 			}
 		}
 
 		hps_cstr_append(buffer, sizeof(buffer), " - ");
-		hps_cstr_append(buffer, sizeof(buffer), TR("رسید مشتری", "Customer receipt"));
+		hps_cstr_append(buffer, sizeof(buffer), TXT(CUSTOMER_RECEIPT_2));
 
 		//printer_PrintLineRev(buffer);
 		////printer_PrintLine(buffer, 'C');
@@ -4396,10 +4397,10 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 				n_shift = terminal_config_get_merchant_current_shift(pTranInfo->terminal_id)->shift_number;
 			}
 			hps_cstr_format(buffer, sizeof(buffer), "%s/%02d", sz_temp, n_shift); //%d //temp 
-			printform_print_field(TR("شیفت پایانه", "Terminal shift"), buffer);
+			printform_print_field(TXT(TERMINAL_SHIFT), buffer);
 		}
 		else {
-			printform_print_field(TR("پایانه", "Terminal"), sz_temp);
+			printform_print_field(TXT(TERMINAL), sz_temp);
 		}
 
 
@@ -4433,19 +4434,19 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 	//		if (pTranInfo->communicationError) {
 	//			if (pTranInfo->communicationError == COMM_ERR_RECEIVETIMEOUT || pTranInfo->communicationError == COMM_ERR_RECEIVEERROR) {
 	//				char buffer[256] = { 0 };
-	//				sprintf(buffer, "***%s***", TR("پیگیری/مرجع", "Tran Error Unsucessfull Operation"));
+	//				sprintf(buffer, "***%s***", "Tran Error Unsucessfull Operation");
 	//				printer_PrintLine(buffer, 'c');
 	//
 	//				if (pTranInfo->cIsoMsgType != isoBillPayment && pTranInfo->cIsoMsgType != isoBillPaymentInq) {
 	//					memset(buffer, 0x00, sizeof(buffer));
 	//
-	//					strcpy(buffer, TR("درصورت کسروجه از حساب شما مبلغ مذکور ظرف 72 ساعت به حساب شما عودت خواهد شد درغیر اینصورت جهت پیگیری لطفا با شماره تلفن 1688 تماس حاصل فرمائید.", "If debited, amount will be refunded within 72 hours; otherwise call 1688."));
+	//					strcpy(buffer, "If debited, amount will be refunded within 72 hours; otherwise call 1688.");
 	//					/* already CP1256 */
 	//					printer_PrintLine(buffer, 'c');
 	//				}
 	//			}
 	//			else {
-	//				sprintf(buffer, "***%s***", TR("گزارش ستونی با مرجع", "Tran Error Unsucessfull Connectin"));
+	//				sprintf(buffer, "***%s***", "Tran Error Unsucessfull Connectin");
 	//				printer_PrintLine(buffer, 'c');
 	//			}
 	//		}
@@ -4453,7 +4454,7 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 	//			printform_PrintResponseCode(pTranInfo);
 	//		}
 	//	}
-	//	//sprintf(buffer, "***%s***", TR("گزارش ستونی با مرجع", "Tran Error Unsucessfull Connectin"));
+	//	//sprintf(buffer, "***%s***", "Tran Error Unsucessfull Connectin");
 	//	//printer_PrintLine(buffer, 'c');
 	//}
 	//break;
@@ -4466,19 +4467,19 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 		if (pTranInfo->result.communication_error) {
 			if (pTranInfo->result.communication_error == COMM_ERR_RECEIVETIMEOUT || pTranInfo->result.communication_error == COMM_ERR_RECEIVEERROR) {
 				hps_cstr_define(buffer, 255);
-				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TR("عملیات ناموفق بود", "Operation failed"));
+				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TXT(OPERATION_FAILED));
 				printer_print_line(buffer, 'c');
 	
 				if (pTranInfo->c_iso_msg_type != isoBillPayment &&  pTranInfo->c_iso_msg_type != isoBillPaymentInq) {
 					hps_zero_obj(buffer);
 	
-					hps_cstr_copy(buffer, sizeof(buffer), TR("درصورت کسروجه از حساب شما مبلغ مذکور ظرف 72 ساعت به حساب شما عودت خواهد شد درغیر اینصورت جهت پیگیری لطفا با شماره تلفن 1688 تماس حاصل فرمائید.", "If debited, amount will be refunded within 72 hours; otherwise call 1688."));
+					hps_cstr_copy(buffer, sizeof(buffer), TXT(IF_DEBITED_AMOUNT_WILL_BE_REFUNDED_WITHIN_72_HOURS_OTHERWI));
 
 					printer_print_line(buffer, 'c');
 				}
 			}
 			else {
-				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TR("ارتباط با مرکز برقرار نشد", "Could not connect to host"));
+				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TXT(COULD_NOT_CONNECT_TO_HOST));
 				printer_print_line(buffer, 'c');
 			}
 		}
@@ -4486,7 +4487,7 @@ void printform_pre_print_failed(transaction_t* pTranInfo, int n_shift) { //Check
 			printform_print_response_code(pTranInfo);
 		}
 	}
-	hps_cstr_format(buffer, sizeof(buffer), "***%s***", TR("ارتباط با مرکز برقرار نشد", "Could not connect to host"));
+	hps_cstr_format(buffer, sizeof(buffer), "***%s***", TXT(COULD_NOT_CONNECT_TO_HOST));
 	printer_print_line(buffer, 'c');
 	
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -4520,7 +4521,7 @@ void printform_pre_print_failed_charge(transaction_t* pTranInfo) {
 	case isoDirectCharge:
 		reciept_paper_print_terminal_id(pTranInfo);
 		if (hps_cstr_length(pTranInfo->receipt.pos_id) != 0) {
-			printform_print_field(TR("پایانه", "Terminal"), pTranInfo->receipt.pos_id);
+			printform_print_field(TXT(TERMINAL), pTranInfo->receipt.pos_id);
 		}
 		//reciept_paper_printTerminalIdAndDateTime(pTranInfo);
 		break;
@@ -4544,17 +4545,17 @@ void printform_pre_print_failed_charge(transaction_t* pTranInfo) {
 		if (pTranInfo->result.communication_error) {
 			if (pTranInfo->result.communication_error == COMM_ERR_RECEIVETIMEOUT || pTranInfo->result.communication_error == COMM_ERR_RECEIVEERROR) {
 				hps_cstr_define(buffer, 255);
-				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TR("عملیات ناموفق بود", "Operation failed"));
+				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TXT(OPERATION_FAILED));
 				printer_print_line(buffer, 'c');
 
 				hps_zero_obj(buffer);
-				hps_cstr_copy(buffer, sizeof(buffer), TR("درصورت کسروجه از حساب شما مبلغ مذکور ظرف 72 ساعت به حساب شما عودت خواهد شد درغیر اینصورت جهت پیگیری لطفا با شماره تلفن 1688 تماس حاصل فرمائید.", "If debited, amount will be refunded within 72 hours; otherwise call 1688."));
+				hps_cstr_copy(buffer, sizeof(buffer), TXT(IF_DEBITED_AMOUNT_WILL_BE_REFUNDED_WITHIN_72_HOURS_OTHERWI));
 
 				printer_print_line(buffer, 'c');
 				
 			}
 			else {
-				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TR("ارتباط با مرکز برقرار نشد", "Could not connect to host"));
+				hps_cstr_format(buffer, sizeof(buffer), "***%s***", TXT(COULD_NOT_CONNECT_TO_HOST));
 				printer_print_line(buffer, 'c');
 			}
 		}
@@ -4572,7 +4573,7 @@ void printform_change_merchant(transaction_t* pTranInfo, char* i_Merchant, char*
 
 	printform_print_header(pTranInfo->terminal_id);
 
-	hps_cstr_format(buffer, sizeof(buffer), "%s", TR("تنظیمات اولیه", "Change Merchant"));
+	hps_cstr_format(buffer, sizeof(buffer), "%s", TXT(CHANGE_MERCHANT_2));
 	printer_arabic_set_reverse_mode_printing(1, 1);
 	printer_print_line(buffer, 'c');
 	printer_arabic_set_reverse_mode_printing(0, 0);
@@ -4581,29 +4582,29 @@ void printform_change_merchant(transaction_t* pTranInfo, char* i_Merchant, char*
 		hps_cstr_copy_unbounded(i_Merchant, "----------------");
 	hps_cstr_copy(sz_temp, sizeof(sz_temp), i_Merchant);
 	font_convert_legacy_text(sz_temp, -1, false);
-	printform_print_field(TR("پذیرنده قبلی", "Previous merchant"), sz_temp);
+	printform_print_field(TXT(PREVIOUS_MERCHANT), sz_temp);
 
 	if (hps_cstr_length(i_TermId) <= 0)
 		hps_cstr_copy_unbounded(i_TermId, "----------------");
 	hps_cstr_copy(sz_temp, sizeof(sz_temp), i_TermId);
 	font_convert_legacy_text(sz_temp, -1, false);
-	printform_print_field(TR("پایانه قبلی", "Previous terminal"), sz_temp);
+	printform_print_field(TXT(PREVIOUS_TERMINAL), sz_temp);
 
 	if (pTranInfo->result.action_code == 0) {
 		hps_cstr_copy(sz_temp, sizeof(sz_temp), terminal_config_get_main_merchant_id());
 		font_convert_legacy_text(sz_temp, -1, false);
-		printform_print_field(TR("پذیرنده جدید", "New merchant"), sz_temp);
+		printform_print_field(TXT(NEW_MERCHANT), sz_temp);
 
 		hps_cstr_copy(sz_temp, sizeof(sz_temp), terminal_config_get_main_terminal_id());
 		font_convert_legacy_text(sz_temp, -1, false);
-		printform_print_field(TR("پایانه جدید", "New terminal"), sz_temp);
+		printform_print_field(TXT(NEW_TERMINAL), sz_temp);
 		printform_print_current_date_time_legacy();
 		printform_print_response_code(pTranInfo);
 	}
 	else {
 		printform_print_current_date_time_legacy();
 		if (pTranInfo->result.communication_error) {
-			hps_cstr_format(buffer, sizeof(buffer), "***%s***", TR("عملیات ناموفق بود", "Operation failed"));
+			hps_cstr_format(buffer, sizeof(buffer), "***%s***", TXT(OPERATION_FAILED));
 			printer_print_line(buffer, 'c');
 		}
 		else
@@ -4665,7 +4666,7 @@ void reciept_demo_show_transaction_1(transaction_t* transaction) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_WHITE));
 	hps_zero_obj(s_tmp);
-	hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TR("تراکنش موفق", "Transaction successful"));
+	hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TXT(TRANSACTION_SUCCESSFUL));
 	font_select_display_raw(FONT_SIZE_32_BOLD);
 	screen_show_string_on_center(0, s_tmp);
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -4673,7 +4674,7 @@ void reciept_demo_show_transaction_1(transaction_t* transaction) {
 	//-----------------------------------------------------------------------------------------------------------------------------
 	{//traceNumber
 		hps_cstr_format(tmp_value, sizeof(tmp_value), "%d", transaction->reference.stan);
-		hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شماره پیگیری", "Trace number"));
+		hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(TRACE_NUMBER));
 
 		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4694,7 +4695,7 @@ void reciept_demo_show_transaction_1(transaction_t* transaction) {
 		hps_zero_obj(s_tmp);
 
 		hps_memcpy(tmp_value, transaction->reference.rrn, hps_cstr_length(transaction->reference.rrn));
-		hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مرجع", "Reference"));
+		hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(REFERENCE));
 
 		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4724,7 +4725,7 @@ void reciept_demo_show_transaction_1(transaction_t* transaction) {
 		hps_cstr_copy(sz_temp, sizeof(sz_temp), *p ? p : "0");
 		common_thousands_group(sz_temp, sz_thousands_number);
 		hps_cstr_copy(tmp_value, sizeof(tmp_value), sz_thousands_number);
-		hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ (ریال)", "Amount (rial)"));
+		hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(AMOUNT_RIAL));
 		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
 		n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
@@ -4746,9 +4747,9 @@ void reciept_demo_show_transaction_1(transaction_t* transaction) {
 		hps_zero_obj(s_tmp);
 
 		font_select_display_raw(FONT_SIZE_24_BOLD);
-		hps_cstr_copy(tmp_value, sizeof(tmp_value), TR("مغایرت", "Mismatch"));
+		hps_cstr_copy(tmp_value, sizeof(tmp_value), TXT(MISMATCH));
 
-		hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("رسید تایید", "Confirm Receipt"));
+		hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(CONFIRM_RECEIPT));
 
 		n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 		n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4793,7 +4794,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 		//-----------------------------------------------------------------------------------------------------------------------------
 		screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_WHITE));
 		hps_zero_obj(s_tmp);
-		hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TXT(TRANSACTION_SUCCESSFUL));
 		font_select_display_raw(FONT_SIZE_32_BOLD);
 		screen_show_string_on_center(0, s_tmp);
 		//-----------------------------------------------------------------------------------------------------------------------------
@@ -4801,7 +4802,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 		//-----------------------------------------------------------------------------------------------------------------------------
 		{//traceNumber
 			hps_cstr_format(tmp_value, sizeof(tmp_value), "%d", transaction->reference.stan);
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شماره پیگیری", "Trace number"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(TRACE_NUMBER));
 
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4822,7 +4823,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 			hps_zero_obj(s_tmp);
 
 			hps_memcpy(tmp_value, transaction->reference.rrn, hps_cstr_length(transaction->reference.rrn));
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مرجع", "Reference"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(REFERENCE));
 
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4852,7 +4853,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 			hps_cstr_copy(sz_temp, sizeof(sz_temp), *p ? p : "0");
 			common_thousands_group(sz_temp, sz_thousands_number);
 			hps_cstr_copy(tmp_value, sizeof(tmp_value), sz_thousands_number);
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ (ریال)", "Amount (rial)"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(AMOUNT_RIAL));
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
 			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
@@ -4874,9 +4875,9 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 			hps_zero_obj(s_tmp);
 
 			font_select_display_raw(FONT_SIZE_24_BOLD);
-			hps_cstr_copy(tmp_value, sizeof(tmp_value), TR("مغایرت", "Mismatch"));
+			hps_cstr_copy(tmp_value, sizeof(tmp_value), TXT(MISMATCH));
 
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("رسید تایید", "Confirm Receipt"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(CONFIRM_RECEIPT));
 
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4906,7 +4907,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 		//-----------------------------------------------------------------------------------------------------------------------------
 		//screen_color_setForeGroundColor(rgbColor_getColor(0xFF, RGB_COLOR_WHITE));
 		hps_zero_obj(s_tmp);
-		hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TXT(TRANSACTION_SUCCESSFUL));
 		font_select_display_raw(FONT_SIZE_16);
 		
 		screen_show_string_on_center(0, s_tmp);
@@ -4917,7 +4918,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 		//-----------------------------------------------------------------------------------------------------------------------------
 		{//traceNumber
 			hps_cstr_format(tmp_value, sizeof(tmp_value), "%d", transaction->reference.stan);
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("شماره پیگیری", "Trace number"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(TRACE_NUMBER));
 
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4940,7 +4941,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 			hps_zero_obj(s_tmp);
 
 			hps_memcpy(tmp_value, transaction->reference.rrn, hps_cstr_length(transaction->reference.rrn));
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مرجع", "Reference"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(REFERENCE));
 
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -4970,7 +4971,7 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 			hps_cstr_copy(sz_temp, sizeof(sz_temp), *p ? p : "0");
 			common_thousands_group(sz_temp, sz_thousands_number);
 			hps_cstr_copy(tmp_value, sizeof(tmp_value), sz_thousands_number);
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("مبلغ (ریال)", "Amount (rial)"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(AMOUNT_RIAL));
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
 			n_space = screen_arabic_font_get_string_width((unsigned char*)"\x20");
@@ -4992,9 +4993,9 @@ void reciept_demo_show_transaction_2(transaction_t* transaction) {
 			hps_zero_obj(s_tmp);
 
 			font_select_display_raw(FONT_SIZE_24_BOLD);
-			hps_cstr_copy(tmp_value, sizeof(tmp_value), TR("مغایرت", "Mismatch"));
+			hps_cstr_copy(tmp_value, sizeof(tmp_value), TXT(MISMATCH));
 
-			hps_cstr_copy(s_tmp, sizeof(s_tmp), TR("رسید تایید", "Confirm Receipt"));
+			hps_cstr_copy(s_tmp, sizeof(s_tmp), TXT(CONFIRM_RECEIPT));
 
 			n_yes = screen_arabic_font_get_string_width((unsigned char*)s_tmp);
 			n_no = screen_arabic_font_get_string_width((unsigned char*)tmp_value);
@@ -5023,11 +5024,11 @@ static const char *receipt_service_title(const transaction_t *transaction)
     switch (transaction->c_iso_msg_type) {
     case isoSale:
     case isoSalewID: return receipt_purchase_title(transaction);
-    case isoBalanceInquiry: return TR("موجودی کارت", "Balance inquiry");
-    case isoBillPaymentInq: return TR("استعلام قبض", "Bill inquiry");
-    case isoBillPayment: return TR("پرداخت قبض", "Bill payment");
-    case isoNormalCharge: return TR("شارژ پین‌دار", "Voucher purchase");
-    case isoDirectCharge: return TR("شارژ مستقیم", "Direct top-up");
+    case isoBalanceInquiry: return TXT(BALANCE_INQUIRY);
+    case isoBillPaymentInq: return TXT(BILL_INQUIRY);
+    case isoBillPayment: return TXT(BILL_PAYMENT);
+    case isoNormalCharge: return TXT(VOUCHER_PURCHASE_2);
+    case isoDirectCharge: return TXT(DIRECT_TOP_UP);
     default: return "";
     }
 }
@@ -5059,43 +5060,43 @@ void receipt_show_service(const transaction_t *transaction, bool allow_print)
     font_select_default_screen();
     screen_show_string_on_center(0, receipt_service_title(transaction));
     if (!receipt_approved(transaction)) {
-        screen_show_string_on_center(1, TR("تراکنش ناموفق", "Transaction failed"));
+        screen_show_string_on_center(1, TXT(TRANSACTION_FAILED));
         return;
     }
     switch (transaction->c_iso_msg_type) {
     case isoBalanceInquiry:
         if (transaction->service.balance.available[0])
-            receipt_show_amount(1, TR("قابل برداشت", "Available"), transaction->service.balance.available);
+            receipt_show_amount(1, TXT(AVAILABLE), transaction->service.balance.available);
         if (transaction->service.balance.ledger[0])
-            receipt_show_amount(2, TR("مانده حساب", "Ledger"), transaction->service.balance.ledger);
+            receipt_show_amount(2, TXT(LEDGER), transaction->service.balance.ledger);
         if (!transaction->service.balance.available[0] && !transaction->service.balance.ledger[0])
-            screen_show_string_on_center(1, TR("موجودی دریافت نشد", "Balance unavailable"));
-        else screen_show_string_on_center(3, TR("واحد ریال", "Amounts in rial"));
+            screen_show_string_on_center(1, TXT(BALANCE_UNAVAILABLE));
+        else screen_show_string_on_center(3, TXT(AMOUNTS_IN_RIAL));
         break;
     case isoBillPaymentInq:
     case isoBillPayment:
-        hps_cstr_format(line, sizeof(line), "%s %s", TR("شناسه قبض", "Bill ID"), transaction->service.bill.bill_id);
+        hps_cstr_format(line, sizeof(line), "%s %s", TXT(BILL_ID), transaction->service.bill.bill_id);
         screen_show_string_on_center(1, line);
-        hps_cstr_format(line, sizeof(line), "%s %s", TR("شناسه پرداخت", "Payment ID"), transaction->service.bill.payment_id);
+        hps_cstr_format(line, sizeof(line), "%s %s", TXT(PAYMENT_ID), transaction->service.bill.payment_id);
         screen_show_string_on_center(2, line);
-        receipt_show_amount(3, TR("مبلغ (ریال)", "Rial"), transaction->amount);
+        receipt_show_amount(3, TXT(RIAL_2), transaction->amount);
         break;
     case isoDirectCharge:
     case isoNormalCharge:
         screen_show_string_on_center(1, receipt_operator(transaction));
-        receipt_show_amount(2, TR("مبلغ (ریال)", "Rial"), transaction->amount);
+        receipt_show_amount(2, TXT(RIAL_2), transaction->amount);
         if (transaction->c_iso_msg_type == isoDirectCharge)
             screen_show_string_on_center(3, transaction->service.recharge.mobile_number);
         else if (!transaction->receipt.secondary_print && transaction->service.recharge.voucher_pin[0]) {
-            hps_cstr_format(line, sizeof(line), "%s %s", TR("رمز", "PIN"), transaction->service.recharge.voucher_pin);
+            hps_cstr_format(line, sizeof(line), "%s %s", TXT(PIN), transaction->service.recharge.voucher_pin);
             screen_show_string_on_center(3, line);
             hps_secure_zero(line, sizeof(line));
         } else if (!transaction->receipt.secondary_print)
-            screen_show_string_on_center(3, TR("رمز شارژ دریافت نشد", "PIN unavailable"));
+            screen_show_string_on_center(3, TXT(PIN_UNAVAILABLE));
         break;
     default: return;
     }
-    screen_show_string_on_center(4, allow_print ? TR("چاپ رسید با تأیید", "Enter to print") : TR("تراکنش موفق", "Successful"));
+    screen_show_string_on_center(4, allow_print ? TXT(ENTER_TO_PRINT) : TXT(SUCCESSFUL));
 }
 
 static void reciept_demo_draw_key_value_line(int line, const char *label, const char *value_str, int max_width) {
@@ -5160,9 +5161,9 @@ void reciept_demo_show_transaction(transaction_t *transaction) {
 	get_trans_type_to_print(transaction, trans_type);
 
 	if (trans_type[0] == '\0') {
-		hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TR("تراکنش موفق", "Transaction successful"));
+		hps_cstr_format(s_tmp, sizeof(s_tmp), "**%s**", TXT(TRANSACTION_SUCCESSFUL));
 	} else {
-		hps_cstr_format(s_tmp, sizeof(s_tmp), "*%s-%s*", TR("تراکنش موفق", "Transaction successful"), trans_type);
+		hps_cstr_format(s_tmp, sizeof(s_tmp), "*%s-%s*", TXT(TRANSACTION_SUCCESSFUL), trans_type);
 	}
 
 	if (isColor) {
@@ -5176,14 +5177,14 @@ void reciept_demo_show_transaction(transaction_t *transaction) {
 
 	/* 1) Terminal ID */
 	hps_cstr_format(tmp_value, sizeof(tmp_value), "%s", transaction->terminal_id);
-	hps_cstr_copy(label_buf, sizeof(label_buf), TR("پایانه", "Terminal"));
+	hps_cstr_copy(label_buf, sizeof(label_buf), TXT(TERMINAL));
 
 	reciept_demo_draw_key_value_line(line++, label_buf, tmp_value, n_width);
 
 	/* 2) RRN (if available) */
 	if (transaction->reference.rrn[0] != '\0') {
 		hps_cstr_format(tmp_value, sizeof(tmp_value), "%s", transaction->reference.rrn);
-		hps_cstr_copy(label_buf, sizeof(label_buf), TR("مرجع", "Reference"));
+		hps_cstr_copy(label_buf, sizeof(label_buf), TXT(REFERENCE));
 
 		reciept_demo_draw_key_value_line(line++, label_buf, tmp_value, n_width);
 	}
@@ -5201,7 +5202,7 @@ void reciept_demo_show_transaction(transaction_t *transaction) {
 		sz_temp[sizeof(sz_temp) - 1u] = '\0';
 		common_thousands_group(sz_temp, sz_thousands_number);
 		hps_cstr_format(tmp_value, sizeof(tmp_value), "%s", sz_thousands_number);
-		hps_cstr_copy_padded(label_buf, TR("مبلغ (ریال)", "Amount (rial)"), sizeof(label_buf) - 1u);
+		hps_cstr_copy_padded(label_buf, TXT(AMOUNT_RIAL), sizeof(label_buf) - 1u);
 		label_buf[sizeof(label_buf) - 1u] = '\0';
 		reciept_demo_draw_key_value_line(line++, label_buf, tmp_value, n_width);
 	}
@@ -5212,13 +5213,13 @@ void reciept_demo_show_transaction(transaction_t *transaction) {
 			screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_BLACK));
 			font_select(FONT_TARGET_DISPLAY, FONT_SIZE_12);
 		}
-		screen_show_string_on_center(line++, TR("برای دریافت رسید تایید را بزنید", "Press Enter for receipt"));
+		screen_show_string_on_center(line++, TXT(PRESS_ENTER_FOR_RECEIPT));
 	} else {
 		if (isColor) {
 			screen_color_set_fore_ground_color(rgb_color_get_color(0xFF, RGB_COLOR_YELLOW));
 			font_select(FONT_TARGET_DISPLAY, FONT_SIZE_12);
 		}
-		screen_show_string_on_center(line++, TR("تراکنش آزمایشی", "Demo transaction"));
+		screen_show_string_on_center(line++, TXT(DEMO_TRANSACTION));
 	}
 
 	font_select_display_raw(FONT_SIZE_08);

@@ -10,4 +10,8 @@ typedef struct connectionConfig
 	network_settings_t netSetting;
 }connection_config;
 
+connection_config get_connection_config(void);
+connection_config get_test_unit_connection_config(void);
+void set_connection_config(connection_config config);
+
 #endif /* APP_CONFIG_CONNECTION_CONFIG_H */

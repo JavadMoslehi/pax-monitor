@@ -121,6 +121,9 @@
     <Filter Include="hps\geometry">
       <UniqueIdentifier>{D9D7882F-5348-5C82-986E-57F19AC11D68}</UniqueIdentifier>
     </Filter>
+    <Filter Include="hps\i18n">
+      <UniqueIdentifier>{4E4D78A1-DAAA-51C0-B8E5-5255B64B0170}</UniqueIdentifier>
+    </Filter>
     <Filter Include="hps\iso8583">
       <UniqueIdentifier>{A34542FE-91D0-5BB1-8DDA-DD1CF596467B}</UniqueIdentifier>
     </Filter>
@@ -211,6 +214,9 @@
     <Filter Include="tests\hps">
       <UniqueIdentifier>{A971FEED-9CE1-5E04-AFF2-BEFFEFA84033}</UniqueIdentifier>
     </Filter>
+    <Filter Include="tests\i18n">
+      <UniqueIdentifier>{718CDE77-EDC8-5E5A-BC0F-6C1A66722340}</UniqueIdentifier>
+    </Filter>
     <Filter Include="tests\menu">
       <UniqueIdentifier>{2A85D591-A45D-5CA1-A688-9C8B1D993B69}</UniqueIdentifier>
     </Filter>
@@ -273,6 +279,9 @@
     <ClCompile Include="Src\app\i18n\language.c">
       <Filter>app\i18n</Filter>
     </ClCompile>
+    <ClCompile Include="Src\app\i18n\text.c">
+      <Filter>app\i18n</Filter>
+    </ClCompile>
     <ClCompile Include="Src\app\iso8583\iso_dto.c">
       <Filter>app\iso8583</Filter>
     </ClCompile>
@@ -323,6 +332,9 @@
     </ClCompile>
     <ClCompile Include="Src\app\startup\event_management.c">
       <Filter>app\startup</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\terminal\followup_queue.c">
+      <Filter>app\terminal</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\terminal\terminal.c">
       <Filter>app\terminal</Filter>
@@ -500,6 +512,9 @@
     </ClCompile>
     <ClCompile Include="Src\hps\geometry\coordinate.c">
       <Filter>hps\geometry</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\i18n\hps_i18n.c">
+      <Filter>hps\i18n</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_bitmap.c">
       <Filter>hps\iso8583</Filter>
@@ -745,6 +760,9 @@
       <Filter>service</Filter>
     </ClCompile>
     <ClCompile Include="Src\service\payment_exchange.c">
+      <Filter>service</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\service\transaction_flow.c">
       <Filter>service</Filter>
     </ClCompile>
   </ItemGroup>
@@ -1004,6 +1022,12 @@
     <ClInclude Include="Inc\app\i18n\language.h">
       <Filter>app\i18n</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\i18n\text.h">
+      <Filter>app\i18n</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\i18n\text_catalog.h">
+      <Filter>app\i18n</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\iso8583\iso_dto.h">
       <Filter>app\iso8583</Filter>
     </ClInclude>
@@ -1120,6 +1144,9 @@
     </ClInclude>
     <ClInclude Include="Inc\app\startup\event_management.h">
       <Filter>app\startup</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\app\terminal\followup_queue.h">
+      <Filter>app\terminal</Filter>
     </ClInclude>
     <ClInclude Include="Inc\app\terminal\terminal.h">
       <Filter>app\terminal</Filter>
@@ -1559,6 +1586,9 @@
     <ClInclude Include="Inc\hps\geometry\size.h">
       <Filter>hps\geometry</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\hps\i18n\hps_i18n.h">
+      <Filter>hps\i18n</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\hps\iso8583\iso8583_bitmap.h">
       <Filter>hps\iso8583</Filter>
     </ClInclude>
@@ -1979,6 +2009,9 @@
     <ClInclude Include="Inc\service\payment_switch.h">
       <Filter>service</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\service\transaction_flow.h">
+      <Filter>service</Filter>
+    </ClInclude>
     <ClInclude Include="Src\hps\cache\cache_internal.h">
       <Filter>hps\cache</Filter>
     </ClInclude>
@@ -2077,7 +2110,13 @@
     <None Include="Inc\hps\منشور الزامات فنی و تضمین_پذیری فریمورک HPS_1797548991737.pdf">
       <Filter>hps</Filter>
     </None>
+    <None Include="docs\i18n.fa.md">
+      <Filter>docs</Filter>
+    </None>
     <None Include="docs\multibrand.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\transaction-flow.fa.md">
       <Filter>docs</Filter>
     </None>
     <None Include="makefile">
@@ -2119,6 +2158,12 @@
     <None Include="tests\architecture\test_exchange.c">
       <Filter>tests\architecture</Filter>
     </None>
+    <None Include="tests\architecture\test_fifo.c">
+      <Filter>tests\architecture</Filter>
+    </None>
+    <None Include="tests\architecture\test_flow.c">
+      <Filter>tests\architecture</Filter>
+    </None>
     <None Include="tests\architecture\test_match.c">
       <Filter>tests\architecture</Filter>
     </None>
@@ -2151,6 +2196,18 @@
     </None>
     <None Include="tests\hps\test_utilities.c">
       <Filter>tests\hps</Filter>
+    </None>
+    <None Include="tests\i18n\check.sh">
+      <Filter>tests\i18n</Filter>
+    </None>
+    <None Include="tests\i18n\test_dialog.c">
+      <Filter>tests\i18n</Filter>
+    </None>
+    <None Include="tests\i18n\test_hps_i18n.c">
+      <Filter>tests\i18n</Filter>
+    </None>
+    <None Include="tests\i18n\test_text.c">
+      <Filter>tests\i18n</Filter>
     </None>
     <None Include="tests\menu\context.c">
       <Filter>tests\menu</Filter>

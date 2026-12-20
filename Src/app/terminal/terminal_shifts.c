@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/tx/transaction_storage.h"
@@ -51,26 +52,26 @@ void merchant_change_shift(void) {
 
 	if (0 >= (b_summary = terminal_show_transaction_summary(n_number, 0, 0, 0, 0, 1, terminal_id_text, n_shift))) {
 		if (b_summary <= 0) {
-			if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TR("شیفت تغییر کند؟", "Change shift?"))) {
+			if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TXT(CHANGE_SHIFT_2))) {
 				return;
 			}
 		}
 
 		if (merchant_add_new_shift(terminal_id_text))
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_CHANGED));
 		return;
 	}
 	tran_info.receipt.secondary_print = false;
 	//fileManagement = fileManagement_openFile(BUSINESS_ID_MAIN_FILE_NAME_OF_ALL_TRANSACTIONS);
 	storage_file = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (!storage_file) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 		return;
 	}
 
 	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(storage_file);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 		return;
 	}
 
@@ -87,20 +88,20 @@ void merchant_change_shift(void) {
 		}
 		if (tran_info.receipt.shift_number != n_shift) {
 			file_management_close_file(storage_file);
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 			return;
 		}
 		hps_memset(&tran_info, 0, sizeof(transaction_t));
 		file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END);
 	}
 
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال چاپ تراکنش ها", "Printing transactions"));
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(PRINTING_TRANSACTIONS));
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	hps_zero_obj(n_counter);
 	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
 	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
-	printform_print_report_date_header2_1(&tran_info, TR("گزارش تغییر شیفت", "Shift change report"));
+	printform_print_report_date_header2_1(&tran_info, TXT(SHIFT_CHANGE_REPORT));
 	printform_print_current_date_time_legacy();
 	{
 		hps_cstr_field(buffer, 31);
@@ -109,7 +110,7 @@ void merchant_change_shift(void) {
 		hps_cstr_field(time_text, 63);
 		hps_cstr_field(date_text, 63);
 
-		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TR("شماره شیفت:", "Shift Number:"), n_shift);
+		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TXT(SHIFT_NUMBER), n_shift);
 
 		printer_print_line(buffer, 'C');
 
@@ -122,7 +123,7 @@ void merchant_change_shift(void) {
 		hps_cstr_append(buffer, sizeof(buffer), "\x20\x20\x20");
 		hps_cstr_append(buffer, sizeof(buffer), date_text);
 
-		printform_print_field(TR("شروع", "Start"), buffer);
+		printform_print_field(TXT(START), buffer);
 	}
 
 
@@ -169,33 +170,33 @@ void merchant_change_shift(void) {
 	{
 		hps_cstr_field(s_tmp, 31);
 
-		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
+		printer_print_line_rev(TXT(TOTALS_BY_DATE_AND_TIME));
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[0]);
-		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_TRANSACTIONS_2), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[1]);
-		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_PURCHASES), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[4]);
-		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_FUEL_PURCHASES), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_TOP_UPS), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_BILL_PAYMENTS), s_tmp, 0);
 		printform_print_solid_line();
 
 
-		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
+		printform_print_amount(TXT(TOTAL_PURCHASE_AMOUNT), amttotal, 0);
 		if (n_counter[4] > 0) {
 			printform_print_solid_line();
-			printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
+			printform_print_amount(TXT(TOTAL_FUEL_SALES), amttotal_oil, 0);
 		}
 
 		printer_print_shaparak_logo(0);
@@ -207,13 +208,13 @@ void merchant_change_shift(void) {
 	}
 
 	if (n_counter[0] > 0) {
-		if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TR("شیفت تغییر کند؟", "Change shift?"))) {
+		if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TXT(CHANGE_SHIFT_2))) {
 			return;
 		}
 	}
 
 	if (merchant_add_new_shift(terminal_id_text))
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_CHANGED));
 }
 void merchant_reset_current_shift_report(void) {
 	hps_vec_storage(n_counter, int, 5);
@@ -256,12 +257,12 @@ void merchant_reset_current_shift_report(void) {
 
 
 		if (b_summary < 0) { //No Transaction Found
-			if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TR("شیفت بازنشانی شود؟", "Reset shift?"))) {
+			if (!ui_show_dialog(DIALOG_CANCEL_OK, 1, TXT(RESET_SHIFT_2))) {
 				return;
 			}
 		}
 		else if (b_summary == 0) { //cancel Print
-			if (!ui_show_dialog(DIALOG_CANCEL_OK, 3, TR("بازنشانی شیفت جاری", "Reset current shift"), TR("تراکنش های شیفت جاری", "Transactions in this shift"), TR("حذف می شوند", "Will be deleted"))) {
+			if (!ui_show_dialog(DIALOG_CANCEL_OK, 3, TXT(RESET_CURRENT_SHIFT), TXT(TRANSACTIONS_IN_THIS_SHIFT), TXT(WILL_BE_DELETED))) {
 				return;
 			}
 			goto Reset;
@@ -274,13 +275,13 @@ void merchant_reset_current_shift_report(void) {
 	if (!storage_file) {
 
 
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 		return;
 	}
 
 	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(storage_file);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 		return;
 	}
 
@@ -296,20 +297,20 @@ void merchant_reset_current_shift_report(void) {
 		}
 		if (tran_info.receipt.shift_number != n_shift) {
 			file_management_close_file(storage_file);
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 			return;
 		}
 		hps_memset(&tran_info, 0, sizeof( transaction_t));
 		file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END);
 	}
 
-	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال چاپ تراکنش ها", "Printing transactions"));
+	ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(PRINTING_TRANSACTIONS));
 
 	//memset(nCounter, 0, sizeof(int) * 4);
 	hps_zero_obj(n_counter);
 	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
 	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
-	printform_print_report_date_header2_1(&tran_info, TR("گزارش تغییر شیفت", "Shift change report"));
+	printform_print_report_date_header2_1(&tran_info, TXT(SHIFT_CHANGE_REPORT));
 	printform_print_current_date_time_legacy();
 	{
 		hps_cstr_field(buffer, 31);
@@ -318,7 +319,7 @@ void merchant_reset_current_shift_report(void) {
 		hps_cstr_field(time_text, 63);
 		hps_cstr_field(date_text, 63);
 
-		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TR("شماره شیفت:", "Shift Number:"), n_shift);
+		hps_cstr_format(buffer, sizeof(buffer), "%s %u", TXT(SHIFT_NUMBER), n_shift);
 
 		printer_print_line(buffer, 'C');
 
@@ -330,7 +331,7 @@ void merchant_reset_current_shift_report(void) {
 		hps_cstr_append(buffer, sizeof(buffer), "\x20\x20\x20");
 		hps_cstr_append(buffer, sizeof(buffer), date_text);
 
-		printform_print_field(TR("شروع", "Start"), buffer);
+		printform_print_field(TXT(START), buffer);
 	}
 
 
@@ -377,32 +378,32 @@ void merchant_reset_current_shift_report(void) {
 	{
 		hps_cstr_field(s_tmp, 31);
 
-		printer_print_line_rev(TR("گزارش جمع بر اساس تاریخ و ساعت", "Totals by date and time"));
+		printer_print_line_rev(TXT(TOTALS_BY_DATE_AND_TIME));
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[0]);
-		printform_print_amount(TR("همه تراکنش ها", "All transactions"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_TRANSACTIONS_2), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[1]);
-		printform_print_amount(TR("تراکنش های خرید", "All purchases"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_PURCHASES), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[4]);
-		printform_print_amount(TR("تراکنش های سوخت", "All fuel purchases"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_FUEL_PURCHASES), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[2]);
-		printform_print_amount(TR("تراکنش های شارژ", "All top-ups"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_TOP_UPS), s_tmp, 0);
 		printform_print_solid_line();
 
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter[3]);
-		printform_print_amount(TR("تراکنش های پرداخت قبض", "All bill payments"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_BILL_PAYMENTS), s_tmp, 0);
 		printform_print_solid_line();
 
-		printform_print_amount(TR("مبلغ کل خرید", "Total purchase amount"), amttotal, 0);
+		printform_print_amount(TXT(TOTAL_PURCHASE_AMOUNT), amttotal, 0);
 		if (n_counter[4] > 0) {
 			printform_print_solid_line();
-			printform_print_amount(TR("مبلغ کل خرید سوخت", "Total fuel sales"), amttotal_oil, 0);
+			printform_print_amount(TXT(TOTAL_FUEL_SALES), amttotal_oil, 0);
 		}
 
 		printer_print_shaparak_logo(0);
@@ -413,13 +414,13 @@ void merchant_reset_current_shift_report(void) {
 	}
 
 	if (n_counter[0] > 0) {
-		if (!ui_show_dialog(DIALOG_CANCEL_OK, 3, TR("بازنشانی شیفت جاری", "Reset current shift"), TR("تراکنش های شیفت جاری", "Transactions in this shift"), TR("حذف می شوند", "Will be deleted"))) {
+		if (!ui_show_dialog(DIALOG_CANCEL_OK, 3, TXT(RESET_CURRENT_SHIFT), TXT(TRANSACTIONS_IN_THIS_SHIFT), TXT(WILL_BE_DELETED))) {
 			return;
 		}
 	}
 Reset:
 	if (merchant_reset_current_shift(terminal_id_text)) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("بازنشانی شیفت جاری", "Current shift reset"), TR("انجام شد", "Completed"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(CURRENT_SHIFT_RESET), TXT(COMPLETED));
 	}
 }
 //==================================================================================================
@@ -537,36 +538,36 @@ void merchant_show_shiftsby_date(void) {
 	//	merchant_LoadCurrentShift(szTerminalID);
 	//}
 
-	if (!ui_get_shamsi_date(&startDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از تاریخ", "Report start date")))
+	if (!ui_get_shamsi_date(&startDate, TXT(NULL), TXT(REPORT_START_DATE)))
 		return;
 
-	if (!ui_get_shamsi_date(&endDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش تا تاریخ", "Report end date")))
+	if (!ui_get_shamsi_date(&endDate, TXT(NULL), TXT(REPORT_END_DATE)))
 		return;
 
 	date_time_convert_date_to_string(&startDate, sdate);
 	date_time_convert_date_to_string(&endDate, edate);
 	if (hps_cstr_compare_n(sdate, edate, 8) > 0) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("تاریخ نامعتبر است", "Invalid date"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(INVALID_DATE));
 		return;
 	}
 
 	pFs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	if (!pFs) {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_1");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
 		return;
 	}
 
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_2");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
 		return;
 	}
 	n_counter = 0;
 	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
 	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
-	printform_print_report_date_header2_1(&tran_info, TR("گزارش شیفت", "Shift report"));
+	printform_print_report_date_header2_1(&tran_info, TXT(SHIFT_REPORT_2));
 	{
 		hps_cstr_field(s_date_pr, 63);
 		hps_cstr_define(printed_user, 63);
@@ -580,7 +581,7 @@ void merchant_show_shiftsby_date(void) {
 		date_time_convert_date_from_gregorian_to_persian(&dt2,&dt1);
 
 		hps_cstr_format(s_date_pr, sizeof(s_date_pr), "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-		printform_print_field(TR("تاریخ چاپ", "Print date"), s_date_pr);
+		printform_print_field(TXT(PRINT_DATE), s_date_pr);
 	}
 	hps_cstr_copy(amttotal, sizeof(amttotal), "000000000000");
 	while ((ret = pv_merchant_receive_shift_all_users(pFs, &Shift_info, &startDate, &endDate, terminal_config_get_merchant_current_shift(terminal_id_text))) > 0) {
@@ -598,19 +599,19 @@ void merchant_show_shiftsby_date(void) {
 	if (b_check) {
 		hps_cstr_field(s_tmp, 12);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter);
-		printform_print_amount(TR("همه شیفت ها", "All shifts"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_SHIFTS), s_tmp, 0);
 
 		printer_print_shaparak_logo(0);
 
 		printform_print_force(true, false);
 		printer_print_shaparak_logo(true);
 		printform_print_force(false, false);
-		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
+		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, "Merchant Reportsuccsess");
 	}
 	else {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_3");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
-		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
+		printform_print_line_resource(TXT(NO_REPORT_FOR_THIS_DATE), 'C');
 		//printform_printForce(true,true);
 	}
 	printer_initialize();
@@ -621,7 +622,7 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 	hps_cstr_field(amttotal, 12);
 	bool b_check = false;
 	int ret;
-	int title = -1;
+	const char *title = "";
 	file_management* storage_file;
 	terminal_shift_t Shift_info;
 	hps_cstr_define(buffer, 12);
@@ -657,21 +658,21 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 	storage_file = file_management_open_file((char*)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	if (!storage_file) {
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_4");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
 		return;
 	}
 
 	if (!file_management_seek_in_file(storage_file, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(storage_file);
 		LOG_DBG(LOG_MOD_TERMINAL, "shift_by_num_5");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
 		return;
 	}
 	n_counter = 0;
 	if (flag == 0)
-		title = TR("گزارش بر اساس شماره شیفت", "Report by shift number");
+		title = TXT(REPORT_BY_SHIFT_NUMBER);
 	else if (flag == 1)
-		title = TR("گزارش شیفت جاری", "Current shift report");
+		title = TXT(CURRENT_SHIFT_REPORT);
 
 
 
@@ -690,7 +691,7 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 				date_time_convert_date_from_gregorian_to_persian(&dt2, &dt1);
 
 				hps_cstr_format(s_pr, sizeof(s_pr), "%02d/%02d/%04d", dt2.day, dt2.month, dt2.year);
-				printform_print_field(TR("تاریخ چاپ", "Print date"), s_pr);
+				printform_print_field(TXT(PRINT_DATE), s_pr);
 
 			}
 			b_check = true;
@@ -706,16 +707,16 @@ void merchant_show_shiftsby_number(int flag, const char* szTerminal, const char*
 	if (b_check) {
 		hps_cstr_field(s_tmp, 12);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter);
-		printform_print_amount(TR("همه شیفت ها", "All shifts"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_SHIFTS), s_tmp, 0);
 		printer_print_shaparak_logo(0);
 
 		printform_print_force(true, false);
 		printer_print_shaparak_logo(true);
 		printform_print_force(false, false);
-		//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
+		//uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, "Merchant Reportsuccsess");
 	}
 	else {
-	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+	ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
     }
 	printer_initialize();
 	file_management_close_file(storage_file);
@@ -771,31 +772,31 @@ void merchant_show_shifts_all(void) {
 	if (!ui_get_merchant_id_and_terminal_id_from_user(terminal_id_text, merchant_id_text, 0x00)) {
 		return;
 	}
-	show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال محاسبه", "Calculating"), NULL, BOTTOM, NULL);
+	show_message_box(TXT(PLEASE_WAIT), TXT(CALCULATING), NULL, BOTTOM, NULL);
 	if (!merchant_load_shift(terminal_id_text, 1, &sh))  //load first shift into sh //BUG: if called after open file, somehow this function affects file position!
 		goto Reset;
 
 	//Check for any Transcaction
 	pFs = file_management_open_file((char *)terminal_config_get_all_transactions_file_name(terminal_id_text));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 		return;
 	}
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("یافت نشد", "Was not found"), TR("تراکنش", "Transaction"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(WAS_NOT_FOUND), TXT(TRANSACTION));
 		return;
 	}
 	file_management_close_file(pFs);
 
 	pFs = file_management_open_file((char *)terminal_config_get_merchant_shifts_file_name(terminal_id_text));
 	if (!pFs) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
 		goto Reset;
 	}
 	if (!file_management_seek_in_file(pFs, 0, FILE_SEEK_FROM_END)) {
 		file_management_close_file(pFs);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
 		goto Reset;
 	}
 
@@ -803,7 +804,7 @@ void merchant_show_shifts_all(void) {
 	n_counter = 0;
 	hps_cstr_copy_unbounded(tran_info.terminal_id, terminal_id_text);
 	hps_cstr_copy_unbounded(tran_info.merchant_id, merchant_id_text);
-	printform_print_report_date_header2_1(&tran_info, TR("گزارش شیفت", "Shift report"));
+	printform_print_report_date_header2_1(&tran_info, TXT(SHIFT_REPORT_2));
 	{
 
 		/////////////////////
@@ -846,7 +847,7 @@ void merchant_show_shifts_all(void) {
 		dateTime_convertDateFromGregorianToPersian(&dt2, &dt1);
 
 		sprintf(sDatePr, "%02d/%02d/%04d", dt2.Day, dt2.Month, dt2.Year);
-		printform_PrintField(TR("را فشار دهید", "Print Current Date"), sDatePr);
+		printform_PrintField(TXT(PRINT_CURRENT_DATE), sDatePr);
 		*/
 	}
 	hps_cstr_copy(amttotal, sizeof(amttotal), "000000000000");
@@ -866,18 +867,18 @@ void merchant_show_shifts_all(void) {
 	if (b_check) {
 		hps_cstr_field(s_tmp, 12);
 		hps_cstr_format(s_tmp, sizeof(s_tmp), "%u", n_counter);
-		printform_print_amount(TR("همه شیفت ها", "All shifts"), s_tmp, 0);
+		printform_print_amount(TXT(ALL_SHIFTS), s_tmp, 0);
 
 		printer_print_shaparak_logo(0);
 
 		printform_print_force(true, false);
 		printer_print_shaparak_logo(true);
 		printform_print_force(false, false);
-		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, TR("گزارش", "Merchant Reportsuccsess"));
+		// uiShowDialog(DIALOG_SHOW_ANY_KEY, 2, NULL, "Merchant Reportsuccsess");
 	}
 	else {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("فایل شیفت یافت نشد", "Shift file not found"));
-		printform_print_line_resource(TR("گزارشی برای این تاریخ یافت نشد", "No report for this date"), 'C');
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_FILE_NOT_FOUND));
+		printform_print_line_resource(TXT(NO_REPORT_FOR_THIS_DATE), 'C');
 		//printform_printForce(true,true);
 	}
 	file_management_close_file(pFs);
@@ -899,7 +900,7 @@ void merchant_show_current_shift(void) {
 	if (terminal_config_get_shift_status() == false) {
 		ui_show_shift_not_active();
 		screen_clear();
-		return false;
+		return;
 
 	}
 
@@ -933,11 +934,11 @@ void merchant_show_current_shift(void) {
 	screen_clear();
 
 
-	hps_cstr_format(msg_shift_no, sizeof(msg_shift_no), "%s : %d", TR("شماره شیفت", "Shift number"), terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number);
+	hps_cstr_format(msg_shift_no, sizeof(msg_shift_no), "%s : %d", TXT(SHIFT_NUMBER_2), terminal_config_get_merchant_current_shift(terminal_id_text)->shift_number);
 
 	switch (screen_is_color()) {
 	case true:
-		hps_cstr_format(msg_shift_start, sizeof(msg_shift_start), "%s : %s", TR("شروع", "Start"), buffer);
+		hps_cstr_format(msg_shift_start, sizeof(msg_shift_start), "%s : %s", TXT(START), buffer);
 		break;
 	case false:
 		hps_cstr_format(msg_shift_start, sizeof(msg_shift_start), "%s", buffer);
@@ -947,10 +948,10 @@ void merchant_show_current_shift(void) {
 
 
 
-	display_show_text_title(TR("شیفت جاری", "Current shift"));
+	display_show_text_title(TXT(CURRENT_SHIFT));
 	screen_show_string_on_center(1, msg_shift_no);
 	screen_show_string_on_center(2, msg_shift_start);
-	screen_show_string_on_center(3, TR("آیا رسید فروشگاه", "Print Merchant Receipt"));
+	screen_show_string_on_center(3, TXT(PRINT_MERCHANT_RECEIPT));
 
 	switch (screen_is_color()) {
 	case true:
@@ -968,12 +969,12 @@ void merchant_show_current_shift(void) {
 	
 	
 		screen_arabic_font_set_reverse_mode(1, 1);
-		screen_show_string_on_center(0, TR("توجه", "Notice"));
+		screen_show_string_on_center(0, TXT(NOTICE));
 		dmg_show_image(Question_Image, 0, 0, 0, 0);
 		screen_arabic_font_set_reverse_mode(0, 0);
 	
-		hps_cstr_copy(yes, sizeof(yes), TR("بله", "Yes"));
-		hps_cstr_copy(no, sizeof(no), TR("خیر", "No"));
+		hps_cstr_copy(yes, sizeof(yes), TXT(YES));
+		hps_cstr_copy(no, sizeof(no), TXT(NO));
 
 
 		n_yes = screen_arabic_font_get_string_width((unsigned char*)yes);
@@ -1193,7 +1194,7 @@ void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 	if (*terminalID == '\0')
 		return;
 	if (b_wrnng)
-		b_continue = ui_show_dialog(DIALOG_CANCEL_OK, 3, TR("بازنشانی شیفت ها", "Reset shifts"), TR("تراکنش ها و شیفت ها", "Transactions and shifts"), TR("حذف می شوند", "Will be deleted"));
+		b_continue = ui_show_dialog(DIALOG_CANCEL_OK, 3, TXT(RESET_SHIFTS), TXT(TRANSACTIONS_AND_SHIFTS), TXT(WILL_BE_DELETED));
 	if (b_continue == true) {
 		file_management* storage_file;		
 		file_management* transFile;		
@@ -1221,7 +1222,7 @@ void terminal_shifts_reset(bool b_wrnng, const char* terminalID) {
 			file_management_write_in_file(storage_file, terminal_config_get_merchant_current_shift(terminalID), sizeof(terminal_shift_t));
 			file_management_close_file(storage_file);
 			if (b_wrnng)
-				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_CHANGED));
 		}
 		//////////////////////////////////////////////////////////////////
 	}
@@ -1241,9 +1242,9 @@ void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 	}
 
 	if (inputboolean == true)
-		report_status = ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("گزارش تراکنش ها", "Transactions report"), TR("آیا رسید فروشگاه", "Print Merchant Receipt"));
+		report_status = ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(TRANSACTIONS_REPORT), TXT(PRINT_MERCHANT_RECEIPT));
 	else
-		report_status = ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("گزارش شیفت", "Shift report"), TR("آیا رسید فروشگاه", "Print Merchant Receipt"));
+		report_status = ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(SHIFT_REPORT_2), TXT(PRINT_MERCHANT_RECEIPT));
 	//if (reportStatus) {
 	//	if (!inputboolean)
 	//		merchant_ShowShiftsAll();
@@ -1272,7 +1273,7 @@ void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 	printer_initialize();
 	if (!ui_show_dialog(DIALOG_CANCEL_OK,
 		3,
-		inputboolean ? TR("تراکنش ها حذف می شوند", "Transactions will be deleted") : TR("بازنشانی شیفت ها", "Reset shifts"), terminal_config_get_shift_status() ? TR("تراکنش ها و شیفت ها", "Transactions and shifts") : -1, TR("حذف می شوند", "Will be deleted"))) {
+		inputboolean ? TXT(TRANSACTIONS_WILL_BE_DELETED) : TXT(RESET_SHIFTS), terminal_config_get_shift_status() ? TXT(TRANSACTIONS_AND_SHIFTS) : UI_DIALOG_BLANK, TXT(WILL_BE_DELETED))) {
 		;
 		////This added by Moslehi for testing
 		//return;
@@ -1280,7 +1281,7 @@ void terminal_shifts_reset_shifts_reports(bool inputboolean) {
 	else {
 		terminal_shifts_reset(false, terminal_id_text);
 		if (terminal_config_get_shift_status() == true) {
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شیفت تغییر کرد", "Shift changed"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(SHIFT_CHANGED));
 		}
 
 	}

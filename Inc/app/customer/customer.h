@@ -12,6 +12,8 @@
 
 #include "app/customer/customer_result.h"
 
+bool has_contactless_reader(void);
+
 
 ////-------------------------------------------------------------------------------------------------------------
 //typedef struct {

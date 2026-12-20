@@ -22,8 +22,8 @@ typedef struct ui_dialog_lines_s {
 ui_dialog_lines_t ui_dialog_lines_make(int dlg_type);
 
 
-/* Initialize the list before use. Appending borrows text and reserves one
- * line even for NULL or an empty string. Failure leaves the list unchanged. */
+bool ui_dialog_lines_add_blank(ui_dialog_lines_t *self);
+/* Borrow a nonempty string. Invalid input leaves the list unchanged. */
 bool ui_dialog_lines_add(ui_dialog_lines_t *self, const char *text);
 
 /* Text must remain valid until this call returns. A full list starts at row 0.

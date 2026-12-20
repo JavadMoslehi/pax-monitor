@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "app/protocol/messaging.h"
 #include "hal/net/hal_net.h"
 #include "app/i18n/language.h"
@@ -9,23 +10,23 @@ const char* msg_get_error_message2(int n_error_code) {
 	case -1:
 		return NULL;
 	case 1:
-		return TR("تراکنش لغو شد", "Transaction canceled");
+		return TXT(TRANSACTION_CANCELED);
 	case 19:
 	case 40:
 	case 90:
 	case 34:
 	case 43:
 	case 63:
-		//return TR("پیگیری/مرجع", "Tran Error Unsucessfull Operation");
-		return TR("خطای نامشخص تراکنش", "Unknown transaction error");
+		//return "Tran Error Unsucessfull Operation";
+		return TXT(UNKNOWN_TRANSACTION_ERROR);
 	case 3:
-		return TR("پذیرنده نامعتبر است", "Invalid merchant");
+		return TXT(INVALID_MERCHANT);
 	case 5:
-		return TR("خطای کارت یا مرکز", "Card or host error");
+		return TXT(CARD_OR_HOST_ERROR);
 	case 38:
-		return TR("کارت مسدود است", "Card blocked");
+		return TXT(CARD_BLOCKED);
 	case 12:
-		return TR("مبلغ نامعتبر است", "Invalid amount");
+		return TXT(INVALID_AMOUNT);
 	case 23:
 	case 30:
 	case 58:
@@ -33,9 +34,9 @@ const char* msg_get_error_message2(int n_error_code) {
 	case 65:
 	case 31:
 	case 62:
-		return TR("تراکنش نامعتبر است", "Invalid transaction");
+		return TXT(INVALID_TRANSACTION);
 	case 14:
-		return TR("شماره کارت نامعتبر است", "Invalid card number");
+		return TXT(INVALID_CARD_NUMBER);
 	case 15:
 	case 39:
 	case 41:
@@ -45,52 +46,52 @@ const char* msg_get_error_message2(int n_error_code) {
 	case 54:
 	case 56:
 	case 33:
-		return TR("کارت نامعتبر است", "Invalid card");
+		return TXT(INVALID_CARD);
 	case 55:
-		return TR("رمز کارت نادرست است", "Incorrect card PIN");
+		return TXT(INCORRECT_CARD_PIN);
 	case 51:
-		return TR("موجودی کافی نیست", "Insufficient balance");
+		return TXT(INSUFFICIENT_BALANCE);
 	case 48:
-		return TR("قبض قبلا پرداخت شده است", "Bill already paid");
+		return TXT(BILL_ALREADY_PAID);
 	case 44:
-		return TR("شناسه قبض یا پرداخت نامعتبر است", "Invalid bill or payment ID");
+		return TXT(INVALID_BILL_OR_PAYMENT_ID);
 	case 13:
-		return TR("مبلغ خارج از محدوده است", "Amount out of range");
+		return TXT(AMOUNT_OUT_OF_RANGE);
 	case 75:
-		return TR("رمز کارت مسدود است", "Card PIN blocked");
+		return TXT(CARD_PIN_BLOCKED);
 	case 7:
-		return TR("شناسه پایانه نامعتبر است", "Invalid terminal ID");
+		return TXT(INVALID_TERMINAL_ID);
 	case 8:
-		return TR("شناسه پذیرنده نامعتبر است", "Invalid merchant ID");
+		return TXT(INVALID_MERCHANT_ID);
 	case 9:
-		return TR("شماره سریال نامعتبر است", "Invalid serial number");
+		return TXT(INVALID_SERIAL_NUMBER);
 	case 10:
-		return TR("شماره مرجع اصلی نامعتبر است", "Invalid original reference");
+		return TXT(INVALID_ORIGINAL_REFERENCE);
 	case 64:
-		return TR("تراکنش پشتیبانی نمی شود", "Unsupported transaction");
+		return TXT(UNSUPPORTED_TRANSACTION);
 	case 2:
-		return TR("برگشت تکراری", "Duplicate refund");
+		return TXT(DUPLICATE_REFUND);
 	case 57:
-		return TR("مبلغ تراکنش اصلی نامعتبر است", "Invalid original amount");
+		return TXT(INVALID_ORIGINAL_AMOUNT);
 	case 11:
-		return TR("کارت برای این پایانه مجاز نیست", "Card not allowed on this terminal");
+		return TXT(CARD_NOT_ALLOWED_ON_THIS_TERMINAL);
 	case 18:
-		return TR("مهلت برگشت تمام شد", "Refund period expired");
+		return TXT(REFUND_PERIOD_EXPIRED);
 	case 25:
 	case 72:
-		return TR("شماره پایانه نامعتبر است", "Invalid terminal ID");
+		return TXT(INVALID_TERMINAL_ID_2);
 	case 59:
-		return TR("مقدار سوخت بیش از حد مجاز است", "Fuel limit exceeded");
+		return TXT(FUEL_LIMIT_EXCEEDED);
 	case 73:
-		return TR("تنظیمات تسهیم یافت نشد", "Sharing configuration not found");
+		return TXT(SHARING_CONFIGURATION_NOT_FOUND);
 	case 74:
-		return TR("کد سوخت نامعتبر است", "Invalid fuel code");
+		return TXT(INVALID_FUEL_CODE);
 	case 80:
-		return TR("سوئیچ پاسخ نداد", "No response from switch");
+		return TXT(NO_RESPONSE_FROM_SWITCH);
 	case 91:
-		return TR("بانک صادرکننده پاسخ نداد", "No response from card issuer");
+		return TXT(NO_RESPONSE_FROM_CARD_ISSUER);
 	}
-	return TR("خطای نامشخص تراکنش", "Unknown transaction error");
+	return TXT(UNKNOWN_TRANSACTION_ERROR);
 }
 void msg_get_error_message(int n_error_code, const char** pMsg1, const char** pMsg2, const char** pMsg3) {
 	const char* n_message1 = NULL;
@@ -98,239 +99,239 @@ void msg_get_error_message(int n_error_code, const char** pMsg1, const char** pM
 	const char* nMessage3 = NULL;
 	switch (n_error_code) {
 	case 1:
-		nMessage2 = TR("صادرکننده رد کرد", "Declined by issuer");
+		nMessage2 = TXT(DECLINED_BY_ISSUER);
 		break;
 	case 3:
-		nMessage2 = TR("پذیرنده نامعتبر است", "Invalid merchant");
+		nMessage2 = TXT(INVALID_MERCHANT);
 		break;
 	case 5:
-		nMessage2 = TR("تراکنش رد شد", "Transaction declined");
+		nMessage2 = TXT(TRANSACTION_DECLINED);
 		break;
 	case 6:
-		nMessage2 = TR("خطای تراکنش", "Transaction error");
+		nMessage2 = TXT(TRANSACTION_ERROR);
 		break;
 	case 8:
-		nMessage2 = TR("تایید دارنده کارت", "Cardholder accepted");
+		nMessage2 = TXT(CARDHOLDER_ACCEPTED);
 		break;
 	case 9:
-		nMessage2 = TR("درخواست در حال پردازش", "Request pending");
+		nMessage2 = TXT(REQUEST_PENDING);
 		break;
 	case 12:
-		nMessage2 = TR("تراکنش نامعتبر است", "Invalid transaction");
+		nMessage2 = TXT(INVALID_TRANSACTION);
 		break;
 	case 14:
-		nMessage2 = TR("شماره کارت نامعتبر", "Invalid card number");
+		nMessage2 = TXT(INVALID_CARD_NUMBER_2);
 		break;
 	case 15:
-		nMessage2 = TR("صادرکننده نامعتبر", "Invalid issuer");
+		nMessage2 = TXT(INVALID_ISSUER);
 		break;
 	case 16:
-		nMessage2 = TR("تراکنش قابل قبول است", "Transaction accepted");
+		nMessage2 = TXT(TRANSACTION_ACCEPTED);
 		break;
 	case 19:
-		nMessage2 = TR("تراکنش را دوباره بفرستید", "Resend transaction");
+		nMessage2 = TXT(RESEND_TRANSACTION);
 		break;
 	case 23:
-		nMessage2 = TR("کارمزد نامعتبر است", "Invalid fee");
+		nMessage2 = TXT(INVALID_FEE);
 		break;
 	case 24:
-		nMessage2 = TR("تعداد اقساط نامعتبر", "Invalid installments");
+		nMessage2 = TXT(INVALID_INSTALLMENTS);
 		break;
 	case 26:
-		nMessage2 = TR("اعتبار دوره کافی نیست", "Period credit too low");
+		nMessage2 = TXT(PERIOD_CREDIT_TOO_LOW);
 		break;
 	case 27:
-		nMessage2 = TR("اطلاعات طرح ناقص است", "Incomplete plan details");
+		nMessage2 = TXT(INCOMPLETE_PLAN_DETAILS);
 		break;
 	case 28:
-		nMessage2 = TR("طرح فعال یافت نشد", "No active plan");
+		nMessage2 = TXT(NO_ACTIVE_PLAN);
 		break;
 	case 29:
-		nMessage2 = TR("اعتبار طرح کافی نیست", "Plan credit too low");
+		nMessage2 = TXT(PLAN_CREDIT_TOO_LOW);
 		break;
 	case 30:
-		nMessage2 = TR("قالب پیام نامعتبر", "Invalid message format");
+		nMessage2 = TXT(INVALID_MESSAGE_FORMAT);
 		break;
 	case 31:
-		nMessage2 = TR("بانک پشتیبانی نمی شود", "Bank not supported");
+		nMessage2 = TXT(BANK_NOT_SUPPORTED);
 		break;
 	case 33:
 	case 54:
-		nMessage2 = TR("کارت منقضی شده", "Card expired");
+		nMessage2 = TXT(CARD_EXPIRED);
 		break;
 	case 35:
-		nMessage2 = TR("تعداد اقساط بیش از حد", "Too many installments");
+		nMessage2 = TXT(TOO_MANY_INSTALLMENTS);
 		break;
 	case 34:
-		nMessage2 = TR("کارت مشکوک است", "Suspected card");
+		nMessage2 = TXT(SUSPECTED_CARD);
 		break;
 	case 59:
-		nMessage2 = TR("کارت مشکوک است", "Suspected card");
+		nMessage2 = TXT(SUSPECTED_CARD);
 		break;
 	case 60:
-		nMessage2 = TR("مبلغ بیش از حداکثر", "Amount exceeds maximum");
+		nMessage2 = TXT(AMOUNT_EXCEEDS_MAXIMUM);
 		break;
 	case 36:
 	case 62:
-		nMessage2 = TR("کارت محدود است", "Card restricted");
+		nMessage2 = TXT(CARD_RESTRICTED);
 		break;
 	case 38:
 	case 75:
-		nMessage2 = TR("تعداد رمز اشتباه بیش از حد", "Too many incorrect PINs");
+		nMessage2 = TXT(TOO_MANY_INCORRECT_PINS);
 		break;
 	case 39:
-		nMessage2 = TR("حساب اعتباری ندارد", "No credit account");
+		nMessage2 = TXT(NO_CREDIT_ACCOUNT);
 		break;
 	case 40:
-		nMessage2 = TR("عملیات پشتیبانی نمی شود", "Unsupported operation");
+		nMessage2 = TXT(UNSUPPORTED_OPERATION);
 		break;
 	case 41:
-		nMessage2 = TR("کارت مفقودی است", "Card reported lost");
+		nMessage2 = TXT(CARD_REPORTED_LOST);
 		break;
 	case 42:
-		nMessage2 = TR("حساب عمومی ندارد", "No universal account");
+		nMessage2 = TXT(NO_UNIVERSAL_ACCOUNT);
 		break;
 	case 43:
-		nMessage2 = TR("کارت سرقتی است", "Card reported stolen");
+		nMessage2 = TXT(CARD_REPORTED_STOLEN);
 		break;
 	case 44:
-		nMessage2 = TR("مبلغ کمتر از حداقل", "Amount below minimum");
+		nMessage2 = TXT(AMOUNT_BELOW_MINIMUM);
 		break;
 	case 45:
-		nMessage2 = TR("به روزرسانی کارت لازم است", "Card update required");
+		nMessage2 = TXT(CARD_UPDATE_REQUIRED);
 		break;
 	case 46:
-		nMessage2 = TR("اعتبار کارت در دسترس نیست", "Card credit unavailable");
+		nMessage2 = TXT(CARD_CREDIT_UNAVAILABLE);
 		break;
 	case 47:
-		nMessage2 = TR("طرح فعال وجود ندارد", "No active plan");
+		nMessage2 = TXT(NO_ACTIVE_PLAN_2);
 		break;
 	case 48:
-		nMessage2 = TR("اعتبار کل کارت پایان یافته", "Card credit exhausted");
+		nMessage2 = TXT(CARD_CREDIT_EXHAUSTED);
 		break;
 	case 49:
-		nMessage2 = TR("اعتبار دوره کارت کافی نیست", "Card period credit too low");
+		nMessage2 = TXT(CARD_PERIOD_CREDIT_TOO_LOW);
 		break;
 	case 50:
-		nMessage2 = TR("اعتبار کل طرح کافی نیست", "Plan credit too low");
+		nMessage2 = TXT(PLAN_CREDIT_TOO_LOW_2);
 		break;
 	case 51:
-		nMessage2 = TR("موجودی کافی نیست", "Insufficient balance");
+		nMessage2 = TXT(INSUFFICIENT_BALANCE);
 		break;
 	case 52:
-		nMessage2 = TR("حساب جاری ندارد", "No current account");
+		nMessage2 = TXT(NO_CURRENT_ACCOUNT);
 		break;
 	case 53:
-		nMessage2 = TR("حساب قرض الحسنه ندارد", "No savings account");
+		nMessage2 = TXT(NO_SAVINGS_ACCOUNT);
 		break;
 	case 56:
-		nMessage2 = TR("کارت نامعتبر است", "Invalid card");
+		nMessage2 = TXT(INVALID_CARD);
 		break;
 	case 57:
-		nMessage2 = TR("تراکنش برای دارنده مجاز نیست", "Not allowed for cardholder");
+		nMessage2 = TXT(NOT_ALLOWED_FOR_CARDHOLDER);
 		break;
 	case 58:
-		nMessage2 = TR("تراکنش برای پایانه مجاز نیست", "Not allowed at terminal");
+		nMessage2 = TXT(NOT_ALLOWED_AT_TERMINAL);
 		break;
 	case 61:
-		nMessage2 = TR("مبلغ بیش از حد مجاز", "Amount over limit");
+		nMessage2 = TXT(AMOUNT_OVER_LIMIT);
 		break;
 	case 63:
-		nMessage2 = TR("خطای اعتبارسنجی پیام", "Security check failed");
+		nMessage2 = TXT(SECURITY_CHECK_FAILED);
 		break;
 	case 65:
-		nMessage2 = TR("تعداد تراکنش بیش از حد", "Transaction count over limit");
+		nMessage2 = TXT(TRANSACTION_COUNT_OVER_LIMIT);
 		break;
 	case 55:
-		nMessage2 = TR("رمز کارت نادرست است", "Incorrect PIN");
+		nMessage2 = TXT(INCORRECT_PIN);
 		break;
 	case 37:
-		nMessage2 = TR("کارت مقصد نامعتبر است", "Invalid destination card");
+		nMessage2 = TXT(INVALID_DESTINATION_CARD);
 		break;
 	case 69:
-		nMessage2 = TR("عملیات برای پایانه مجاز نیست", "Terminal not authorized");
+		nMessage2 = TXT(TERMINAL_NOT_AUTHORIZED);
 		break;
 	case 70:
-		nMessage2 = TR("فروشگاه مجاز نیست", "Merchant not authorized");
+		nMessage2 = TXT(MERCHANT_NOT_AUTHORIZED);
 		break;
 	case 71:
-		nMessage2 = TR("شعبه مجاز نیست", "Branch not authorized");
+		nMessage2 = TXT(BRANCH_NOT_AUTHORIZED);
 		break;
 	case 72:
-		nMessage2 = TR("کد تراکنش نامعتبر است", "Invalid transaction code");
+		nMessage2 = TXT(INVALID_TRANSACTION_CODE);
 		break;
 	case 73:
-		nMessage2 = TR("اشکال در تنظیمات تراکنش", "Transaction setup error");
+		nMessage2 = TXT(TRANSACTION_SETUP_ERROR);
 		break;
 	case 74:
-		nMessage2 = TR("مبدا و مقصد یکسان است", "Same source and destination");
+		nMessage2 = TXT(SAME_SOURCE_AND_DESTINATION);
 		break;
 	case 77:
-		nMessage2 = TR("تاریخ مالی نامعتبر است", "Invalid settlement date");
+		nMessage2 = TXT(INVALID_SETTLEMENT_DATE);
 		break;
 	case 78:
-		nMessage2 = TR("کارت فعال نیست", "Card inactive");
+		nMessage2 = TXT(CARD_INACTIVE);
 		break;
 	case 79:
-		nMessage2 = TR("حساب متصل نامعتبر است", "Invalid linked account");
+		nMessage2 = TXT(INVALID_LINKED_ACCOUNT);
 		break;
 	case 13:
-		nMessage2 = TR("مبلغ اصلاحیه نامعتبر", "Invalid reversal amount");
+		nMessage2 = TXT(INVALID_REVERSAL_AMOUNT);
 		break;
 	case 64:
-		nMessage2 = TR("مبلغ تراکنش نامعتبر", "Invalid transaction amount");
+		nMessage2 = TXT(INVALID_TRANSACTION_AMOUNT);
 		break;
 	case 25:
-		nMessage2 = TR("تراکنش یافت نشد", "Transaction not found");
+		nMessage2 = TXT(TRANSACTION_NOT_FOUND);
 		break;
 	case 91:
-		nMessage2 = TR("مرکز پاسخگو نیست", "Issuer or switch unavailable");
+		nMessage2 = TXT(ISSUER_OR_SWITCH_UNAVAILABLE);
 		break;
 	case 92:
-		nMessage2 = TR("مسیر ارسال یافت نشد", "No route for transaction");
+		nMessage2 = TXT(NO_ROUTE_FOR_TRANSACTION);
 		break;
 	case 93:
 	case 90:
-		nMessage2 = TR("تراکنش تکمیل نشد", "Transaction incomplete");
+		nMessage2 = TXT(TRANSACTION_INCOMPLETE);
 		break;
 	case 94:
-		nMessage2 = TR("تراکنش تکراری است", "Duplicate transaction");
+		nMessage2 = TXT(DUPLICATE_TRANSACTION);
 		break;
 	case 96:
-		nMessage2 = TR("خطای سیستمی", "System error");
+		nMessage2 = TXT(SYSTEM_ERROR);
 		break;
 	case 80:
-		nMessage2 = TR("تراکنش کامل نشد", "Transaction incomplete");
+		nMessage2 = TXT(TRANSACTION_INCOMPLETE_2);
 		break;
 	case 81:
-		nMessage2 = TR("اعتبار کل اقساط کافی نیست", "Installment credit too low");
+		nMessage2 = TXT(INSTALLMENT_CREDIT_TOO_LOW);
 		break;
 	case 82:
-		nMessage2 = TR("اعتبار دوره اقساط کافی نیست", "Period credit too low");
+		nMessage2 = TXT(PERIOD_CREDIT_TOO_LOW_2);
 		break;
 	case 83:
-		nMessage2 = TR("اعتبار کافی نیست", "Insufficient credit");
+		nMessage2 = TXT(INSUFFICIENT_CREDIT);
 		break;
 	case 84:
-		nMessage2 = TR("بانک مقصد در دسترس نیست", "Destination bank unavailable");
+		nMessage2 = TXT(DESTINATION_BANK_UNAVAILABLE);
 		break;
 	case 97:
-		nMessage2 = TR("در حال تغییر کلید", "Key change in progress");
+		nMessage2 = TXT(KEY_CHANGE_IN_PROGRESS);
 		break;
 	case 17:
-		nMessage2 = TR("تراکنش توسط کاربر لغو شد", "Canceled by user");
+		nMessage2 = TXT(CANCELED_BY_USER);
 		break;
 	case 20:
-		nMessage2 = TR("پاسخ دریافتی نامعتبر", "Invalid response");
+		nMessage2 = TXT(INVALID_RESPONSE);
 		break;
 	case 21:
-		nMessage2 = TR("عملیاتی انجام نشد", "No operation performed");
+		nMessage2 = TXT(NO_OPERATION_PERFORMED);
 		break;
 	case 22:
-		nMessage2 = TR("خطای داخلی پذیرنده", "Merchant internal error");
+		nMessage2 = TXT(MERCHANT_INTERNAL_ERROR);
 		break;
 	case 68:
-		nMessage2 = TR("پاسخ با تاخیر رسید", "Response arrived late");
+		nMessage2 = TXT(RESPONSE_ARRIVED_LATE);
 		break;
 
 	case 2:
@@ -340,7 +341,7 @@ void msg_get_error_message(int n_error_code, const char** pMsg1, const char** pM
 	case -1:
 		break;
 	default:
-		nMessage2 = TR("خطای تراکنش", "Transaction error");
+		nMessage2 = TXT(TRANSACTION_ERROR);
 		break;
 	}
 	if (pMsg1) {
@@ -363,34 +364,34 @@ void com_get_error_message(int n_error_code, const char** pMsg1, const char** pM
 	
 	switch (n_error_code) {
 	case -1:
-		nMessage2 = TR("خطای داخلی", "Internal error");
+		nMessage2 = TXT(INTERNAL_ERROR);
 		break;
 	case COMM_ERR_BUSY:
-		nMessage2 = TR("خط تلفن اشغال است", "Line busy");
+		nMessage2 = TXT(LINE_BUSY);
 		break;
 	case COMM_ERR_NODIALTONE:
-		nMessage2 = TR("بوق آزاد وجود ندارد", "No dial tone");
+		nMessage2 = TXT(NO_DIAL_TONE);
 		break;
 	case COMM_ERR_NOSERVER:
-		//nMessage2 = TR("وجود ندارد", "Comm Error Noserver");
-		//nMessage3 = TR("ارتباط با مرکز", "Comm Error Noserver");
-		nMessage2 = TR("ارتباط با مرکز برقرار نشد", "Could not connect to host");
+		//nMessage2 = "Comm Error Noserver";
+		//nMessage3 = "Comm Error Noserver";
+		nMessage2 = TXT(COULD_NOT_CONNECT_TO_HOST);
 		break;
 	case COMM_ERR_NOSETTING:
-		nMessage2 = TR("تنظیمات ارتباط ناقص است", "Network settings missing");
+		nMessage2 = TXT(NETWORK_SETTINGS_MISSING);
 		break;
 	case COMM_ERR_SENDINGFAILED:
-		nMessage2 = TR("ارسال پیام ناموفق بود", "Message send failed");
+		nMessage2 = TXT(MESSAGE_SEND_FAILED);
 		break;
 		
 		
 	//// BUGGY
 	//case COMM_ERR_RECEIVETIMEOUT:
-	//	nMessage2 = TR("ارسال داده ها", "Comm Error Receivetimeout");
+	//	nMessage2 = "Comm Error Receivetimeout";
 	//	break;
 	//case COMM_ERR_RECEIVEERROR:
-	//	nMessage2 = TR("اتمام وقت دریافت", "Comm Error Receiveerror");
-	//	nMessage3 = TR("خطا در", "Comm Error Receiveerror");
+	//	nMessage2 = "Comm Error Receiveerror";
+	//	nMessage3 = "Comm Error Receiveerror";
 	//	break;
 
 
@@ -398,79 +399,79 @@ void com_get_error_message(int n_error_code, const char** pMsg1, const char** pM
 
 
 	case COMM_ERR_RECEIVETIMEOUT:
-		nMessage2 = TR("مهلت دریافت پاسخ تمام شد", "Response timed out");
+		nMessage2 = TXT(RESPONSE_TIMED_OUT);
 		break;
 	case COMM_ERR_RECEIVEERROR:
-		nMessage2 = TR("دریافت پاسخ ناموفق بود", "Response read failed");
+		nMessage2 = TXT(RESPONSE_READ_FAILED);
 		break;
 	case COMM_ERR_BADFORMAT:
-		nMessage2 = TR("قالب پاسخ نامعتبر است", "Invalid response format");
+		nMessage2 = TXT(INVALID_RESPONSE_FORMAT);
 		break;
 	case PPP_ERR_NOCARIER:
-		nMessage2 = TR("ارتباط مودم قطع شد", "Modem carrier lost");
+		nMessage2 = TXT(MODEM_CARRIER_LOST);
 		break;
 	case PPP_ERR_CONNECTFAILED:
-		nMessage2 = TR("اتصال مودم برقرار نشد", "Modem connection failed");
+		nMessage2 = TXT(MODEM_CONNECTION_FAILED);
 		break;
 	case PPP_ERR_OTHERERROR:
-		nMessage2 = TR("خطا در اتصال مودم", "Modem connection error");
+		nMessage2 = TXT(MODEM_CONNECTION_ERROR);
 		break;
 	case PPP_ERR_NO_CHANNEL:
-		nMessage2 = TR("کانال مودم در دسترس نیست", "No modem channel");
+		nMessage2 = TXT(NO_MODEM_CHANNEL);
 		break;
 	case PPP_ERR_NO_MODEM:
-		nMessage2 = TR("مودم در دسترس نیست", "Modem unavailable");
+		nMessage2 = TXT(MODEM_UNAVAILABLE);
 		break;
 	case PPP_ERR_CANNOT_CONFIGURE:
-		nMessage2 = TR("تنظیم مودم ناموفق بود", "Modem setup failed");
+		nMessage2 = TXT(MODEM_SETUP_FAILED);
 		break;
 	case PPP_ERR_CANNOT_START:
-		nMessage2 = TR("راه اندازی مودم ناموفق بود", "Modem start failed");
+		nMessage2 = TXT(MODEM_START_FAILED);
 		break;
 	case PPP_ERR_CANNOT_CONNECT:
-		nMessage2 = TR("اتصال مودم برقرار نشد", "Could not connect modem");
+		nMessage2 = TXT(COULD_NOT_CONNECT_MODEM);
 		break;
 	case PPP_ERR_CONNECTION_REFUSED:
-		nMessage2 = TR("اتصال مودم رد شد", "Modem connection refused");
+		nMessage2 = TXT(MODEM_CONNECTION_REFUSED);
 		break;
 	case PPP_ERR_HOST_DOWN:
-		nMessage2 = TR("مرکز در دسترس نیست", "Host is down");
+		nMessage2 = TXT(HOST_IS_DOWN);
 		break;
 	case PPP_ERR_HOST_UNREACHABLE:
-		nMessage2 = TR("مرکز قابل دسترسی نیست", "Host unreachable");
+		nMessage2 = TXT(HOST_UNREACHABLE);
 		break;
 	case PPP_ERR_TIMEOUT:
-		nMessage2 = TR("مهلت اتصال مودم تمام شد", "Modem timed out");
+		nMessage2 = TXT(MODEM_TIMED_OUT);
 		break;
 	case LAN_ERR_NO_CHANNEL:
-		nMessage2 = TR("کانال شبکه در دسترس نیست", "No Ethernet channel");
+		nMessage2 = TXT(NO_ETHERNET_CHANNEL);
 		break;
 	case LAN_ERR_NO_ETHERNET:
-		nMessage2 = TR("شبکه کابلی در دسترس نیست", "Ethernet unavailable");
+		nMessage2 = TXT(ETHERNET_UNAVAILABLE);
 		break;
 	case LAN_ERR_CANNOT_CONFIGURE:
-		nMessage2 = TR("تنظیم شبکه ناموفق بود", "Ethernet setup failed");
+		nMessage2 = TXT(ETHERNET_SETUP_FAILED);
 		break;
 	case LAN_ERR_CANNOT_START:
-		nMessage2 = TR("راه اندازی شبکه ناموفق بود", "Ethernet start failed");
+		nMessage2 = TXT(ETHERNET_START_FAILED);
 		break;
 	case LAN_ERR_CANNOT_CONNECT:
-		nMessage2 = TR("اتصال شبکه برقرار نشد", "Ethernet connect failed");
+		nMessage2 = TXT(ETHERNET_CONNECT_FAILED);
 		break;
 	case LAN_ERR_CONNECTION_REFUSED:
-		nMessage2 = TR("اتصال شبکه رد شد", "Ethernet connection refused");
+		nMessage2 = TXT(ETHERNET_CONNECTION_REFUSED);
 		break;
 	case LAN_ERR_HOST_DOWN:
-		nMessage2 = TR("مرکز در دسترس نیست", "Host is down");
+		nMessage2 = TXT(HOST_IS_DOWN);
 		break;
 	case LAN_ERR_HOST_UNREACHABLE:
-		nMessage2 = TR("مرکز قابل دسترسی نیست", "Host unreachable");
+		nMessage2 = TXT(HOST_UNREACHABLE);
 		break;
 	case LAN_ERR_TIMEOUT:
-		nMessage2 = TR("مهلت اتصال شبکه تمام شد", "Ethernet timed out");
+		nMessage2 = TXT(ETHERNET_TIMED_OUT);
 		break;
 	default:
-		nMessage2 = TR("قالب پاسخ نامعتبر است", "Invalid response format");
+		nMessage2 = TXT(INVALID_RESPONSE_FORMAT);
 		break;
 	}
     

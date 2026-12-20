@@ -42,6 +42,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\app\log\debug.o \
     $(LOCOBJ)\Src\app\startup\event_management.o \
     $(LOCOBJ)\Src\app\i18n\language.o \
+    $(LOCOBJ)\Src\app\i18n\text.o \
     $(LOCOBJ)\Src\app\terminal\terminal.o \
     $(LOCOBJ)\Src\app\tx\transaction.o \
     $(LOCOBJ)\Src\app\tx\transaction_debug.o \
@@ -53,6 +54,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\app\emv\emv.o \
     $(LOCOBJ)\Src\app\emv\kahroba.o \
     $(LOCOBJ)\Src\hal\platform\hal.o \
+    $(LOCOBJ)\Src\service\transaction_flow.o \
     $(LOCOBJ)\Src\service\payment_exchange.o \
     $(LOCOBJ)\Src\hal\device\hal_debug.o \
     $(LOCOBJ)\Src\hal\net\hal_network_io.o \
@@ -87,6 +89,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\hps\memory\hps_region.o \
     $(LOCOBJ)\Src\hps\memory\hps_mempool.o \
     $(LOCOBJ)\Src\hps\ui\hps_menu.o \
+    $(LOCOBJ)\Src\hps\i18n\hps_i18n.o \
     $(LOCOBJ)\Src\hps\time\hps_monotonic.o \
     $(LOCOBJ)\Src\hps\net\hps_net.o \
     $(LOCOBJ)\Src\hps\ui\hps_rgb_color.o \
@@ -113,6 +116,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\app\protocol\tms_comm_params.o \
     $(LOCOBJ)\Src\app\receipt\receipt.o \
     $(LOCOBJ)\Src\app\terminal\terminal_management.o \
+    $(LOCOBJ)\Src\app\terminal\followup_queue.o \
     $(LOCOBJ)\Src\app\terminal\terminal_queue.o \
     $(LOCOBJ)\Src\app\terminal\terminal_reports.o \
     $(LOCOBJ)\Src\app\terminal\terminal_shifts.o \
@@ -198,6 +202,7 @@ $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)
 	@if not exist "$(LOCOBJ)\Src\hps\sync" mkdir "$(LOCOBJ)\Src\hps\sync"
 	@if not exist "$(LOCOBJ)\Src\hps\time" mkdir "$(LOCOBJ)\Src\hps\time"
 	@if not exist "$(LOCOBJ)\Src\hps\ui" mkdir "$(LOCOBJ)\Src\hps\ui"
+	@if not exist "$(LOCOBJ)\Src\hps\i18n" mkdir "$(LOCOBJ)\Src\hps\i18n"
 	@if not exist "$(LOCOBJ)\Src\hps\iso8583" mkdir "$(LOCOBJ)\Src\hps\iso8583"
 	@if not exist "$(LOCOBJ)\Src\hps\tlv" mkdir "$(LOCOBJ)\Src\hps\tlv"
 	@if not exist "$(LOCOBJ)\Src\app\iso8583" mkdir "$(LOCOBJ)\Src\app\iso8583"
@@ -232,11 +237,11 @@ $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)
 !INCLUDE "$(DEVICE_DIR)\rules.mk"
 !INCLUDE "$(SWITCH_DIR)\rules.mk"
 
-$(LOCOBJ)\Src\app\ui\wifi_setup.o: ".\Src\app\ui\wifi_setup.c" ".\Inc\hal\net\wifi_ui.h"
+$(LOCOBJ)\Src\app\ui\wifi_setup.o: ".\Src\app\ui\wifi_setup.c" ".\Inc\hal\net\wifi_ui.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\ui\wifi_setup.c" -o "$(LOCOBJ)\Src\app\ui\wifi_setup.o"
 
 
-$(LOCOBJ)\Src\service\mobile_link.o: ".\Src\service\mobile_link.c" ".\Inc\service\mobile_link.h"
+$(LOCOBJ)\Src\service\mobile_link.o: ".\Src\service\mobile_link.c" ".\Inc\service\mobile_link.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\service\mobile_link.c" -o "$(LOCOBJ)\Src\service\mobile_link.o"
 
 
@@ -244,39 +249,42 @@ $(LOCOBJ)\Src\app\menu\menu_render.o: ".\Src\app\menu\menu_render.c" ".\Inc\app\
 	$(GCC) ".\Src\app\menu\menu_render.c" -o "$(LOCOBJ)\Src\app\menu\menu_render.o"
 
 
-$(LOCOBJ)\Src\service\network_session.o: ".\Src\service\network_session.c" ".\Inc\service\network_session.h"
+$(LOCOBJ)\Src\service\network_session.o: ".\Src\service\network_session.c" ".\Inc\service\network_session.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\service\network_session.c" -o "$(LOCOBJ)\Src\service\network_session.o"
 
 
-$(LOCOBJ)\Src\service\card_data.o: ".\Src\service\card_data.c" ".\Inc\service\card_data.h"
+$(LOCOBJ)\Src\service\card_data.o: ".\Src\service\card_data.c" ".\Inc\service\card_data.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\service\card_data.c" -o "$(LOCOBJ)\Src\service\card_data.o"
 
 
 $(LOCOBJ)\Src\app\startup\app_main.o: ".\Src\app\startup\app_main.c"
 	$(GCC) ".\Src\app\startup\app_main.c" -o "$(LOCOBJ)\Src\app\startup\app_main.o"
-$(LOCOBJ)\Src\app\menu\app_menu.o: ".\Src\app\menu\app_menu.c" ".\Inc\app\terminal\terminal.h"
+$(LOCOBJ)\Src\app\menu\app_menu.o: ".\Src\app\menu\app_menu.c" ".\Inc\app\terminal\terminal.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\menu\app_menu.c" -o "$(LOCOBJ)\Src\app\menu\app_menu.o"
-$(LOCOBJ)\Src\app\ui\app_ui.o: ".\Src\app\ui\app_ui.c" ".\Inc\app\ui\ui_dialog_lines.h" ".\Inc\app\terminal\terminal.h"
+$(LOCOBJ)\Src\app\ui\app_ui.o: ".\Src\app\ui\app_ui.c" ".\Inc\app\ui\ui_dialog_lines.h" ".\Inc\app\terminal\terminal.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\ui\app_ui.c" -o "$(LOCOBJ)\Src\app\ui\app_ui.o"
-$(LOCOBJ)\Src\app\customer\customer.o: ".\Src\app\customer\customer.c" ".\Inc\hps\encoding\hps_hex.h" ".\Inc\app\tx\transaction_debug.h"
+$(LOCOBJ)\Src\app\customer\customer.o: ".\Src\app\customer\customer.c" ".\Inc\hps\encoding\hps_hex.h" ".\Inc\app\tx\transaction_debug.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\customer\customer.c" -o "$(LOCOBJ)\Src\app\customer\customer.o"
 $(LOCOBJ)\Src\app\log\debug.o: ".\Src\app\log\debug.c"
 	$(GCC_C89) ".\Src\app\log\debug.c" -o "$(LOCOBJ)\Src\app\log\debug.o"
-$(LOCOBJ)\Src\app\startup\event_management.o: ".\Src\app\startup\event_management.c" ".\Inc\app\terminal\terminal.h" ".\Inc\pal\device\pal_timer.h" ".\Inc\app\config\terminal_config.h"
+$(LOCOBJ)\Src\app\startup\event_management.o: ".\Src\app\startup\event_management.c" ".\Inc\app\terminal\terminal.h" ".\Inc\pal\device\pal_timer.h" ".\Inc\app\config\terminal_config.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\startup\event_management.c" -o "$(LOCOBJ)\Src\app\startup\event_management.o"
+$(LOCOBJ)\Src\app\i18n\text.o: ".\Src\app\i18n\text.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
+	$(GCC) ".\Src\app\i18n\text.c" -o "$(LOCOBJ)\Src\app\i18n\text.o"
+
 $(LOCOBJ)\Src\app\i18n\language.o: ".\Src\app\i18n\language.c"
 	$(GCC) ".\Src\app\i18n\language.c" -o "$(LOCOBJ)\Src\app\i18n\language.o"
-$(LOCOBJ)\Src\app\terminal\terminal.o: ".\Src\app\terminal\terminal.c" ".\Inc\app\terminal\terminal.h"
+$(LOCOBJ)\Src\app\terminal\terminal.o: ".\Src\app\terminal\terminal.c" ".\Inc\app\terminal\terminal.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\terminal\terminal.c" -o "$(LOCOBJ)\Src\app\terminal\terminal.o"
-$(LOCOBJ)\Src\app\tx\transaction.o: ".\Src\app\tx\transaction.c" ".\Inc\app\tx\transaction_debug.h"
+$(LOCOBJ)\Src\app\tx\transaction.o: ".\Src\app\tx\transaction.c" ".\Inc\app\tx\transaction_debug.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\tx\transaction.c" -o "$(LOCOBJ)\Src\app\tx\transaction.o"
 $(LOCOBJ)\Src\app\tx\transaction_debug.o: ".\Src\app\tx\transaction_debug.c" ".\Inc\app\tx\transaction_debug.h"
 	$(GCC_C89) ".\Src\app\tx\transaction_debug.c" -o "$(LOCOBJ)\Src\app\tx\transaction_debug.o"
 $(LOCOBJ)\Src\app\tx\transaction_storage.o: ".\Src\app\tx\transaction_storage.c" ".\Inc\app\tx\transaction_storage.h"
 	$(GCC_C89) ".\Src\app\tx\transaction_storage.c" -o "$(LOCOBJ)\Src\app\tx\transaction_storage.o"
-$(LOCOBJ)\Src\app\ui\utility.o: ".\Src\app\ui\utility.c"
+$(LOCOBJ)\Src\app\ui\utility.o: ".\Src\app\ui\utility.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\ui\utility.c" -o "$(LOCOBJ)\Src\app\ui\utility.o"
-$(LOCOBJ)\Src\app\config\terminal_config.o: ".\Src\app\config\terminal_config.c" ".\Inc\service\payment_switch.h" ".\Inc\app\config\terminal_config.h" ".\Inc\hps\base\hps_policy.h"
+$(LOCOBJ)\Src\app\config\terminal_config.o: ".\Src\app\config\terminal_config.c" ".\Inc\service\payment_switch.h" ".\Inc\app\config\terminal_config.h" ".\Inc\hps\base\hps_policy.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\config\terminal_config.c" -o "$(LOCOBJ)\Src\app\config\terminal_config.o"
 $(LOCOBJ)\Src\app\crypto\des_block.o: ".\Src\app\crypto\des_block.c" ".\Inc\app\crypto\des_block.h" ".\Inc\hps\memory\hps_memory.h"
 	$(GCC_CORE) -ffreestanding -fno-builtin ".\Src\app\crypto\des_block.c" -o "$(LOCOBJ)\Src\app\crypto\des_block.o"
@@ -288,7 +296,10 @@ $(LOCOBJ)\Src\app\emv\kahroba.o: ".\Src\app\emv\kahroba.c" ".\Inc\hps\encoding\h
 	$(GCC) ".\Src\app\emv\kahroba.c" -o "$(LOCOBJ)\Src\app\emv\kahroba.o"
 $(LOCOBJ)\Src\hal\platform\hal.o: ".\Src\hal\platform\hal.c"
 	$(GCC) ".\Src\hal\platform\hal.c" -o "$(LOCOBJ)\Src\hal\platform\hal.o"
-$(LOCOBJ)\Src\service\payment_exchange.o: ".\Src\service\payment_exchange.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h"
+$(LOCOBJ)\Src\service\transaction_flow.o: ".\Src\service\transaction_flow.c" ".\Inc\service\transaction_flow.h"
+	$(GCC) ".\Src\service\transaction_flow.c" -o "$(LOCOBJ)\Src\service\transaction_flow.o"
+
+$(LOCOBJ)\Src\service\payment_exchange.o: ".\Src\service\payment_exchange.c" ".\Inc\hal\net\hal_network_io.h" ".\Inc\service\payment_switch.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\service\payment_exchange.c" -o "$(LOCOBJ)\Src\service\payment_exchange.o"
 $(LOCOBJ)\Src\hal\device\hal_debug.o: ".\Src\hal\device\hal_debug.c" ".\Inc\hal\device\hal_debug.h"
 	$(GCC) ".\Src\hal\device\hal_debug.c" -o "$(LOCOBJ)\Src\hal\device\hal_debug.o"
@@ -360,6 +371,8 @@ $(LOCOBJ)\Src\hps\memory\hps_mempool.o: ".\Src\hps\memory\hps_mempool.c"
 	$(GCC_HPS) ".\Src\hps\memory\hps_mempool.c" -o "$(LOCOBJ)\Src\hps\memory\hps_mempool.o"
 $(LOCOBJ)\Src\hps\ui\hps_menu.o: ".\Src\hps\ui\hps_menu.c"
 	$(GCC_HPS) ".\Src\hps\ui\hps_menu.c" -o "$(LOCOBJ)\Src\hps\ui\hps_menu.o"
+$(LOCOBJ)\Src\hps\i18n\hps_i18n.o: ".\Src\hps\i18n\hps_i18n.c" ".\Inc\hps\i18n\hps_i18n.h"
+	$(GCC_HPS) ".\Src\hps\i18n\hps_i18n.c" -o "$(LOCOBJ)\Src\hps\i18n\hps_i18n.o"
 $(LOCOBJ)\Src\hps\time\hps_monotonic.o: ".\Src\hps\time\hps_monotonic.c"
 	$(GCC_HPS) ".\Src\hps\time\hps_monotonic.c" -o "$(LOCOBJ)\Src\hps\time\hps_monotonic.o"
 $(LOCOBJ)\Src\hps\net\hps_net.o: ".\Src\hps\net\hps_net.c"
@@ -402,21 +415,23 @@ $(LOCOBJ)\Src\app\merchant\business_id.o: ".\Src\app\merchant\business_id.c"
 	$(GCC) ".\Src\app\merchant\business_id.c" -o "$(LOCOBJ)\Src\app\merchant\business_id.o"
 $(LOCOBJ)\Src\app\protocol\iso8583_message.o: ".\Src\app\protocol\iso8583_message.c" ".\Inc\app\protocol\iso8583_message.h" ".\Inc\service\payment_switch.h"
 	$(GCC) ".\Src\app\protocol\iso8583_message.c" -o "$(LOCOBJ)\Src\app\protocol\iso8583_message.o"
-$(LOCOBJ)\Src\app\protocol\messaging.o: ".\Src\app\protocol\messaging.c"
+$(LOCOBJ)\Src\app\protocol\messaging.o: ".\Src\app\protocol\messaging.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\protocol\messaging.c" -o "$(LOCOBJ)\Src\app\protocol\messaging.o"
-$(LOCOBJ)\Src\app\protocol\tms.o: ".\Src\app\protocol\tms.c"
+$(LOCOBJ)\Src\app\protocol\tms.o: ".\Src\app\protocol\tms.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\protocol\tms.c" -o "$(LOCOBJ)\Src\app\protocol\tms.o"
 $(LOCOBJ)\Src\app\protocol\tms_comm_params.o: ".\Src\app\protocol\tms_comm_params.c"
 	$(GCC) ".\Src\app\protocol\tms_comm_params.c" -o "$(LOCOBJ)\Src\app\protocol\tms_comm_params.o"
-$(LOCOBJ)\Src\app\receipt\receipt.o: ".\Src\app\receipt\receipt.c"
+$(LOCOBJ)\Src\app\receipt\receipt.o: ".\Src\app\receipt\receipt.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\receipt\receipt.c" -o "$(LOCOBJ)\Src\app\receipt\receipt.o"
-$(LOCOBJ)\Src\app\terminal\terminal_management.o: ".\Src\app\terminal\terminal_management.c" ".\Inc\hps\encoding\hps_hex.h" ".\Inc\app\config\terminal_config.h"
+$(LOCOBJ)\Src\app\terminal\terminal_management.o: ".\Src\app\terminal\terminal_management.c" ".\Inc\hps\encoding\hps_hex.h" ".\Inc\app\config\terminal_config.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\terminal\terminal_management.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_management.o"
-$(LOCOBJ)\Src\app\terminal\terminal_queue.o: ".\Src\app\terminal\terminal_queue.c"
+$(LOCOBJ)\Src\app\terminal\followup_queue.o: ".\Src\app\terminal\followup_queue.c"
+	$(GCC) ".\Src\app\terminal\followup_queue.c" -o "$(LOCOBJ)\Src\app\terminal\followup_queue.o"
+$(LOCOBJ)\Src\app\terminal\terminal_queue.o: ".\Src\app\terminal\terminal_queue.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\terminal\terminal_queue.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_queue.o"
-$(LOCOBJ)\Src\app\terminal\terminal_reports.o: ".\Src\app\terminal\terminal_reports.c" ".\Inc\app\tx\transaction_debug.h"
+$(LOCOBJ)\Src\app\terminal\terminal_reports.o: ".\Src\app\terminal\terminal_reports.c" ".\Inc\app\tx\transaction_debug.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\terminal\terminal_reports.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_reports.o"
-$(LOCOBJ)\Src\app\terminal\terminal_shifts.o: ".\Src\app\terminal\terminal_shifts.c"
+$(LOCOBJ)\Src\app\terminal\terminal_shifts.o: ".\Src\app\terminal\terminal_shifts.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\terminal\terminal_shifts.c" -o "$(LOCOBJ)\Src\app\terminal\terminal_shifts.o"
 $(LOCOBJ)\Src\app\tlv\ber_tlv_debug.o: ".\Src\app\tlv\ber_tlv_debug.c"
 	$(GCC_C89) ".\Src\app\tlv\ber_tlv_debug.c" -o "$(LOCOBJ)\Src\app\tlv\ber_tlv_debug.o"

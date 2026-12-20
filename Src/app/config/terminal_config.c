@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "hal/platform/hal_settings.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
@@ -720,7 +721,7 @@ bool terminal_config_initialize() {
 	printer_arabic_font_initialize();
 	//=========================================================================================================================
 	if (g_device_model == DEVICE_MODEL_UNKNOWN ) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("دستگاه ناشناخته", "Unknown terminal"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(UNKNOWN_TERMINAL));
 		return 0;
 	}
 	return 1;

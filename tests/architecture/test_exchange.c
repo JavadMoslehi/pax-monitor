@@ -22,7 +22,6 @@ const hps_lock_t *hal_exchange_lock(void) { return &gate; }
 bool hal_net_temporary_dial(void) { return false; }
 unsigned char terminal_config_get_connection_type(void) { return CONNECTION_TYPE_LAN; }
 unsigned char terminal_config_get_ssl_status(void) { return 0; }
-const char *lang_pick(const char *fa, const char *en) { (void)fa; return en; }
 bool ui_show_dialog(int kind, int n, ...) { (void)kind; (void)n; return false; }
 int mdm_send(unsigned char *p, int n) { (void)p; (void)n; assert(0); return 0; }
 int mdm_recv(unsigned char *p, unsigned short *n) { (void)p; (void)n; assert(0); return 0; }
@@ -79,6 +78,7 @@ int net_recv_framed(int fd, net_transport_proto proto, unsigned char *p, int n)
 static void *worker(void *arg)
 {
     transaction_t tx = {0};
+    tx.c_iso_msg_type = isoSale;
     int i;
     tx.reference.stan = *(int *)arg;
     for (i = 0; i < 1000; ++i) assert(net_send_in_background(&tx));
@@ -90,6 +90,7 @@ int main(void)
     pthread_t threads[4];
     int ids[] = {7, 12, 81, 93};
     transaction_t tx = {0};
+    tx.c_iso_msg_type = isoSale;
     int i;
     assert(!net_send_in_background(&tx));
     assert(count == 0);

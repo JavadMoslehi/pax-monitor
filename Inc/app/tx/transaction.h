@@ -69,15 +69,14 @@ char* transaction_kahroba_get_application_lable(transaction_t* current_transacti
 bool transaction_save_in_last_transaction_file(transaction_t* current_transaction);
 void transaction_set_ok_last_transaction(void);
 int transaction_send(transaction_t* transaction, int is_established_network);
-void transaction_send_bill_inquiry(transaction_t* transaction);
 bool transaction_is_successful(transaction_t* current_transaction);
 bool transaction_send_confirmation(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change);
 bool transaction_send_reversal(const transaction_t* original_transaction, bool connect_first, bool allow_connection_change);
-bool transaction_should_it_be_reversed(transaction_t* current_transaction);
+bool transaction_should_it_be_reversed(const transaction_t* current_transaction);
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
 void transaction_debug_build_confirmation(const transaction_t *original);
 #endif
-bool transaction_is_financial_type(transaction_t* transaction);
+bool transaction_is_financial_type(const transaction_t* transaction);
 char* transaction_get_card_number(transaction_t* current_transaction, char* outputCardNumber);
 //==================================================================================================
 transaction_t* transaction_fill_data_time(transaction_t* self);

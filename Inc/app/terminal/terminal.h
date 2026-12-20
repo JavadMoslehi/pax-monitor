@@ -114,6 +114,7 @@ void merchant_change_terminal_number(void);
 void merchant_change_merchant_name(void);
 void merchant_change_merchant_address(void);
 int terminal_prepare_mobile_data(void);
+bool terminal_poll_mobile_data(uint32_t now_ms);
 void terminal_refresh_mobile_data_icon(void);
 void terminal_change_connection_apn(void);
 void merchant_change_connection_local_port(void);
@@ -198,6 +199,7 @@ int merchant_reset_pass(int flag_type);
 int merchant_change_pass(int flag_Type);
 int pv_merchant_receive_transaction2(file_management* fs,  transaction_t* tran, hps_datetime_t* s_date, hps_datetime_t* e_date) ;
 
+void terminal_reverse_if_pending(transaction_t *tx);
 void terminal_confirmation_of_financial_send(transaction_t* pTranInfo);
 
 

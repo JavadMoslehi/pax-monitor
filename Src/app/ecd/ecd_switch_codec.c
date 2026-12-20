@@ -542,7 +542,7 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
     }
     if ((io_dto->op == TXN_OP_BALANCE_INQUIRY && !balance_response) ||
         (echo && tmp_str[0] == '0' && tmp_str[1] == '0') ||
-        (io_dto->op == TXN_OP_PURCHASE && !echo &&
+        ((io_dto->op == TXN_OP_PURCHASE || io_dto->op == TXN_OP_TOPUP) && !echo &&
          (body.data[0] != 0x02u || body.data[1] != 0x10u)) ||
         (is_confirm_op(io_dto->op) && (body.data[0] != 0x02u || body.data[1] != 0x30u)) ||
         (is_reversal_op(io_dto->op) && (body.data[0] != 0x04u || body.data[1] != 0x30u))) {

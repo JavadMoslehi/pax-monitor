@@ -128,6 +128,33 @@ int pal_net_tcp_connect(int socket, const char *ip, unsigned short port)
     return status != 0 ? status : NetConnect(socket, &address, sizeof(address));
 }
 
+/* Never fall back to a blocking socket on an unsupported Monitor SDK. */
+int pal_net_async_open(const char *ip, unsigned short port, int ethernet)
+{
+    int fd = pal_net_tcp_open();
+    int rc;
+    if (fd < 0) return fd;
+    if (Netioctl(fd, CMD_IO_SET, 1) != 0 ||
+        (ethernet && pal_net_tcp_bind_ethernet(fd) < 0)) {
+        pal_net_socket_close(fd);
+        return -1;
+    }
+    rc = pal_net_tcp_connect(fd, ip, port);
+    if (rc != 0 && rc != NET_ERR_ISCONN && rc != -14 && rc != -6) {
+        pal_net_socket_close(fd);
+        return rc;
+    }
+    return fd;
+}
+
+int pal_net_async_transfer(int socket, unsigned char *data, int length, int sending)
+{
+    int rc = sending ? pal_net_socket_send(socket, data, length, 0)
+                     : pal_net_socket_receive(socket, data, length, 0);
+    if (rc == -14 || (sending && rc == -6)) return 0;
+    return rc == 0 && !sending ? -1 : rc;
+}
+
 int pal_net_is_already_connected(int status)
 {
     return status == NET_ERR_ISCONN || status == -16;

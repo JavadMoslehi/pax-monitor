@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "hal/net/hal_network_io.h"
 #include "service/mobile_link.h"
 #include "hal/net/hal_net.h"
@@ -246,8 +247,8 @@ static void mobile_step(const char* pin)
     }
     case MOBILE_LOGIN: {
         static unsigned char empty_cred[] = "";
-        /* Guide 20.4: query the modem directly before PPP starts. */
-        mobile_clear_signal();
+        /* Retain a fresh sample from initialization if this read fails.
+         * Changing SIM/profile already invalidates cached measurements. */
         (void)mobile_sample_signal();
         LOG_INFO(LOG_MOD_GPRS, "Signal before PPP: rc=%d raw=%u apn='%s'",
             mobile_signal_result, (unsigned int)mobile_signal_sample, mobile_apn);
@@ -386,9 +387,16 @@ bool wl_wait_ready(void)
     const uint32_t started = hal_network_io.time_ms();
     if (wl_check()) return true;
     do {
-        if (wl_poll_saved()) return true;
-        if (mobile_state == MOBILE_MANUAL_RETRY || mobile_state == MOBILE_BACKOFF)
+        if (wl_poll_saved()) {
+            LOG_INFO(LOG_MOD_GPRS, "Cellular ready: wait_ms=%lu",
+                (unsigned long)(hal_network_io.time_ms() - started));
+            return true;
+        }
+        if (mobile_state == MOBILE_MANUAL_RETRY || mobile_state == MOBILE_BACKOFF) {
+            LOG_WARN(LOG_MOD_NET, "Cellular unavailable: wait_ms=%lu ppp=%d",
+                (unsigned long)(hal_network_io.time_ms() - started), mobile_ppp_result);
             return false;
+        }
         timer_create_delay(50);
     } while ((uint32_t)(hal_network_io.time_ms() - started) < MOBILE_SETUP_WAIT_MS);
     LOG_WARN(LOG_MOD_NET, "Cellular readiness wait expired; leaving pending PPP intact");
@@ -420,7 +428,7 @@ void wl_disconnect(void) {
 
 int wl_connect(void) {
     int gif_no;
-    const char* error_message = TR("اتصال به سرور برقرار نشد", "Could not connect to server");
+    const char* error_message = TXT(COULD_NOT_CONNECT_TO_SERVER);
 
     /* Fast path: reuse TCP socket already opened during GPRS preconnect. */
     if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS &&
@@ -434,7 +442,7 @@ int wl_connect(void) {
         wl_disconnect();
     }
 
-    gif_no = show_message_box(TR("اتصال به سرور", "Connecting to server"), TR("لطفا صبر کنید", "Please wait"), MB_WAITING, BOTTOM, NULL);
+    gif_no = show_message_box(TXT(CONNECTING_TO_SERVER_2), TXT(PLEASE_WAIT_3), MB_WAITING, BOTTOM, NULL);
 
     wl_disconnect();
 
@@ -461,7 +469,7 @@ int wl_connect(void) {
         }
         if (r_dev != 0 || wifi_ip[0] == '\0' || hps_cstr_compare(wifi_ip, "0.0.0.0") == 0) {
             LOG_ERR(LOG_MOD_WIFI, "Wi-Fi transport unavailable: no IPv4 address; route_rc=%d interface_rc=%d", r_route, r_dev);
-            error_message = TR("وای فای آدرس آی پی ندارد", "Wi-Fi has no IP address");
+            error_message = TXT(WI_FI_HAS_NO_IP_ADDRESS);
             goto error;
         }
         if (r_route != 0) {
@@ -472,12 +480,12 @@ int wl_connect(void) {
     case CONNECTION_TYPE_GPRS: {
         wl_status_t status;
         if (!wl_check() && !wl_wait_ready()) {
-            error_message = TR("اتصال داده سیم کارت برقرار نیست", "Mobile data is not connected");
+            error_message = TXT(MOBILE_DATA_IS_NOT_CONNECTED);
             goto error;
         }
         if (hal_network_io.get_route() != hal_network_io.cellular_route &&
             hal_network_io.set_route(hal_network_io.cellular_route) != 0) {
-            error_message = TR("مسیر ارتباط سیم کارت برقرار نیست", "Mobile route unavailable");
+            error_message = TXT(MOBILE_ROUTE_UNAVAILABLE);
             goto error;
         }
         wl_get_status(&status);

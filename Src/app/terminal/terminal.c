@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
@@ -69,9 +70,9 @@ bool merchant_wifi_search(void) {
 	wifi_get_wifi_connection_config(&config);
 	scan = !config.ssid[0] ||
 	       ui_show_dialog(DIALOG_OK_CANCEL, 3,
-	                      TR("تنظیمات وای فای", "Wi-Fi setup"),
-	                      TR("جستجوی شبکه جدید؟", "Search for a new network?"),
-	                      TR("لغو: شبکه ذخیره شده", "Cancel: use saved network"));
+	                      TXT(WI_FI_SETUP),
+	                      TXT(SEARCH_FOR_A_NEW_NETWORK),
+	                      TXT(CANCEL_USE_SAVED_NETWORK));
 	screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
 	terminal_config_set_connection_type(CONNECTION_TYPE_WIFI);
 	if (scan) {
@@ -284,8 +285,12 @@ void merchant_change_merchant_address(void) {
 		terminal_config_save_file();
     }
 }
-void terminal_refresh_mobile_data_icon(void)
+/* Only the event loop owns the icon cache. A status-bar reset forces
+ * a repaint even when the previous and current signal levels match. */
+static void update_mobile_icon(bool force)
 {
+    static unsigned char previous_mode = 0xffu;
+    static unsigned char previous_sample = 0xffu;
     static int previous_ppp = -2;
     static int previous_signal_result = -2;
     static unsigned char previous_signal = 0xffu;
@@ -296,12 +301,12 @@ void terminal_refresh_mobile_data_icon(void)
 
     if (terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS) {
         screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
+        previous_mode = 0xffu;
         previous_ppp = -2;
         previous_sim = -1;
         return;
     }
 
-    screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
     wl_get_status(&status);
     if (status.sim_initialized && status.signal_valid && status.signal_raw <= 5u) {
         /* Monitor guide: INITSIGNAL=1, INITSIGNAL+5=6 (strongest).
@@ -312,12 +317,17 @@ void terminal_refresh_mobile_data_icon(void)
          * zero bars, not a fabricated last-known positive signal. */
         icon_mode = 1u;
     }
-    screen_icon_set(SCREEN_ICON_SIGNAL, icon_mode);
-    if (status.ppp_result != previous_ppp || status.signal_result != previous_signal_result ||
+    if (force || previous_mode != icon_mode) {
+        screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
+        screen_icon_set(SCREEN_ICON_SIGNAL, icon_mode);
+        previous_mode = icon_mode;
+    }
+    if (status.sample != previous_sample || status.ppp_result != previous_ppp || status.signal_result != previous_signal_result ||
         status.held != previous_held || status.signal_raw != previous_signal || (int)status.sim_initialized != previous_sim) {
-        LOG_DBG(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u valid=%d held=%d sample=%u",
+        LOG_INFO(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u valid=%d held=%d sample=%u",
                 (int)status.sim_initialized, status.ppp_result, status.signal_result,
                 (unsigned int)status.signal_raw, (unsigned int)icon_mode, (int)status.signal_valid, (int)status.held, (unsigned int)status.sample);
+        previous_sample = status.sample;
         previous_held = status.held;
         previous_ppp = status.ppp_result;
         previous_signal_result = status.signal_result;
@@ -326,13 +336,31 @@ void terminal_refresh_mobile_data_icon(void)
     }
 }
 
+void terminal_refresh_mobile_data_icon(void)
+{
+    update_mobile_icon(true);
+}
+
+bool terminal_poll_mobile_data(uint32_t now_ms)
+{
+    static uint32_t last_update;
+    static bool was_ready;
+    const bool ready = wl_poll_saved();
+    if (was_ready != ready || (uint32_t)(now_ms - last_update) >= 1000u) {
+        last_update = now_ms;
+        was_ready = ready;
+        update_mobile_icon(false);
+    }
+    return ready;
+}
+
 int terminal_prepare_mobile_data(void)
 {
 	int progress;
 	int result;
 
-	progress = show_message_box(TR("در حال آماده‌سازی سیم‌کارت", "Initializing SIM card"),
-	                            TR("لطفاً صبر کنید", "Please wait"), MB_LOADING, BOTTOM,
+	progress = show_message_box(TXT(INITIALIZING_SIM_CARD),
+	                            TXT(PLEASE_WAIT_2), MB_LOADING, BOTTOM,
 	                            DIALOG_SHOW_NO_SLEEP);
 	result = net_init();
 	if (progress >= 0) {
@@ -341,12 +369,12 @@ int terminal_prepare_mobile_data(void)
 	terminal_refresh_mobile_data_icon();
 	if (result == -211) {
         ui_show_dialog(DIALOG_SHOW_SLEEP, 2,
-                       TR("خطای راه‌اندازی سیم‌کارت", "SIM init failed"),
-                       TR("کد خطا -211", "Error -211"));
+                       TXT(SIM_INIT_FAILED),
+                       TXT(ERROR_211));
     } else if (result != 0) {
         ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, g_sim_card
-		    ? TR("اتصال سیم کارت برقرار نشد", "Could not connect to mobile data")
-		    : TR("سیم کارت و شیار انتخابی را بررسی کنید", "Check the SIM card and selected slot"),
+		    ? TXT(COULD_NOT_CONNECT_TO_MOBILE_DATA)
+		    : TXT(CHECK_THE_SIM_CARD_AND_SELECTED_SLOT),
 		    UI_DIALOG_END);
 	}
 	return result;
@@ -390,26 +418,26 @@ void merchant_change_connection_local_port(void) {
 	}
 }
 void merchant_change_show_transaction(int index) {
-	int id;
+	const char *id;
 
 	switch (index) {
 	case 0:
-		id = TR("خرید", "Purchase");
+		id = TXT(PURCHASE);
 		break;
 	case 1:
-		id = TR("موجودی کارت", "Balance inquiry");
+		id = TXT(BALANCE_INQUIRY);
 		break;
 	case 2:
-		id = TR("پرداخت قبض", "Bill payment");
+		id = TXT(BILL_PAYMENT);
 		break;
 	case 3:
-		id = TR("خرید شارژ", "Mobile top-up");
+		id = TXT(MOBILE_TOP_UP);
 		break;
 	case 4:
 		if (0)
-			id = TR("خدمات پرداخت", "Payment services");
+			id = TXT(PAYMENT_SERVICES);
 		else
-			id = TR("خرید با شناسه", "Purchase with ID");
+			id = TXT(PURCHASE_WITH_ID);
 		break;
 	default:
 		return;
@@ -464,7 +492,7 @@ int merchant_change_connection_type(int connection_kind) {
 		if (terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC)
 			return ret;
 		terminal_config_set_connection_type(CONNECTION_TYPE_HDLC);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connection_kind == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connection_kind == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connection_kind == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TXT(CONNECTION_CHANGED_TO_2), (connection_kind == CONNECTION_TYPE_HDLC ? TXT(MODEM) : (connection_kind == CONNECTION_TYPE_LAN ? TXT(ETHERNET) : (connection_kind == CONNECTION_TYPE_WIFI ? TXT(WIFI) : TXT(GPRS)))), TXT(SUCCESSFULLY));
 		terminal_config_save_file();
 
 		net_init();
@@ -477,7 +505,7 @@ int merchant_change_connection_type(int connection_kind) {
 			return ret;
 
 		terminal_config_set_connection_type(CONNECTION_TYPE_LAN);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TR("نوع ارتباط به", "Connection changed to"), (connection_kind == CONNECTION_TYPE_HDLC ? TR("تلفن", "Modem") : (connection_kind == CONNECTION_TYPE_LAN ? TR("شبکه کابلی", "Ethernet") : (connection_kind == CONNECTION_TYPE_WIFI ? TR("وای فای", "WiFi") : TR("جی پی آر اس", "GPRS")))), TR("تغییر یافت", "successfully"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 3, TXT(CONNECTION_CHANGED_TO_2), (connection_kind == CONNECTION_TYPE_HDLC ? TXT(MODEM) : (connection_kind == CONNECTION_TYPE_LAN ? TXT(ETHERNET) : (connection_kind == CONNECTION_TYPE_WIFI ? TXT(WIFI) : TXT(GPRS)))), TXT(SUCCESSFULLY));
 		terminal_config_save_file();
 		return_value = net_init();
 	}
@@ -505,7 +533,7 @@ int merchant_change_connection_type(int connection_kind) {
 			}
 			if (wifi) {
 				ui_show_dialog_text(DIALOG_SHOW_ANY_KEY,
-				                    TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), UI_DIALOG_END);
+				                    TXT(COULD_NOT_CONNECT_TO_WI_FI), UI_DIALOG_END);
 			}
 			return -1;
 		}
@@ -513,8 +541,8 @@ int merchant_change_connection_type(int connection_kind) {
 		g_terminal_network_settings.gprs.saved_setup_type = (unsigned char)connection_kind;
 		m_force_disconnect = true;
 		(void)terminal_config_save_network();
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("نوع اتصال تغییر کرد", "Connection type changed"),
-		               wifi ? TR("وای فای", "Wi-Fi") : TR("داده سیم کارت", "Mobile data (GPRS)"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(CONNECTION_TYPE_CHANGED),
+		               wifi ? TXT(WI_FI_2) : TXT(MOBILE_DATA_GPRS_2));
 		return 1;
 	}
 
@@ -527,7 +555,7 @@ int merchant_change_connection_type(int connection_kind) {
 		case DEVICE_MODEL_S90_MONO:
 		case DEVICE_MODEL_S58_COLOR:
 		case DEVICE_MODEL_S58_MONO:
-			//ids = TR("تلفن", "Connection Type GPRS");
+			//ids = "Connection Type GPRS";
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				return ret;
 			}
@@ -537,7 +565,7 @@ int merchant_change_connection_type(int connection_kind) {
 		case DEVICE_MODEL_S80_COLOR:
 		case DEVICE_MODEL_S80_MONO_GPRS:
 		case DEVICE_MODEL_S80_COLOR_GPRS:
-			//ids = TR("جی پی آر اس", "Connection Type LAN");
+			//ids = "Connection Type LAN";
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
 				return ret;
 			}
@@ -558,7 +586,7 @@ int	merchant_reset_pass(int flag_Type) {
 		g_terminal_merchant_password = 0;
 	terminal_config_save_file();
 
-	show_message_box(TR("مغایرت مانده سرفصل", "Enter Terminal PIN"), TR("نوع شیفت تغییر کرد", "Shift type changed"), NULL/*MB_SUCCESSFULL*/, BOTTOM, DIALOG_SHOW_ANY_KEY);
+	show_message_box(TXT(ENTER_TERMINAL_PIN), TXT(SHIFT_TYPE_CHANGED), NULL/*MB_SUCCESSFULL*/, BOTTOM, DIALOG_SHOW_ANY_KEY);
 
 	return SUCCESSFULL;
 }
@@ -576,7 +604,7 @@ int merchant_change_pass(int flag_Type) {
 		if (flag_Type == 1) {
 			g_terminal_merchant_password = hps_cstr_to_long(lpsz_new_pin);
 			terminal_config_save_file();
-			show_message_box(TR("رمز کاربر تغییر کرد", "User PIN changed"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
+			show_message_box(TXT(USER_PIN_CHANGED), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 			//keyboard_waitForPressingKey();
 			return SUCCESSFULL;
 		}
@@ -591,12 +619,12 @@ int merchant_change_pass(int flag_Type) {
 				g_terminal_support_settings.static_password = hps_cstr_to_long(lpsz_new_confirm_pin);
 				terminal_config_save_file();
 
-				show_message_box(TR("رمز کاربر تغییر کرد", "User PIN changed"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
+				show_message_box(TXT(USER_PIN_CHANGED), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 				//keyboard_waitForPressingKey();
 				return SUCCESSFULL;
 			}
 			else {
-				show_message_box(TR("توجه", "Warning"), TR("رمز کاربر شیفت نادرست است", "Incorrect shift PIN"), MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
+				show_message_box(TXT(WARNING), TXT(INCORRECT_SHIFT_PIN), MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
 				//keyboard_waitForPressingKey();
 			}
 		}
@@ -664,33 +692,33 @@ int terminal_picc_detector() {
 			if (result == PICC_RESPONSE_SUCCESSFULLY_DETECTED) {
 				screen_clear();
 				pal_system_beep();
-				screen_show_string_on_center(1, TR("کارت شناسایی شد", "Card detected"));
+				screen_show_string_on_center(1, TXT(CARD_DETECTED));
 				//for delying
 				ui_get_confirm_from_user(time);
 				return PICC_OK;
 			}
 			else if (result == PICC_RESPONSE_INTERFACE_CHIP_DOES_NOT_EXIST_OR_ANORMAL) {
 				screen_clear();
-				screen_show_string_on_center(1, TR("کارت شناسایی نشد", "Card not detected"));
+				screen_show_string_on_center(1, TXT(CARD_NOT_DETECTED));
 				ui_get_confirm_from_user(time);
 				return PICC_NOT_OK;
 			}
 			else if (keyboard_is_pressed_cancle_key()) { //if cancel is pressed just return
 				//timer_createDelay(100 MILISECONDS);
 				screen_clear();
-				screen_show_string_on_center(1, TR("آزمون لغو شد", "Test canceled"));
+				screen_show_string_on_center(1, TXT(TEST_CANCELED));
 				ui_get_confirm_from_user(time);
 				return PICC_CANCELED;
 			}
 		}
 		screen_clear();
-		screen_show_string_on_center(1, TR("کارت شناسایی نشد", "Card not detected"));
+		screen_show_string_on_center(1, TXT(CARD_NOT_DETECTED));
 		ui_get_confirm_from_user(time);
 		return PICC_NOT_OK;
 		break;
 	case false:
 		screen_clear();
-		screen_show_string_on_center(1, TR("کارتخوان غیرتماسی موجود نیست", "No contactless reader"));
+		screen_show_string_on_center(1, TXT(NO_CONTACTLESS_READER));
 		ui_get_confirm_from_user(time);
 		return PICC_NOT_EXIST;
 	default:

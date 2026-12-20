@@ -50,6 +50,19 @@ void printform_print_amount(const char* szFieldNameUtf8, char* amount, int b_rev
 void printform_print_volum(const char* szFieldNameUtf8, char* amount, int b_rev);
 bool printform_print_receipt_header(transaction_t*);
 bool printform_print_receipt_remnent(transaction_t*);
+bool printform_print_current_turn_of_business_turning(transaction_t *transaction, int number);
+bool printform_print_transaction_failed(transaction_t *transaction);
+bool printform_print_bonus(transaction_t *transaction);
+void printform_pre_print_failed(transaction_t *transaction, int shift);
+void printform_pre_print_failed_charge(transaction_t *transaction);
+void printform_print_shift(terminal_shift_t *shift, terminal_shift_t *current);
+void printform_print_print_settlemnet2(transaction_t *transaction);
+void printform_print_serialand_version(void);
+void reciept_paper_print_transaction_again(transaction_t *transaction);
+void printform_print_trans_col_reference(transaction_t *transaction);
+void printform_print_trans_col(transaction_t *transaction);
+void printform_print_brand_footer(void);
+void print_rep_scroll_trans_details(transaction_t *transaction);
 void reciept_demo_show_transaction(transaction_t *transaction);
 bool receipt_print_transaction(transaction_t*, int n_print_num);
 

@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "hal/net/wifi_ui.h"
 #include "app/ui/app_ui.h"
 #include "app/ui/utility.h"
@@ -18,7 +19,7 @@ static int wifi_select_ap_from_list(const void *ap_list, int ap_count, wifi_read
         int i;
 
         screen_clear();
-        show_message_box(TR("شبکه وای فای را انتخاب کنید", "Select a Wi-Fi network"),
+        show_message_box(TXT(SELECT_A_WI_FI_NETWORK_2),
                          NULL, 0, UNKHOWN, 0);
         for (i = start; i < start + ROWS_PER_PAGE && i < ap_count; ++i) {
             hps_cstr_field(line, 23);
@@ -62,20 +63,20 @@ static int wifi_notify(wifi_ui_event_t event, int status)
 {
     switch (event) {
     case WIFI_UI_OPEN_ERROR:
-        return show_message_box(TR("توجه", "Warning"), TR("وای فای روشن نشد", "Could not start Wi-Fi"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        return show_message_box(TXT(WARNING), TXT(COULD_NOT_START_WI_FI), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
     case WIFI_UI_SCANNING:
-        return show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("جستجوی شبکه های وای فای", "Scanning for Wi-Fi networks"), 0, BOTTOM, 0);
+        return show_message_box(TXT(PLEASE_WAIT), TXT(SCANNING_FOR_WI_FI_NETWORKS), 0, BOTTOM, 0);
     case WIFI_UI_NO_NETWORK:
-        return show_message_box(TR("توجه", "Warning"), TR("شبکه وای فای یافت نشد", "No Wi-Fi networks found"), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
+        return show_message_box(TXT(WARNING), TXT(NO_WI_FI_NETWORKS_FOUND), MB_ERROR, UNKHOWN, DIALOG_SHOW_SLEEP);
     case WIFI_UI_CONNECTING:
-        return show_message_box(TR("در حال بارگذاری ...", "Please Wait"), TR("در حال اتصال به وای فای", "Connecting to Wi-Fi"), 0, BOTTOM, 0);
+        return show_message_box(TXT(PLEASE_WAIT), TXT(CONNECTING_TO_WI_FI), 0, BOTTOM, 0);
     case WIFI_UI_CONNECT_ERROR:
-        return show_message_box(TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        return show_message_box(TXT(COULD_NOT_CONNECT_TO_WI_FI), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
     case WIFI_UI_LINK_ERROR:
-        return show_message_box(status == -2 ? TR("آدرس آی پی دریافت نشد", "Wi-Fi did not get an IP address")
-                                   : TR("اتصال وای فای برقرار نشد", "Could not connect to Wi-Fi"), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
+        return show_message_box(status == -2 ? TXT(WI_FI_DID_NOT_GET_AN_IP_ADDRESS)
+                                   : TXT(COULD_NOT_CONNECT_TO_WI_FI), NULL, 0, BOTTOM, DIALOG_SHOW_SLEEP);
     case WIFI_UI_SAVE_ERROR:
-        return show_message_box(TR("وای فای وصل شد ولی تنظیمات ذخیره نشد", "Wi-Fi connected, but settings could not be saved"),
+        return show_message_box(TXT(WI_FI_CONNECTED_BUT_SETTINGS_COULD_NOT_BE_SAVED),
                          NULL, MB_ERROR, TOP, DIALOG_SHOW_SLEEP);
     }
     return 0;

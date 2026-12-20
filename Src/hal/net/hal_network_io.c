@@ -36,7 +36,9 @@ const hal_network_io_t hal_network_io = {
     pal_wifi_connect_saved,
     pal_wifi_poll_saved_link,
     PAL_NET_ROUTE_CELLULAR,
-    PAL_NET_ROUTE_WIFI
+    PAL_NET_ROUTE_WIFI,
+    pal_net_async_open,
+    pal_net_async_transfer
 };
 
 #include "hal/net/hal_exchange_lock.h"

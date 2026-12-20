@@ -37,6 +37,8 @@ typedef struct hal_network_io_s {
     int (*wifi_poll_saved_link)(void);
     int cellular_route;
     int wifi_route;
+    int (*async_open)(const char *ip, unsigned short port, int ethernet);
+    int (*async_transfer)(int socket, unsigned char *data, int length, int sending);
 } hal_network_io_t;
 
 extern const hal_network_io_t hal_network_io;

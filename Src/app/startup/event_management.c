@@ -1,3 +1,5 @@
+#include "app/i18n/text.h"
+#include "app/terminal/followup_queue.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/net/pal_network_io.h"
 unsigned long m_h_main_handle = 0;
@@ -77,7 +79,7 @@ static bool event_management_initialize(void) {
 	printer_arabic_font_initialize();
 	if (g_device_model == DEVICE_MODEL_UNKNOWN) {
 		LOG_ERR(LOG_MOD_APP, "Terminal model is unsupported");
-		ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, TR("مدل دستگاه شناسایی نشد", "Terminal model not recognized"), UI_DIALOG_END); //ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("مدل دستگاه شناسایی نشد", "Terminal model not recognized"));
+		ui_show_dialog_text(DIALOG_SHOW_ANY_KEY, TXT(TERMINAL_MODEL_NOT_RECOGNIZED), UI_DIALOG_END); //ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(TERMINAL_MODEL_NOT_RECOGNIZED));
 		return false;
 	}
 
@@ -121,14 +123,14 @@ static void event_management_start_runtime(void) {
              (int)terminal_has_pending_transactions());
     if (initialize_network && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
         if (terminal_is_provisioned()) {
-            int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
+            int loading = show_message_box(TXT(STARTING_TERMINAL),
                                            NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
             wl_start_saved();
             (void)wl_wait_ready();
             if (loading >= 0) display_gif_stop(loading);
         } else (void)terminal_prepare_mobile_data();
 	} else {
-		int loading = show_message_box(TR("در حال آماده سازی دستگاه", "Starting terminal"),
+		int loading = show_message_box(TXT(STARTING_TERMINAL),
 		                               NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
 		if (initialize_network) {
 			(void)net_init();
@@ -154,40 +156,13 @@ static void event_management_start_runtime(void) {
 }
 static bool update_connection_status(const uint8_t connection) {
 	bool ready = true;
-	//static bool notified;
-	//static uint32_t last_mobile_status_ms;
-	//if (connection == CONNECTION_TYPE_WIFI) {
-	//	pal_wifi_poll_saved_link();
-	//}
-	//else if (connection == CONNECTION_TYPE_GPRS && (terminal_has_business_id() || event_management_has_saved_network())) {
-	//	const uint32_t now = pal_timer_get_count();
-	//	ready = wl_poll_saved();
-	//	if (wl_last_init_error() == 0) {
-	//		notified = false;
-	//	}
-	//	if (!ready && wl_last_init_error() != 0) {
-	//		if (!notified) {
-	//			notified = true;
-	//			screen_icon_set(SCREEN_ICON_SIGNAL, SCREEN_ICON_DISABLE);
-	//			ui_show_dialog(DIALOG_SHOW_SLEEP,
-	//				2,
-	//				TR("راه‌اندازی سیم‌کارت ناموفق بود", "SIM setup failed"),
-	//				TR("تنظیمات شبکه را بررسی کنید", "Check network settings"));
-	//		}
-	//	}
-	//	if ((uint32_t)(now - last_mobile_status_ms) >= 1000u) {
-	//		last_mobile_status_ms = now;
-	//		terminal_refresh_mobile_data_icon();
-	//	}
-	//}
 	switch (connection) {
 	case CONNECTION_TYPE_WIFI:
 		pal_wifi_poll_saved_link();
 		break;
-	case CONNECTION_TYPE_GPRS: {
-		const uint32_t now = pal_timer_get_count();
-		ready = wl_poll_saved();
-	} break;
+	case CONNECTION_TYPE_GPRS:
+        ready = terminal_poll_mobile_data(pal_timer_get_count());
+        break;
 	default:
 		break;
 	}
@@ -195,9 +170,9 @@ static bool update_connection_status(const uint8_t connection) {
 	return ready;
 }
 static void event_management_poll_once(void) {
-	if (update_connection_status(terminal_config_get_connection_type())) {
-		event_management_check_pending_reversal(NULL, NULL);
-	}
+    const bool ready = update_connection_status(terminal_config_get_connection_type());
+    if (ready) event_management_check_pending_reversal(NULL, NULL);
+    followup_poll(ready);
 	event_management_poll_magstripe(NULL, NULL);
 	event_management_poll_keyboard(NULL, NULL);
 #if TERMINAL_PERIODIC_CONFIG_ENABLED
@@ -331,7 +306,7 @@ int event_management_check_timers(char* output_string, char* input_string) {
 		case DEVICE_MODEL_D210_COLOR:
 		case DEVICE_MODEL_S90_MONO:case DEVICE_MODEL_S90_COLOR:
 		case DEVICE_MODEL_S910_COLOR:case DEVICE_MODEL_S910_MONO:
-			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 3, TR("حالت خواب", "Sleep mode"), TR("در حال صرفه جویی انرژی", "Saving power"), TR("کلیدی را فشار دهید", "Press any key to wake"));
+			ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 3, TXT(SLEEP_MODE_2), TXT(SAVING_POWER), TXT(PRESS_ANY_KEY_TO_WAKE));
 			break;
 		}
 		//============================================================================================================================================
@@ -376,7 +351,7 @@ int event_management_check_pending_reversal(char* output_string, char* input_str
                 : (ticks >= (15 SECONDS) ? (30 SECONDS) : (unsigned short)(ticks * 2u));
             timer_set_time_out(&transactionReverseTimer, retry);
             timer_start(&transactionReverseTimer);
-			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+			//uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig.connectionType == CONNECTION_TYPE_HDLC ? "Error No Line Found" : "Error No Network Found");
 		}
 		beh_reset_idle();
 	}
@@ -573,7 +548,7 @@ int event_management_detect_time_connect_to_configuration_server_1(char* output_
 		hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 		date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 		terminal_config_configuration_server_set_last_connection_date_time(&dt);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(NEXT_TMS_CONNECTION_TOMORROW), TXT(TMS_HAS_BEEN_SET));
 		//=====================================================================================================================
 		terminal_config_save_file();
 		//=====================================================================================================================
@@ -619,7 +594,7 @@ int event_management_detect_time_connect_to_configuration_server_2(char* output_
 			hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 			date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 			terminal_config_configuration_server_set_last_connection_date_time(&dt);
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(NEXT_TMS_CONNECTION_TOMORROW), TXT(TMS_HAS_BEEN_SET));
 		}
 		//=====================================================================================================================
 		terminal_config_save_file();
@@ -671,7 +646,7 @@ int event_management_detect_time_connect_to_configuration_server_33333333(char* 
 				hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
 				date_time_set_day(&dt, date_time_get_day(&dt) + 1);
 				terminal_config_configuration_server_set_last_connection_date_time(&dt);
-				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"), TR("زمان اتصال فردا", "TMS Has Been Set"));
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(NEXT_TMS_CONNECTION_TOMORROW), TXT(TMS_HAS_BEEN_SET));
 			}
 			//=====================================================================================================================
 			terminal_config_save_file();
@@ -741,20 +716,20 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 
 	if (!hasWifi && !hasGprs && !hasLan && !has_modem) {
 		LOG_WARN(LOG_MOD_APP, "Network setup unavailable: no supported interface found");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("امکان اتصال شبکه یافت نشد", "No network interface found"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(NO_NETWORK_INTERFACE_FOUND));
 		return false;
 	}
 
-	connMenu = menu_create_i18n(I18N_FA_EN("نوع اتصال را انتخاب کنید", "Select network type"), NULL, NULL, 0u, NULL, NULL, 0u);
+	connMenu = menu_create_i18n(TXT_ITEM(SELECT_NETWORK_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (!connMenu) {
 		LOG_ERR(LOG_MOD_APP, "Could not create the network selection menu");
 		return false;
 	}
 
-	if (hasWifi) menu_add_sub_i18n(connMenu, I18N_FA_EN("وای فای", "Wi-Fi"), first_boot_pick_wifi, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
-	if (hasGprs) menu_add_sub_i18n(connMenu, I18N_FA_EN("سیم کارت", "Mobile data (GPRS)"), first_boot_pick_gprs, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
-	if (hasLan) menu_add_sub_i18n(connMenu, I18N_FA_EN("شبکه کابلی", "Ethernet (LAN)"), first_boot_pick_lan, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
-	if (has_modem) menu_add_sub_i18n(connMenu, I18N_FA_EN("خط تلفن", "Dial-up"), first_boot_pick_modem, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (hasWifi) menu_add_sub_i18n(connMenu, TXT_ITEM(WI_FI_2), first_boot_pick_wifi, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (hasGprs) menu_add_sub_i18n(connMenu, TXT_ITEM(MOBILE_DATA_GPRS), first_boot_pick_gprs, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (hasLan) menu_add_sub_i18n(connMenu, TXT_ITEM(ETHERNET_LAN), first_boot_pick_lan, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
+	if (has_modem) menu_add_sub_i18n(connMenu, TXT_ITEM(DIAL_UP), first_boot_pick_modem, &selected_network, sizeof(selected_network), NULL, NULL, 0u);
 
     ui_show_menu(connMenu);
 	menu_destroy_menu(connMenu);
@@ -788,7 +763,7 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 			ready = net_init() != 0;
 			if (!ready) {
 				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1,
-				               TR("اتصال شبکه کابلی برقرار نشد", "Ethernet setup failed"));
+				               TXT(ETHERNET_SETUP_FAILED_2));
 			}
 		} else {
 			ready = false;
@@ -820,7 +795,7 @@ static bool event_management_run_first_boot_connection_wizard(void) {
 	}
 	if (selected_network != CONNECTION_TYPE_WIFI && !terminal_config_save_network()) {
 		LOG_WARN(LOG_MOD_APP, "Network is ready but settings could not be saved");
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("شبکه آماده است ولی تنظیمات ذخیره نشد", "Network ready, but settings could not be saved"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(NETWORK_READY_BUT_SETTINGS_COULD_NOT_BE_SAVED));
 	}
 	m_force_disconnect = true;
 	LOG_INFO(LOG_MOD_APP, "Network setup complete: network=%s",
@@ -847,8 +822,8 @@ int event_management_check_configuration(char* output_string, char* input_string
 				LOG_INFO(LOG_MOD_APP, "Terminal is unprovisioned; starting network setup");
 				bool setup_ok = event_management_run_first_boot_connection_wizard();
                 if (!setup_ok && wl_last_init_error() != 0 &&
-                    ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("انتخاب دوباره شبکه؟", "Choose network again?"),
-                                   TR("تایید برای انتخاب", "Enter to select"))) {
+                    ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(CHOOSE_NETWORK_AGAIN),
+                                   TXT(ENTER_TO_SELECT))) {
                     setup_ok = event_management_run_first_boot_connection_wizard();
                 }
                 if (!setup_ok) break;
@@ -911,8 +886,8 @@ int event_management_check_configuration(char* output_string, char* input_string
 				terminal_config_configuration_server_set_next_date_time_to_schedule();
 				terminal_config_configuration_server_set_need_to_connect_today(false);
 				if (TERMINAL_PERIODIC_CONFIG_ENABLED) ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, 
-					TR("اتصال بعدی فردا است", "Next TMS connection tomorrow"),
-					TR("زمان اتصال فردا", "TMS Has Been Set"));
+					TXT(NEXT_TMS_CONNECTION_TOMORROW),
+					TXT(TMS_HAS_BEEN_SET));
 			}
 			//=====================================================================================================================
 			terminal_config_save_file();
@@ -984,7 +959,7 @@ void key_pressed_detect_key(char character) {
 	case KBD_UP:{
 		switch (screen_is_color()) {
 		case true:{
-			if (menu_check_terminal_password(TR("نمایش تراکنش ها", "Show transactions"))) {
+			if (menu_check_terminal_password(TXT(SHOW_TRANSACTIONS))) {
 				report_trans_scroll();
 			}
 		}break;
@@ -996,7 +971,7 @@ void key_pressed_detect_key(char character) {
 		switch (screen_is_color()) {
 		case true:
 		{
-			if (menu_check_terminal_password(TR("آخرین تراکنش", "Last transaction"))) {
+			if (menu_check_terminal_password(TXT(LAST_TRANSACTION_2))) {
 				 terminal_show_transaction_last();
 			}
 		}
@@ -1027,7 +1002,7 @@ void key_pressed_detect_key(char character) {
 		if (terminal_is_provisioned()) {
 			if (!net_preconnect(true)) {
 				if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-					show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
+					show_message_box(TXT(COULD_NOT_CONNECT), NULL, MB_WARRNING, TOP, NULL);
 					timer_start(&g_menu_timer);
 					while (!(keyboard_get_key())) {
 						if (timer_is_timed_out(&g_menu_timer)) {
@@ -1039,7 +1014,7 @@ void key_pressed_detect_key(char character) {
 					net_post_disconnect();
 				}
 				else if (terminal_config_get_connection_type() != CONNECTION_TYPE_WIFI) {
-					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
+					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TXT(NO_TELEPHONE_LINE) : TXT(NETWORK_UNAVAILABLE));
 				}
 				net_post_disconnect();
 			}
@@ -1052,7 +1027,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY1:
 	{
-		if (menu_check_manager_dynamic_password(TR("چاپ تنظیمات ارتباط", "Print network settings"))) {
+		if (menu_check_manager_dynamic_password(TXT(PRINT_NETWORK_SETTINGS))) {
 			merchant_print_cnn_settings();
 		}
 	}
@@ -1060,7 +1035,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY2:
 	{
-		if (menu_check_terminal_password(TR("نوع اتصال", "Connection type"))) {
+		if (menu_check_terminal_password(TXT(CONNECTION_TYPE_2))) {
 			switch (g_device_model) {
 			case DEVICE_MODEL_D210_COLOR:
 			case DEVICE_MODEL_S910_COLOR:
@@ -1100,7 +1075,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY4:
 	{
-		if (menu_check_terminal_password(TR("گزارش ها", "Reports"))) {
+		if (menu_check_terminal_password(TXT(REPORTS_2))) {
 			menu_transaction_show_reports_menu(NULL, 0u);
 		}
 	}
@@ -1108,7 +1083,7 @@ void key_pressed_detect_key(char character) {
 	//========================================================================================================
 	case KBD_KEY5:
 	{
-		if (menu_check_terminal_password(TR("گزارش سرجمع کل", "Merchant Reporttotally Currentdate"))) {
+		if (menu_check_terminal_password(TXT(MERCHANT_REPORTTOTALLY_CURRENTDATE))) {
 			terminal_show_transaction_totally_current_date();
 			//terminal_showTransactionTotally();
 		}

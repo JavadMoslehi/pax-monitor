@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "service/network_session.h"
 #include "hal/net/hal_network_io.h"
 #include "app/config/terminal_config.h"
@@ -64,7 +65,7 @@ static bool net_build_dial_string(char* dial_number, size_t cap) {
         hps_cstr_format_unbounded(dial_number, "%s.", g_terminal_network_settings.hdlc.telephone_number2);
         return true;
     }
-    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(COULD_NOT_CONNECT));
     return false;
 }
 
@@ -90,7 +91,7 @@ int mdm_dial(void) {
     }
 
     LOG_DBG(LOG_MOD_NET, "mdm_dial failed: ucRet=%hhx", uc_ret);
-    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("اتصال برقرار نشد", "Could not connect"));
+    ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(COULD_NOT_CONNECT));
     return false;
 }
 
@@ -219,7 +220,7 @@ int net_connect(void) {
     case CONNECTION_TYPE_HDLC: {
         unsigned char uc_ret = 0xFF;
         int tries = 0;
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("به سرور", "To server"), TR("در حال اتصال", "Connecting"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TXT(TO_SERVER), TXT(CONNECTING));
         while (tries++ < 600) {
             uc_ret = hal_network_io.modem_check();
             if (uc_ret == 0x0a) {
@@ -327,7 +328,7 @@ int net_connect_ssl(const char* ip, unsigned short port, bool initSsl) {
         return -1;
     }
     if (initSsl) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("در حال آماده سازی دستگاه", "Starting terminal"), TR("در حال بارگذاری ...", "Please Wait"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TXT(STARTING_TERMINAL), TXT(PLEASE_WAIT));
         ssl_init();
     }
     LOG_INFO(LOG_MOD_SSL, "Connecting: transport=tls endpoint=%s:%u", ip, (unsigned int)port);

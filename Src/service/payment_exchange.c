@@ -1,3 +1,5 @@
+#include "app/i18n/text.h"
+#include "service/transaction_flow.h"
 #include "hal/net/hal_exchange_lock.h"
 #include "service/payment_exchange.h"
 #include "service/payment_switch.h"
@@ -71,15 +73,14 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
         return false;
     }
     if (hps_byte_buffer_init(&message, frame + prefix, (size_t)(capacity - prefix)) != HPS_OK ||
-        payment_switch.pack(exchange, &message, transaction) < 0 ||
-        hps_byte_buffer_length(&message) == 0u) {
+        !transaction_flow_encode(exchange, transaction, &message)) {
         transaction->result.communication_error = COMM_ERR_BADFORMAT;
         LOG_WARN(LOG_MOD_NET, "Could not encode transaction: transport=%s", transport);
         return false;
     }
 
     if (show_ui) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("درخواست", "Request"), TR("در حال ارسال", "Sending"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TXT(REQUEST), TXT(SENDING));
     }
     wire_bytes = prefix + (int)hps_byte_buffer_length(&message);
     result = net_transaction_write(frame, wire_bytes, framed, proto);
@@ -99,7 +100,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
     else if (transaction_is_financial_type(transaction) &&
         terminal_config_debug_current() == TERMINAL_DEBUG_DROP_0210) {
         terminal_config_debug_end();
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TR("در حال ساخت اصلاحیه", "Preparing reversal"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 1, TXT(PREPARING_REVERSAL));
         transaction->result.communication_error = COMM_ERR_RECEIVETIMEOUT;
         transaction->result.action_code = -1;
         LOG_WARN(LOG_MOD_NET, "TEST 0420: 0200 saved, skipping 0210 read stan=%d",
@@ -110,7 +111,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
     }
 
     if (show_ui) {
-        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TR("پاسخ سرور", "Server response"), TR("در حال دریافت", "Receiving"));
+        ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TXT(SERVER_RESPONSE), TXT(RECEIVING));
     }
     wire_bytes = net_transaction_read(frame, capacity, framed, proto);
     if (wire_bytes <= prefix) {
@@ -131,12 +132,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
     }
     payment_switch.trace(transport, true, framed, frame, (size_t)wire_bytes);
 
-    transaction->result.communication_error = COMM_ERR_SUCCESSFUL;
-    if (payment_switch.unpack(exchange, frame + prefix, payload_bytes, transaction) < 0) {
-        transaction->result.communication_error = COMM_ERR_BADFORMAT;
-        return false;
-    }
-    return true;
+    return transaction_flow_decode(exchange, transaction, frame + prefix, payload_bytes);
 }
 
 static int send_foreground(transaction_t* transaction) {
@@ -148,7 +144,7 @@ static int send_foreground(transaction_t* transaction) {
     bool ret;
 
     if (net_transaction_transport(connection_kind, NET_PROTO_TCP) == NULL) {
-        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("نوع اتصال نامشخص است", "Unknown connection type"));
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(UNKNOWN_CONNECTION_TYPE));
         return false;
     }
 
@@ -160,12 +156,6 @@ static int send_foreground(transaction_t* transaction) {
     transaction_debug("Transaction after network exchange", transaction);
 
     display_gif_stop(gif_no);
-    if (!ret) return false;
-    if (payment_switch.matches(&exchange) == false) {
-        transaction->result.communication_error = COMM_ERR_BADFORMAT;
-        transaction->result.action_code = -1;
-        return false;
-    }
     return ret;
 }
 
@@ -177,12 +167,7 @@ static int send_background(transaction_t* transaction) {
         transaction->result.communication_error = COMM_ERR_NOSETTING;
         return false;
     }
-    if (!net_exchange_transaction(transaction, type, false, &exchange)) return false;
-    if (!payment_switch.matches(&exchange)) {
-        transaction->result.communication_error = COMM_ERR_BADFORMAT;
-        return false;
-    }
-    return true;
+    return net_exchange_transaction(transaction, type, false, &exchange);
 }
 
 

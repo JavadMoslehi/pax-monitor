@@ -1,5 +1,17 @@
 #include "hal/net/hal_network_io.h"
 #include <assert.h>
+#include "app/terminal/terminal.h"
+static unsigned char mode;
+static unsigned char link = CONNECTION_TYPE_GPRS;
+static unsigned int paints;
+unsigned char terminal_config_get_connection_type(void) { return link; }
+void screen_icon_set(unsigned char icon, unsigned char value)
+{
+    if (icon == SCREEN_ICON_SIGNAL) {
+        mode = value;
+        ++paints;
+    }
+}
 #include "app/config/terminal_config.h"
 #include "hal/net/hal_net.h"
 #include "pal/net/pal_network_io.h"
@@ -53,8 +65,10 @@ int pal_net_cellular_signal(unsigned char *level)
 {
     assert(phase >= 2);
     ++samples;
-    *level = now < 2000u ? 2u : 0xffu;
-    return now < 2000u ? 0 : -1;
+    if (samples == 1) { *level = 2u; return 0; }
+    if (now >= 18000u) { *level = now < 20000u ? 0u : 4u; return 0; }
+    *level = 0xffu;
+    return -1;
 }
 
 const hal_network_io_t hal_network_io = {
@@ -74,22 +88,34 @@ int main(void)
 {
     wl_status_t status;
     int before;
-    assert(!wl_poll_saved() && phase == 1);
-    assert(!wl_poll_saved() && phase == 2);
-    assert(!wl_poll_saved() && phase == 3);
+    assert(!terminal_poll_mobile_data(now) && phase == 1);
+    assert(!terminal_poll_mobile_data(now) && phase == 2);
+    assert(!terminal_poll_mobile_data(now) && phase == 3);
     now = 199u;
-    assert(!wl_poll_saved() && checks == 0);
+    assert(!terminal_poll_mobile_data(now) && checks == 0);
     now = 200u;
-    assert(!wl_poll_saved() && checks == 1);
-    assert(wl_poll_saved() && phase == 4);
+    assert(!terminal_poll_mobile_data(now) && checks == 1);
+    assert(terminal_poll_mobile_data(now) && phase == 4);
+    assert(paints == 1u && mode == 4u);
     now = 2300u;
-    assert(wl_poll_saved());
+    assert(terminal_poll_mobile_data(now));
     before = samples;
     wl_get_status(&status);
     assert(status.signal_valid && status.held && status.signal_raw == 2);
     now = 16000u;
     wl_get_status(&status);
     assert(!status.signal_valid && !status.held && status.signal_raw == 0xff);
-    assert(samples == before);
+    assert(samples == before && paints == 1u);
+    assert(terminal_poll_mobile_data(now) && mode == 1u);
+    now = 18000u;
+    assert(terminal_poll_mobile_data(now) && mode == 6u);
+    now = 20000u;
+    assert(terminal_poll_mobile_data(now) && mode == 2u);
+    assert(paints == 4u);
+    terminal_refresh_mobile_data_icon();
+    assert(paints == 5u && mode == 2u);
+    link = CONNECTION_TYPE_WIFI;
+    terminal_refresh_mobile_data_icon();
+    assert(mode == SCREEN_ICON_DISABLE);
     return 0;
 }

@@ -1,3 +1,5 @@
+#include "app/i18n/text.h"
+#include "app/terminal/followup_queue.h"
 #include "app/customer/customer.h"
 #include "app/startup/event_management.h"
 #include "hps/string/hps_fixed_str.h"
@@ -149,11 +151,11 @@ static menu_result menu_set_lang_english(void *obj, size_t obj_size) {
 
 menu_result menu_change_language(void *obj, size_t obj_size) {
 	menu_result res = MENU_STAY;
-	Menu* langMenu = menu_create_i18n(I18N_FA_EN("تغییر زبان", "Language"), NULL, NULL, 0u, NULL, NULL, 0u);
+	Menu* langMenu = menu_create_i18n(TXT_ITEM(LANGUAGE), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (!langMenu) return MENU_STAY;
 	langMenu->selected_index = (lang_get() == LANG_EN) ? 2 : 1;
-	menu_add_sub_text(langMenu, "فارسی",   menu_set_lang_persian, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_text(langMenu, "English", menu_set_lang_english, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_text(langMenu, lang_native_name(LANG_FA),   menu_set_lang_persian, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_text(langMenu, lang_native_name(LANG_EN), menu_set_lang_english, obj, obj_size, NULL, NULL, 0u);
 	res = ui_show_menu(langMenu);
 	menu_destroy_menu(langMenu);
 	return res;
@@ -179,13 +181,13 @@ bool ui_change_minimum_amount_for_print(void) {
 
 		switch (screen_is_color()) {
 		case true:
-			show_message_box(TR("حداقل مبلغ چاپ رسید", "Minimum receipt amount"), NULL, NULL, UNKHOWN, NULL);
-			display_show_text_center_new(2, TR("حداقل مبلغ چاپ رسید", "Minimum receipt amount"));
-			display_show_text_center_new(3, TR("ریال", "Rial"));
+			show_message_box(TXT(MINIMUM_RECEIPT_AMOUNT), NULL, NULL, UNKHOWN, NULL);
+			display_show_text_center_new(2, TXT(MINIMUM_RECEIPT_AMOUNT));
+			display_show_text_center_new(3, TXT(RIAL));
 			n_l = 4;
 			break;
 		case false:
-			show_message_box(TR("حداقل مبلغ چاپ رسید", "Minimum receipt amount"), TR("ریال", "Rial"), NULL, UNKHOWN, NULL);
+			show_message_box(TXT(MINIMUM_RECEIPT_AMOUNT), TXT(RIAL), NULL, UNKHOWN, NULL);
 			n_l = 3;
 			break;
 		}
@@ -212,7 +214,7 @@ bool ui_change_minimum_amount_for_print(void) {
 				break;
 			}
 			if (hps_cstr_to_int(input) < MINIMUM_AMOUNT_TO_PRINT) {
-				show_message_box(TR("مبلغ کمتر از حد مجاز است", "Amount is below the minimum"), NULL, MB_WARRNING, TOP, DIALOG_SHOW_SLEEP);
+				show_message_box(TXT(AMOUNT_IS_BELOW_THE_MINIMUM), NULL, MB_WARRNING, TOP, DIALOG_SHOW_SLEEP);
 				screen_clear();
 				continue;
 			}
@@ -236,13 +238,13 @@ bool ui_change_minimum_amount_for_print(void) {
 
 void menu_display_main_menu_for_mono_devices(void) {
 	Menu* menu = NULL;
-    menu = menu_create_menu(TR("منوی اصلی", "Main menu"), NULL, NULL, 0u, NULL, NULL, 0u);
+    menu = menu_create_menu(TXT(MAIN_MENU), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (menu == NULL)
 		return;
 	{
-		menu_create_sub_menu(menu, TR("مشتری", "Customer"), menu_show_customer_menu_before_getting_card_track2, NULL, 0u, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("پذیرنده", "Merchant"), menu_merchant, NULL, 0u, &get_terminal_password, NULL, 0u);
-		menu_create_sub_menu(menu, TR("پشتیبانی", "Support"), menu_supporter, NULL, 0u, &get_manager_password, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(CUSTOMER), menu_show_customer_menu_before_getting_card_track2, NULL, 0u, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MERCHANT), menu_merchant, NULL, 0u, &get_terminal_password, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(SUPPORT), menu_supporter, NULL, 0u, &get_manager_password, NULL, 0u);
 	}
 	ui_show_menu(menu);
 	menu_destroy_menu(menu);
@@ -254,11 +256,11 @@ GoBack:
 	timer_start(&g_menu_timer);
 	screen_clear();
 	font_select_default_screen();
-	screen_show_string_on_center(0, TR("منوی اصلی", "Main menu"));
-	screen_show_string_on_center(1, TR("1. مشتری", "1. Customer"));
-	screen_show_string_on_center(2, TR("2. پذیرنده", "2. Merchant"));
-	screen_show_string_on_center(3, TR("3. پشتیبانی", "3. Support"));
-	screen_show_string_on_center(4, TR("4. خاموش کردن", "4. Power off"));
+	screen_show_string_on_center(0, TXT(MAIN_MENU));
+	screen_show_string_on_center(1, TXT(MSG_1_CUSTOMER));
+	screen_show_string_on_center(2, TXT(MSG_2_MERCHANT));
+	screen_show_string_on_center(3, TXT(MSG_3_SUPPORT));
+	screen_show_string_on_center(4, TXT(MSG_4_POWER_OFF));
 	while (!timer_is_timed_out(&g_menu_timer)) {
 		char key_pressed_by_user = -1;
 		if (!(key_pressed_by_user = keyboard_get_key())) {
@@ -309,7 +311,7 @@ GoBack:
 		{
 			switch (screen_is_color()) {
 			case true:
-				if (ui_show_dialog(DIALOG_CANCEL_OK, 1, TR("دستگاه خاموش شود؟", "Turn off terminal?"))) {
+				if (ui_show_dialog(DIALOG_CANCEL_OK, 1, TXT(TURN_OFF_TERMINAL))) {
 					pal_system_power_off();
 				}
 				else {
@@ -384,7 +386,7 @@ Menu* menu_create_menu(const char* title, menu_action_fn_t action, void *action_
 		hps_cstr_define(sz_display_number, 31);
 		hps_cstr_define(tmp_utf8, 47);
 		common_thousands_group(amount_market, sz_display_number);
-		hps_cstr_format(tmp_utf8, sizeof(tmp_utf8), "%s %s", sz_display_number, TR("ریال", "Rial"));
+		hps_cstr_format(tmp_utf8, sizeof(tmp_utf8), "%s %s", sz_display_number, TXT(RIAL));
 		hps_cstr_copy_padded(menu->title, tmp_utf8, sizeof(menu->title) - 1u);
 	}
 	else if (title != NULL) {
@@ -527,7 +529,7 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 	case true:
 		break;
 	case false:
-		show_message_box(TR("شارژ کافی ندارد", "Low battery"), TR("باتری پایانه", "Terminal battery"), MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
+		show_message_box(TXT(LOW_BATTERY), TXT(TERMINAL_BATTERY), MB_WARRNING, TOP, DIALOG_SHOW_ANY_KEY);
 		break;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -545,7 +547,7 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 	if (!net_preconnect(true)) {
 		switch (terminal_config_get_connection_type()) {
 		case CONNECTION_TYPE_GPRS:
-			show_message_box(TR("اتصال برقرار نشد", "Could not connect"), NULL, MB_WARRNING, TOP, NULL);
+			show_message_box(TXT(COULD_NOT_CONNECT), NULL, MB_WARRNING, TOP, NULL);
 			timer_start(&g_menu_timer);
 			if (keyboard_wait_for_pending_key(&g_menu_timer) == '\0') {
 				goto cleanup;
@@ -555,11 +557,11 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 
 		case CONNECTION_TYPE_HDLC:
 		case CONNECTION_TYPE_LAN:
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TR("خط تلفن در دسترس نیست", "No telephone line") : TR("شبکه در دسترس نیست", "Network unavailable"));
+			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TXT(NO_TELEPHONE_LINE) : TXT(NETWORK_UNAVAILABLE));
 			break;
 
 		case CONNECTION_TYPE_WIFI:
-            ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("وای‌فای متصل نیست", "Wi-Fi disconnected"));
+            ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(WI_FI_DISCONNECTED));
             break;
 
 		default:
@@ -567,7 +569,7 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 		}
 
 		//if (terminalConfig_getConnectionType() == CONNECTION_TYPE_GPRS) {
-		//	showMessageBox(TR("تغییر خودکار", "Can Not Connect"), NULL, MB_WARRNING, TOP, NULL   );
+		//	showMessageBox("Can Not Connect", NULL, MB_WARRNING, TOP, NULL   );
 		//	timer_start(&menuTimer);
 		//	while (!(keyboard_getKey())) {
 		//		if (timer_isTimedOut(&menuTimer)) {
@@ -579,14 +581,14 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 		//	goto cleanup;
 		//}
 		//else if (terminalConfig_getConnectionType() != CONNECTION_TYPE_WIFI) {
-		//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? TR("شبکه موجود نمیباشد", "Error No Line Found") : TR("رمزخودرا واردکنید", "Error No Network Found"));
+		//	uiShowDialog(DIALOG_SHOW_ANY_KEY, 1, terminalConfig_getConnectionType() == CONNECTION_TYPE_HDLC ? "Error No Line Found" : "Error No Network Found");
 		//}
 
 		goto cleanup;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
-	if (!(customerMenu = menu_create_menu(TR("مشتری", "Customer"), NULL, NULL, 0u, NULL, NULL, 0u))) {
-        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("حافظه منو کافی نیست", "Menu memory full"));
+	if (!(customerMenu = menu_create_menu(TXT(CUSTOMER), NULL, NULL, 0u, NULL, NULL, 0u))) {
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(MENU_MEMORY_FULL));
 		goto cleanup;
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -596,7 +598,7 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 #else
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == MENU_STATUS_SALE_ACTIVE || g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == 3) {
 		{
-			menu_create_sub_menu(customerMenu, TR("خرید", "Purchase"), menu_customer_purchase_normal, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(customerMenu, TXT(PURCHASE), menu_customer_purchase_normal, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 #endif
@@ -609,102 +611,102 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_BALANCE_INDEX] == MENU_STATUS_BALANCE_ACTIVE) {
-		menu_create_sub_menu(customerMenu, TR("موجودی کارت", "Balance inquiry"), menu_customer_get_balance, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(customerMenu, TXT(BALANCE_INQUIRY), menu_customer_get_balance, obj, obj_size, NULL, NULL, 0u);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_BILL_INDEX] == MENU_STATUS_BILL_PAYMENT_ACTIVE) {
-		menu_create_sub_menu(customerMenu, TR("پرداخت قبض", "Bill payment"), menu_customer_pay_bill, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(customerMenu, TXT(BILL_PAYMENT), menu_customer_pay_bill, obj, obj_size, NULL, NULL, 0u);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_CHARGE_INDEX] == MENU_STATUS_CHARGE_ACTIVE) {
 		Menu* chargeMenu = NULL;
-		if (!(chargeMenu = menu_create_sub_menu(customerMenu, TR("خرید شارژ", "Mobile top-up"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+		if (!(chargeMenu = menu_create_sub_menu(customerMenu, TXT(MOBILE_TOP_UP), NULL, NULL, 0u, NULL, NULL, 0u))) {
 			goto cleanup;
 		}
 		//=========================================================================================================================
 		{
 			Menu* directChargeMenu;
-			if (!(directChargeMenu = menu_create_sub_menu(chargeMenu, TR("شارژ مستقیم", "Direct top-up"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+			if (!(directChargeMenu = menu_create_sub_menu(chargeMenu, TXT(DIRECT_TOP_UP), NULL, NULL, 0u, NULL, NULL, 0u))) {
 				goto cleanup;
 			}
 			{
 				{
 					Menu* directChargeOfMciMenu = NULL;
-					if (!(directChargeOfMciMenu = menu_create_sub_menu(directChargeMenu, TR("همراه اول", "MCI"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+					if (!(directChargeOfMciMenu = menu_create_sub_menu(directChargeMenu, TXT(MCI), NULL, NULL, 0u, NULL, NULL, 0u))) {
 						goto cleanup;
 					}
-					menu_create_sub_menu(directChargeOfMciMenu, TR("شارژ عادی", "Standard top-up"), menu_show_customer_direct_charge_normal_mci, obj, obj_size, NULL, NULL, 0u);
+					menu_create_sub_menu(directChargeOfMciMenu, TXT(STANDARD_TOP_UP), menu_show_customer_direct_charge_normal_mci, obj, obj_size, NULL, NULL, 0u);
 
 				}
 				{
 					Menu* directChargeOfMtnMenu = NULL;
-					if (!(directChargeOfMtnMenu = menu_create_sub_menu(directChargeMenu, TR("ایرانسل", "Irancell"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+					if (!(directChargeOfMtnMenu = menu_create_sub_menu(directChargeMenu, TXT(IRANCELL), NULL, NULL, 0u, NULL, NULL, 0u))) {
 						goto cleanup;
 					}
-					menu_create_sub_menu(directChargeOfMtnMenu, TR("شارژ عادی", "Standard top-up"), menu_show_customer_direct_charge_normal_mtn, obj, obj_size, NULL, NULL, 0u);
-					menu_create_sub_menu(directChargeOfMtnMenu, TR("شارژ شگفت انگیز", "Irancell special top-up"), menu_show_customer_direct_charge_wonderful, obj, obj_size, NULL, NULL, 0u);
+					menu_create_sub_menu(directChargeOfMtnMenu, TXT(STANDARD_TOP_UP), menu_show_customer_direct_charge_normal_mtn, obj, obj_size, NULL, NULL, 0u);
+					menu_create_sub_menu(directChargeOfMtnMenu, TXT(IRANCELL_SPECIAL_TOP_UP), menu_show_customer_direct_charge_wonderful, obj, obj_size, NULL, NULL, 0u);
 
 				}
 				{
 					Menu* directChargeOfRightelMenu = NULL;
-					if (!(directChargeOfRightelMenu = menu_create_sub_menu(directChargeMenu, TR("رایتل", "RighTel"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+					if (!(directChargeOfRightelMenu = menu_create_sub_menu(directChargeMenu, TXT(RIGHTEL), NULL, NULL, 0u, NULL, NULL, 0u))) {
 						goto cleanup;
 					}
-					menu_create_sub_menu(directChargeOfRightelMenu, TR("شارژ عادی", "Standard top-up"), menu_show_customer_direct_charge_normal_rtl, obj, obj_size, NULL, NULL, 0u);
-					menu_create_sub_menu(directChargeOfRightelMenu, TR("شارژ شورانگیز", "RighTel special top-up"), menu_show_customer_direct_charge_sensational, obj, obj_size, NULL, NULL, 0u);
+					menu_create_sub_menu(directChargeOfRightelMenu, TXT(STANDARD_TOP_UP), menu_show_customer_direct_charge_normal_rtl, obj, obj_size, NULL, NULL, 0u);
+					menu_create_sub_menu(directChargeOfRightelMenu, TXT(RIGHTEL_SPECIAL_TOP_UP), menu_show_customer_direct_charge_sensational, obj, obj_size, NULL, NULL, 0u);
 				}
 			}
 		}
 		//=========================================================================================================================
 		{		
 			Menu* normalChargeMenu;
-			if (!(normalChargeMenu = menu_create_sub_menu(chargeMenu, TR("شارژ رمزدار", "Voucher recharge"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+			if (!(normalChargeMenu = menu_create_sub_menu(chargeMenu, TXT(VOUCHER_RECHARGE), NULL, NULL, 0u, NULL, NULL, 0u))) {
 				goto cleanup;
 			}
 			{
 				{
 					Menu* normalChargeOfMciMenu = NULL;
-					if (!(normalChargeOfMciMenu = menu_create_sub_menu(normalChargeMenu, TR("همراه اول", "MCI"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+					if (!(normalChargeOfMciMenu = menu_create_sub_menu(normalChargeMenu, TXT(MCI), NULL, NULL, 0u, NULL, NULL, 0u))) {
 						goto cleanup;
 					}
 					{
 						////1000 and 2000 tomans charge has removed by MCI operator, therefore this menu must be removed
-						//menu_createSubMenu(normalChargeOfMciMenu, TR("کارت اعتباری ایران کیش", "Customer Mobile Top-Up Irancell 10000"), menu_normalChargeOfMci10000Rials, NULL);
-						//menu_createSubMenu(normalChargeOfMciMenu, TR("پرداخت قبوض", "Customer Mobile Top-Up Irancell 20000"), menu_normalChargeOfMci20000Rials, NULL);
-						menu_create_sub_menu(normalChargeOfMciMenu, TR("50,000 ریال", "50,000 rial"), menu_normal_charge_of_mci50000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfMciMenu, TR("100,000 ریال", "100,000 rial"), menu_normal_charge_of_mci100000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfMciMenu, TR("200,000 ریال", "200,000 rial"), menu_normal_charge_of_mci200000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfMciMenu, TR("500,000 ریال", "500,000 rial"), menu_normal_charge_of_mci500000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfMciMenu, TR("1,000,000 ریال", "1,000,000 rial"), menu_normal_charge_of_mci1000000_rials, obj, obj_size, NULL, NULL, 0u);
+						//menu_createSubMenu(normalChargeOfMciMenu, "Customer Mobile Top-Up Irancell 10000", menu_normalChargeOfMci10000Rials, NULL);
+						//menu_createSubMenu(normalChargeOfMciMenu, "Customer Mobile Top-Up Irancell 20000", menu_normalChargeOfMci20000Rials, NULL);
+						menu_create_sub_menu(normalChargeOfMciMenu, TXT(MSG_50_000_RIAL), menu_normal_charge_of_mci50000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfMciMenu, TXT(MSG_100_000_RIAL), menu_normal_charge_of_mci100000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfMciMenu, TXT(MSG_200_000_RIAL), menu_normal_charge_of_mci200000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfMciMenu, TXT(MSG_500_000_RIAL), menu_normal_charge_of_mci500000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfMciMenu, TXT(MSG_1_000_000_RIAL), menu_normal_charge_of_mci1000000_rials, obj, obj_size, NULL, NULL, 0u);
 					}
 				}
 				{
 					Menu* normalChargeOfMtnMenu = NULL;
-					if (!(normalChargeOfMtnMenu = menu_create_sub_menu(normalChargeMenu, TR("ایرانسل", "Irancell"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+					if (!(normalChargeOfMtnMenu = menu_create_sub_menu(normalChargeMenu, TXT(IRANCELL), NULL, NULL, 0u, NULL, NULL, 0u))) {
 						goto cleanup;
 					}
 					{
-						//menu_createSubMenu(normalChargeOfMtnMenu, TR("کارت اعتباری ایران کیش", "Customer Mobile Top-Up Irancell 10000"), menu_normalChargeOfMtn10000Rials, NULL);
-						//menu_createSubMenu(normalChargeOfMtnMenu, TR("پرداخت قبوض", "Customer Mobile Top-Up Irancell 20000"), menu_normalChargeOfMtn20000Rials, NULL);
-						menu_create_sub_menu(normalChargeOfMtnMenu, TR("50,000 ریال", "50,000 rial"), menu_normal_charge_of_mtn50000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfMtnMenu, TR("100,000 ریال", "100,000 rial"), menu_normal_charge_of_mtn100000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfMtnMenu, TR("200,000 ریال", "200,000 rial"), menu_normal_charge_of_mtn200000_rials, obj, obj_size, NULL, NULL, 0u);
-						//menu_createSubMenu(normalChargeOfMtnMenu, TR("00001   ریال", "Customer Mobile Top-Up Irancell 500000"), menu_normalChargeOfMtn500000Rials, NULL);
-						//menu_createSubMenu(normalChargeOfMtnMenu, TR("000005  ریال", "Customer Mobile Top-Up Irancell 1000000"), menu_normalChargeOfMtn1000000Rials, NULL);
+						//menu_createSubMenu(normalChargeOfMtnMenu, "Customer Mobile Top-Up Irancell 10000", menu_normalChargeOfMtn10000Rials, NULL);
+						//menu_createSubMenu(normalChargeOfMtnMenu, "Customer Mobile Top-Up Irancell 20000", menu_normalChargeOfMtn20000Rials, NULL);
+						menu_create_sub_menu(normalChargeOfMtnMenu, TXT(MSG_50_000_RIAL), menu_normal_charge_of_mtn50000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfMtnMenu, TXT(MSG_100_000_RIAL), menu_normal_charge_of_mtn100000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfMtnMenu, TXT(MSG_200_000_RIAL), menu_normal_charge_of_mtn200000_rials, obj, obj_size, NULL, NULL, 0u);
+						//menu_createSubMenu(normalChargeOfMtnMenu, "Customer Mobile Top-Up Irancell 500000", menu_normalChargeOfMtn500000Rials, NULL);
+						//menu_createSubMenu(normalChargeOfMtnMenu, "Customer Mobile Top-Up Irancell 1000000", menu_normalChargeOfMtn1000000Rials, NULL);
 					}
 				}
 				{
 					Menu* normalChargeOfRightelMenu = NULL;
-					if (!(normalChargeOfRightelMenu = menu_create_sub_menu(normalChargeMenu, TR("رایتل", "RighTel"), NULL, NULL, 0u, NULL, NULL, 0u))) {
+					if (!(normalChargeOfRightelMenu = menu_create_sub_menu(normalChargeMenu, TXT(RIGHTEL), NULL, NULL, 0u, NULL, NULL, 0u))) {
 						goto cleanup;
 					}
 					{
-						//menu_createSubMenu(normalChargeOfRightelMenu, TR("کارت اعتباری ایران کیش", "Customer Mobile Top-Up Irancell 10000"), menu_normalChargeOfRightel10000Rials, NULL);
-						//menu_createSubMenu(normalChargeOfRightelMenu, TR("پرداخت قبوض", "Customer Mobile Top-Up Irancell 20000"), menu_normalChargeOfRightel20000Rials, NULL);
-						menu_create_sub_menu(normalChargeOfRightelMenu, TR("50,000 ریال", "50,000 rial"), menu_normal_charge_of_rightel50000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfRightelMenu, TR("100,000 ریال", "100,000 rial"), menu_normal_charge_of_rightel100000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfRightelMenu, TR("200,000 ریال", "200,000 rial"), menu_normal_charge_of_rightel200000_rials, obj, obj_size, NULL, NULL, 0u);
-						menu_create_sub_menu(normalChargeOfRightelMenu, TR("500,000 ریال", "500,000 rial"), menu_normal_charge_of_rightel500000_rials, obj, obj_size, NULL, NULL, 0u);
+						//menu_createSubMenu(normalChargeOfRightelMenu, "Customer Mobile Top-Up Irancell 10000", menu_normalChargeOfRightel10000Rials, NULL);
+						//menu_createSubMenu(normalChargeOfRightelMenu, "Customer Mobile Top-Up Irancell 20000", menu_normalChargeOfRightel20000Rials, NULL);
+						menu_create_sub_menu(normalChargeOfRightelMenu, TXT(MSG_50_000_RIAL), menu_normal_charge_of_rightel50000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfRightelMenu, TXT(MSG_100_000_RIAL), menu_normal_charge_of_rightel100000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfRightelMenu, TXT(MSG_200_000_RIAL), menu_normal_charge_of_rightel200000_rials, obj, obj_size, NULL, NULL, 0u);
+						menu_create_sub_menu(normalChargeOfRightelMenu, TXT(MSG_500_000_RIAL), menu_normal_charge_of_rightel500000_rials, obj, obj_size, NULL, NULL, 0u);
 					}
 				}
 				//=================================================================================================================
@@ -713,7 +715,7 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_PURCHASE_WITH_ID_INDEX] == MENU_STATUS_PURCHASE_WITH_ID_ACTIVE) {
-		menu_create_sub_menu(customerMenu, TR("خرید با شناسه", "Purchase with ID"),
+		menu_create_sub_menu(customerMenu, TXT(PURCHASE_WITH_ID),
 		                     menu_customer_purchase_with_id, obj, obj_size, NULL, NULL, 0u);
 	}
 	//-----------------------------------------------------------------------------------------------------------------------------
@@ -832,16 +834,16 @@ menu_result menu_change_connection_type_gprs_test_unit(void *obj, size_t obj_siz
 
 	if (connection_should_change == true) {
 		terminal_config_set_connection_type(CONNECTION_TYPE_GPRS);
-		screen_show_string_on_center(2, TR("در حال بارگذاری ...", "Please Wait"));
+		screen_show_string_on_center(2, TXT(PLEASE_WAIT));
 		m_force_disconnect = true;
 		if (net_init() == -1) {
 		    goto cleanup;
 		}
 		ui_show_dialog(DIALOG_SHOW_ANY_KEY,
 			3,
-			TR("تغییر کرد", "Changed"), 
-			TR("داده سیم کارت", "Connection Type GPRS"),
-			TR("نوع اتصال به", "Connection changed to"));
+			TXT(CHANGED), 
+			TXT(CONNECTION_TYPE_GPRS),
+			TXT(CONNECTION_CHANGED_TO));
 
 
 		pal_net_set_route(PAL_NET_ROUTE_CELLULAR);
@@ -1049,7 +1051,7 @@ bool menu_check_terminal_password(const char *n_field) {
 	bool ok = false;
 
 	if (n_field == NULL) {
-		n_field = TR("پایانه", "Terminal");
+		n_field = TXT(TERMINAL);
 	}
 
 	if (ui_get_terminal_pin(sz_password, n_field)) {
@@ -1064,7 +1066,7 @@ bool menu_check_terminal_password(const char *n_field) {
 }
 bool get_terminal_password(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
-	return menu_check_terminal_password(TR("پایانه", "Terminal"));
+	return menu_check_terminal_password(TXT(TERMINAL));
 }
 char* get_first_three_digits_of_dynamic_password() {
 	return " ";
@@ -1156,7 +1158,7 @@ bool menu_check_manager_static_password(void) {
 	bool ok = false;
 
 
-	if (ui_get_manager_pin(enteredPassword, TR("پیکربندی پایانه", "Terminal setup"))) {
+	if (ui_get_manager_pin(enteredPassword, TXT(TERMINAL_SETUP))) {
 		if (hps_cstr_compare(enteredPassword, "1356") == 0) {
 			ok = true;
 		}
@@ -1255,7 +1257,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 	
 
 	if (n_field == NULL) {
-		n_field = TR("پشتیبانی", "Support");
+		n_field = TXT(SUPPORT);
 	}
 
 
@@ -1582,7 +1584,7 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 
 bool get_manager_password(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
-	return menu_check_manager_dynamic_password(TR("مدیر", "Manager"));
+	return menu_check_manager_dynamic_password(TXT(MANAGER));
 }
 
 bool menu_check_manager_private_password(void *obj, size_t obj_size) {
@@ -1595,7 +1597,7 @@ bool menu_check_manager_private_password(void *obj, size_t obj_size) {
 			ok = true;
 		}
 		else {
-			ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("رمز پذیرنده نادرست است", "Incorrect merchant PIN"));
+			ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TXT(INCORRECT_MERCHANT_PIN));
 		}
 	}
 	hps_cstr_wipe(sz_password);
@@ -1611,7 +1613,7 @@ bool menu_check_manager_secret_password(void *obj, size_t obj_size) {
 			ok = true;
 		}
 		else {
-			ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TR("رمز پذیرنده نادرست است", "Incorrect merchant PIN"));
+			ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TXT(INCORRECT_MERCHANT_PIN));
 		}
 	}
 	hps_cstr_wipe(secretPassword);
@@ -1744,14 +1746,14 @@ menu_result menu_show_customer_direct_charge_normal_mci(void *obj, size_t obj_si
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
 		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
-		menu = menu_create_menu(TR("همراه اول", "MCI"), NULL, NULL, 0u, NULL, NULL, 0u);
+		menu = menu_create_menu(TXT(MCI), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (menu == NULL)
 		return MENU_STAY;
-		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_mci50000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("100,000 ریال", "100,000 rial"), menu_direct_charge_of_mci100000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_mci200000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_mci500000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_mci1000000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_50_000_RIAL), menu_direct_charge_of_mci50000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_100_000_RIAL), menu_direct_charge_of_mci100000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_200_000_RIAL), menu_direct_charge_of_mci200000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_500_000_RIAL), menu_direct_charge_of_mci500000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_1_000_000_RIAL), menu_direct_charge_of_mci1000000_rials, obj, obj_size, NULL, NULL, 0u);
 		menu_result selection = ui_show_menu(menu);
         menu_destroy_menu(menu);
         hps_zero_obj(g_DirectChargeMobileNo);
@@ -1774,16 +1776,16 @@ menu_result menu_show_customer_direct_charge_normal_mtn(void *obj, size_t obj_si
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
 		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
-		menu = menu_create_menu(TR("ایرانسل", "Irancell"), NULL, NULL, 0u, NULL, NULL, 0u);
+		menu = menu_create_menu(TXT(IRANCELL), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (menu == NULL)
 			return MENU_STAY;
-		menu_create_sub_menu(menu, TR("10,000 ریال", "10,000 rial"), menu_direct_charge_of_mtn10000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("20,000 ریال", "20,000 rial"), menu_direct_charge_of_mtn20000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_mtn50000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("100,000 ریال", "100,000 rial"), menu_direct_charge_of_mtn100000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_mtn200000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_mtn500000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_mtn1000000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_10_000_RIAL), menu_direct_charge_of_mtn10000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_20_000_RIAL), menu_direct_charge_of_mtn20000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_50_000_RIAL), menu_direct_charge_of_mtn50000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_100_000_RIAL), menu_direct_charge_of_mtn100000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_200_000_RIAL), menu_direct_charge_of_mtn200000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_500_000_RIAL), menu_direct_charge_of_mtn500000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_1_000_000_RIAL), menu_direct_charge_of_mtn1000000_rials, obj, obj_size, NULL, NULL, 0u);
 		menu_result selection = ui_show_menu(menu);
         menu_destroy_menu(menu);
         hps_zero_obj(g_DirectChargeMobileNo);
@@ -1805,16 +1807,16 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void *obj, size_t obj_si
 	screen_clear();
 	if (oprator_Type != OPERATOR_INVALID) {
 		hps_memcpy(g_DirectChargeMobileNo, mobile_no, 11);
-		menu = menu_create_menu(TR("رایتل", "Customer Mobile Top-Up Rightel"), NULL, NULL, 0u, NULL, NULL, 0u);
+		menu = menu_create_menu(TXT(CUSTOMER_MOBILE_TOP_UP_RIGHTEL), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (menu == NULL)
 			return MENU_STAY;
-		menu_create_sub_menu(menu, TR("10,000 ریال", "10,000 rial"), menu_direct_charge_of_rightel10000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("20,000 ریال", "20,000 rial"), menu_direct_charge_of_rightel20000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("50,000 ریال", "50,000 rial"), menu_direct_charge_of_rightel50000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("100,000 ریال", "100,000 rial"), menu_direct_charge_of_rightel100000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("200,000 ریال", "200,000 rial"), menu_direct_charge_of_rightel200000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("500,000 ریال", "500,000 rial"), menu_direct_charge_of_rightel500000_rials, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TR("1,000,000 ریال", "1,000,000 rial"), menu_direct_charge_of_rightel1000000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_10_000_RIAL), menu_direct_charge_of_rightel10000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_20_000_RIAL), menu_direct_charge_of_rightel20000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_50_000_RIAL), menu_direct_charge_of_rightel50000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_100_000_RIAL), menu_direct_charge_of_rightel100000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_200_000_RIAL), menu_direct_charge_of_rightel200000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_500_000_RIAL), menu_direct_charge_of_rightel500000_rials, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(menu, TXT(MSG_1_000_000_RIAL), menu_direct_charge_of_rightel1000000_rials, obj, obj_size, NULL, NULL, 0u);
 
 		menu_result selection = ui_show_menu(menu);
         menu_destroy_menu(menu);
@@ -1826,8 +1828,8 @@ menu_result menu_show_customer_direct_charge_normal_rtl(void *obj, size_t obj_si
 /* ECD 284 currently encodes standard airtime only. */
 static menu_result menu_special_topup_unsupported(void)
 {
-    ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("شارژ ویژه", "Special top-up"),
-                   TR("برای این سوئیچ فعال نیست", "Unavailable on this switch"));
+    ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(SPECIAL_TOP_UP),
+                   TXT(UNAVAILABLE_ON_THIS_SWITCH));
     return MENU_STAY;
 }
 menu_result menu_show_customer_direct_charge_wonderful(void *obj, size_t obj_size)
@@ -1884,18 +1886,18 @@ menu_result menu_show_customer_direct_charge_type(char * i_amount) {
 //		memcpy(g_DirectChargeAmount, i_Amount, strlen(i_Amount));
 //		memcpy(g_DirectChargeMobileNo, MobileNo, 11);
 //
-//		directChargeMenu = menu_createMenu(TR("شماره موبایل :", "Direct Charge Type"), NULL, NULL);
+//		directChargeMenu = menu_createMenu("Direct Charge Type", NULL, NULL);
 //		{
 //			if (g_OperatorType == OPERATOR_MCI) {
-//				menu_createSubMenu(directChargeMenu, TR("نوع شارژمستقیم", "Charge Direct Normal"), menu_ShowCustomer_DirectCharge_Normal, NULL);
+//				menu_createSubMenu(directChargeMenu, "Charge Direct Normal", menu_ShowCustomer_DirectCharge_Normal, NULL);
 //			}
 //			if (g_OperatorType == OPERATOR_MTN) {
-//				menu_createSubMenu(directChargeMenu, TR("نوع شارژمستقیم", "Charge Direct Normal"), menu_ShowCustomer_DirectCharge_Normal, NULL);
-//				menu_createSubMenu(directChargeMenu, TR("معمولی", "Charge Direct Wonderful"), menu_ShowCustomer_DirectCharge_Wonderful, NULL);
+//				menu_createSubMenu(directChargeMenu, "Charge Direct Normal", menu_ShowCustomer_DirectCharge_Normal, NULL);
+//				menu_createSubMenu(directChargeMenu, "Charge Direct Wonderful", menu_ShowCustomer_DirectCharge_Wonderful, NULL);
 //			}
 //			if (g_OperatorType == OPERATOR_RTL) {
-//				menu_createSubMenu(directChargeMenu, TR("نوع شارژمستقیم", "Charge Direct Normal"), menu_ShowCustomer_DirectCharge_Normal, NULL);
-//				menu_createSubMenu(directChargeMenu, TR("شماره نادرست می باشد.", "Charge Direct Sensational"), menu_ShowCustomer_DirectCharge_Sensational, NULL);
+//				menu_createSubMenu(directChargeMenu, "Charge Direct Normal", menu_ShowCustomer_DirectCharge_Normal, NULL);
+//				menu_createSubMenu(directChargeMenu, "Charge Direct Sensational", menu_ShowCustomer_DirectCharge_Sensational, NULL);
 //			}
 //		}
 //
@@ -2101,7 +2103,7 @@ menu_result menu2_manager_terminal_terminal_no(void) {
 menu_result menu2_manager_connection_apn(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;
 	if (terminal_config_get_connection_type() != CONNECTION_TYPE_GPRS) {
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("به داده سیم کارت تغییر دهید", "Switch to mobile data"), TR("نوع اتصال را", "Change the connection"));
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(SWITCH_TO_MOBILE_DATA), TXT(CHANGE_THE_CONNECTION));
 		return MENU_STAY;
 	}
 	menu_apn_set_apn();
@@ -2145,19 +2147,19 @@ menu_result menu_transaction_get_report_by_date_time(void *obj, size_t obj_size)
 	GettingDateTime:
 		LOG_MARK(LOG_MOD_TERMINAL);
 		//============================================================================================================
-		if (!ui_get_shamsi_date(&reportStartDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از تاریخ", "Report start date"))) {
+		if (!ui_get_shamsi_date(&reportStartDate, TXT(NULL), TXT(REPORT_START_DATE))) {
 			return res;
 		}
-		if (!ui_get_shamsi_time(&reportStartTime, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش از ساعت", "Report start time"))) {
+		if (!ui_get_shamsi_time(&reportStartTime, TXT(NULL), TXT(REPORT_START_TIME))) {
 			LOG_MARK(LOG_MOD_TERMINAL);
 			return res;
 		}
 		//============================================================================================================
-		if (!ui_get_shamsi_date(&reportEndDate, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش تا تاریخ", "Report end date"))) {
+		if (!ui_get_shamsi_date(&reportEndDate, TXT(NULL), TXT(REPORT_END_DATE))) {
 			LOG_MARK(LOG_MOD_TERMINAL);
 			return res;
 		}
-		if (!ui_get_shamsi_time(&reportEndTime, TR("گزارش بر اساس تاریخ", "Null"), TR("گزارش تا ساعت", "Report end time"))) {
+		if (!ui_get_shamsi_time(&reportEndTime, TXT(NULL), TXT(REPORT_END_TIME))) {
 			LOG_MARK(LOG_MOD_TERMINAL);
 			return res;
 		}
@@ -2170,7 +2172,7 @@ menu_result menu_transaction_get_report_by_date_time(void *obj, size_t obj_size)
 
 			if (hps_cstr_compare(s_date, e_date) > 0) {//check for date
 				LOG_MARK(LOG_MOD_TERMINAL);
-				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("بازه زمانی نامعتبر است", "Invalid time range"), TR("تنظیمات ارتباطی", "Ppp Error Host Unreachable"));
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(INVALID_TIME_RANGE), TXT(PPP_ERROR_HOST_UNREACHABLE));
 				goto GettingDateTime;
 			}
 		}
@@ -2183,7 +2185,7 @@ menu_result menu_transaction_get_report_by_date_time(void *obj, size_t obj_size)
 
 			if ((hps_cstr_compare(s_date, e_date) == 0) && (hps_cstr_compare(s_time, e_time) > 0)) {
 				LOG_MARK(LOG_MOD_TERMINAL);
-				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TR("بازه زمانی نامعتبر است", "Invalid time range"), TR("تنظیمات ارتباطی", "Ppp Error Host Unreachable"));
+				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(INVALID_TIME_RANGE), TXT(PPP_ERROR_HOST_UNREACHABLE));
 				goto GettingDateTime;
 			}
 
@@ -2191,12 +2193,12 @@ menu_result menu_transaction_get_report_by_date_time(void *obj, size_t obj_size)
 
 	}
 	
-	reportsByDateTimeMenu = menu_create_menu(TR("گزارش بر اساس تاریخ و ساعت", "Report by date and time"), NULL, NULL, 0u, NULL, NULL, 0u);
+	reportsByDateTimeMenu = menu_create_menu(TXT(REPORT_BY_DATE_AND_TIME), NULL, NULL, 0u, NULL, NULL, 0u);
 	{
-		menu_create_sub_menu(reportsByDateTimeMenu, TR("گزارش بازه زمانی", "Date range report"), menu2_manager_merchant_show_date_time_report, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(reportsByDateTimeMenu, TR("گزارش سرجمع", "Totals report"), menu2_manager_merchant_report_totally, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(reportsByDateTimeMenu, TR("گزارش خلاصه", "Summary report"), menu2_manager_merchant_report_column, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(reportsByDateTimeMenu, TR("گزارش خلاصه با مرجع", "Summary with reference"), menu2_manager_merchant_report_column_ref, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(reportsByDateTimeMenu, TXT(DATE_RANGE_REPORT), menu2_manager_merchant_show_date_time_report, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(reportsByDateTimeMenu, TXT(TOTALS_REPORT), menu2_manager_merchant_report_totally, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(reportsByDateTimeMenu, TXT(SUMMARY_REPORT), menu2_manager_merchant_report_column, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(reportsByDateTimeMenu, TXT(SUMMARY_WITH_REFERENCE), menu2_manager_merchant_report_column_ref, obj, obj_size, NULL, NULL, 0u);
 	}
 
 	res = ui_show_menu(reportsByDateTimeMenu);
@@ -2297,7 +2299,7 @@ menu_result menu2_reciept_sign_lines(void *obj, size_t obj_size) {
 	Menu* pManagerReceiptSignLines;
 	screen_clear();
 
-	pManagerReceiptSignLines = menu_create_menu(TR("امضا مشتری", "Receipt Sign Line"), NULL, NULL, 0u, NULL, NULL, 0u);
+	pManagerReceiptSignLines = menu_create_menu(TXT(RECEIPT_SIGN_LINE), NULL, NULL, 0u, NULL, NULL, 0u);
 	{
 		if(g_terminal_receipt_sign_lines == 4)
 			pManagerReceiptSignLines->selected_index = 1;
@@ -2305,9 +2307,9 @@ menu_result menu2_reciept_sign_lines(void *obj, size_t obj_size) {
 			pManagerReceiptSignLines->selected_index = 2;
 		else if(g_terminal_receipt_sign_lines == 12)
 			pManagerReceiptSignLines->selected_index = 3;
-		menu_create_sub_menu(pManagerReceiptSignLines, TR("۴ خط", "4 lines"), menu2_reciept_sign_4_lines, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pManagerReceiptSignLines, TR("۸ خط", "8 lines") , menu2_reciept_sign_8_lines, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pManagerReceiptSignLines, TR("۱۲ خط", "12 lines") , menu2_reciept_sign_12_lines, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pManagerReceiptSignLines, TXT(MSG_4_LINES), menu2_reciept_sign_4_lines, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pManagerReceiptSignLines, TXT(MSG_8_LINES) , menu2_reciept_sign_8_lines, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pManagerReceiptSignLines, TXT(MSG_12_LINES) , menu2_reciept_sign_12_lines, obj, obj_size, NULL, NULL, 0u);
 	}
 	res = ui_show_menu(pManagerReceiptSignLines);
 	menu_destroy_menu(pManagerReceiptSignLines);
@@ -2323,10 +2325,10 @@ menu_result menu2_manager_receipt_sign(void *obj, size_t obj_size) {
 	Menu* pManagerReceiptSign;
 	screen_clear();
 
-	pManagerReceiptSign = menu_create_menu(TR("امضای رسید", "Receipt signature"), NULL, NULL, 0u, NULL, NULL, 0u);
+	pManagerReceiptSign = menu_create_menu(TXT(RECEIPT_SIGNATURE), NULL, NULL, 0u, NULL, NULL, 0u);
 	{
-		menu_create_sub_menu(pManagerReceiptSign, TR("امضای رسید", "Receipt signature"), menu2_reciept_sign_on_off, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pManagerReceiptSign, TR("امضا مشتری", "Receipt Sign Line") , menu2_reciept_sign_lines, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pManagerReceiptSign, TXT(RECEIPT_SIGNATURE), menu2_reciept_sign_on_off, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pManagerReceiptSign, TXT(RECEIPT_SIGN_LINE) , menu2_reciept_sign_lines, obj, obj_size, NULL, NULL, 0u);
 	}
 	res = ui_show_menu(pManagerReceiptSign);
 	menu_destroy_menu(pManagerReceiptSign);
@@ -2487,10 +2489,10 @@ menu_result menu_change_wifi_dhcp(void *obj, size_t obj_size) {
 
 	merchant_change_wifi_dhcp();
 	if (g_terminal_network_settings.wifi.dhcp_flag == STATIC_IP) {
-		pMenu = menu_create_menu(TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), NULL, NULL, 0u, NULL, NULL, 0u);
-		menu_create_sub_menu(pMenu, TR("آدرس آی پی سرور", "Server IPv4 address"), menu_terminal_setting_wifi_ip, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pMenu, TR("ماسک زیرشبکه", "Subnet mask"), menu_terminal_setting_wifi_mask, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pMenu, TR("دروازه شبکه", "Default gateway"), menu_terminal_setting_wifi_gat, obj, obj_size, NULL, NULL, 0u);
+		pMenu = menu_create_menu(TXT(MANAGER_CONNECTION_LAN_DHCP), NULL, NULL, 0u, NULL, NULL, 0u);
+		menu_create_sub_menu(pMenu, TXT(SERVER_IPV4_ADDRESS), menu_terminal_setting_wifi_ip, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pMenu, TXT(SUBNET_MASK), menu_terminal_setting_wifi_mask, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pMenu, TXT(DEFAULT_GATEWAY), menu_terminal_setting_wifi_gat, obj, obj_size, NULL, NULL, 0u);
 
 		ui_show_menu(pMenu);
 		menu_destroy_menu(pMenu);
@@ -2782,127 +2784,127 @@ menu_result menu_connection_settings(void *obj, size_t obj_size) {
 	Menu *pConnectionSettingsWifi;
 	Menu *pConnectionSettingsGprs;
 
-	pConnectionSettings = menu_create_menu(TR("تنظیمات ارتباط", "Connection settings"), NULL, NULL, 0u, NULL, NULL, 0u);
+	pConnectionSettings = menu_create_menu(TXT(CONNECTION_SETTINGS), NULL, NULL, 0u, NULL, NULL, 0u);
 
 	switch (g_device_model) {
 	case DEVICE_MODEL_S58_COLOR:
 	case DEVICE_MODEL_S58_MONO:
 	{
 		{
-			pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("خط تلفن", "Connection Type Modem"), NULL, NULL, 0u, NULL, NULL, 0u);
+			pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_MODEM), NULL, NULL, 0u, NULL, NULL, 0u);
 			{
-				menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن مرکز", "Server phone number"), menu_terminal_config_change_hdlc_tel1, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن دوم", "Secondary phone number"), menu_change_hdlc_tel2, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("نوع شماره گیری", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("پیش شماره تماس با مرکز", "Connect To Management Code"), menu2_connect2_management_code, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsTel, TR("سرعت مودم", "Set Baud Rate"), menu2_set_baudrate, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsTel, TXT(SERVER_PHONE_NUMBER), menu_terminal_config_change_hdlc_tel1, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsTel, TXT(SECONDARY_PHONE_NUMBER), menu_change_hdlc_tel2, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsTel, TXT(MANAGER_CONNECTION_DIALUP_TONE), menu_change_hdlc_tone, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsTel, TXT(CONNECT_TO_MANAGEMENT_CODE), menu2_connect2_management_code, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsTel, TXT(SET_BAUD_RATE), menu2_set_baudrate, obj, obj_size, NULL, NULL, 0u);
 			}
 		}
 		{
-			pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL, 0u, NULL, NULL, 0u);
+			pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_GPRS), NULL, NULL, 0u, NULL, NULL, 0u);
 			{
-				menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی", "Local port"), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
-				menu_create_sub_menu(pConnectionSettingsLan, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_HOST_IP), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_HOST_PORT), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsLan, TXT(LOCAL_PORT), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsLan, TXT(MOBILE_DATA_APN), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
+				menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 			}
 		}
 	}
 	break;
 	case DEVICE_MODEL_D210_COLOR:{
 		if (pal_system_get_capabilities(NULL).has_wifi) {
-			pConnectionSettingsWifi = menu_create_sub_menu(pConnectionSettings, TR("وای فای", "Connection Type WiFi"), NULL, NULL, 0u, NULL, NULL, 0u);
-			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("انتخاب شبکه وای فای", "Select a Wi-Fi network"), menu_wifi_search_networks, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsWifi, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_wifi_dhcp, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("آدرس آی پی سرور", "Server IPv4 address"), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("پورت سرور", "Server port"), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(pConnectionSettingsWifi, I18N_FA_EN("امنیت اتصال (TLS)", "Connection security (TLS)"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+			pConnectionSettingsWifi = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_WIFI), NULL, NULL, 0u, NULL, NULL, 0u);
+			menu_add_sub_i18n(pConnectionSettingsWifi, TXT_ITEM(SELECT_A_WI_FI_NETWORK), menu_wifi_search_networks, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsWifi, TXT(MANAGER_CONNECTION_LAN_DHCP), menu_change_wifi_dhcp, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(pConnectionSettingsWifi, TXT_ITEM(SERVER_IPV4_ADDRESS), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(pConnectionSettingsWifi, TXT_ITEM(SERVER_PORT), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(pConnectionSettingsWifi, TXT_ITEM(CONNECTION_SECURITY_TLS), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	{
-		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_GPRS), NULL, NULL, 0u, NULL, NULL, 0u);
 		{
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت محلی", "Local port"), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MANAGER_CONNECTION_HOST_IP), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MANAGER_CONNECTION_HOST_PORT), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(LOCAL_PORT), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MOBILE_DATA_APN), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S910_COLOR:
 	case DEVICE_MODEL_S910_MONO:
-		// pConnectionSettingsGprs = menu_CreateSubMenu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL);
+		// pConnectionSettingsGprs = menu_CreateSubMenu(pConnectionSettings, "Connection Type GPRS", NULL, NULL);
 	{
-		menu_create_sub_menu(pConnectionSettings, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت محلی", "Local port"), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MANAGER_CONNECTION_HOST_IP), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MANAGER_CONNECTION_HOST_PORT), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(LOCAL_PORT), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MOBILE_DATA_APN), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 	}
 	break;
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
-		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TR("داده سیم کارت", "Connection Type GPRS"), NULL, NULL, 0u, NULL, NULL, 0u); {
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("پورت محلی", "Local port"), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsGprs, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+		pConnectionSettingsGprs = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_GPRS), NULL, NULL, 0u, NULL, NULL, 0u); {
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MANAGER_CONNECTION_HOST_IP), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MANAGER_CONNECTION_HOST_PORT), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(LOCAL_PORT), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MOBILE_DATA_APN), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsGprs, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 		}
-		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("خط تلفن", "Connection Type Modem"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_MODEM), NULL, NULL, 0u, NULL, NULL, 0u);
 		{
-			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن مرکز", "Server phone number"), menu_terminal_config_change_hdlc_tel1, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن دوم", "Secondary phone number"), menu_change_hdlc_tel2, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("نوع شماره گیری", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("پیش شماره تماس با مرکز", "Connect To Management Code"), menu2_connect2_management_code, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("سرعت مودم", "Set Baud Rate"), menu2_set_baudrate, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(SERVER_PHONE_NUMBER), menu_terminal_config_change_hdlc_tel1, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(SECONDARY_PHONE_NUMBER), menu_change_hdlc_tel2, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(MANAGER_CONNECTION_DIALUP_TONE), menu_change_hdlc_tone, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(CONNECT_TO_MANAGEMENT_CODE), menu2_connect2_management_code, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(SET_BAUD_RATE), menu2_set_baudrate, obj, obj_size, NULL, NULL, 0u);
 		}
-		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("شبکه کابلی", "Connection Type LAN"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_LAN), NULL, NULL, 0u, NULL, NULL, 0u);
 		{
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی سرور", "Server IPv4 address"), menu_change_lan_host_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection LAN Portno"), menu_change_lan_port_no, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_lan_dhcp, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی دستگاه", "Manager Connection LAN Local IP"), menu_change_lan_local_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی دستگاه", "Local port"), menu_change_lan_local_port_no, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("دروازه شبکه", "Default gateway"), menu_change_lan_default_gateway, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("ماسک زیرشبکه", "Subnet mask"), menu_change_lan_subnet_mask, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(SERVER_IPV4_ADDRESS), menu_change_lan_host_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_LAN_PORTNO), menu_change_lan_port_no, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_LAN_DHCP), menu_change_lan_dhcp, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_LAN_LOCAL_IP), menu_change_lan_local_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(LOCAL_PORT_2), menu_change_lan_local_port_no, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(DEFAULT_GATEWAY), menu_change_lan_default_gateway, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(SUBNET_MASK), menu_change_lan_subnet_mask, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
-		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TR("خط تلفن", "Connection Type Modem"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pConnectionSettingsTel = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_MODEM), NULL, NULL, 0u, NULL, NULL, 0u);
 		{
-			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن مرکز", "Server phone number"), menu_terminal_config_change_hdlc_tel1, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("شماره تلفن دوم", "Secondary phone number"), menu_change_hdlc_tel2, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("نوع شماره گیری", "Manager Connection Dialup Tone"), menu_change_hdlc_tone, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("پیش شماره تماس با مرکز", "Connect To Management Code"), menu2_connect2_management_code, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsTel, TR("سرعت مودم", "Set Baud Rate"), menu2_set_baudrate, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(SERVER_PHONE_NUMBER), menu_terminal_config_change_hdlc_tel1, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(SECONDARY_PHONE_NUMBER), menu_change_hdlc_tel2, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(MANAGER_CONNECTION_DIALUP_TONE), menu_change_hdlc_tone, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(CONNECT_TO_MANAGEMENT_CODE), menu2_connect2_management_code, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsTel, TXT(SET_BAUD_RATE), menu2_set_baudrate, obj, obj_size, NULL, NULL, 0u);
 		}
-		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TR("شبکه کابلی", "Connection Type LAN"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pConnectionSettingsLan = menu_create_sub_menu(pConnectionSettings, TXT(CONNECTION_TYPE_LAN), NULL, NULL, 0u, NULL, NULL, 0u);
 		{
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی سرور", "Server IPv4 address"), menu_change_lan_host_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت سرور", "Manager Connection LAN Portno"), menu_change_lan_port_no, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس دهی خودکار (DHCP)", "Manager Connection LAN DHCP"), menu_change_lan_dhcp, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("آدرس آی پی دستگاه", "Manager Connection LAN Local IP"), menu_change_lan_local_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("پورت محلی دستگاه", "Local port"), menu_change_lan_local_port_no, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("دروازه شبکه", "Default gateway"), menu_change_lan_default_gateway, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("ماسک زیرشبکه", "Subnet mask"), menu_change_lan_subnet_mask, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pConnectionSettingsLan, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(SERVER_IPV4_ADDRESS), menu_change_lan_host_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_LAN_PORTNO), menu_change_lan_port_no, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_LAN_DHCP), menu_change_lan_dhcp, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_LAN_LOCAL_IP), menu_change_lan_local_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(LOCAL_PORT_2), menu_change_lan_local_port_no, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(DEFAULT_GATEWAY), menu_change_lan_default_gateway, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(SUBNET_MASK), menu_change_lan_subnet_mask, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pConnectionSettingsLan, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 		}
 		break;
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		menu_create_sub_menu(pConnectionSettings, TR("آدرس آی پی سرور", "Manager Connection Host IP"), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت سرور", "Manager Connection Host Port"), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("پورت محلی", "Local port"), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("تنظیم APN سیم کارت", "Mobile data APN"), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(pConnectionSettings, TR("امنیت اتصال (TLS)", "Manager Connection SSL"), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MANAGER_CONNECTION_HOST_IP), menu_terminal_setting_host_ip, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MANAGER_CONNECTION_HOST_PORT), menu_terminal_setting_host_port, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(LOCAL_PORT), menu2_manager_connection_local_port, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MOBILE_DATA_APN), menu2_manager_connection_apn, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(pConnectionSettings, TXT(MANAGER_CONNECTION_SSL), menu2_manager_connection_ssl, obj, obj_size, NULL, NULL, 0u);
 	}
 	break;
 	}
@@ -2914,58 +2916,58 @@ menu_result menu_merchant(void *obj, size_t obj_size) {
 	menu_result res = MENU_STAY;
 	Menu* merchantMenu;
 	screen_clear();
-	merchantMenu = menu_create_i18n(I18N_FA_EN("پذیرنده", "Merchant"), NULL, NULL, 0u, NULL, NULL, 0u);
+	merchantMenu = menu_create_i18n(TXT_ITEM(MERCHANT), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (!merchantMenu) return MENU_STAY;
 
-	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("گزارشات", "Reports"), menu_transaction_show_reports_menu, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(merchantMenu, TXT_ITEM(REPORTS), menu_transaction_show_reports_menu, obj, obj_size, NULL, NULL, 0u);
 	{
-		Menu* receiptMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تنظیمات رسید", "Receipt Settings"), NULL, NULL, 0u, NULL, NULL, 0u);
+		Menu* receiptMenu = menu_add_sub_i18n(merchantMenu, TXT_ITEM(RECEIPT_SETTINGS), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (receiptMenu) {
-			menu_add_sub_i18n(receiptMenu, I18N_FA_EN("رسید مشتری",     "Customer Receipt"), menu_reciept_change_customer_reciept_status, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(receiptMenu, I18N_FA_EN("رسید پذیرنده",   "Merchant Receipt"), menu_reciept_change_merchant_reciept_status, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(receiptMenu, I18N_FA_EN("رسید قبض",       "Bill Receipt"),     menu_reciept_change_bill_receipt_status, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(receiptMenu, I18N_FA_EN("پررنگ کردن چاپ", "Print Contrast"),   menu_reciept_change_reciept_paper_high_light, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(receiptMenu, TXT_ITEM(CUSTOMER_RECEIPT), menu_reciept_change_customer_reciept_status, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(receiptMenu, TXT_ITEM(MERCHANT_RECEIPT), menu_reciept_change_merchant_reciept_status, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(receiptMenu, TXT_ITEM(BILL_RECEIPT),     menu_reciept_change_bill_receipt_status, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(receiptMenu, TXT_ITEM(PRINT_CONTRAST),   menu_reciept_change_reciept_paper_high_light, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	{
-		Menu* shiftMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("مدیریت شیفت", "Shift Management"), NULL, NULL, 0u, NULL, NULL, 0u);
+		Menu* shiftMenu = menu_add_sub_i18n(merchantMenu, TXT_ITEM(SHIFT_MANAGEMENT), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (shiftMenu) {
-			menu_add_sub_i18n(shiftMenu, I18N_FA_EN("وضعیت شیفت",     "Shift Status"),     menu_shift_shift_status, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(shiftMenu, I18N_FA_EN("چاپ شماره شیفت", "Print Shift No."),  menu_shift_current_shift_number_print_status, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(shiftMenu, I18N_FA_EN("تغییر شیفت",     "Change Shift"),     menu_shift_change_shift, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(shiftMenu, I18N_FA_EN("بازنشانی شیفت", "Reset shift"),      menu_shift_reset_current_shift, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(shiftMenu, I18N_FA_EN("حذف کل شیفت‌ها",  "Delete All Shifts"),menu_shift_delete_all_shifts, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(shiftMenu, I18N_FA_EN("گزارش شیفت‌ها",   "Shift Reports"),    menu_shift_get_reports, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(shiftMenu, TXT_ITEM(SHIFT_STATUS),     menu_shift_shift_status, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(shiftMenu, TXT_ITEM(PRINT_SHIFT_NO),  menu_shift_current_shift_number_print_status, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(shiftMenu, TXT_ITEM(CHANGE_SHIFT),     menu_shift_change_shift, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(shiftMenu, TXT_ITEM(RESET_SHIFT),      menu_shift_reset_current_shift, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(shiftMenu, TXT_ITEM(DELETE_ALL_SHIFTS),menu_shift_delete_all_shifts, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(shiftMenu, TXT_ITEM(SHIFT_REPORTS),    menu_shift_get_reports, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
-	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("صدای کلیدها", "Keypad Sound"), menu_keyboard_sound_status, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(merchantMenu, TXT_ITEM(KEYPAD_SOUND), menu_keyboard_sound_status, obj, obj_size, NULL, NULL, 0u);
 	if (g_device_model == DEVICE_MODEL_D210_COLOR) {
-		menu_add_sub_i18n(merchantMenu, I18N_FA_EN("حالت خواب", "Sleep Mode"), menu_energy_saving_status, obj, obj_size, NULL, NULL, 0u);
+		menu_add_sub_i18n(merchantMenu, TXT_ITEM(SLEEP_MODE), menu_energy_saving_status, obj, obj_size, NULL, NULL, 0u);
 		if (pal_system_get_capabilities(NULL).has_wifi) {
 			Menu* wifiSettingMenu;
-			menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تغییر خودکار شبکه", "Auto Switch Net"), menu_connection_auto_change_status, obj, obj_size, NULL, NULL, 0u);
-			wifiSettingMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تنظیمات وای‌فای", "Wi-Fi Settings"), NULL, NULL, 0u, NULL, NULL, 0u);
+			menu_add_sub_i18n(merchantMenu, TXT_ITEM(AUTO_SWITCH_NET), menu_connection_auto_change_status, obj, obj_size, NULL, NULL, 0u);
+			wifiSettingMenu = menu_add_sub_i18n(merchantMenu, TXT_ITEM(WI_FI_SETTINGS), NULL, NULL, 0u, NULL, NULL, 0u);
 			if (wifiSettingMenu) {
-				menu_add_sub_i18n(wifiSettingMenu, I18N_FA_EN("جستجوی شبکه", "Search Wi-Fi"), menu_wifi_search_networks, obj, obj_size, NULL, NULL, 0u);
-				menu_add_sub_i18n(wifiSettingMenu, I18N_FA_EN("خاموش کردن",  "Turn Off Wi-Fi"), menu_wifi_turn_off, obj, obj_size, NULL, NULL, 0u);
+				menu_add_sub_i18n(wifiSettingMenu, TXT_ITEM(SEARCH_WI_FI), menu_wifi_search_networks, obj, obj_size, NULL, NULL, 0u);
+				menu_add_sub_i18n(wifiSettingMenu, TXT_ITEM(TURN_OFF_WI_FI), menu_wifi_turn_off, obj, obj_size, NULL, NULL, 0u);
 			}
 		}
 	}
-	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تغییر رمز پذیرنده", "Change Password"), menu_merchant_password_change, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تغییر زبان",        "Language"),        menu_change_language, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(merchantMenu, TXT_ITEM(CHANGE_PASSWORD), menu_merchant_password_change, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(merchantMenu, TXT_ITEM(LANGUAGE),        menu_change_language, obj, obj_size, NULL, NULL, 0u);
 	{
-		Menu* qrSettingMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("تنظیمات QR", "QR Settings"), NULL, NULL, 0u, NULL, NULL, 0u);
+		Menu* qrSettingMenu = menu_add_sub_i18n(merchantMenu, TXT_ITEM(QR_SETTINGS), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (qrSettingMenu) {
-			Menu* qrMobMenu = menu_add_sub_i18n(qrSettingMenu, I18N_FA_EN("شماره موبایل‌ها", "Mobile Numbers"), NULL, NULL, 0u, NULL, NULL, 0u);
+			Menu* qrMobMenu = menu_add_sub_i18n(qrSettingMenu, TXT_ITEM(MOBILE_NUMBERS), NULL, NULL, 0u, NULL, NULL, 0u);
 			if (qrMobMenu) {
 			}
 		}
 	}
 	{
-		Menu* turningMenu = menu_add_sub_i18n(merchantMenu, I18N_FA_EN("نوبت‌دهی", "Queue System"), NULL, NULL, 0u, NULL, NULL, 0u);
+		Menu* turningMenu = menu_add_sub_i18n(merchantMenu, TXT_ITEM(QUEUE_SYSTEM), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (turningMenu) {
-			menu_add_sub_i18n(turningMenu, I18N_FA_EN("وضعیت نوبت‌دهی", "Queue Status"), menu_turning_business_change_status, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(turningMenu, I18N_FA_EN("بازنشانی نوبت",  "Reset Queue"),  menu_turning_business_reset_turning, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(turningMenu, TXT_ITEM(QUEUE_STATUS), menu_turning_business_change_status, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(turningMenu, TXT_ITEM(RESET_QUEUE),  menu_turning_business_reset_turning, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	res = ui_show_menu(merchantMenu);
@@ -3011,19 +3013,19 @@ static menu_result menu_debug_followup(enum terminal_debug_followup selected)
 {
     const bool off = terminal_config_debug_followup() == selected;
     if (!off && terminal_has_pending_transactions()) {
-        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TR("ابتدا پیگیری تراکنش قبلی", "Pending transaction"));
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(PENDING_TRANSACTION));
         return MENU_STAY;
     }
-    if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TR("اولین تراکنش مالی", "Next payment only"),
-          off ? TR("غیرفعال شود؟", "Disable test?") :
-          (selected == TERMINAL_DEBUG_HOLD_0220 ? TR("توقف تاییدیه 0220؟", "Hold 0220?") :
-                                                TR("عدم دریافت 0210؟", "Skip 0210 read?"))))
+    if (!ui_show_dialog(DIALOG_CANCEL_OK, 2, TXT(NEXT_PAYMENT_ONLY),
+          off ? TXT(DISABLE_TEST) :
+          (selected == TERMINAL_DEBUG_HOLD_0220 ? TXT(HOLD_0220) :
+                                                TXT(SKIP_0210_READ))))
         return MENU_STAY;
     terminal_config_set_debug_followup(off ? TERMINAL_DEBUG_OFF : selected);
     LOG_INFO(LOG_MOD_APP, "Customer follow-up mode=%d", (int)terminal_config_debug_followup());
-    ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, off ? TR("آزمون غیرفعال شد", "Test disabled") :
-        (selected == TERMINAL_DEBUG_HOLD_0220 ? TR("آزمون 0220 فعال شد", "0220 test enabled") :
-                                              TR("آزمون 0420 فعال شد", "0420 test enabled")));
+    ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, off ? TXT(TEST_DISABLED) :
+        (selected == TERMINAL_DEBUG_HOLD_0220 ? TXT(MSG_0220_TEST_ENABLED) :
+                                              TXT(MSG_0420_TEST_ENABLED)));
     return MENU_STAY;
 }
 static menu_result menu_debug_0220(void *obj, size_t obj_size) {
@@ -3032,20 +3034,43 @@ static menu_result menu_debug_0420(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size; return menu_debug_followup(TERMINAL_DEBUG_DROP_0210); }
 static bool menu_attach_followup_tests(Menu *parent, void *obj, size_t obj_size)
 {
-    Menu *tests = menu_add_sub_i18n(parent, I18N_FA_EN("آزمون تراکنش", "Transaction tests"), NULL, NULL, 0u, NULL, NULL, 0u);
+    Menu *tests = menu_add_sub_i18n(parent, TXT_ITEM(TRANSACTION_TESTS), NULL, NULL, 0u, NULL, NULL, 0u);
     return tests &&
-        menu_add_sub_i18n(tests, I18N_FA_EN("فعال کردن ساخت تاییدیه", "Arm 0220"), menu_debug_0220, obj, obj_size, NULL, NULL, 0u) &&
-        menu_add_sub_i18n(tests, I18N_FA_EN("ساخت اصلاحیه", "Prepare reversal"), menu_debug_0420, obj, obj_size, NULL, NULL, 0u);
+        menu_add_sub_i18n(tests, TXT_ITEM(ARM_0220), menu_debug_0220, obj, obj_size, NULL, NULL, 0u) &&
+        menu_add_sub_i18n(tests, TXT_ITEM(PREPARE_REVERSAL), menu_debug_0420, obj, obj_size, NULL, NULL, 0u);
 }
 
 #endif
+
+static menu_result menu_followup_queue(void *obj, size_t size)
+{
+    char counts[48];
+    bool enabled = followup_enabled();
+    int confirms = followup_count(true);
+    int reversals = followup_count(false);
+    (void)obj;
+    (void)size;
+    hps_cstr_format(counts, sizeof(counts), "0220: %d / 0420: %d", confirms, reversals);
+    if (ui_show_dialog(DIALOG_CANCEL_OK, 3,
+        enabled ? TXT(QUEUE_ENABLED) : TXT(IMMEDIATE_MODE),
+        counts, enabled ? TXT(USE_IMMEDIATE_MODE) :
+                          TXT(USE_QUEUE_MODE))) {
+        if (followup_set_enabled(!enabled)) {
+            ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TXT(SAVED));
+        } else {
+            ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(MODE_UNCHANGED),
+                TXT(CHECK_QUEUE_FILE_AND_LINK));
+        }
+    }
+    return MENU_STAY;
+}
 
 menu_result menu_support(void *obj, size_t obj_size) {
 	menu_result res = MENU_STAY;
 	Menu* managerMenu;
 
 	screen_clear();
-	managerMenu = menu_create_i18n(I18N_FA_EN("پشتیبانی", "Support"), NULL, NULL, 0u, NULL, NULL, 0u);
+	managerMenu = menu_create_i18n(TXT_ITEM(SUPPORT), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (!managerMenu) return MENU_STAY;
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
     if (!menu_attach_followup_tests(managerMenu, obj, obj_size)) {
@@ -3056,47 +3081,47 @@ menu_result menu_support(void *obj, size_t obj_size) {
 #endif
 
     {
-        Menu *networkRoot = menu_add_sub_i18n(managerMenu, I18N_FA_EN("ارتباطات", "Communications"), NULL, NULL, 0u, NULL, NULL, 0u);
+        Menu *networkRoot = menu_add_sub_i18n(managerMenu, TXT_ITEM(COMMUNICATIONS), NULL, NULL, 0u, NULL, NULL, 0u);
         if (!networkRoot) {
             menu_destroy_menu(managerMenu);
             return MENU_STAY;
         }
-	menu_add_sub_i18n(networkRoot, I18N_FA_EN("نوع ارتباط",           "Connection Type"),      menu2_manager_connection_type, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(networkRoot, I18N_FA_EN("تنظیمات ارتباط",       "Connection Settings"),  menu_connection_settings, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(networkRoot, TXT_ITEM(CONNECTION_TYPE),      menu2_manager_connection_type, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(networkRoot, TXT_ITEM(CONNECTION_SETTINGS_2),  menu_connection_settings, obj, obj_size, NULL, NULL, 0u);
 	{
-		Menu* netDiagMenu = menu_add_sub_i18n(networkRoot, I18N_FA_EN("آزمون شبکه", "Network diagnostics"), NULL, NULL, 0u, NULL, NULL, 0u);
+		Menu* netDiagMenu = menu_add_sub_i18n(networkRoot, TXT_ITEM(NETWORK_DIAGNOSTICS), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (netDiagMenu) {
-			menu_add_sub_i18n(netDiagMenu, I18N_FA_EN("ورود IP تست",     "Set Test IP"),     menu_support_set_test_ip, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(netDiagMenu, I18N_FA_EN("ورود پورت تست", "Set Test Port"),   menu_support_set_test_port, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(netDiagMenu, I18N_FA_EN("تست پینگ (Ping)",  "Run Ping Test"),   menu_support_run_ping_test, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(netDiagMenu, I18N_FA_EN("تست اتصال TCP", "Run TCP Test"),   menu_support_run_tcp_test, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(netDiagMenu, TXT_ITEM(SET_TEST_IP),     menu_support_set_test_ip, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(netDiagMenu, TXT_ITEM(SET_TEST_PORT),   menu_support_set_test_port, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(netDiagMenu, TXT_ITEM(RUN_PING_TEST),   menu_support_run_ping_test, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(netDiagMenu, TXT_ITEM(RUN_TCP_TEST),   menu_support_run_tcp_test, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
     }
     {
-        Menu *setupRoot = menu_add_sub_i18n(managerMenu, I18N_FA_EN("مدیریت پایانه", "Terminal management"), NULL, NULL, 0u, NULL, NULL, 0u);
+        Menu *setupRoot = menu_add_sub_i18n(managerMenu, TXT_ITEM(TERMINAL_MANAGEMENT), NULL, NULL, 0u, NULL, NULL, 0u);
         if (!setupRoot) {
             menu_destroy_menu(managerMenu);
             return MENU_STAY;
         }
-	menu_add_sub_i18n(setupRoot, I18N_FA_EN("پیکربندی",             "Terminal Config"),      menu2_connect2_management, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(setupRoot, I18N_FA_EN("تغییر پذیرنده",        "Change Merchant"),      menu_terminal_config_change_business_id, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(setupRoot, I18N_FA_EN("دریافت چند پذیرنده",   "Multi Merchant"),       menu2_get_multi_merchant, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(setupRoot, TXT_ITEM(TERMINAL_CONFIG),      menu2_connect2_management, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(setupRoot, TXT_ITEM(CHANGE_MERCHANT),      menu_terminal_config_change_business_id, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(setupRoot, TXT_ITEM(MULTI_MERCHANT),       menu2_get_multi_merchant, obj, obj_size, NULL, NULL, 0u);
 #ifndef _CFG_TST
-	menu_add_sub_i18n(setupRoot, I18N_FA_EN("اتصال به TMS",         "Connect to TMS"),       menu2_connect2_tms, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(setupRoot, TXT_ITEM(CONNECT_TO_TMS),       menu2_connect2_tms, obj, obj_size, NULL, NULL, 0u);
 #endif
     }
-	menu_add_sub_i18n(managerMenu, I18N_FA_EN("بازنشانی برنامه",      "Reset Application"),    menu2_merchant_reset, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(managerMenu, I18N_FA_EN("تغییر زبان",           "Language"),             menu_change_language, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(managerMenu, TXT_ITEM(RESET_APPLICATION),    menu2_merchant_reset, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(managerMenu, TXT_ITEM(LANGUAGE),             menu_change_language, obj, obj_size, NULL, NULL, 0u);
 	{
-		Menu* otherSetting = menu_add_sub_i18n(managerMenu, I18N_FA_EN("سایر تنظیمات", "Other Settings"), NULL, NULL, 0u, NULL, NULL, 0u);
+		Menu* otherSetting = menu_add_sub_i18n(managerMenu, TXT_ITEM(OTHER_SETTINGS), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (otherSetting) {
 #ifndef RELEASE
-			menu_add_sub_i18n(otherSetting, I18N_FA_EN("حداقل مبلغ چاپ",   "Min Print Amount"),  menu_reciept_minumum_amount_for_print, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(otherSetting, TXT_ITEM(MIN_PRINT_AMOUNT),  menu_reciept_minumum_amount_for_print, obj, obj_size, NULL, NULL, 0u);
 #endif
-			menu_add_sub_i18n(otherSetting, I18N_FA_EN("بازنشانی رمز",         "Reset Merchant PIN"), menu2_reset_pass, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(otherSetting, I18N_FA_EN("چاپ دو خطی پیگیری",    "2-Line Trace Print"), menu2_two_line_on_off, obj, obj_size, NULL, NULL, 0u);
-			menu_add_sub_i18n(otherSetting, I18N_FA_EN("امضای رسید",           "Receipt Signature"),  menu2_manager_receipt_sign, obj, obj_size, menu_check_manager_private_password, obj, obj_size);
+			menu_add_sub_i18n(otherSetting, TXT_ITEM(RESET_MERCHANT_PIN), menu2_reset_pass, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(otherSetting, TXT_ITEM(MSG_2_LINE_TRACE_PRINT), menu2_two_line_on_off, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(otherSetting, TXT_ITEM(RECEIPT_SIGNATURE_2),  menu2_manager_receipt_sign, obj, obj_size, menu_check_manager_private_password, obj, obj_size);
 			switch (g_device_model) {
 			case DEVICE_MODEL_S80_COLOR:
 			case DEVICE_MODEL_S80_MONO:
@@ -3109,16 +3134,18 @@ menu_result menu_support(void *obj, size_t obj_size) {
 				break;
 			}
 			{
-				Menu* secretMenu = menu_add_sub_i18n(otherSetting, I18N_FA_EN("تنظیمات محرمانه", "Secret Settings"), NULL, NULL, 0u, menu_check_manager_secret_password, obj, obj_size);
+				Menu* secretMenu = menu_add_sub_i18n(otherSetting, TXT_ITEM(SECRET_SETTINGS), NULL, NULL, 0u, menu_check_manager_secret_password, obj, obj_size);
 				if (secretMenu) {
-					menu_add_sub_i18n(secretMenu, I18N_FA_EN("سطح باتری", "Battery level"),     menu_show_battery_percentage, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
-					menu_add_sub_i18n(secretMenu, I18N_FA_EN("تنظیم تاریخ و ساعت", "Date & Time"),    menu_change_system_date_time, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
-					menu_add_sub_i18n(secretMenu, I18N_FA_EN("نسخه توسعه‌دهنده", "Developer Version"), menu_show_developer_version, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
+                    menu_add_sub_i18n(secretMenu, TXT_ITEM(FOLLOW_UP_QUEUES),
+                        menu_followup_queue, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
+					menu_add_sub_i18n(secretMenu, TXT_ITEM(BATTERY_LEVEL),     menu_show_battery_percentage, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
+					menu_add_sub_i18n(secretMenu, TXT_ITEM(DATE_TIME),    menu_change_system_date_time, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
+					menu_add_sub_i18n(secretMenu, TXT_ITEM(DEVELOPER_VERSION), menu_show_developer_version, obj, obj_size, menu_check_manager_secret_password, obj, obj_size);
 				}
 			}
 		}
 	}
-	menu_add_sub_i18n(managerMenu, I18N_FA_EN("ارسال تاییدیه", "Send Confirmation"), menu_merchant_set_confirmation_transaction_status, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(managerMenu, TXT_ITEM(SEND_CONFIRMATION), menu_merchant_set_confirmation_transaction_status, obj, obj_size, NULL, NULL, 0u);
 
 	res = ui_show_menu(managerMenu);
 	menu_destroy_menu(managerMenu);
@@ -3135,17 +3162,17 @@ menu_result menu_transaction_show_reports_menu(void *obj, size_t obj_size) {
 		screen_clear();
 		return res;
 	}
-	reportsManagementMenu = menu_create_i18n(I18N_FA_EN("گزارشات", "Reports"), NULL, NULL, 0u, NULL, NULL, 0u);
+	reportsManagementMenu = menu_create_i18n(TXT_ITEM(REPORTS), NULL, NULL, 0u, NULL, NULL, 0u);
 	if (!reportsManagementMenu) return res;
 
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("آخرین تراکنش",      "Last Transaction"),   menu_transaction_get_report_last_transaction, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("بر اساس شماره",     "By Number"),          menu_transaction_get_report_by_number, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("بر اساس تاریخ",     "By Date & Time"),     menu_transaction_get_report_by_date_time, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("گزارش روزانه",      "Daily Summary"),      menu_transaction_get_report_totally_day, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("شماره پیگیری",      "By Trace Number"),    menu_transaction_get_report_by_trace_number, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("شماره مرجع",        "By Reference No."),   menu_transaction_get_report_by_reference_number, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("گزارش کلی",         "All Transactions"),   menu_transaction_get_report_totally, obj, obj_size, NULL, NULL, 0u);
-	menu_add_sub_i18n(reportsManagementMenu, I18N_FA_EN("پاک کردن گزارشات",  "Clear All Reports"),  menu_transaction_delete_transactions_totally, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(LAST_TRANSACTION),   menu_transaction_get_report_last_transaction, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(BY_NUMBER),          menu_transaction_get_report_by_number, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(BY_DATE_TIME),     menu_transaction_get_report_by_date_time, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(DAILY_SUMMARY),      menu_transaction_get_report_totally_day, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(BY_TRACE_NUMBER),    menu_transaction_get_report_by_trace_number, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(BY_REFERENCE_NO),   menu_transaction_get_report_by_reference_number, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(ALL_TRANSACTIONS),   menu_transaction_get_report_totally, obj, obj_size, NULL, NULL, 0u);
+	menu_add_sub_i18n(reportsManagementMenu, TXT_ITEM(CLEAR_ALL_REPORTS),  menu_transaction_delete_transactions_totally, obj, obj_size, NULL, NULL, 0u);
 
 	res = ui_show_menu(reportsManagementMenu);
 	menu_destroy_menu(reportsManagementMenu);
@@ -3158,12 +3185,12 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
 	{
-		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		connectionTypeMenu = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
 			if (pal_system_get_capabilities(NULL).has_wifi) {
-				menu_create_sub_menu(connectionTypeMenu, TR("وای فای", "Connection Type WiFi"), menu_change_connection_type_wifi_shortkey, NULL, 0u, NULL, NULL, 0u);
+				menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_WIFI), menu_change_connection_type_wifi_shortkey, NULL, 0u, NULL, NULL, 0u);
 			}
 		}
 	}
@@ -3173,17 +3200,17 @@ menu_result menu2_manager_connection_type_short_key(void) {
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		connectionTypeMenu = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS:
 	{
-		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		connectionTypeMenu = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (connectionTypeMenu) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				connectionTypeMenu->selected_index = 1;
@@ -3195,31 +3222,31 @@ menu_result menu2_manager_connection_type_short_key(void) {
 				connectionTypeMenu->selected_index = 3;
 			}
 
-			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
-			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL, 0u, NULL, NULL, 0u);
-			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_MODEM), menu_change_connection_type_modem_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_LAN), menu_change_connection_type_lan_shortkey, NULL, 0u, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		connectionTypeMenu = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL, 0u, NULL, NULL, 0u);
-			menu_create_sub_menu(connectionTypeMenu, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_MODEM), menu_change_connection_type_modem_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_LAN), menu_change_connection_type_lan_shortkey, NULL, 0u, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
 	{
-		connectionTypeMenu = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		connectionTypeMenu = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (connectionTypeMenu) {
 			connectionTypeMenu->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) ? 2 : 1;
-			menu_create_sub_menu(connectionTypeMenu, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem_shortkey, NULL, 0u, NULL, NULL, 0u);
-			menu_create_sub_menu(connectionTypeMenu, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_MODEM), menu_change_connection_type_modem_shortkey, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(connectionTypeMenu, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs_shortkey, NULL, 0u, NULL, NULL, 0u);
 		}
 	}
 		break;
@@ -3237,12 +3264,12 @@ menu_result menu2_manager_connection_type(void *obj, size_t obj_size) {
 
 	switch (g_device_model) {
 	case DEVICE_MODEL_D210_COLOR:
-		pManagerConnectionType = menu_create_i18n(I18N_FA_EN("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pManagerConnectionType = menu_create_i18n(TXT_ITEM(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (pManagerConnectionType) {
 			pManagerConnectionType->selected_index = (terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) ? 2 : 1;
-			menu_add_sub_i18n(pManagerConnectionType, I18N_FA_EN("سیم‌کارت (GPRS)", "GPRS (SIM)"), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
+			menu_add_sub_i18n(pManagerConnectionType, TXT_ITEM(GPRS_SIM), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
 			if (pal_system_get_capabilities(NULL).has_wifi) {
-				menu_add_sub_i18n(pManagerConnectionType, I18N_FA_EN("وای‌فای (Wi-Fi)", "Wi-Fi"), menu_change_connection_type_wifi, obj, obj_size, NULL, NULL, 0u);
+				menu_add_sub_i18n(pManagerConnectionType, TXT_ITEM(WI_FI), menu_change_connection_type_wifi, obj, obj_size, NULL, NULL, 0u);
 			}
 		}
 		break;
@@ -3251,17 +3278,17 @@ menu_result menu2_manager_connection_type(void *obj, size_t obj_size) {
 	case DEVICE_MODEL_S90_COLOR:
 	case DEVICE_MODEL_S90_MONO:
 	{
-		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pManagerConnectionType = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if(pManagerConnectionType) {
 			pManagerConnectionType->selected_index = 1;
-			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_MONO_GPRS:
 	case DEVICE_MODEL_S80_COLOR_GPRS: 
 	{
-		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pManagerConnectionType = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (pManagerConnectionType) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				pManagerConnectionType->selected_index = 1;
@@ -3273,16 +3300,16 @@ menu_result menu2_manager_connection_type(void *obj, size_t obj_size) {
 				pManagerConnectionType->selected_index = 3;
 			}
 
-			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pManagerConnectionType, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pManagerConnectionType, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_MODEM), menu_change_connection_type_modem, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_LAN), menu_change_connection_type_lan, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S80_COLOR:
 	case DEVICE_MODEL_S80_MONO:
 	{
-		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pManagerConnectionType = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (pManagerConnectionType) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_LAN) {
 				pManagerConnectionType->selected_index = 2;
@@ -3293,14 +3320,14 @@ menu_result menu2_manager_connection_type(void *obj, size_t obj_size) {
 			else {
 				pManagerConnectionType->selected_index = 1;//danger
 			}
-			menu_create_sub_menu(pManagerConnectionType, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pManagerConnectionType, TR("شبکه کابلی", "Connection Type LAN"), menu_change_connection_type_lan, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_MODEM), menu_change_connection_type_modem, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_LAN), menu_change_connection_type_lan, obj, obj_size, NULL, NULL, 0u);
 		}
 	}
 	break;
 	case DEVICE_MODEL_S58_MONO:
 	case DEVICE_MODEL_S58_COLOR:
-		pManagerConnectionType = menu_create_menu(TR("نوع ارتباط", "Connection Type"), NULL, NULL, 0u, NULL, NULL, 0u);
+		pManagerConnectionType = menu_create_menu(TXT(CONNECTION_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 		if (pManagerConnectionType) {
 			if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
 				pManagerConnectionType->selected_index = 2;
@@ -3311,8 +3338,8 @@ menu_result menu2_manager_connection_type(void *obj, size_t obj_size) {
 			else {
 				pManagerConnectionType->selected_index = 1;//danger
 			}
-			menu_create_sub_menu(pManagerConnectionType, TR("خط تلفن", "Connection Type Modem"), menu_change_connection_type_modem, obj, obj_size, NULL, NULL, 0u);
-			menu_create_sub_menu(pManagerConnectionType, TR("داده سیم کارت", "Connection Type GPRS"), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_MODEM), menu_change_connection_type_modem, obj, obj_size, NULL, NULL, 0u);
+			menu_create_sub_menu(pManagerConnectionType, TXT(CONNECTION_TYPE_GPRS), menu_change_connection_type_gprs, obj, obj_size, NULL, NULL, 0u);
 		}
 		break;
 	}
@@ -3332,11 +3359,11 @@ menu_result menu_shift_get_reports(void *obj, size_t obj_size) {
 	menu_result res = MENU_STAY;
 	Menu* shiftsReportsMenu;
 
-	shiftsReportsMenu = menu_create_menu(TR("نوع گزارش شیفت", "Shift report type"), NULL, NULL, 0u, NULL, NULL, 0u);
+	shiftsReportsMenu = menu_create_menu(TXT(SHIFT_REPORT_TYPE), NULL, NULL, 0u, NULL, NULL, 0u);
 	{
-		menu_create_sub_menu(shiftsReportsMenu, TR("شیفت جاری", "Current shift"), menu_shift_get_report_current_shift, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(shiftsReportsMenu, TR("گزارش شیفت های قبلی", "Shift Report"), menu_shift_get_report_by_number, obj, obj_size, NULL, NULL, 0u);
-		menu_create_sub_menu(shiftsReportsMenu, TR("گزارش همه شیفت ها", "All shift reports"), menu_shift_get_report_by_date, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(shiftsReportsMenu, TXT(CURRENT_SHIFT), menu_shift_get_report_current_shift, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(shiftsReportsMenu, TXT(SHIFT_REPORT), menu_shift_get_report_by_number, obj, obj_size, NULL, NULL, 0u);
+		menu_create_sub_menu(shiftsReportsMenu, TXT(ALL_SHIFT_REPORTS), menu_shift_get_report_by_date, obj, obj_size, NULL, NULL, 0u);
 	}
 
 	res = ui_show_menu(shiftsReportsMenu);
@@ -3385,16 +3412,16 @@ menu_result menu_apn_set_apn_from_user(void *obj, size_t obj_size) {
 	return MENU_EXIT_ALL;
 }
 bool menu_apn_choose(void) {
-	Menu* menuForSettingApn = menu_create_i18n(I18N_FA_EN("انتخاب APN سیم‌کارت", "Select mobile data APN"), NULL, NULL, 0u, NULL, NULL, 0u);
+	Menu* menuForSettingApn = menu_create_i18n(TXT_ITEM(SELECT_MOBILE_DATA_APN), NULL, NULL, 0u, NULL, NULL, 0u);
 	apn_confirmed = false;
 	if (!menuForSettingApn) return false;
-    if (!menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("همراه اول", "MCI"), menu_apn_set_apn_for_mci, NULL, 0u, NULL, NULL, 0u) ||
-        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایرانسل", "Irancell"), menu_apn_set_apn_for_mtn, NULL, 0u, NULL, NULL, 0u) ||
-        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("رایتل", "RighTel"), menu_apn_set_apn_for_rightel, NULL, 0u, NULL, NULL, 0u) ||
-        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سامانتل", "Samantel"), menu_apn_set_apn_for_samantel, NULL, 0u, NULL, NULL, 0u) ||
-        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("ایران کیش", "Iran Kish"), menu_apn_set_apn_for_iran_kish, NULL, 0u, NULL, NULL, 0u) ||
-        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("شاتل موبایل", "Shatel Mobile"), menu_apn_set_apn_for_shatel, NULL, 0u, NULL, NULL, 0u) ||
-        !menu_add_sub_i18n(menuForSettingApn, I18N_FA_EN("سایر", "Other / Custom"), menu_apn_set_apn_from_user, NULL, 0u, NULL, NULL, 0u)) {
+    if (!menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(MCI), menu_apn_set_apn_for_mci, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(IRANCELL), menu_apn_set_apn_for_mtn, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(RIGHTEL), menu_apn_set_apn_for_rightel, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(SAMANTEL), menu_apn_set_apn_for_samantel, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(IRAN_KISH), menu_apn_set_apn_for_iran_kish, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(SHATEL_MOBILE), menu_apn_set_apn_for_shatel, NULL, 0u, NULL, NULL, 0u) ||
+        !menu_add_sub_i18n(menuForSettingApn, TXT_ITEM(OTHER_CUSTOM), menu_apn_set_apn_from_user, NULL, 0u, NULL, NULL, 0u)) {
         menu_destroy_menu(menuForSettingApn);
         return false;
     }
@@ -3436,9 +3463,9 @@ menu_result menu_customer_business_turning_reset_turning() {
 	switch (g_terminal_business_settings.turningRatingsSetting.status) {
 	case true:
 	{
-		if (menu_check_terminal_password(TR("نوبت دهی", "Queue system"))) {
+		if (menu_check_terminal_password(TXT(QUEUE_SYSTEM_2))) {
 			if (ui_confirm_reseting_turning() == true) {
-				show_message_box(TR("بازنشانی نوبت دهی", "Reset queue"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
+				show_message_box(TXT(RESET_QUEUE_2), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_SLEEP);
 				g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 				terminal_config_save_file();
 			}
@@ -3461,7 +3488,7 @@ menu_result menu_turning_business_reset_turning(void *obj, size_t obj_size) {
 		if (ui_confirm_reseting_turning() == true) {
 			g_terminal_business_settings.turningRatingsSetting.current_turn = 0;
 			terminal_config_save_file();
-			show_message_box(TR("بازنشانی نوبت دهی", "Reset queue"), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
+			show_message_box(TXT(RESET_QUEUE_2), NULL, MB_SUCCESSFULL, TOP, DIALOG_SHOW_ANY_KEY);
 		}
 	}
 	break;

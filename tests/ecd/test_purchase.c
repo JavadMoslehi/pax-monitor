@@ -33,7 +33,33 @@ int main(void)
         0x41, 0x41, 0x33, 0x36, 0x34, 0x00, 0x17, 0x31, 0x34, 0x32, 0x30, 0x30,
         0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30, 0x30,
     };
+    {
+        uint8_t out[1024];
+        size_t used = 0;
+        txndto_init(&dto, TXN_OP_TOPUP_CONFIRM);
+        dto.stan = 6;
+        ecd_terminal_id_set(&dto.terminal_id, "12345678");
+        ecd_mobile_number_set(&dto.mobile_number, "09120000000");
+        ecd_rrn_set(&dto.rrn, "123456789012");
+        ecd_amount_set(&dto.amount, "000000100000");
+        assert(ecd_switch_pack_wire(&dto, NULL, NULL, out, sizeof(out), &used));
+        assert(used > 9 && out[7] == 0x02 && out[8] == 0x20);
+        frame[92] = 0x0f;
+        assert(!ecd_switch_unpack_wire(frame, sizeof(frame), true, &dto));
+        frame[8] = 0x30;
+        txndto_init(&dto, TXN_OP_TOPUP_CONFIRM);
+        assert(ecd_switch_unpack_wire(frame, sizeof(frame), true, &dto));
+        frame[8] = 0x10;
+        frame[92] = 0x00;
+    }
     txndto_init(&dto, TXN_OP_PURCHASE);
+    {
+        char mti[5], proc[7], func[4];
+        assert(ecd_switch_get_op_codes(TXN_OP_TOPUP_CONFIRM, mti, proc, func));
+        assert(!hps_cstr_compare(mti, "0220"));
+        assert(!hps_cstr_compare(proc, "500000"));
+        assert(!hps_cstr_compare(func, "215"));
+    }
     assert(ecd_switch_unpack_wire(frame, sizeof(frame), true, &dto));
     assert(dto.stan == 6u);
     assert(hps_cstr_compare(ecd_response_code_cstr(&dto.response_code), "00") == 0);

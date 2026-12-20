@@ -1,3 +1,4 @@
+#include "app/i18n/text.h"
 #include "pal/ui/pal_screen_io.h"
 #include "app/ui/utility.h"
 #include "app/base/primitive_types.h"
@@ -234,7 +235,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			break;
 		case false:
 			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, TR("توجه", "Warning"));
+			screen_show_string_on_center(0, TXT(WARNING));
 			dmg_show_image(Cancle_Image, 0, 0, 0, 0);
 			screen_arabic_font_set_reverse_mode(0, 0);
 			break;
@@ -248,7 +249,7 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 			break;
 		case false:
 			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, TR("توجه", "Warning"));
+			screen_show_string_on_center(0, TXT(WARNING));
 			dmg_show_image(Cancle_Image, 0, 0, 0, 0);
 			screen_arabic_font_set_reverse_mode(0, 0);
 			break;

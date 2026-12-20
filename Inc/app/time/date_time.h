@@ -1,5 +1,6 @@
 #ifndef _DATE_TIME_H
 #define _DATE_TIME_H
+#include "app/i18n/text.h"
 #include "hps/string/hps_fixed_str.h"
 
 /*
@@ -84,16 +85,16 @@ static inline uint64_t date_time_to_epoc(const hps_datetime_t *const dt) {
 }
 
 static inline char *date_time_get_string_of_week_day(hps_datetime_t *dt) {
-    bool is_fa = lang_is_persian();
+
     if (!dt) return (char *)"";
     switch (dt->weekday) {
-    case WEEK_DAY_MONDAY:    return (char *)(is_fa ? "دوشنبه"   : "Monday");
-    case WEEK_DAY_TUESDAY:   return (char *)(is_fa ? "سه‌شنبه"  : "Tuesday");
-    case WEEK_DAY_WEDNESDAY: return (char *)(is_fa ? "چهارشنبه" : "Wednesday");
-    case WEEK_DAY_THURSDAY:  return (char *)(is_fa ? "پنج‌شنبه" : "Thursday");
-    case WEEK_DAY_FRIDAY:    return (char *)(is_fa ? "جمعه"     : "Friday");
-    case WEEK_DAY_SATURDAY:  return (char *)(is_fa ? "شنبه"     : "Saturday");
-    case WEEK_DAY_SUNDAY:    return (char *)(is_fa ? "یکشنبه"   : "Sunday");
+    case WEEK_DAY_MONDAY:    return (char *)TXT(MONDAY);
+    case WEEK_DAY_TUESDAY:   return (char *)TXT(TUESDAY);
+    case WEEK_DAY_WEDNESDAY: return (char *)TXT(WEDNESDAY);
+    case WEEK_DAY_THURSDAY:  return (char *)TXT(THURSDAY);
+    case WEEK_DAY_FRIDAY:    return (char *)TXT(FRIDAY);
+    case WEEK_DAY_SATURDAY:  return (char *)TXT(SATURDAY);
+    case WEEK_DAY_SUNDAY:    return (char *)TXT(SUNDAY);
     default:                 return (char *)"";
     }
 }
