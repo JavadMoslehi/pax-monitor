@@ -13,8 +13,8 @@ Global
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{A9290E80-3629-4244-B293-B01BE8A5D866}.Debug|Win32.ActiveCfg = Debug|Win32
 		{A9290E80-3629-4244-B293-B01BE8A5D866}.Debug|Win32.Build.0 = Debug|Win32
-		{A9290E80-3629-4244-B293-B01BE8A5D866}.Release|Win32.ActiveCfg = Debug|Win32
-		{A9290E80-3629-4244-B293-B01BE8A5D866}.Release|Win32.Build.0 = Debug|Win32
+		{A9290E80-3629-4244-B293-B01BE8A5D866}.Release|Win32.ActiveCfg = Release|Win32
+		{A9290E80-3629-4244-B293-B01BE8A5D866}.Release|Win32.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

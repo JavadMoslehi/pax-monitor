@@ -4,19 +4,19 @@ NAME      = PaxMonitor
 GCCDIR    = $(SDKDIRECTORY)\build\gcc410
 GCCBIN    = $(GCCDIR)\bin
 GCCLIB    = -L. -L$(GCCDIR)\lib
-LOCOBJ    = .\obj_Sxx
+LOCOBJ    = .\obj_Sxx_$(POS_CONFIGURATION)
 POSLIBDIR = $(SDKDIRECTORY)\postype\Sxx
 POSLIB    = s80api
 
 # GCC runtime headers are needed by all C targets. PAL adds the vendor SDK separately.
 COREINC   = -I.\Inc -isystem $(GCCDIR)\lib\gcc\arm-elf\4.1.0\include -isystem $(GCCDIR)\include -isystem $(GCCDIR)\arm-elf\include
 
-ASM       = $(GCCBIN)\arm-elf-gcc -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -Wall
-GCC       = $(GCCBIN)\arm-elf-gcc $(FOLLOWUP_DEFINE) -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -w
+ASM       = $(GCCBIN)\arm-elf-gcc $(BUILD_DEFINE) -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -Wall
+GCC       = $(GCCBIN)\arm-elf-gcc $(BUILD_DEFINE) -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -w
 PALINC    = $(COREINC) -I.\Src -I.\Src\pal\sdk -I$(SDKDIRECTORY)\include
-GCC_PAL   = $(GCCBIN)\arm-elf-gcc -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -w
-GCC_CORE  = $(GCCBIN)\arm-elf-gcc -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
-GCC_C89   = $(GCCBIN)\arm-elf-gcc -std=c89 -pedantic-errors -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra -ffreestanding -fno-builtin
+GCC_PAL   = $(GCCBIN)\arm-elf-gcc $(BUILD_DEFINE) -std=gnu99 -fno-builtin -Os -msoft-float -mlittle-endian -ffunction-sections -D_S80_POS $(PALINC) -c -w
+GCC_CORE  = $(GCCBIN)\arm-elf-gcc $(BUILD_DEFINE) -std=c99 -pedantic -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra
+GCC_C89   = $(GCCBIN)\arm-elf-gcc $(BUILD_DEFINE) -std=c89 -pedantic-errors -Os -msoft-float -mlittle-endian -ffunction-sections $(COREINC) -c -Wall -Wextra -ffreestanding -fno-builtin
 GCC_HPS   = $(GCC_C89)
 
 LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)

@@ -115,6 +115,52 @@ static bool event_management_has_saved_network(void) {
 	}
 }
 
+static void startup_mobile_data(void)
+{
+    char previous[sizeof(g_terminal_network_settings.gprs.apn)];
+    bool ready;
+    int loading;
+    int tick;
+    char key = 0;
+    keyboard_clear_buffer();
+    show_message_box(TXT(STARTING_TERMINAL), TXT(SIM_BOOT_KEYS),
+                     NULL, UNKHOWN, DIALOG_SHOW_NO_SLEEP);
+    for (tick = 0; tick < 40; ++tick) {
+        key = keyboard_get_key();
+        if (key == KBD_ENTER || key == KBD_CANCEL) break;
+        timer_create_delay(50);
+    }
+    if (key == KBD_CANCEL) {
+        wl_pause_saved();
+        return;
+    }
+    if (key != KBD_ENTER) {
+        loading = show_message_box(TXT(INITIALIZING_SIM_CARD),
+                                   TXT(PLEASE_WAIT_2), MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
+        ready = wl_startup_ready();
+        if (loading >= 0) display_gif_stop(loading);
+        if (ready) return;
+        keyboard_clear_buffer();
+        if (!ui_show_dialog(DIALOG_CANCEL_OK, 3,
+                g_sim_card ? TXT(COULD_NOT_CONNECT_TO_MOBILE_DATA) : TXT(SIM_INIT_FAILED),
+                g_sim_card ? TXT(MOBILE_DATA_APN) : TXT(CHECK_THE_SIM_CARD_AND_SELECTED_SLOT),
+                TXT(SIM_RETRY_APN))) return;
+    }
+
+    hps_cstr_copy(previous, sizeof(previous), g_terminal_network_settings.gprs.apn);
+    if (menu_apn_choose()) {
+        loading = show_message_box(TXT(INITIALIZING_SIM_CARD),
+                                   TXT(PLEASE_WAIT_2), MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
+        ready = wl_init("") == 0;
+        if (loading >= 0) display_gif_stop(loading);
+        if (ready && terminal_config_save_network()) return;
+        ui_show_dialog(DIALOG_SHOW_SLEEP, 1, ready ? TXT(OPERATION_FAILED) :
+            (g_sim_card ? TXT(COULD_NOT_CONNECT_TO_MOBILE_DATA) : TXT(SIM_INIT_FAILED)));
+    }
+    hps_cstr_copy(g_terminal_network_settings.gprs.apn, sizeof(previous), previous);
+    wl_pause_saved();
+}
+
 static void event_management_start_runtime(void) {
 	const bool initialize_network = terminal_has_business_id() || event_management_has_saved_network();
 
@@ -123,13 +169,7 @@ static void event_management_start_runtime(void) {
              terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI ? "wifi" : "other",
              (int)terminal_has_pending_transactions());
     if (initialize_network && terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-        if (terminal_is_provisioned()) {
-            int loading = show_message_box(TXT(STARTING_TERMINAL),
-                                           NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
-            wl_start_saved();
-            (void)wl_wait_ready();
-            if (loading >= 0) display_gif_stop(loading);
-        } else (void)terminal_prepare_mobile_data();
+        startup_mobile_data();
 	} else {
 		int loading = show_message_box(TXT(STARTING_TERMINAL),
 		                               NULL, MB_LOADING, BOTTOM, DIALOG_SHOW_NO_SLEEP);
@@ -432,235 +472,9 @@ int event_management_poll_keyboard(char* output_string, char* input_string) {
 //main function
 //2.314 version for p001 changes
 int event_management_detect_time_to_getting_sharing(char* o, char* i) { (void)o; (void)i; return 0; }
-int event_management_detect_time_to_get_updating_config_from_management_center_1(char* output_string, char* input_string) {
-	LOG_DBG(LOG_MOD_TMS, "terminalConfig.configUpdateDateTime: %s", g_terminal_config_update_date_time);
-	if (g_tms_update_pending) {
-	
-		hps_datetime_t current_date_time = { 0 };
-		terminal_get_date_time(&current_date_time);
-		hps_cstr_define(dateTime, 12);
-		hps_cstr_format(dateTime, sizeof(dateTime), "%02d%02d%02d%02d%02d%02d",
-			date_time_get_year(&current_date_time) - 2000,
-			date_time_get_month(&current_date_time),
-			date_time_get_day(&current_date_time),
-			date_time_get_hours(&current_date_time),
-			date_time_get_minutes(&current_date_time),
-			date_time_get_second(&current_date_time));
-#ifndef _CFG_TST
-		if ((*g_terminal_config_update_date_time == '\0') || (hps_cstr_compare(dateTime, g_terminal_config_update_date_time) >= 0)) {
-			bool b_res = terminal_connect_to_tms();
-			LOG_DBG(LOG_MOD_TMS, "bRes: %s", string_boolalpha(b_res));
-			if (!b_res) {
-				char m_day[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
 
-				if ((date_time_get_year(&current_date_time) % 4) == 0) {
-					LOG_MARK(LOG_MOD_TMS);
-					m_day[1] = 29;
-				}
-				LOG_MARK(LOG_MOD_TMS);
-				date_time_set_hours(&current_date_time, date_time_get_hours(&current_date_time) + 4);//currentDateTime.hour += 4;
-
-				if (date_time_get_hours(&current_date_time) > 23) {
-					date_time_set_hours(&current_date_time, date_time_get_hours(&current_date_time) - 24);//currentDateTime.hour -= 24;
-					date_time_set_day(&current_date_time, date_time_get_day(&current_date_time) + 1);//currentDateTime.day++;
-					if (date_time_get_day(&current_date_time) > m_day[date_time_get_month(&current_date_time) - 1]) {
-						date_time_set_day(&current_date_time, 1);// currentDateTime.day = 1;
-						date_time_set_month(&current_date_time, date_time_get_month(&current_date_time) + 1);//currentDateTime.month++;
-						if (date_time_get_month(&current_date_time) > 12) {
-							date_time_set_month(&current_date_time, 1);
-							date_time_set_year(&current_date_time, (date_time_get_year(&current_date_time)) + 1);//currentDateTime.year++;
-						}
-					}
-				}
-				hps_cstr_format(g_terminal_config_update_date_time, sizeof(g_terminal_config_update_date_time),
-					"%02d%02d%02d%02d%02d%02d",
-					date_time_get_year(&current_date_time) - 2000,
-					date_time_get_month(&current_date_time),
-					date_time_get_day(&current_date_time),
-					date_time_get_hours(&current_date_time),
-					date_time_get_minutes(&current_date_time),
-					date_time_get_second(&current_date_time));
-				terminal_config_save_file();
-			}
-		}
-#endif
-	}
-	//===========================================================================================================================================
-	return 0;
-}
-int event_management_detect_time_to_get_updating_config_from_management_center_2(char* output_string, char* input_string) {
-	if (terminal_has_business_id()) {
-		hps_datetime_t scheduled_download_time = { 0 };
-		terminal_get_date_time(&scheduled_download_time);
-		terminal_config_set_local_date_time_to_connect_to_tms(&scheduled_download_time);
-		terminal_config_save_file();
-	}
-	if (tms_is_download_due(terminal_config_get_local_date_time_to_connect_to_tms())) {
-		//----------------------------------------------------------------------------------------------------------------------------------------------------		
-		bool today_tms_remote_download_status = terminal_connect_to_tms_and_downloading_and_installing();
-		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		hps_cstr_bytes_field(serial_number, uint8_t, 32) = { 0 };
-		pal_system_read_sn(serial_number);
-		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		hps_datetime_t local = { 0 };
-		hps_copy_obj(local, *terminal_config_get_local_date_time_to_connect_to_tms());
-		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		tms_schedule_next_download(&local, serial_number, today_tms_remote_download_status);
-		terminal_config_set_local_date_time_to_connect_to_tms(&local);
-		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		terminal_config_save_file();
-		//----------------------------------------------------------------------------------------------------------------------------------------------------
-		//----------------------------------------------------------------------------------------------------------------------------------------------------
-	}
-	//===========================================================================================================================================
-	return 0;
-}
-int event_management_detect_time_to_get_updating_config_from_management_center_3(char* output_string, char* input_string) {
-	return tms_connect(false);
-}
 int event_management_detect_time_to_get_updating_config_from_management_center(char* output_string, char* input_string) {
 	return tms_connect(false);
-}
-int event_management_detect_time_connect_to_configuration_server_1(char* output_string, char* input_string) {
-    if (!TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
-	LOG_MARK(LOG_MOD_EVENT);
-	//--------------------------------------------------------------------------------------------------------------------
-	bool result = false;
-	//--------------------------------------------------------------------------------------------------------------------
-	bool first_time_status = terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
-	//--------------------------------------------------------------------------------------------------------------------
-	hps_datetime_t current_date_time = { 0 };
-	terminal_get_date_time(&current_date_time);
-	//--------------------------------------------------------------------------------------------------------------------
-	if ((result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
-		int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-		terminal_config_save_file();
-		terminal_save_management();
-		//--------------------------------------------------------------------------------------------------------------------
-		g_tms_update_pending ? terminal_connect_to_tms_and_downloading_and_installing() : NULL;
-		terminal_save_management();
-		//--------------------------------------------------------------------------------------------------------------------
-		if (terminal_config_get_sub_length_business_id() > 0) {
-
-			terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-
-			terminal_config_save_file();//V2.3.61
-		}
-		//=====================================================================================================================
-		hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
-		date_time_set_day(&dt, date_time_get_day(&dt) + 1);
-		terminal_config_configuration_server_set_last_connection_date_time(&dt);
-		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(NEXT_TMS_CONNECTION_TOMORROW), TXT(TMS_HAS_BEEN_SET));
-		//=====================================================================================================================
-		terminal_config_save_file();
-		//=====================================================================================================================
-
-		terminal_config_save_file();
-		//=====================================================================================================================
-		if (ret) { pal_system_reboot(); }
-		//=====================================================================================================================
-	}
-	return result ? 0 : -1;
-}
-int event_management_detect_time_connect_to_configuration_server_2(char* output_string, char* input_string) {
-    if (!TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
-	LOG_MARK(LOG_MOD_EVENT);
-	//--------------------------------------------------------------------------------------------------------------------
-	bool result = false;
-	//--------------------------------------------------------------------------------------------------------------------
-	hps_datetime_t current_date_time = { 0 };
-	terminal_get_date_time(&current_date_time);
-	//--------------------------------------------------------------------------------------------------------------------
-	bool first_time_status = terminal_config_configuration_server_is_the_first_time();
-	//--------------------------------------------------------------------------------------------------------------------
-
-
-	//--------------------------------------------------------------------------------------------------------------------
-	if (first_time_status
-		||
-		(result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
-		int ret = terminal_connect_to_management(terminal_has_business_id() ? TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID : TERMINAL_CONFIG_GET_CONFIG_WITH_CHANGING_BUSINESS_ID, first_time_status ? true : false);
-		terminal_config_save_file();
-		terminal_save_management();
-		//--------------------------------------------------------------------------------------------------------------------
-		//terminal_saveManagement();
-		//--------------------------------------------------------------------------------------------------------------------
-		if (terminal_config_get_sub_length_business_id() > 0) {
-
-			terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-
-			terminal_config_save_file();//V2.3.61
-		}
-		//=====================================================================================================================
-		if (terminal_has_business_id()) {
-			hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
-			date_time_set_day(&dt, date_time_get_day(&dt) + 1);
-			terminal_config_configuration_server_set_last_connection_date_time(&dt);
-			ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(NEXT_TMS_CONNECTION_TOMORROW), TXT(TMS_HAS_BEEN_SET));
-		}
-		//=====================================================================================================================
-		terminal_config_save_file();
-		//=====================================================================================================================
-		if (ret) { pal_system_reboot(); }
-		//=====================================================================================================================
-	}
-	return result ? 0 : -1;
-}
-int event_management_detect_time_connect_to_configuration_server_33333333(char* output_string, char* input_string) {
-    if (!TERMINAL_PERIODIC_CONFIG_ENABLED) return -1;
-	bool result = false;
-	//--------------------------------------------------------------------------------------------------------------------
-	hps_datetime_t current_date_time = { 0 };
-	terminal_get_date_time(&current_date_time);
-	//--------------------------------------------------------------------------------------------------------------------
-	terminal_config_configuration_server_if_it_is_need_it_should_be_set_date_time();
-	//--------------------------------------------------------------------------------------------------------------------
-	switch (terminal_is_provisioned()) {
-	case false:
-		LOG_MARK(LOG_MOD_EVENT);
-		menu_terminal_config_change_business_id(NULL, 0u);
-		LOG_MARK(LOG_MOD_EVENT);
-		break;
-	case true:
-		LOG_MARK(LOG_MOD_EVENT);
-		//--------------------------------------------------------------------------------------------------------------------
-		bool first_time_status = terminal_config_configuration_server_is_the_first_time();
-		LOG_DBG(LOG_MOD_TMS, "firstTimeStatus: %s", string_boolalpha(first_time_status));
-		//--------------------------------------------------------------------------------------------------------------------
-		if (first_time_status
-			||
-			(result = terminal_config_configuration_server_is_it_time_to_connect(&current_date_time, first_time_status)) == true) {
-			int ret = terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID, false);
-			LOG_DBG(LOG_MOD_TMS, "ret: %d", ret);
-			terminal_config_save_file();
-			terminal_save_management();
-			//--------------------------------------------------------------------------------------------------------------------
-			//terminal_saveManagement();
-			//--------------------------------------------------------------------------------------------------------------------
-			if (terminal_config_get_sub_length_business_id() > 0) {
-
-				terminal_connect_to_management(TERMINAL_CONFIG_GET_CONFIG_MULTI_BUSINESS_ID, false);
-
-				terminal_config_save_file();//V2.3.61
-			}
-			//=====================================================================================================================
-			if (terminal_has_business_id()) {
-				hps_datetime_t dt = (*terminal_config_configuration_server_get_last_connection_date_time());
-				date_time_set_day(&dt, date_time_get_day(&dt) + 1);
-				terminal_config_configuration_server_set_last_connection_date_time(&dt);
-				ui_show_dialog(DIALOG_SHOW_ANY_KEY, 2, TXT(NEXT_TMS_CONNECTION_TOMORROW), TXT(TMS_HAS_BEEN_SET));
-			}
-			//=====================================================================================================================
-			terminal_config_save_file();
-			//=====================================================================================================================
-			if (ret) { pal_system_reboot(); }
-			//=====================================================================================================================
-		}
-		break;
-	}
-
-
-	return result ? 0 : -1;
 }
 static menu_result first_boot_select(void *obj, size_t size, unsigned char network)
 {
@@ -922,203 +736,428 @@ int event_management_check_application_download(char* output_string, char* input
 	
 }
 
+//void key_pressed_detect_key(char character) {
+//	switch (character) {
+//		//========================================================================================================
+//	case KBD_SOFT_F1:break;
+//		//========================================================================================================
+//	case KBD_SOFT_F2:break;
+//		//========================================================================================================
+//	case KBD_SOFT_F3:break;
+//		//========================================================================================================
+//	case KBD_SOFT_F4:break;
+//		//========================================================================================================
+//	case KBD_ALPHA: {
+//		hps_datetime_t dateTime = { 0 };
+//		terminal_get_date_time(&dateTime);
+//		_n_alpha_sec = date_time_get_second(&dateTime);
+//	} break;
+//	//========================================================================================================
+//	case KBD_MENU:
+//	case KBD_FUNC: {
+//		menu_main_menu();
+//		magnetic_card_reader_try_read(NULL);
+//	} break;
+//	//========================================================================================================
+//	case KBD_CANCEL: {
+//		ui_show_about();
+//	} break;
+//	//========================================================================================================
+//	case KBD_CLEAR:{
+//		if (terminal_has_business_id() == false) {
+//			ui_show_terminal_has_no_config();
+//		}
+//		else {
+//		}
+//	}break;
+//	//========================================================================================================
+//	case KBD_UP:{
+//		switch (screen_is_color()) {
+//		case true:{
+//			if (menu_check_terminal_password(TXT(SHOW_TRANSACTIONS))) {
+//				report_trans_scroll();
+//			}
+//		}break;
+//		case false:
+//			break;
+//		}
+//	}break;
+//	case KBD_DOWN:{
+//		switch (screen_is_color()) {
+//		case true:
+//		{
+//			if (menu_check_terminal_password(TXT(LAST_TRANSACTION_2))) {
+//				 terminal_show_transaction_last();
+//			}
+//		}
+//		break;
+//		case false:
+//			break;
+//		}
+//	}
+//	//========================================================================================================
+//	case KBD_ENTER:
+//	{
+//		if (g_device_model == DEVICE_MODEL_D210_COLOR && terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+//			wifi_is_established_network();
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//#ifdef _DEBUG_ME
+//	//case KBD_KEY8:
+//	//{
+//	//	printer_PrintBarCode("1234567890120500000000", 'L');
+//	//}
+//	//break;
+//#endif
+//	//========================================================================================================
+//	case KBD_KEY0:
+//	{
+//		if (terminal_is_provisioned()) {
+//			if (!net_preconnect(true)) {
+//				if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
+//					show_message_box(TXT(COULD_NOT_CONNECT), NULL, MB_WARRNING, TOP, NULL);
+//					timer_start(&g_menu_timer);
+//					while (!(keyboard_get_key())) {
+//						if (timer_is_timed_out(&g_menu_timer)) {
+//							net_post_disconnect();
+//						}
+//						timer_create_delay(100);
+//						continue;
+//					}
+//					net_post_disconnect();
+//				}
+//				else if (terminal_config_get_connection_type() != CONNECTION_TYPE_WIFI) {
+//					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TXT(NO_TELEPHONE_LINE) : TXT(NETWORK_UNAVAILABLE));
+//				}
+//				net_post_disconnect();
+//			}
+//			else {
+//				menu_customer_quick_purchase_normal();
+//			}
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY1:
+//	{
+//		if (menu_check_manager_dynamic_password(TXT(PRINT_NETWORK_SETTINGS))) {
+//			merchant_print_cnn_settings();
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY2:
+//	{
+//		if (menu_check_terminal_password(TXT(CONNECTION_TYPE_2))) {
+//			switch (g_device_model) {
+//			case DEVICE_MODEL_D210_COLOR:
+//			case DEVICE_MODEL_S910_COLOR:
+//			case DEVICE_MODEL_S80_COLOR:
+//			case DEVICE_MODEL_S90_COLOR:
+//			case DEVICE_MODEL_S58_COLOR:
+//			case DEVICE_MODEL_S80_MONO:
+//			case DEVICE_MODEL_S90_MONO:
+//			case DEVICE_MODEL_S910_MONO:
+//			case DEVICE_MODEL_S58_MONO:
+//			case DEVICE_MODEL_S80_COLOR_GPRS:
+//			case DEVICE_MODEL_S80_MONO_GPRS:
+//				screen_clear();
+//				menu2_manager_connection_type_short_key();
+//				break;
+//			}
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY3:
+//	{
+//		//if (menu_CheckManagerDynamicPassword()) {
+//		//	terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID , true);
+//		//	if (terminalConfig.menuStatus[8] == 1) {
+//		//		terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING , false);
+//		//		terminalConfig.menuStatus[8] = 0;
+//		//	}
+//		//	//added by v.j
+//		//	terminalConfig_saveFile();
+//		//}
+//
+//		if (g_terminal_menu_status[7] == MENU_STATUS_SPECIAL_SERVICES_ACTIVE) {
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY4:
+//	{
+//		if (menu_check_terminal_password(TXT(REPORTS_2))) {
+//			menu_transaction_show_reports_menu(NULL, 0u);
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY5:
+//	{
+//		if (menu_check_terminal_password(TXT(MERCHANT_REPORTTOTALLY_CURRENTDATE))) {
+//			terminal_show_transaction_totally_current_date();
+//			//terminal_showTransactionTotally();
+//		}
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY6:
+//	{
+//		if (menu_check_manager_static_password()) {
+//            menu_terminal_config_change_business_id(NULL, 0u);
+//        }
+//
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY7:
+//	{
+//#ifndef RELEASE
+//#endif
+//	}
+//	break;
+//	//========================================================================================================
+//	case KBD_KEY8:{
+//#ifndef RELEASE
+//		pal_system_reboot();
+//#endif
+//	} break;
+//	//========================================================================================================
+//	case KBD_KEY9:
+//	{
+//	}
+//	break;
+//	//========================================================================================================	
+//	}
+//}
 
-void key_pressed_detect_key(char character) {
-	switch (character) {
-		//========================================================================================================
-	case KBD_SOFT_F1:break;
-		//========================================================================================================
-	case KBD_SOFT_F2:break;
-		//========================================================================================================
-	case KBD_SOFT_F3:break;
-		//========================================================================================================
-	case KBD_SOFT_F4:break;
-		//========================================================================================================
-	case KBD_ALPHA: {
-		hps_datetime_t dateTime = { 0 };
-		terminal_get_date_time(&dateTime);
-		_n_alpha_sec = date_time_get_second(&dateTime);
-	} break;
-	//========================================================================================================
-	case KBD_MENU:
-	case KBD_FUNC: {
-		menu_main_menu();
-		magnetic_card_reader_try_read(NULL);
-	} break;
-	//========================================================================================================
-	case KBD_CANCEL: {
-		ui_show_about();
-	} break;
-	//========================================================================================================
-	case KBD_CLEAR:{
-		if (terminal_has_business_id() == false) {
-			ui_show_terminal_has_no_config();
-		}
-		else {
-		}
-	}break;
-	//========================================================================================================
-	case KBD_UP:{
-		switch (screen_is_color()) {
-		case true:{
-			if (menu_check_terminal_password(TXT(SHOW_TRANSACTIONS))) {
-				report_trans_scroll();
-			}
-		}break;
-		case false:
-			break;
-		}
-	}break;
-	case KBD_DOWN:{
-		switch (screen_is_color()) {
-		case true:
-		{
-			if (menu_check_terminal_password(TXT(LAST_TRANSACTION_2))) {
-				 terminal_show_transaction_last();
-			}
-		}
-		break;
-		case false:
-			break;
-		}
+
+static void action_for_key_soft_f1(void)
+{
+}
+
+static void action_for_key_soft_f2(void)
+{
+}
+
+static void action_for_key_soft_f3(void)
+{
+}
+
+static void action_for_key_soft_f4(void)
+{
+}
+
+static void action_for_key_alpha(void)
+{
+	hps_datetime_t date_time = { 0 };
+
+	terminal_get_date_time(&date_time);
+	_n_alpha_sec = date_time_get_second(&date_time);
+}
+
+static void action_for_key_menu(void)
+{
+	menu_main_menu();
+	magnetic_card_reader_try_read(NULL);
+}
+
+static void action_for_key_func(void)
+{
+	action_for_key_menu();
+}
+
+static void action_for_key_cancel(void)
+{
+	ui_show_about();
+}
+
+static void action_for_key_clear(void)
+{
+	if (!terminal_has_business_id()) {
+		ui_show_terminal_has_no_config();
 	}
-	//========================================================================================================
-	case KBD_ENTER:
-	{
-		if (g_device_model == DEVICE_MODEL_D210_COLOR && terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
-			wifi_is_established_network();
-		}
+}
+
+static void action_for_key_up(void)
+{
+	if (!screen_is_color()) {
+		return;
 	}
-	break;
-	//========================================================================================================
-#ifdef _DEBUG_ME
-	//case KBD_KEY8:
-	//{
-	//	printer_PrintBarCode("1234567890120500000000", 'L');
-	//}
-	//break;
-#endif
-	//========================================================================================================
-	case KBD_KEY0:
-	{
-		if (terminal_is_provisioned()) {
-			if (!net_preconnect(true)) {
-				if (terminal_config_get_connection_type() == CONNECTION_TYPE_GPRS) {
-					show_message_box(TXT(COULD_NOT_CONNECT), NULL, MB_WARRNING, TOP, NULL);
-					timer_start(&g_menu_timer);
-					while (!(keyboard_get_key())) {
-						if (timer_is_timed_out(&g_menu_timer)) {
-							net_post_disconnect();
-						}
-						timer_create_delay(100);
-						continue;
-					}
-					net_post_disconnect();
-				}
-				else if (terminal_config_get_connection_type() != CONNECTION_TYPE_WIFI) {
-					ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, terminal_config_get_connection_type() == CONNECTION_TYPE_HDLC ? TXT(NO_TELEPHONE_LINE) : TXT(NETWORK_UNAVAILABLE));
-				}
-				net_post_disconnect();
-			}
-			else {
-				menu_customer_quick_purchase_normal();
-			}
-		}
+
+	if (menu_check_terminal_password(TXT(SHOW_TRANSACTIONS))) {
+		report_trans_scroll();
 	}
-	break;
-	//========================================================================================================
-	case KBD_KEY1:
-	{
-		if (menu_check_manager_dynamic_password(TXT(PRINT_NETWORK_SETTINGS))) {
-			merchant_print_cnn_settings();
-		}
+}
+
+static void action_for_key_down(void)
+{
+	if (!screen_is_color()) {
+		return;
 	}
-	break;
-	//========================================================================================================
-	case KBD_KEY2:
-	{
-		if (menu_check_terminal_password(TXT(CONNECTION_TYPE_2))) {
-			switch (g_device_model) {
-			case DEVICE_MODEL_D210_COLOR:
-			case DEVICE_MODEL_S910_COLOR:
-			case DEVICE_MODEL_S80_COLOR:
-			case DEVICE_MODEL_S90_COLOR:
-			case DEVICE_MODEL_S58_COLOR:
-			case DEVICE_MODEL_S80_MONO:
-			case DEVICE_MODEL_S90_MONO:
-			case DEVICE_MODEL_S910_MONO:
-			case DEVICE_MODEL_S58_MONO:
-			case DEVICE_MODEL_S80_COLOR_GPRS:
-			case DEVICE_MODEL_S80_MONO_GPRS:
-				screen_clear();
-				menu2_manager_connection_type_short_key();
+
+	if (menu_check_terminal_password(TXT(LAST_TRANSACTION_2))) {
+		terminal_show_transaction_last();
+	}
+}
+
+static void action_for_key_enter(void)
+{
+	if (g_device_model == DEVICE_MODEL_D210_COLOR &&
+		terminal_config_get_connection_type() == CONNECTION_TYPE_WIFI) {
+		wifi_is_established_network();
+	}
+}
+
+static void action_for_key_0(void)
+{
+	if (!terminal_is_provisioned()) {
+		return;
+	}
+
+	if (net_preconnect(true)) {
+		menu_customer_quick_purchase_normal();
+		return;
+	}
+
+	switch (terminal_config_get_connection_type()) {
+	case CONNECTION_TYPE_GPRS:
+		show_message_box(TXT(COULD_NOT_CONNECT), NULL, MB_WARRNING, TOP, NULL);
+		timer_start(&g_menu_timer);
+
+		while (!keyboard_get_key()) {
+			if (timer_is_timed_out(&g_menu_timer)) {
 				break;
 			}
-		}
-	}
-	break;
-	//========================================================================================================
-	case KBD_KEY3:
-	{
-		//if (menu_CheckManagerDynamicPassword()) {
-		//	terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_WITHOUT_CHANGING_BUSINESS_ID , true);
-		//	if (terminalConfig.menuStatus[8] == 1) {
-		//		terminal_connectToManagement(TERMINAL_CONFIG_GET_CONFIG_SHARING , false);
-		//		terminalConfig.menuStatus[8] = 0;
-		//	}
-		//	//added by v.j
-		//	terminalConfig_saveFile();
-		//}
 
-		if (g_terminal_menu_status[7] == MENU_STATUS_SPECIAL_SERVICES_ACTIVE) {
+			timer_create_delay(100);
 		}
-	}
-	break;
-	//========================================================================================================
-	case KBD_KEY4:
-	{
-		if (menu_check_terminal_password(TXT(REPORTS_2))) {
-			menu_transaction_show_reports_menu(NULL, 0u);
-		}
-	}
-	break;
-	//========================================================================================================
-	case KBD_KEY5:
-	{
-		if (menu_check_terminal_password(TXT(MERCHANT_REPORTTOTALLY_CURRENTDATE))) {
-			terminal_show_transaction_totally_current_date();
-			//terminal_showTransactionTotally();
-		}
-	}
-	break;
-	//========================================================================================================
-	case KBD_KEY6:
-	{
-		if (menu_check_manager_static_password()) {
-            menu_terminal_config_change_business_id(NULL, 0u);
-        }
+		break;
 
+	case CONNECTION_TYPE_WIFI:
+		break;
+
+	case CONNECTION_TYPE_HDLC:
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(NO_TELEPHONE_LINE));
+		break;
+
+	default:
+		ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(NETWORK_UNAVAILABLE));
+		break;
 	}
-	break;
-	//========================================================================================================
-	case KBD_KEY7:
-	{
+
+	net_post_disconnect();
+}
+
+static void action_for_key_1(void)
+{
+	if (menu_check_manager_dynamic_password(TXT(PRINT_NETWORK_SETTINGS))) {
+		merchant_print_cnn_settings();
+	}
+}
+
+static void action_for_key_2(void)
+{
+	if (!menu_check_terminal_password(TXT(CONNECTION_TYPE_2))) {
+		return;
+	}
+
+	switch (g_device_model) {
+	case DEVICE_MODEL_D210_COLOR:
+	case DEVICE_MODEL_S910_COLOR:
+	case DEVICE_MODEL_S80_COLOR:
+	case DEVICE_MODEL_S90_COLOR:
+	case DEVICE_MODEL_S58_COLOR:
+	case DEVICE_MODEL_S80_MONO:
+	case DEVICE_MODEL_S90_MONO:
+	case DEVICE_MODEL_S910_MONO:
+	case DEVICE_MODEL_S58_MONO:
+	case DEVICE_MODEL_S80_COLOR_GPRS:
+	case DEVICE_MODEL_S80_MONO_GPRS:
+		screen_clear();
+		menu2_manager_connection_type_short_key();
+		break;
+
+	default:
+		break;
+	}
+}
+
+static void action_for_key_3(void)
+{
+	/* Reserved for special services. */
+}
+
+static void action_for_key_4(void)
+{
+	if (menu_check_terminal_password(TXT(REPORTS_2))) {
+		menu_transaction_show_reports_menu(NULL, 0u);
+	}
+}
+
+static void action_for_key_5(void)
+{
+	if (menu_check_terminal_password(TXT(MERCHANT_REPORTTOTALLY_CURRENTDATE))) {
+		terminal_show_transaction_totally_current_date();
+	}
+}
+
+static void action_for_key_6(void)
+{
+	if (menu_check_manager_static_password()) {
+		menu_terminal_config_change_business_id(NULL, 0u);
+	}
+}
+
+static void action_for_key_7(void)
+{
+}
+
+static void action_for_key_8(void)
+{
 #ifndef RELEASE
+	pal_system_reboot();
 #endif
-	}
-	break;
-	//========================================================================================================
-	case KBD_KEY8:{
-#ifndef RELEASE
-		pal_system_reboot();
-#endif
-	} break;
-	//========================================================================================================
-	case KBD_KEY9:
-	{
-	}
-	break;
-	//========================================================================================================	
+}
+
+static void action_for_key_9(void)
+{
+}
+
+void key_pressed_detect_key(char character)
+{
+	switch (character) {
+	case KBD_SOFT_F1: action_for_key_soft_f1(); break;
+	case KBD_SOFT_F2: action_for_key_soft_f2(); break;
+	case KBD_SOFT_F3: action_for_key_soft_f3(); break;
+	case KBD_SOFT_F4: action_for_key_soft_f4(); break;
+
+	case KBD_ALPHA:   action_for_key_alpha();   break;
+	case KBD_MENU:    action_for_key_menu();    break;
+	case KBD_FUNC:    action_for_key_func();    break;
+	case KBD_CANCEL:  action_for_key_cancel();  break;
+	case KBD_CLEAR:   action_for_key_clear();   break;
+	case KBD_UP:      action_for_key_up();      break;
+	case KBD_DOWN:    action_for_key_down();    break;
+	case KBD_ENTER:   action_for_key_enter();   break;
+
+	case KBD_KEY0:    action_for_key_0();       break;
+	case KBD_KEY1:    action_for_key_1();       break;
+	case KBD_KEY2:    action_for_key_2();       break;
+	case KBD_KEY3:    action_for_key_3();       break;
+	case KBD_KEY4:    action_for_key_4();       break;
+	case KBD_KEY5:    action_for_key_5();       break;
+	case KBD_KEY6:    action_for_key_6();       break;
+	case KBD_KEY7:    action_for_key_7();       break;
+	case KBD_KEY8:    action_for_key_8();       break;
+	case KBD_KEY9:    action_for_key_9();       break;
+
+	default:
+		break;
 	}
 }
 

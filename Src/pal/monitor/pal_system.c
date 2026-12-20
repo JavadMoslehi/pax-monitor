@@ -153,10 +153,6 @@ void pal_system_beep(void) {
 }
 
 void pal_system_beep_freq(uint8_t mode, uint16_t duration_ms) {
-#ifdef RELEASE
+    /* Explicit feedback tones are independent of debug logging and key clicks. */
     BeepF((uchar)mode, (ushort)duration_ms);
-#else
-    (void)mode;
-    (void)duration_ms;
-#endif
 }

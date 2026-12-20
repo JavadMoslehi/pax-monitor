@@ -47,8 +47,31 @@ static void check(const char *keys, const char *raw, const char *formatted)
     assert(strcmp(formatted, sample.shown) == 0);
 }
 
+static void check_digits(const char *keys, size_t limit, int allow_zero,
+                         const char *expected, unsigned int draws)
+{
+    hps_ui_ops_t ops = {0};
+    hps_input_spec_t spec = {0};
+    input_case_t sample = {0};
+    char buf[12] = {0};
+    sample.keys = keys;
+    ops.poll_key = poll;
+    ops.draw_center = draw;
+    spec.line = 3;
+    spec.mode = HPS_INPUT_DIGITS;
+    spec.min_len = 1u;
+    spec.max_len = limit;
+    spec.allow_leading_zero = allow_zero != 0;
+    assert(hps_ui_read_input(&ops, &sample, &spec, buf, sizeof(buf), NULL) == HPS_OK);
+    assert(sample.draws == draws);
+    assert(strcmp(expected, buf) == 0);
+    assert(strcmp(expected, sample.shown) == 0);
+}
+
 int main(void)
 {
+    check_digits("...09..123456789....4...", 11u, 1, "09123456789", 12u);
+    check_digits("...0..3....5...-...2...", 1u, 0, "2", 4u);
     /* Initial draw, 2, double zero, clear. Polls and rejected zero do not redraw. */
     check("...0..2........+...-........", "20", "20");
     check("25", "25", "25");

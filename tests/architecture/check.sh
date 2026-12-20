@@ -48,6 +48,8 @@ echo 'PASS APDU reset and command bounds'
 $cc $flags -DRELEASE tests/architecture/test_mobile.c Src/app/terminal/terminal.c Src/service/mobile_link.c \
     Src/hps/string/cstr.c Src/hps/memory/hps_mem.c -o "$d/mobile"
 "$d/mobile"
+"$d/mobile" sim
+"$d/mobile" ppp
 echo 'PASS simulated modem startup, PPP timing, signal expiry and icon recovery'
 
 mkdir "$d/include"

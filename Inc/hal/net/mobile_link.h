@@ -13,6 +13,8 @@ int wl_connect(void);
 void wl_disconnect(void);
 bool wl_check(void);
 bool wl_wait_ready(void);
+bool wl_startup_ready(void);
+void wl_pause_saved(void);
 int wl_last_init_error(void);
 void wl_start_saved(void);
 bool wl_poll_saved(void);

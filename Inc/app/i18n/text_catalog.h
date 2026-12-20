@@ -689,6 +689,8 @@ APP_TEXT_ROW(SHOW_TRANSACTIONS, "نمایش تراکنش ها", "Show transactio
 APP_TEXT_ROW(SIGNAL_STRENGTH, "قدرت سیگنال", "Signal strength")
 APP_TEXT_ROW(SIM_1, "سیم کارت اول", "SIM 1")
 APP_TEXT_ROW(SIM_2, "سیم کارت دوم", "SIM 2")
+APP_TEXT_ROW(SIM_BOOT_KEYS, "تایید: APN   لغو: رد شدن", "Enter: APN  Cancel: skip")
+APP_TEXT_ROW(SIM_RETRY_APN, "انتخاب APN و تلاش مجدد؟", "Choose APN and retry?")
 APP_TEXT_ROW(SIM_INIT_FAILED, "خطای راه‌اندازی سیم‌کارت", "SIM init failed")
 APP_TEXT_ROW(SINA_BANK, "بانک سینا", "Sina Bank")
 APP_TEXT_ROW(SKIP_0210_READ, "عدم دریافت 0210؟", "Skip 0210 read?")

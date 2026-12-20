@@ -5,8 +5,8 @@
       <Configuration>Debug</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="own|Win32">
-      <Configuration>own</Configuration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
   </ItemGroup>
@@ -20,7 +20,7 @@
     <ConfigurationType>Makefile</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='own|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
     <PlatformToolset>v145</PlatformToolset>
   </PropertyGroup>
@@ -33,16 +33,19 @@
   <PropertyGroup Label="UserMacros" />
   <!-- NMAKE owns the ARM build; Visual Studio is the editor and build launcher. -->
   <PropertyGroup>
-    <OutDir>$(ProjectDir)obj_Sxx\</OutDir>
+    <OutDir>$(ProjectDir)obj_Sxx_$(Configuration)\</OutDir>
     <IntDir>$(ProjectDir)$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>if not exist obj_Sxx mkdir obj_Sxx
-nmake /nologo /f makefile clean &amp;&amp; nmake /nologo /f makefile POS_CONFIGURATION=$(Configuration)</NMakeBuildCommandLine>
+    <NMakeBuildCommandLine>if not exist obj_Sxx_$(Configuration) mkdir obj_Sxx_$(Configuration)
+nmake /nologo /f makefile POS_CONFIGURATION=$(Configuration) clean &amp;&amp; nmake /nologo /f makefile POS_CONFIGURATION=$(Configuration)</NMakeBuildCommandLine>
     <NMakeReBuildCommandLine>$(NMakeBuildCommandLine)</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>if not exist obj_Sxx mkdir obj_Sxx
-nmake /nologo /f makefile clean</NMakeCleanCommandLine>
-    <NMakeOutput>$(ProjectDir)obj_Sxx\PaxMonitor.elf</NMakeOutput>
+    <NMakeCleanCommandLine>if not exist obj_Sxx_$(Configuration) mkdir obj_Sxx_$(Configuration)
+nmake /nologo /f makefile POS_CONFIGURATION=$(Configuration) clean</NMakeCleanCommandLine>
+    <NMakeOutput>$(ProjectDir)obj_Sxx_$(Configuration)\PaxMonitor.elf</NMakeOutput>
     <NMakePreprocessorDefinitions>_S80_POS;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(ProjectDir)Inc;$(ProjectDir);C:\PaxPayPro2014\include;C:\PaxPayPro2014\build\gcc410\lib\gcc\arm-elf\4.1.0\include;C:\PaxPayPro2014\build\gcc410\include;C:\PaxPayPro2014\build\gcc410\arm-elf\include;$(NMakeIncludeSearchPath)</NMakeIncludeSearchPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+    <NMakePreprocessorDefinitions>RELEASE=1;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)'=='Debug'">
     <NMakePreprocessorDefinitions>POS_DEBUG_FOLLOWUP=1;$(NMakePreprocessorDefinitions)</NMakePreprocessorDefinitions>
@@ -726,6 +729,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="tests\ui\check_amount.sh" />
     <None Include="tests\ui\test_amount.c" />
     <None Include="tests\ui\test_prompt.c" />
+    <None Include="tests\ui\test_tones.c" />
     <None Include="workspaces\pax_monitor\build.cmd" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

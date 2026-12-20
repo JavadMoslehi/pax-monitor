@@ -399,9 +399,10 @@ hps_status hps_ui_read_input(const hps_ui_ops_t* ops,
         int32_t key;
         uint32_t now;
 
-        /* Amount editing only appends or removes digits. Do not clear and
-         * repaint an unchanged line on every keyboard poll. */
-        if (spec->mode != HPS_INPUT_AMOUNT || first_draw || len != drawn_len) {
+        /* Digits and amounts only append or erase. Multi-tap text may
+         * replace a character without changing its length. */
+        if (first_draw || len != drawn_len ||
+            (spec->mode != HPS_INPUT_AMOUNT && spec->mode != HPS_INPUT_DIGITS)) {
             first_draw = false;
             drawn_len = len;
             if (spec->mask_char != '\0') {

@@ -22,11 +22,14 @@ network_settings_t g_terminal_network_settings;
 bool g_sim_card;
 static uint32_t now;
 static int phase;
+static int init_calls;
+static int init_rc;
+static bool ppp_pending;
 static int samples;
 static int checks;
 
 uint32_t pal_timer_get_count(void) { return now; }
-void timer_create_delay(unsigned short n) { (void)n; assert(0); }
+void timer_create_delay(unsigned short n) { now += n; }
 void pal_net_cellular_power(unsigned char enabled) { (void)enabled; assert(0); }
 void pal_net_cellular_logout(void) { assert(0); }
 int pal_net_cellular_select(unsigned char slot)
@@ -38,6 +41,12 @@ int pal_net_cellular_select(unsigned char slot)
 int pal_net_cellular_init(const unsigned char *pin)
 {
     assert(phase == 1 && !pin);
+    ++init_calls;
+    if (init_rc) {
+        now += 184065u;
+        phase = 0;
+        return init_rc;
+    }
     phase = 2;
     return 0;
 }
@@ -53,7 +62,7 @@ int pal_net_cellular_check(void)
 {
     assert(phase >= 3);
     ++checks;
-    return 0;
+    return ppp_pending ? 1 : 0;
 }
 int pal_net_set_route(int route)
 {
@@ -85,10 +94,43 @@ const hal_network_io_t hal_network_io = {
     .cellular_route = PAL_NET_ROUTE_CELLULAR
 };
 
-int main(void)
+static void test_recovery(void)
+{
+    int i;
+    wl_pause_saved();
+    assert(!wl_poll_saved() && !wl_wait_ready() && !init_calls);
+    g_terminal_network_settings.gprs.apn[0] = 'I';
+    init_rc = -211;
+    assert(!wl_startup_ready());
+    assert(init_calls == 1 && wl_last_init_error() == -211);
+    for (i = 0; i < 80; ++i) {
+        now += 5000u;
+        assert(!wl_poll_saved());
+    }
+    assert(init_calls == 1 && !g_sim_card && !checks);
+    init_rc = 0;
+    g_terminal_network_settings.gprs.apn[0] = 'M';
+    assert(wl_init("") == 0 && init_calls == 2 && g_sim_card);
+}
+
+static void test_ppp_timeout(void)
+{
+    ppp_pending = true;
+    assert(!wl_startup_ready());
+    assert(g_sim_card && now >= 30000u && now <= 40000u);
+    now += 60000u;
+    assert(!wl_poll_saved() && init_calls == 1);
+}
+
+int main(int argc, char **argv)
 {
     wl_status_t status;
     int before;
+    if (argc > 1) {
+        if (argv[1][0] == 's') test_recovery();
+        else test_ppp_timeout();
+        return 0;
+    }
     assert(!terminal_poll_mobile_data(now) && phase == 1);
     assert(!terminal_poll_mobile_data(now) && phase == 2);
     assert(!terminal_poll_mobile_data(now) && phase == 3);

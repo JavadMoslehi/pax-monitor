@@ -39,10 +39,17 @@ uint8_t pal_serial_usb_channel(void) {
 
 void pal_debug_open(void)
 {
+#ifndef RELEASE
     (void)pal_serial_open(pal_serial_usb_channel(), (const uint8_t *)"9600,8,n,1");
+#endif
 }
 
 void pal_debug_write(const uint8_t *data, uint16_t length)
 {
+#ifndef RELEASE
     (void)pal_serial_send(pal_serial_usb_channel(), data, length);
+#else
+    (void)data;
+    (void)length;
+#endif
 }

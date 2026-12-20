@@ -40,7 +40,6 @@ static bool mobile_force_pending;
 static bool mobile_initialized;
 static bool mobile_signal_valid;
 static bool mobile_signal_polled;
-static bool mobile_power_cycled;
 static int mobile_ppp_result = -1;
 static int mobile_signal_result = -1;
 static bool mobile_signal_held;
@@ -74,14 +73,6 @@ static void mobile_clear_signal(void)
     mobile_signal_bars = 0xffu;
 }
 
-static void mobile_power_cycle(void)
-{
-    LOG_WARN(LOG_MOD_NET, "Cellular: power cycling modem");
-    hal_network_io.cellular_power(0);
-    timer_create_delay(1000);
-    hal_network_io.cellular_power(1);
-    timer_create_delay(2000);
-}
 
 static unsigned char mobile_sample_signal(void)
 {
@@ -132,7 +123,6 @@ static void mobile_begin(bool force)
         if (!same_slot) {
             mobile_initialized = false;
             g_sim_card = false;
-            mobile_power_cycled = false;
         }
         mobile_clear_signal();
         mobile_login_failures = 0u;
@@ -210,7 +200,8 @@ static void mobile_step(const char* pin)
         LOG_INFO(LOG_MOD_NET, "Cellular: WlSelSim slot=%u", (unsigned int)mobile_slot + 1u);
         rc = hal_network_io.cellular_select(mobile_slot);
         /* Preserve slot-1 fallback for single-slot Monitor devices. */
-        mobile_state = (rc == 0 || mobile_slot == 0u) ? MOBILE_INIT : MOBILE_BACKOFF;
+        mobile_state = (rc == 0 || mobile_slot == 0u) ? MOBILE_INIT : MOBILE_MANUAL_RETRY;
+        if (mobile_state == MOBILE_MANUAL_RETRY) mobile_init_error = rc;
         break;
     case MOBILE_INIT: {
         const unsigned char* effective_pin = (pin && pin[0] != '\0') ? (const unsigned char*)pin : NULL;
@@ -220,25 +211,13 @@ static void mobile_step(const char* pin)
         mobile_initialized = g_sim_card;
         if (!g_sim_card) {
             mobile_init_error = rc;
-            if (rc == -211 && !mobile_power_cycled) {
-                mobile_power_cycled = true;
-                mobile_power_cycle();
-                mobile_state = MOBILE_SELECT;
-                LOG_WARN(LOG_MOD_NET, "WlInit rc=-211, retrying once after modem power cycle");
-            }
-            else if (rc == -211 || rc == -209 ||
-                (uint32_t)(hal_network_io.time_ms() - now) >= MOBILE_SETUP_WAIT_MS) {
-                mobile_state = MOBILE_MANUAL_RETRY;
-                LOG_WARN(LOG_MOD_NET, "WlInit failed rc=%d (no SIM or no network reg), pausing auto-retry", rc);
-            }
-            else {
-                mobile_state = MOBILE_BACKOFF;
-                LOG_WARN(LOG_MOD_NET, "WlInit failed rc=%d, will retry after backoff", rc);
-            }
+            /* WlInit is synchronous. No second blocking call from idle. */
+            mobile_state = MOBILE_MANUAL_RETRY;
+            mobile_clear_signal();
+            LOG_WARN(LOG_MOD_NET, "SIM initialization failed rc=%d; awaiting operator", rc);
         }
         else {
             mobile_init_error = 0;
-            mobile_power_cycled = false;
             mobile_force_pending = false;
             (void)mobile_sample_signal();
             mobile_state = MOBILE_LOGIN;
@@ -323,7 +302,6 @@ int wl_init(const char* sim_pin)
     if (mobile_state == MOBILE_READY && mobile_profile_matches() && wl_check()) return 0;
     if (mobile_state == MOBILE_OFF || mobile_state == MOBILE_MANUAL_RETRY ||
         !mobile_profile_matches()) {
-        mobile_power_cycled = false;
         mobile_begin(true);
     }
     else if (mobile_state == MOBILE_BACKOFF) {
@@ -380,8 +358,7 @@ bool wl_check(void)
     return true;
 }
 
-/* Bounded readiness barrier for startup and GPRS preconnect. Unlike the
- * legacy infinite wait, an absent SIM or failed login cannot trap the UI. */
+/* Deadline applies between SDK calls. WlInit cannot be interrupted here. */
 bool wl_wait_ready(void)
 {
     const uint32_t started = hal_network_io.time_ms();
@@ -400,6 +377,25 @@ bool wl_wait_ready(void)
         timer_create_delay(50);
     } while ((uint32_t)(hal_network_io.time_ms() - started) < MOBILE_SETUP_WAIT_MS);
     LOG_WARN(LOG_MOD_NET, "Cellular readiness wait expired; leaving pending PPP intact");
+    return false;
+}
+
+/* Rebind to the restored configuration without starting another attempt. */
+void wl_pause_saved(void)
+{
+    mobile_slot = mobile_selected_slot();
+    hps_cstr_copy(mobile_apn, sizeof(mobile_apn), g_terminal_network_settings.gprs.apn);
+    mobile_profile_known = true;
+    mobile_state = MOBILE_MANUAL_RETRY;
+    if (mobile_init_error == 0) mobile_init_error = -13;
+}
+
+/* Only startup owns the recovery dialog. A transaction must never open it. */
+bool wl_startup_ready(void)
+{
+    wl_start_saved();
+    if (wl_wait_ready()) return true;
+    wl_pause_saved();
     return false;
 }
 
@@ -521,7 +517,6 @@ error:
 void wl_cleanup(void) {
     mobile_state = MOBILE_OFF;
     mobile_initialized = false;
-    mobile_power_cycled = false;
     mobile_force_pending = true;
     mobile_ppp_result = -1;
     mobile_clear_signal();

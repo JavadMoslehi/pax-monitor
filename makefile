@@ -12,15 +12,19 @@ VERSION_GENERAL	=   P001
 VERSION_SEPARATOR_2 = .
 VERSION_SUB     =   013
 VERSION_SEPARATOR_3 = .
-VERSION_TYPE = "R"
-
-VERSION     =$(VERSION_APN)$(VERSION_SEPARATOR_1)$(VERSION_GENERAL)$(VERSION_SEPARATOR_2)$(VERSION_SUB)$(VERSION_SEPARATOR_3)$(VERSION_TYPE)
-!IF "$(POS_CONFIGURATION)" == "Debug" || "$(POS_CONFIGURATION)" == ""
-FOLLOWUP_DEFINE = -DPOS_DEBUG_FOLLOWUP=1
-!MESSAGE Support follow-up tests enabled
-!ELSE
-FOLLOWUP_DEFINE =
+!IF "$(POS_CONFIGURATION)" == ""
+POS_CONFIGURATION = Release
 !ENDIF
+!IF "$(POS_CONFIGURATION)" == "Release"
+BUILD_DEFINE = -DRELEASE=1
+VERSION_TYPE = R
+!ELSEIF "$(POS_CONFIGURATION)" == "Debug"
+BUILD_DEFINE = -DPOS_DEBUG_FOLLOWUP=1
+VERSION_TYPE = D
+!ELSE
+!ERROR Expected POS_CONFIGURATION=Release or Debug
+!ENDIF
+VERSION = $(VERSION_APN)$(VERSION_SEPARATOR_1)$(VERSION_GENERAL)$(VERSION_SEPARATOR_2)$(VERSION_SUB)$(VERSION_SEPARATOR_3)$(VERSION_TYPE)
 ISO8583_HEADERS = ".\Inc\hps\iso8583\iso8583_format.h" ".\Inc\hps\iso8583\iso8583_mti.h" ".\Inc\hps\iso8583\iso8583_bitmap.h" \
     ".\Inc\hps\iso8583\iso8583_field.h" ".\Inc\hps\iso8583\iso8583_field_codec.h" ".\Inc\hps\iso8583\iso8583_field_content.h" \
     ".\Inc\hps\iso8583\iso8583_field_def.h" ".\Inc\hps\iso8583\iso8583_len_type.h" ".\Inc\hps\iso8583\iso8583_length.h" \
@@ -603,4 +607,4 @@ clean:
 	del /q $(LOCOBJ)\$(NAME).dasm
 	del /q $(LOCOBJ)\$(NAME).map
 	del /q $(LOCOBJ)\$(NAME).sys
-	del /q $(LOCOBJ)\$(NAME)($(VERSION)).bin
+	del /q "$(LOCOBJ)\$(NAME)($(VERSION)).bin"

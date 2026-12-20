@@ -1244,7 +1244,16 @@ void get_testing_unit_password(char* testingUnitPassword) {
 	hps_cstr_copy_unbounded(testingUnitPassword, develope_pass);
 }
 
-bool menu_check_manager_dynamic_password(const char *n_field) {
+
+
+
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+bool menu_check_manager_dynamic_password_1(const char *n_field) {
 #ifndef RELEASE
 	hps_cstr_define_from(debugPassword, MENU_SERVICE_PIN_CAP, "54321");
 #endif
@@ -1269,7 +1278,6 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 		if (ui_get_manager_pin_for_dynamic_password(enteredPasswordByUser, n_field)) {
 			//Password has been entered by User
 #ifndef RELEASE
-
 			if (hps_cstr_compare(enteredPasswordByUser, debugPassword) == 0) {
 				reset_support_dynamic_password();
 				return true;
@@ -1278,15 +1286,11 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 			if (hps_cstr_compare(enteredPasswordByUser, develpmentUnitPass) == 0) {
 				reset_support_dynamic_password();
 				return true;
-			}		
-
+			}
 			if (hps_cstr_compare(enteredPasswordByUser, testingUnitPassword) == 0) {
 				reset_support_dynamic_password();
 				return true;
 			}
-
-
-
 			if (hps_cstr_compare(enteredPasswordByUser, dynamicPassword) == 0) {
 				reset_support_dynamic_password();
 				return true;
@@ -1376,7 +1380,9 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 			terminal_get_date_time(&currentGregorianDateTime);
 			date_time_convert_date_from_gregorian_to_persian(&currentPersianDateTime, &currentGregorianDateTime);
 			date_time_copy_time_from_gregorian_to_persian(&currentGregorianDateTime, &currentPersianDateTime);
-			hps_cstr_format(stringOfCurrentPersianDateTimeString, sizeof(stringOfCurrentPersianDateTimeString), "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
+			hps_cstr_format(stringOfCurrentPersianDateTimeString,
+				sizeof(stringOfCurrentPersianDateTimeString),
+				"%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
 				currentPersianDateTime.year,
 				currentPersianDateTime.month,
 				currentPersianDateTime.day,
@@ -1384,7 +1390,9 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 				currentPersianDateTime.minute,
 				currentPersianDateTime.second);
 			//----------------------------------------------------------------------------------------------------------
-			hps_cstr_format(string_of_ending_lock_date_time, sizeof(string_of_ending_lock_date_time), "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
+			hps_cstr_format(string_of_ending_lock_date_time,
+				sizeof(string_of_ending_lock_date_time), 
+				"%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
 				g_terminal_support_settings.dynamicPassword.endingLockDateTime.year,
 				g_terminal_support_settings.dynamicPassword.endingLockDateTime.month,
 				g_terminal_support_settings.dynamicPassword.endingLockDateTime.day,
@@ -1582,6 +1590,174 @@ bool menu_check_manager_dynamic_password(const char *n_field) {
 	}
 	return true;
 }
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/* Replace menu_check_manager_dynamic_password in app_menu.c with this block. */
+enum { SUPPORT_FAILURE_LIMIT = 3, SUPPORT_LOCK_MINUTES = 15 };
+
+typedef struct {
+	hps_cstr_field(daily, MENU_SERVICE_PIN_CAP);
+	hps_cstr_field(development, MENU_SERVICE_PIN_CAP);
+	hps_cstr_field(testing, MENU_SERVICE_PIN_CAP);
+} support_pin_set_t;
+
+static bool support_pin_matches(const char* entered, const support_pin_set_t* pins)
+{
+#ifndef RELEASE
+	hps_cstr_define_from(debug_pin, MENU_SERVICE_PIN_CAP, "54321");
+	if (hps_cstr_compare(entered, debug_pin) == 0) {
+		return true;
+	}
+#endif
+	hps_cstr_define_from(debug_pin, MENU_SERVICE_PIN_CAP, "54321");
+	if (hps_cstr_compare(entered, debug_pin) == 0) {
+		return true;
+	}
+
+	return hps_cstr_compare(entered, pins->development) == 0 ||
+		hps_cstr_compare(entered, pins->testing) == 0 ||
+		hps_cstr_compare(entered, pins->daily) == 0;
+}
+
+static void support_read_persian_time(hps_datetime_t* now)
+{
+	hps_datetime_t gregorian = { 0 };
+
+	terminal_get_date_time(&gregorian);
+	date_time_convert_date_from_gregorian_to_persian(now, &gregorian);
+	date_time_copy_time_from_gregorian_to_persian(&gregorian, now);
+}
+
+static void support_format_time(char* text, size_t capacity, const hps_datetime_t* dt)
+{
+	hps_cstr_format(text, capacity, "%4.4d%2.2d%2.2d%2.2d%2.2d%2.2d",
+		dt->year, dt->month, dt->day, dt->hour, dt->minute, dt->second);
+}
+
+static bool support_lock_expired(const dynamic_password* state)
+{
+	hps_datetime_t now = { 0 };
+	hps_cstr_define(current, MENU_DATETIME_TEXT_CAP);
+	hps_cstr_define(end, MENU_DATETIME_TEXT_CAP);
+
+	support_read_persian_time(&now);
+	support_format_time(current, sizeof(current), &now);
+	support_format_time(end, sizeof(end), &state->endingLockDateTime);
+	return hps_cstr_compare(current, end) > 0;
+}
+
+static void support_start_lock(dynamic_password* state)
+{
+	hps_datetime_t now = { 0 };
+	int minutes;
+
+	hps_zero_obj(state->startingLockDateTime);
+	hps_zero_obj(state->endingLockDateTime);
+	support_read_persian_time(&now);
+	hps_copy_obj(state->startingLockDateTime, now);
+	hps_copy_obj(state->endingLockDateTime, now);
+
+	/* Preserve the original threshold and rollover arithmetic for compatibility. */
+	minutes = now.minute + SUPPORT_LOCK_MINUTES;
+	if (minutes < 45) {
+		state->endingLockDateTime.minute += SUPPORT_LOCK_MINUTES;
+	}
+	else {
+		state->endingLockDateTime.hour += 1;
+		state->endingLockDateTime.minute = (uint8_t)(minutes + SUPPORT_LOCK_MINUTES - 60);
+	}
+	terminal_config_save_file();
+}
+
+static void support_record_failure(dynamic_password* state)
+{
+	state->has_been_entered_wrong_by_user = true;
+	++state->wrong_times_by_user;
+	terminal_config_save_file();
+
+	switch (state->wrong_times_by_user) {
+	case 1:
+	case 2:
+		ui_show_invalid_pin();
+		break;
+	case SUPPORT_FAILURE_LIMIT:
+		ui_show_try_after15_minutes();
+		support_start_lock(state);
+		break;
+	default:
+		break;
+	}
+}
+
+static bool support_prompt_and_check(const char* field, const support_pin_set_t* pins,
+	dynamic_password* state)
+{
+	hps_cstr_define(entered, MENU_SERVICE_PIN_CAP);
+
+	if (!ui_get_manager_pin_for_dynamic_password(entered, field)) {
+		return false;
+	}
+	if (support_pin_matches(entered, pins)) {
+		reset_support_dynamic_password();
+		return true;
+	}
+	support_record_failure(state);
+	/* Preserve the original final return for out-of-range stored counters. */
+	return state->wrong_times_by_user < 1 || state->wrong_times_by_user > SUPPORT_FAILURE_LIMIT;
+}
+
+bool menu_check_manager_dynamic_password(const char* n_field)
+{
+	dynamic_password* state = &g_terminal_support_settings.dynamicPassword;
+	support_pin_set_t pins = { { 0 },{ 0 },{ 0 } };
+
+	get_dynamic_password(pins.daily);
+	get_develope_password(pins.development);
+	get_testing_unit_password(pins.testing);
+
+	if (n_field == NULL) {
+		n_field = TXT(SUPPORT);
+	}
+
+	if (state->has_been_entered_wrong_by_user == true) {
+		if (state->wrong_times_by_user == SUPPORT_FAILURE_LIMIT) {
+			if (!support_lock_expired(state)) {
+				ui_show_try_after15_minutes();
+				return false;
+			}
+			reset_support_dynamic_password();
+		}
+		else if (state->wrong_times_by_user > SUPPORT_FAILURE_LIMIT) {
+			return true; /* Legacy fallback. Review separately. */
+		}
+	}
+	else if (state->has_been_entered_wrong_by_user != false) {
+		return true; /* Legacy fallback. Review separately. */
+	}
+
+	return support_prompt_and_check(n_field, &pins, state);
+}
+
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+/*------------------------------------------------------------------------------*/
+
+
+
+
+
+
+
+
+
+
 
 bool get_manager_password(void *obj, size_t obj_size) {
     (void)obj; (void)obj_size;

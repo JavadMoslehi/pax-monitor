@@ -2263,6 +2263,9 @@
     <None Include="tests\ui\test_prompt.c">
       <Filter>tests\ui</Filter>
     </None>
+    <None Include="tests\ui\test_tones.c">
+      <Filter>tests\ui</Filter>
+    </None>
     <None Include="workspaces\pax_monitor\build.cmd">
       <Filter>workspaces\pax_monitor</Filter>
     </None>
