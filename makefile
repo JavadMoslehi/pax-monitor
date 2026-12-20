@@ -33,6 +33,7 @@ ISO8583_HEADERS = ".\Inc\hps\iso8583\iso8583_format.h" ".\Inc\hps\iso8583\iso858
 COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\service\mobile_link.o \
     $(LOCOBJ)\Src\app\menu\menu_render.o \
+    $(LOCOBJ)\Src\app\menu\raster_view.o \
     $(LOCOBJ)\Src\service\network_session.o \
     $(LOCOBJ)\Src\service\card_data.o \
     $(LOCOBJ)\Src\app\startup\app_main.o \
@@ -69,6 +70,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\hal\device\hal_hw_spec.o \
     $(LOCOBJ)\Src\hal\device\hal_keyboard.o \
     $(LOCOBJ)\Src\hal\device\hal_lcd.o \
+    $(LOCOBJ)\Src\hal\ui\hal_raster.o \
     $(LOCOBJ)\Src\hal\device\hal_timer.o \
     $(LOCOBJ)\Src\hps\encoding\hps_hex.o \
     $(LOCOBJ)\Src\hps\encoding\hps_number_text.o \
@@ -90,6 +92,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\hps\memory\hps_mempool.o \
     $(LOCOBJ)\Src\hps\ui\hps_menu.o \
     $(LOCOBJ)\Src\hps\i18n\hps_i18n.o \
+    $(LOCOBJ)\Src\hps\barcode\hps_barcode.o \
     $(LOCOBJ)\Src\hps\time\hps_monotonic.o \
     $(LOCOBJ)\Src\hps\net\hps_net.o \
     $(LOCOBJ)\Src\hps\ui\hps_rgb_color.o \
@@ -190,6 +193,7 @@ $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)
 	@if not exist "$(LOCOBJ)\Src\app\emv" mkdir "$(LOCOBJ)\Src\app\emv"
 	@if not exist "$(LOCOBJ)\Src\hal\card" mkdir "$(LOCOBJ)\Src\hal\card"
 	@if not exist "$(LOCOBJ)\Src\hal\device" mkdir "$(LOCOBJ)\Src\hal\device"
+	@if not exist "$(LOCOBJ)\Src\hal\ui" mkdir "$(LOCOBJ)\Src\hal\ui"
 	@if not exist "$(LOCOBJ)\Src\hps" mkdir "$(LOCOBJ)\Src\hps"
 	@if not exist "$(LOCOBJ)\Src\hps\container" mkdir "$(LOCOBJ)\Src\hps\container"
 	@if not exist "$(LOCOBJ)\Src\hps\geometry" mkdir "$(LOCOBJ)\Src\hps\geometry"
@@ -203,6 +207,7 @@ $(LOCOBJ)\directories.stamp: .\makefile "$(DEVICE_DIR)\target.mk" "$(SWITCH_DIR)
 	@if not exist "$(LOCOBJ)\Src\hps\time" mkdir "$(LOCOBJ)\Src\hps\time"
 	@if not exist "$(LOCOBJ)\Src\hps\ui" mkdir "$(LOCOBJ)\Src\hps\ui"
 	@if not exist "$(LOCOBJ)\Src\hps\i18n" mkdir "$(LOCOBJ)\Src\hps\i18n"
+	@if not exist "$(LOCOBJ)\Src\hps\barcode" mkdir "$(LOCOBJ)\Src\hps\barcode"
 	@if not exist "$(LOCOBJ)\Src\hps\iso8583" mkdir "$(LOCOBJ)\Src\hps\iso8583"
 	@if not exist "$(LOCOBJ)\Src\hps\tlv" mkdir "$(LOCOBJ)\Src\hps\tlv"
 	@if not exist "$(LOCOBJ)\Src\app\iso8583" mkdir "$(LOCOBJ)\Src\app\iso8583"
@@ -247,6 +252,8 @@ $(LOCOBJ)\Src\service\mobile_link.o: ".\Src\service\mobile_link.c" ".\Inc\servic
 
 $(LOCOBJ)\Src\app\menu\menu_render.o: ".\Src\app\menu\menu_render.c" ".\Inc\app\menu\menu.h"
 	$(GCC) ".\Src\app\menu\menu_render.c" -o "$(LOCOBJ)\Src\app\menu\menu_render.o"
+$(LOCOBJ)\Src\app\menu\raster_view.o: ".\Src\app\menu\raster_view.c" ".\Inc\app\menu\raster_view.h"
+	$(GCC) ".\Src\app\menu\raster_view.c" -o "$(LOCOBJ)\Src\app\menu\raster_view.o"
 
 
 $(LOCOBJ)\Src\service\network_session.o: ".\Src\service\network_session.c" ".\Inc\service\network_session.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
@@ -327,6 +334,8 @@ $(LOCOBJ)\Src\hal\device\hal_keyboard.o: ".\Src\hal\device\hal_keyboard.c"
 	$(GCC) ".\Src\hal\device\hal_keyboard.c" -o "$(LOCOBJ)\Src\hal\device\hal_keyboard.o"
 $(LOCOBJ)\Src\hal\device\hal_lcd.o: ".\Src\hal\device\hal_lcd.c"
 	$(GCC) ".\Src\hal\device\hal_lcd.c" -o "$(LOCOBJ)\Src\hal\device\hal_lcd.o"
+$(LOCOBJ)\Src\hal\ui\hal_raster.o: ".\Src\hal\ui\hal_raster.c" ".\Src\hal\ui\raster_font.h" ".\Inc\hal\ui\hal_raster.h"
+	$(GCC) ".\Src\hal\ui\hal_raster.c" -o "$(LOCOBJ)\Src\hal\ui\hal_raster.o"
 $(LOCOBJ)\Src\hal\device\hal_timer.o: ".\Src\hal\device\hal_timer.c"
 	$(GCC) ".\Src\hal\device\hal_timer.c" -o "$(LOCOBJ)\Src\hal\device\hal_timer.o"
 $(LOCOBJ)\Src\hps\encoding\hps_hex.o: ".\Src\hps\encoding\hps_hex.c" ".\Inc\hps\encoding\hps_hex.h"
@@ -373,6 +382,8 @@ $(LOCOBJ)\Src\hps\ui\hps_menu.o: ".\Src\hps\ui\hps_menu.c"
 	$(GCC_HPS) ".\Src\hps\ui\hps_menu.c" -o "$(LOCOBJ)\Src\hps\ui\hps_menu.o"
 $(LOCOBJ)\Src\hps\i18n\hps_i18n.o: ".\Src\hps\i18n\hps_i18n.c" ".\Inc\hps\i18n\hps_i18n.h"
 	$(GCC_HPS) ".\Src\hps\i18n\hps_i18n.c" -o "$(LOCOBJ)\Src\hps\i18n\hps_i18n.o"
+$(LOCOBJ)\Src\hps\barcode\hps_barcode.o: ".\Src\hps\barcode\hps_barcode.c" ".\Inc\hps\barcode\hps_barcode.h"
+	$(GCC_HPS) ".\Src\hps\barcode\hps_barcode.c" -o "$(LOCOBJ)\Src\hps\barcode\hps_barcode.o"
 $(LOCOBJ)\Src\hps\time\hps_monotonic.o: ".\Src\hps\time\hps_monotonic.c"
 	$(GCC_HPS) ".\Src\hps\time\hps_monotonic.c" -o "$(LOCOBJ)\Src\hps\time\hps_monotonic.o"
 $(LOCOBJ)\Src\hps\net\hps_net.o: ".\Src\hps\net\hps_net.c"

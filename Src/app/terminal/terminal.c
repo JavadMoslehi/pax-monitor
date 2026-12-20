@@ -308,14 +308,12 @@ static void update_mobile_icon(bool force)
     }
 
     wl_get_status(&status);
-    if (status.sim_initialized && status.signal_valid && status.signal_raw <= 5u) {
-        /* Monitor guide: INITSIGNAL=1, INITSIGNAL+5=6 (strongest).
-         * Raw 5 means no/unknown signal: show the empty signal frame. */
-        icon_mode = (unsigned char)(6u - status.signal_raw);
+    if (status.sim_initialized && status.signal_valid && status.signal_bars <= 5u) {
+        icon_mode = (unsigned char)(SCREEN_SIGNAL_EMPTY + status.signal_bars);
     } else if (status.sim_initialized && status.ppp_result == 0) {
         /* PPP is online, but signal sample is stale/unavailable. Display
          * zero bars, not a fabricated last-known positive signal. */
-        icon_mode = 1u;
+        icon_mode = SCREEN_SIGNAL_EMPTY;
     }
     if (force || previous_mode != icon_mode) {
         screen_icon_set(SCREEN_ICON_WIFI, SCREEN_ICON_DISABLE);
@@ -323,15 +321,15 @@ static void update_mobile_icon(bool force)
         previous_mode = icon_mode;
     }
     if (status.sample != previous_sample || status.ppp_result != previous_ppp || status.signal_result != previous_signal_result ||
-        status.held != previous_held || status.signal_raw != previous_signal || (int)status.sim_initialized != previous_sim) {
+        status.held != previous_held || status.signal_bars != previous_signal || (int)status.sim_initialized != previous_sim) {
         LOG_INFO(LOG_MOD_GPRS, "Mobile status: sim=%d ppp=%d signal_rc=%d signal=%u icon=%u valid=%d held=%d sample=%u",
                 (int)status.sim_initialized, status.ppp_result, status.signal_result,
-                (unsigned int)status.signal_raw, (unsigned int)icon_mode, (int)status.signal_valid, (int)status.held, (unsigned int)status.sample);
+                (unsigned int)status.signal_bars, (unsigned int)icon_mode, (int)status.signal_valid, (int)status.held, (unsigned int)status.sample);
         previous_sample = status.sample;
         previous_held = status.held;
         previous_ppp = status.ppp_result;
         previous_signal_result = status.signal_result;
-        previous_signal = status.signal_raw;
+        previous_signal = status.signal_bars;
         previous_sim = (int)status.sim_initialized;
     }
 }

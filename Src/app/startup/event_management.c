@@ -1,3 +1,4 @@
+#include "app/menu/raster_view.h"
 #include "app/i18n/text.h"
 #include "app/terminal/followup_queue.h"
 #include "hps/string/hps_fixed_str.h"
@@ -198,7 +199,8 @@ void event_management_manage_all_events(void) {
     LOG_INFO(LOG_MOD_EVENT, "Startup policy v2: periodic_config=%d ids=%d keys=%d",
              (int)TERMINAL_PERIODIC_CONFIG_ENABLED, (int)terminal_has_business_id(),
              (int)terminal_config_has_working_keys());
-	event_management_start_runtime();
+	raster_settings_load();
+    event_management_start_runtime();
 	if (terminal_has_pending_transactions()) {
         timer_set_time_out(&transactionReverseTimer, 5 SECONDS);
         timer_start(&transactionReverseTimer);

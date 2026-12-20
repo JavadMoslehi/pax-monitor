@@ -1,3 +1,4 @@
+#include "app/menu/raster_view.h"
 #include "app/i18n/text.h"
 #include "service/card_data.h"
 #include "service/payment_switch.h"
@@ -74,44 +75,19 @@ int prePrintFlag = false;
 bool repscroll_HeaderMustPrint = false ;
 void reciept_paper_print_signal_strength() {
 	wl_status_t mobile_status;
-	unsigned char signal;
+	char bars[2];
 	//int wifiSignal;
 	hps_cstr_field(Result, 63);
 	hps_cstr_copy(Result, sizeof(Result), TXT(SIGNAL_STRENGTH));
 	switch (terminal_config_get_connection_type())	{
 	case CONNECTION_TYPE_GPRS:
 		wl_get_status(&mobile_status);
-		if (!mobile_status.signal_valid) break;
-		signal = mobile_status.signal_raw;
-		switch (signal)		{
-		case 0x00:
-			hps_cstr_append(Result, sizeof(Result), "5");
-			printer_print_line(Result, 'C');
-			break;
-		case 0x01:
-			hps_cstr_append(Result, sizeof(Result), "4");
-			printer_print_line(Result, 'C');
-			break;
-		case 0x02:
-			hps_cstr_append(Result, sizeof(Result),"3");
-			printer_print_line(Result, 'C');
-			break;
-		case 0x03:
-			hps_cstr_append(Result, sizeof(Result),"2");
-			printer_print_line(Result, 'C');
-			break;
-		case 0x04:
-			hps_cstr_append(Result, sizeof(Result), "1");
-			printer_print_line(Result, 'C');
-			break;
-		case 0x05:
-			hps_cstr_append(Result, sizeof(Result), "0");
-			printer_print_line(Result, 'C');
-			break;
-		default:
-			break;
-		}
-		break;
+		if (!mobile_status.signal_valid || mobile_status.signal_bars > 5u) break;
+        bars[0] = (char)('0' + mobile_status.signal_bars);
+        bars[1] = '\0';
+        hps_cstr_append(Result, sizeof(Result), bars);
+        printer_print_line(Result, 'C');
+        break;
 
 	//case CONNECTION_TYPE_WIFI:
 	//	wifiSignal=WifiCheck(NULL);
@@ -5038,7 +5014,13 @@ void get_trans_type_to_print(transaction_t *transaction, char *output)
     if (output) hps_cstr_copy(output, 64u, transaction ? receipt_service_title(transaction) : "");
 }
 
-static void receipt_show_amount(int row, const char *label, const char *amount)
+static void receipt_line(bool buffered, int row, const char *text)
+{
+    if (buffered) raster_page_line(row,text,row==0);
+    else screen_show_string_on_center(row,text);
+}
+
+static void receipt_show_amount(bool buffered, int row, const char *label, const char *amount)
 {
     hps_cstr_define(digits, MAXIMUM_NUMBER_OF_AMOUNT);
     hps_cstr_define(grouped, 23);
@@ -5049,54 +5031,64 @@ static void receipt_show_amount(int row, const char *label, const char *amount)
         common_thousands_group(digits, grouped);
     }
     hps_cstr_format(line, sizeof(line), "%s %s", label, *amount ? grouped : "-");
-    screen_show_string_on_center(row, line);
+    receipt_line(buffered, row, line);
 }
 
-void receipt_show_service(const transaction_t *transaction, bool allow_print)
+static void render_service(const transaction_t *transaction, bool allow_print, bool buffered)
 {
     hps_cstr_define(line, 95);
     if (!transaction) return;
-    screen_clear();
-    font_select_default_screen();
-    screen_show_string_on_center(0, receipt_service_title(transaction));
+    if (!buffered) { screen_clear(); font_select_default_screen(); }
+    receipt_line(buffered, 0, receipt_service_title(transaction));
     if (!receipt_approved(transaction)) {
-        screen_show_string_on_center(1, TXT(TRANSACTION_FAILED));
+        receipt_line(buffered, 1, TXT(TRANSACTION_FAILED));
         return;
     }
     switch (transaction->c_iso_msg_type) {
     case isoBalanceInquiry:
         if (transaction->service.balance.available[0])
-            receipt_show_amount(1, TXT(AVAILABLE), transaction->service.balance.available);
+            receipt_show_amount(buffered, 1, TXT(AVAILABLE), transaction->service.balance.available);
         if (transaction->service.balance.ledger[0])
-            receipt_show_amount(2, TXT(LEDGER), transaction->service.balance.ledger);
+            receipt_show_amount(buffered, 2, TXT(LEDGER), transaction->service.balance.ledger);
         if (!transaction->service.balance.available[0] && !transaction->service.balance.ledger[0])
-            screen_show_string_on_center(1, TXT(BALANCE_UNAVAILABLE));
-        else screen_show_string_on_center(3, TXT(AMOUNTS_IN_RIAL));
+            receipt_line(buffered, 1, TXT(BALANCE_UNAVAILABLE));
+        else receipt_line(buffered, 3, TXT(AMOUNTS_IN_RIAL));
         break;
     case isoBillPaymentInq:
     case isoBillPayment:
         hps_cstr_format(line, sizeof(line), "%s %s", TXT(BILL_ID), transaction->service.bill.bill_id);
-        screen_show_string_on_center(1, line);
+        receipt_line(buffered, 1, line);
         hps_cstr_format(line, sizeof(line), "%s %s", TXT(PAYMENT_ID), transaction->service.bill.payment_id);
-        screen_show_string_on_center(2, line);
-        receipt_show_amount(3, TXT(RIAL_2), transaction->amount);
+        receipt_line(buffered, 2, line);
+        receipt_show_amount(buffered, 3, TXT(RIAL_2), transaction->amount);
         break;
     case isoDirectCharge:
     case isoNormalCharge:
-        screen_show_string_on_center(1, receipt_operator(transaction));
-        receipt_show_amount(2, TXT(RIAL_2), transaction->amount);
+        receipt_line(buffered, 1, receipt_operator(transaction));
+        receipt_show_amount(buffered, 2, TXT(RIAL_2), transaction->amount);
         if (transaction->c_iso_msg_type == isoDirectCharge)
-            screen_show_string_on_center(3, transaction->service.recharge.mobile_number);
+            receipt_line(buffered, 3, transaction->service.recharge.mobile_number);
         else if (!transaction->receipt.secondary_print && transaction->service.recharge.voucher_pin[0]) {
             hps_cstr_format(line, sizeof(line), "%s %s", TXT(PIN), transaction->service.recharge.voucher_pin);
-            screen_show_string_on_center(3, line);
+            receipt_line(buffered, 3, line);
             hps_secure_zero(line, sizeof(line));
         } else if (!transaction->receipt.secondary_print)
-            screen_show_string_on_center(3, TXT(PIN_UNAVAILABLE));
+            receipt_line(buffered, 3, TXT(PIN_UNAVAILABLE));
         break;
     default: return;
     }
-    screen_show_string_on_center(4, allow_print ? TXT(ENTER_TO_PRINT) : TXT(SUCCESSFUL));
+    receipt_line(buffered, 4, allow_print ? TXT(ENTER_TO_PRINT) : TXT(SUCCESSFUL));
+}
+
+
+void receipt_show_service(const transaction_t *transaction, bool allow_print)
+{
+    if (!transaction) return;
+    if (raster_page_open(5)) {
+        render_service(transaction,allow_print,true);
+        if (raster_page_show()) return;
+    }
+    render_service(transaction,allow_print,false);
 }
 
 static void reciept_demo_draw_key_value_line(int line, const char *label, const char *value_str, int max_width) {
@@ -5146,6 +5138,17 @@ void reciept_demo_show_transaction(transaction_t *transaction) {
         return;
     }
 
+    if (receipt_approved(transaction) && raster_page_open(5)) {
+        raster_page_line(0,TXT(TRANSACTION_SUCCESSFUL),true);
+        hps_cstr_format(s_tmp,sizeof(s_tmp),"%s: %s",TXT(TERMINAL),transaction->terminal_id);
+        raster_page_line(1,s_tmp,false);
+        hps_cstr_format(s_tmp,sizeof(s_tmp),"%s: %s",TXT(REFERENCE),transaction->reference.rrn);
+        raster_page_line(2,s_tmp,false);
+        receipt_show_amount(true,3,TXT(AMOUNT_RIAL),transaction->amount);
+        raster_page_line(4,terminal_config_print_has_condition(transaction) ?
+                         TXT(PRESS_ENTER_FOR_RECEIPT) : TXT(DEMO_TRANSACTION),false);
+        if (raster_page_show()) return;
+    }
     screen_clear();
 
     if (isColor) {

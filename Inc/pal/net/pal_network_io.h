@@ -29,6 +29,7 @@ int pal_net_cellular_select(unsigned char slot);
 void pal_net_cellular_logout(void);
 int pal_net_cellular_check(void);
 int pal_net_cellular_login(unsigned char *apn, unsigned char *user, unsigned char *password, long auth, int timeout, int alive_interval);
+/* Convert device readings to 0..5 bars, or 0xff if unavailable. */
 int pal_net_cellular_signal(unsigned char *level);
 void pal_net_cellular_power(unsigned char enabled);
 unsigned char pal_net_modem_hangup(void);

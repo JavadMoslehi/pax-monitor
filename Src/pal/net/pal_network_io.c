@@ -69,7 +69,13 @@ int pal_net_cellular_login(unsigned char *apn, unsigned char *user, unsigned cha
 
 int pal_net_cellular_signal(unsigned char *level)
 {
-    return WlGetSignal(level);
+    unsigned char sample = 0xffu;
+    int result;
+    if (!level) return -1;
+    result = WlGetSignal(&sample);
+    /* Monitor reports ascending bars. Never turn unknown samples into full bars. */
+    *level = (result == 0 && sample <= 5u) ? sample : (unsigned char)0xffu;
+    return result;
 }
 
 void pal_net_cellular_power(unsigned char enabled)

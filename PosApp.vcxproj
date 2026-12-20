@@ -71,6 +71,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\app\menu\app_menu.c" />
     <ClCompile Include="Src\app\menu\menu_render.c" />
     <ClCompile Include="Src\app\menu\menu_result.c" />
+    <ClCompile Include="Src\app\menu\raster_view.c" />
     <ClCompile Include="Src\app\merchant\business_id.c" />
     <ClCompile Include="Src\app\protocol\iso8583_message.c" />
     <ClCompile Include="Src\app\protocol\iso8583_message_traits.c" />
@@ -126,6 +127,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClCompile Include="Src\hal\net\hal_network_io.c" />
     <ClCompile Include="Src\hal\net\net_transport_proto.c" />
     <ClCompile Include="Src\hal\platform\hal.c" />
+    <ClCompile Include="Src\hal\ui\hal_raster.c" />
+    <ClCompile Include="Src\hps\barcode\hps_barcode.c" />
     <ClCompile Include="Src\hps\base\hps_policy.c" />
     <ClCompile Include="Src\hps\base\hps_status.c" />
     <ClCompile Include="Src\hps\cache\cache.c" />
@@ -335,6 +338,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\app\menu\menu_type.h" />
     <ClInclude Include="Inc\app\menu\menu_types.h" />
     <ClInclude Include="Inc\app\menu\menu_types_limits.h" />
+    <ClInclude Include="Inc\app\menu\raster_view.h" />
     <ClInclude Include="Inc\app\merchant\business_id.h" />
     <ClInclude Include="Inc\app\merchant\merchant.h" />
     <ClInclude Include="Inc\app\merchant\merchant_address_text.h" />
@@ -445,6 +449,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\hal\storage\hal_storage.h" />
     <ClInclude Include="Inc\hal\ui\hal_display.h" />
     <ClInclude Include="Inc\hal\ui\hal_font.h" />
+    <ClInclude Include="Inc\hal\ui\hal_raster.h" />
+    <ClInclude Include="Inc\hps\barcode\hps_barcode.h" />
     <ClInclude Include="Inc\hps\base\architecture\architecture.h" />
     <ClInclude Include="Inc\hps\base\architecture\hps_endian.h" />
     <ClInclude Include="Inc\hps\base\architecture\hps_id.h" />
@@ -643,6 +649,7 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <ClInclude Include="Inc\service\payment_exchange.h" />
     <ClInclude Include="Inc\service\payment_switch.h" />
     <ClInclude Include="Inc\service\transaction_flow.h" />
+    <ClInclude Include="Src\hal\ui\raster_font.h" />
     <ClInclude Include="Src\hps\cache\cache_internal.h" />
     <ClInclude Include="Src\hps\iso8583\iso8583_internal.h" />
     <ClInclude Include="Src\hps\memory\hps_region_internal.h" />
@@ -677,8 +684,11 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="Inc\hps\manifesto-v2.md" />
     <None Include="Inc\hps\mermaid-diagram.png" />
     <None Include="Inc\hps\منشور الزامات فنی و تضمین_پذیری فریمورک HPS_1797548991737.pdf" />
+    <None Include="docs\font-license.txt" />
     <None Include="docs\i18n.fa.md" />
     <None Include="docs\multibrand.md" />
+    <None Include="docs\raster.fa.md" />
+    <None Include="docs\reportlab-notices.txt" />
     <None Include="docs\transaction-flow.fa.md" />
     <None Include="makefile" />
     <None Include="switches\ecd\rules.mk" />
@@ -698,6 +708,8 @@ nmake /nologo /f makefile clean</NMakeCleanCommandLine>
     <None Include="tests\architecture\test_match.c" />
     <None Include="tests\architecture\test_mobile.c" />
     <None Include="tests\architecture\test_model.c" />
+    <None Include="tests\barcode\check.sh" />
+    <None Include="tests\barcode\test_barcode.c" />
     <None Include="tests\ecd\check_purchase.sh" />
     <None Include="tests\ecd\test_followup_once.c" />
     <None Include="tests\ecd\test_purchase.c" />

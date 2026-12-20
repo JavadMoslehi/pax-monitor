@@ -1,3 +1,4 @@
+#include "app/menu/raster_view.h"
 #include "app/menu/menu.h"
 #include "app/i18n/language.h"
 #include "hal/ui/hal_display.h"
@@ -30,6 +31,7 @@ void display_show_menu(Menu *menu) {
 
     max_visible = screen_get_maximum_menu_items_which_can_be_showed();
     if (max_visible <= 0) return;
+    if (hal_raster_enabled() && raster_menu(menu,max_visible)) return;
     {
         hps_cstr_define(titleBuf, 2 * MENU_TITLE_LENGTH);
         display_show_menu_title(menu_get_rendered_title(menu, titleBuf, sizeof(titleBuf)));

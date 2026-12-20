@@ -12,6 +12,7 @@
 #define SCREEN_ICON_DISABLE							(unsigned char)0
 //=================================================================================================================================
 #define SCREEN_ICON_PHONE							(unsigned char)1
+#define SCREEN_SIGNAL_EMPTY 1u /* HAL icon modes: disabled 0, visible 1..6. */
 #define SCREEN_ICON_SIGNAL							(unsigned char)2
 #define SCREEN_ICON_PRINTER							(unsigned char)3
 #define SCREEN_ICON_IC_CARD							(unsigned char)4

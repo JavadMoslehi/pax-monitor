@@ -1,3 +1,4 @@
+#include "app/menu/raster_view.h"
 #include "app/i18n/text.h"
 #include "app/terminal/followup_queue.h"
 #include "app/customer/customer.h"
@@ -3065,6 +3066,59 @@ static menu_result menu_followup_queue(void *obj, size_t size)
     return MENU_STAY;
 }
 
+static bool raster_verify(void)
+{
+    int i;
+    bool ok;
+    hal_raster_enable(true);
+    ok = raster_page_open(1);
+    if (ok) {
+        raster_page_line(0,TXT(RASTER_VERIFY),false);
+        ok = raster_page_show();
+    }
+    hal_raster_enable(false);
+    if (!ok) return false;
+    keyboard_clear_buffer();
+    for (i=0;i<160;++i) {
+        char key = keyboard_get_key();
+        if (key == KBD_KEY0+5) return true;
+        if (key == KBD_CANCEL) break;
+        timer_create_delay(50);
+    }
+    return false;
+}
+
+static menu_result menu_render_mode(void *obj, size_t size)
+{
+    (void)obj; (void)size;
+    if (ui_show_dialog(DIALOG_CANCEL_OK,1,hal_raster_enabled() ? TXT(RASTER_DISABLE) : TXT(RASTER_ENABLE)))
+        ui_show_dialog(DIALOG_SHOW_SLEEP,1,(hal_raster_enabled() || raster_verify()) && raster_toggle() ? TXT(SAVED) : TXT(OPERATION_FAILED));
+    return MENU_STAY;
+}
+
+static menu_result show_code(hps_barcode_kind_t kind)
+{
+    int i;
+    if (!raster_code_demo(kind,false)) {
+        ui_show_dialog(DIALOG_SHOW_SLEEP,1,TXT(OPERATION_FAILED));
+        return MENU_STAY;
+    }
+    keyboard_clear_buffer();
+    for (i=0;i<200;++i) {
+        char key = keyboard_get_key();
+        if (key == KBD_CANCEL) return MENU_STAY;
+        if (key == KBD_ENTER) break;
+        timer_create_delay(50);
+    }
+    if (i<200 && ui_show_dialog(DIALOG_CANCEL_OK,1,TXT(PRINT_SAMPLE)) && !raster_code_demo(kind,true))
+        ui_show_dialog(DIALOG_SHOW_SLEEP,1,TXT(RECEIPT_PRINT_FAILED));
+    return MENU_STAY;
+}
+static menu_result menu_test_qr(void *obj,size_t size)
+{ (void)obj; (void)size; return show_code(HPS_QR_L); }
+static menu_result menu_test_linear(void *obj,size_t size)
+{ (void)obj; (void)size; return show_code(HPS_CODE128_B); }
+
 menu_result menu_support(void *obj, size_t obj_size) {
 	menu_result res = MENU_STAY;
 	Menu* managerMenu;
@@ -3146,6 +3200,16 @@ menu_result menu_support(void *obj, size_t obj_size) {
 		}
 	}
 	menu_add_sub_i18n(managerMenu, TXT_ITEM(SEND_CONFIRMATION), menu_merchant_set_confirmation_transaction_status, obj, obj_size, NULL, NULL, 0u);
+    {
+        Menu *tools = menu_add_sub_i18n(managerMenu,TXT_ITEM(RASTER_SETTINGS),NULL,NULL,0u,
+            menu_check_manager_secret_password,obj,obj_size);
+        if (tools) {
+            menu_add_sub_i18n(tools,TXT_ITEM(RASTER_TOGGLE),menu_render_mode,obj,obj_size,NULL,NULL,0u);
+            menu_add_sub_i18n(tools,TXT_ITEM(TEST_QR),menu_test_qr,obj,obj_size,NULL,NULL,0u);
+            menu_add_sub_i18n(tools,TXT_ITEM(TEST_CODE128),menu_test_linear,obj,obj_size,NULL,NULL,0u);
+        }
+    }
+
 
 	res = ui_show_menu(managerMenu);
 	menu_destroy_menu(managerMenu);

@@ -22,10 +22,10 @@ typedef struct {
     bool sim_initialized;
     int ppp_result;
     int signal_result;
-    unsigned char signal_raw; /* Monitor convention: 0 strongest, 5 no bars. */
+    unsigned char signal_bars; /* 0 empty, 5 full, 0xff unavailable. */
     bool signal_valid;
     bool held;
-    unsigned char sample; /* Latest SDK sample, before temporary retention. */
+    unsigned char sample; /* Latest HAL sample, before temporary retention. */
 } wl_status_t;
 
 void wl_get_status(wl_status_t *status);

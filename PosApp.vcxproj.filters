@@ -97,6 +97,9 @@
     <Filter Include="hps">
       <UniqueIdentifier>{FFDB927D-65B2-519C-9369-C507F89A9780}</UniqueIdentifier>
     </Filter>
+    <Filter Include="hps\barcode">
+      <UniqueIdentifier>{96807542-D42C-55B4-82FD-5E6F447FC13C}</UniqueIdentifier>
+    </Filter>
     <Filter Include="hps\base">
       <UniqueIdentifier>{9A8B9F36-3530-5BE3-BD95-FD00064B510B}</UniqueIdentifier>
     </Filter>
@@ -208,6 +211,9 @@
     <Filter Include="tests\architecture">
       <UniqueIdentifier>{322D62D6-40C0-5299-9542-2FCD162E2B14}</UniqueIdentifier>
     </Filter>
+    <Filter Include="tests\barcode">
+      <UniqueIdentifier>{E4716C5A-F68E-5846-AA5B-F1054E84816D}</UniqueIdentifier>
+    </Filter>
     <Filter Include="tests\ecd">
       <UniqueIdentifier>{97997FBF-77D3-5E7A-A088-6E6A533AE12B}</UniqueIdentifier>
     </Filter>
@@ -298,6 +304,9 @@
       <Filter>app\menu</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\menu\menu_result.c">
+      <Filter>app\menu</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\menu\raster_view.c">
       <Filter>app\menu</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\merchant\business_id.c">
@@ -464,6 +473,12 @@
     </ClCompile>
     <ClCompile Include="Src\hal\platform\hal.c">
       <Filter>hal\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hal\ui\hal_raster.c">
+      <Filter>hal\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\barcode\hps_barcode.c">
+      <Filter>hps\barcode</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\base\hps_policy.c">
       <Filter>hps\base</Filter>
@@ -1088,6 +1103,9 @@
     <ClInclude Include="Inc\app\menu\menu_types_limits.h">
       <Filter>app\menu</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\menu\raster_view.h">
+      <Filter>app\menu</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\merchant\business_id.h">
       <Filter>app\merchant</Filter>
     </ClInclude>
@@ -1417,6 +1435,12 @@
     </ClInclude>
     <ClInclude Include="Inc\hal\ui\hal_font.h">
       <Filter>hal\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hal\ui\hal_raster.h">
+      <Filter>hal\ui</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\barcode\hps_barcode.h">
+      <Filter>hps\barcode</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\architecture\architecture.h">
       <Filter>hps\base\architecture</Filter>
@@ -2012,6 +2036,9 @@
     <ClInclude Include="Inc\service\transaction_flow.h">
       <Filter>service</Filter>
     </ClInclude>
+    <ClInclude Include="Src\hal\ui\raster_font.h">
+      <Filter>hal\ui</Filter>
+    </ClInclude>
     <ClInclude Include="Src\hps\cache\cache_internal.h">
       <Filter>hps\cache</Filter>
     </ClInclude>
@@ -2110,10 +2137,19 @@
     <None Include="Inc\hps\منشور الزامات فنی و تضمین_پذیری فریمورک HPS_1797548991737.pdf">
       <Filter>hps</Filter>
     </None>
+    <None Include="docs\font-license.txt">
+      <Filter>docs</Filter>
+    </None>
     <None Include="docs\i18n.fa.md">
       <Filter>docs</Filter>
     </None>
     <None Include="docs\multibrand.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\raster.fa.md">
+      <Filter>docs</Filter>
+    </None>
+    <None Include="docs\reportlab-notices.txt">
       <Filter>docs</Filter>
     </None>
     <None Include="docs\transaction-flow.fa.md">
@@ -2172,6 +2208,12 @@
     </None>
     <None Include="tests\architecture\test_model.c">
       <Filter>tests\architecture</Filter>
+    </None>
+    <None Include="tests\barcode\check.sh">
+      <Filter>tests\barcode</Filter>
+    </None>
+    <None Include="tests\barcode\test_barcode.c">
+      <Filter>tests\barcode</Filter>
     </None>
     <None Include="tests\ecd\check_purchase.sh">
       <Filter>tests\ecd</Filter>

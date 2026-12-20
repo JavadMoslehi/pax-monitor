@@ -45,7 +45,7 @@ static int mobile_ppp_result = -1;
 static int mobile_signal_result = -1;
 static bool mobile_signal_held;
 static unsigned char mobile_signal_sample = 0xffu;
-static unsigned char mobile_signal_raw = 0xffu;
+static unsigned char mobile_signal_bars = 0xffu;
 static unsigned int mobile_login_failures;
 
 int wl_last_init_error(void)
@@ -71,7 +71,7 @@ static void mobile_clear_signal(void)
     mobile_signal_valid = false;
     mobile_signal_polled = false;
     mobile_signal_result = -1;
-    mobile_signal_raw = 0xffu;
+    mobile_signal_bars = 0xffu;
 }
 
 static void mobile_power_cycle(void)
@@ -91,13 +91,13 @@ static unsigned char mobile_sample_signal(void)
     mobile_signal_poll_at = hal_network_io.time_ms();
     mobile_signal_polled = true;
     /* During PPP the SDK returns cached samples. Bridge a short gap only. */
-    mobile_signal_held = mobile_signal_valid && mobile_signal_raw < 5u &&
-        (mobile_signal_result != 0 || raw >= 5u) &&
+    mobile_signal_held = mobile_signal_valid && mobile_signal_bars <= 5u &&
+        (mobile_signal_result != 0 || raw > 5u) &&
         (uint32_t)(mobile_signal_poll_at - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
     if (mobile_signal_held) return raw;
-    if (mobile_signal_result != 0 || raw >= 5u) mobile_signal_valid = false;
-    if (mobile_signal_result == 0 && raw < 5u) {
-        mobile_signal_raw = raw;
+    if (mobile_signal_result != 0 || raw > 5u) mobile_signal_valid = false;
+    if (mobile_signal_result == 0 && raw <= 5u) {
+        mobile_signal_bars = raw;
         mobile_signal_at = mobile_signal_poll_at;
         mobile_signal_valid = true;
     }
@@ -114,7 +114,7 @@ void wl_get_status(wl_status_t* status)
         (uint32_t)(hal_network_io.time_ms() - mobile_signal_at) < MOBILE_SIGNAL_MAX_AGE_MS;
     status->sample = mobile_signal_sample;
     status->held = mobile_signal_held && status->signal_valid;
-    status->signal_raw = status->signal_valid ? mobile_signal_raw : 0xffu;
+    status->signal_bars = status->signal_valid ? mobile_signal_bars : 0xffu;
 }
 
 static int mobile_check_ppp(void)
@@ -250,7 +250,7 @@ static void mobile_step(const char* pin)
         /* Retain a fresh sample from initialization if this read fails.
          * Changing SIM/profile already invalidates cached measurements. */
         (void)mobile_sample_signal();
-        LOG_INFO(LOG_MOD_GPRS, "Signal before PPP: rc=%d raw=%u apn='%s'",
+        LOG_INFO(LOG_MOD_GPRS, "Signal before PPP: rc=%d bars=%u apn='%s'",
             mobile_signal_result, (unsigned int)mobile_signal_sample, mobile_apn);
         LOG_INFO(LOG_MOD_NET, "Cellular: WlPppLogin timeout_ms=0 alive_s=%d",
             MOBILE_PPP_ALIVE_SECONDS);
@@ -490,7 +490,7 @@ int wl_connect(void) {
         }
         wl_get_status(&status);
         LOG_INFO(LOG_MOD_GPRS, "Cellular TCP/SSL link: ppp=%d signal_rc=%d signal=%u valid=%d route=%d",
-            status.ppp_result, status.signal_result, (unsigned int)status.signal_raw,
+            status.ppp_result, status.signal_result, (unsigned int)status.signal_bars,
             (int)status.signal_valid, hal_network_io.get_route());
         break;
     }

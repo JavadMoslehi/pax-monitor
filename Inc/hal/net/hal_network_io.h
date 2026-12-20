@@ -24,6 +24,7 @@ typedef struct hal_network_io_s {
     void (*cellular_logout)(void);
     int (*cellular_check)(void);
     int (*cellular_login)(unsigned char *apn, unsigned char *user, unsigned char *password, long auth, int timeout, int alive_interval);
+    /* 0..5 ascending bars on success, 0xff if unavailable. Check rc too. */
     int (*cellular_signal)(unsigned char *level);
     void (*cellular_power)(unsigned char enabled);
     unsigned char (*modem_hangup)(void);

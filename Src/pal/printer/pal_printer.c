@@ -1,3 +1,5 @@
+#include "hal/ui/hal_raster.h"
+#include "pal/ui/pal_bitmap.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "pal/ui/pal_font_internal.h"
@@ -5446,7 +5448,14 @@ unsigned char _header_logo[] = {
    0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 };
 //=============================================================================================================
+static unsigned char raster_error;
+static char raster_align = 'R';
+static bool raster_reverse;
+
 unsigned char printer_initialize() {
+    raster_error = 0;
+    raster_reverse = false;
+    raster_align = 'R';
 	return PrnInit();
 }
 
@@ -5460,7 +5469,13 @@ unsigned char printer_print_logo(unsigned char *logo) {
 	return PrnLogo(logo);
 }
 unsigned char printer_start() {
-	return PrnStart();
+	if (raster_error) {
+        unsigned char error = raster_error;
+        raster_error = 0;
+        (void)PrnInit();
+        return error;
+    }
+    return PrnStart();
 }
 unsigned char printer_get_status() {
 	return PrnStatus();
@@ -5478,7 +5493,18 @@ void printer_set_font_height(int single_coding_font_height, int multi_coding_fon
 
 unsigned char printer_arabic_print_string_on_this_position(unsigned char *input_string) {
 	hps_cstr_field(text, 511);
-	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
+	if (hal_raster_enabled()) {
+        unsigned char bits[48*24];
+        hps_bitmap_t image = { bits, sizeof(bits), 0, 0, 0 };
+        if (raster_error) return raster_error;
+        if (!hal_raster_begin(&image,384u,24u) ||
+            !hal_raster_text(&image,0,24,(const char*)input_string,raster_align,raster_reverse))
+            raster_error = PRINTER_FORMAT_OF_DATA_PACKET_HAS_ERROR;
+        else raster_error = pal_bitmap_print(&image);
+        hps_secure_zero(bits,sizeof(bits));
+        return raster_error;
+    }
+    font_prepare_pax_text((const char *)input_string, text, sizeof(text));
 	return ArPrnPrint((unsigned char *)text);
 }
 unsigned short printer_arabic_set_left_indent(unsigned short indent) {
@@ -5500,12 +5526,15 @@ void printer_arabic_optimize_line_from_top_and_bottom(unsigned char flag, unsign
 	ArPrnLineHeightOptimize(flag, maxBlank);
 }
 void printer_arabic_set_reverse_mode_printing(unsigned char flag, unsigned char  fillLine) {
-	ArPrnReverse(flag, fillLine);
+	raster_reverse = flag != 0;
+    if (!hal_raster_enabled()) ArPrnReverse(flag, fillLine);
 }
 void printer_arabic_set_align(unsigned char align) {
-	ArPrnAlign(align);
+	raster_align = align == AR_ALIGN_CENTER ? 'C' : (align == AR_ALIGN_RIGHT ? 'R' : 'L');
+    if (!hal_raster_enabled()) ArPrnAlign(align);
 }
 int printer_arabic_get_string_width_based_on_current_printer_font(const unsigned char *input_string) {
+    if (hal_raster_enabled()) return hal_raster_width((const char*)input_string);
 	hps_cstr_field(text, 511);
 	font_prepare_pax_text((const char *)input_string, text, sizeof(text));
 	return ArPrnGetStrWidth((unsigned char *)text);
@@ -5531,6 +5560,10 @@ void printer_arabic_font_initialize() {
 
 
 size_t printer_text_columns(const char *text) {
+    if (hal_raster_enabled()) {
+        int width = hal_raster_width(text);
+        return width > 0 ? (size_t)(width+11)/12u : 0u;
+    }
 	hps_cstr_field(encoded, 511);
 	return (size_t)font_prepare_pax_text(text, encoded, sizeof(encoded));
 }
@@ -5543,6 +5576,7 @@ void printer_feed_paper(void) {
 	//PrnStr("\n\n\n\n\n\n");
 }
 void printer_open(void) {
+    raster_error = 0;
 	PrnInit();
 	hps_memset(g_print_text, 0, sizeof(g_print_text));
 }

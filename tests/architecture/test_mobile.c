@@ -66,6 +66,7 @@ int pal_net_cellular_signal(unsigned char *level)
     assert(phase >= 2);
     ++samples;
     if (samples == 1) { *level = 2u; return 0; }
+    if (now >= 22000u) { *level = 5u; return 0; }
     if (now >= 18000u) { *level = now < 20000u ? 0u : 4u; return 0; }
     *level = 0xffu;
     return -1;
@@ -96,24 +97,30 @@ int main(void)
     now = 200u;
     assert(!terminal_poll_mobile_data(now) && checks == 1);
     assert(terminal_poll_mobile_data(now) && phase == 4);
-    assert(paints == 1u && mode == 4u);
+    assert(paints == 1u && mode == 3u);
     now = 2300u;
     assert(terminal_poll_mobile_data(now));
     before = samples;
     wl_get_status(&status);
-    assert(status.signal_valid && status.held && status.signal_raw == 2);
+    assert(status.signal_valid && status.held && status.signal_bars == 2);
     now = 16000u;
     wl_get_status(&status);
-    assert(!status.signal_valid && !status.held && status.signal_raw == 0xff);
+    assert(!status.signal_valid && !status.held && status.signal_bars == 0xff);
     assert(samples == before && paints == 1u);
     assert(terminal_poll_mobile_data(now) && mode == 1u);
     now = 18000u;
-    assert(terminal_poll_mobile_data(now) && mode == 6u);
+    assert(terminal_poll_mobile_data(now) && mode == 1u);
+    wl_get_status(&status);
+    assert(status.signal_valid && status.signal_bars == 0u);
     now = 20000u;
-    assert(terminal_poll_mobile_data(now) && mode == 2u);
-    assert(paints == 4u);
+    assert(terminal_poll_mobile_data(now) && mode == 5u);
+    assert(paints == 3u);
     terminal_refresh_mobile_data_icon();
-    assert(paints == 5u && mode == 2u);
+    assert(paints == 4u && mode == 5u);
+    now = 22000u;
+    assert(terminal_poll_mobile_data(now) && mode == 6u);
+    wl_get_status(&status);
+    assert(status.signal_valid && status.sample == 5u && status.signal_bars == 5u);
     link = CONNECTION_TYPE_WIFI;
     terminal_refresh_mobile_data_icon();
     assert(mode == SCREEN_ICON_DISABLE);

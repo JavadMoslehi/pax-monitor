@@ -63,3 +63,4 @@ for mode in -DRELEASE -DPOS_DEBUG_FOLLOWUP=1; do
 done
 echo 'PASS independent HAL and PAL headers, isolated HAL, service and UI syntax'
 sh tests/i18n/check.sh
+sh tests/barcode/check.sh

@@ -1,3 +1,4 @@
+#include "hps/memory/hps_memory.h"
 #include <posapi.h>
 #include "pal/ui/pal_bitmap.h"
 
@@ -80,4 +81,56 @@ int bmp_draw_icon_image(const char *file_name, int line)
 
     screen_get_size(&width, &height);
     return bmp_draw_bg_image(width - 20, line * 20, file_name);
+}
+
+/* Each LCD column packs eight vertical pixels, least significant bit first. */
+bool pal_bitmap_present(const hps_bitmap_t *b, int x, int y)
+{
+    unsigned char band[323];
+    size_t top, col, bit;
+    if (!b || !b->data || !b->width || b->width > 320u || !b->height ||
+        b->height > 320u || b->stride != (b->width+7u)/8u ||
+        b->height > b->capacity/b->stride || x < 0 || y < 0) return false;
+    band[0] = 1;
+    band[1] = (unsigned char)(b->width >> 8u);
+    band[2] = (unsigned char)b->width;
+    for (top = 0; top < b->height; top += 8u) {
+        for (col = 0; col < b->width; ++col) {
+            unsigned char v = 0;
+            for (bit = 0; bit < 8u && top+bit < b->height; ++bit)
+                if (b->data[(top+bit)*b->stride+col/8u] & (128u >> (col%8u)))
+                    v |= (unsigned char)(1u << bit);
+            band[3u+col] = v;
+        }
+        draw_mono_bitmap(band,x,y+(int)top);
+    }
+    hps_secure_zero(band,sizeof(band));
+    return true;
+}
+
+/* Monitor printer uses horizontal scanlines. Limit each SDK packet to 24 rows. */
+unsigned char pal_bitmap_print(const hps_bitmap_t *b)
+{
+    unsigned char data[1+24*50];
+    unsigned char status = 0;
+    size_t top, r, pos, rows, left, j;
+    if (!b || !b->data || !b->width || b->width > 384u || !b->height ||
+        b->height > 384u || b->stride != (b->width+7u)/8u ||
+        b->height > b->capacity/b->stride) return 3;
+    left = (48u-b->stride)/2u;
+    for (top = 0; top < b->height && !status; top += rows) {
+        rows = b->height-top < 24u ? b->height-top : 24u;
+        data[0] = (unsigned char)rows;
+        pos = 1u;
+        for (r = 0; r < rows; ++r) {
+            data[pos++] = 0;
+            data[pos++] = 48;
+            for (j = 0; j < 48u; ++j)
+                data[pos++] = (j >= left && j < left+b->stride) ?
+                    b->data[(top+r)*b->stride+j-left] : 0u;
+        }
+        status = PrnLogo(data);
+    }
+    hps_secure_zero(data,sizeof(data));
+    return status;
 }
