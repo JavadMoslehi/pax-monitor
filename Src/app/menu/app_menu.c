@@ -1605,22 +1605,25 @@ typedef struct {
 	hps_cstr_field(testing, MENU_SERVICE_PIN_CAP);
 } support_pin_set_t;
 
-static bool support_pin_matches(const char* entered, const support_pin_set_t* pins)
-{
-#ifndef RELEASE
-	hps_cstr_define_from(debug_pin, MENU_SERVICE_PIN_CAP, "54321");
-	if (hps_cstr_compare(entered, debug_pin) == 0) {
-		return true;
-	}
-#endif
-	hps_cstr_define_from(debug_pin, MENU_SERVICE_PIN_CAP, "54321");
-	if (hps_cstr_compare(entered, debug_pin) == 0) {
-		return true;
-	}
+static bool support_pin_matches(const char* entered, const support_pin_set_t* pins) {
+	//#ifndef RELEASE
+	//	hps_cstr_define_from(debug_pin, MENU_SERVICE_PIN_CAP, "54321");
+	//	if (hps_cstr_compare(entered, debug_pin) == 0) {
+	//		return true;
+	//	}
+	//#endif
 
-	return hps_cstr_compare(entered, pins->development) == 0 ||
-		hps_cstr_compare(entered, pins->testing) == 0 ||
-		hps_cstr_compare(entered, pins->daily) == 0;
+
+//#ifndef RELEASE
+	hps_cstr_define_from(debug_pin, MENU_SERVICE_PIN_CAP, "54321");
+	//#endif
+	return hps_cstr_equals(entered, pins->development)
+		|| hps_cstr_equals(entered, pins->testing)
+		//#ifndef RELEASE
+		|| hps_cstr_equals(entered, debug_pin)
+		//#endif
+		|| hps_cstr_equals(entered, pins->daily);
+
 }
 
 static void support_read_persian_time(hps_datetime_t* now)
