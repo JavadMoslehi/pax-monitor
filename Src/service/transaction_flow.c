@@ -10,6 +10,9 @@ static const transaction_profile_t profiles[] = {
     { isoBillPayment, FLOW_PAYMENT, FLOW_BILL, isoBillConfirm, isoBillReversal, true, false },
     { isoNormalCharge, FLOW_PAYMENT, FLOW_VOUCHER, isoVoucherConfirm, isoVoucherReversal, true, false },
     { isoDirectCharge, FLOW_PAYMENT, FLOW_TOPUP, isoTopupConfirm, isoTopupReversal, true, false },
+    { isoVenonRegister, FLOW_INQUIRY, FLOW_VENON, 0, 0, false, false },
+    { isoVenonInquiry, FLOW_INQUIRY, FLOW_VENON, 0, 0, false, false },
+    { isoVenonPurchase, FLOW_PAYMENT, FLOW_VENON, isoVenonConfirm, isoVenonReversal, true, true },
     { isoBalanceInquiry, FLOW_BALANCE, FLOW_NO_DATA, 0, 0, false, false },
     { isoBillPaymentInq, FLOW_INQUIRY, FLOW_NO_DATA, 0, 0, false, false },
     { isoManagement, FLOW_CONFIG, FLOW_NO_DATA, 0, 0, false, false }

@@ -1,6 +1,7 @@
 #ifndef APP_ECD_ECD_TRANSACTION_DTO_TYPE_H
 #define APP_ECD_ECD_TRANSACTION_DTO_TYPE_H
 
+#include "app/tx/venon.h"
 #include "app/ecd/ecd_terminal_id.h"
 #include "app/ecd/ecd_merchant_id.h"
 #include "app/ecd/ecd_serial_number.h"
@@ -72,6 +73,8 @@ typedef struct ecd_transaction_dto_s {
 
     /* Financial amounts */
     ecd_amount           amount;
+    venon_t              venon;
+    venon_registration_t venon_registration;
     ecd_balance          avail_balance;
     ecd_balance          ledger_balance;
 

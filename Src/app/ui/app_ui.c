@@ -4560,6 +4560,7 @@ bool ui_show_balance(const transaction_t *transaction)
     case isoSale:
     case isoSalewID:
         return ui_show_purchase_receipt(transaction);
+    case isoVenonPurchase:
     case isoBalanceInquiry:
     case isoBillPaymentInq:
         receipt_show_service(transaction, true);

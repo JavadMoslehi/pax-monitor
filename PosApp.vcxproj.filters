@@ -252,6 +252,9 @@
     <ClCompile Include="Src\app\customer\customer.c">
       <Filter>app\customer</Filter>
     </ClCompile>
+    <ClCompile Include="Src\app\customer\customer_venon.c">
+      <Filter>app\customer</Filter>
+    </ClCompile>
     <ClCompile Include="Src\app\customer\customer_result.c">
       <Filter>app\customer</Filter>
     </ClCompile>
@@ -388,6 +391,9 @@
       <Filter>app\tx</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\tx\transaction_storage.c">
+      <Filter>app\tx</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\tx\venon.c">
       <Filter>app\tx</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\tx\tx_op_type.c">
@@ -878,6 +884,9 @@
     <ClInclude Include="Inc\app\customer\customer.h">
       <Filter>app\customer</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\customer\customer_flow.h">
+      <Filter>app\customer</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\customer\customer_result.h">
       <Filter>app\customer</Filter>
     </ClInclude>
@@ -1241,6 +1250,9 @@
     <ClInclude Include="Inc\app\tx\transaction_storage.h">
       <Filter>app\tx</Filter>
     </ClInclude>
+    <ClInclude Include="Inc\app\tx\venon.h">
+      <Filter>app\tx</Filter>
+    </ClInclude>
     <ClInclude Include="Inc\app\tx\transaction_type.h">
       <Filter>app\tx</Filter>
     </ClInclude>
@@ -1311,6 +1323,9 @@
       <Filter>app\ui</Filter>
     </ClInclude>
     <ClInclude Include="Inc\build\product_version.h">
+      <Filter>build</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\build\venon_config.h">
       <Filter>build</Filter>
     </ClInclude>
     <ClInclude Include="Inc\diagnostics\debug.h">
@@ -2155,6 +2170,9 @@
     <None Include="docs\transaction-flow.fa.md">
       <Filter>docs</Filter>
     </None>
+    <None Include="docs\venon.fa.md">
+      <Filter>docs</Filter>
+    </None>
     <None Include="makefile">
       <Filter>build</Filter>
     </None>
@@ -2218,10 +2236,16 @@
     <None Include="tests\ecd\check_purchase.sh">
       <Filter>tests\ecd</Filter>
     </None>
+    <None Include="tests\run_venon.sh">
+      <Filter>tests\ecd</Filter>
+    </None>
     <None Include="tests\ecd\test_followup_once.c">
       <Filter>tests\ecd</Filter>
     </None>
     <None Include="tests\ecd\test_purchase.c">
+      <Filter>tests\ecd</Filter>
+    </None>
+    <None Include="tests\venon_test.c">
       <Filter>tests\ecd</Filter>
     </None>
     <None Include="tests\hps\check_freestanding.sh">

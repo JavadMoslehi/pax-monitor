@@ -12,6 +12,8 @@ extern "C" {
 int transaction_storage_size(void);
 int transaction_storage_read(file_management *file, transaction_t *transaction);
 int transaction_storage_write(file_management *file, const transaction_t *transaction);
+/* LastTran only. Venon needs DE2 to finish the original authorization. */
+int transaction_storage_write_pending(file_management *file, const transaction_t *transaction);
 
 #ifdef __cplusplus
 }

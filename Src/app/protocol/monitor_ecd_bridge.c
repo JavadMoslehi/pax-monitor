@@ -96,6 +96,11 @@ static txn_op_type_t map_monitor_op(const transaction_t *tr) {
         if (tr->process_code == ECD_MGMT_PROC_GET_KEYS) return TXN_OP_GET_TERMINAL_KEYS;
         if (tr->process_code == ECD_MGMT_PROC_GET_INFO) return TXN_OP_GET_TERMINAL_INFO;
         return TXN_OP_NONE;
+    case isoVenonRegister: return TXN_OP_VENON_REGISTER;
+    case isoVenonInquiry: return TXN_OP_VENON_INQUIRY;
+    case isoVenonPurchase: return TXN_OP_VENON_PURCHASE;
+    case isoVenonConfirm: return TXN_OP_VENON_CONFIRM;
+    case isoVenonReversal: return TXN_OP_VENON_REVERSAL;
     case isoBalanceInquiry:  return TXN_OP_BALANCE_INQUIRY;
     case isoSale:
     case isoSalewID:         return TXN_OP_PURCHASE;
@@ -162,6 +167,7 @@ int monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *ms
         return -1;
     }
     txndto_init(&dto, op);
+    dto.venon = tr->service.venon;
     if (ecd_nii_set(&dto.nii, ECD_SWITCH_NII) != HPS_OK) {
         LOG_ERR(LOG_MOD_ECD, "Invalid configured NII");
         return -1;
@@ -259,8 +265,10 @@ int monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *ms
     if (op == TXN_OP_TOPUP_CONFIRM || op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL || op == TXN_OP_TOPUP || op == TXN_OP_VOUCHER || op == TXN_OP_VOUCHER_CONFIRM)
         ecd_operator_code_set(&dto.operator_code, map_operator_code(tr->service.recharge.operator_type));
 
+    if (op == TXN_OP_VENON_REGISTER) dto.venon_registration = tr->service.venon_registration;
     if (!ecd_switch_pack_wire(&dto, monitor_ecd_mac_cb, &op, wire_buf, sizeof(wire_buf), &wire_len)) {
         LOG_ERR(LOG_MOD_ECD, "ECD request encoding failed: op=%d stan=%lu", (int)op, (unsigned long)dto.stan);
+        hps_secure_zero(wire_buf, sizeof(wire_buf));
         txndto_clear_sensitive(&dto);
         return -1;
     }
@@ -269,10 +277,12 @@ int monitor_ecd_pack_message(payment_exchange_t *exchange, hps_byte_buffer_t *ms
     if (wire_len <= 2 || hps_byte_buffer_assign(msg, wire_buf + 2, wire_len - 2) != HPS_OK) {
         LOG_ERR(LOG_MOD_ECD, "Could not stage encoded ECD request: op=%d wire_bytes=%u",
                 (int)op, (unsigned)wire_len);
+        hps_secure_zero(wire_buf, sizeof(wire_buf));
         txndto_clear_sensitive(&dto);
         return -1;
     }
 
+    hps_secure_zero(wire_buf, sizeof(wire_buf));
     LOG_DBG(LOG_MOD_ECD, "ECD request encoded: op=%d stan=%lu payload_bytes=%u",
             (int)op, (unsigned long)dto.stan, (unsigned)(wire_len - 2u));
     exchange->request_ready = true;
@@ -389,6 +399,19 @@ int monitor_ecd_unpack_message(payment_exchange_t *exchange, const unsigned char
     if (!ecd_switch_unpack_wire(res, (size_t)len, false, &dto)) {
         LOG_ERR(LOG_MOD_ECD, "ECD response decoding failed: op=%d payload_bytes=%d", (int)op, len);
         return -1;
+    }
+
+    if (op == TXN_OP_VENON_REGISTER || op == TXN_OP_VENON_INQUIRY || op == TXN_OP_VENON_PURCHASE ||
+        op == TXN_OP_VENON_CONFIRM || op == TXN_OP_VENON_REVERSAL) {
+        char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
+        const bool approved = hps_cstr_compare(ecd_response_code_cstr(&dto.response_code), "00") == 0;
+        if (dto.stan != (uint32_t)tr->reference.stan ||
+            hps_cstr_compare(tr->terminal_id, ecd_terminal_id_cstr(&dto.terminal_id)) != 0 ||
+            (approved && op != TXN_OP_VENON_REGISTER && !ecd_amount_is_empty(&dto.amount) &&
+             hps_cstr_compare(tr->amount, ecd_amount_cstr(&dto.amount)) != 0) ||
+            (approved && op == TXN_OP_VENON_INQUIRY &&
+             !venon_paid_amount(&dto.venon, tr->amount, paid))) return -1;
+        if (op == TXN_OP_VENON_INQUIRY) tr->service.venon = dto.venon;
     }
 
     if ((op == TXN_OP_TOPUP || op == TXN_OP_TOPUP_CONFIRM || op == TXN_OP_BILL_REVERSAL || op == TXN_OP_TOPUP_REVERSAL || op == TXN_OP_VOUCHER_REVERSAL ||

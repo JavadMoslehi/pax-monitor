@@ -95,6 +95,17 @@ HPS_STATIC_ASSERT(transaction_balances_fit_legacy_slot,
     sizeof(balance_marker) + 3u * sizeof(((transaction_disk_t *)0)->balance)
         <= sizeof(((transaction_disk_t *)0)->field46));
 
+/* On-disk layout is independent of the target's struct tail padding.
+ * Keep the legacy 15-byte slot: marker, market, 12 digits plus NUL. */
+enum {
+    VENON_DISK_MARKER = 0,
+    VENON_DISK_MARKET = 1,
+    VENON_DISK_CREDIT = 2
+};
+HPS_STATIC_ASSERT(venon_fits_reserved_slot,
+    VENON_DISK_CREDIT + sizeof(((venon_t *)0)->credit)
+        <= sizeof(((transaction_disk_t *)0)->reserved));
+
 static char *legacy_balance_slot(transaction_t *transaction)
 {
     if (transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID)
@@ -123,6 +134,18 @@ int transaction_storage_read(file_management *file, transaction_t *transaction)
 #define COPY(disk_field, tx_field) hps_copy_obj(transaction->tx_field, disk.disk_field);
         TRANSACTION_DISK_FIELDS(COPY)
 #undef COPY
+        if (transaction->c_iso_msg_type == isoVenonPurchase) {
+            char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
+            venon_t *split = &transaction->service.venon;
+            split->market = disk.reserved[VENON_DISK_MARKET];
+            hps_memcpy(split->credit, disk.reserved + VENON_DISK_CREDIT, sizeof(split->credit));
+            if (disk.reserved[VENON_DISK_MARKER] != 'V' ||
+                !venon_paid_amount(split, transaction->amount, paid)) {
+                hps_zero_obj(*transaction);
+                hps_secure_zero(&disk, sizeof(disk));
+                return 0;
+            }
+        }
         if (disk.message_type_id == 400) {
             transaction->result.reversed = true;
         }
@@ -147,7 +170,7 @@ int transaction_storage_read(file_management *file, transaction_t *transaction)
     return bytes == (int)sizeof(disk) ? bytes : (bytes < 0 ? bytes : 0);
 }
 
-int transaction_storage_write(file_management *file, const transaction_t *transaction)
+static int write_record(file_management *file, const transaction_t *transaction, bool pending)
 {
     transaction_disk_t disk;
     char *extra = disk.field46 + sizeof(balance_marker);
@@ -163,6 +186,31 @@ int transaction_storage_write(file_management *file, const transaction_t *transa
 #define COPY(disk_field, tx_field) hps_copy_obj(disk.disk_field, transaction->tx_field);
     TRANSACTION_DISK_FIELDS(COPY)
 #undef COPY
+    if (transaction->c_iso_msg_type == isoVenonPurchase) {
+        char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
+        size_t i;
+        if (!venon_paid_amount(&transaction->service.venon, transaction->amount, paid)) {
+            hps_secure_zero(&disk, sizeof(disk));
+            return -1;
+        }
+        disk.message_type_id = 200;
+        disk.reserved[VENON_DISK_MARKER] = 'V';
+        disk.reserved[VENON_DISK_MARKET] = transaction->service.venon.market;
+        hps_memcpy(disk.reserved + VENON_DISK_CREDIT, transaction->service.venon.credit,
+                   sizeof(transaction->service.venon.credit));
+        /* Keep the PAN delimiter for legacy receipt / DE2 extraction only. */
+        for (i = 0u; i < sizeof(disk.track2); ++i) {
+            if (disk.track2[i] == '=' || disk.track2[i] == 'D' || disk.track2[i] == 'd') {
+                hps_secure_zero(disk.track2 + i + 1u, sizeof(disk.track2) - i - 1u);
+                if (!pending && i > 10u) hps_memset(disk.track2 + 6u, '*', i - 10u);
+                break;
+            }
+        }
+        if (i == sizeof(disk.track2)) {
+            hps_secure_zero(&disk, sizeof(disk));
+            return -1;
+        }
+    }
     if (transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID) {
         disk.message_type_id = 200;
         legacy_balance = transaction->service.purchase.tip;
@@ -197,4 +245,14 @@ int transaction_storage_write(file_management *file, const transaction_t *transa
     }
     hps_secure_zero(&disk, sizeof(disk));
     return bytes;
+}
+
+int transaction_storage_write(file_management *file, const transaction_t *transaction)
+{
+    return write_record(file, transaction, false);
+}
+
+int transaction_storage_write_pending(file_management *file, const transaction_t *transaction)
+{
+    return write_record(file, transaction, true);
 }

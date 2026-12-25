@@ -1737,6 +1737,7 @@ bool terminal_config_print_has_condition(transaction_t* transaction) {
 	bool result = false;
 	switch (transaction->c_iso_msg_type) {
 	case isoSale:
+	case isoVenonPurchase:
 	case isoSalewID:{
 		uint64_t transaction_amount = string_convert_string_as_decimal_base_to_unsigned_long_long(transaction->amount);
 		hps_cstr_define(minimum_amount, 12);

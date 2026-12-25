@@ -25,6 +25,11 @@ enum eIso {
     isoVoucherReversal,
     isoTopupReversal,
     isoTopupConfirm,
+    isoVenonInquiry,
+    isoVenonPurchase,
+    isoVenonConfirm,
+    isoVenonReversal,
+    isoVenonRegister,
     isoEnd /* End sentinel. */
 };
 
@@ -50,6 +55,11 @@ enum eIso {
     item_(isoVoucherReversal, "isoVoucherReversal") \
     item_(isoTopupReversal, "isoTopupReversal") \
     item_(isoTopupConfirm, "isoTopupConfirm") \
+    item_(isoVenonInquiry, "isoVenonInquiry") \
+    item_(isoVenonPurchase, "isoVenonPurchase") \
+    item_(isoVenonConfirm, "isoVenonConfirm") \
+    item_(isoVenonReversal, "isoVenonReversal") \
+    item_(isoVenonRegister, "isoVenonRegister") \
     item_(isoEnd, "isoEnd")
 
 #ifdef __cplusplus

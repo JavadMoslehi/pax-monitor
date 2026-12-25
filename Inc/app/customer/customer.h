@@ -30,6 +30,8 @@ bool has_contactless_reader(void);
 hps_cstr_field(customer_magnetic_card_track2, 37);
 hps_cstr_field(customer_magnetic_card_plained_text_pin1, 4);
 //-------------------------------------------------------------------------------------------------------------
+customer_result_t customer_venon_register(void);
+customer_result_t customer_venon_purchase(void);
 customer_result_t customer_purchase(bool with_purchase_id);
 customer_result_t customer_bill_pay(void);
 customer_result_t test_unit_purchase(bool with_purchase_id);

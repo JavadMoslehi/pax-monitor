@@ -134,6 +134,7 @@ void merchant_change_shift(void) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				if (false == b_check) {
 					b_check = true;
@@ -342,6 +343,7 @@ void merchant_reset_current_shift_report(void) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				if (false == b_check) {
 					b_check = true;
@@ -1165,6 +1167,7 @@ void merchant_add_trans2_shift(const transaction_t* pTrans) {
 	LOG_DBG(LOG_MOD_TERMINAL, "merchant_AddTrans2Shift");
 	switch (pTrans->c_iso_msg_type) {
 	case isoSale:
+	case isoVenonPurchase:
 	case isoSalewID:
 		terminal_config_get_merchant_current_shift(pTrans->terminal_id)->number_of_purchase_transactions++;
 		common_add_amounts(pTrans->amount, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_purchase_transactions, terminal_config_get_merchant_current_shift(pTrans->terminal_id)->amount_of_purchase_transactions);

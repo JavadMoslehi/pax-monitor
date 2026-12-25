@@ -85,6 +85,7 @@ static void *worker(void *arg)
     return NULL;
 }
 
+bool terminal_has_pending_transactions(void) { return false; }
 int main(void)
 {
     pthread_t threads[4];

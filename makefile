@@ -43,6 +43,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\app\startup\app_main.o \
     $(LOCOBJ)\Src\app\menu\app_menu.o \
     $(LOCOBJ)\Src\app\ui\app_ui.o \
+    $(LOCOBJ)\Src\app\customer\customer_venon.o \
     $(LOCOBJ)\Src\app\customer\customer.o \
     $(LOCOBJ)\Src\app\log\debug.o \
     $(LOCOBJ)\Src\app\startup\event_management.o \
@@ -51,6 +52,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\app\terminal\terminal.o \
     $(LOCOBJ)\Src\app\tx\transaction.o \
     $(LOCOBJ)\Src\app\tx\transaction_debug.o \
+    $(LOCOBJ)\Src\app\tx\venon.o \
     $(LOCOBJ)\Src\app\tx\transaction_storage.o \
     $(LOCOBJ)\Src\app\ui\utility.o \
     $(LOCOBJ)\Src\app\config\terminal_config.o \
@@ -182,7 +184,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
 OBJ = $(DEVICE_OBJ) $(COMMON_OBJ) $(SWITCH_OBJ)
 !INCLUDE "$(DEVICE_DIR)\link.mk"
 
-$(OBJ): $(LOCOBJ)\directories.stamp
+$(OBJ): $(LOCOBJ)\directories.stamp ".\Inc\app\tx\venon.h" ".\Inc\build\venon_config.h"
 $(LOCOBJ)\Src\service\mobile_link.o $(LOCOBJ)\Src\service\network_session.o: ".\Inc\hal\net\hal_network_io.h"
 $(LOCOBJ)\Src\hal\device\hal_lcd.o $(LOCOBJ)\Src\app\config\terminal_config.o: ".\Inc\hal\platform\hal_settings.h"
 $(LOCOBJ)\Src\app\config\terminal_config.o $(LOCOBJ)\Src\app\terminal\terminal_management.o $(LOCOBJ)\Src\app\ui\app_ui.o $(LOCOBJ)\Src\app\receipt\receipt.o: ".\Inc\service\payment_switch.h"
@@ -274,7 +276,9 @@ $(LOCOBJ)\Src\app\menu\app_menu.o: ".\Src\app\menu\app_menu.c" ".\Inc\app\termin
 	$(GCC) ".\Src\app\menu\app_menu.c" -o "$(LOCOBJ)\Src\app\menu\app_menu.o"
 $(LOCOBJ)\Src\app\ui\app_ui.o: ".\Src\app\ui\app_ui.c" ".\Inc\app\ui\ui_dialog_lines.h" ".\Inc\app\terminal\terminal.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\ui\app_ui.c" -o "$(LOCOBJ)\Src\app\ui\app_ui.o"
-$(LOCOBJ)\Src\app\customer\customer.o: ".\Src\app\customer\customer.c" ".\Inc\hps\encoding\hps_hex.h" ".\Inc\app\tx\transaction_debug.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
+$(LOCOBJ)\Src\app\customer\customer_venon.o: ".\Src\app\customer\customer_venon.c" ".\Inc\app\customer\customer_flow.h" ".\Inc\app\i18n\text_catalog.h"
+	$(GCC) ".\Src\app\customer\customer_venon.c" -o "$(LOCOBJ)\Src\app\customer\customer_venon.o"
+$(LOCOBJ)\Src\app\customer\customer.o: ".\Src\app\customer\customer.c" ".\Inc\app\customer\customer_flow.h" ".\Inc\hps\encoding\hps_hex.h" ".\Inc\app\tx\transaction_debug.h" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"
 	$(GCC) ".\Src\app\customer\customer.c" -o "$(LOCOBJ)\Src\app\customer\customer.o"
 $(LOCOBJ)\Src\app\log\debug.o: ".\Src\app\log\debug.c"
 	$(GCC_C89) ".\Src\app\log\debug.c" -o "$(LOCOBJ)\Src\app\log\debug.o"
@@ -291,6 +295,9 @@ $(LOCOBJ)\Src\app\tx\transaction.o: ".\Src\app\tx\transaction.c" ".\Inc\app\tx\t
 	$(GCC) ".\Src\app\tx\transaction.c" -o "$(LOCOBJ)\Src\app\tx\transaction.o"
 $(LOCOBJ)\Src\app\tx\transaction_debug.o: ".\Src\app\tx\transaction_debug.c" ".\Inc\app\tx\transaction_debug.h"
 	$(GCC_C89) ".\Src\app\tx\transaction_debug.c" -o "$(LOCOBJ)\Src\app\tx\transaction_debug.o"
+$(LOCOBJ)\Src\app\tx\venon.o: ".\Src\app\tx\venon.c" ".\Inc\app\tx\venon.h"
+	$(GCC_C89) ".\Src\app\tx\venon.c" -o "$(LOCOBJ)\Src\app\tx\venon.o"
+
 $(LOCOBJ)\Src\app\tx\transaction_storage.o: ".\Src\app\tx\transaction_storage.c" ".\Inc\app\tx\transaction_storage.h"
 	$(GCC_C89) ".\Src\app\tx\transaction_storage.c" -o "$(LOCOBJ)\Src\app\tx\transaction_storage.o"
 $(LOCOBJ)\Src\app\ui\utility.o: ".\Src\app\ui\utility.c" ".\Inc\app\i18n\text.h" ".\Inc\app\i18n\text_catalog.h"

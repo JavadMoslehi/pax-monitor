@@ -23,7 +23,12 @@ typedef enum ecd_txn_op_type_e {
     TXN_OP_VOUCHER_REVERSAL,    /* 0420 / 500000 / Func 400 */
     TXN_OP_BILL,                /* 0200 / 500000 / Func 280 */
     TXN_OP_BILL_CONFIRM,        /* 0220 / 500000 / Func 215 */
-    TXN_OP_BILL_REVERSAL        /* 0420 / 500000 / Func 400 */
+    TXN_OP_BILL_REVERSAL,       /* 0420 / 500000 / Func 400 */
+    TXN_OP_VENON_INQUIRY,
+    TXN_OP_VENON_PURCHASE,
+    TXN_OP_VENON_CONFIRM,
+    TXN_OP_VENON_REVERSAL,
+    TXN_OP_VENON_REGISTER
 } txn_op_type_t;
 
 #define TXN_OP_TYPE_ITEMS(item_) \
@@ -42,7 +47,12 @@ typedef enum ecd_txn_op_type_e {
     item_(TXN_OP_VOUCHER_REVERSAL, "TXN_OP_VOUCHER_REVERSAL") \
     item_(TXN_OP_BILL, "TXN_OP_BILL") \
     item_(TXN_OP_BILL_CONFIRM, "TXN_OP_BILL_CONFIRM") \
-    item_(TXN_OP_BILL_REVERSAL, "TXN_OP_BILL_REVERSAL")
+    item_(TXN_OP_BILL_REVERSAL, "TXN_OP_BILL_REVERSAL") \
+    item_(TXN_OP_VENON_INQUIRY, "TXN_OP_VENON_INQUIRY") \
+    item_(TXN_OP_VENON_PURCHASE, "TXN_OP_VENON_PURCHASE") \
+    item_(TXN_OP_VENON_CONFIRM, "TXN_OP_VENON_CONFIRM") \
+    item_(TXN_OP_VENON_REVERSAL, "TXN_OP_VENON_REVERSAL") \
+    item_(TXN_OP_VENON_REGISTER, "TXN_OP_VENON_REGISTER")
 
 HPS_ENUM_DECLARE(txn_op_type_t, txn_op_type, TXN_OP_TYPE_ITEMS);
 

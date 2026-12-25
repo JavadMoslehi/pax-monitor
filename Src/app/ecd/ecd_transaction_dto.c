@@ -22,6 +22,7 @@ void txndto_init(transaction_dto_t *dto, txn_op_type_t op) {
 
 void txndto_clear_sensitive(transaction_dto_t *dto) {
     if (!dto) return;
+    hps_secure_zero(&dto->venon_registration, sizeof(dto->venon_registration));
     ecd_pan_wipe(&dto->pan);
     ecd_track2_wipe(&dto->track2);
     ecd_pin_block_wipe(&dto->pin_block);

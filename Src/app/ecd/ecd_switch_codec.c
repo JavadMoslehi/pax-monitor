@@ -1,3 +1,4 @@
+#include "build/venon_config.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
 #include "app/ecd/ecd_switch_codec.h"
@@ -145,9 +146,16 @@ typedef struct {
     hps_cstr_field(func, 3);
 } ecd_op_meta_t;
 
+HPS_STATIC_ASSERT(venon_inquiry_code_width, sizeof(VENON_INQUIRY_CODE) == 7u);
+
 static const ecd_op_meta_t ECD_OP_TABLE[] = {
     { .op = TXN_OP_GET_TERMINAL_INFO, .mti = "0800", .proc = "990000", .func = "995" },
     { .op = TXN_OP_GET_TERMINAL_KEYS, .mti = "0800", .proc = "990000", .func = "996" },
+    { .op = TXN_OP_VENON_REGISTER,   .mti = "0100", .proc = "100110", .func = "108" },
+    { .op = TXN_OP_VENON_INQUIRY,    .mti = "0100", .proc = VENON_INQUIRY_CODE, .func = "108" },
+    { .op = TXN_OP_VENON_PURCHASE,   .mti = "0200", .proc = "100112", .func = "282" },
+    { .op = TXN_OP_VENON_CONFIRM,    .mti = "0220", .proc = "100112", .func = "215" },
+    { .op = TXN_OP_VENON_REVERSAL,   .mti = "0420", .proc = "100112", .func = "400" },
     { .op = TXN_OP_BALANCE_INQUIRY,   .mti = "0100", .proc = "310000", .func = "108" },
     { .op = TXN_OP_PURCHASE,          .mti = "0200", .proc = "000000", .func = "200" },
     { .op = TXN_OP_PURCHASE_CONFIRM,  .mti = "0220", .proc = "000000", .func = "215" },
@@ -204,14 +212,14 @@ static void build_tpdu(const char *nii_str, uint8_t out_tpdu[5]) {
 }
 
 static bool is_confirm_op(txn_op_type_t op) {
-    return (op == TXN_OP_PURCHASE_CONFIRM ||
+    return (op == TXN_OP_PURCHASE_CONFIRM || op == TXN_OP_VENON_CONFIRM ||
             op == TXN_OP_TOPUP_CONFIRM ||
             op == TXN_OP_VOUCHER_CONFIRM ||
             op == TXN_OP_BILL_CONFIRM);
 }
 
 static bool is_reversal_op(txn_op_type_t op) {
-    return (op == TXN_OP_PURCHASE_REVERSAL ||
+    return (op == TXN_OP_PURCHASE_REVERSAL || op == TXN_OP_VENON_REVERSAL ||
             op == TXN_OP_TOPUP_REVERSAL ||
             op == TXN_OP_VOUCHER_REVERSAL ||
             op == TXN_OP_BILL_REVERSAL);
@@ -219,6 +227,56 @@ static bool is_reversal_op(txn_op_type_t op) {
 
 static bool is_config_op(txn_op_type_t op) {
     return (op == TXN_OP_GET_TERMINAL_INFO || op == TXN_OP_GET_TERMINAL_KEYS);
+}
+
+static bool venon_op(txn_op_type_t op)
+{
+    return op == TXN_OP_VENON_REGISTER || op == TXN_OP_VENON_INQUIRY || op == TXN_OP_VENON_PURCHASE ||
+           op == TXN_OP_VENON_CONFIRM || op == TXN_OP_VENON_REVERSAL;
+}
+
+/* TP50 uses plain ASCII in DE48, not the normal ECD TLV list. */
+static bool put_venon_field(iso8583_dto_t *msg, const transaction_dto_t *dto)
+{
+    char field[2 + MAXIMUM_NUMBER_OF_AMOUNT + 1];
+    char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
+    if (dto->op == TXN_OP_VENON_REGISTER) {
+        const venon_registration_t *reg = &dto->venon_registration;
+        char identity[23];
+        bool ok;
+        if (!venon_mobile_valid(reg->mobile) || !venon_national_code_valid(reg->national_code))
+            return false;
+        hps_memcpy(identity, reg->mobile, 11u);
+        identity[11] = '|';
+        hps_memcpy(identity + 12, reg->national_code, 11u);
+        ok = iso8583_put_str(msg, 48, identity);
+        hps_secure_zero(identity, sizeof(identity));
+        return ok;
+    }
+    if (dto->op == TXN_OP_VENON_INQUIRY) return true;
+    if (!venon_paid_amount(&dto->venon, ecd_amount_cstr(&dto->amount), paid)) return false;
+    field[0] = dto->venon.market;
+    field[1] = '|';
+    hps_memcpy(field + 2, dto->venon.credit, sizeof(dto->venon.credit));
+    return iso8583_put_str(msg, 48, field);
+}
+
+static bool read_venon_offer(venon_t *offer, const char *field, size_t length)
+{
+    size_t i;
+    hps_zero_obj(*offer);
+    if (length < 2u || length > 2u + MAXIMUM_NUMBER_OF_AMOUNT ||
+        field[1] != '|' || (field[0] != '1' && field[0] != '2')) return false;
+    for (i = 2u; i < length; ++i) {
+        if (field[i] < '0' || field[i] > '9') return false;
+    }
+    if (field[0] == '2') {
+        if (length == 2u) return false;
+        hps_memcpy(offer->credit, field + 2, length - 2u);
+    }
+    /* Market 1 always sends "1|" and charges the total. */
+    offer->market = field[0];
+    return true;
 }
 
 static bool build_de48_tlv(const transaction_dto_t *HPS_RESTRICT dto, char *HPS_RESTRICT out_de48, size_t out_cap) {
@@ -304,6 +362,16 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         LOG_ERR(LOG_MOD_ECD, "Pack rejected: invalid buffer or capacity=%lu", (unsigned long)out_cap);
         return false;
     }
+    if (venon_op(dto->op)) {
+        const bool initial = dto->op == TXN_OP_VENON_REGISTER ||
+                             dto->op == TXN_OP_VENON_INQUIRY || dto->op == TXN_OP_VENON_PURCHASE;
+        if (!mac_fn || !dto->stan || dto->stan > ECD_STAN_MAX ||
+            ecd_terminal_id_len(&dto->terminal_id) != ECD_TERMINAL_ID_LEN ||
+            (dto->op != TXN_OP_VENON_REGISTER && !venon_total_valid(ecd_amount_cstr(&dto->amount))) ||
+            (ecd_pan_is_empty(&dto->pan) && ecd_track2_is_empty(&dto->track2)) ||
+            (initial && (!dto->has_pin_block || ecd_track2_is_empty(&dto->track2))) ||
+            (dto->op == TXN_OP_VENON_CONFIRM && ecd_rrn_is_empty(&dto->rrn))) return false;
+    }
     hps_byte_buffer_t body = { out_wire + header_size, out_cap - header_size, 0u };
 
     hps_cstr_field(mti, 4);
@@ -327,6 +395,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         txndto_extract_pan_from_track2(ecd_track2_cstr(&dto->track2), pan_local, sizeof(pan_local));
     }
 
+    if (venon_op(dto->op) && hps_cstr_length(pan_local) < 13u) ok = false;
     if (!is_config_op(dto->op) && pan_local[0]) {
         ok = ok && iso8583_put_str(&msg, 2, pan_local);
     }
@@ -334,7 +403,7 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
 
     ok = ok && iso8583_put_str(&msg, 3, proc);
 
-    if (!is_config_op(dto->op) && dto->op != TXN_OP_BALANCE_INQUIRY) {
+    if (!is_config_op(dto->op) && dto->op != TXN_OP_BALANCE_INQUIRY && dto->op != TXN_OP_VENON_REGISTER) {
         const char *amt = !ecd_amount_is_empty(&dto->amount) ? ecd_amount_cstr(&dto->amount) : "0";
         ok = ok && iso8583_put_str(&msg, 4, amt);
     }
@@ -369,7 +438,9 @@ bool ecd_switch_pack_wire(const transaction_dto_t *HPS_RESTRICT dto,
         ok = ok && iso8583_put_str(&msg, 41, ecd_terminal_id_cstr(&dto->terminal_id));
     }
 
-    if (!ecd_raw_de48_is_empty(&dto->raw_de48)) {
+    if (venon_op(dto->op)) {
+        ok = ok && put_venon_field(&msg, dto);
+    } else if (!ecd_raw_de48_is_empty(&dto->raw_de48)) {
         ok = ok && iso8583_put_bytes(&msg, 48,
                                      (const uint8_t *)ecd_raw_de48_const_data(&dto->raw_de48),
                                      (uint16_t)ecd_raw_de48_len(&dto->raw_de48));
@@ -508,9 +579,10 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
     /* ECD may zero-pad odd DE35 on an 0110, 0210 or a declined 0200 echo. */
     const bool echo = body.length >= 2u && body.data[0] == 0x02u && body.data[1] == 0u;
     const bool financial_response = body.length >= 2u && body.data[0] == 0x02u && body.data[1] == 0x10u;
-    const bool balance_response = io_dto->op == TXN_OP_BALANCE_INQUIRY &&
+    const bool inquiry_response = (io_dto->op == TXN_OP_BALANCE_INQUIRY ||
+        io_dto->op == TXN_OP_VENON_REGISTER || io_dto->op == TXN_OP_VENON_INQUIRY) &&
         body.length >= 2u && body.data[0] == 0x01u && body.data[1] == 0x10u;
-    if (status != HPS_OK && (echo || financial_response || balance_response) && !is_config_op(io_dto->op)) {
+    if (status != HPS_OK && (echo || financial_response || inquiry_response) && !is_config_op(io_dto->op)) {
         status = iso8583_message_unpack(&msg, body, &ecd_zero_pad_response_profile);
     }
     if (status != HPS_OK) {
@@ -540,7 +612,20 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
         hps_secure_zero(&msg, sizeof(msg));
         return false;
     }
-    if ((io_dto->op == TXN_OP_BALANCE_INQUIRY && !balance_response) ||
+    if (venon_op(io_dto->op)) {
+        char proc[7], received[7], amount[13];
+        const uint16_t amount_len = iso8583_get_str(&msg, 4, amount, sizeof(amount));
+        if (((io_dto->op == TXN_OP_VENON_INQUIRY || io_dto->op == TXN_OP_VENON_REGISTER) && !inquiry_response) ||
+            (io_dto->op == TXN_OP_VENON_PURCHASE && !financial_response) ||
+            !ecd_switch_get_op_codes(io_dto->op, NULL, proc, NULL) ||
+            iso8583_get_str(&msg, 3, received, sizeof(received)) != 6u ||
+            hps_cstr_compare(proc, received) != 0 ||
+            (amount_len && ecd_amount_set(&io_dto->amount, amount) != HPS_OK)) {
+            hps_secure_zero(&msg, sizeof(msg));
+            return false;
+        }
+    }
+    if ((io_dto->op == TXN_OP_BALANCE_INQUIRY && !inquiry_response) ||
         (echo && tmp_str[0] == '0' && tmp_str[1] == '0') ||
         ((io_dto->op == TXN_OP_PURCHASE || io_dto->op == TXN_OP_TOPUP) && !echo &&
          (body.data[0] != 0x02u || body.data[1] != 0x10u)) ||
@@ -576,6 +661,22 @@ bool ecd_switch_unpack_wire(const uint8_t *HPS_RESTRICT in_wire, size_t in_len,
 
     hps_cstr_field(de48_str, 1023);
     const uint16_t n48 = iso8583_get_str(&msg, 48, de48_str, sizeof(de48_str));
+    if (venon_op(io_dto->op)) {
+        bool valid = true;
+        hps_zero_obj(io_dto->venon);
+        if (hps_cstr_compare(ecd_response_code_cstr(&io_dto->response_code), "00") == 0) {
+            if (io_dto->op == TXN_OP_VENON_INQUIRY)
+                valid = read_venon_offer(&io_dto->venon, de48_str, n48);
+            if (io_dto->op == TXN_OP_VENON_PURCHASE) {
+                const char *rrn = ecd_rrn_cstr(&io_dto->rrn);
+                while (*rrn == ' ') ++rrn;
+                valid = *rrn != 0;
+            }
+        }
+        hps_secure_zero(de48_str, sizeof(de48_str));
+        hps_secure_zero(&msg, sizeof(msg));
+        return valid;
+    }
     const bool trace_keys = io_dto->op == TXN_OP_GET_TERMINAL_KEYS;
     if (trace_keys) {
         LOG_DBG(LOG_MOD_ECD, "996 DE48 bytes=%u", (unsigned int)n48);

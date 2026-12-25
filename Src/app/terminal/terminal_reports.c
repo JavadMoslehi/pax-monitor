@@ -16,7 +16,8 @@
 
 static bool transaction_is_purchase(const transaction_t *transaction)
 {
-    return transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID;
+    return transaction->c_iso_msg_type == isoVenonPurchase ||
+           transaction->c_iso_msg_type == isoSale || transaction->c_iso_msg_type == isoSalewID;
 }
 
 hps_cstr_define(reportTerminalID, 8);
@@ -162,6 +163,7 @@ bool merchant_save_all_transaction(transaction_t* transaction) {
 	case isoSale:
 
 
+	case isoVenonPurchase:
 	case isoSalewID:
 
 
@@ -504,6 +506,7 @@ void terminal_show_transactionsby_number(void) {
 		n_counter[0]++;
 		switch (tran_info.c_iso_msg_type) {
 		case isoSale:
+		case isoVenonPurchase:
 		case isoSalewID:
 			n_counter[1]++;
 			{
@@ -687,6 +690,7 @@ void terminal_show_transaction_totally_current_date(void) {
 			n_counter[0]++;
 			switch (transaction.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
@@ -860,6 +864,7 @@ void terminal_show_transaction_totally(void) { //in Date Time report
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
@@ -1034,6 +1039,7 @@ void terminal_show_transactions_all(bool b_just_print) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
@@ -1401,6 +1407,7 @@ void terminal_show_transactionby_date(void) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				n_counter[1]++;
 				{
@@ -1564,6 +1571,7 @@ void terminal_show_date_time_transaction(void) {
 			n_counter[0]++;
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				n_counter[1]++;
@@ -1722,6 +1730,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 					n_counter[0]++;
 					switch (tran_info.c_iso_msg_type) {
 					case isoSale:
+					case isoVenonPurchase:
 					case isoSalewID:
 						n_counter[1]++;
 						{
@@ -1755,6 +1764,7 @@ int terminal_show_transaction_summary(int n_number, hps_datetime_t* s_date, hps_
 					n_counter[0]++;
 					switch (tran_info.c_iso_msg_type) {
 					case isoSale:
+					case isoVenonPurchase:
 					case isoSalewID:
 						n_counter[1]++;
 						{
@@ -2068,6 +2078,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 				n_counter[0]++;
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
+				case isoVenonPurchase:
 				case isoSalewID:
 					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 					n_counter[1]++;
@@ -2101,6 +2112,7 @@ int terminal_shifts_show_transaction_summary(int n_number, hps_datetime_t* s_dat
 				n_counter[0]++;
 				switch (transaction.c_iso_msg_type) {
 				case isoSale:
+				case isoVenonPurchase:
 				case isoSalewID:
 					//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 					n_counter[1]++;
@@ -2464,9 +2476,11 @@ int merchant_show_last_transaction_summary(transaction_t* transaction) {//termin
 	break;
 
 	case isoSale:
+	case isoVenonPurchase:
 	case isoSalewID:
 	{
-		hps_cstr_copy(title, sizeof(title), transaction->c_iso_msg_type == isoSale
+		hps_cstr_copy(title, sizeof(title), transaction->c_iso_msg_type == isoVenonPurchase
+            ? TXT(VENON_PURCHASE) : transaction->c_iso_msg_type == isoSale
 			? TXT(PURCHASE)
 			: TXT(PURCHASE_WITH_ID));
 		screen_show_string_on_center(line, title);
@@ -2915,8 +2929,10 @@ int merchant_show_last_transaction_summary_and_get_confirm(transaction_t* pTranI
 	break;
 
 	case isoSale:
+	case isoVenonPurchase:
 	case isoSalewID:
-		hps_cstr_copy(title, sizeof(title), pTranInfo->c_iso_msg_type == isoSale
+		hps_cstr_copy(title, sizeof(title), pTranInfo->c_iso_msg_type == isoVenonPurchase
+            ? TXT(VENON_PURCHASE) : pTranInfo->c_iso_msg_type == isoSale
 			? TXT(PURCHASE)
 			: TXT(PURCHASE_WITH_ID));
 		screen_show_string_on_center(line++, title);
@@ -3227,6 +3243,7 @@ void merchant_show_transaction_column(unsigned char b_by_ref) {
 		if (ret == 2) {
 			switch (tran_info.c_iso_msg_type) {
 			case isoSale:
+			case isoVenonPurchase:
 			case isoSalewID:
 				//this case has been added by Moslehi for getting report from 0220 successfull (-999)
 				if (false == b_check && b_summary == 0x01) {

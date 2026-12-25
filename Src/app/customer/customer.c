@@ -1,3 +1,4 @@
+#include "app/customer/customer_flow.h"
 #include "app/i18n/text.h"
 #include "service/transaction_flow.h"
 #include "service/card_data.h"
@@ -409,13 +410,7 @@ customer_result_t customer_turning_print_current_turn_for_customer() {
 	printform_print_current_turn_of_business_turning(NULL, 0);
 	return CUSTOMER_OK;
 }
-typedef enum {
-    CUSTOMER_TRANSACTION_HANDLED,
-    CUSTOMER_TRANSACTION_RESULT_FAILED,
-    CUSTOMER_TRANSACTION_PIN_CANCELLED
-} customer_transaction_result_t;
-
-static customer_transaction_result_t customer_execute_transaction(
+customer_transaction_result_t customer_execute_transaction(
     transaction_t* transaction, int connected, bool retry_kahroba_pin)
 {
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
@@ -1712,6 +1707,7 @@ static bool customer_render_approval(transaction_t *transaction)
 	switch (transaction->c_iso_msg_type) {
 	case isoBalanceInquiry:
 	case isoSale:
+	case isoVenonPurchase:
 	case isoSalewID:
 	case isoBillPaymentInq:
 		LOG_MARK(LOG_MOD_CUSTOMER);

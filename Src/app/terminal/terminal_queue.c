@@ -92,7 +92,10 @@ static bool dispatch_followup(transaction_t *tx, bool recovering, bool allow_cha
     const transaction_profile_t *profile = transaction_profile(tx->c_iso_msg_type);
     const bool confirm = transaction_can_confirm(tx);
     const bool reverse = transaction_should_it_be_reversed(tx);
-    const bool queued = !tx->receipt.is_test && followup_enabled();
+    /* Venon follow-ups require DE2. The background queue deliberately has
+     * no PAN. Keep these on the existing direct / LastTran recovery path. */
+    const bool queued = profile && profile->payload != FLOW_VENON &&
+                        !tx->receipt.is_test && followup_enabled();
     bool ok;
     if (!profile || profile->role != FLOW_PAYMENT || (!confirm && !reverse)) return false;
     if (queued) {

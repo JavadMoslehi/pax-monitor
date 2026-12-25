@@ -210,7 +210,7 @@ bool transaction_save_in_last_transaction_file(transaction_t* current_transactio
 		}
 		if (storage_file) {
 			LOG_MARK(LOG_MOD_TXN);
-			b_res = transaction_storage_write(storage_file, current_transaction) == transaction_storage_size();
+			b_res = transaction_storage_write_pending(storage_file, current_transaction) == transaction_storage_size();
 			LOG_MARK(LOG_MOD_TXN);
 			file_management_close_file(storage_file);
 			LOG_MARK(LOG_MOD_TXN);
@@ -250,7 +250,9 @@ static bool transaction_exchange(transaction_t *tx, int connected, transaction_r
         if (managed) return false;
         m_force_disconnect = true;
         net_disconnect();
-        if (tx->result.communication_error != COMM_ERR_SENDINGFAILED) break;
+        /* An ambiguous write must never replay a Venon registration or debit. */
+        if (tx->c_iso_msg_type == isoVenonPurchase || tx->c_iso_msg_type == isoVenonRegister ||
+            tx->result.communication_error != COMM_ERR_SENDINGFAILED) break;
         connected = false;
     }
     if (tx->result.communication_error == COMM_ERR_SUCCESSFUL)
@@ -269,15 +271,24 @@ int transaction_send(transaction_t *transaction, int is_established_network)
         transaction->result.action_code = -1;
         return false;
     }
-    if (profile->role == FLOW_PAYMENT && !followup_allowed()) {
+    if (profile->role == FLOW_PAYMENT && (!followup_allowed() ||
+        (transaction->c_iso_msg_type == isoVenonPurchase && terminal_has_pending_transactions()))) {
         transaction->result.communication_error = COMM_ERR_NOSETTING;
         transaction->result.action_code = -1;
         net_disconnect();
         ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(CHECK_PENDING_QUEUE));
         return false;
     }
-    if (profile->role == FLOW_PAYMENT || profile->role == FLOW_BALANCE) {
-        common_encrypt_pin(transaction);
+    if (profile->role == FLOW_PAYMENT || profile->role == FLOW_BALANCE ||
+        transaction->c_iso_msg_type == isoVenonRegister ||
+        transaction->c_iso_msg_type == isoVenonInquiry) {
+        if (transaction->c_iso_msg_type != isoVenonPurchase) common_encrypt_pin(transaction);
+        if (profile->payload == FLOW_VENON && hps_cstr_length(transaction->card.encrypted_pin) != 16u) {
+            hps_secure_zero(transaction->card.encrypted_pin, sizeof(transaction->card.encrypted_pin));
+            transaction->result.communication_error = COMM_ERR_BADFORMAT;
+            transaction->result.action_code = -1;
+            return false;
+        }
         if (profile->payload == FLOW_PURCHASE && transaction->card.encrypted_pin[0] &&
             hps_cstr_length(transaction->card.encrypted_pin) != 16u) {
             hps_secure_zero(transaction->card.encrypted_pin, sizeof(transaction->card.encrypted_pin));
@@ -286,10 +297,12 @@ int transaction_send(transaction_t *transaction, int is_established_network)
             net_disconnect();
             return false;
         }
-        transaction_debug("Transaction before exchange", transaction);
+        if (transaction->c_iso_msg_type != isoVenonRegister) {
+            transaction_debug("Transaction before exchange", transaction);
+        }
     }
     sent = transaction_exchange(transaction, is_established_network, profile->role);
-	/* The transport already checkpointed the original after a complete write. */
+	/* The transport checkpointed the original request before awaiting the response. */
 	if (sent && profile->role == FLOW_PAYMENT && !transaction_save_in_last_transaction_file(transaction)) {
 		LOG_ERR(LOG_MOD_TXN, "Could not persist response stan=%d", (int)transaction->reference.stan);
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)

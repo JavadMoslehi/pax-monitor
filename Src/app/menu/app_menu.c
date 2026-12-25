@@ -22,7 +22,7 @@ enum {
 hps_cstr_define(g_DirectChargeMobileNo, MENU_INPUT_TEXT_CAP);
 hps_cstr_define(g_DirectChargeAmount, MENU_INPUT_TEXT_CAP);
 simcard_operator g_OperatorType;
-int  g_oil_type = 0;
+int g_oil_type = 0;
 topup_type g_TopUptype;
 
 /* ==========================================================================
@@ -237,18 +237,17 @@ bool ui_change_minimum_amount_for_print(void) {
 	return false;
 }
 
-void menu_display_main_menu_for_mono_devices(void) {
-	Menu* menu = NULL;
-    menu = menu_create_menu(TXT(MAIN_MENU), NULL, NULL, 0u, NULL, NULL, 0u);
-	if (menu == NULL)
-		return;
-	{
-		menu_create_sub_menu(menu, TXT(CUSTOMER), menu_show_customer_menu_before_getting_card_track2, NULL, 0u, NULL, NULL, 0u);
-		menu_create_sub_menu(menu, TXT(MERCHANT), menu_merchant, NULL, 0u, &get_terminal_password, NULL, 0u);
-		menu_create_sub_menu(menu, TXT(SUPPORT), menu_supporter, NULL, 0u, &get_manager_password, NULL, 0u);
+void menu_display_main_menu_for_mono_devices(void) {	
+	Menu* menu = menu_create_menu(TXT(MAIN_MENU), NULL, NULL, 0u, NULL, NULL, 0u);
+	if (menu != NULL) {
+		{
+			menu_create_sub_menu(menu, TXT(CUSTOMER), menu_show_customer_menu_before_getting_card_track2, NULL, 0u, NULL, NULL, 0u);
+			menu_create_sub_menu(menu, TXT(MERCHANT), menu_merchant, NULL, 0u, &get_terminal_password, NULL, 0u);
+			menu_create_sub_menu(menu, TXT(SUPPORT), menu_supporter, NULL, 0u, &get_manager_password, NULL, 0u);
+		}
+		ui_show_menu(menu);
+		menu_destroy_menu(menu);
 	}
-	ui_show_menu(menu);
-	menu_destroy_menu(menu);
 }
 void menu_display_main_menu_for_color_devices(void) {
 	menu_result menuFunction = MENU_STAY;
@@ -257,11 +256,13 @@ GoBack:
 	timer_start(&g_menu_timer);
 	screen_clear();
 	font_select_default_screen();
+	ui_dialog_lines_t udl = ui_dialog_lines_make(0);
 	screen_show_string_on_center(0, TXT(MAIN_MENU));
 	screen_show_string_on_center(1, TXT(MSG_1_CUSTOMER));
 	screen_show_string_on_center(2, TXT(MSG_2_MERCHANT));
 	screen_show_string_on_center(3, TXT(MSG_3_SUPPORT));
 	screen_show_string_on_center(4, TXT(MSG_4_POWER_OFF));
+	//	ui_dialog_lines_add
 	while (!timer_is_timed_out(&g_menu_timer)) {
 		char key_pressed_by_user = -1;
 		if (!(key_pressed_by_user = keyboard_get_key())) {
@@ -270,17 +271,14 @@ GoBack:
 		}
 
 		switch (key_pressed_by_user) {
-		case KBD_KEY1:
-		{
+		case KBD_KEY1: 
 			menuFunction = menu_show_customer_menu_before_getting_card_track2(NULL, 0u);
 			if (menuFunction == MENU_STAY) {
 				goto GoBack;
 			}
-		}
 		break;
 
 		case KBD_KEY2:
-		{
 			if (menu_check_terminal_password(NULL)) {
 				menuFunction = menu_merchant(NULL, 0u);
 				if (menuFunction == MENU_STAY) {
@@ -290,26 +288,21 @@ GoBack:
 			else {
 				goto GoBack;
 			}
-		}
-		break;
+			break;
 
 		case KBD_KEY3:
-		{
 			if (menu_check_manager_dynamic_password(NULL)) {
-					menuFunction = menu_supporter(NULL, 0u);
-					if (menuFunction == MENU_STAY) {
-						goto GoBack;
-					}
-				//}
+				menuFunction = menu_supporter(NULL, 0u);
+				if (menuFunction == MENU_STAY) {
+					goto GoBack;
+				}
 			}
 			else {
 				goto GoBack;
 			}
-		}
-		break;
+			break;
 
 		case KBD_KEY4:
-		{
 			switch (screen_is_color()) {
 			case true:
 				if (ui_show_dialog(DIALOG_CANCEL_OK, 1, TXT(TURN_OFF_TERMINAL))) {
@@ -326,7 +319,7 @@ GoBack:
 			break;
 		case KBD_CANCEL:
 			return;
-		}
+
 		}
 		//timer_start(&menuTimer);
 		//displayShowMenu(menu);
@@ -512,6 +505,41 @@ menu_result menu_customer_purchase_charity5(void) {
 
 //7
 //==================================================================================================
+static menu_result menu_venon_register(void *obj, size_t obj_size)
+{
+    (void)obj;
+    (void)obj_size;
+    (void)customer_venon_register();
+    return MENU_EXIT_ALL;
+}
+
+static menu_result menu_venon_purchase(void *obj, size_t obj_size)
+{
+    (void)obj;
+    (void)obj_size;
+    timer_set_time_out(&g_menu_timer, 30 SECONDS);
+    (void)customer_venon_purchase();
+    return MENU_EXIT_ALL;
+}
+
+static menu_result menu_venon(void *obj, size_t obj_size)
+{
+    const unsigned short previous = timer_get_time_out(&g_menu_timer);
+    menu_result result = MENU_STAY;
+    Menu *menu = menu_create_menu(TXT(VENON), NULL, NULL, 0u, NULL, NULL, 0u);
+    if (!menu ||
+        !menu_create_sub_menu(menu, TXT(VENON_REGISTER), menu_venon_register, obj, obj_size, NULL, NULL, 0u) ||
+        !menu_create_sub_menu(menu, TXT(PURCHASE), menu_venon_purchase, obj, obj_size, NULL, NULL, 0u)) {
+        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(MENU_MEMORY_FULL));
+    } else {
+        timer_set_time_out(&g_menu_timer, 5 SECONDS);
+        result = ui_show_menu(menu);
+        timer_set_time_out(&g_menu_timer, previous);
+    }
+    menu_destroy_menu(menu);
+    return result;
+}
+
 menu_result menu_customer_show_menu(void *obj, size_t obj_size) {	
 	menu_result menuFunctionResult = MENU_EXIT_ALL;
 	int ret = -1;
@@ -600,6 +628,8 @@ menu_result menu_customer_show_menu(void *obj, size_t obj_size) {
 	if (g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == MENU_STATUS_SALE_ACTIVE || g_terminal_menu_status[MENU_PRIVILEGE_OF_SALE_INDEX] == 3) {
 		{
 			menu_create_sub_menu(customerMenu, TXT(PURCHASE), menu_customer_purchase_normal, obj, obj_size, NULL, NULL, 0u);
+            if (!menu_create_sub_menu(customerMenu, TXT(VENON), menu_venon,
+                                      obj, obj_size, NULL, NULL, 0u)) goto cleanup;
 		}
 	}
 #endif

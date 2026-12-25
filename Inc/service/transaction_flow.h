@@ -8,7 +8,7 @@ typedef enum {
 } transaction_role_t;
 
 typedef enum {
-    FLOW_NO_DATA, FLOW_PURCHASE, FLOW_BILL, FLOW_VOUCHER, FLOW_TOPUP
+    FLOW_NO_DATA, FLOW_PURCHASE, FLOW_BILL, FLOW_VOUCHER, FLOW_TOPUP, FLOW_VENON
 } transaction_payload_t;
 
 typedef struct {

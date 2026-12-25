@@ -25,9 +25,10 @@ file_management *file_management_open_file(const char *p) { (void)p; return &f; 
 file_management *file_management_create_file(const char *p) { (void)p; return &f; }
 void file_management_close_file(file_management *p) { assert(p == &f); }
 int transaction_storage_size(void) { return 1; }
-int transaction_storage_write(file_management *p,const transaction_t *tx)
+int transaction_storage_write_pending(file_management *p,const transaction_t *tx)
 { assert(p == &f && transaction_is_financial_type(tx)); ++writes; return 1; }
 
+bool terminal_has_pending_transactions(void) { return false; }
 int main(void)
 {
     static const char cases[][3] = {

@@ -1,3 +1,4 @@
+#include "hps/memory/hps_memory.h"
 #include "app/i18n/text.h"
 #include "service/transaction_flow.h"
 #include "hal/net/hal_exchange_lock.h"
@@ -63,6 +64,10 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
     const char* transport = net_transaction_transport(type, proto);
     const bool framed = type != CONNECTION_TYPE_HDLC;
     const int prefix = framed ? 2 : 0;
+    const bool venon_debit = transaction->c_iso_msg_type == isoVenonPurchase;
+    const bool trace_frame = !venon_debit && transaction->c_iso_msg_type != isoVenonRegister &&
+        transaction->c_iso_msg_type != isoVenonInquiry &&
+        transaction->c_iso_msg_type != isoVenonConfirm && transaction->c_iso_msg_type != isoVenonReversal;
     const int capacity = framed ? (int)sizeof(frame) : 512;
     int wire_bytes;
     int payload_bytes;
@@ -83,17 +88,27 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
         ui_show_dialog(DIALOG_SHOW_NO_SLEEP, 2, TXT(REQUEST), TXT(SENDING));
     }
     wire_bytes = prefix + (int)hps_byte_buffer_length(&message);
+    /* Persist a recoverable 0420 candidate before the first byte can
+     * leave. A partial write has an unknown outcome and must not retry. */
+    if (venon_debit) {
+        transaction->result.communication_error = COMM_ERR_RECEIVEERROR;
+        if (terminal_has_pending_transactions() || !transaction_save_in_last_transaction_file(transaction)) {
+            transaction->result.communication_error = COMM_ERR_NOSETTING;
+            return false;
+        }
+    }
     result = net_transaction_write(frame, wire_bytes, framed, proto);
+    if (transaction->c_iso_msg_type == isoVenonRegister) hps_secure_zero(frame, sizeof(frame));
     if (result != wire_bytes) {
-        transaction->result.communication_error = COMM_ERR_SENDINGFAILED;
+        if (!venon_debit) transaction->result.communication_error = COMM_ERR_SENDINGFAILED;
         LOG_WARN(LOG_MOD_NET, "Transaction write failed: transport=%s expected_bytes=%d sdk_rc=%d",
             transport, wire_bytes, result);
         return false;
     }
-    payment_switch.trace(transport, false, framed, frame, (size_t)wire_bytes);
+    if (trace_frame) payment_switch.trace(transport, false, framed, frame, (size_t)wire_bytes);
 
     transaction->result.communication_error = COMM_ERR_RECEIVEERROR;
-    if (!transaction_save_in_last_transaction_file(transaction)) {
+    if (!venon_debit && !transaction_save_in_last_transaction_file(transaction)) {
         LOG_ERR(LOG_MOD_NET, "Pending record write failed stan=%d", (int)transaction->reference.stan);
 #if defined(POS_DEBUG_FOLLOWUP) && !defined(RELEASE)
     }
@@ -130,7 +145,7 @@ static bool net_exchange_transaction(transaction_t* transaction, unsigned char t
             transport, wire_bytes);
         return false;
     }
-    payment_switch.trace(transport, true, framed, frame, (size_t)wire_bytes);
+    if (trace_frame) payment_switch.trace(transport, true, framed, frame, (size_t)wire_bytes);
 
     return transaction_flow_decode(exchange, transaction, frame + prefix, payload_bytes);
 }
@@ -153,7 +168,9 @@ static int send_foreground(transaction_t* transaction) {
 
     ret = net_exchange_transaction(transaction, connection_kind, true, &exchange);
 
-    transaction_debug("Transaction after network exchange", transaction);
+    if (transaction->c_iso_msg_type != isoVenonRegister) {
+        transaction_debug("Transaction after network exchange", transaction);
+    }
 
     display_gif_stop(gif_no);
     return ret;

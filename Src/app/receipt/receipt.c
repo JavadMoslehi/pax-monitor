@@ -1101,6 +1101,19 @@ void printform_print_volum(const char* szFieldNameUtf8, char* amount, int b_rev)
 	}
 	font_select(FONT_TARGET_PRINTER, FONT_SIZE_40);
 }
+static bool print_venon_registration(transaction_t *transaction)
+{
+    if (!transaction_is_successful(transaction)) return false;
+    printform_print_header(transaction->terminal_id);
+    printer_print_line(TXT(VENON_REG_TITLE), 'C');
+    reciept_paper_print_terminal_id_and_date_time(transaction);
+    reciept_paper_print_card_number(transaction);
+    reciept_paper_print_rrn_and_trace_number(transaction);
+    printer_print_line(TXT(VENON_REGISTERED), 'C');
+    printform_print_brand_footer();
+    return printform_print_force(false, false);
+}
+
 bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 	LOG_DBG(LOG_MOD_PRINTER, "transaction->cIsoMsgType: %hhd, nPrintNumber: %d", transaction->c_iso_msg_type, n_print_number);
 	bool b_res = false;
@@ -1110,6 +1123,9 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 	}
 
 	switch (transaction->c_iso_msg_type) {
+	case isoVenonRegister:
+		b_res = print_venon_registration(transaction);
+		break;
 	case isoBalanceInquiry:
 		LOG_MARK(LOG_MOD_PRINTER);
 		b_res = reciept_paper_print_account_balance(transaction);
@@ -1124,6 +1140,7 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 	case isoVerify:
 // 	case isoSale:
     case isoSale:
+    case isoVenonPurchase:
     case isoSalewID:
 // 	case isoSale:
 // 	case isoSale:
@@ -1452,6 +1469,7 @@ bool receipt_print_transaction(transaction_t* transaction, int n_print_number) {
 //}
 static const char *receipt_purchase_title(const transaction_t *transaction)
 {
+    if (transaction->c_iso_msg_type == isoVenonPurchase) return TXT(VENON_PURCHASE);
     if (transaction->receipt.is_test) return TXT(TEST_PURCHASE);
     return transaction->c_iso_msg_type == isoSalewID
         ? TXT(PURCHASE_WITH_ID) : TXT(PURCHASE);
@@ -1459,7 +1477,8 @@ static const char *receipt_purchase_title(const transaction_t *transaction)
 
 void receipt_purchase_amount(const transaction_t *transaction, bool customer_copy, char *amount)
 {
-    if (customer_copy && g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
+    if (customer_copy && transaction->c_iso_msg_type != isoVenonPurchase &&
+        g_terminal_options.sales.purchase_mode == TERMINAL_PURCHASE_WITH_TIP) {
         common_add_amounts(transaction->amount, transaction->service.purchase.tip, amount);
     } else {
         hps_cstr_copy(amount, sizeof(transaction->amount), transaction->amount);
@@ -1626,6 +1645,14 @@ bool printform_print_purchase_successful(transaction_t* pTranInfo, int n_print_n
             {
                 hps_cstr_define(amount, MAXIMUM_NUMBER_OF_AMOUNT);
                 receipt_purchase_amount(pTranInfo, n_print_number != RECIEPT_PAPER_IS_FOR_MERCHANT, amount);
+                if (pTranInfo->c_iso_msg_type == isoVenonPurchase &&
+                    pTranInfo->service.venon.market == '2') {
+                    char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
+                    if (venon_paid_amount(&pTranInfo->service.venon, amount, paid)) {
+                        printform_print_amount(TXT(VENON_CREDIT), pTranInfo->service.venon.credit, 0);
+                        printform_print_amount(TXT(VENON_CARD), paid, 0);
+                    }
+                }
                 printform_print_amount(TXT(AMOUNT_RIAL), amount, 1);
                 LOG_MARK(LOG_MOD_PRINTER);
             }
@@ -2643,10 +2670,12 @@ bool printform_print_transaction_failed(transaction_t* transaction) {
 int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char* output_string, int output_string_total_length, transaction_t* input_transaction, int n_print_number) {
 	if (!output_string || output_string_total_length <= 0 || !input_transaction) return -1;
 	switch (input_transaction->c_iso_msg_type) {
+	case isoVenonPurchase:
 	case isoSale:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(PURCHASE));
+		hps_cstr_append(output_string, (size_t)output_string_total_length,
+                        input_transaction->c_iso_msg_type == isoVenonPurchase ? TXT(VENON_PURCHASE) : TXT(PURCHASE));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
@@ -2733,10 +2762,12 @@ int reciept_title_and_response_code_get_string_of_unsuccessfull_transaction(char
 int reciept_title_and_response_code_get_string_of_successfull_transaction(char* output_string, int output_string_total_length, transaction_t* input_transaction, int n_print_number) {
 	if (!output_string || output_string_total_length <= 0 || !input_transaction) return -1;
 	switch (input_transaction->c_iso_msg_type) {
+	case isoVenonPurchase:
 	case isoSale:
 		hps_memset(output_string, 0, (size_t)output_string_total_length);
 		hps_cstr_copy(output_string, (size_t)output_string_total_length, "***");
-		hps_cstr_append(output_string, (size_t)output_string_total_length, TXT(PURCHASE));
+		hps_cstr_append(output_string, (size_t)output_string_total_length,
+                        input_transaction->c_iso_msg_type == isoVenonPurchase ? TXT(VENON_PURCHASE) : TXT(PURCHASE));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x28");
 		hps_cstr_append(output_string, (size_t)output_string_total_length, n_print_number == RECIEPT_PAPER_IS_FOR_CUSTOMER ? TXT(CUSTOMER) : TXT(TERMINAL));
 		hps_cstr_append(output_string, (size_t)output_string_total_length, "\x29");
@@ -3128,6 +3159,10 @@ void printform_print_settlement_header2( transaction_t* Tran_info) {
 void printform_print_print_settlemnet2(transaction_t* transaction) {
 	hps_cstr_field(buffer, 31);
 	switch (transaction->c_iso_msg_type) {
+    case isoVenonPurchase:
+        printer_print_transaction_title(TXT(VENON_PURCHASE));
+        reciept_paper_print_terminal_id(transaction);
+        break;
 	case isoSale:
 	case isoBillPaymentInq:
 	case isoVerifyCharge:
@@ -4999,6 +5034,7 @@ static const char *receipt_service_title(const transaction_t *transaction)
 {
     switch (transaction->c_iso_msg_type) {
     case isoSale:
+    case isoVenonPurchase:
     case isoSalewID: return receipt_purchase_title(transaction);
     case isoBalanceInquiry: return TXT(BALANCE_INQUIRY);
     case isoBillPaymentInq: return TXT(BILL_INQUIRY);
@@ -5045,6 +5081,17 @@ static void render_service(const transaction_t *transaction, bool allow_print, b
         return;
     }
     switch (transaction->c_iso_msg_type) {
+    case isoVenonPurchase:
+    {
+        char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
+        const venon_t *split = &transaction->service.venon;
+        receipt_show_amount(buffered, 1, TXT(AMOUNT_RIAL), transaction->amount);
+        if (venon_paid_amount(split, transaction->amount, paid)) {
+            receipt_show_amount(buffered, 2, TXT(VENON_CREDIT), split->market == '2' ? split->credit : "0");
+            receipt_show_amount(buffered, 3, TXT(VENON_CARD), paid);
+        }
+        break;
+    }
     case isoBalanceInquiry:
         if (transaction->service.balance.available[0])
             receipt_show_amount(buffered, 1, TXT(AVAILABLE), transaction->service.balance.available);
@@ -5131,7 +5178,8 @@ void reciept_demo_show_transaction(transaction_t *transaction) {
 
 	LOG_MARK(LOG_MOD_DEMO_RCPT);
 	if (!transaction) return;
-    if (transaction->c_iso_msg_type == isoBillPayment || transaction->c_iso_msg_type == isoDirectCharge ||
+    if (transaction->c_iso_msg_type == isoVenonPurchase ||
+        transaction->c_iso_msg_type == isoBillPayment || transaction->c_iso_msg_type == isoDirectCharge ||
         transaction->c_iso_msg_type == isoNormalCharge || transaction->c_iso_msg_type == isoBalanceInquiry ||
         transaction->c_iso_msg_type == isoBillPaymentInq) {
         receipt_show_service(transaction, terminal_config_print_has_condition(transaction));
