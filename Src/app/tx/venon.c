@@ -21,6 +21,11 @@ bool venon_national_code_valid(const char *code)
     unsigned i;
     unsigned sum = 0u;
     if (!exact_digits(code, 10u)) return false;
+    /* Uniform strings pass the checksum, including the switch placeholder. */
+    for (i = 1u; i < 10u && code[i] == code[0]; ++i) {
+        /* Find the first different digit. */
+    }
+    if (i == 10u) return false;
     for (i = 0u; i < 9u; ++i) sum += (unsigned)(code[i] - '0') * (10u - i);
     sum %= 11u;
     return (unsigned)(code[9] - '0') == (sum < 2u ? sum : 11u - sum);

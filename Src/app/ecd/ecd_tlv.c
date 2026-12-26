@@ -23,27 +23,34 @@ bool ecd_tlv_add_str(ecd_tlv_list_t *list, uint8_t tag, const char *val) {
     return true;
 }
 
+size_t ecd_tlv_serialize_item(uint8_t tag, const char *value, size_t length,
+                              char *out, size_t capacity)
+{
+    uint8_t header[2];
+    if (!value || !out || length > 255u || length >= ECD_TLV_MAX_VAL_LEN ||
+        capacity < 4u + length + 1u) return 0u;
+    header[0] = tag;
+    header[1] = (uint8_t)length;
+    if (iso_bin_to_hex(header, sizeof(header), out, capacity) != 4u) return 0u;
+    if (length) hps_memcpy(out + 4u, value, length);
+    out[4u + length] = '\0';
+    return 4u + length;
+}
+
 size_t ecd_tlv_serialize(const ecd_tlv_list_t *HPS_RESTRICT list, char *HPS_RESTRICT out_str, size_t out_cap) {
-    if (!list || !out_str || out_cap == 0u) return 0u;
+    size_t i, pos = 0u;
+    if (!list || !out_str || out_cap == 0u || list->length > ECD_TLV_MAX_ITEMS) return 0u;
     out_str[0] = '\0';
-
-    size_t pos = 0u;
-    for (size_t i = 0u; i < list->length; ++i) {
+    for (i = 0u; i < list->length; ++i) {
         const ecd_tlv_item_t *it = &list->data[i];
-        if (pos + 4u + it->length + 1u > out_cap) return 0u;
-
-        const hps_vec_storage(hdr_bytes, uint8_t, 2) = { it->tag, (uint8_t)(it->length & 0xFFu) };
-        hps_cstr_field(hdr_hex, 4);
-        if (iso_bin_to_hex(hdr_bytes, 2u, hdr_hex, sizeof(hdr_hex)) != 4u) return 0u;
-
-        hps_memcpy(&out_str[pos], hdr_hex, 4u);
-        pos += 4u;
-        if (it->length > 0) {
-            hps_memcpy(&out_str[pos], it->value, it->length);
-            pos += it->length;
+        const size_t n = ecd_tlv_serialize_item(it->tag, it->value, it->length,
+                                                 out_str + pos, out_cap - pos);
+        if (!n) {
+            out_str[0] = '\0';
+            return 0u;
         }
+        pos += n;
     }
-    out_str[pos] = '\0';
     return pos;
 }
 

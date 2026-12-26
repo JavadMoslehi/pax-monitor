@@ -1,3 +1,5 @@
+#include "hps/base/hps_object_text.h"
+#include "hps/time/hps_datetime_type.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/time/hps_datetime.h"
 
@@ -399,3 +401,178 @@ hps_status hps_dt_parse_jalali_date(const char *str, hps_datetime_t *out_jalali)
     return HPS_OK;
 }
 
+hps_datetime_t *hps_datetime_init(
+    hps_datetime_t *self, uint16_t year, uint8_t month, uint8_t day, uint8_t hour,
+    uint8_t minute, uint8_t second, uint8_t weekday)
+{
+    if (!self) return NULL;
+    self->year = year;
+    self->month = month;
+    self->day = day;
+    self->hour = hour;
+    self->minute = minute;
+    self->second = second;
+    self->weekday = weekday;
+    return self;
+}
+
+hps_datetime_t (hps_datetime_value)(
+    uint16_t year_, uint8_t month_, uint8_t day_, uint8_t hour_, uint8_t minute_,
+    uint8_t second_, uint8_t weekday_)
+{
+    hps_datetime_t result;
+    (void)hps_datetime_init(&result, year_, month_, day_, hour_, minute_, second_, weekday_);
+    return result;
+}
+
+/* Keep the existing link symbol and addressable function. */
+#undef hps_datetime_make
+hps_datetime_t (hps_datetime_make)(
+    uint16_t year_, uint8_t month_, uint8_t day_, uint8_t hour_, uint8_t minute_,
+    uint8_t second_, uint8_t weekday_)
+{
+    return hps_datetime_value(year_, month_, day_, hour_, minute_, second_, weekday_);
+}
+
+void hps_datetime_set_year(hps_datetime_t *const self, uint16_t value)
+{
+    if (self) self->year = value;
+}
+
+uint16_t hps_datetime_get_year(const hps_datetime_t *const self)
+{
+    return self ? self->year : (uint16_t)0;
+}
+
+void hps_datetime_set_month(hps_datetime_t *const self, uint8_t value)
+{
+    if (self) self->month = value;
+}
+
+uint8_t hps_datetime_get_month(const hps_datetime_t *const self)
+{
+    return self ? self->month : (uint8_t)0;
+}
+
+void hps_datetime_set_day(hps_datetime_t *const self, uint8_t value)
+{
+    if (self) self->day = value;
+}
+
+uint8_t hps_datetime_get_day(const hps_datetime_t *const self)
+{
+    return self ? self->day : (uint8_t)0;
+}
+
+void hps_datetime_set_hour(hps_datetime_t *const self, uint8_t value)
+{
+    if (self) self->hour = value;
+}
+
+uint8_t hps_datetime_get_hour(const hps_datetime_t *const self)
+{
+    return self ? self->hour : (uint8_t)0;
+}
+
+void hps_datetime_set_minute(hps_datetime_t *const self, uint8_t value)
+{
+    if (self) self->minute = value;
+}
+
+uint8_t hps_datetime_get_minute(const hps_datetime_t *const self)
+{
+    return self ? self->minute : (uint8_t)0;
+}
+
+void hps_datetime_set_second(hps_datetime_t *const self, uint8_t value)
+{
+    if (self) self->second = value;
+}
+
+uint8_t hps_datetime_get_second(const hps_datetime_t *const self)
+{
+    return self ? self->second : (uint8_t)0;
+}
+
+void hps_datetime_set_weekday(hps_datetime_t *const self, uint8_t value)
+{
+    if (self) self->weekday = value;
+}
+
+uint8_t hps_datetime_get_weekday(const hps_datetime_t *const self)
+{
+    return self ? self->weekday : (uint8_t)0;
+}
+
+hps_datetime_t *(hps_datetime_default)(hps_datetime_t *self)
+{
+    static const hps_datetime_t empty = { 0 };
+    if (self) *self = empty;
+    return self;
+}
+
+hps_datetime_t *(hps_datetime_copy)(hps_datetime_t *self, const hps_datetime_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) *self = *other;
+    return self;
+}
+
+hps_datetime_t *(hps_datetime_move)(hps_datetime_t *self, hps_datetime_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) {
+        *self = *other;
+        (void)hps_datetime_default(other);
+    }
+    return self;
+}
+
+void (hps_datetime_clear)(hps_datetime_t *self)
+{
+    (void)hps_datetime_default(self);
+}
+
+void (hps_datetime_swap)(hps_datetime_t *a, hps_datetime_t *b)
+{
+    hps_datetime_t temp;
+    if (!a || !b || a == b) return;
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+bool (hps_datetime_is_valid)(const hps_datetime_t *self)
+{
+    return self != NULL && hps_dt_is_valid_year(self->year) && self->weekday <= 7u &&
+            (hps_dt_is_valid_gregorian(self) || hps_dt_is_valid_jalali(self));
+}
+
+bool (hps_datetime_equals)(const hps_datetime_t *a, const hps_datetime_t *b)
+{
+    return hps_dt_equals(a, b);
+}
+
+bool (hps_datetime_is_default)(const hps_datetime_t *self)
+{
+    static const hps_datetime_t empty = { 0 };
+    return hps_datetime_equals(self, &empty);
+}
+
+uint8_t *(hps_datetime_to_string)(const hps_datetime_t *self, uint8_t *buffer, size_t capacity)
+{
+    hps_object_text_t out;
+    if (!self || !buffer || !capacity) {
+        if (buffer && capacity) buffer[0] = 0u;
+        return NULL;
+    }
+    hps_object_text_start(&out, buffer, capacity, "datetime");
+    hps_object_text_unsigned(&out, "year=", (uint64_t)self->year);
+    hps_object_text_unsigned(&out, ", month=", (uint64_t)self->month);
+    hps_object_text_unsigned(&out, ", day=", (uint64_t)self->day);
+    hps_object_text_unsigned(&out, ", hour=", (uint64_t)self->hour);
+    hps_object_text_unsigned(&out, ", minute=", (uint64_t)self->minute);
+    hps_object_text_unsigned(&out, ", second=", (uint64_t)self->second);
+    hps_object_text_unsigned(&out, ", weekday=", (uint64_t)self->weekday);
+    return hps_object_text_finish(&out);
+}

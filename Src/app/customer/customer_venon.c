@@ -14,14 +14,18 @@ static bool registration_input(venon_registration_t *reg)
         ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(INVALID_MOBILE_NUMBER));
         return false;
     }
-    screen_clear();
-    show_message_box(TXT(VENON_REG_TITLE), TXT(ENTER_NATIONAL_ID), 0, UNKHOWN, 0);
-    if (!ui_get_number_range(reg->national_code, 10u, 10u, row, false, false, false)) return false;
-    if (!venon_national_code_valid(reg->national_code)) {
-        ui_show_dialog(DIALOG_SHOW_ANY_KEY, 1, TXT(INVALID_NATIONAL_ID));
-        return false;
+    for (;;) {
+        screen_clear();
+        show_message_box(TXT(VENON_REG_TITLE), TXT(VENON_OPTIONAL_ID), 0, UNKHOWN, 0);
+        hps_secure_zero(reg->national_code, sizeof(reg->national_code));
+        if (!ui_get_number_range(reg->national_code, 0u, 10u, row, false, false, false))
+            return false;
+        /* Only an explicit Enter on an empty field means "omitted".
+         * The ECD encoder supplies the switch placeholder for that case. */
+        if (!reg->national_code[0] || venon_national_code_valid(reg->national_code))
+            return true;
+        ui_show_dialog(DIALOG_SHOW_SLEEP, 1, TXT(VENON_INVALID_ID));
     }
-    return true;
 }
 
 customer_result_t customer_venon_register(void) {

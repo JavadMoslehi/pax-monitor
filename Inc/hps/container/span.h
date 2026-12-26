@@ -32,6 +32,12 @@
         s_.len = n_;                                                      \
         return s_;                                                        \
     }                                                                    \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_init(                \
+        name_##_t *self_, HPS_SPAN_QUAL_##qual_ type_ *ptr_, size_t n_) {          \
+        if (!self_) return NULL;                                                   \
+        *self_ = name_##_make(ptr_, n_);                                           \
+        return self_;                                                              \
+    }                                                                              \
     static hps_inline HPS_CONTAINER_UNUSED size_t name_##_size(const name_##_t *s_) {        \
         return s_ ? s_->len : 0;                                         \
     }                                                                    \

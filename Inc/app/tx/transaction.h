@@ -1,5 +1,6 @@
 #ifndef _TRANSACTION_H
 #define _TRANSACTION_H
+#include "hps/base/hps_common.h"
 #include "hps/string/hps_fixed_str.h"
 //==================================================================================================
 #include "hal/net/hal_net.h"
@@ -120,6 +121,28 @@ extern int  prePrintFlag;
 bool transaction_save_to_default_file(transaction_t *current_transaction, const char *filename);
 
 
-transaction_t transaction_make(char iso_msg_type,  int process_code);
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* New transaction only. Resets all fields, including previous card and result data. */
+transaction_t *transaction_init(transaction_t *self, char iso_msg_type, int process_code);
+/* Caller-owned storage. Copy/move reject NULL without changing either object.
+ * Move resets a distinct source. Text capacity includes the trailing NUL. */
+transaction_t *(transaction_default)(transaction_t *self);
+transaction_t *(transaction_copy)(transaction_t *self, const transaction_t *other);
+transaction_t *(transaction_move)(transaction_t *self, transaction_t *other);
+void (transaction_clear)(transaction_t *self);
+void (transaction_swap)(transaction_t *a, transaction_t *b);
+bool (transaction_is_valid)(const transaction_t *self);
+bool (transaction_equals)(const transaction_t *a, const transaction_t *b);
+bool (transaction_is_default)(const transaction_t *self);
+uint8_t *(transaction_to_string)(const transaction_t *self, uint8_t *buffer, size_t capacity);
+
+transaction_t (transaction_value)(char iso_msg_type, int process_code);
+transaction_t (transaction_make)(char iso_msg_type, int process_code);
+#define transaction_make transaction_value
+#ifdef __cplusplus
+}
+#endif
 
 #endif

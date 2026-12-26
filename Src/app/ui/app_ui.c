@@ -1,3 +1,4 @@
+#include "hps/base/hps_object_text.h"
 #include "app/i18n/text.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "hps/string/hps_fixed_str.h"
@@ -4966,10 +4967,24 @@ static bool ui_show_dialog_internal(int dlg_type,
     return ui_wait_for_confirmation(dlg_type);
 }
 
-ui_dialog_lines_t ui_dialog_lines_make(int dlg_type) {
+ui_dialog_lines_t *ui_dialog_lines_init(ui_dialog_lines_t *self, int dlg_type)
+{
+    if (!self) return NULL;
+    *self = ui_dialog_lines_make(dlg_type);
+    return self;
+}
+
+ui_dialog_lines_t (ui_dialog_lines_value)(int dlg_type) {
 	ui_dialog_lines_t lines = UI_DIALOG_LINES_ZERO_INIT;
 	lines.dlg_type = dlg_type;
 	return lines;
+}
+
+/* Keep the existing link symbol and addressable function. */
+#undef ui_dialog_lines_make
+ui_dialog_lines_t (ui_dialog_lines_make)(int dlg_type)
+{
+    return ui_dialog_lines_value(dlg_type);
 }
 
 
@@ -7142,4 +7157,76 @@ bool ui_show_default_date_time(char* dateTime, hps_datetime_t* dt) {
 	}
 }
 
+ui_dialog_lines_t *(ui_dialog_lines_default)(ui_dialog_lines_t *self)
+{
+    static const ui_dialog_lines_t empty = { 0 };
+    if (self) *self = empty;
+    return self;
+}
 
+ui_dialog_lines_t *(ui_dialog_lines_copy)(ui_dialog_lines_t *self, const ui_dialog_lines_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) *self = *other;
+    return self;
+}
+
+ui_dialog_lines_t *(ui_dialog_lines_move)(ui_dialog_lines_t *self, ui_dialog_lines_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) {
+        *self = *other;
+        (void)ui_dialog_lines_default(other);
+    }
+    return self;
+}
+
+void (ui_dialog_lines_clear)(ui_dialog_lines_t *self)
+{
+    (void)ui_dialog_lines_default(self);
+}
+
+void (ui_dialog_lines_swap)(ui_dialog_lines_t *a, ui_dialog_lines_t *b)
+{
+    ui_dialog_lines_t temp;
+    if (!a || !b || a == b) return;
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+bool (ui_dialog_lines_is_valid)(const ui_dialog_lines_t *self)
+{
+    return self != NULL && self->count <= UI_DIALOG_ROW_COUNT;
+}
+
+bool (ui_dialog_lines_equals)(const ui_dialog_lines_t *a, const ui_dialog_lines_t *b)
+{
+    size_t i;
+    if (a == b) return true;
+    if (!a || !b || a->count != b->count || a->count > UI_DIALOG_ROW_COUNT ||
+        a->dlg_type != b->dlg_type) return false;
+    for (i = 0u; i < a->count; ++i) {
+        if (!hps_object_text_equal(a->text[i], b->text[i])) return false;
+    }
+    return true;
+}
+
+bool (ui_dialog_lines_is_default)(const ui_dialog_lines_t *self)
+{
+    static const ui_dialog_lines_t empty = { 0 };
+    return ui_dialog_lines_equals(self, &empty);
+}
+
+uint8_t *(ui_dialog_lines_to_string)(const ui_dialog_lines_t *self, uint8_t *buffer, size_t capacity)
+{
+    hps_object_text_t out;
+    if (!self || !buffer || !capacity) {
+        if (buffer && capacity) buffer[0] = 0u;
+        return NULL;
+    }
+    hps_object_text_start(&out, buffer, capacity, "ui_dialog_lines");
+    hps_object_text_signed(&out, "dlg_type=", (int64_t)self->dlg_type);
+    hps_object_text_unsigned(&out, ", count=", (uint64_t)self->count);
+    return hps_object_text_finish(&out);
+}

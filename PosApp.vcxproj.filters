@@ -237,6 +237,30 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Src\app\config\turning_ratings_setting.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\terminal_tms_server.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\terminal_sales_options.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\terminal_receipts_options.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\terminal_options.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\terminal_display_options.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\terminal_configuration_server.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\config\business_setting.c">
+      <Filter>app\config</Filter>
+    </ClCompile>
     <ClCompile Include="Src\app\config\terminal_config.c">
       <Filter>app\config</Filter>
     </ClCompile>
@@ -312,6 +336,9 @@
     <ClCompile Include="Src\app\menu\raster_view.c">
       <Filter>app\menu</Filter>
     </ClCompile>
+    <ClCompile Include="Src\app\merchant\merchant.c">
+      <Filter>app\merchant</Filter>
+    </ClCompile>
     <ClCompile Include="Src\app\merchant\business_id.c">
       <Filter>app\merchant</Filter>
     </ClCompile>
@@ -362,6 +389,12 @@
     </ClCompile>
     <ClCompile Include="Src\app\terminal\terminal_shifts.c">
       <Filter>app\terminal</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\time\interval_date_time.c">
+      <Filter>app\time</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\app\time\date_time.c">
+      <Filter>app\time</Filter>
     </ClCompile>
     <ClCompile Include="Src\app\time\time_type.c">
       <Filter>app\time</Filter>
@@ -438,6 +471,12 @@
     <ClCompile Include="Src\hal\card\response_of_picc.c">
       <Filter>hal\card</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hal\device\lcd_information.c">
+      <Filter>hal\device</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hal\device\device.c">
+      <Filter>hal\device</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hal\device\hal_battery.c">
       <Filter>hal\device</Filter>
     </ClCompile>
@@ -464,6 +503,12 @@
     </ClCompile>
     <ClCompile Include="Src\hal\device\terminal_model.c">
       <Filter>hal\device</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hal\net\wl_status.c">
+      <Filter>hal\net</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hal\net\net_endpoint.c">
+      <Filter>hal\net</Filter>
     </ClCompile>
     <ClCompile Include="Src\hal\net\connection_type.c">
       <Filter>hal\net</Filter>
@@ -492,6 +537,9 @@
     <ClCompile Include="Src\hps\base\hps_status.c">
       <Filter>hps\base</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\base\hps_object_text.c">
+      <Filter>hps\base</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\cache\cache.c">
       <Filter>hps\cache</Filter>
     </ClCompile>
@@ -500,6 +548,12 @@
     </ClCompile>
     <ClCompile Include="Src\hps\cache\memory_store.c">
       <Filter>hps\cache</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\container\hps_str_view.c">
+      <Filter>hps\container</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\container\hps_bytes_view.c">
+      <Filter>hps\container</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\container\hash_map.c">
       <Filter>hps\container</Filter>
@@ -531,11 +585,26 @@
     <ClCompile Include="Src\hps\encoding\hps_number_text.c">
       <Filter>hps\encoding</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\geometry\size.c">
+      <Filter>hps\geometry</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\geometry\coordinate.c">
       <Filter>hps\geometry</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\i18n\hps_i18n_language.c">
+      <Filter>hps\i18n</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\i18n\hps_i18n.c">
       <Filter>hps\i18n</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_mti.c">
+      <Filter>hps\iso8583</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_length.c">
+      <Filter>hps\iso8583</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\iso8583\iso8583_field_def.c">
+      <Filter>hps\iso8583</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\iso8583\iso8583_bitmap.c">
       <Filter>hps\iso8583</Filter>
@@ -573,6 +642,9 @@
     <ClCompile Include="Src\hps\log\hps_log.c">
       <Filter>hps\log</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\memory\hps_mempool_stats.c">
+      <Filter>hps\memory</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_allocator.c">
       <Filter>hps\memory</Filter>
     </ClCompile>
@@ -602,6 +674,9 @@
     </ClCompile>
     <ClCompile Include="Src\hps\memory\hps_slab_pool.c">
       <Filter>hps\memory</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\hps\net\hps_net_endpoint.c">
+      <Filter>hps\net</Filter>
     </ClCompile>
     <ClCompile Include="Src\hps\net\hps_net.c">
       <Filter>hps\net</Filter>
@@ -633,6 +708,9 @@
     <ClCompile Include="Src\hps\sync\hps_sync.c">
       <Filter>hps\sync</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\time\hps_timer_snapshot.c">
+      <Filter>hps\time</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\time\hps_clock_ops.c">
       <Filter>hps\time</Filter>
     </ClCompile>
@@ -660,6 +738,9 @@
     <ClCompile Include="Src\hps\tlv\ber_tlv.c">
       <Filter>hps\tlv</Filter>
     </ClCompile>
+    <ClCompile Include="Src\hps\ui\hps_input_spec.c">
+      <Filter>hps\ui</Filter>
+    </ClCompile>
     <ClCompile Include="Src\hps\ui\hps_input_mode.c">
       <Filter>hps\ui</Filter>
     </ClCompile>
@@ -680,6 +761,9 @@
     </ClCompile>
     <ClCompile Include="Src\pal\card\pal_picc.c">
       <Filter>pal\card</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\pal\monitor\pal_terminal_capabilities.c">
+      <Filter>pal\monitor</Filter>
     </ClCompile>
     <ClCompile Include="Src\pal\monitor\__head.c">
       <Filter>pal\monitor</Filter>
@@ -1536,6 +1620,12 @@
       <Filter>hps\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_stdint.h">
+      <Filter>hps\base</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\base\hps_types.h">
+      <Filter>hps\base</Filter>
+    </ClInclude>
+    <ClInclude Include="Inc\hps\base\hps_object_text.h">
       <Filter>hps\base</Filter>
     </ClInclude>
     <ClInclude Include="Inc\hps\base\hps_thread_local.h">

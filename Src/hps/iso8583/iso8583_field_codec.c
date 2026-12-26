@@ -1,3 +1,5 @@
+#include "hps/base/hps_object_text.h"
+#include "hps/iso8583/iso8583_field_codec.h"
 #include "hps/container/hps_fixed_vec.h"
 #include "iso8583_internal.h"
 #include "hps/container/hps_bitmap.h"
@@ -316,18 +318,13 @@ static bool field_def_valid(const iso8583_field_def_t *def) {
         return false;
     }
     if (def->max_len == 0u && !def->allow_empty) return false;
-    /* These enums start at zero. Unsigned bounds also reject negative values. */
-    if ((unsigned long)codec->encoding > ISO_FMT_BCD_TRACK2 ||
-        (unsigned long)codec->content > ISO_CONTENT_Z ||
-        (unsigned long)codec->padding > ISO_PAD_LEFT_F) return false;
-    if (codec->content == ISO_CONTENT_B && codec->encoding != ISO_FMT_BINARY) return false;
-    if (packed_encoding(codec->encoding)) {
-        if (codec->padding == ISO_PAD_LEFT_SPACE || codec->padding == ISO_PAD_RIGHT_SPACE)
-            return false;
-        if (codec->content != ISO_CONTENT_ANY && codec->content != ISO_CONTENT_N &&
-            codec->content != ISO_CONTENT_XN && codec->content != ISO_CONTENT_Z) return false;
-    }
-    return true;
+    return iso8583_field_codec_is_valid(codec);
+}
+
+/* Keep standalone validation in sync with the profile encoder. */
+bool (iso8583_field_def_is_valid)(const iso8583_field_def_t *self)
+{
+    return self && field_def_valid(self);
 }
 
 bool iso8583_profile_valid(const iso8583_profile_t *profile) {
@@ -347,4 +344,152 @@ bool iso8583_profile_valid(const iso8583_profile_t *profile) {
         (void)hps_bitmap_write(seen, sizeof(seen), def->number, true);
     }
     return true;
+}
+
+iso8583_field_codec_t *iso8583_field_codec_init(
+    iso8583_field_codec_t *self, iso8583_format_t encoding, iso8583_field_content_t content,
+    iso8583_pad_t padding)
+{
+    if (!self) return NULL;
+    self->encoding = encoding;
+    self->content = content;
+    self->padding = padding;
+    return self;
+}
+
+iso8583_field_codec_t (iso8583_field_codec_value)(
+    iso8583_format_t encoding_, iso8583_field_content_t content_, iso8583_pad_t padding_)
+{
+    iso8583_field_codec_t result;
+    (void)iso8583_field_codec_init(&result, encoding_, content_, padding_);
+    return result;
+}
+
+/* Keep the existing link symbol and addressable function. */
+#undef iso8583_field_codec_make
+iso8583_field_codec_t (iso8583_field_codec_make)(
+    iso8583_format_t encoding_, iso8583_field_content_t content_, iso8583_pad_t padding_)
+{
+    return iso8583_field_codec_value(encoding_, content_, padding_);
+}
+
+void iso8583_field_codec_set_encoding(iso8583_field_codec_t *const self, iso8583_format_t value)
+{
+    if (self) self->encoding = value;
+}
+
+iso8583_format_t iso8583_field_codec_get_encoding(const iso8583_field_codec_t *const self)
+{
+    return self ? self->encoding : (iso8583_format_t)0;
+}
+
+void iso8583_field_codec_set_content(iso8583_field_codec_t *const self, iso8583_field_content_t value)
+{
+    if (self) self->content = value;
+}
+
+iso8583_field_content_t iso8583_field_codec_get_content(const iso8583_field_codec_t *const self)
+{
+    return self ? self->content : (iso8583_field_content_t)0;
+}
+
+void iso8583_field_codec_set_padding(iso8583_field_codec_t *const self, iso8583_pad_t value)
+{
+    if (self) self->padding = value;
+}
+
+iso8583_pad_t iso8583_field_codec_get_padding(const iso8583_field_codec_t *const self)
+{
+    return self ? self->padding : (iso8583_pad_t)0;
+}
+
+iso8583_field_codec_t *(iso8583_field_codec_default)(iso8583_field_codec_t *self)
+{
+    static const iso8583_field_codec_t empty = { 0 };
+    if (self) *self = empty;
+    return self;
+}
+
+iso8583_field_codec_t *(iso8583_field_codec_copy)(
+    iso8583_field_codec_t *self,
+    const iso8583_field_codec_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) *self = *other;
+    return self;
+}
+
+iso8583_field_codec_t *(iso8583_field_codec_move)(
+    iso8583_field_codec_t *self,
+    iso8583_field_codec_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) {
+        *self = *other;
+        (void)iso8583_field_codec_default(other);
+    }
+    return self;
+}
+
+void (iso8583_field_codec_clear)(iso8583_field_codec_t *self)
+{
+    (void)iso8583_field_codec_default(self);
+}
+
+void (iso8583_field_codec_swap)(iso8583_field_codec_t *a, iso8583_field_codec_t *b)
+{
+    iso8583_field_codec_t temp;
+    if (!a || !b || a == b) return;
+    temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+bool (iso8583_field_codec_is_valid)(const iso8583_field_codec_t *codec)
+{
+    if (!codec) return false;
+    /* These enums start at zero. Unsigned bounds also reject negative values. */
+    if ((unsigned long)codec->encoding > ISO_FMT_BCD_TRACK2 ||
+        (unsigned long)codec->content > ISO_CONTENT_Z ||
+        (unsigned long)codec->padding > ISO_PAD_LEFT_F) return false;
+    if (codec->content == ISO_CONTENT_B && codec->encoding != ISO_FMT_BINARY) return false;
+    if (packed_encoding(codec->encoding)) {
+        if (codec->padding == ISO_PAD_LEFT_SPACE || codec->padding == ISO_PAD_RIGHT_SPACE)
+            return false;
+        if (codec->content != ISO_CONTENT_ANY && codec->content != ISO_CONTENT_N &&
+            codec->content != ISO_CONTENT_XN && codec->content != ISO_CONTENT_Z) return false;
+    }
+    return true;
+}
+
+bool (iso8583_field_codec_equals)(const iso8583_field_codec_t *a, const iso8583_field_codec_t *b)
+{
+    if (a == b) return true;
+    if (!a || !b) return false;
+    return a->encoding == b->encoding &&
+           a->content == b->content &&
+           a->padding == b->padding;
+}
+
+bool (iso8583_field_codec_is_default)(const iso8583_field_codec_t *self)
+{
+    static const iso8583_field_codec_t empty = { 0 };
+    return iso8583_field_codec_equals(self, &empty);
+}
+
+uint8_t *(iso8583_field_codec_to_string)(
+    const iso8583_field_codec_t *self,
+    uint8_t *buffer,
+    size_t capacity)
+{
+    hps_object_text_t out;
+    if (!self || !buffer || !capacity) {
+        if (buffer && capacity) buffer[0] = 0u;
+        return NULL;
+    }
+    hps_object_text_start(&out, buffer, capacity, "iso8583_field_codec");
+    hps_object_text_unsigned(&out, "encoding=", (uint64_t)self->encoding);
+    hps_object_text_unsigned(&out, ", content=", (uint64_t)self->content);
+    hps_object_text_unsigned(&out, ", padding=", (uint64_t)self->padding);
+    return hps_object_text_finish(&out);
 }

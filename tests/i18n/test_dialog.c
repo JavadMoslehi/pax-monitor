@@ -16,5 +16,20 @@ int main(void)
     assert(!ui_dialog_lines_add_blank(&lines));
     assert(!ui_dialog_lines_add(&lines, "overflow"));
     assert(lines.count == UI_DIALOG_ROW_COUNT);
+    {
+        ui_dialog_lines_t saved;
+        uint8_t text[80];
+        assert(ui_dialog_lines_copy(&saved, &lines) == &saved);
+        assert(ui_dialog_lines_equals(&lines, &saved));
+        assert(ui_dialog_lines_to_string(&saved, text, sizeof(text)) == text);
+        assert(ui_dialog_lines_move(&lines, &saved) == &lines);
+        assert(ui_dialog_lines_is_default(&saved));
+        saved.count = UI_DIALOG_ROW_COUNT + 1u;
+        assert(!ui_dialog_lines_is_valid(&saved));
+    }
+    assert(!ui_dialog_lines_init(NULL, 2));
+    assert(ui_dialog_lines_init(&lines, 2) == &lines);
+    assert(lines.dlg_type == 2 && lines.count == 0u);
+    for (i = 0; i < UI_DIALOG_ROW_COUNT; ++i) assert(!lines.text[i]);
     return 0;
 }

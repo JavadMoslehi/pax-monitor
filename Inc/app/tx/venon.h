@@ -13,6 +13,7 @@ typedef struct {
 /* Transient only. Never part of the persisted purchase record. */
 typedef struct venon_registration_s {
     char mobile[12];
+    /* Empty after explicit skip, otherwise ten validated digits. */
     char national_code[11];
 } venon_registration_t;
 

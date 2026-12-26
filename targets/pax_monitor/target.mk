@@ -20,7 +20,8 @@ GCC_C89   = $(GCCBIN)\arm-elf-gcc $(BUILD_DEFINE) -std=c89 -pedantic-errors -Os 
 GCC_HPS   = $(GCC_C89)
 
 LINK      = $(GCCBIN)\arm-elf-ld -T$(POSLIBDIR)\mldscript_s80 -Map $(LOCOBJ)\$(NAME).map --gc-sections --cref -nostartfiles $(GCCLIB) -L$(POSLIBDIR)
-DEVICE_OBJ = $(LOCOBJ)\init.o \
+DEVICE_OBJ = $(LOCOBJ)\Src\pal\monitor\pal_terminal_capabilities.o \
+    $(LOCOBJ)\init.o \
     $(LOCOBJ)\CppInit.o \
     $(LOCOBJ)\Src\__head.o \
     $(LOCOBJ)\Src\pal\ui\pal_bitmap.o \

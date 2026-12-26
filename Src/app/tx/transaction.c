@@ -1,3 +1,5 @@
+#include "hps/time/hps_datetime.h"
+#include "hps/base/hps_object_text.h"
 #include "app/i18n/text.h"
 #include "service/transaction_flow.h"
 #include "app/terminal/followup_queue.h"
@@ -1020,12 +1022,185 @@ bool transaction_save_to_default_file(transaction_t* current_transaction, const 
 	return b_res;
 }
 
-transaction_t transaction_make(char iso_msg_type, int process_code) {
-	transaction_t result = HPS_ZERO_INIT_;
-	result.c_iso_msg_type = iso_msg_type;
-	result.process_code = process_code;
-	result.result.action_code = -1;
-	result.result.communication_error = COMM_ERR_SUCCESSFUL;
-	transaction_fill_data_time(&result);
-	return result;
+transaction_t *transaction_init(transaction_t *self, char iso_msg_type, int process_code)
+{
+    if (!self) return NULL;
+    hps_zero_obj(*self);
+    self->c_iso_msg_type = iso_msg_type;
+    self->process_code = process_code;
+    self->result.action_code = -1;
+    self->result.communication_error = COMM_ERR_SUCCESSFUL;
+    return transaction_fill_data_time(self);
+}
+
+transaction_t (transaction_value)(char iso_msg_type, int process_code)
+{
+    transaction_t result;
+    (void)transaction_init(&result, iso_msg_type, process_code);
+    return result;
+}
+
+/* Keep the existing link symbol and addressable function. */
+#undef transaction_make
+transaction_t (transaction_make)(char iso_msg_type, int process_code)
+{
+    return transaction_value(iso_msg_type, process_code);
+}
+
+transaction_t *(transaction_default)(transaction_t *self)
+{
+    if (self) {
+        (void)transaction_reset(self);
+        self->result.action_code = -1;
+        self->result.communication_error = COMM_ERR_SUCCESSFUL;
+    }
+    return self;
+}
+
+transaction_t *(transaction_copy)(transaction_t *self, const transaction_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) *self = *other;
+    return self;
+}
+
+transaction_t *(transaction_move)(transaction_t *self, transaction_t *other)
+{
+    if (!self || !other) return NULL;
+    if (self != other) {
+        *self = *other;
+        (void)transaction_default(other);
+    }
+    return self;
+}
+
+void (transaction_clear)(transaction_t *self)
+{
+    (void)transaction_default(self);
+}
+
+void (transaction_swap)(transaction_t *a, transaction_t *b)
+{
+    unsigned char *left = (unsigned char *)a;
+    unsigned char *right = (unsigned char *)b;
+    size_t i;
+    if (!a || !b || a == b) return;
+    for (i = 0u; i < sizeof(*a); ++i) {
+        unsigned char tmp = left[i];
+        left[i] = right[i];
+        right[i] = tmp;
+    }
+}
+
+bool (transaction_is_valid)(const transaction_t *self)
+{
+    return self != NULL && self->reference.stan >= 0 && self->process_code >= 0 &&
+            hps_dt_is_valid_gregorian(&self->date_time.gregorian);
+}
+
+bool (transaction_equals)(const transaction_t *a, const transaction_t *b)
+{
+    if (a == b) return true;
+    if (!a || !b) return false;
+    return a->c_iso_msg_type == b->c_iso_msg_type &&
+           a->process_code == b->process_code &&
+           a->reference.stan == b->reference.stan &&
+           a->kahroba.pin_requirement == b->kahroba.pin_requirement &&
+           a->result.action_code == b->result.action_code &&
+           a->result.communication_error == b->result.communication_error &&
+           a->result.reversed == b->result.reversed &&
+           a->service.recharge.operator_type == b->service.recharge.operator_type &&
+           a->service.venon.market == b->service.venon.market &&
+           a->receipt.print_type == b->receipt.print_type &&
+           a->receipt.secondary_print == b->receipt.secondary_print &&
+           a->receipt.is_test == b->receipt.is_test &&
+           a->receipt.picc_status == b->receipt.picc_status &&
+           a->receipt.shift_number == b->receipt.shift_number &&
+           hps_datetime_equals(&a->date_time.gregorian, &b->date_time.gregorian) &&
+           hps_datetime_equals(&a->date_time.solar, &b->date_time.solar) &&
+           hps_object_bytes_equal(a->terminal_id, b->terminal_id,
+            sizeof(a->terminal_id)) &&
+           hps_object_bytes_equal(a->merchant_id, b->merchant_id,
+            sizeof(a->merchant_id)) &&
+           hps_object_bytes_equal(a->amount, b->amount,
+            sizeof(a->amount)) &&
+           hps_object_bytes_equal(a->reference.rrn, b->reference.rrn,
+            sizeof(a->reference.rrn)) &&
+           hps_object_bytes_equal(a->kahroba.bin, b->kahroba.bin,
+            sizeof(a->kahroba.bin)) &&
+           hps_object_bytes_equal(a->kahroba.last4_digits_of_pan, b->kahroba.last4_digits_of_pan,
+            sizeof(a->kahroba.last4_digits_of_pan)) &&
+           hps_object_bytes_equal(a->kahroba.random_number, b->kahroba.random_number,
+            sizeof(a->kahroba.random_number)) &&
+           hps_object_bytes_equal(a->kahroba.application_lable, b->kahroba.application_lable,
+            sizeof(a->kahroba.application_lable)) &&
+           hps_object_bytes_equal(a->kahroba.application_id, b->kahroba.application_id,
+            sizeof(a->kahroba.application_id)) &&
+           hps_object_bytes_equal(a->kahroba.application_cryptogram, b->kahroba.application_cryptogram,
+            sizeof(a->kahroba.application_cryptogram)) &&
+           hps_object_bytes_equal(a->card.track2, b->card.track2,
+            sizeof(a->card.track2)) &&
+           hps_object_bytes_equal(a->card.encrypted_pin, b->card.encrypted_pin,
+            sizeof(a->card.encrypted_pin)) &&
+           hps_object_bytes_equal(a->result.authorization_code, b->result.authorization_code,
+            sizeof(a->result.authorization_code)) &&
+           hps_object_bytes_equal(a->service.purchase.sale_id, b->service.purchase.sale_id,
+            sizeof(a->service.purchase.sale_id)) &&
+           hps_object_bytes_equal(a->service.purchase.quantity, b->service.purchase.quantity,
+            sizeof(a->service.purchase.quantity)) &&
+           hps_object_bytes_equal(a->service.purchase.tip, b->service.purchase.tip,
+            sizeof(a->service.purchase.tip)) &&
+           hps_object_bytes_equal(a->service.purchase.invoice_number, b->service.purchase.invoice_number,
+            sizeof(a->service.purchase.invoice_number)) &&
+           hps_object_bytes_equal(a->service.purchase.customer_id, b->service.purchase.customer_id,
+            sizeof(a->service.purchase.customer_id)) &&
+           hps_object_bytes_equal(a->service.purchase.user_id, b->service.purchase.user_id,
+            sizeof(a->service.purchase.user_id)) &&
+           hps_object_bytes_equal(a->service.balance.available, b->service.balance.available,
+            sizeof(a->service.balance.available)) &&
+           hps_object_bytes_equal(a->service.balance.withdrawable, b->service.balance.withdrawable,
+            sizeof(a->service.balance.withdrawable)) &&
+           hps_object_bytes_equal(a->service.balance.ledger, b->service.balance.ledger,
+            sizeof(a->service.balance.ledger)) &&
+           hps_object_bytes_equal(a->service.recharge.mobile_number, b->service.recharge.mobile_number,
+            sizeof(a->service.recharge.mobile_number)) &&
+           hps_object_bytes_equal(a->service.recharge.voucher_pin, b->service.recharge.voucher_pin,
+            sizeof(a->service.recharge.voucher_pin)) &&
+           hps_object_bytes_equal(a->service.recharge.voucher_serial, b->service.recharge.voucher_serial,
+            sizeof(a->service.recharge.voucher_serial)) &&
+           hps_object_bytes_equal(a->service.recharge.voucher_amount, b->service.recharge.voucher_amount,
+            sizeof(a->service.recharge.voucher_amount)) &&
+           hps_object_bytes_equal(a->service.bill.bill_id, b->service.bill.bill_id,
+            sizeof(a->service.bill.bill_id)) &&
+           hps_object_bytes_equal(a->service.bill.payment_id, b->service.bill.payment_id,
+            sizeof(a->service.bill.payment_id)) &&
+           hps_object_bytes_equal(a->service.venon.credit, b->service.venon.credit,
+            sizeof(a->service.venon.credit)) &&
+           hps_object_bytes_equal(a->service.venon_registration.mobile, b->service.venon_registration.mobile,
+            sizeof(a->service.venon_registration.mobile)) &&
+           hps_object_bytes_equal(a->service.venon_registration.national_code, b->service.venon_registration.national_code,
+            sizeof(a->service.venon_registration.national_code)) &&
+           hps_object_bytes_equal(a->receipt.pos_id, b->receipt.pos_id,
+            sizeof(a->receipt.pos_id));
+}
+
+bool (transaction_is_default)(const transaction_t *self)
+{
+    static const transaction_t empty = {
+        .result = { .action_code = -1, .communication_error = COMM_ERR_SUCCESSFUL }
+    };
+    return transaction_equals(self, &empty);
+}
+
+uint8_t *(transaction_to_string)(const transaction_t *self, uint8_t *buffer, size_t capacity)
+{
+    hps_object_text_t out;
+    if (!self || !buffer || !capacity) {
+        if (buffer && capacity) buffer[0] = 0u;
+        return NULL;
+    }
+    hps_object_text_start(&out, buffer, capacity, "transaction");
+    hps_object_text_signed(&out, "c_iso_msg_type=", (int64_t)self->c_iso_msg_type);
+    hps_object_text_signed(&out, ", process_code=", (int64_t)self->process_code);
+    return hps_object_text_finish(&out);
 }

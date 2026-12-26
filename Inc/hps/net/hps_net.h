@@ -39,8 +39,6 @@ extern "C" {
 
 #include "hps/net/hps_net_endpoint.h"
 
-#define HPS_NET_ENDPOINT_INIT(host_, port_, proto_, media_, conn_ms_, io_ms_, flags_) \
-    { (host_), (port_), (proto_), (media_), (conn_ms_), (io_ms_), (flags_) }
 
 /* Optional mutex hook for thread-safe multi-threaded stacks (NULL on single-threaded POS) */
 #include "hps/net/hps_net_lock_fn.h"
@@ -57,7 +55,6 @@ extern "C" {
 #include "hps/net/hps_net_channel.h"
 
 /* Endpoint & IPv4 validation helpers (freestanding, zero libc atoi) */
-bool             hps_net_endpoint_is_valid(const hps_net_endpoint_t *ep);
 hps_net_status_t hps_net_ipv4_parse(const char *ip_str, uint8_t out_octets[4]);
 
 /* Channel lifecycle */

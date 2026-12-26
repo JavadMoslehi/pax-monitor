@@ -34,7 +34,33 @@ ISO8583_HEADERS = ".\Inc\hps\iso8583\iso8583_format.h" ".\Inc\hps\iso8583\iso858
 
 !INCLUDE "$(DEVICE_DIR)\target.mk"
 !INCLUDE "$(SWITCH_DIR)\target.mk"
-COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
+COMMON_OBJ = $(LOCOBJ)\Src\app\config\business_setting.o \
+    $(LOCOBJ)\Src\app\config\terminal_configuration_server.o \
+    $(LOCOBJ)\Src\app\config\terminal_display_options.o \
+    $(LOCOBJ)\Src\app\config\terminal_options.o \
+    $(LOCOBJ)\Src\app\config\terminal_receipts_options.o \
+    $(LOCOBJ)\Src\app\config\terminal_sales_options.o \
+    $(LOCOBJ)\Src\app\config\terminal_tms_server.o \
+    $(LOCOBJ)\Src\app\config\turning_ratings_setting.o \
+    $(LOCOBJ)\Src\app\merchant\merchant.o \
+    $(LOCOBJ)\Src\app\time\date_time.o \
+    $(LOCOBJ)\Src\app\time\interval_date_time.o \
+    $(LOCOBJ)\Src\hal\device\device.o \
+    $(LOCOBJ)\Src\hal\device\lcd_information.o \
+    $(LOCOBJ)\Src\hal\net\net_endpoint.o \
+    $(LOCOBJ)\Src\hal\net\wl_status.o \
+    $(LOCOBJ)\Src\hps\container\hps_bytes_view.o \
+    $(LOCOBJ)\Src\hps\container\hps_str_view.o \
+    $(LOCOBJ)\Src\hps\geometry\size.o \
+    $(LOCOBJ)\Src\hps\i18n\hps_i18n_language.o \
+    $(LOCOBJ)\Src\hps\iso8583\iso8583_field_def.o \
+    $(LOCOBJ)\Src\hps\iso8583\iso8583_length.o \
+    $(LOCOBJ)\Src\hps\iso8583\iso8583_mti.o \
+    $(LOCOBJ)\Src\hps\memory\hps_mempool_stats.o \
+    $(LOCOBJ)\Src\hps\net\hps_net_endpoint.o \
+    $(LOCOBJ)\Src\hps\time\hps_timer_snapshot.o \
+    $(LOCOBJ)\Src\hps\ui\hps_input_spec.o \
+    $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\service\mobile_link.o \
     $(LOCOBJ)\Src\app\menu\menu_render.o \
     $(LOCOBJ)\Src\app\menu\raster_view.o \
@@ -155,6 +181,7 @@ COMMON_OBJ = $(LOCOBJ)\Src\app\ui\wifi_setup.o \
     $(LOCOBJ)\Src\hal\device\terminal_model.o \
     $(LOCOBJ)\Src\hal\net\net_transport_proto.o \
     $(LOCOBJ)\Src\hps\base\hps_status.o \
+    $(LOCOBJ)\Src\hps\base\hps_object_text.o \
     $(LOCOBJ)\Src\hps\container\map.o \
     $(LOCOBJ)\Src\hps\encoding\hps_bcd_traits.o \
     $(LOCOBJ)\Src\hps\iso8583\iso8583_field_content.o \
@@ -532,6 +559,9 @@ $(LOCOBJ)\Src\hal\net\net_transport_proto.o: ".\Src\hal\net\net_transport_proto.
 $(LOCOBJ)\Src\hps\base\hps_status.o: ".\Src\hps\base\hps_status.c" ".\Inc\hps\base\hps_status.h"
 	$(GCC_HPS) ".\Src\hps\base\hps_status.c" -o "$(LOCOBJ)\Src\hps\base\hps_status.o"
 
+$(LOCOBJ)\Src\hps\base\hps_object_text.o: ".\Src\hps\base\hps_object_text.c" ".\Inc\hps\base\hps_object_text.h"
+	$(GCC_HPS) ".\Src\hps\base\hps_object_text.c" -o "$(LOCOBJ)\Src\hps\base\hps_object_text.o"
+
 $(LOCOBJ)\Src\hps\container\map.o: ".\Src\hps\container\map.c" ".\Inc\hps\container\map.h"
 	$(GCC_HPS) ".\Src\hps\container\map.c" -o "$(LOCOBJ)\Src\hps\container\map.o"
 
@@ -615,3 +645,56 @@ clean:
 	del /q $(LOCOBJ)\$(NAME).map
 	del /q $(LOCOBJ)\$(NAME).sys
 	del /q "$(LOCOBJ)\$(NAME)($(VERSION)).bin"
+
+$(LOCOBJ)\Src\app\config\business_setting.o: ".\Src\app\config\business_setting.c" ".\Inc\app\config\business_setting.h"
+	$(GCC) ".\Src\app\config\business_setting.c" -o "$(LOCOBJ)\Src\app\config\business_setting.o"
+$(LOCOBJ)\Src\app\config\terminal_configuration_server.o: ".\Src\app\config\terminal_configuration_server.c" ".\Inc\app\config\terminal_configuration_server.h"
+	$(GCC) ".\Src\app\config\terminal_configuration_server.c" -o "$(LOCOBJ)\Src\app\config\terminal_configuration_server.o"
+$(LOCOBJ)\Src\app\config\terminal_display_options.o: ".\Src\app\config\terminal_display_options.c" ".\Inc\app\config\terminal_display_options.h"
+	$(GCC) ".\Src\app\config\terminal_display_options.c" -o "$(LOCOBJ)\Src\app\config\terminal_display_options.o"
+$(LOCOBJ)\Src\app\config\terminal_options.o: ".\Src\app\config\terminal_options.c" ".\Inc\app\config\terminal_options.h"
+	$(GCC) ".\Src\app\config\terminal_options.c" -o "$(LOCOBJ)\Src\app\config\terminal_options.o"
+$(LOCOBJ)\Src\app\config\terminal_receipts_options.o: ".\Src\app\config\terminal_receipts_options.c" ".\Inc\app\config\terminal_receipts_options.h"
+	$(GCC) ".\Src\app\config\terminal_receipts_options.c" -o "$(LOCOBJ)\Src\app\config\terminal_receipts_options.o"
+$(LOCOBJ)\Src\app\config\terminal_sales_options.o: ".\Src\app\config\terminal_sales_options.c" ".\Inc\app\config\terminal_sales_options.h"
+	$(GCC) ".\Src\app\config\terminal_sales_options.c" -o "$(LOCOBJ)\Src\app\config\terminal_sales_options.o"
+$(LOCOBJ)\Src\app\config\terminal_tms_server.o: ".\Src\app\config\terminal_tms_server.c" ".\Inc\app\config\terminal_tms_server.h"
+	$(GCC) ".\Src\app\config\terminal_tms_server.c" -o "$(LOCOBJ)\Src\app\config\terminal_tms_server.o"
+$(LOCOBJ)\Src\app\config\turning_ratings_setting.o: ".\Src\app\config\turning_ratings_setting.c" ".\Inc\app\config\turning_ratings_setting.h"
+	$(GCC) ".\Src\app\config\turning_ratings_setting.c" -o "$(LOCOBJ)\Src\app\config\turning_ratings_setting.o"
+$(LOCOBJ)\Src\app\merchant\merchant.o: ".\Src\app\merchant\merchant.c" ".\Inc\app\merchant\merchant.h"
+	$(GCC) ".\Src\app\merchant\merchant.c" -o "$(LOCOBJ)\Src\app\merchant\merchant.o"
+$(LOCOBJ)\Src\app\time\date_time.o: ".\Src\app\time\date_time.c" ".\Inc\app\time\date_time.h"
+	$(GCC) ".\Src\app\time\date_time.c" -o "$(LOCOBJ)\Src\app\time\date_time.o"
+$(LOCOBJ)\Src\app\time\interval_date_time.o: ".\Src\app\time\interval_date_time.c" ".\Inc\app\time\interval_date_time.h"
+	$(GCC) ".\Src\app\time\interval_date_time.c" -o "$(LOCOBJ)\Src\app\time\interval_date_time.o"
+$(LOCOBJ)\Src\hal\device\device.o: ".\Src\hal\device\device.c" ".\Inc\hal\device\device.h"
+	$(GCC) ".\Src\hal\device\device.c" -o "$(LOCOBJ)\Src\hal\device\device.o"
+$(LOCOBJ)\Src\hal\device\lcd_information.o: ".\Src\hal\device\lcd_information.c" ".\Inc\hal\device\lcd_information.h"
+	$(GCC) ".\Src\hal\device\lcd_information.c" -o "$(LOCOBJ)\Src\hal\device\lcd_information.o"
+$(LOCOBJ)\Src\hal\net\net_endpoint.o: ".\Src\hal\net\net_endpoint.c" ".\Inc\hal\net\net_endpoint.h"
+	$(GCC) ".\Src\hal\net\net_endpoint.c" -o "$(LOCOBJ)\Src\hal\net\net_endpoint.o"
+$(LOCOBJ)\Src\hal\net\wl_status.o: ".\Src\hal\net\wl_status.c" ".\Inc\hal\net\mobile_link.h"
+	$(GCC) ".\Src\hal\net\wl_status.c" -o "$(LOCOBJ)\Src\hal\net\wl_status.o"
+$(LOCOBJ)\Src\hps\container\hps_bytes_view.o: ".\Src\hps\container\hps_bytes_view.c" ".\Inc\hps\container\hps_bytes_view.h"
+	$(GCC_HPS) ".\Src\hps\container\hps_bytes_view.c" -o "$(LOCOBJ)\Src\hps\container\hps_bytes_view.o"
+$(LOCOBJ)\Src\hps\container\hps_str_view.o: ".\Src\hps\container\hps_str_view.c" ".\Inc\hps\container\hps_str_view.h"
+	$(GCC_HPS) ".\Src\hps\container\hps_str_view.c" -o "$(LOCOBJ)\Src\hps\container\hps_str_view.o"
+$(LOCOBJ)\Src\hps\geometry\size.o: ".\Src\hps\geometry\size.c" ".\Inc\hps\geometry\size.h"
+	$(GCC_HPS) ".\Src\hps\geometry\size.c" -o "$(LOCOBJ)\Src\hps\geometry\size.o"
+$(LOCOBJ)\Src\hps\i18n\hps_i18n_language.o: ".\Src\hps\i18n\hps_i18n_language.c" ".\Inc\hps\i18n\hps_i18n.h"
+	$(GCC_HPS) ".\Src\hps\i18n\hps_i18n_language.c" -o "$(LOCOBJ)\Src\hps\i18n\hps_i18n_language.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_field_def.o: ".\Src\hps\iso8583\iso8583_field_def.c" ".\Inc\hps\iso8583\iso8583_field_def.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_field_def.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_field_def.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_length.o: ".\Src\hps\iso8583\iso8583_length.c" ".\Inc\hps\iso8583\iso8583_length.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_length.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_length.o"
+$(LOCOBJ)\Src\hps\iso8583\iso8583_mti.o: ".\Src\hps\iso8583\iso8583_mti.c" ".\Inc\hps\iso8583\iso8583_mti.h"
+	$(GCC_HPS) ".\Src\hps\iso8583\iso8583_mti.c" -o "$(LOCOBJ)\Src\hps\iso8583\iso8583_mti.o"
+$(LOCOBJ)\Src\hps\memory\hps_mempool_stats.o: ".\Src\hps\memory\hps_mempool_stats.c" ".\Inc\hps\memory\hps_mempool_stats.h"
+	$(GCC_HPS) ".\Src\hps\memory\hps_mempool_stats.c" -o "$(LOCOBJ)\Src\hps\memory\hps_mempool_stats.o"
+$(LOCOBJ)\Src\hps\net\hps_net_endpoint.o: ".\Src\hps\net\hps_net_endpoint.c" ".\Inc\hps\net\hps_net_endpoint.h"
+	$(GCC_HPS) ".\Src\hps\net\hps_net_endpoint.c" -o "$(LOCOBJ)\Src\hps\net\hps_net_endpoint.o"
+$(LOCOBJ)\Src\hps\time\hps_timer_snapshot.o: ".\Src\hps\time\hps_timer_snapshot.c" ".\Inc\hps\time\hps_timer_snapshot.h"
+	$(GCC_HPS) ".\Src\hps\time\hps_timer_snapshot.c" -o "$(LOCOBJ)\Src\hps\time\hps_timer_snapshot.o"
+$(LOCOBJ)\Src\hps\ui\hps_input_spec.o: ".\Src\hps\ui\hps_input_spec.c" ".\Inc\hps\ui\hps_input_spec.h"
+	$(GCC_HPS) ".\Src\hps\ui\hps_input_spec.c" -o "$(LOCOBJ)\Src\hps\ui\hps_input_spec.o"

@@ -147,12 +147,11 @@ int	dmg_show_image(unsigned char* i_pbyImageData, unsigned long i_dw_image_width
 	return SUCCESSFULL;
 }
 
-int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, icon_position_t icon_position, int n_dlg_type) {
-	int n_width = 0;
-	int n_height = 0;
+int show_message_box_main(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, icon_position_t icon_position, int n_dlg_type) {
+
 	int gif_no = 0;
 	//=============================================================================================================================
-	screen_get_size(&n_width, &n_height);
+
 	screen_clear();
 	//=============================================================================================================================
 	if (icon_position == TOP) {
@@ -194,90 +193,95 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 		}
 	}
 	//=============================================================================================================================
-	if (i_by_message_type & MB_SUCCESSFULL) {
-		switch (screen_is_color()) {
-		case true:
+	{
+		int n_width = 0;
+		int n_height = 0;
+		screen_get_size(&n_width, &n_height);
+		if (i_by_message_type & MB_SUCCESSFULL) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("ok.jpg", 0);
+				break;
+			case false:
+				screen_show_string_on_center(1, szTitle);
+				dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
+				break;
+			}
+
+		}
+		else if (i_by_message_type & MB_SUCCESSFULL_NEW) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("icon_tran_ok.jpg", 0);
+				break;
+			case false:
+				screen_show_string_on_center(1, szTitle);
+				dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
+				break;
+			}
+
+
+		}
+		else if (i_by_message_type & MB_DATA_ENTRY) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("DataEntry_orange.jpg", 0);
+				break;
+			case false:
+				break;
+			}
+		}
+		else if (i_by_message_type & MB_WARRNING) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("warrning.jpg", 0);
+				break;
+			case false:
+				screen_arabic_font_set_reverse_mode(1, 1);
+				screen_show_string_on_center(0, TXT(WARNING));
+				dmg_show_image(Cancle_Image, 0, 0, 0, 0);
+				screen_arabic_font_set_reverse_mode(0, 0);
+				break;
+			}
+
+		}
+		else if (i_by_message_type & MB_ERROR) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("NotOk_1.jpg", 0);
+				break;
+			case false:
+				screen_arabic_font_set_reverse_mode(1, 1);
+				screen_show_string_on_center(0, TXT(WARNING));
+				dmg_show_image(Cancle_Image, 0, 0, 0, 0);
+				screen_arabic_font_set_reverse_mode(0, 0);
+				break;
+			}
+
+
+
+
+			//dmgShowImage(Cancle_Image, (nWidth / 2 ) - 8 ,  nHeight , 0 , 0);
+		}
+		else if (i_by_message_type & MB_WAITING) {
+			switch (screen_is_color()) {
+			case true:
+				gif_no = pal_screen_start_animation((n_width / 2) - 14, n_height, "connecting.gif");
+				break;
+			case false:
+				break;
+			}
+
+
+		}
+		else if (i_by_message_type & MB_LOADING) {
+			if (icon_position == BOTTOM) {
+				gif_no = pal_screen_start_animation(n_width - 20, n_height, "loading.gif");
+			}
+		}
+		else if (i_by_message_type & MB_REVERSAL_SUCCESSFULL) {
 			bmp_draw_icon_image("ok.jpg", 0);
-			break;
-		case false:
-			screen_show_string_on_center(1, szTitle);
-			dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
-			break;
 		}
-
-	}
-	else if (i_by_message_type & MB_SUCCESSFULL_NEW) {
-		switch (screen_is_color()) {
-		case true:
-			bmp_draw_icon_image("icon_tran_ok.jpg", 0);
-			break;
-		case false:
-			screen_show_string_on_center(1, szTitle);
-			dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
-			break;
-		}
-
-
-	}
-	else if (i_by_message_type & MB_DATA_ENTRY) {
-		switch (screen_is_color()) {
-		case true:
-			bmp_draw_icon_image("DataEntry_orange.jpg", 0);
-			break;
-		case false:
-			break;
-		}
-	}
-	else if (i_by_message_type & MB_WARRNING) {
-		switch (screen_is_color()) {
-		case true:
-			bmp_draw_icon_image("warrning.jpg", 0);
-			break;
-		case false:
-			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, TXT(WARNING));
-			dmg_show_image(Cancle_Image, 0, 0, 0, 0);
-			screen_arabic_font_set_reverse_mode(0, 0);
-			break;
-		}
-
-	}
-	else if (i_by_message_type & MB_ERROR) {
-		switch (screen_is_color()) {
-		case true:
-			bmp_draw_icon_image("NotOk_1.jpg", 0);
-			break;
-		case false:
-			screen_arabic_font_set_reverse_mode(1, 1);
-			screen_show_string_on_center(0, TXT(WARNING));
-			dmg_show_image(Cancle_Image, 0, 0, 0, 0);
-			screen_arabic_font_set_reverse_mode(0, 0);
-			break;
-		}
-
-
-
-
-		//dmgShowImage(Cancle_Image, (nWidth / 2 ) - 8 ,  nHeight , 0 , 0);
-	}
-	else if (i_by_message_type & MB_WAITING) {
-		switch (screen_is_color()) {
-		case true:
-			gif_no = pal_screen_start_animation((n_width / 2) - 14, n_height, "connecting.gif");
-			break;
-		case false:
-			break;
-		}
-
-
-	}
-	else if (i_by_message_type & MB_LOADING) {
-		if (icon_position == BOTTOM) {
-			gif_no = pal_screen_start_animation(n_width - 20, n_height, "loading.gif");
-		}		
-	}
-	else if (i_by_message_type & MB_REVERSAL_SUCCESSFULL) {
-		bmp_draw_icon_image("ok.jpg", 0);
 	}
 	//=============================================================================================================================
 	if (n_dlg_type == DIALOG_SHOW_NO_SLEEP) {
@@ -290,6 +294,158 @@ int show_message_box(const char* szTitle, const char* szMessage, unsigned char i
 	else if (n_dlg_type == DIALOG_SHOW_ANY_KEY) {
 		(void)keyboard_get_key_with_timer(&g_menu_timer);
 		return (gif_no);
+	}
+	return (gif_no);
+}
+
+
+int show_message_box(const char* szTitle, const char* szMessage, unsigned char i_by_message_type, icon_position_t icon_position, int n_dlg_type) {
+
+	int gif_no = 0;
+	//=============================================================================================================================
+
+	screen_clear();
+	//=============================================================================================================================
+	if (icon_position == TOP) {
+		switch (screen_is_color()) {
+		case true:
+			screen_show_string_on_center(3, szTitle);
+			if (szMessage && szMessage[0] != '\0') {
+				screen_show_string_on_center(4, szMessage);
+			}
+			break;
+		case false:
+			////TODO: This below line added by Moslehi======================================
+			//screen_showStringOnCenter(2, (char*)pTitleCp);
+			screen_show_string_on_center(1, szTitle);
+			////============================================================================
+			if (szMessage && szMessage[0] != '\0') {
+				screen_show_string_on_center(2, szMessage);
+			}
+			break;
+		}
+	}
+	else if (icon_position == BOTTOM) {
+		screen_show_string_on_center(0, szTitle);
+		if (szMessage && szMessage[0] != '\0') {
+			screen_show_string_on_center(1, szMessage);
+		}
+	}
+	else if (icon_position == UNKHOWN) {
+		show_messaege_caption(szTitle);
+		if (szMessage && szMessage[0] != '\0') {
+			switch (screen_is_color()) {
+			case true:
+				screen_show_string_on_center(2, szMessage);
+				break;
+			case false:
+				screen_show_string_on_center(1, szMessage);
+				break;
+			}
+		}
+	}
+	//=============================================================================================================================
+	{
+		int n_width = 0;
+		int n_height = 0;
+		screen_get_size(&n_width, &n_height);
+		if (i_by_message_type & MB_SUCCESSFULL) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("ok.jpg", 0);
+				break;
+			case false:
+				screen_show_string_on_center(1, szTitle);
+				dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
+				break;
+			}
+
+		}
+		else if (i_by_message_type & MB_SUCCESSFULL_NEW) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("icon_tran_ok.jpg", 0);
+				break;
+			case false:
+				screen_show_string_on_center(1, szTitle);
+				dmg_show_image(s_success, (n_width / 2) - 14, n_height, 55, 4);
+				break;
+			}
+
+
+		}
+		else if (i_by_message_type & MB_DATA_ENTRY) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("DataEntry_orange.jpg", 0);
+				break;
+			case false:
+				break;
+			}
+		}
+		else if (i_by_message_type & MB_WARRNING) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("warrning.jpg", 0);
+				break;
+			case false:
+				screen_arabic_font_set_reverse_mode(1, 1);
+				screen_show_string_on_center(0, TXT(WARNING));
+				dmg_show_image(Cancle_Image, 0, 0, 0, 0);
+				screen_arabic_font_set_reverse_mode(0, 0);
+				break;
+			}
+
+		}
+		else if (i_by_message_type & MB_ERROR) {
+			switch (screen_is_color()) {
+			case true:
+				bmp_draw_icon_image("NotOk_1.jpg", 0);
+				break;
+			case false:
+				screen_arabic_font_set_reverse_mode(1, 1);
+				screen_show_string_on_center(0, TXT(WARNING));
+				dmg_show_image(Cancle_Image, 0, 0, 0, 0);
+				screen_arabic_font_set_reverse_mode(0, 0);
+				break;
+			}
+
+
+
+
+			//dmgShowImage(Cancle_Image, (nWidth / 2 ) - 8 ,  nHeight , 0 , 0);
+		}
+		else if (i_by_message_type & MB_WAITING) {
+			switch (screen_is_color()) {
+			case true:
+				gif_no = pal_screen_start_animation((n_width / 2) - 14, n_height, "connecting.gif");
+				break;
+			case false:
+				break;
+			}
+
+
+		}
+		else if (i_by_message_type & MB_LOADING) {
+			if (icon_position == BOTTOM) {
+				gif_no = pal_screen_start_animation(n_width - 20, n_height, "loading.gif");
+			}
+		}
+		else if (i_by_message_type & MB_REVERSAL_SUCCESSFULL) {
+			bmp_draw_icon_image("ok.jpg", 0);
+		}
+	}
+	//=============================================================================================================================
+	switch (n_dlg_type) {
+	case DIALOG_SHOW_SLEEP:
+		timer_create_delay(1500);
+		break;
+	case DIALOG_SHOW_ANY_KEY:
+		(void)keyboard_get_key_with_timer(&g_menu_timer);
+		break;
+	case DIALOG_SHOW_NO_SLEEP:
+	default:
+		break;
 	}
 	return (gif_no);
 }

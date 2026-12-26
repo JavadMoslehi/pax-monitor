@@ -51,6 +51,12 @@ HPS_ENUM_DECLARE(hps_flat_map_result_t, hps_flat_map_result, HPS_FLAT_MAP_RESULT
         pair_.value = v_;                                                          \
         return pair_;                                                              \
     }                                                                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_init(                \
+        name_##_t *self_, key_type_ k_, val_type_ v_) {                            \
+        if (!self_) return NULL;                                                   \
+        *self_ = name_##_make(k_, v_);                                             \
+        return self_;                                                              \
+    }                                                                              \
     typedef name_##_t name_##_declaration_end_t
 
 /* cap_expr_/valid_expr_ refer to `m_`; passing them as expressions avoids
@@ -151,6 +157,12 @@ HPS_ENUM_DECLARE(hps_flat_map_result_t, hps_flat_map_result, HPS_FLAT_MAP_RESULT
         name_##_t m_ = HPS_CONTAINER_ZERO_INIT;                                                        \
         return m_;                                                                 \
     }                                                                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_init(                \
+        name_##_t *self_) {                                                        \
+        if (!self_) return NULL;                                                   \
+        *self_ = name_##_make();                                                   \
+        return self_;                                                              \
+    }                                                                              \
     HPS_MAP_INTERNAL_METHODS(key_type_, val_type_, name_, (cap_), 1)
 
 #define hps_map_declare(name_, key_type_, val_type_) \
@@ -171,6 +183,12 @@ HPS_ENUM_DECLARE(hps_flat_map_result_t, hps_flat_map_result, HPS_FLAT_MAP_RESULT
         m_.len = 0u;                                                               \
         m_.cap = cap_;                                                             \
         return m_;                                                                 \
+    }                                                                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_init(                \
+        name_##_t *self_, key_type_ *ks_, val_type_ *vs_, size_t cap_) {           \
+        if (!self_) return NULL;                                                   \
+        *self_ = name_##_make(ks_, vs_, cap_);                                     \
+        return self_;                                                              \
     }                                                                              \
     HPS_MAP_INTERNAL_METHODS(key_type_, val_type_, name_, m_->cap,               \
         (m_->cap == 0 || (m_->keys != NULL && m_->values != NULL)))

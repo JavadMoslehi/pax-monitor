@@ -887,3 +887,5 @@ APP_TEXT_ROW(VENON_CONFIRM_PAID, "تأیید سهم کارت (ریال)؟", "Con
 APP_TEXT_ROW(VENON_CONFIRM_FULL, "تأیید کل مبلغ (ریال)؟", "Pay full sum (IRR)?")
 APP_TEXT_ROW(VENON_CARD, "سهم کارت (ریال)", "Card (IRR)")
 APP_TEXT_ROW(VENON_STORAGE_ERROR, "خطا در ذخیره پیگیری", "Cannot save STAN")
+APP_TEXT_ROW(VENON_OPTIONAL_ID, "کد ملی (اختیاری)", "National ID (optional)")
+APP_TEXT_ROW(VENON_INVALID_ID, "کد ملی معتبر نیست", "Invalid national ID")

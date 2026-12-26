@@ -1,5 +1,8 @@
 #ifndef HPS_I18N_H
 #define HPS_I18N_H
+
+#include "hps/base/hps_common.h"
+#include "hps/base/hps_expression.h"
 #include "hps/base/hps_stddef.h"
 #include "hps/base/hps_status.h"
 #include "hps/base/hps_attributes.h"
@@ -47,6 +50,50 @@ HPS_NODISCARD const char *hps_i18n_get_for(const hps_i18n_catalog_t *catalog,
     size_t id, size_t language_id, size_t fallback_id);
 HPS_NODISCARD const char *hps_i18n_resolve(const char *const *row, size_t width,
     size_t language_id, size_t fallback_id);
+
+#define HPS_I18N_LANGUAGE_INIT(code_, native_name_, direction_) \
+    { (code_), (native_name_), (direction_) }
+
+/* Returns self or NULL. Input strings remain owned by the caller. */
+hps_i18n_language_t *hps_i18n_language_init(
+    hps_i18n_language_t *self, const char *code, const char *native_name,
+    hps_i18n_direction_t direction);
+
+/* Caller-owned storage. Copy/move reject NULL without changing either object.
+ * Move resets a distinct source. Text capacity includes the trailing NUL. */
+hps_i18n_language_t *(hps_i18n_language_default)(hps_i18n_language_t *self);
+hps_i18n_language_t *(hps_i18n_language_copy)(
+    hps_i18n_language_t *self,
+    const hps_i18n_language_t *other);
+hps_i18n_language_t *(hps_i18n_language_move)(hps_i18n_language_t *self, hps_i18n_language_t *other);
+void (hps_i18n_language_clear)(hps_i18n_language_t *self);
+void (hps_i18n_language_swap)(hps_i18n_language_t *a, hps_i18n_language_t *b);
+bool (hps_i18n_language_is_valid)(const hps_i18n_language_t *self);
+bool (hps_i18n_language_equals)(const hps_i18n_language_t *a, const hps_i18n_language_t *b);
+bool (hps_i18n_language_is_default)(const hps_i18n_language_t *self);
+uint8_t *(hps_i18n_language_to_string)(const hps_i18n_language_t *self, uint8_t *buffer, size_t capacity);
+
+hps_i18n_language_t (hps_i18n_language_value)(
+    const char * code_, const char * native_name_, hps_i18n_direction_t direction_);
+hps_i18n_language_t (hps_i18n_language_make)(
+    const char * code_, const char * native_name_, hps_i18n_direction_t direction_);
+
+#if HPS_C_IS_C99
+#define hps_i18n_language_make(code_, native_name_, direction_) \
+    HPS_LVALUE(hps_i18n_language_t, \
+    .code = (code_), .native_name = (native_name_), .direction = (direction_))
+#else
+#define hps_i18n_language_make hps_i18n_language_value
+#endif
+
+/* NULL setters do nothing. NULL getters return the zero value. */
+void hps_i18n_language_set_code(hps_i18n_language_t *const self, const char * value);
+const char * hps_i18n_language_get_code(const hps_i18n_language_t *const self);
+void hps_i18n_language_set_native_name(hps_i18n_language_t *const self, const char * value);
+const char * hps_i18n_language_get_native_name(const hps_i18n_language_t *const self);
+void hps_i18n_language_set_direction(hps_i18n_language_t *const self, hps_i18n_direction_t value);
+hps_i18n_direction_t hps_i18n_language_get_direction(const hps_i18n_language_t *const self);
+
 #ifdef __cplusplus
 }
 #endif

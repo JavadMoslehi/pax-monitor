@@ -30,11 +30,11 @@ grep -q 'menu_customer_purchase_with_id, obj, obj_size' "$tmp/menu.i"
 "$cc" -std=gnu99 -I"$tmp" -IInc "$config" \
   -fcommon -ffunction-sections -fdata-sections -Wl,--gc-sections -O1 -g \
   -Werror=implicit-function-declaration ${CFLAGS:-} tests/venon_test.c "$tmp/menu.c" \
-  Src/app/tx/venon.c Src/app/tx/transaction_storage.c Src/service/transaction_flow.c \
+  Src/hps/ui/hps_menu.c Src/app/tx/venon.c Src/app/tx/transaction_storage.c Src/service/transaction_flow.c \
   Src/app/tx/transaction.c Src/app/customer/customer_venon.c Src/service/payment_exchange.c \
   Src/app/protocol/monitor_ecd_bridge.c Src/app/crypto/des_block.c Src/app/ecd/*.c \
   Src/hps/iso8583/*.c Src/hps/memory/*.c Src/hps/encoding/*.c Src/hps/string/*.c \
-  Src/hps/time/hps_datetime.c Src/hps/sync/hps_sync.c Src/hps/container/hps_fixed_vec.c Src/hps/container/hps_bitmap.c Src/hps/base/*.c \
+  Src/app/time/date_time.c Src/hps/time/hps_datetime.c Src/hps/sync/hps_sync.c Src/hps/container/hps_bytes_view.c Src/hps/container/hps_str_view.c Src/hps/container/hps_fixed_vec.c Src/hps/container/hps_bitmap.c Src/hps/base/*.c \
   -o "$tmp/venon"
 "$tmp/venon"
 done

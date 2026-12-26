@@ -7,6 +7,7 @@
  * Properties: Zero heap allocation, zero VLA, zero SDK/libc header coupling.
  */
 
+#include "hps/base/hps_types.h"
 #include "hps/base/hps_byte.h"
 #include "hps/base/hps_inline.h"
 #include "hps/base/hps_static_assert.h"

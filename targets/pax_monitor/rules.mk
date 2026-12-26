@@ -76,3 +76,6 @@ $(LOCOBJ)\Src\pal\ui\pal_screen_io.o: ".\Src\pal\ui\pal_screen_io.c" ".\Inc\pal\
 
 $(LOCOBJ)\Src\pal\monitor\pal_model.o: ".\Src\pal\monitor\pal_model.c" ".\Inc\pal\device\pal_model.h"
 	$(GCC_PAL) ".\Src\pal\monitor\pal_model.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_model.o"
+
+$(LOCOBJ)\Src\pal\monitor\pal_terminal_capabilities.o: ".\Src\pal\monitor\pal_terminal_capabilities.c" ".\Inc\pal\device\pal_terminal_capabilities.h"
+	$(GCC_PAL) ".\Src\pal\monitor\pal_terminal_capabilities.c" -o "$(LOCOBJ)\Src\pal\monitor\pal_terminal_capabilities.o"

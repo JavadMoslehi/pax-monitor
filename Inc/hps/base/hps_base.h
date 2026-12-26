@@ -5,6 +5,7 @@
 #ifndef HPS_BASE_H
 #define HPS_BASE_H
 
+#include "hps/base/hps_types.h"
 #include "hps_attributes.h"
 #include "hps_bool.h"
 #include "hps_compiler.h"

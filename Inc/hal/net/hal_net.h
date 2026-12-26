@@ -29,8 +29,6 @@ const network_ops_t *network_ops_get(void);
 
 #include "hal/net/net_endpoint.h"
 
-#define NET_ENDPOINT_INIT(ipcstr_, portval_, proto_, bind_lan_if_, init_ssl_) \
-    { (ipcstr_), (portval_), (proto_), (bind_lan_if_), (init_ssl_) }
 
 int  mdm_dial(void);
 int  mdm_send(unsigned char *p_data, int len);

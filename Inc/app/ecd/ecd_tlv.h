@@ -18,6 +18,10 @@ extern "C" {
 
 void   ecd_tlv_init(ecd_tlv_list_t *list);
 bool   ecd_tlv_add_str(ecd_tlv_list_t *list, uint8_t tag, const char *val);
+/* One ECD item. Tag and length use two ASCII hex digits each.
+ * The returned size excludes the terminating NUL. Zero indicates failure. */
+size_t ecd_tlv_serialize_item(uint8_t tag, const char *value, size_t length,
+                              char *out, size_t capacity);
 size_t ecd_tlv_serialize(const ecd_tlv_list_t *HPS_RESTRICT list, char *HPS_RESTRICT out_str, size_t out_cap);
 bool   ecd_tlv_parse(const char *HPS_RESTRICT tlv_str, size_t tlv_len, ecd_tlv_list_t *HPS_RESTRICT out_list);
 const ecd_tlv_item_t *ecd_tlv_find(const ecd_tlv_list_t *list, uint8_t tag);

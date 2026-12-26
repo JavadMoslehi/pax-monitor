@@ -130,6 +130,12 @@
         name_##_t v_ = HPS_CONTAINER_ZERO_INIT;                                                        \
         return v_;                                                                 \
     }                                                                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_init(                \
+        name_##_t *self_) {                                                        \
+        if (!self_) return NULL;                                                   \
+        *self_ = name_##_make();                                                   \
+        return self_;                                                              \
+    }                                                                              \
     HPS_VECTOR_INTERNAL_METHODS(type_, name_, (cap_), 1)
 
 #define hps_buffer_vector_declare(name_, type_) \
@@ -147,6 +153,12 @@
         v_.len = 0u;                                                               \
         v_.cap = cap_;                                                             \
         return v_;                                                                 \
+    }                                                                              \
+    static hps_inline HPS_CONTAINER_UNUSED name_##_t *name_##_init(                \
+        name_##_t *self_, type_ *data_, size_t cap_) {                             \
+        if (!self_) return NULL;                                                   \
+        *self_ = name_##_make(data_, cap_);                                        \
+        return self_;                                                              \
     }                                                                              \
     HPS_VECTOR_INTERNAL_METHODS(type_, name_, v_->cap, (v_->cap == 0 || v_->data != NULL))
 

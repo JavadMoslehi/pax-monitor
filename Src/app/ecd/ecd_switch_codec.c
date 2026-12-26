@@ -235,24 +235,38 @@ static bool venon_op(txn_op_type_t op)
            op == TXN_OP_VENON_CONFIRM || op == TXN_OP_VENON_REVERSAL;
 }
 
-/* TP50 uses plain ASCII in DE48, not the normal ECD TLV list. */
+/* The registration request carries only tag 91. Keep the optional ID empty
+ * in the application and substitute the reserved digits at the wire boundary. */
+static bool put_venon_registration(iso8583_dto_t *msg, const venon_registration_t *reg)
+{
+    static const char omitted[] = "1111111111";
+    const char *code = reg->national_code;
+    char identity[11u + 1u + 10u];
+    char field[4u + sizeof(identity) + 1u];
+    size_t length;
+    bool ok;
+    if (!venon_mobile_valid(reg->mobile)) return false;
+    if (!code[0]) code = omitted;
+    else if (!venon_national_code_valid(code)) return false;
+
+    hps_memcpy(identity, reg->mobile, 11u);
+    identity[11] = '|';
+    hps_memcpy(identity + 12u, code, 10u);
+    length = ecd_tlv_serialize_item(0x91u, identity, sizeof(identity), field, sizeof(field));
+    ok = length == sizeof(field) - 1u &&
+         iso8583_put_bytes(msg, 48, (const uint8_t *)field, (uint16_t)length);
+    hps_secure_zero(identity, sizeof(identity));
+    hps_secure_zero(field, sizeof(field));
+    return ok;
+}
+
+/* Purchase and its follow-ups retain the existing market|credit format. */
 static bool put_venon_field(iso8583_dto_t *msg, const transaction_dto_t *dto)
 {
     char field[2 + MAXIMUM_NUMBER_OF_AMOUNT + 1];
     char paid[MAXIMUM_NUMBER_OF_AMOUNT + 1];
-    if (dto->op == TXN_OP_VENON_REGISTER) {
-        const venon_registration_t *reg = &dto->venon_registration;
-        char identity[23];
-        bool ok;
-        if (!venon_mobile_valid(reg->mobile) || !venon_national_code_valid(reg->national_code))
-            return false;
-        hps_memcpy(identity, reg->mobile, 11u);
-        identity[11] = '|';
-        hps_memcpy(identity + 12, reg->national_code, 11u);
-        ok = iso8583_put_str(msg, 48, identity);
-        hps_secure_zero(identity, sizeof(identity));
-        return ok;
-    }
+    if (dto->op == TXN_OP_VENON_REGISTER)
+        return put_venon_registration(msg, &dto->venon_registration);
     if (dto->op == TXN_OP_VENON_INQUIRY) return true;
     if (!venon_paid_amount(&dto->venon, ecd_amount_cstr(&dto->amount), paid)) return false;
     field[0] = dto->venon.market;

@@ -6,6 +6,8 @@
 #include "app/tx/transaction.h"
 #include "app/tx/transaction_storage.h"
 #include "app/ecd/ecd_switch_codec.h"
+#include "app/ecd/ecd_tlv.h"
+#include "hps/ui/hps_menu.h"
 #include "app/ecd/ecd_iso8583_profile.h"
 #include "service/transaction_flow.h"
 #include "hps/iso8583/iso8583_engine.h"
@@ -185,7 +187,9 @@ static void scenario(const char *offer, bool use, const char *de48, const char *
 #include "app/terminal/followup_queue.h"
 #include <stdarg.h>
 
-enum fault { NORMAL, DECLINED, TIMEOUT, SHORT_WRITE, DISK_FULL, SAVE_FAILED, BAD_OFFER, PENDING, DUPLICATE, BAD_PHONE, BAD_CODE, CANCEL_PHONE, CANCEL_CODE, CANCEL_PIN, NO_STAN };
+enum fault { NORMAL, DECLINED, TIMEOUT, SHORT_WRITE, DISK_FULL, SAVE_FAILED, BAD_OFFER, PENDING, DUPLICATE, BAD_PHONE, BAD_CODE, CANCEL_PHONE, CANCEL_CODE, CANCEL_PIN, NO_STAN,
+    SKIP_ID, CLEAR_ID, SHORT_ID, REPEATED_ID, FIX_ID, ID_TIMEOUT, RETRY_SKIP };
+static int id_errors, pin_prompts;
 static enum fault fault;
 static int registrations, receipts, print_prompt, duplicate_prompt, input_count;
 static bool registering;
@@ -232,6 +236,7 @@ int display_gif_start(int x,int y,char *s) { (void)x; (void)y; (void)s; return 0
 int display_gif_stop(int id) { (void)id; return 0; }
 const char *text_get(text_id_t id) {
     if(id==TXT_ID_VENON_ALREADY_REGISTERED) ++duplicate_prompt;
+    if(id==TXT_ID_VENON_INVALID_ID) return "Invalid national ID";
     if(id==TXT_ID_VENON) return "Venon";
     if(id==TXT_ID_VENON_REGISTER) return "Register";
     if(id==TXT_ID_PURCHASE) return "Purchase";
@@ -255,6 +260,14 @@ menu_result_t ui_show_menu(menu_t *menu) {
     return menu_action(menu_get_submenu(menu));
 }
 bool ui_show_dialog(int type,int count,...) {
+    if (registering && type == DIALOG_SHOW_SLEEP) {
+        va_list args;
+        assert(count == 1);
+        va_start(args, count);
+        assert(!strcmp(va_arg(args, const char *), "Invalid national ID"));
+        va_end(args);
+        ++id_errors;
+    }
     if(type==DIALOG_CANCEL_OK) {
         if(registering) { assert(count==2); ++print_prompt; return confirm; }
         va_list args;
@@ -272,16 +285,63 @@ bool ui_show_transaction_error2(transaction_t *t,int print) { (void)t;(void)prin
 unsigned char screen_is_color(void) { return 1; }
 void screen_clear(void) {}
 int show_message_box(const char *title,const char *msg,unsigned char t,icon_position_t pos,int dialog) { return 0; }
+/* Run the production numeric editor with a deterministic keypad and clock. */
+typedef struct { const char *keys; uint32_t now; } registration_keys_t;
+
+static int32_t registration_poll(void *ctx)
+{
+    registration_keys_t *input = ctx;
+    int32_t ch = *input->keys++;
+    assert(ch != 0);
+    if (ch == '#') return HPS_KEY_ENTER;
+    if (ch == '!') return HPS_KEY_CANCEL;
+    if (ch == '-') return HPS_KEY_CLEAR;
+    if (ch == '.') { input->now += 20001u; return HPS_KEY_NONE; }
+    return ch;
+}
+
+static uint32_t registration_now(void *ctx)
+{
+    return ((registration_keys_t *)ctx)->now;
+}
+
 bool ui_get_number_range(char *s,size_t min,size_t max,int line,bool dot,bool group,bool reject_zero) {
-    assert(registering && min==max && !dot && !group && !reject_zero);
-    if (++input_count==1) {
-        assert(max==11);
-        strcpy(s,fault==BAD_PHONE?"08123456789":"09123456789");
-        return fault!=CANCEL_PHONE;
+    hps_ui_ops_t ops = {0};
+    hps_input_spec_t spec = {0};
+    registration_keys_t input = {0};
+    assert(registering && !dot && !group && !reject_zero && !s[0]);
+    if (++input_count == 1) {
+        assert(min == 11u && max == 11u);
+        input.keys = fault == CANCEL_PHONE ? "!" : fault == BAD_PHONE ? "08123456789#" : "09123456789#";
+    } else {
+        assert(min == 0u && max == 10u && input_count <= 3);
+        input.keys = "0012345679#";
+        if (input_count == 3) {
+            assert(id_errors == 1 && !pin_prompts);
+            if (fault == RETRY_SKIP) input.keys = "#";
+            else if (fault != FIX_ID) input.keys = "!";
+        } else {
+            switch (fault) {
+            case SKIP_ID: input.keys = "#"; break;
+            case CLEAR_ID: input.keys = "01--#"; break;
+            case ID_TIMEOUT: input.keys = "."; break;
+            case CANCEL_CODE: input.keys = "!"; break;
+            case REPEATED_ID: input.keys = "1111111111#"; break;
+            case SHORT_ID: input.keys = "123#"; break;
+            case BAD_CODE: case FIX_ID: case RETRY_SKIP: input.keys = "0012345678#"; break;
+            default: break;
+            }
+        }
     }
-    assert(input_count==2 && max==10);
-    strcpy(s,fault==BAD_CODE?"0012345678":"0012345679");
-    return fault!=CANCEL_CODE;
+    ops.poll_key = registration_poll;
+    ops.now_ms = registration_now;
+    spec.mode = HPS_INPUT_DIGITS;
+    spec.min_len = min;
+    spec.max_len = max;
+    spec.line = line;
+    spec.allow_leading_zero = true;
+    spec.timeout_ms = 20000u;
+    return hps_ui_read_input(&ops, &input, &spec, s, max + 1u, NULL) == HPS_OK;
 }
 bool receipt_print_transaction(transaction_t *t,int copy) {
     assert(registering && t->c_iso_msg_type==isoVenonRegister && transaction_is_successful(t));
@@ -298,7 +358,13 @@ bool ui_get_merchant_id_and_terminal_id_from_user(char *tid,char *mid,char pass)
 bool cust_check_printer_paper(void) { return true; }
 bool cust_check_trans_limit(transaction_t *t) { (void)t; return true; }
 void cust_customer_reset(void) {}
-bool cust_get_pin(bool second,char *amount) { assert(!registering || (second && !amount && input_count==2));return fault!=CANCEL_PIN; }
+bool cust_get_pin(bool second,char *amount) {
+    if (registering) {
+        assert(second && !amount && input_count == 2 + id_errors);
+        ++pin_prompts;
+    }
+    return fault != CANCEL_PIN;
+}
 void customer_initialize_transaction(transaction_t *t,char kind) {
     transaction_t card=sample();
     assert(kind==(registering?isoVenonRegister:isoVenonInquiry));
@@ -338,7 +404,16 @@ int net_send_raw(int sock,net_transport_proto proto,const unsigned char *data,in
         assert(!strcmp(mti,"0100") && !has_file && !debits && !inquiries && ++registrations==1);
         assert(!iso8583_has_field(&m,4) && iso8583_has_field(&m,52));
         assert(iso8583_get_str(&m,3,field,sizeof(field))==6 && !strcmp(field,"100110"));
-        assert(iso8583_get_str(&m,48,field,sizeof(field))==22 && !strcmp(field,"09123456789|0012345679"));
+        {
+            ecd_tlv_list_t list;
+            const bool skipped = fault == SKIP_ID || fault == CLEAR_ID || fault == RETRY_SKIP;
+            const char *expected = skipped ? "09123456789|1111111111" : "09123456789|0012345679";
+            assert(iso8583_get_str(&m,48,field,sizeof(field)) == 26u);
+            assert(!memcmp(field, "9116", 4u) && !strcmp(field + 4, expected));
+            assert(ecd_tlv_parse(field, 26u, &list));
+            assert(list.length == 1u && list.data[0].tag == 0x91u && list.data[0].length == 22u);
+            assert(!strcmp(list.data[0].value, expected));
+        }
         return fault==SHORT_WRITE ? n-1 : n;
     }
     if(!strcmp(mti,"0100")) {
@@ -389,15 +464,20 @@ static void checkout(enum fault f,int k,int consent,int expected)
 static void register_user(enum fault f,int print,int sends)
 {
     customer_result_t result;
+    const int success = f == NORMAL || f == SKIP_ID || f == CLEAR_ID || f == FIX_ID || f == RETRY_SKIP;
+    const int invalid = f == BAD_CODE || f == SHORT_ID || f == REPEATED_ID || f == FIX_ID || f == RETRY_SKIP;
     fault=f; confirm=print; registering=true;
+    id_errors=pin_prompts=0;
     test_lock=hps_lock_single_owner();
     registrations=receipts=print_prompt=duplicate_prompt=input_count=0;
     inquiries=debits=encryptions=has_file=0;
     stan=122;
     result=customer_venon_register();
-    assert((result==CUSTOMER_OK)==(f==NORMAL));
+    assert((result==CUSTOMER_OK)==success);
+    assert(id_errors == invalid);
+    assert(pin_prompts == (sends || f == CANCEL_PIN || f == NO_STAN));
     assert(!inquiries && !debits && !has_file && registrations==sends && encryptions==sends);
-    assert(print_prompt==(f==NORMAL) && receipts==(print && f==NORMAL));
+    assert(print_prompt==success && receipts==(print && success));
     assert(duplicate_prompt==(f==DUPLICATE));
     registering=false;
 }
@@ -442,7 +522,27 @@ static void registration_protocol(void)
     r.card.encrypted_pin[0]=0;
     assert(!transaction_flow_encode(&exchange,&r,&b));
     strcpy(r.card.encrypted_pin,"1111111111111111");
-    check_request(&r,"0100","100110","108","09123456789|0012345679");
+    check_request(&r,"0100","100110","108","911609123456789|0012345679");
+    strcpy(r.service.venon_registration.national_code,"0012345678");
+    assert(!transaction_flow_encode(&exchange,&r,&b));
+    strcpy(r.service.venon_registration.national_code,"1111111111");
+    assert(!transaction_flow_encode(&exchange,&r,&b));
+    r.service.venon_registration.national_code[0]=0;
+    check_request(&r,"0100","100110","108","911609123456789|1111111111");
+    strcpy(r.service.venon_registration.national_code,"0012345679");
+    {
+        char field[27];
+        ecd_tlv_list_t list;
+        ecd_tlv_init(&list);
+        assert(ecd_tlv_add_str(&list, 0x91u, "09123456789|0012345679"));
+        assert(!ecd_tlv_serialize(&list, field, 26u));
+        assert(ecd_tlv_serialize(&list, field, sizeof(field)) == 26u);
+        assert(!strcmp(field, "911609123456789|0012345679"));
+        ecd_tlv_init(&list);
+        assert(ecd_tlv_add_str(&list, 0x01u, "1") && ecd_tlv_add_str(&list, 0x40u, "03"));
+        assert(ecd_tlv_serialize(&list, field, sizeof(field)) == 11u);
+        assert(!strcmp(field, "01011400203"));
+    }
     assert(!reply(&r,"0210","100110","000123","12345678","00",NULL,NULL));
     assert(!reply(&r,"0110","100111","000123","12345678","00",NULL,NULL));
     assert(!reply(&r,"0110","100110","000122","12345678","00",NULL,NULL));
@@ -457,7 +557,16 @@ static void registration_protocol(void)
     register_user(TIMEOUT,1,1);
     register_user(SHORT_WRITE,1,1);
     register_user(BAD_PHONE,1,0);
+    assert(!venon_national_code_valid("0000000000") && !venon_national_code_valid("1111111111"));
     register_user(BAD_CODE,1,0);
+    register_user(SHORT_ID,1,0);
+    register_user(REPEATED_ID,1,0);
+    register_user(ID_TIMEOUT,1,0);
+    register_user(SKIP_ID,1,1);
+    register_user(CLEAR_ID,0,1);
+    register_user(FIX_ID,1,1);
+    register_user(RETRY_SKIP,0,1);
+    puts("PASS Venon DE48: single 91 TLV, optional ID, checksum, retry, clear, timeout and cancel");
     register_user(CANCEL_PHONE,1,0);
     register_user(CANCEL_CODE,1,0);
     register_user(CANCEL_PIN,1,0);
@@ -474,6 +583,31 @@ int main(void)
     const char *bad[]={NULL,"2|","3|5","2|1x","2|100001","2|1234567890123","2|-1","1|xx","2|1|0"};
     assert(venon_paid_amount(&max,"999999999999",paid) && !strcmp(paid,"000000000000"));
     assert(!venon_total_valid("") && !venon_total_valid("0") && !venon_total_valid("1000000000000"));
+    {
+        transaction_t fresh = sample();
+        assert(!transaction_init(NULL, isoVenonInquiry, 100111));
+        assert(transaction_init(&fresh, isoVenonInquiry, 100111) == &fresh);
+        assert(fresh.c_iso_msg_type == isoVenonInquiry && fresh.process_code == 100111);
+        assert(fresh.result.action_code == -1 && fresh.result.communication_error == COMM_ERR_SUCCESSFUL);
+        assert(!fresh.amount[0] && !fresh.card.track2[0] && !fresh.reference.stan);
+        assert(fresh.date_time.gregorian.year == 2026);
+        {
+            transaction_t other;
+            uint8_t text[100];
+            assert(transaction_copy(&other, &fresh) == &other);
+            assert(transaction_equals(&fresh, &other));
+            other.card.track2[0] = 'X';
+            assert(!transaction_equals(&fresh, &other));
+            assert(transaction_to_string(&other, text, sizeof(text)) == text);
+            assert(strchr((const char *)text, 'X') == NULL);
+            transaction_swap(&fresh, &other);
+            assert(transaction_move(&other, &fresh) == &other);
+            assert(transaction_is_default(&fresh) && !fresh.card.track2[0]);
+            assert(other.card.track2[0] == 'X');
+            transaction_clear(&other);
+            assert(transaction_is_default(&other));
+        }
+    }
     check_menu();
     registration_protocol();
     check_storage_layout();
